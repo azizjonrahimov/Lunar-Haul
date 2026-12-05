@@ -1,0 +1,136 @@
+{
+ "note": "Positions of the points, regions and landings of the site atlas (B-133, E67). Every entry names the document its position comes from; 'confirmed' says whether BACKEND opened that document and found the position there, and when. An entry with confirmed false is shown with that label; an entry with no source is not in this file.",
+ "points": [
+  {
+   "id": "mons_mouton",
+   "name": "Mons Mouton",
+   "what": "the measured landing position of IM-2 Athena (6 March 2025)",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "source": {
+    "cited": "LROC featured image 1408, 'IM-2 Athena Seen Obliquely' (NASA/GSFC/Arizona State University)",
+    "url": "https://lroc.im-ldi.com/images/1408",
+    "quote": "ended up on its side within a 20-meter diameter crater (84.7906° S, 29.1957° E)",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04",
+    "how": "page opened by BACKEND with the gstack browser; the position is in the second caption"
+   }
+  },
+  {
+   "id": "haworth",
+   "name": "Haworth",
+   "what": "a candidate point by Haworth crater",
+   "lat": -86.80555,
+   "lon": 338.23425,
+   "source": {
+    "cited": "ICES-2024-211 (53rd International Conference on Environmental Systems, 2024)",
+    "url": "https://ttu-ir.tdl.org/server/api/core/bitstreams/1602811b-0ad5-4fff-b607-c9c77c99ba2f/content",
+    "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false,
+    "why_not": "the university repository answered 403 to curl and to the gstack browser on 4 Dec 2026; the paper has not been read by us"
+   }
+  },
+  {
+   "id": "connecting_ridge",
+   "name": "Connecting Ridge",
+   "what": "the ridge between Shackleton and de Gerlache; the site of all our other work",
+   "lat": -89.466667,
+   "lon": 223.333333,
+   "source": {
+    "cited": "Koebel, D., Bonerba, M., Behrenwaldt, D., Wieser, M., Borowy, C., Analysis of landing site attributes for future missions targeting the rim of the lunar South Pole Aitken basin, Acta Astronautica 80 (2012) 197-215, doi:10.1016/j.actaastro.2012.03.007",
+    "url": "https://doi.org/10.1016/j.actaastro.2012.03.007",
+    "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false,
+    "why_not": "the publisher's page and the ADS record refused the automated browser on 4 Dec 2026; a library record of the abstract, seen only through a search result, gives 89°28' S, 136°40' W and 1,947 m altitude (the position is the same; our 80 m model gives 1,944 m there)"
+   }
+  },
+  {
+   "id": "nobile_rim_1",
+   "name": "Nobile Rim 1",
+   "what": "a candidate point on the rim of Nobile crater",
+   "lat": -85.54419,
+   "lon": 37.6266,
+   "source": {
+    "cited": "ICES-2024-211 (53rd International Conference on Environmental Systems, 2024)",
+    "url": "https://ttu-ir.tdl.org/server/api/core/bitstreams/1602811b-0ad5-4fff-b607-c9c77c99ba2f/content",
+    "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false,
+    "why_not": "the university repository answered 403 to curl and to the gstack browser on 4 Dec 2026; the paper has not been read by us"
+   }
+  },
+  {
+   "id": "nobile_rim_2",
+   "name": "Nobile Rim 2",
+   "what": "a candidate point on the rim of Nobile crater",
+   "lat": -84.20156,
+   "lon": 60.69989,
+   "source": {
+    "cited": "Peña-Asensio, E., Neira-Acosta, A.-S., Sánchez-Lozano, J. M., Evaluating potential landing sites for the Artemis III mission using a multi-criteria decision making approach, arXiv:2406.19863v2 (the reference cites it as Peña-Asensio et al. 2025)",
+    "url": "https://arxiv.org/abs/2406.19863",
+    "quote": "the optimal point is at latitude 84°12'5.61\" S (-84.20156°) and longitude 60°41'59.61\" E (60.69989°)",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04",
+    "how": "full text (HTML, version 2) opened by BACKEND with the gstack browser; the sentence is in the abstract and the conclusions"
+   }
+  }
+ ],
+ "our_base": {
+  "id": "lunarhaul_base",
+  "name": "LunarHaul base (BASE of our terrain tile)",
+  "lat": -89.439,
+  "lon": 222.761,
+  "source": {
+   "cited": "tools/comms/earth_link.py HORIZONS_SITE; data/terrain/connecting_ridge (PGDA product 78 tile)",
+   "confirmed": true
+  }
+ },
+ "landings": [
+  {
+   "id": "im1_odysseus",
+   "name": "IM-1 Odysseus",
+   "what": "Intuitive Machines Nova-C lander, touched down 22 February 2024 (23:23:53 UTC); came to rest tipped over",
+   "date": "2024-02-22",
+   "lat": -80.13,
+   "lon": 1.44,
+   "published": {
+    "elevation_m": 2579,
+    "local_slope_deg": 12,
+    "note": "within a degraded one-kilometer diameter crater"
+   },
+   "source": {
+    "cited": "LROC featured image 1360, 'Intuitive Machines IM-1 On The Moon!' (M. Robinson, 26 February 2024)",
+    "url": "https://lroc.im-ldi.com/images/1360",
+    "quote": "Odysseus came to rest at 80.13°S, 1.44°E, 2579 m elevation, within a degraded one-kilometer diameter crater where the local terrain is sloped at a sporty 12°",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04"
+   }
+  },
+  {
+   "id": "im2_athena",
+   "name": "IM-2 Athena",
+   "what": "Intuitive Machines Nova-C lander, reached the surface 6 March 2025 near the centre of Mons Mouton; ended on its side in a 20 m crater",
+   "date": "2025-03-06",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "published": {
+    "note": "within a 20-meter diameter crater"
+   },
+   "same_as_point": "mons_mouton",
+   "source": {
+    "cited": "LROC featured image 1408, 'IM-2 Athena Seen Obliquely'",
+    "url": "https://lroc.im-ldi.com/images/1408",
+    "quote": "ended up on its side within a 20-meter diameter crater (84.7906° S, 29.1957° E)",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04"
+   }
+  }
+ ],
+ "landings_note": "Only landings whose measured position we read at a primary source are listed. The NSSDCA coordinate table (nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html) was opened on 4 Dec 2026: it was last updated on 6 March 2017 and has no polar landing. Planned missions have no measured position and are left out until a primary source gives one.",
+ "regions_names_source": {
+  "cited": "NASA Release 24-136, 'NASA Provides Update on Artemis III Moon Landing Regions', 28 October 2024",
+  "url": "https://www.nasa.gov/news-release/nasa-provides-update-on-artemis-iii-moon-landing-regions/",
+  "quote": "The refined candidate Artemis III lunar landing regions are, in no priority order: Peak near Cabeus B, Haworth, Malapert Massif, Mons Mouton Plateau, Mons Mouton, Nobile Rim 1, Nobile Rim 2, de Gerlache Rim 2, Slater Plain",
+  "confirmed": true,
+  "confirmed_on": "2026-12-04"
+ }
+}
