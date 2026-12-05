@@ -20,7 +20,7 @@ const once = (html, marker) => assert.equal(html.split(marker).length - 1, 1, `$
 
 test('E52: the largest stale-map hits after contact, now and as published before, from results/E52_map.json', { skip: !has('results/E52_map.json') && 'E52 missing' }, async () => {
   const { e52 } = await import('../lib/protocol-data.mjs');
-  const D = J('results/E52_map.json'), old = sup(D, 'rows'), html = page('protocol/index.html');
+  const D = J('results/E52_map.json'), old = sup(D, 'rows'), html = page('communication/index.html');
   assert.ok(old, 'a superseded_* block with rows');
   for (const o of ['hazards_first', 'oldest_first']) {
     const mx = rows => Math.max(...rows.filter(r => r.order === o).map(r => r.hits_after_contact_mean));
@@ -31,13 +31,13 @@ test('E52: the largest stale-map hits after contact, now and as published before
   // the date reaches the page flagged, as a number does, never as typed digits
   const date = e52('superseded_on'), [y, mo, d] = old.superseded_on.split('-').map(Number);
   assert.equal(value(date), `${d} ${new Date(Date.UTC(y, mo - 1, d)).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })} ${y}`);
-  assert.match(date, /data-flag="Modelled"/); assert.match(date, /superseded_on/);
+  assert.match(date, /data-kind="Modelled"/); assert.match(date, /superseded_on/);
 });
 
 test('E54: the lost-link values, the Earth ledger and awards against jobs, now and as published before', { skip: !has('results/E54_dtn.json', 'results/E54_ledger.json') && 'E54 missing' }, async () => {
   const { e54, compactE54 } = await import('../lib/protocol-data.mjs');
   // F-81: E54 keeps two blocks (b118, the code review; b120_b, the end of the window), so each "before" key names its block
-  const D = J('results/E54_dtn.json'), html = page('protocol/index.html');
+  const D = J('results/E54_dtn.json'), html = page('communication/index.html');
   const block = task => { const ks = Object.keys(D).filter(x => /^superseded_/.test(x) && x.endsWith(`_${task}`)); assert.equal(ks.length, 1, task); return D[ks[0]]; };
   const row = (doc, p, l) => doc.rows.find(r => r.protocol === p && r.loss === l);
   const sec = v => (v < 90 ? `${f(v, 1)}` : v < 5400 ? f(v / 60, 1) : f(v / 3600, 1));
@@ -87,7 +87,7 @@ test('E54: the lost-link values, the Earth ledger and awards against jobs, now a
 
 test('E55: the recent-replay trial, from results/E55_integrity.json replay_recent', { skip: !has('results/E55_integrity.json') && 'E55 missing' }, async () => {
   const { e55, compactE55 } = await import('../lib/protocol-data.mjs');
-  const D = J('results/E55_integrity.json'), L = D.replay_recent.loss, html = page('protocol/index.html');
+  const D = J('results/E55_integrity.json'), L = D.replay_recent.loss, html = page('communication/index.html');
   for (const [l, v] of Object.entries(L)) {
     for (const k of ['replays', 'replays_accepted', 'accepted_missed_original_inside_window', 'accepted_other']) assert.equal(value(e55(`replay_${k}@${l}`)), f(v[k], 0), `${k} at ${l}`);
     assert.equal(v.accepted_missed_original_inside_window + v.accepted_other, v.replays_accepted, `loss ${l} adds up`);
@@ -103,7 +103,7 @@ test('E55: the recent-replay trial, from results/E55_integrity.json replay_recen
 
 test('E56: the quiet-event recalls on /network/, from onset_context_and_fa_interval_b118', { skip: !has('results/E56_integrity.json', 'results/table_E56.csv') && 'E56 missing' }, async () => {
   const { nw } = await import('../lib/network.mjs');
-  const B = J('results/E56_integrity.json').onset_context_and_fa_interval_b118.sets, html = page('network/index.html');
+  const B = J('results/E56_integrity.json').onset_context_and_fa_interval_b118.sets, html = page('fault-detection/index.html');
   for (const d of ['cusum', 'chi2_step', 'net']) {
     const ev = B.ood[d].day.events.all;
     assert.equal(value(nw(`ood_before_${d}`)), f(100 * ev.share_alarm_in_60s_before, 1), d);

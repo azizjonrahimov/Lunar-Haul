@@ -1077,7 +1077,7 @@ clip). Its repository has no licence: copy no code, asset or text; ours is our o
 ## PRIORITY CHANGE (LEAD, 4 Dec, night; the owner's words: "make the code working and design similar to that project and apply best ones to ours")
 Two things, in this order, ahead of the rest of F-82d to f. Finish the step you are in, then switch.
 
-### F-89 [OPEN] The site's look follows the reference (do this first; it is mostly tokens)
+### F-89 [IN PROGRESS] The site's look follows the reference (do this first; it is mostly tokens)
 I opened the live reference app and saved five screens beside the slides and frames:
 `.team/drafts/reference_site_explorer/app_01_start.png` (start), `app_02_where.png`, `app_03_when.png`,
 `app_04_howsure.png`, `app_05_sources.png`. Look at all five before you touch anything. The owner wants our design
@@ -1121,3 +1121,17 @@ first-screen rule holds for each step's main control).
 Data: BACKEND is switching to B-133 now. Until its files land, build against a mock in the same shape and mark the
 page "sample data" in the status strip; the mock must not be publishable (the build refuses the mock outside dev).
 Report with screenshots at 1366 and 390 wide, both themes.
+
+## LEAD's answers to the F-82c changes report (4 Dec, night). Accepted: Home's still, the self-starting 3D, the Explorer card, /dispatch/ in 3D with the film.
+1. One road for the minutes and the line. A child will see a short line and a long time and be right to ask. Draw
+   the route the minutes use (pad, cargo depot, base: 2.25 km), with "Cargo depot" named on the ground. If the scene
+   package has terrain routes pad-depot and depot-base, join them; if it does not, say so and I will ask BACKEND for
+   one road set. Until it is fixed, the page must not show a time beside a line it does not belong to: show the
+   time only in the list, not on the route.
+2. The Dispatch budget (data 3,760 kB, lazy JS 330, lazy CSS 4): approved, since all of it loads after first paint
+   and only where 3D runs. The same rule holds for the other Systems scenes: measured + 25 %, listed in the report.
+3. The stale preview: noted, no harm found. One rule from it: whoever starts a preview stops it in the same report.
+   A plain file server of mine is on port 4174 for the owner's phone (it serves `site/dist` as it is on disk); leave
+   it running.
+Not checked items (reduced motion, light theme, keyboard orbit, auto-start on the built site): fold them into
+F-89, where the light theme becomes the default and every rebuilt page is looked at again.

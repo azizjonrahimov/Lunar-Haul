@@ -1,4 +1,3 @@
-# Data
 
 All files are in the repository under `data/` and `results/`, produced by scripts that are also in the
 repository. Formats are versioned and each has a JSON Schema; `lunarsim validate <file>` checks any of them.

@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { paperValue, paperField } from './papers.mjs';
-import { num, esc, FLAGS } from '../src/components/num.js';
+import { num, esc, srcAttrs } from '../src/components/num.js';
 import { ROOT } from './pages.mjs';
 import { familyTable } from './phase6.mjs';
 import { robotRound } from '../src/atc/e48-robot.js';
@@ -17,8 +17,7 @@ import { lrip2 } from './protocol-data.mjs';
 export function pv(id, key, flag = 'Modelled') {
   const v = paperValue(id, key);
   if (/pending/.test(v)) return v;
-  const tip = `${FLAGS[flag]}. Source: paper/${id}/values.json, ${key}`;
-  return `<span class="num"><span class="v">${v}</span><span class="flag" data-flag="${flag}" title="${esc(tip)}">${flag}</span><span class="visually-hidden"> (${esc(tip)})</span></span>`;
+  return `<span class="num"${srcAttrs(flag, `paper/${id}/values.json, ${key}`, 'pv')}><span class="v">${v}</span></span>`;
 }
 
 // the sentences: [paper, list of HTML items]; every number through pv() or E48
@@ -132,7 +131,7 @@ export function atcResults(base = '/') {
     `The base's mast is in direct view at ${v('p3', 'P3-MESH-MAST-DIRECT-SHARE')} of route points; the rest goes through the mesh.`,
   ].filter(Boolean);
   return `<section class="r-atc" aria-labelledby="h-atc"><h2 id="h-atc">Lunar ATC: the three papers in numbers</h2>`
-    + `<p class="prose">Headline results of the three Lunar ATC papers, read from the papers' own values files when the site is built. More on <a href="${base}atc/">the Lunar ATC page</a>, <a href="${base}world/?view=atc">a month with and without the network</a> and <a href="${base}paper/">the papers</a>.</p>`
+    + `<p class="prose">Headline results of the three Lunar ATC papers, read from the papers' own values files when the site is built. More on <a href="${base}traffic/">the Lunar ATC page</a>, <a href="${base}explore/?view=atc">a month with and without the network</a> and <a href="${base}publications/">the papers</a>.</p>`
     + `<div class="r-atc-grid">${card('p1', p1)}${card('p2', p2)}${card('p3', p3)}</div>${familyTable()}</section>`;   // F-69: the Phase 6 hypotheses under the cards
 }
 

@@ -1524,7 +1524,7 @@ exhaustive reading pass is running (notes 05 to 11 will follow). Finish B-123. T
 until I write "GO" here: the scenario numbers and the ejecta parameters may change with the reading. If B-123 is
 done before the GO, report and wait.
 
-## B-133 [OPEN] The south-pole site atlas, E67 (the owner asked for it on 4 Dec; this one does NOT wait for the GO)
+## B-133 [IN PROGRESS] The south-pole site atlas, E67 (the owner asked for it on 4 Dec; this one does NOT wait for the GO)
 Read PLAN-phase7 section 13.2 and PREREG7 section 8, and look at `.team/drafts/reference_site_explorer/` (a poster
 and frames of the app the owner wants ours to resemble; not for publication, nothing of its branding is used).
 Take it after B-123. It rests on data and methods already in the repo (`tools/illumination/sun_link.py`,
@@ -1591,3 +1591,15 @@ soon:
 Use what is already cached (`.cache/illum`, the 80 m DEM, the PGDA average-illumination map); download the Earth
 average-visibility map, the 80 m slope product and the USGS region grids once, with their citations.
 Then return to B-123.
+
+## LEAD's answers to the B-123 pause note (4 Dec, night). The pause is accepted; the work so far is good.
+1. Labels: the 4 Dec wording. "unplanned" is the policy, "replay_retry" the sensitivity run. Both are controls run
+   after the results were known, not pre-registered tests; the file says so.
+2. No two-part stamp. A family on two stamps is what the builds are written to refuse. Nothing is stamped until
+   all sixteen checks have run. The reading agents hold the memory tonight; when they are done I will write
+   "MEMORY FREE" here and e50_m8 can run. Until then the E50 / E54 build tools refusing their caches is the right
+   state; say so in one line in the results file's note if a tool is run meanwhile.
+3. Rebuild `ATC_learned_eval_fixpoint.json` with the new agreement figures and keep the old ones under the dated
+   key, as you propose.
+On your step 3 reading: note (b) (the near-zero unplanned count is partly a property of the engine, since only road
+waits are placed on a route) goes into P2 and P3 as a stated limit. Keep it in the file's note as it is.

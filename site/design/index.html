@@ -6,24 +6,103 @@
 <title>Design system · LunarHaul</title>
 <meta name="description" content="Development page: the Phase 4 instrument theme and UI components of LunarHaul, with a live contrast check.">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
-<script>try { var t = localStorage.getItem('lunarsim.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<!--@boot-->
 <script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
 <script type="module" src="/src/design/main.js"></script>
 </head>
 <body>
 <!--@header-->
-<main id="main">
+<main id="main" data-glossary>
   <div class="wrap">
     <header class="page-head">
       <p class="ui-label">Development page · not in the navigation</p>
-      <h1>Design system v2</h1>
-      <p>The parts every Phase 4 3D page is built from, shown in the dark instrument theme and in the reading theme,
-        with a contrast table computed live from the CSS variables. The vehicle numbers come from the vehicle
-        catalogue, as on every 3D page.</p>
+      <h1>Design system</h1>
+      <p>First the Phase 7 system every rebuilt page uses: tokens, then components. Below it, the parts of the 3D
+        instrument pages from Phase 4, and a contrast table computed live from the CSS variables in this browser.</p>
     </header>
   </div>
+
+  <section class="d-sec wrap" aria-labelledby="h-p7" id="phase7">
+    <h2 id="h-p7">Phase 7: tokens</h2>
+    <p class="prose">One place for every value: <code>src/styles/tokens.css</code>. Dark is the default theme, light is kept
+      (the button in the header switches). One accent colour. A page uses tokens only, never a raw colour or size.</p>
+    <div class="d-grid">
+      <div class="d-card"><h3>Colour</h3>
+        <ul class="d7-sw">
+          <li><i style="background:var(--bg)"></i><code>--bg</code> page</li>
+          <li><i style="background:var(--bg-2)"></i><code>--bg-2</code> footer, bands</li>
+          <li><i style="background:var(--surface)"></i><code>--surface</code> cards</li>
+          <li><i style="background:var(--surface-2)"></i><code>--surface-2</code> raised parts</li>
+          <li><i style="background:var(--ink)"></i><code>--ink</code> text</li>
+          <li><i style="background:var(--ink-2)"></i><code>--ink-2</code> second-level text</li>
+          <li><i style="background:var(--ink-3)"></i><code>--ink-3</code> labels</li>
+          <li><i style="background:var(--accent)"></i><code>--accent</code> the one accent</li>
+          <li><i style="background:var(--accent-soft)"></i><code>--accent-soft</code> accent wash</li>
+          <li><i style="background:var(--warm)"></i><code>--warm</code> cargo, heat (in figures)</li>
+        </ul></div>
+      <div class="d-card"><h3>Type</h3>
+        <p class="d7-t" style="font:700 var(--fs-display)/1.05 var(--font-display)">Display</p>
+        <p class="d7-t" style="font:700 var(--fs-h2)/1.15 var(--font-display)">Heading two</p>
+        <p class="d7-t" style="font-size:var(--fs-lead);color:var(--ink-2)">Lead: the line under a headline.</p>
+        <p class="d7-t">Body: sixteen pixels, line height 1.6.</p>
+        <p class="d7-t eyebrow">Eyebrow · micro</p>
+        <p class="d7-t" style="font:700 2rem/1.1 var(--font-num)">16.2 h</p></div>
+      <div class="d-card"><h3>Space, corners, depth, motion</h3>
+        <p class="d7-sp" aria-label="Spacing steps s-1 to s-9"><i style="width:var(--s-1)"></i><i style="width:var(--s-2)"></i><i style="width:var(--s-3)"></i><i style="width:var(--s-4)"></i><i style="width:var(--s-5)"></i><i style="width:var(--s-6)"></i><i style="width:var(--s-7)"></i><i style="width:var(--s-8)"></i><i style="width:var(--s-9)"></i></p>
+        <p class="d7-boxes"><span style="border-radius:var(--radius)">10</span><span style="border-radius:var(--radius-panel)">16</span><span style="border-radius:var(--radius-lg)">24</span><span style="border-radius:var(--radius-pill)">pill</span></p>
+        <p class="d7-boxes"><span style="box-shadow:var(--e-1)">e-1</span><span style="box-shadow:var(--e-2)">e-2</span><span style="box-shadow:var(--e-3)">e-3</span></p>
+        <p class="small">Motion: 120, 220 and 420 ms on one easing curve; all three drop to zero when the visitor asks for reduced motion.</p></div>
+    </div>
+  </section>
+
+  <section class="d-sec wrap" aria-labelledby="h-p7c">
+    <h2 id="h-p7c">Phase 7: components</h2>
+    <p class="prose no-terms">Every rebuilt page is made of these parts and nothing else. The header (three menus, the
+      Simple and Details switch, the theme button) and the footer with the honest sentence are on this page already.</p>
+
+    <h3>Hero</h3>
+    <div class="hero7"><div class="stack">
+      <p class="eyebrow">Section · Page name</p>
+      <h1 class="d7-h1">One question or one plain statement?</h1>
+      <p class="lead">One line that a twelve-year-old can read. The figure comes right after it.</p>
+    </div></div>
+
+    <h3>3D stage frame</h3>
+    <p class="stage-q">The question the figure answers</p>
+    <div class="stage">
+      <p class="stage-say">A still picture shows first. The 3D scene fades in over it when it is ready.</p>
+      <button class="hotspot" type="button" style="left:62%;top:55%" aria-label="A hotspot: opens a short note about this spot"></button>
+      <div class="stage-ui"><button class="btn" type="button" aria-pressed="true">Day</button><button class="btn" type="button" aria-pressed="false">Night</button></div>
+    </div>
+    <p class="means"><b>What this means:</b> one short line under the figure says what the visitor just saw.</p>
+
+    <h3>Fact cards (three at most) and where a number comes from</h3>
+    <p class="small no-terms">Point at a number, tab to it or tap it: a small note says where it comes from. The build stops on a number with no source.</p>
+    <!--@facts:dispatch-->
+
+    <h3>Finding card</h3>
+    <ul class="findings">
+      <li class="finding"><p class="eyebrow">Sharing</p><h3>Shared rovers cut the wait</h3><p>One plain sentence on what we found and why it matters.</p><a class="more" href="<!--@base-->findings/">See how we know</a></li>
+      <li class="finding"><p class="eyebrow">Traffic</p><h3>A second example card</h3><p>Six of these make the Findings page. Three make Publications.</p><a class="more" href="<!--@base-->findings/">See how we know</a></li>
+    </ul>
+
+    <h3>Stepper</h3>
+    <ol class="steps">
+      <li><h3>First</h3><p>Four or five short steps.</p></li>
+      <li><h3>Then</h3><p>One idea in each.</p></li>
+      <li><h3>Last</h3><p>Two lines at most.</p></li>
+    </ol>
+
+    <h3>Expander, glossary term, buttons</h3>
+    <details class="deeper"><summary>Go deeper: the rest of the story<span class="hint">a short read</span></summary>
+      <div class="deeper-body"><p>Text in here is closed by default and is not part of the page's 350 words. It keeps the same plain words.</p>
+        <p class="details-only">This paragraph shows only at Details depth.</p></div></details>
+    <p>A glossary word is marked on its first use on a page, like rover here: point at it, tab to it or tap it.</p>
+    <p class="chips"><a class="btn primary" href="#phase7">Main action</a> <a class="btn" href="#phase7">Second action</a></p>
+  </section>
 
   <section class="d-sec" aria-labelledby="h-inst">
     <div class="wrap">

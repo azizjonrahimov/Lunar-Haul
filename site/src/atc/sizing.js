@@ -1,7 +1,7 @@
 // /atc/ section 3 (F-72: split from main.js and loaded when the section comes near, for the page's script budget):
 // what Lunar ATC puts inside each vehicle, from B-81's sizing (E48) and B-105's per-robot timing and measured memory.
 import { h } from '../ui/index.js';
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 import { num, esc, fmt } from '../components/num.js';
 import { robotRound } from './e48-robot.js';
 import { sizingHtml, sm } from './sizing-note.js';   // F-81: section 3's text, pure so a test reads it as rendered
@@ -61,7 +61,7 @@ function cell(S, key, k) {
   if (key === 'power') return num({ value: C.power_w.value, unit: ' W', digits: 0, flag: C.power_w.flag, source: `${SZ}: ${p}.power_w` });
 }
 function insideTable(S) {
-  const head = h('tr', {}, h('th', { scope: 'col' }, 'What'), ...CLASSES.map(([c, id]) => h('th', { scope: 'col' }, c, h('br'), h('a', { class: 'small', href: `${BASE}vehicles/?v=${id}&atc=1${id === 'atc_computer' ? '&view=cutaway' : ''}` }, 'see it in 3D'))));
+  const head = h('tr', {}, h('th', { scope: 'col' }, 'What'), ...CLASSES.map(([c, id]) => h('th', { scope: 'col' }, c, h('br'), h('a', { class: 'small', href: `${BASE}fleet/?v=${id}&atc=1${id === 'atc_computer' ? '&view=cutaway' : ''}` }, 'see it in 3D'))));
   const rows = ROWS.map(([label, fn, kind]) => h('tr', {}, h('th', { scope: 'row' }, label), ...CLASSES.map(([c, , k]) => typeof fn === 'function'
     ? h('td', {}, fn(c), ' ', h('span', { class: 'atc-tag atc-design' }, 'our design'))
     : S && k ? h('td', { html: cell(S, fn, k) })

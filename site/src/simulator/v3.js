@@ -283,7 +283,7 @@ $('openWorld').addEventListener('click', () => {
   if (!replay.tr) return;
   try { localStorage.setItem('lunarsim.worldTrace', JSON.stringify(traceToJson(replay.tr))); }
   catch (e) { $('rstatus').textContent = 'This browser would not store the trace (storage full or blocked); use "Export this trace" and load the file in the 3D world instead.'; return; }
-  location.href = BASE + 'world/trace/?from=simulator';
+  location.href = BASE + 'explore/replay/?from=simulator';
 });
 $('exportTrace').addEventListener('click', () => {
   if (!replay.tr) return; const m = replay.tr.meta || {};

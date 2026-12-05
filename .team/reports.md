@@ -12011,3 +12011,202 @@ Sentences this would change (no printed value moves):
   holds from x0.2 to x5. The efficiency loss of the auction against the marketplace depends strongly on the value of time (about
   0 at x0.2, 13-36 % at x1, 100-220 % at x5). No printed value moves. Clauses 1 and 2 (the deviations) were not swept: that is the
   full design.
+
+## F-82a DONE 18:13 (FRONTEND, 4 Dec) | the map of the work for the Phase 7 site | no code changed yet
+**Where each current section goes** (K = kept on the page, G = behind "Go deeper", D = download only, X = dropped)
+| old page | its sections | new home |
+|---|---|---|
+| / | hero; three results; what it is; what is new; try it; credits | Home: K hero as the diorama with one sentence; K three numbers; "what it is" becomes four steps; "what is new" moves to Findings; K entry chips; credits to the footer and About |
+| /world/ | 3D year; text version; 20-seed table; with/without the network | Moon Base Explorer: K the 3D view and the text twin (collapsed); G the 20-run table; the with/without pair moves to Traffic Control (G) |
+| /stories/ (5) | list; one stage per story | Explorer: K as "Guided tours" (`/explore/?tour=<id>`), same story data |
+| /world/trace/ | trace viewer | unlisted tool at `/explore/replay/`, opened by Mission Planner's "Watch this year in 3D" (question 1) |
+| /atc/ | 1 three parts; 2 what Earth still does; 3 inside each vehicle; 4 how the market works; 5 safety program (sandbox) | 1 and 5: Traffic Control (K, the narrow road and the pad ring are the two scenes; the 12-encounter sandbox G); 4: Cargo Dispatch (K, the main scene); 2: Rover Communication (K as the Earth-link switch); 3: Fleet (G; sizing table D) |
+| /protocol/ | 8 problems | Rover Communication: K "behind the hill" (main scene, relay), K "what a rover says", K "what time is it"; G "where am I", "catching up on the map", "who has flown what"; "a rover breaks down" to Cargo Dispatch (G); "is that report true" to Fault Detection (K) |
+| /network/ | finding; training; two minutes of data; against simple tests; real data; where it runs | Fault Detection: K the drifting dot and three numbers; G all six (the loss landscape first) |
+| /vehicles/ | viewer; parts; properties | Fleet: K turntable, three facts, person for scale, the four view modes, compare sizes; parts and properties show at Details depth |
+| /lab/, /lab/lander/, /lab/rover/ | hub; fly it, recorded descents, telemetry, reward rules, Monte Carlo, policies, constants; same pattern for the rover | X the hub (the Simulators menu replaces it). Landing / Driving Simulator: K fly or drive it, the 3D replay, a short telemetry strip; G reward rules, Monte Carlo, policies, learned driver, tables, constants |
+| /simulator/ | scenario, fleet, environment, results, compare | Mission Planner: K with a short intro; advanced fields at Details depth; v2 stays at its old address |
+| /results/ | every figure and table, the hypothesis table | Findings: six cards; each card's figure G; tables and the hypothesis table D (CSV/JSON links), shown at Details depth only |
+| /paper/ | P1 to P3 with claim tables; v2, v3, R-1 | Publications: three cards (title, two sentences, PDF); earlier papers in one expander; the claim tables stay in the papers (X from the page) |
+| /method/, /verification/, /verify/, /data/ | method text and pipeline; 240+ check rows; downloads | Our Approach: five steps with one picture each (real terrain, model the vehicles, run many years, check the code twice, publish everything); "All checks" expander loads the rows on demand, JSON/CSV links; data list as downloads |
+| /about/, /changelog/ | who, why, how made, motion, credits, contact; versions | About: K who, why, credits, the glossary; G how the site is made, motion and accessibility, what changed |
+| /research/earth-sky/ | 4 figures | Rover Communication: figure 1 (Earth's path over the skyline) as a "Go deeper" block and a tour stop; figures 2 to 4 D, with the paper link |
+
+**Redirects** (each old address serves a small page: `<meta http-equiv="refresh">`, a canonical link, a plain link, and a script that keeps `?query` and `#anchor`):
+/world/ → /explore/ · /world/trace/ → /explore/replay/ · /stories/ → /explore/?tour= (the `?s=<id>` becomes `?tour=<id>`) · /atc/ → /traffic/ (anchors `#market`, `#inside` go to /dispatch/, /fleet/) · /protocol/ → /communication/ · /network/ → /fault-detection/ · /vehicles/ → /fleet/ (keeps `?v=&view=`) · /lab/ → /simulators/landing/ · /lab/lander/ → /simulators/landing/ · /lab/rover/ → /simulators/driving/ · /simulator/ → /simulators/mission/ (/simulator/v2/ and /simulator/engine/ stay where they are: the built v2 page and the engine files) · /results/ → /findings/ · /paper/ → /publications/ · /method/, /verification/, /verify/, /data/ → /approach/ (`#checks`, `#data`) · /changelog/ → /about/#changes · /research/earth-sky/ → /communication/#earth-sky.
+Repo links found: only the schema `$id`s (`…/Lunar-Haul/schemas/…`, files not pages, untouched) and one test URL to `/simulator/engine/sim.js` (stays). Papers and README are searched again in F-82b before the old pages go.
+
+**Components** (`site/src/styles/` tokens + `site/src/ui/`): header with two menus (Systems, Simulators, About make three; see question 2) · footer with the honest sentence · hero (headline, one line, figure slot) · fact card (one number, one line) · finding card · glossary term (tooltip on first use, list on About) · source popover (replaces the flag chip; `num()` still throws on a number with no source) · depth toggle (Simple / Details, localStorage in try/catch) · stepper (four or five steps) · expander ("Go deeper", lazy content) · 3D stage frame (still image first, GPU tier, reduced motion, pause) · hotspot · scene controls (segmented, slider, switch) · redirect page. Tests: page height at 1366 px and word count (default depth), reading grade per page, no banned word in default text, every old address redirects.
+
+**Questions for LEAD**
+1. /world/trace/: keep it as the unlisted `/explore/replay/` (Mission Planner needs it), or drop it?
+2. The brief says "header with the two menus", the nav has three (Systems, Simulators, About). I build three.
+3. The length and reading tests: I count the text a visitor sees at Simple depth with every "Go deeper" closed. Text inside a closed expander is checked for banned words and grade too, but not counted in the 350 words. Details-only text is exempt from the grade. Say if you want it stricter.
+4. The name "Lunar ATC": I use "Traffic Control" in headings and name "Lunar ATC" once on that page as the papers' name for it.
+5. New page budgets: I add entries at measured + 25 % (the file's own rule) and list them in the report for your word.
+Nothing needed from BACKEND yet.
+
+## F-82b DONE 19:15 (FRONTEND, 4 Dec) | the design system, navigation, depth, sources, glossary, honest line, redirects, tests
+
+**What is in place.** Every page now has the new header (Explore · Systems ▾ · Fleet · Simulators ▾ · Findings · About ▾, the Simple/Details switch, the theme button) and the new footer with the honest sentence, word for word. Dark is the default theme, light is kept. Flag chips are gone from every page: a number carries its kind and source as attributes and a small "Where this comes from" note opens on hover, focus or tap. The build still stops on a number with no source (`num()`, `dateNum()`, `pv()`, `srcAttrs()` throw). The 12 pages that map one to one are at their new addresses with their old content (rebuilt in F-82c to f); every old address is a small redirect page that keeps `?query` and `#anchor`. One page is built to the new rules as the pattern for the rest: **/dispatch/** (Cargo Dispatch).
+
+**Files changed** (all under `site/` unless said)
+- New: `lib/site-map.mjs` (pages, nav, redirects, the one list everything reads), `lib/glossary.mjs`, `content/glossary.json` (27 terms), `src/styles/components.css`, `src/styles/blocks.css`, `src/blocks.js`, `src/ui/popover.js`, `dispatch/index.html`, `src/dispatch/{main.js,bids.js,dispatch.css}`, `tests/site-map.test.mjs`, `tests/site-pages.test.mjs`, `tests/site-length.test.mjs`, `tests/lib/site-text.mjs`.
+- Rewritten: `src/styles/tokens.css` (colour, type, space, radii, elevation, motion; dark default, light under `data-theme="light"`), header/footer/boot in `lib/pages.mjs`, `src/components/num.js` (no chip; `srcAttrs`), `src/main.js` (depth switch; the popover and the figure tools load on first use).
+- Moved (plain file moves, no git): `world/`→`explore/`, `world/trace/`→`explore/replay/`, `atc/`→`traffic/`, `protocol/`→`communication/`, `network/`→`fault-detection/`, `vehicles/`→`fleet/`, `lab/lander/`→`simulators/landing/`, `lab/rover/`→`simulators/driving/`, `simulator/`→`simulators/mission/`, `results/`→`findings/`, `paper/`→`publications/`, `method/`→`approach/`. Deleted: `lab/index.html`, `changelog/index.html`, `data/index.html` (their text now sits on /about/#changes and /approach/#data). Data folders under `public/` keep their old paths.
+- Edited: `vite.config.js` (markers `<!--@boot-->`, `<!--@honest-->`, `<!--@facts:name-->`, `<!--@glossary-->`; redirect pages written at build and served in dev), `src/styles/base.css`, `src/home-hero.css`, `lib/results-atc.mjs`, `src/components/date-num.js`, `src/ui/chip.js`, page links in 404, home, the moved pages, `content/*.md`, `about/index.html`, `approach/index.html`, `design/index.html` + `src/design/*` (the Phase 7 tokens and components written down), `404.html`.
+- Older tests pointed at the moved pages and the new number markup (`data-kind` in place of the chip): `tests/f71…f81`, `papers-proved`, `protocol-data`, `realdata`, `results-atc`. No assertion was dropped; one was added (a date with no source is refused).
+- `tools/ci/budgets.json`: page keys renamed to the new paths; entries for the three deleted pages removed; one new entry (below).
+
+**Tests.** `node --test site/tests/*.test.mjs`: 114 of 114 pass (12 of them new). `tools/ci/budgets.py pages`: OK. The new tests:
+- `site-map`: 14 pages exist; nav reaches every page; every old address redirects to a real page and keeps query and anchor (the redirect script is run against a fake `location`); the honest sentence is in the footer verbatim; a number without a source is refused and has no chip; glossary rules; the Dispatch bids follow the road graph and the catalogue.
+- `site-pages` (built HTML): every page has the honest sentence, the new nav, no unreplaced marker; every redirect page exists; each rebuilt page: ≤ 350 words at Simple depth, reading grade ≤ 8, sentences ≤ 20 words, none of the banned words (also inside "Go deeper"), no chip.
+- `site-length` (headless Chrome at 1366 px): each rebuilt page ≤ 2,800 px tall (Home 2,400), ≤ 350 visible words including text written by scripts, no banned word, no console error, no sideways scroll; `/vehicles/?v=MK1` really lands on `/fleet/?v=MK1`.
+- A page is held to the length and reading rules once it has `rebuilt: true` in `lib/site-map.mjs`. Today: 1 of 14 (/dispatch/: 2,426 px, 305 visible words, grade 2.1, longest sentence 18 words). The test prints the pages still to do, so the count cannot be missed.
+
+**How to check** (`cd site && npm run build && npx vite preview --port 4173`)
+1. http://localhost:4173/dispatch/ : pick a load, "Take the winner away", "Send it". Point at a number in the three fact cards (the note names the file), Tab to a dotted word (its meaning opens; Esc closes). Switch Simple/Details in the header (the "±" and the technical note appear; reload keeps the choice). Theme button: light and dark. 390 px: no sideways scroll, the menu lists all pages.
+2. Old addresses: /vehicles/?v=MK1 → /fleet/?v=MK1, /atc/#market → /dispatch/, /atc/#sandbox → /traffic/#sandbox, /data/ → /approach/#data, /changelog/ → /about/#changes, /paper/#p2 → /publications/#p2, /lab/ → /simulators/landing/. All checked in the browser.
+3. http://localhost:4173/design/ : "Phase 7: tokens" and "Phase 7: components", then the contrast table: 230 of 230 pairs pass (it now also checks text on the card and footer surfaces, both themes).
+4. Checked in the gstack browser at 1366 px, no console error and no sideways scroll: /, /explore/, /dispatch/, /traffic/, /communication/, /fault-detection/, /fleet/, the three simulators, /findings/, /publications/, /approach/, /about/, /design/, /verification/, /research/earth-sky/, 404. /account/ logs one refused connection to the local service on :8800, as before. Frame time with the new header: Explorer 16.7 ms, Landing 16.7 ms, Driving 19.2 ms, Mission Planner 16.5 ms (headless, this machine while two other sessions run).
+
+**Budgets.** No existing budget was raised. Two pages went over when the new shared CSS arrived; I brought them back under by moving page-only styles out of the shared sheet and loading the popover and figure tools on first use. One new entry, at measured + 25 %:
+| page | JS | CSS | data | lazy | fonts |
+|---|---|---|---|---|---|
+| dispatch/index.html, measured | 6.6 | 7.7 | 9.4 | 1.3 | 100.4 |
+| dispatch/index.html, budget | 9 | 10 | 12 | 2 | 126 |
+Close to their limit, for your eye: simulators/landing CSS 10.0 of 10, communication CSS 10.7 of 12, fault-detection CSS 9.3 of 10.
+
+**Redirects still pending** (the old page is still served until its content moves): /stories/ (F-82c), /research/earth-sky/ (F-82d), /verification/ (F-82f). F-82g ends with none pending; the test prints the list on every run.
+
+**Reference look** (gstack browser): NASA "Moon Base" and "Moon Base Phases", and the Science Museum's "Space stories". What I take: one full-width scene with one big title and one short paragraph; jump links to the three phases right under the hero; story cards with a picture and a five-word title; large lead type. What I leave: their logos, their type, their photos, and the length (NASA's phases page is 4,500 words and 23,000 px).
+
+**Notes**
+- Rules LEAD added are in the tests: banned words are checked at Simple depth and inside "Go deeper"; `.details-only` text is left out of that check; a code can appear only in the source note.
+- The Systems menu takes more items without change (it is a list in `lib/site-map.mjs`); the nav test compares the menu with the page list, so a new page cannot be left out of the menu.
+- The home page and the 12 moved pages still carry their old words (tested, modelled, codes). That is the work of F-82c to f; the rebuilt-page test will hold each one as it is done.
+- Repo search for links to old site addresses in README, papers and docs: none found.
+- CI: the length test needs Chrome (GitHub's ubuntu runner has it at `/usr/bin/google-chrome`); with `CI` set and no browser it fails, it does not skip.
+
+**Needs from BACKEND:** nothing yet.
+**Questions for LEAD:** none. Next: F-82c (Home and the Explorer), after re-reading the inbox for F-83 to F-87.
+
+## F-82c DONE 20:06 (FRONTEND, 4 Dec) | Home and the Moon Base Explorer rebuilt; guided tours replace Stories; first-screen rule in the tests
+
+**Files changed** (all under `site/` unless said)
+- Home: `index.html` (rewritten), `src/home-hero.js`, `src/home-hero-3d.js`, `src/home-hero.css` (rewritten), `lib/pages.mjs` (`facts('home')`).
+- Explorer: `explore/index.html` (rewritten), `src/world/v2.js`, `src/world/v2.css`, `src/world/tours.js` (new), `src/world/plan-v2.js`, `src/world/v2-scene.js` (`setPackage(..., { siteLabel })`: plain place names, a name can be a button).
+- Shared: `src/scene/places.js` (new: the one list of plain place names), `src/styles/blocks.css`, `lib/site-map.mjs`, `scripts/prepare-data.mjs` (comments only).
+- Dispatch, your point 2 only: `dispatch/index.html`, `src/dispatch/main.js`, `src/dispatch/dispatch.css` (the buttons now sit at the foot of the stage).
+- Tests: `tests/site-length.test.mjs` (first-screen rule), `tests/site-map.test.mjs` (tours).
+- Deleted: `stories/index.html`, `src/stories/stories.js`, `src/stories/stage.js`, `src/stories/stories.css` (the page is now a redirect).
+- `tools/ci/budgets.json` (page entries; see Budgets).
+
+**What is there**
+- Home: the question "How does cargo move around a Moon base?", one sentence on what LunarHaul is, one stage, six buttons (Landing pad, Lander, Rover, Home base, Power station, The Sun: press one, get one sentence), "What this means", four steps that link to the Systems pages, three numbers with their source, "Try it yourself". First paint is the still. On graphics tier 2 or better a "Watch it in 3D" button loads the base on the real terrain (the second-phase year playing, every place named on the ground, slow turn, drag to look, Pause); the six buttons then also fly the camera or follow a lander or a rover. Tiers 0 and 1, Save-Data: the still stays and the buttons still give their sentences.
+- Explorer: "Fly around the Moon base". First screen: the 3D view (520 px tall at 1366), one line that says what is happening, five tours, five places to look at, Play. Everything else is under "Go deeper": More controls (speed, timeline, follow, compare, link to this moment, the 14 years of the gallery), This moment in words (the text version), One month with and without the rover network (the old trace pair), How this picture is made.
+- Tours (`src/world/tours.js`): A landing, Sharing rovers, Pad distance, Earth out of sight, A month alone. Four steps each, one or two sentences a step, Back / Next / End. A step moves the year and the camera and, where needed, loads another year. Numbers come from the resolved story files (`story-data/<id>.json`) and carry "Where this comes from". Address: `/explore/?tour=<id>`; the old `/stories/?s=<id>` lands there. The landing-pilot story (`learned-landing`) opens the landing tour; its subject belongs to the Landing Simulator page (F-82e).
+- Place names everywhere on these two pages (3D labels, flat map, text): Home base, Landing pad, Second pad, Power station, Oxygen plant, Building site, Cargo depot, Science site, Dark crater.
+
+**Tests** (`cd site && npm run build`, then `node --test site/tests/*.test.mjs` from the repo root): 115 of 115 pass.
+- New rule from your review, in `site-length`: on each rebuilt page the buttons of the main figure (inside `[data-controls]`) end within 850 px at 1366 wide and within 780 px at 390 wide, and the page does not scroll sideways at either width.
+- Measured: `/` 2,220 px tall, 214 visible words, controls end at 839 px (1366) and 683 px (390). `/explore/` 1,621 px, 137 words, 776 px and 705 px. `/dispatch/` 2,136 px, 294 words, 803 px and 766 px.
+- Reading: `/` grade 2.5, longest sentence 14 words; `/explore/` grade 1.8, 16 words; `/dispatch/` grade 2.3, 18 words; the 20 tour steps grade 2.1.
+- New test for the tours: every old story id opens a tour, every step is at most two sentences of at most 20 words with no banned word, every number exists in the story file with a source, every year a tour names is in the gallery.
+- Rebuilt pages: 3 of 14 (Home, Explorer, Dispatch).
+
+**How to check** (`cd site && npm run build && npx vite preview --port 4173`)
+1. http://localhost:4173/ : press the six buttons; on a machine with a real GPU press "Watch it in 3D", then the buttons again (the camera flies), then Pause. To force it elsewhere: `/?tier=2`.
+2. http://localhost:4173/explore/ : press a tour button (it loads the base and starts), Next, Back, End the tour; point at a number in a step.
+3. http://localhost:4173/stories/?s=sharing-rovers : lands on `/explore/?tour=sharing-rovers`, says "Press Start to begin the tour", and loads that tour's year, not the default one.
+4. Both pages at 390 px: the button rows scroll sideways and stay in the first screen.
+
+**What I checked in the gstack browser, and what I did not**
+- Seen working: Home at 1366 (dark and light) and 390; Home in 3D with `?tier=2` (labels on the ground, Home base / Rover / Lander / The Sun buttons, Pause shown); Explorer at 1366 and 390; the landing tour steps 1 to 3 (it uses a landing in daylight); the sharing tour steps 1 to 3 from the old story address, with the year changing at step 3 and the source note opening on the number; keyboard focus moving to Next when a tour starts. No console error from these pages (three 400 errors in the shared console belong to another session's tab, requests to nasa.gov).
+- Not clicked through in the browser: the tours Pad distance, Earth out of sight and A month alone (their texts, numbers and years are covered by the source test only); step 4 of the two tours I ran; reduced motion.
+- Frame time: I cannot show 60 fps from here. The test browser draws with software graphics (SwiftShader, no GPU): the Explorer runs at about 333 ms a frame while the year plays and 16.4 ms when paused; Home in 3D at the forced tier ran at about 667 ms a frame. The 16.7 ms figures in my F-82b report were taken in this same browser and were most likely idle frames, so please do not read them as proof either. This needs one look on a machine with a GPU.
+
+**Budgets.** No budget was raised. `stories/index.html` entry removed (the page is a redirect). `index.html`: lazy list renamed to the chunks the build now makes (measured JS 3.1 of 5, CSS 7.0 of 10, data 3,155.9 of 3,315, lazy 261.7 of 275, lazy CSS 3.6 of 5). `explore/index.html`: the first year loaded now depends on the address, so that year moved from the base list into the variants (plain, `?view=atc`, five `?tour=`); measured JS 22.3 of 25, CSS 11.8 of 15, data 4,262.5 of 4,420 (heaviest: `?view=atc`), lazy 260.3 of 265. A tour's later years load on Next, like a pick from the gallery, and are not in the at-load lists; a tour link loads its own first year instead of the default one so that it stays inside the old limit.
+
+**Not done yet, so nobody is surprised**
+- `/dispatch/` is still the flat map. Your points 1, 3 and 4 (3D on the terrain, every place labelled, the "Send it" film) are my next step, before the other Systems pages. Point 2 is done and tested.
+- The home still has no labels on it; without 3D the six buttons give sentences only.
+- Home no longer carries the credits block or the "delay by rule" figure. The terrain credit is on About; the figure belongs to Findings (F-82f).
+- Redirects still pending: `/research/earth-sky/` (F-82d), `/verification/` (F-82f).
+
+**Needs from BACKEND:** nothing.
+**Questions for LEAD**
+1. Rover labels in the 3D view still read "LTV 1", "HAUL 3". Keep the class codes, or use plain names (for example "Rover 1", "Hauler 3")?
+2. The trace pair "One month, with and without the rover network" sits under "Go deeper" on the Explorer for now. Should it move to Traffic Control in F-82d?
+
+## B-123 PAUSED 21:12 (clean stop for B-133 cut 1; steps 1 to 3 done, step 4 half checked and nothing stamped, step 5 not written)
+**Where I stopped, in one line:** the code and its tests are final and pass (64 of 64 in the nine test files below), `results/E54_lost_link_engine.json` exists, 7 of 16 reproduction checks passed, no cache or results file has been re-stamped, the learned-bid table has not been rebuilt.
+
+**Files changed.** `lunarsim/atc/learned.py` (the patch), `lunarsim/atc/roads.py` (opt-in `lost_link`), `lunarsim/engine.py` (`_abort_job`, event `RELEASE`, held items), `lunarsim/atc/regimes.py` (a segment may carry a sixth element), `tools/atc/train_bid.py` (the fixed-point table keeps the old agreement block). New: `tests/test_learned_collect_fixpoint.py`, `tests/test_roads_lost_link.py`, `tools/atc/b123_ll_engine.py`, `tools/atc/b123_agreement.py`, `tools/atc/restamp_pr6.py`, `results/E54_lost_link_engine.json`. No existing results file changed.
+
+**Step 1 (learned.py).** The test fails on the old code (fixed point, 60 days: 367 jobs against 365, urgent wait 3.43 h against 2.00 h) and passes after the patch. The stored agreement figures did come from collecting runs with the defect, so I reran them: 90 runs (hand, mlp, linear x seeds 1-30, 30 % load). All 90 collecting runs now equal their outcome runs in every stored value (0 of 90 did before). Values that move, pooled held-out agreement at 30 %: hand 0.8840 -> 0.8840 (groups 79,074 -> 79,088), mlp 0.8638 -> 0.8633 (79,027 -> 79,205), linear 0.7028 -> 0.7072 (75,423 -> 75,658). No outcome value moves. NOT yet written into `results/ATC_learned_eval_fixpoint.json`: that happens after the bid_fixpoint cache is stamped (`b123_agreement.py apply`, then `train_bid.py --fixpoint table`; the old figures stay in the file under a dated key).
+
+**Step 2 (e2).** `Scenario.p5["roads"]["lost_link"] = {"mode": "unplanned" | "replay_retry", "t_hold_s": 600, "return_speed_factor": 0.5, "lease_h": 1.0}`, default None. Counters `road_ll_returns`, `road_ll_return_h`, `road_ll_reauctioned_items` plus six more (docstring of roads.py). 13 tests: default off identical and the abort path never entered; hand-built cases for each mode; the authorised retry; items unloaded before the decision are delivered; release at the lease with `t_ready` unchanged; conservation in whole runs of both modes; repeatable.
+
+**Step 3 (runs), 30 seeds, paired, E54's scenario.** The plain arm equals E50's cached run on all 30 seeds. 767 s of compute in all, peak 461 MB.
+| | unplanned (the policy) | replay_retry (the sensitivity run) |
+|---|---|---|
+| returns a seed, July window | 0 in every seed | 61.6 [58.3, 65.3] (E54's replay: 87.3; 82.1 before review) |
+| returns a seed, whole run (213 days) | 0.13 [0.03, 0.27] | 410 [401, 420] |
+| mean delay, window, against plain | +0.22 h [-0.03, +0.68] | +3.47 h [+2.16, +4.96] (17.7 -> 21.2 h) |
+| urgent delay, window (25 seeds with urgent cargo) | +1.6 h [-1.0, +5.6] | +8.3 h [+3.5, +15.0] |
+| urgent wait, whole run | +0.65 h [-0.13, +2.10] | +5.64 h [+2.12, +8.87] (19.4 -> 25.0 h) |
+| deliveries, window | -0.1 [-0.3, +0.1] | +1.9 [+0.1, +4.2] |
+| hours lost to returns, window (decision to free) | 0 | 35.2 [33.7, 36.8] vehicle-h |
+| the same, whole cut jobs (commit to free) | 0 | 122.9 [115.6, 131.3] vehicle-h |
+Two things to read with it. (a) In replay_retry 89 % of the cut jobs are CONSTR -> ISRU: ISRU itself is out of the BASE mast's direct view, so every first trip there turns back and the authorised retry delivers (448 authorised jobs a seed over the run). (b) The near-zero count of the unplanned arm is partly a property of the engine: only road waits are placed on a route, and at the origin site of a leg; breakdowns, charging and the night have no place. Both are in the file's note.
+
+**Step 4 (re-stamp).** New stamps: E50 `5bf22fa6d5ccfe47` -> `f1230ae4f4331ae5`, E54 `c3c3b2880e33888c` -> `3d6bd29e77914de3`. Checks passed (fresh seed-1 cell equal to the stored one, leaf by leaf): e50_m1 (322 leaves), e50b, e54 (1,577 leaves, link file included), e54_retry, e50_near, b117c (both engines), bid_fixpoint. Not yet run: e50_ovl, e50_m4, e50_m8, b117a, b117b, b117h, b117gj1, e51_m4, e46_vot. Nothing is stamped. Until the stamp, every E50 / E54 build tool refuses its cache (old stamp against new code); the results files are untouched and consistent with each other.
+
+**How to test.** `.venv/Scripts/python -m pytest tests/test_roads_lost_link.py tests/test_learned_collect_fixpoint.py tests/test_roads.py tests/test_atc_regimes.py tests/test_atc_auction.py tests/test_atc_learned.py tests/test_p5.py tests/test_e50_build.py tests/test_e50_near_staged.py -q -p no:cacheprovider` (64 passed, 3 min 36 s). `python tools/atc/restamp_pr6.py plan` lists checks, families and fields and writes nothing.
+
+**FRONTEND.** Nothing changes by default. Only with the opt-in: a trace record of kind `ll_abort`, and drive segments with a sixth element `[f0, f1]` (the part of the leg covered).
+
+**Remaining on return:** the nine checks (memory has been the limit: under 0.8 GB free most of the evening, and e50_m8 needs 1.5 GB), the stamp, the learned-bid table, the full test suite, the P2 / P3 sentences.
+
+**Questions for LEAD**
+1. Labels. The 15 Nov draft called replay_retry "the control" and unplanned "exploratory"; the 4 Dec task calls unplanned "the policy" and replay_retry "the sensitivity run". The results file uses the 4 Dec wording. Confirm.
+2. If e50_m8 cannot be checked for lack of memory, the tool leaves the 8x cells and the three results files behind them (E50_near_base, E50_overlaps, phase6_family) on the old stamp and stamps the rest; `stamp` can be run again later for the remainder. Is a two-part stamp acceptable, or should nothing be stamped until the 8x check has run?
+3. The rebuilt `ATC_learned_eval_fixpoint.json` will carry the new agreement figures (old ones kept under `heldout_agreement_before_2026-12-04_b123`). Say if you would rather keep the file as it is and only report them.
+
+## F-82c changes + /dispatch/ in 3D DONE 21:11 (FRONTEND, 4 Dec) | LEAD's three changes to Home and the Explorer; /dispatch/ is the 3D reference scene (rules 1 to 4)
+- **Files changed**
+  - Home: `site/index.html`, `site/src/home-hero.js`, `home-hero-3d.js`, `home-hero.css`; new stills `site/public/hero/base-wide-1280.webp`, `base-wide-800.webp`, `base-tall-800.webp`, `base-tall-480.webp`; the three old `base-p2-*.webp` deleted.
+  - Explorer: `site/explore/index.html`, `site/src/world/v2.js`, `v2.css`, `site/src/ui/door.js` (new option `see`).
+  - Dispatch: `site/dispatch/index.html`, `site/src/dispatch/main.js`, `dispatch.css`, new `site/src/dispatch/scene3d.js`.
+  - Shared: `site/src/world/v2-scene.js`, new `site/src/scene/diorama.js`, `site/src/scene/places.js` (rover names), `tools/ci/budgets.json`.
+- **Home (your change 1): the still now shows the base.**
+  - It is a frame of the 3D scene: a lander on the landing pad in front, two rovers on the road, the solar towers, the home base behind, long shadows. Two crops of the same moment and camera: 1280 x 582 for wide screens, 800 x 600 for phones.
+  - The names are on the picture as real text (Home base, Lander, Landing pad, Rover, Rover, Power station, The low Sun). Each name is a button. Pressing a name, or its button under the stage, puts a ring round that thing and says what it does. Checked at 1366 and 390 px.
+  - The Sun is not in the picture: with the Sun in view the base is a black silhouette (I tried it). It is marked at the left edge, on the side the light comes from.
+  - The picture can be taken again: in a dev server, `window.__hero.still('wide')` or `('tall')` returns the image and the mark positions. The moment and camera are `STILL` in `home-hero.js`.
+  - Found and fixed on the way: Home never showed a lander standing on a pad (it loads no landing recordings, and the scene only placed a lander from its recording). A landed lander now stands on its pad without one. The descent itself is still not shown on Home.
+- **Home and all scenes (your change 2): 3D starts by itself** on tier 2 or better when motion is allowed. It opens on the still's own moment and view, so it fades in over the same picture. Tier 1 gets "Try 3D anyway". With reduced motion on tier 2+ the button says "Show it in 3D" (the scene opens paused). Tier 0 and Save-Data keep the picture.
+  - In 3D, rovers carry plain names ("Rover", "Hauler", "Small rover"); the class code follows at Details depth (your answer 1). Buildings, rovers and landers are drawn larger than life (a fixed size on screen), and the pins over rovers are off.
+- **Explorer (your change 3):** the same still sits behind the loading card from first paint; the card is over a thin veil. On tier 2+ with motion allowed the year loads and starts by itself (checked: door opened after 17 s on software graphics). "Skip to the text version" stays. Lower tiers keep the Start button.
+- **/dispatch/ as the reference scene**
+  1. **3D:** the base on the real terrain at one daylight moment (the lander standing on the pad), the Fleet's rover models, the pad, the base, the low Sun and long shadows, a slow drift (0.5 degrees a second), orbit by drag. The flat map is the first paint and stays for tier 0 and 1, Save-Data, and if 3D fails.
+  2. **First screen:** unchanged layout; controls end at 834 px (1366) and 766 px (390).
+  3. **Names:** Landing pad, Home base, Oxygen plant, Building site on the ground (every place a rover or the route touches), in 3D and on the flat map. The three rovers differ by model (shape and size), by ring colour (blue, yellow, red; a colour-blind-safe set) and by their label; the same colour dots are in the list under the stage.
+  4. **The film:** "Send it" resets the scene, then the three answers pop up one after another ("45 min", "too heavy", "busy"), the winner's label lights and the others dim, its route lights up on the ground, the rover drives it, picks the load up beside the pad and brings it to the base, while "Moon clock" counts the minutes. About 8 s by its own timing; "Play it again" replays; "Take the winner away" plays it again with the next rover. Under reduced motion it cuts to the end state.
+  - The other Systems scenes can reuse `sc.addActor`, `sc.addPath`, `sc.addProp` (in `v2-scene.js`) and `scene/diorama.js`.
+- **Tests:** build clean; `node --test "site/tests/*.test.mjs"`: 115 of 115 pass. Home 2,220 px and 228 words; Explorer 1,621 px and 137 words; Dispatch 2,166 px and 303 words.
+- **Budgets:** `budgets.py pages`: OK.
+  - `index.html` and `explore/index.html`: the data lists name the new still; no limit changed (Home 3,165.2 of 3,315; Explorer 4,297.8 of 4,420).
+  - **`dispatch/index.html`: new categories, set at measured + 25 %. This needs your word**, because the page's data limit was 12 kB before: data 3,004.6 kB measured, limit 3,760 (terrain pack, P2 index and routes, one month of P2); lazy JS 262.2 kB, limit 330; lazy CSS 3.1 kB, limit 4. All of it loads after first paint and only where 3D runs.
+  - `simulators/landing/` CSS went 0.1 kB over its limit from two rules I had added to the shared `ui.css`; I moved them to the Home and Explorer stylesheets, so that limit is untouched.
+- **How to check:** `cd site && npm run build && npx vite preview --port 4173`, then `http://localhost:4173/` (the local base is `/`), `/explore/`, `/dispatch/`. Add `?tier=2` or `?tier=1` to force a tier. Restart the preview after every build: it does not see new files.
+- **What I checked in the browser:** Home still at 1366 and 390 px with a mark pressed; Home 3D starting by itself at `?tier=2` (dev server); Explorer card over the still at `?tier=1` and auto-start at `?tier=2` (dev server); Dispatch at `?tier=2` on the built site: all three loads' answers, the film to "Delivered" for the small box and the big machine, "Take the winner away" replay; Dispatch flat map at 390 px with `?tier=1`. No console errors on any of these.
+- **Not checked:** reduced motion (code path only); light theme on these three pages after the changes; Home and Explorer auto-start on the built site (only on the dev server; the tests load the built pages without 3D); keyboard orbit in the Dispatch scene.
+- **Frame time (software graphics, not a GPU):** Dispatch 3D at 1366 px drew about 1 frame a second (mean 1,060 ms) while drifting. On this renderer the 8 s film took about 15 s of wall time. Nothing here shows 60 fps; it needs the owner's GPU.
+- **What I need from BACKEND:** nothing now.
+- **Questions for LEAD**
+  1. Dispatch's times and its line on the ground come from two sources, as in the Explorer: the minutes use the road list (`data/site_graph.json`, where the pad joins the base by way of the cargo depot: 2.25 km), the drawn route is the terrain route of the scene package (pad to base direct: 0.98 km). The simulation does the same. Is that acceptable on a page for a 12-year-old, or should BACKEND give one road set for both? The page says nothing about it yet.
+  2. The Dispatch budget above.
+  3. A stale preview of mine (started 18:52) was still on port 4173 until 21:05 and served the old build; if you reviewed on it after 20:06 you may have seen old pages. It is stopped now; no server of mine is running.
+- **Next:** F-89, then F-88, as you ordered; the rest of F-82 after that.

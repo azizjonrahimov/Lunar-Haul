@@ -47,6 +47,10 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   let isNight = false, pkgB = null, ghosts = [], legs = new Map(), legOf = [], activeL = null, lastReal = 0;
   // story views (F-40): legs without an Earth link drawn red, vehicle labels off, highlight rings round named sites
   let noLink = false, vehLabels = true, hiRings = [], noLinkSites = [], noLinkL = null;
+  // icon sizes in screen pixels (F-82c): a rover, a lander on the pad, a lander coming down, and the least height of a
+  // site's building (0: true size). Home and the Systems scenes draw them larger than the Explorer does.
+  const px = { vehicle: 34, landerDown: 26, landerFlying: 16, site: 0, pins: true };   // pins: the far-view marker over each rover
+  let sunDisc = null, actors = [], props = [];   // actors, props: pieces a Systems scene places by hand (F-82)
   // a leg's key: both directions together, pads without their standoff ("PAD_A@1" in routes, "PAD_A" in comms waits and sites)
   const legKey = leg => leg.split('->').map(n => n.split('@')[0]).sort().join('~');
   const noLinkMat = new THREE.LineBasicMaterial({ color: '#EE6677', transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
@@ -65,11 +69,14 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     stage.labels.clear();
     for (const o of [...dyn.children]) { dyn.remove(o); o.traverse(m => { m.geometry?.dispose(); }); }
     for (const l of landers) { l.dust?.dispose(); l.glow?.dispose(); }
-    vehicles = []; pallets = new Map(); rings = []; landers = []; ghosts = []; pkgB = null; noLinkL = null;
+    vehicles = []; pallets = new Map(); rings = []; landers = []; ghosts = []; pkgB = null; noLinkL = null; actors = []; props = [];
   }
 
   // ---------- one package ----------
-  function setPackage(p, trajectories) {
+  // siteLabel(name) -> {text, onSelect} gives a place a plain name and makes its label a button (F-82); null hides the label.
+  // vehicleLabel(v) -> {text, code}: a rover's plain name; code (its class) is shown after it at Details depth.
+  // rovers: false leaves the package's own rovers out (a Systems scene places its own with addActor)
+  function setPackage(p, trajectories, { siteLabel = null, vehicleLabel = null, rovers = true } = {}) {
     clear(); pkg = p; traj = trajectories;
     const idx = p.index;
     // F-52: seeded stones and boulders round the base and the pads, for detail near the camera (representative: LOLA
@@ -88,12 +95,15 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
         const v = buildVehicle(catalog, mats, model, { lod: 'simple' }); shade(v.root);
         if (model === 'solar_tower') for (const [dx, dz] of [[-12, 0], [0, 10], [12, 0]]) { const c = v.root.clone(); c.position.set(dx, terrain.surfaceAt(pos.x + dx, pos.z + dz) - pos.y, dz); g.add(c); }
         else g.add(v.root);
+        if (model !== 'pad') g.userData.iconH = v.size.y;   // a pad is wide and flat: it stays at true size
       } else {
         const m = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.4, 32), new THREE.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.8 }));
         m.position.y = 0.2; shade(m); g.add(m);
+        g.userData.iconH = 8;
       }
-      g.userData = { site: name };
-      stage.labels.add({ id: 'site-' + name, text: name.replace('_', ' '), object: g, anchor: new THREE.Vector3(0, 6, 0) });
+      g.userData.site = name;
+      const lab = siteLabel ? siteLabel(name) : { text: name.replace('_', ' ') };
+      if (lab) stage.labels.add({ id: 'site-' + name, text: lab.text, onSelect: lab.onSelect, object: g, anchor: new THREE.Vector3(0, 6, 0) });
     }
     // drive routes (lifted 1.5 m so they read over the terrain)
     // one line per leg, A->B and B->A together, the night variant when the package has it (the most cautious route)
@@ -116,7 +126,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     activeL = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     activeL.userData.noAO = true; activeL.renderOrder = 5; dyn.add(activeL);
     // vehicles: simplified kit model + a state ring underneath
-    for (const v of idx.vehicles) {
+    for (const v of rovers ? idx.vehicles : []) {
       const model = buildVehicle(catalog, mats, v.cls, { lod: 'simple' }), g = new THREE.Group(), L = Math.max(model.size.x, model.size.z);
       shade(model.root); g.add(model.root);
       const ring = new THREE.Mesh(new THREE.RingGeometry(L * 0.75, L * 0.95, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
@@ -135,7 +145,8 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       const wheels = [], wd = model.entry?.dims?.wheel_d_m?.value || 1;
       model.root.traverse(o => { if (o.userData.group === 'wheels') for (const c of o.children) if (c.isGroup) wheels.push(c); });
       vehicles.push({ ...v, group: g, ring, L, model, cone, pin, head, pinMat, trail, hist: [], lastHistT: -1, wheels, wheelR: wd / 2, yaw: null, lastT: null, lastXY: null });
-      stage.labels.add({ id: 'veh-' + v.id, text: `${v.cls} ${v.id}`, object: g, anchor: new THREE.Vector3(0, model.size.y + 1, 0) });
+      const vl = vehicleLabel ? vehicleLabel(v) : { text: `${v.cls} ${v.id}` }, c = stage.labels.add({ id: 'veh-' + v.id, text: vl.text, object: g, anchor: new THREE.Vector3(0, model.size.y + 1, 0) });
+      if (vl.code) c.pill.dataset.code = vl.code;
     }
     // cargo pallets per site (instanced, up to 48 shown; the text mirror has the exact count)
     const e = catalog.entry('cargo_pallet'), PL = e.dims.length_m.value, PW = e.dims.width_m.value, PH = e.dims.height_m.value;
@@ -258,12 +269,18 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       const next = landers.find(q => q.pad === L.pad && q.t_h > L.t_h), start = L.t_h - L.dur;
       const show = t >= start && (!next || t < next.t_h - next.dur);
       L.holder.visible = show;
+      // no recording of the descent (Home loads none): the lander stands on its pad from touchdown on
+      if (show && !L.view) {
+        L.holder.visible = t >= L.t_h;
+        if (L.holder.visible) { L.holder.position.copy(L.padPos); L.holder.scale.setScalar(iconMode ? Math.max(1, px.landerDown * pxScale(L.holder.position) / L.vehicle.size.y) : 1); }
+        continue;
+      }
       if (!show || !L.view) { if (L.dust) { dyn.remove(L.dust.group); L.dust.dispose(); L.dust = null; L.glow?.dispose(); L.glow = null; } continue; }
       const te = Math.min(L.view.tEnd, (t - start) * 3600), [x, y, z] = L.view.pos(te), base = L.padPos;
       const gx = base.x + x, gz = base.z - y;
       L.holder.position.set(gx, terrain.surfaceAt(gx, gz) + z, gz); L.holder.quaternion.fromArray(L.view.quatScene(te));
       // icons: 26 px once down; 16 px while descending, so a lander is seen from the pad shot (its dust stays true scale)
-      L.holder.scale.setScalar(iconMode ? Math.max(1, (te >= L.view.tEnd ? 26 : 16) * pxScale(L.holder.position) / L.vehicle.size.y) : 1);
+      L.holder.scale.setScalar(iconMode ? Math.max(1, (te >= L.view.tEnd ? px.landerDown : px.landerFlying) * pxScale(L.holder.position) / L.vehicle.size.y) : 1);
       const descending = te < L.view.tEnd + 10;
       if (descending && !L.dust && t < L.t_h + 0.01) {
         const tl = { t: [], h: [], thrust: [], gx: [], gy: [], gz: [] }, tMax = (traj.plume[L.cls]?.t_max_n || 5000) * L.view.ep.episode.thrust_scale;
@@ -317,13 +334,24 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   // icon sizes and far-view markers depend on the camera, so they are refreshed when it moves as well as each moment
   function iconFor(v) {
     const s = v.group.position;
-    v.group.scale.setScalar(iconMode ? Math.max(1, 34 * pxScale(s) / v.L) : 1);
-    v.pin.visible = v.head.visible = iconMode && (isNight || camera.position.distanceTo(s) > 400);   // markers for far views, and in the dark
+    v.group.scale.setScalar(iconMode ? Math.max(1, px.vehicle * pxScale(s) / v.L) : 1);
+    v.pin.visible = v.head.visible = iconMode && px.pins && (isNight || camera.position.distanceTo(s) > 400);   // markers for far views, and in the dark
     v.cone.scale.setScalar(v.cone.userData.base / v.group.scale.x);   // the headlight cone lights the ground at true size
   }
   function iconsForCamera() {
     for (const v of vehicles) if (v.group.visible) iconFor(v);
     for (const P of pallets.values()) if (P.g.visible) P.g.scale.setScalar(iconMode ? Math.max(1, 9 * pxScale(P.g.position) / 1.5) : 1);
+    for (const a of actors) a.group.scale.setScalar(iconMode ? Math.max(1, px.vehicle * pxScale(a.group.position) / a.L) : 1);
+    for (const q of props) if (!q.carried) q.mesh.scale.setScalar(iconMode ? Math.max(1, q.px * pxScale(q.mesh.position) / q.size) : 1);
+    if (sitesG) for (const g of sitesG.children) if (g.userData.iconH) g.scale.setScalar(iconMode && px.site ? Math.max(1, px.site * pxScale(g.position) / g.userData.iconH) : 1);
+    placeSun();
+  }
+  // the Sun as a small bright disc with a glow, 1.5 degrees up at its azimuth; the ground hides it behind a ridge
+  function placeSun() {
+    if (!sunDisc) return;
+    sunDisc.visible = !isNight && lastSun !== null; if (!sunDisc.visible) return;
+    const d = dirFromAzEl(lastSun, 1.5), D = Math.min(camera.far * 0.6, 12000);
+    sunDisc.position.copy(camera.position).addScaledVector(d, D); sunDisc.scale.setScalar(D * 0.05);
   }
   stage.director.controls.addEventListener('update', () => { if (pkg) iconsForCamera(); });
   // frame a point from the sun's side (lit faces towards the camera), dist m away, el degrees up, turned by dAz degrees
@@ -390,6 +418,75 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     clearFollow() { followId = null; },
     go: (name, instant = false) => stage.director.go(name, { instant: instant || reducedMotion() }),
     setIcons(v) { iconMode = v; if (pkg) iconsForCamera(); stage.invalidate(); },
+    setIconSizes(o) { Object.assign(px, o); if (pkg) iconsForCamera(); stage.invalidate(); },
+    // ---------- pieces placed by hand, for the Systems scenes (F-82) ----------
+    // a rover of the Fleet's kit on the ground, with a ring in its own colour and a label:
+    // {group, label, place(x, y, headingDeg), roll(metres), setColour(c), dim(v)}; x, y in terrain metres
+    addActor(cls, { id, text, colour = '#ffffff' }) {
+      const model = buildVehicle(catalog, mats, cls, { lod: 'simple' }), g = new THREE.Group(), L = Math.max(model.size.x, model.size.z);
+      shade(model.root); g.add(model.root);
+      const ringMat = new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(L * 0.72, L * 1.0, 48).rotateX(-Math.PI / 2), ringMat); ring.position.y = 0.15; ring.userData.noAO = true; g.add(ring);
+      const wheels = [], wd = model.entry?.dims?.wheel_d_m?.value || 1;
+      model.root.traverse(o => { if (o.userData.group === 'wheels') for (const c of o.children) if (c.isGroup) wheels.push(c); });
+      dyn.add(g);
+      const label = stage.labels.add({ id: 'actor-' + id, text, object: g, anchor: new THREE.Vector3(0, model.size.y + 1, 0) });
+      const a = { id, cls, group: g, L, size: model.size, label,
+        place(x, y, headingDeg) { g.position.copy(at(x, y)); if (headingDeg !== undefined) g.rotation.y = -headingDeg * Math.PI / 180 + Math.PI; iconsForCamera(); stage.invalidate(); },
+        roll(m) { for (const w of wheels) w.rotation.x += m / (wd / 2); },
+        setColour(c) { ringMat.color.set(c); stage.invalidate(); },
+        dim(v) { ringMat.opacity = v ? 0.22 : 0.95; label.pill.style.opacity = v ? '0.55' : ''; stage.invalidate(); } };
+      actors.push(a); return a;
+    },
+    // a lit ribbon over the ground along points [[x, y], ...] (terrain metres): {setProgress(0..1), setColour(c), show(v)}
+    addPath(points, { colour = '#74d5f5', width = 9 } = {}) {
+      const P = points.map(([x, y]) => at(x, y, 1.8)), pos = [], cum = [0];
+      for (let i = 0; i < P.length; i++) {
+        const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, n = Math.hypot(dx, dz) || 1, ox = -dz / n * width / 2, oz = dx / n * width / 2;
+        pos.push(P[i].x + ox, P[i].y, P[i].z + oz, P[i].x - ox, P[i].y, P[i].z - oz);
+        if (i) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
+      }
+      const idxs = []; for (let i = 0; i + 1 < P.length; i++) { const k = 2 * i; idxs.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idxs);
+      const mat = new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
+      const mesh = new THREE.Mesh(g, mat); mesh.userData.noAO = true; mesh.renderOrder = 6; mesh.frustumCulled = false; dyn.add(mesh);
+      const total = cum[cum.length - 1] || 1;
+      return { mesh, length: total,
+        setProgress(f) { let i = 0; while (i < cum.length - 1 && cum[i + 1] <= f * total) i++; g.setDrawRange(0, 6 * (f >= 1 ? P.length - 1 : i)); stage.invalidate(); },
+        setColour(c) { mat.color.set(c); stage.invalidate(); }, show(v) { mesh.visible = v; stage.invalidate(); },
+        remove() { dyn.remove(mesh); g.dispose(); mat.dispose(); stage.invalidate(); } };
+    },
+    // a small thing on the ground drawn px pixels large (a cargo box): {mesh, place(x, y), onto(actor), off()}
+    addProp(mesh, { px: size_px = 16, size = 1 } = {}) {
+      mesh.userData.noAO = true; dyn.add(mesh);
+      const q = { mesh, px: size_px, size, carried: false,
+        place(x, y) { q.off(); mesh.position.copy(at(x, y, size / 2)); iconsForCamera(); stage.invalidate(); },
+        onto(a) { q.carried = true; a.group.add(mesh); mesh.scale.setScalar(a.L * 0.42 / size); mesh.position.set(0, a.size.y + size * mesh.scale.x * 0.5, 0); stage.invalidate(); },
+        off() { if (q.carried) { q.carried = false; dyn.add(mesh); } } };
+      props.push(q); return q;
+    },
+    // terrain metres of a point of a route of the package: rows of (x, y, z, f)
+    routePoints(r) { const out = []; for (let i = 0; i < r.n; i++) out.push([r.block[4 * i], r.block[4 * i + 1]]); return out; },
+    setSunDisc(v) {
+      if (v && !sunDisc) {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.1, 'rgba(255,251,238,1)'); r.addColorStop(0.28, 'rgba(255,240,205,0.4)'); r.addColorStop(1, 'rgba(255,240,205,0)');
+        g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+        sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
+        sunDisc.userData.noAO = true; scene.add(sunDisc);
+      }
+      if (sunDisc) { if (!v) sunDisc.visible = false; else placeSun(); }
+      if (!v && sunDisc) { scene.remove(sunDisc); sunDisc.material.map.dispose(); sunDisc.material.dispose(); sunDisc = null; }
+      stage.invalidate();
+    },
+    // the pixel position of a point of the scene in the canvas, or null behind the camera (for the stills' overlays)
+    project(p) {
+      const fw = camera.getWorldDirection(new THREE.Vector3());
+      if (tmp.copy(p).sub(camera.position).dot(fw) <= camera.near) return null;
+      tmp.copy(p).project(camera); return [(tmp.x * 0.5 + 0.5) * stage.size[0], (-tmp.y * 0.5 + 0.5) * stage.size[1]];
+    },
+    sunDir: () => (lastSun === null ? null : dirFromAzEl(lastSun, 1.5)),
     get vehicles() { return vehicles; }, get activeLandings() { return active; },
     setRoutes(v) { if (routesL) routesL.visible = v; },
     setColourBy(v) { colourBy = v === 'owner' ? 'owner' : null; stage.invalidate(); },

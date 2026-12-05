@@ -1,4 +1,4 @@
-# Method
+# Our Approach
 
 This page says what is simulated, what is learned, what is assumed, and how we check it. Numbers quoted here
 carry the same flags as the rest of the site: **Measured**, **Spec**, **Modelled**, **Assumed**.
@@ -86,7 +86,7 @@ over thirty or more seeded years per cell with confidence intervals, and precisi
 the headline cells. The Phase 3 experiments sweep landing dispersion, pad standoff, keep-out radius and stand-down
 time, autonomy level and fleet size, and fit the relation between them and delivery cost. Over <!--@r:fit_n--> simulated years, read at the typical fleet load (<!--@r:util_center--> mean utilisation), each kilometre of pad standoff adds <!--@r:standoff_pct--> to the mean delay of urgent
 cargo (95% interval <!--@r:standoff_ci-->), and the relation is concave: most of the cost comes in the first kilometre. A keep-out radius (<!--@r:keepout_pct--> per km, interval <!--@r:keepout_ci-->) and a stand-down (<!--@r:standdown_pct--> per hour, interval <!--@r:standdown_ci-->) add no measurable delay at these loads; a cost appears only in the lightest-loaded night cells at 2–3 km radii. Landing dispersion adds <!--@r:dispersion_pct--> per e-fold of the mean miss (interval <!--@r:dispersion_ci-->), through landings that miss the pad.
-The figures are on the [Results](../results/) page.
+The figures are on the [Results](../findings/) page.
 
 ## What is not modelled
 

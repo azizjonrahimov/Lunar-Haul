@@ -1,48 +1,64 @@
-// Home hero, the 3D part (F-39), loaded by home-hero.js after first paint: on capable tiers the /world/ scene of the gallery's
-// second-phase year behind a small door ("Watch it in 3D"), then a slow orbit and the year playing at 5 min a second
-// (F-50: the close shot's speed, shown by the shared time-scale label), quiet stretches skipped.
-import { door, reducedMotion } from './ui/index.js';
+// Home stage, the 3D part (F-82c), loaded by home-hero.js after first paint. On capable graphics it starts by itself
+// (weaker graphics get a button): the /explore/ scene of the base's second-phase year on the real terrain, at 5 min a second with quiet stretches
+// skipped and each landing slowed down (the shared time-scale label shows the speed). Every place carries its plain
+// name on the ground; a name is a button, and so are the six buttons under the stage: each flies the camera to its
+// place or follows a lander or a rover. A slow turn keeps the view alive; drag turns it; Pause stops everything.
+import './ui/index.js';   // the label and time-scale styles
+import { reducedMotion } from './ui/dom.js';
 import { detectTier } from './stage/tier.js';
 import { createTimescale, hoursText, landingX, landingPrefix } from './ui/timescale.js';
+import { PLACE, VEHICLE } from './scene/places.js';
+import { STILL } from './home-hero.js';
+import { DAY, DIORAMA } from './scene/diorama.js';
 
 const BASE = import.meta.env.BASE_URL;
-let root = null;
+const SITE_SPOT = { PAD_A: 'pad', BASE: 'base', POWER: 'power' };   // a place whose label presses a button under the stage
 
-export async function start(el) {
-  root = el;
-  if (reducedMotion()) return;   // the still stays
+export async function offer(root, hooks) {
   const info = await detectTier();
-  if (info.tier < 2) return;   // tiers 0-1 (detected, or forced with ?tier=) keep the still
-  // the visitor starts it: building the scene blocks the page for 1-3 s (Lighthouse desktop TBT 3.1 s when it started by itself)
-  const gate = door({ title: 'One year at the base', subtitle: 'The second phase on the real terrain: landers coming down, rovers driving, the low sun.', enterLabel: 'Watch it in 3D', beforeOpen: () => build(gate, Math.min(2, info.tier)) });
-  root.querySelector('.hero-view').append(gate.el);
-  gate.ready();
+  if (info.tier < 1) return;   // no 3D graphics here: the picture stays
+  const go = root.querySelector('#home-3d');
+  const start = async () => {
+    go.disabled = true; go.textContent = 'Loading the base';
+    try { await build(root, Math.min(2, info.tier), hooks); }
+    catch (e) { console.error(e); hooks.say.textContent = 'The 3D view did not load here. The picture shows the same base.'; }
+    go.hidden = true;
+  };
+  // good graphics and motion allowed: the scene starts by itself once the page is idle (LEAD's review of F-82c).
+  // Weak or software graphics get a button to try it; so does a visitor who asked for less motion (it opens paused).
+  if (info.tier >= 2 && !reducedMotion()) { (window.requestIdleCallback || (f => setTimeout(f, 600)))(start, { timeout: 2500 }); return; }
+  go.textContent = info.tier >= 2 ? 'Show it in 3D' : 'Try 3D anyway';
+  go.hidden = false;
+  go.addEventListener('click', start, { once: true });
 }
 
-async function build(gate, tier) {
-  const fetchFn = label => url => gate.fetch(url, { label });
+async function build(root, tier, hooks) {
   const [{ createWorldScene }, { loadScene }, { motionIndex, quietJump }] = await Promise.all([import('./world/v2-scene.js'), import('./world/scene-data.js'), import('./world/quiet.js')]);
   const canvas = root.querySelector('.hero-canvas');
-  const sc = await createWorldScene({ canvas, labelsHost: root.querySelector('.hero-labels'), tier, fetchFn: fetchFn('the 3D scene') });
-  const pkg = await loadScene(`${BASE}scenes/P2/`, { fetchFn: fetchFn('one simulated year') });
+  const sc = await createWorldScene({ canvas, labelsHost: root.querySelector('.hero-labels'), tier });
+  const pkg = await loadScene(`${BASE}scenes/${DAY.scene}/`);
   const chunks = await Promise.all(pkg.index.chunks.map((_, k) => pkg.chunk(k)));
   pkg.index.landings.sort((a, b) => a.t_h - b.t_h);
   const motion = motionIndex(pkg, chunks), ts = createTimescale({ value: 300, picker: false, keys: false, url: false });
-  ts.el.classList.add('hero-speed'); root.querySelector('.hero-pause').after(ts.el);
-  sc.setPackage(pkg, null); sc.shots(); sc.stage.labels.show(false); sc.setIcons(false);   // true scale: no markers in a cinematic view
+  root.querySelector('.home-stage').append(ts.el);
+  sc.setPackage(pkg, null, { siteLabel: name => PLACE[name] ? { text: PLACE[name], onSelect: SITE_SPOT[name] ? () => hooks.pick(SITE_SPOT[name]) : undefined } : null,
+    vehicleLabel: v => ({ text: VEHICLE[v.cls] || 'Rover', code: v.cls }) });
+  // a diorama: buildings, rovers and landers are drawn larger than life so a visitor can see them from across the base
+  sc.shots(); sc.setIconSizes(DIORAMA); sc.setSunDisc(true);
   const idx = pkg.index, night = t => idx.nights.some(([a, b]) => t >= a && t < b);
+  let time = 0;
   const set = t => { time = Math.max(0, Math.min(idx.horizon_h - 0.01, t)); sc.setTime(time, chunks[pkg.chunkIndex(time)]); };
-  // a lit, busy moment: a little before the first landing in daylight
-  const L0 = idx.landings.find(L => L.ok && !night(L.t_h)) || idx.landings[0];
-  let time = 0; set(L0 ? L0.t_h - 0.15 : 0);
-  // framed like /world/'s first view: the landing pad from the sun's side, then shifted so the pad sits right of the copy
-  await sc.frameAt(sc.sitePos(L0 ? L0.pad : 'BASE'), 520, 18, 35, true);
-  { const ctl = sc.stage.director.controls, v = sc.stage.camera.position, p = ctl.getPosition(v.clone()), tg = ctl.getTarget(v.clone());   // the controls' state (the camera moves on their next update)
-    const fx = tg.x - p.x, fz = tg.z - p.z, fl = Math.hypot(fx, fz) || 1, rx = -fz / fl, rz = fx / fl, s = 120;
-    ctl.setLookAt(p.x - rx * s, p.y, p.z - rz * s, tg.x - rx * s, tg.y, tg.z - rz * s, false); }
-  sc.stage.director.autoRotate(1.2);   // a full turn in five minutes
-  // the year plays at 5 min a second; each descent by the shared rule (10 s a second, the last 60 s at real time), and
-  // playback stops at a descent's start so no frame steps over a landing
+  // the scene opens on the still's own moment and view, so it fades in over the same picture
+  const ctl = sc.stage.director.controls;
+  const view = (v = matchMedia('(min-width: 60rem)').matches ? STILL.wide : STILL.tall) => {
+    const tgt = sc.sitePos('BASE').lerp(sc.sitePos('PAD_A'), STILL.f); tgt.y += v.lift;
+    const az = STILL.az * Math.PI / 180, el = STILL.el * Math.PI / 180;
+    return ctl.setLookAt(tgt.x + Math.sin(az) * Math.cos(el) * v.dist, tgt.y + Math.sin(el) * v.dist, tgt.z + Math.cos(az) * Math.cos(el) * v.dist, tgt.x, tgt.y, tgt.z, false);
+  };
+  set(STILL.t); await view();
+  ctl.mouseButtons.wheel = 0; ctl.touches.two = 0; ctl.touches.three = 0;   // the wheel and two fingers scroll and zoom the page, not the scene
+  if (!reducedMotion()) sc.stage.director.autoRotate(1.2);   // a full turn in five minutes
+  let follow = null;   // 'landers' or 'rovers': the camera stays on it
   sc.stage.animate(dt => {
     const act = sc.activeLandings[0], landing = !!act, toTd = act ? (act.t_h - time) * 3600 : Infinity, lx = act ? landingX(toTd, ts.x) : 0, rate = landing ? lx / 3600 : ts.h;
     ts.override(landing ? lx : null, landingPrefix(toTd));
@@ -51,17 +67,43 @@ async function build(gate, tier) {
     if (s0 <= next) next = s0 + 1e-4;
     else if (!landing) { const j = quietJump(time, rate, motion, s0); if (j !== null && j > next) { ts.toast(`Skipped ${hoursText(j - time)}, nothing moving`); next = j; } }
     set(next >= idx.horizon_h - 0.02 ? 0 : next);
+    if (follow) { const tg = sc.followTarget(follow, time, null); if (tg) ctl.moveTo(tg.pos.x, tg.pos.y, tg.pos.z, true); }
     return true;
   });
-  canvas.classList.add('on');
-  // pause: the button, off screen, a hidden tab
-  // F-40: under reduced motion the year opens paused (the button says Play), as /world/ does
-  const btn = root.querySelector('.hero-pause'); let user = reducedMotion();
-  const apply = () => sc.stage.pause(user || hidden || offscreen), label = () => { btn.textContent = user ? 'Play' : 'Pause'; btn.setAttribute('aria-pressed', String(user)); };
+  canvas.classList.add('on'); canvas.tabIndex = 0; root.querySelector('.home-stage').classList.add('is-3d');
+  sc.stage.director.bindKeys(canvas);
+
+  // the buttons under the stage and the names on the ground
+  hooks.onScene({
+    focus(s) {
+      follow = null;
+      sc.stage.labels.setPressed(s.site ? 'site-' + s.site : null);
+      if (s.site) return sc.frameAt(sc.sitePos(s.site), 420, 20, 35);
+      if (s.kind === 'sun') return sc.frameAt(sc.sitePos('BASE'), 900, 5, 180);   // from the shadow side, looking at the low Sun
+      if (s.kind === 'landers' && !sc.activeLandings[0]) { const t0 = sc.nextLandingStart(time); if (Number.isFinite(t0)) set(t0 + 1e-4); }
+      const tg = sc.followTarget(s.kind, time, null);
+      if (tg) { follow = s.kind; sc.frameAt(tg.pos, s.kind === 'landers' ? 320 : 160, 18, 35); }
+    },
+  });
+
+  // pause: the button, off screen, a hidden tab; under reduced motion the year opens paused (the button says Play)
+  const btn = root.querySelector('#home-pause'); let user = reducedMotion();
   let hidden = document.hidden, offscreen = false;
+  const apply = () => sc.stage.pause(user || hidden || offscreen), label = () => { btn.textContent = user ? 'Play' : 'Pause'; btn.setAttribute('aria-pressed', String(user)); };
   btn.hidden = false; label(); apply();
   btn.addEventListener('click', () => { user = !user; label(); apply(); });
   document.addEventListener('visibilitychange', () => { hidden = document.hidden; apply(); });
   new IntersectionObserver(([e]) => { offscreen = !e.isIntersecting; apply(); }, { threshold: 0.05 }).observe(root);
-  if (import.meta.env.DEV) window.__hero = { sc, get time() { return time; } };
+  hooks.say.textContent = 'The base, one year sped up. Drag to look around, or pick a thing below.';
+  // dev only: take the still again. still('wide' | 'tall') -> {img: {width: data URL}, marks: per cent positions}
+  if (import.meta.env.DEV) window.__hero = { sc, pkg, chunks, set, pause: v => sc.stage.pause(v), get time() { return time; },
+    async still(which = 'wide', widths = which === 'wide' ? [1280, 800] : [800, 480]) {
+      const v = STILL[which], st = root.querySelector('.home-stage'), raf = () => new Promise(r => requestAnimationFrame(r));
+      sc.stage.pause(true); sc.stage.director.autoRotate(0); sc.stage.labels.show(false);
+      Object.assign(st.style, { width: v.w + 'px', height: v.h + 'px', maxHeight: 'none', aspectRatio: 'auto' });
+      for (let i = 0; i < 5; i++) { set(STILL.t); await view(v); sc.stage.invalidate(); await raf(); }
+      const [W, H] = sc.stage.size, pr = p => { const q = sc.project(p); return q && [+(q[0] / W * 100).toFixed(1), +(q[1] / H * 100).toFixed(1)]; }, img = {};
+      for (const w of widths) { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * H / W); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(canvas, 0, 0, c.width, c.height); img[w] = c.toDataURL('image/webp', 0.8); }
+      return { img, marks: { sites: Object.fromEntries(Object.keys(idx.sites).map(n => [n, pr(sc.sitePos(n))])), rovers: Object.fromEntries(sc.vehicles.filter(q => q.group.visible).map(q => [q.cls + q.id, pr(q.group.position)])) } };
+    } };
 }

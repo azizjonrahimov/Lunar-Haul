@@ -36,11 +36,11 @@ test('/paper/ anchors exist and every paper link on /protocol/ and /network/ poi
   const ids = new Set([...html.matchAll(/<h3 id="(p\d)">/g)].map(m => m[1]));
   assert.deepEqual([...ids].sort(), ['p1', 'p2', 'p3']);
   for (const id of ids) assert.match(html, new RegExp(`<!--@paper:${id}:proved-->`));
-  for (const page of ['protocol', 'network']) {
+  for (const page of ['communication', 'fault-detection']) {   // F-82: the pages' new addresses (were /protocol/, /network/)
     const src = readFileSync(new URL(`../${page}/index.html`, import.meta.url), 'utf8');
-    const targets = [...src.matchAll(/paper\/#(p\d)"/g)].map(m => m[1]);
+    const targets = [...src.matchAll(/publications\/#(p\d)"/g)].map(m => m[1]);
     assert.ok(targets.length, `${page}: no paper links`);
     for (const t of targets) assert.ok(ids.has(t), `${page}: #${t} has no anchor`);
-    assert.doesNotMatch(src, /href="<!--@base-->paper\/"/, `${page}: a paper link without an anchor`);
+    assert.doesNotMatch(src, /href="<!--@base-->(paper|publications)\/"/, `${page}: a paper link without an anchor`);
   }
 });

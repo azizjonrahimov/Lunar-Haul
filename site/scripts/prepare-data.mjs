@@ -5,7 +5,7 @@
 //   catalog/        catalog-v1.json, the vehicle and site catalogue (B-30)
 //   terrain/hero/v2/ the B-34 horizon map, normals and 5 m height patches; comms/ Earth's track and the leg link samples (R-1)
 //   scenes/         lunarsim-scene packages (B-31) and gallery.json (B-36), for /world/
-//   story-data/     resolved guided stories (B-35), for /stories/
+//   story-data/     resolved guided stories (B-35): the numbers of the Explorer's guided tours (/explore/?tour=<id>)
 // Terrain source: data/terrain/connecting_ridge/ (LEAD, B-9); fallback site/.terrain-dev/ (scripts/make_dev_terrain.py).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, copyFileSync, readFileSync, readdirSync, cpSync, writeFileSync, statSync, rmSync } from 'node:fs';
@@ -325,7 +325,7 @@ const links = join(ROOT, 'data', 'comms', 'connecting_ridge', 'earth_link-v2-sam
 rmSync(join(PUB, 'comms', 'earth_link-v1-samples.json.gz'), { force: true });
 if (existsSync(links)) { mkdirSync(join(PUB, 'comms'), { recursive: true }); copyFileSync(links, join(PUB, 'comms', 'earth_link-v2-samples-lite.json.gz')); console.log('prepare-data: Earth-link samples staged'); }
 
-// F-38: resolved guided stories (B-35) for /stories/
+// F-38, F-82c: resolved guided stories (B-35); the Explorer's tours read their numbers from these files
 const stories = join(ROOT, 'data', 'stories', 'resolved');
 if (existsSync(join(stories, 'index.json'))) { cpSync(stories, join(PUB, 'story-data'), { recursive: true }); console.log('prepare-data: stories staged'); }
 

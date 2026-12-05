@@ -46,7 +46,7 @@ test('E51 for figure 3: lunar rows for both oscillators, H11 kept', { skip: !exi
 });
 
 test('E53 in problem 5: numbers flagged, fits as words, one row only', { skip: !existsSync(R('data/atc/protocol/e53_bitrate.json')) && 'B-99 missing' }, () => {
-  assert.match(e53('fleet', 'on', '1.0', 20, 'busiest_link_kbps_p95'), /data-flag="Modelled".*E53_table_v02\.csv/);   // F-73: v0.2
+  assert.match(e53('fleet', 'on', '1.0', 20, 'busiest_link_kbps_p95'), /data-kind="Modelled".*E53_table_v02\.csv/);   // F-73: v0.2
   assert.match(e53('fleet', 'on', '1.0', 20, 'fits_nb_scheduled_p95'), /^(fits|does not fit)$/);
   assert.throws(() => e53('nowhere', 'on', '1.0', 20, 'busiest_link_kbps_p95'), /0 rows/);
   assert.throws(() => e53('fleet', 'on', '1.0', 20, 'no_such_column'), /no column/);
@@ -64,8 +64,8 @@ test('E52 for figure 2 and problem 2: rows, assumed inputs, H12, the text hook',
     const o = out.rows.find(x => x.order === 'oldest_first' && x.out_h === r.out_h && x.rate_kbps === r.rate_kbps);
     assert.ok(r.t_hazards_current_s <= o.t_hazards_current_s && r.t_hazards_current_s <= r.t_all_s, `${r.out_h} h ${r.rate_kbps} kbit/s`);
   }
-  assert.match(e52('hazards_per_day'), /data-flag="Assumed"/);
-  assert.match(e52('24_16_hazards_first_bytes_mean'), /> (kB|MB)<.*data-flag="Modelled"/);
+  assert.match(e52('hazards_per_day'), /data-kind="Assumed"/);
+  assert.match(e52('24_16_hazards_first_bytes_mean'), /data-kind="Modelled".*> (kB|MB)</);
   assert.throws(() => e52('nonsense'), /unknown key/);
   assert.throws(() => e52('5_16_hazards_first_bytes_mean'), /no bytes_mean/);
 });
@@ -100,7 +100,7 @@ test('E55 for problem 7: detectors on test and out of distribution, consensus ce
   assert.ok(out.consensus.some(c => c.mast) && out.consensus.some(c => !c.mast));
   for (const c of out.consensus.filter(x => x.F >= x.f)) assert.equal(c.safe, 1, `${c.geometry} N ${c.N} f ${c.f} F ${c.F} mast ${c.mast}`);
   assert.ok(out.forgery['8'].accepted > 0 && out.forgery['8'].bound > 0);
-  assert.match(e55('fa_test_3of5@0.001'), /data-flag="Modelled"/);
+  assert.match(e55('fa_test_3of5@0.001'), /data-kind="Modelled"/);
   assert.match(e55('agreement_max'), / %</);
   assert.throws(() => e55('fa_test_nope'), /no detector/);
   assert.throws(() => e55('what'), /unknown key/);
@@ -128,8 +128,8 @@ test('F-70 hooks: the fix-stop cost, the clock-guard observation, the LRIP sizes
   if (existsSync(R('results/E50b_summary.json'))) {
     const D = J('results/E50b_summary.json').metrics.delay_mean_h;
     assert.ok(D.diff_ci95_bootstrap[0] > 0, 'the interval stays above zero');
-    assert.match(e50b('delay_diff'), /data-flag="Modelled"/);
-    assert.match(e50b('stop_s'), /data-flag="Assumed"/);
+    assert.match(e50b('delay_diff'), /data-kind="Modelled"/);
+    assert.match(e50b('stop_s'), /data-kind="Assumed"/);
     assert.throws(() => e50b('nope'), /unknown key/);
   }
   if (existsSync(R('results/E51_clocks.json'))) {
@@ -147,7 +147,7 @@ test('F-70b hooks: the driving split (B-103) and the curved-Moon radio (B-104)',
   const { e53d, b104 } = await import('../lib/protocol-data.mjs');
   if (existsSync(R('results/E53_bitrate.json')) && J('results/E53_bitrate.json').driving_split) {
     const D = J('results/E53_bitrate.json').driving_split;
-    assert.match(e53d('drive_hops'), /data-flag="Modelled"/);
+    assert.match(e53d('drive_hops'), /data-kind="Modelled"/);
     const S2 = J('results/E53_bitrate.json').lrip_v02.driving_split.status_intent_at_1hz, air = ['lrip', 'proximity1'].flatMap(f => Object.values(S2[f].busiest_link_20_rovers).map(x => x.scheduled_airtime_p95_kbps));
     assert.equal(e53d('si_fit'), air.every(a => a > 16) ? 'is above' : 'is within');   // F-73: v0.2 (B-110), every case
     assert.throws(() => e53d('nope'), /unknown key/);

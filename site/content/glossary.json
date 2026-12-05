@@ -1,0 +1,32 @@
+{
+  "note": "The site's glossary (F-82): one plain sentence per term, no numbers. A term is marked on its first use in a page's main text (lib/glossary.mjs) and every term is listed on About. 'also' lists other spellings that count as the same term.",
+  "terms": [
+    { "term": "lander", "def": "A spacecraft that carries cargo down from space and sets it on the Moon." },
+    { "term": "rover", "def": "A robot car that drives on the Moon." },
+    { "term": "regolith", "def": "The loose grey dust and broken rock that covers the Moon." },
+    { "term": "south pole", "def": "The bottom of the Moon, where the Sun always sits low in the sky." },
+    { "term": "lunar night", "def": "The dark time on the Moon, which lasts many Earth days." },
+    { "term": "payload", "def": "The cargo that a lander or a rover carries." },
+    { "term": "cargo", "def": "The things a base needs, such as food, tools, parts and fuel." },
+    { "term": "landing pad", "also": ["pad"], "def": "A flat, cleared spot where landers touch down." },
+    { "term": "habitat", "def": "The building where the crew lives and works." },
+    { "term": "fleet", "def": "All the vehicles that work at the base." },
+    { "term": "dispatch", "def": "Choosing which rover does which delivery job." },
+    { "term": "bid", "def": "A rover's offer for a job: how soon it can do it and what it costs." },
+    { "term": "plume", "def": "The jet of hot gas from a lander's engine, which throws dust far and fast." },
+    { "term": "keep-out zone", "also": ["keep-out ring"], "def": "A ring around a landing pad that rovers must leave before a lander arrives." },
+    { "term": "relay", "def": "A radio that passes a message on to someone who cannot hear the sender." },
+    { "term": "mesh", "def": "A radio network in which every rover passes messages on for the others." },
+    { "term": "Earth link", "def": "A direct radio line between the Moon base and Earth." },
+    { "term": "signal delay", "def": "The time a radio message takes to travel between Earth and the Moon." },
+    { "term": "autonomy", "also": ["autonomous"], "def": "A robot doing its job without a person steering it." },
+    { "term": "sensor", "def": "A part that measures something, such as distance or speed." },
+    { "term": "fault", "def": "Something that has gone wrong inside a machine." },
+    { "term": "neural network", "def": "A computer program that learns a task from many examples." },
+    { "term": "simulation", "also": ["simulations", "simulated"], "def": "A computer program that plays out what could happen, step by step." },
+    { "term": "terrain", "def": "The shape of the ground: its hills, slopes and craters." },
+    { "term": "crater", "def": "A bowl-shaped hole made when a rock from space hit the Moon." },
+    { "term": "solar panel", "def": "A flat panel that turns sunlight into electricity." },
+    { "term": "hopper", "def": "A small craft that flies in short jumps instead of driving." }
+  ]
+}

@@ -11,7 +11,7 @@ const R = p => new URL(`../../${p}`, import.meta.url);
 const J = p => JSON.parse(readFileSync(R(p), 'utf8').replace(/\bNaN\b/g, 'null'));
 const plain = html => html.replace(/<span class="visually-hidden">[\s\S]*?<\/span>/g, '').replace(/<span class="flag"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 // the text with every flagged number taken out: what is left must hold no digit but labels (95 %, H9, B-102, 4x, 8x)
-const bare = html => html.replace(/<span class="num">[\s\S]*?<span class="visually-hidden">[\s\S]*?<\/span><\/span>/g, '').replace(/<[^>]+>/g, '')
+const bare = html => html.replace(/<span class="num"[^>]*>(?:<span class="[^"]*">[^<]*<\/span>)+<\/span>/g, '').replace(/<[^>]+>/g, '')
   .replace(/“[^”]*”/g, '').replace(/95 %|95th percentile|H9|H10|B-102|\b\d+x\b/g, '');
 const sup = (doc, field) => doc[Object.keys(doc).find(k => /^superseded_/.test(k) && doc[k]?.[field])];
 const f1 = v => v.toFixed(1), date = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${new Date(Date.UTC(y, m - 1, d)).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })} ${y}`; };
@@ -40,13 +40,13 @@ test('/protocol/ problem 1: the values before the positioning fix, named once wi
   const NB = J('results/E50_near_base.json'), OV = J('results/E50_overlaps.json'), B = J('results/E50b_summary.json');
   const sNB = sup(NB, 'multiples'), sOV = sup(OV, 'multiples'), sB = sup(B, 'metrics'), s = e50ov('was'), t = plain(s);
   assert.ok(t.startsWith(`Corrected after a code review on ${date(sOV.superseded_on)}`), t);
-  assert.match(s, new RegExp(`<span class="v">${date(sOV.superseded_on)}</span><span class="flag" data-flag="Modelled"`), 'the date is flagged');
+  assert.match(s, new RegExp(`data-kind="Modelled"[^>]*><span class="v">${date(sOV.superseded_on)}</span>`), 'the date is flagged');
   assert.ok(t.includes(`${f1(sNB.multiples['1'].sets['dr+ranging'].a.in_p95_m_mean)} m under the first reading`));
   assert.ok(t.includes(`${f1(sNB.multiples['1'].sets['dr+ranging'].e.in_p95_m_mean)} m under the registered wording`));
   assert.ok(t.includes(`${sB.metrics.delay_mean_h.diff_mean.toFixed(2)} h`));
   assert.match(t, /eight times the fleet was not run then/);
   assert.doesNotMatch(bare(s), /\d/, 'every digit comes from a flagged number');
-  assert.equal((readFileSync(new URL('../protocol/index.html', import.meta.url), 'utf8').match(/<!--@e50ov:was-->/g) || []).length, 1, 'named once on the page');
+  assert.equal((readFileSync(new URL('../communication/index.html', import.meta.url), 'utf8').match(/<!--@e50ov:was-->/g) || []).length, 1, 'named once on the page');
 });
 
 test('/results/ hypotheses: the earlier values under the table, only those whose shown text changed', () => {

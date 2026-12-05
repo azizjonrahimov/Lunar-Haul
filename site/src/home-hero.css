@@ -1,48 +1,48 @@
-/* Home hero (F-39): the still of the base, the 3D orbit over it once loaded, the copy, three counters and entry chips */
-/* F-64: the hero is always dark: its text and flags take the dark tokens in both themes (the caption was 60 % black
-   on #050506 in the light theme, 1.02:1; the Modelled flags 3.35:1) */
-.hero4 { color-scheme: dark; --ink-2: rgba(255, 255, 255, 0.7); --hairline: rgba(255, 255, 255, 0.12); --link: #8db3dc; --focus: #66CCEE;
-  --flag-measured: #4fbf5c; --flag-spec: #7aa6d6; --flag-modelled: #d47aac; --flag-assumed: #d8c75a; }
-.hero4 .hero-stage { position: relative; height: min(80vh, 50rem); min-height: 34rem; overflow: hidden; background: #050506; }
-.hero4 .hero-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero4 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
-.hero4 .hero-canvas.on { opacity: 1; }
-.hero4 .hero-labels { display: none; }
-.hero4 .hero-view { position: absolute; top: var(--s-3); right: var(--gutter); z-index: 3; }
-.hero4 .hero-view .ui-door { position: static; padding: 0; display: block; }
-.hero4 .hero-view .ui-door-leaf { display: none; }
-.hero4 .hero-view .ui-door.opening, .hero4 .hero-view .ui-door[hidden] { display: none; }   /* no leaves here, so no transition to wait for */
-.hero4 .hero-view .ui-door-card { width: 16rem; padding: var(--s-3); border-radius: var(--radius-panel); background: rgba(10, 12, 16, 0.72); backdrop-filter: blur(8px); color: #e9eef5; gap: var(--s-2); }
-.hero4 .hero-view .ui-door-title { font-size: 1rem; color: #fff; }
-.hero4 .hero-view .ui-door-sub, .hero4 .hero-view .ui-door-status { color: rgba(233, 238, 245, 0.75); font-size: 0.8rem; }
-.hero4 .hero-view .ui-door-card a { display: none; }   /* no skip link: the copy is right below */
-.hero4 .hero-pause[hidden] { display: none; }
-.hero4 .hero-pause { position: absolute; top: var(--s-3); left: var(--gutter); z-index: 3; background: rgba(10, 12, 16, 0.7); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
-.hero4 .hero-speed { position: absolute; top: calc(var(--s-3) + 2.5rem); left: var(--gutter); z-index: 3; max-width: min(20rem, calc(100% - 2 * var(--gutter))); padding: 0.2rem 0.6rem; border-radius: 8px; background: rgba(10, 12, 16, 0.7); font-size: 0.75rem; }
-.hero4 .hero-speed .ts-text, .hero4 .hero-speed .ts-toast { color: #e9eef5; }
-.hero4 .hero-speed .ts-toast:not(.on) { display: none; }
-.hero4 .hero-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: var(--s-7) 0 var(--s-5); background: linear-gradient(to top, rgba(5, 5, 6, 0.94) 35%, rgba(5, 5, 6, 0)); pointer-events: none; }
-.hero4 .hero-copy a, .hero4 .hero-copy .flag, .hero4 .hero-copy button { pointer-events: auto; }
-.hero4 .hero-copy h1 { color: #fff; max-width: 24ch; margin: 0 0 var(--s-2); }
-.hero4 .hero-copy p { max-width: 42rem; color: rgba(255, 255, 255, 0.8); margin: 0; }
-.hero-counters { list-style: none; padding: 0; margin: var(--s-4) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 13rem)); gap: var(--s-4); }
-.hero-counter { display: flex; flex-direction: column; gap: 2px; }
-.hc-big { font-family: var(--font-num); font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.8rem); font-weight: 700; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
-.hc-unit { font-size: 0.55em; font-weight: 600; margin-left: 0.1em; color: rgba(255, 255, 255, 0.8); }
-.hc-label { font-size: 0.8125rem; color: rgba(255, 255, 255, 0.75); line-height: 1.35; }
-.hero-entry { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
-.hero-entry a { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--s-3); border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(10, 12, 16, 0.55); color: #fff; text-decoration: none; font-size: 0.875rem; font-weight: 500; }
-.hero-entry a:hover, .hero-entry a:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
-.hero-entry a.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
-@media (max-width: 720px) {
-  .hero4 .hero-stage { height: auto; min-height: 0; overflow: visible; }
-  .hero4 .hero-still, .hero4 .hero-canvas { position: relative; display: block; height: 15rem; }
-  .hero4 .hero-canvas { position: absolute; top: 0; height: 15rem; }
-  .hero4 .hero-copy { position: static; padding: var(--s-4) 0 var(--s-4); background: #050506; }
-  .hero4 .hero-copy h1 { min-height: 3lh; }   /* the lines the web font needs, so its swap does not push the counters */
-  .hero4 .hero-copy > .wrap > p { min-height: 5lh; }
-  .hero-counters { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
-  .hero4 .hero-view { top: var(--s-2); right: var(--s-2); }
-  .hero4 .hero-view .ui-door-card { width: 12rem; }
-  .hero4 .hero-view .ui-door-sub { display: none; }
+/* Home stage (F-82c), inlined into index.html at build time (<!--@hero-css-->): the still is the first paint, the 3D
+   scene fades in over it when the visitor asks for it. The stage frame itself is in styles/blocks.css. */
+.home-stage { background: #050506; }
+/* the still covers the stage whatever the stage's shape: a frame of the picture's own shape (4:3 on narrow screens,
+   2.2:1 on wide ones), centred and scaled to cover; the names sit on it at the places the 3D scene put them */
+.home-still { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.home-frame { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; --ar: 1.3333; --k: 0.62;
+  width: max(100cqw, 100cqh * var(--ar)); height: max(100cqh, 100cqw / var(--ar)); transform: translate(-50%, -50%); }
+.home-frame picture, .home-frame .hero-still { display: block; width: 100%; height: 100%; max-width: none; }
+.home-mark { position: absolute; left: calc(var(--xn) * 1%); top: calc(var(--yn) * 1%); width: 0; height: 0; }
+@media (min-width: 60rem) {
+  .home-frame { --ar: 2.1993; --k: 1; }
+  .home-mark { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
 }
+.home-mark i { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #74d5f5; box-shadow: 0 0 0 2px rgba(4, 18, 27, 0.7); transition: all var(--dur-fast, 0.15s) ease; }
+.home-mark.edge i { display: none; }
+.home-mark[data-on] i { width: calc(var(--r) * var(--k) * 1rem); height: calc(var(--r) * var(--k) * 1rem); margin: calc(var(--r) * var(--k) * -0.5rem); background: rgba(116, 213, 245, 0.12); border: 2px solid #74d5f5; box-shadow: 0 0 0 2px rgba(4, 18, 27, 0.6), 0 0 18px rgba(116, 213, 245, 0.5); }
+.home-mark button { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 0.8125rem/1.2 var(--font-body, inherit); padding: 3px 9px; border-radius: 999px; cursor: pointer;
+  background: rgba(7, 11, 20, 0.84); color: #edf1f7; border: 1px solid rgba(255, 255, 255, 0.28); }
+.home-mark[data-at="right"] button { transform: translate(12px, -50%); }
+.home-mark[data-at="left"] button { transform: translate(calc(-100% - 12px), -50%); }
+.home-mark[data-at="below"] button { transform: translate(-50%, 12px); }
+.home-mark[data-at="above"] button { transform: translate(-50%, calc(-100% - 12px)); }
+.home-mark.edge button { transform: translate(0, -50%); }
+.home-mark.edge button::before { content: "\2190\00a0"; }
+.home-mark[data-on] button, .home-mark button:hover { background: #74d5f5; color: #04121b; border-color: transparent; }
+.home-stage.is-3d .home-marks { display: none; }
+@media (max-width: 40rem) { .home-mark button { font-size: 0.6875rem; padding: 2px 7px; } .home-mark[data-at="right"] button { transform: translate(9px, -50%); } .home-mark[data-at="left"] button { transform: translate(calc(-100% - 9px), -50%); } }
+/* the line that says what a thing does: over the stage's top left corner on wide screens, under the stage on a phone */
+.stage-wrap > .home-say { top: var(--s-3); }
+@media (max-width: 40rem) { .stage-wrap > .home-say { position: static; max-width: none; min-height: 3.9em; margin: var(--s-2) 0 0; } }
+.home-stage .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; touch-action: pan-y; }
+.home-stage .hero-canvas.on { opacity: 1; }
+@media (min-width: 40.01rem) { .home-stage .hero-canvas.on { pointer-events: auto; cursor: grab; } }   /* drag to look around; a phone scrolls the page */
+.home-stage .hero-labels { position: absolute; inset: 0; pointer-events: none; }
+.home-stage .hero-labels button { pointer-events: auto; }
+.home-spots { display: inline-flex; flex-wrap: wrap; gap: var(--s-2); margin-right: auto; }
+.home-stage .ui-timescale { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; }
+@media (max-width: 40rem) {
+  .home-stage .ui-timescale { display: none; }
+  /* one row that scrolls sideways, so the buttons stay in the first screen */
+  .home-spots { flex: 1 1 0; min-width: 0; margin-right: 0; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 4px 2px 6px; }
+  [data-home] > .stage-ui { flex-wrap: nowrap; }
+  [data-home] > .stage-ui > .btn { flex: 0 0 auto; white-space: nowrap; }
+  .home-spots .btn { flex: 0 0 auto; white-space: nowrap; }
+}
+/* a label's code (a rover's class) follows its plain name at Details depth only */
+[data-depth="details"] .ui-callout-pill[data-code]::after { content: " · " attr(data-code); opacity: 0.75; }

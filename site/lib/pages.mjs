@@ -3,7 +3,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { marked } from 'marked';
-import { num, esc } from '../src/components/num.js';
+import { num, esc, srcAttrs } from '../src/components/num.js';
+import { NAV, FOOT } from './site-map.mjs';
 
 export const SITE = join(import.meta.dirname, '..');
 export const ROOT = join(SITE, '..');
@@ -20,17 +21,19 @@ export function icon(name, cls = 'icon') {
   return iconCache[name].replace('<svg', `<svg class="${cls}" aria-hidden="true" focusable="false"`);
 }
 
-// ---------- navigation ----------
-// F-66 (LEAD, 11 Nov): eight top-level links, then two disclosure menus (Labs, About). A menu opens on click and on
+// ---------- navigation (F-82: names and addresses from lib/site-map.mjs) ----------
+// Six top-level items, three of them disclosure menus (Systems, Simulators, About). A menu opens on click and on
 // Enter/Space (it is a button), closes on Escape, on a click outside and when focus leaves it (src/main.js). Without
 // JavaScript the footer lists every link; at phone width the menus fold open inside the phone menu as plain groups.
-export const NAV = [
-  ['world/', 'World'], ['atc/', 'Lunar ATC'], ['protocol/', 'Protocol'], ['network/', 'Network'], ['vehicles/', 'Vehicles'],
-  ['stories/', 'Stories'], ['results/', 'Results'], ['verification/', 'Verification'],
-  { label: 'Labs', id: 'nav-labs', items: [['lab/', 'All labs'], ['lab/lander/', 'Lander lab'], ['lab/rover/', 'Rover lab'], ['simulator/', 'Simulator']] },
-  { label: 'About', id: 'nav-about', items: [['method/', 'Method'], ['paper/', 'Paper'], ['data/', 'Data'], ['about/', 'About']] },
-];
-export const FOOT = [['changelog/', 'Changelog'], ['account/', 'Account'], ['simulator/v2/', 'Simulator (v2)']];
+export { NAV, FOOT };
+
+// The one honest sentence: in the footer of every page and on About, never softened (inbox F-82, section 3).
+export const HONEST = 'LunarHaul is a research project. Its numbers come from computer simulations of a future Moon base, built on NASA terrain data. Nothing here has flown on the Moon yet.';
+
+// Inline head script: the stored theme and reading depth, before first paint (the <html> tag carries the defaults)
+export const boot = () => `<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('lunarsim.theme');if(t==='light'||t==='dark')d.dataset.theme=t;if(localStorage.getItem('lunarhaul.depth')==='details')d.dataset.depth='details'}catch(e){}})()</script>`;
+
+const MARK = '<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5a9.5 9.5 0 1 0 0 19a6.5 9.5 0 0 1 0-19z" fill="currentColor"/></svg>';
 
 export function header(base, path) {
   const here = path.replace(/^\//, '').replace(/index\.html$/, '');
@@ -41,29 +44,28 @@ export function header(base, path) {
     + `<ul class="nav-sub" id="${n.id}" aria-label="${n.label}">${n.items.map(link).join('')}</ul></li>`).join('');
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap bar">
-  <a class="brand" href="${base}"${here === '' ? ' aria-current="page"' : ''}>LunarHaul <span>· lunar surface logistics</span></a>
+  <a class="brand" href="${base}"${here === '' ? ' aria-current="page"' : ''}>${MARK}LunarHaul</a>
   <button class="theme-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>${icon('menu')}<span class="visually-hidden">Menu</span></button>
   <nav aria-label="Main"><ul class="nav" id="site-nav">${items}</ul></nav>
-  <button class="theme-btn" type="button" data-theme-toggle title="Switch light/dark theme">${icon('sun', 'icon i-light')}${icon('moon', 'icon i-dark')}<span class="visually-hidden">Switch light or dark theme</span></button>
+  <div class="bar-tools">
+    <div class="depth" role="group" aria-label="How much detail to show"><button type="button" data-depth-set="simple" aria-pressed="true">Simple</button><button type="button" data-depth-set="details" aria-pressed="false">Details</button></div>
+    <button class="theme-btn" type="button" data-theme-toggle title="Switch light or dark theme">${icon('sun', 'icon i-light')}${icon('moon', 'icon i-dark')}<span class="visually-hidden">Switch light or dark theme</span></button>
+  </div>
 </div></header>`;
 }
 
 export function footer(base) {
   // every page in plain links (the menus need JavaScript; these do not)
-  const a = ([href, label]) => `<a href="${base}${href}">${label}</a>`;
-  const top = NAV.filter(Array.isArray).map(a).join(' · ');
-  const groups = NAV.filter(n => !Array.isArray(n)).map(n => `<p><span class="foot-group">${n.label}:</span> ${n.items.map(a).join(' · ')}</p>`).join('\n    ');
-  return `<footer class="site-footer"><div class="wrap cols">
-  <div>
-    <p class="tagline">Representative vehicle models · NASA data, credited</p>
-    <p>Terrain: Lunar Orbiter Laser Altimeter (LOLA) digital elevation models from NASA Goddard's Planetary Geodesy Data Archive (PGDA). Vehicles and landers are parametric, representative models, not any company's design. No NASA insignia are used.</p>
-  </div>
-  <nav aria-label="All pages">
-    <p>${top}</p>
-    ${groups}
-    <p>${FOOT.map(a).join(' · ')}</p>
-    <p><a href="${REPO}">Source code</a> · MIT licence · <a href="${base}paper/">Cite</a></p>
+  const a = ([href, label]) => `<li><a href="${base}${href}">${label}</a></li>`;
+  const col = (title, items) => `<div><p class="foot-group">${title}</p><ul>${items.map(a).join('')}</ul></div>`;
+  const tops = NAV.filter(Array.isArray), menus = NAV.filter(n => !Array.isArray(n));
+  return `<footer class="site-footer"><div class="wrap">
+  <p class="honest">${HONEST}</p>
+  <nav aria-label="All pages" class="foot-cols">
+    ${col('LunarHaul', [['', 'Home'], ...tops])}
+    ${menus.map(n => col(n.label, n.items)).join('')}
   </nav>
+  <p class="foot-small">Moon terrain: NASA's Lunar Orbiter Laser Altimeter. The vehicles are our own drawings, not any company's design. · <a href="${REPO}">Source code</a> (MIT licence) · ${FOOT.map(([h, l]) => `<a href="${base}${h}">${l}</a>`).join(' · ')}</p>
 </div></footer>`;
 }
 
@@ -106,13 +108,39 @@ export function headlineItems() {
   const s = cell('P2', MK, 'sl24_prio1'), si = cell('P2', IN, 'sl24_prio1');
   const c = cell('P2', MK, 'cost_per_kg_usd'), ci = cell('P2', IN, 'cost_per_kg_usd');
   return { file: MAIN, items: [
-    { label: 'Mean delay of urgent cargo, pooled marketplace', value: d.mean, pm: d.ci, unit: 'h', flag: 'Modelled', digits: 1, source: d.source,
+    { label: 'Mean delay of urgent cargo, pooled marketplace', value: d.mean, pm: d.ci, unit: 'h', flag: 'Modelled', digits: 1, source: d.source, inhouse: di,
       context: `In-house fleets: ${di.mean.toFixed(1)} ± ${di.ci} h.` },
     { label: 'Urgent cargo delivered within 24 h, marketplace', value: 100 * s.mean, pm: 100 * s.ci, unit: '%', flag: 'Modelled', digits: 1, source: s.source,
       context: `In-house fleets: ${(100 * si.mean).toFixed(1)} ± ${(100 * si.ci).toFixed(1)} %.` },
     { label: 'Surface transport cost per kilogram moved, marketplace', value: c.mean, pm: c.ci, unit: 'USD/kg', flag: 'Modelled', digits: 0, source: c.source,
       context: `In-house fleets: ${ci.mean.toFixed(0)} ± ${ci.ci} USD/kg. Fleet amortisation plus operator time.` },
   ] };
+}
+
+// ---------- F-82: fact cards (one number, one line; at most three per page) ----------
+// <!--@facts:name-->. Each number goes through num(), so it carries its source for the popover; the ± half-width shows
+// at Details depth only.
+export function facts(name) {
+  let items;
+  if (name === 'dispatch') {
+    const h = headlineItems().items, own = h[0].inhouse, shared = h[0], day = h[1];
+    items = [
+      { n: { value: own.mean, pm: own.ci, unit: 'h', flag: 'Modelled', digits: 1, source: own.source }, label: 'Wait for urgent cargo when each owner uses only its own rovers.' },
+      { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for the same cargo when all owners share their rovers.' },
+      { n: { value: day.value, pm: day.pm, unit: '%', flag: 'Modelled', digits: 0, source: day.source }, label: 'Share of urgent cargo that arrives within a day, with shared rovers.' },
+    ];
+  } else if (name === 'home') {
+    const shared = headlineItems().items[0], fit = results3().fit;
+    const yrs = JSON.parse(readFileSync(join(ROOT, 'data', 'stories', 'resolved', 'pads-distance.json'), 'utf8')).numbers.fit_years;
+    if (!fit) throw new Error('facts home: the pad-distance fit (results/table_E20.csv) is missing');
+    items = [
+      { n: { value: yrs.value, flag: yrs.flag, digits: 0, source: yrs.source }, label: 'Years of base life we played out in the computer.' },
+      { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for urgent cargo when all owners share their rovers.' },
+      { n: { value: fit.standoff.pct, unit: '%', flag: 'Modelled', digits: 0, source: fit.standoff.source }, label: 'Longer wait for each extra kilometre between the landing pad and the base.' },
+    ];
+  } else throw new Error(`facts: no set named ${name}`);
+  if (items.length > 3) throw new Error(`facts ${name}: at most three numbers on a page`);
+  return `<ul class="facts">${items.map(it => `<li class="fact"><span class="big">${num(it.n)}</span><span class="label">${esc(it.label)}</span></li>`).join('')}</ul>`;
 }
 
 // ---------- figures (static SVG at build time; site/src/components/figure.js adds the downloads) ----------
@@ -239,9 +267,8 @@ export function heroCounters() {
   // the exact ratio from the table's own columns (cost / delivered non-bulk kg); its cost column holds it rounded to 0.1
   const cost = 1e6 * +crow.cost_musd_mean / +crow.delivered_nonbulk_kg_mean, lo = +crow.ci_lo, hi = +crow.ci_hi, n = +crow.n;
   if (Math.abs(cost - +crow.cost_per_landed_kg_usd) > 0.5) throw new Error(`${COST}: cost ratio ${cost} disagrees with cost_per_landed_kg_usd ${crow.cost_per_landed_kg_usd}`);
-  const item = (big, unit, label, flag, source) => `<li class="hero-counter"><span class="hc-big">${esc(big)}<span class="hc-unit">${esc(unit)}</span></span>` +
-    `<span class="hc-label">${esc(label)} <span class="flag" data-flag="${esc(flag)}" title="${esc(flag)}. Source: ${esc(source)}">${esc(flag)}</span>` +
-    `<span class="visually-hidden"> (${esc(flag)}. Source: ${esc(source)})</span></span></li>`;   // F-40: the source for screen readers, as num.js does
+  const item = (big, unit, label, flag, source) => `<li class="hero-counter"><span class="hc-big num"${srcAttrs(flag, source)}>${esc(big)}<span class="hc-unit">${esc(unit)}</span></span>` +
+    `<span class="hc-label">${esc(label)}</span></li>`;   // F-82: the source opens from the number (popover), no flag chip
   const years = pads.text.replace(/\s*simulated years$/, '');
   return `<ul class="hero-counters" aria-label="Three numbers from the results">` +
     item(years, '', 'simulated years behind the law of pad distance', pads.flag, pads.source) +

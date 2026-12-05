@@ -4,7 +4,7 @@
 // until BACKEND's B-99 exports replace them; the link budget is a port of
 // lunarsim/atc/radio.py. Hand-written SVG, native controls, a readout that is also the figure's text version.
 import { segmented, h, reducedMotion } from '../ui/index.js';
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 import { num, fmt } from '../components/num.js';
 import { P } from './params.js';
 import { horizon, flatLoss, capacity } from './radio.js';

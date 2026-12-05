@@ -1,7 +1,7 @@
 // Narrative card: the short story text that rewrites itself per mode or step (eyebrow, title, text, step dots).
 // Screen readers hear only the settled text: a polite live region is filled 500 ms after the last change.
 import { h, icon, plainText } from './dom.js';
-import { upgradeFlags } from './tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 
 // narrative({steps: [{eyebrow, title, html}], index, onStep, level, label}) -> {el, go(i), set({eyebrow, title, html}), index}
 // With one step (or none) the dots and arrows are left out and set() drives the card.

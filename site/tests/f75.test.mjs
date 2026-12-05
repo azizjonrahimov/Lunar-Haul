@@ -36,7 +36,7 @@ test('/atc/: the type-5 finding states both rules with their denominators, from 
     assert.match(t, /under the rule as written and in .* with a variant keeping one bay slot free; the Deadlocks column adds both\./);
     assert.equal(/on Mars/.test(t), mars);
   }
-  const page = readFileSync(join(ROOT, 'site/atc/index.html'), 'utf8');
+  const page = readFileSync(join(ROOT, 'site/traffic/index.html'), 'utf8');
   assert.match(page, /<template id="atc-ring-moon"><!--@ring:E44--><\/template><template id="atc-ring-mars"><!--@ring:E47--><\/template>/);
 });
 

@@ -3,7 +3,7 @@
 // upgraded at once.
 import '../ui/ui.css';   // .ui-label in the page text, from the first paint
 import './protocol.css';
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 import { mountSlots } from './anatomy-loader.js';
 
 upgradeFlags(document.querySelector('main'));

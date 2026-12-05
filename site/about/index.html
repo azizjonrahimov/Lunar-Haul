@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About · LunarHaul</title>
 <meta name="description" content="Who builds LunarHaul, why, and how to get in touch.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
-<script>try { var t = localStorage.getItem('lunarsim.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<!--@boot-->
 <script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
 </head>
 <body>
 <!--@header-->
@@ -16,6 +17,21 @@
   <article class="md prose page-head">
 <!--@md:about-->
   </article>
+  <!--@honest-->
+  <section class="sec" aria-labelledby="h-words">
+    <h2 id="h-words">Words we use</h2>
+    <p>Each of these words is explained where it first appears on a page. Here they are in one list.</p>
+    <!--@glossary-->
+  </section>
+  <section class="sec" id="changes" aria-labelledby="h-changes">
+    <h2 id="h-changes">What changed</h2>
+    <details class="deeper">
+      <summary>Go deeper: the list of versions <span class="hint">for returning readers</span></summary>
+      <div class="deeper-body md prose">
+<!--@md:changelog-->
+      </div>
+    </details>
+  </section>
 </div></main>
 <!--@footer-->
 </body>

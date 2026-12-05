@@ -11,33 +11,42 @@
 }
 .w2-scene { margin: var(--s-3) 0 0; color: var(--ink-2); max-width: 60rem; min-height: 3.4em; }
 .w2-scene strong { color: var(--ink); }
-.w2-stage { position: relative; height: clamp(520px, 74vh, 780px); border-radius: var(--radius-panel); overflow: hidden; background: #000; margin-top: var(--s-3); }
+/* F-82c: the view sits in the shared stage frame (styles/blocks.css); the line of text and the buttons lie over it */
+.w2-stage { background: #000; isolation: isolate; }   /* its own layer: the loading door stays under the buttons at the stage's foot */
 .w2-view { position: absolute; inset: 0; }
+.w2-still { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }   /* the picture behind the loading card, from first paint */
+.w2-still[hidden] { display: none; }
+/* the loading door over the picture: a thin veil, so the picture shows through (ui/door.js: see) */
+.ui-door.see .ui-door-leaf { background: rgba(4, 6, 10, 0.5); border: 0; width: 50%; }
+.ui-door.see .ui-door-card { background: rgba(9, 13, 22, 0.9); }
 .w2-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .w2-view canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .w2-labels { position: absolute; inset: 0; pointer-events: none; }
 .w2-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--s-6); margin: 0; text-align: center; color: var(--ink-2); }
-.w2-hud { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.w2-hud > * { pointer-events: auto; }
-.w2-left { position: absolute; left: 16px; top: 16px; width: min(22rem, 34%); }
-.w2-right { position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: var(--s-2); width: 13rem; }
-.w2-shots { position: absolute; left: 16px; bottom: 16px; }
-.w2-controls { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
+.w2-step { color: var(--accent); font-weight: 600; }
+.stage-ui.w2-ui { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--s-2); pointer-events: none; }   /* two classes: this file may load before blocks.css */
+.stage-ui.w2-ui > * { pointer-events: auto; }
+.w2-uirow { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.w2-uilabel { flex: none; font: 600 0.8125rem/1 var(--font-sans); color: #edf1f7; text-shadow: 0 1px 3px #000; min-width: 3.4rem; }
+.w2-btns { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
+.w2-btns[hidden] { display: none; }
+.w2-playbtn { margin-left: auto; flex: none; }
+@media (max-width: 40rem) {
+  .w2-uilabel { color: var(--ink-2); text-shadow: none; }
+  /* one row each, scrolling sideways, so the buttons stay in the first screen */
+  .w2-btns { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 4px 2px 6px; }
+  .w2-btns .btn { flex: 0 0 auto; white-space: nowrap; }
+  .w2-stage .ui-door-sub { display: none; }
+}
+.w2-h { font-size: 1.0625rem; margin: var(--s-4) 0 var(--s-2); }
+.w2-controls { margin-top: var(--s-2); display: flex; flex-direction: column; gap: var(--s-3); }
 .w2-row { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: flex-end; }
 .w2-status { margin: 0; color: var(--ink-2); min-height: 1.2em; }
-.w2-below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); margin-top: var(--s-5); align-items: start; }
 .w2-dl { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s-4); margin: 0; font-size: var(--fs-small); }
 .w2-dl dt { color: var(--ink-2); }
 .w2-dl dd { margin: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 .w2-headline { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--s-2); }
-@media (max-width: 900px) {
-  .w2-stage { height: auto; overflow: visible; background: none; }
-  .w2-view { position: relative; height: 380px; border-radius: var(--radius-panel); overflow: hidden; background: #000; }
-  .w2-hud { position: static; display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); }
-  .w2-left, .w2-right, .w2-shots { position: static; width: auto; }
-  .w2-below { grid-template-columns: minmax(0, 1fr); }
-}
-/* part c: the compare selector */
+@media (max-width: 900px) { /* part c: the compare selector */
 .w2-compare { display: inline-flex; flex-direction: column; gap: var(--s-1); }
 .w2-select { min-height: 2rem; padding: 0 var(--s-2); border-radius: 8px; border: 1px solid var(--panel-line); background: var(--panel); color: var(--ink); font: 500 0.875rem/1.2 var(--font-sans); max-width: 16rem; }
 .w2-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -50,5 +59,6 @@
 .w2-legend li { display: inline-flex; align-items: center; gap: var(--s-1); }
 .w2-swatch { width: 0.75rem; height: 0.75rem; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
 /* F-53: Lunar ATC with and without the network (atc-pair.js) */
-.ap { margin-top: var(--s-7); }
 .w2-pick { margin-top: var(--s-4); }   /* F-66: the scene chips under the view */
+/* a label's code (a rover's class) follows its plain name at Details depth only */
+[data-depth="details"] .ui-callout-pill[data-code]::after { content: " · " attr(data-code); opacity: 0.75; }

@@ -1,0 +1,95 @@
+// The site's map (F-82, Phase 7): every page with the name of what it does, the navigation, and the old addresses that
+// now redirect. One list, read by the Vite config (page inputs, redirect pages), the header and footer (lib/pages.mjs)
+// and the tests (site/tests/site-*.test.mjs). GitHub Pages has no server redirects, so each old address is a small page.
+
+// rebuilt: true once the page meets the Phase 7 rules (length, reading level, plain words); the length and reading
+// tests are enforced on rebuilt pages and list the others as still to do.
+export const PAGES = [
+  { path: '', name: 'Home', job: 'What LunarHaul is, in one sentence, one 3D scene, three numbers, four steps', rebuilt: true },
+  { path: 'explore/', name: 'Moon Base Explorer', job: 'Fly around the base in 3D; guided tours', rebuilt: true },
+  { path: 'dispatch/', name: 'Cargo Dispatch', job: 'How a delivery job finds a rover', rebuilt: true },
+  { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: false },
+  { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: false },
+  { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: false },
+  { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: false },
+  { path: 'simulators/landing/', name: 'Landing Simulator', job: 'Land a cargo lander yourself', rebuilt: false },
+  { path: 'simulators/driving/', name: 'Driving Simulator', job: 'Drive a rover yourself', rebuilt: false },
+  { path: 'simulators/mission/', name: 'Mission Planner', job: 'Set up a base and run a year', rebuilt: false },
+  { path: 'findings/', name: 'Findings', job: 'Six things we learned, one card each', rebuilt: false },
+  { path: 'publications/', name: 'Publications', job: 'The three papers: title, two-sentence summary, PDF', rebuilt: false },
+  { path: 'approach/', name: 'Our Approach', job: 'How the research is done, in five steps; data downloads', rebuilt: false },
+  { path: 'about/', name: 'About', job: 'Who, why, credits, what changed', rebuilt: false },
+];
+
+// unlisted pages: built, not in the navigation. `until` names the step that folds the page into a listed one.
+export const UNLISTED = [
+  { path: 'account/', name: 'Account' },                        // linked from the footer only
+  { path: 'explore/replay/', name: 'Replay a run' },            // opened by Mission Planner's "Watch this year in 3D"
+  { path: 'design/', name: 'Design system' }, { path: 'design/stage/', name: '3D stage' },   // development pages (noindex)
+  { path: 'verification/', name: 'Checks', until: 'F-82f' },
+  { path: 'research/earth-sky/', name: "Earth's sky, year by year", until: 'F-82d' },
+];
+
+// Top navigation: six items, three of them menus. A fourth "Systems" entry has room (LEAD: one more page may come).
+export const NAV = [
+  ['explore/', 'Explore'],
+  { label: 'Systems', id: 'nav-systems', items: [['dispatch/', 'Cargo Dispatch'], ['traffic/', 'Traffic Control'], ['communication/', 'Rover Communication'], ['fault-detection/', 'Fault Detection']] },
+  ['fleet/', 'Fleet'],
+  { label: 'Simulators', id: 'nav-simulators', items: [['simulators/landing/', 'Landing Simulator'], ['simulators/driving/', 'Driving Simulator'], ['simulators/mission/', 'Mission Planner']] },
+  ['findings/', 'Findings'],
+  { label: 'About', id: 'nav-about', items: [['approach/', 'Our Approach'], ['publications/', 'Publications'], ['about/', 'About']] },
+];
+export const FOOT = [['account/', 'Account']];
+
+// Old address -> new address. `hash`: an old anchor that now lives on another page. `query`: a renamed query key.
+// `pending`: the old page is still served until the named step folds it in; the redirect is then switched on by
+// deleting the old page and this key (site/tests/site-redirects.test.mjs lists what is still pending).
+export const REDIRECTS = [
+  { from: 'world/', to: 'explore/' },
+  { from: 'world/trace/', to: 'explore/replay/' },
+  { from: 'stories/', to: 'explore/', query: { s: 'tour' } },   // the stories became the Explorer's guided tours (src/world/tours.js)
+  { from: 'atc/', to: 'traffic/', hash: { '#market': 'dispatch/', '#inside': 'fleet/', '#earth': 'communication/' } },
+  { from: 'protocol/', to: 'communication/', hash: { '#p7': 'fault-detection/', '#p6': 'dispatch/' } },
+  { from: 'network/', to: 'fault-detection/' },
+  { from: 'vehicles/', to: 'fleet/' },
+  { from: 'lab/', to: 'simulators/landing/' },
+  { from: 'lab/lander/', to: 'simulators/landing/' },
+  { from: 'lab/rover/', to: 'simulators/driving/' },
+  { from: 'simulator/', to: 'simulators/mission/' },   // simulator/v2/ and simulator/engine/ stay: the built v2 page and the engine files
+  { from: 'results/', to: 'findings/' },
+  { from: 'paper/', to: 'publications/' },
+  { from: 'method/', to: 'approach/' },
+  { from: 'data/', to: 'approach/#data' },
+  { from: 'verification/', to: 'approach/#checks', pending: 'F-82f' },
+  { from: 'verify/', to: 'approach/#checks' },
+  { from: 'changelog/', to: 'about/#changes' },
+  { from: 'research/earth-sky/', to: 'communication/#earth-sky', pending: 'F-82d' },
+];
+
+const escAttr = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const nameOf = to => { const p = to.replace(/[#?].*$/, ''); const e = [...PAGES, ...UNLISTED].find(x => x.path === p); if (!e) throw new Error(`redirect target ${to} is not a page`); return e.name; };
+
+// The page served at an old address: it goes to the new one at once and keeps ?query and #anchor (a meta refresh and a
+// plain link cover browsers without JavaScript).
+export function redirectHtml(base, r) {
+  const url = base + r.to, name = nameOf(r.to);
+  const js = `(function(){var b=${JSON.stringify(base)},t=${JSON.stringify(r.to)},H=${JSON.stringify(r.hash || {})},Q=${JSON.stringify(r.query || {})},h=location.hash,q=location.search;` +
+    `if(H[h]){t=H[h];h=''}if(q){var p=new URLSearchParams(q),o=new URLSearchParams();p.forEach(function(v,k){o.append(Q[k]||k,v)});q='?'+o}` +
+    `var i=t.indexOf('#'),th=i<0?'':t.slice(i);if(i>=0)t=t.slice(0,i);location.replace(b+t+q+(h||th))})()`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moved: ${escAttr(name)} · LunarHaul</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${escAttr(url)}">
+<script>${js}</script>
+<meta http-equiv="refresh" content="0; url=${escAttr(url)}">
+</head>
+<body>
+<p>This page has moved: <a href="${escAttr(url)}">${escAttr(name)}</a>.</p>
+</body>
+</html>
+`;
+}

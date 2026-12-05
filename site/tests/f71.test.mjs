@@ -19,14 +19,14 @@ test('H9′ clause 2: every reading, the registered wording, the verdict', { ski
   assert.equal(N.rows.filter(x => x.registered).length, 1, 'one registered wording');
   for (const x of N.rows) {
     assert.equal(x.inside, S[x.r].seeds_inside_budget, x.r);
-    assert.match(x.p95, /data-flag="Modelled"/); assert.match(x.p95, /simulation on assumed ranging errors/);
+    assert.match(x.p95, /data-kind="Modelled"/); assert.match(x.p95, /simulation on assumed ranging errors/);
   }
   const s = nb('clause2'), t = plain(s);
   assert.match(t, /registered\s+wording/);
   assert.match(t, new RegExp(N.reg.inside === 0 ? 'fails in every seed' : 'holds in'));
   assert.match(t, /depends on the reading/);
   assert.match(t, /a simulation on assumed ranging errors/);
-  const bare = s.replace(/<span class="num">[\s\S]*?<span class="visually-hidden">[\s\S]*?<\/span><\/span>/g, '').replace(/<[^>]+>/g, '')
+  const bare = s.replace(/<span class="num"[^>]*>(?:<span class="[^"]*">[^<]*<\/span>)+<\/span>/g, '').replace(/<[^>]+>/g, '')
     .replace(/“[^”]*”/g, '').replace(/95th percentile|H9/g, '');
   assert.doesNotMatch(bare, /\d/, 'every digit outside the quoted reading names comes from a flagged number');
   // the /results/ table lists every reading under the clause, and no longer the old "four readings"
@@ -42,7 +42,7 @@ test('curved Moon: the crew and cargo rovers’ worst hop, said as P3 says it', 
   const tgt = Math.max(...Object.keys(B.LTV1.range_m_for_kbps_spherical).map(Number));
   const short = B.LTV1.range_m_for_kbps_spherical[String(tgt)] < B.LTV1.worst_hop.d_m;
   assert.equal(b104('carry'), short ? 'no longer carries' : 'still carries');
-  const html = readFileSync(new URL('../protocol/index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../communication/index.html', import.meta.url), 'utf8');
   assert.match(html, /By calculation over a curved Moon/);
   assert.match(html, /worst hop <!--@b104:carry-->/);
 });
@@ -53,7 +53,7 @@ test('fresh seeds on /atc/: clean types, the violating one with its kind and wei
   const bad = Object.entries(T).filter(([, v]) => v.fresh_seeds.violations > 0);
   if (bad.some(([, v]) => v.fresh_seeds.violations_by_kind?.viol_zone)) assert.match(t, /inside a closed landing zone at closure/);
   if (bad.some(([, v]) => typeof v.fresh_seeds.bound_weighted === 'number')) assert.match(s, /fresh_seeds\.bound_weighted/);
-  assert.match(s, /data-flag="Modelled"/);
+  assert.match(s, /data-kind="Modelled"/);
   assert.throws(() => e44fresh('nope'), /unknown key/);
 });
 

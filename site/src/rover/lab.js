@@ -12,7 +12,7 @@ import { num, esc, fmt } from '../components/num.js';
 import { createTimescale } from '../ui/timescale.js';
 
 const $ = id => document.getElementById(id);
-const BASE = import.meta.env.BASE_URL, TERR = BASE + 'terrain/hero/', LAB = BASE + 'lab/rover/';
+const BASE = import.meta.env.BASE_URL, TERR = BASE + 'terrain/hero/', LAB = BASE + 'lab/rover/';   // the data folder (public/lab/rover), not the page
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // F-50: the shared time scale (1 min a second to start; the 3D view drops it to 10× at chase distance); space drives
 // and pauses, [ and ] step the speed
