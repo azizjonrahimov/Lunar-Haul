@@ -1,0 +1,41 @@
+{
+ "task": "B-135 / E69, the skyline network",
+ "registration": "paper/atc/PREREG7.md section 12 (5 December 2026, before any training)",
+ "written": "2026-12-05 03:20 local time (the file was saved at 03:19:59; this field first said 03:25, an estimate typed in advance, and was corrected at 03:32 with nothing else changed; the first data step, prep, ran at 03:23), before any exact skyline, feature, baseline or network existed (only the registration, the notes and the existing tools had been read; scikit-learn 1.9.1 had been installed for baseline (d))",
+ "purpose": "The registration leaves some choices open. They are fixed here before any data, so that none of them can be tuned on a result. Nothing here changes a registered bar.",
+ "seeds": {"training_points": 6901, "held_out_random_points": 6902, "fold_assignment": 6903, "validation_blocks": 6904,
+           "training_azimuth_offsets": 6905, "network_init_base": 6910, "gradient_boosting": 6920, "test_vectors": 6930},
+ "data": {
+  "training_points": "20,000 points uniform by area on the cap 83.5 S to 90 S (sin(lat) uniform), seed 6901",
+  "held_out": "every point and landing of data/site_atlas/sites.json (positions repeated once only; the IM-2 landing is the same position as the point 'mons_mouton') and 500 random points drawn the same way with seed 6902",
+  "exact_skyline": "the method of tools/comms/earth_link.py horizon_wedge (which tools/illumination uses): straight rays in the polar stereographic map plane at 360 grid bearings (0 = map +Y, towards lon 0; 90 = map +X, towards lon 90 E; local azimuth from north = grid bearing - longitude), the terrain's elevation angle on the 1737.4 km sphere computed exactly at each sample, the largest along the ray; LDEM_80S_80MPP_ADJ only, bilinear heights, samples off the grid ignored; out to 150 km of map distance; observer 2 m and 2.5 m above the bilinear 80 m ground",
+  "step_schedule": "as tools/site_atlas/atlas.py ray_steps (the 80 m model alone): every 40 m to 4 km, then the larger of 80 m and 0.5 % to 150 km. Checked on the first 200 training points against the halved schedule (20 m to 4 km, then the larger of 40 m and 0.25 %); the change is reported, whatever it is",
+  "coarse_file_rule": "block means of the 80 m model, rounded to whole metres (int16), stored as row-wise differences and gzip. The block size is the smallest of 8, 10, 16 pixels (640, 800, 1,280 m) whose file is under 1,000,000 bytes. Decided by file size alone, before any skyline exists",
+  "features": "computed from the shipped (rounded) coarse file and the grid bearing only: no latitude, longitude, map coordinate, azimuth or height above datum is an input"
+ },
+ "split": {
+  "blocks": "30 km squares in the map plane: (floor(X / 30 km), floor(Y / 30 km))",
+  "folds": "the blocks that hold a training point, sorted, shuffled with seed 6903, fold = position mod 5",
+  "validation": "for fold f, one eighth of the blocks of the other four folds (seed [6904, f]) is the validation part: early stopping and the size search read it; the network never trains on it. Baselines (c) and (d) train on all four training folds",
+  "rows": "training and validation rows: every 4th bearing of each point with a random offset 0..3 per point (seed 6905), 90 bearings per point. Test folds and the held-out set: all 360 bearings"
+ },
+ "primary_height": "2.5 m (the height of E67's hour-by-hour series, which is what the page shows). Every table is also given at 2 m (the reference tool's height)",
+ "baselines": {
+  "a": "skyline 0 at every bearing",
+  "b": "the skyline computed on the coarse file alone (same rays, steps of half a coarse cell, observer at the coarse ground + height)",
+  "c": "least squares on the same standardised inputs, same target (exact minus coarse skyline)",
+  "d": "scikit-learn 1.9.1 HistGradientBoostingRegressor(loss='absolute_error', max_iter=300, learning_rate=0.1, max_leaf_nodes=31, min_samples_leaf=200, early_stopping=False, random_state=6920), one per height, same inputs and target; not tuned"
+ },
+ "network": {
+  "form": "inputs standardised with the training rows' mean and standard deviation, two hidden layers of equal width, tanh, two outputs (the correction to the coarse skyline at 2 m and at 2.5 m); skyline = coarse skyline at 2.5 m + output",
+  "training": "PyTorch CPU, one thread, Adam, learning rate 2e-3 with cosine decay over 30 epochs, batch 2048, smooth-L1 loss (beta 0.5 deg) on both outputs; the weights kept are those of the epoch with the lowest validation mean absolute error at 2.5 m; stop after 8 epochs without improvement",
+  "size_search": "hidden widths 24, 48, 72 (three sizes, nothing else is searched), each trained on every fold's training part; the measure is the mean over the five folds of the validation mean absolute error at 2.5 m. The size chosen is the smallest whose measure is within 1 % of the best. Test folds are scored only after this choice is written to disk, and only for the chosen size",
+  "final_model": "the chosen size trained once on all five folds (one eighth of all blocks, seed [6904, 99], as validation part); this is the exported model and the one scored on the held-out set, once"
+ },
+ "decision_rules": {
+  "H24": "supported if the mean over the five folds of (1 - network error / coarse error), mean absolute skyline error at 2.5 m, is at least 20 % and the network is below the coarse terrain in all five folds. The stricter reading (at least 20 % in every fold) is reported too; if the two readings disagree the outcome is 'partly'",
+  "H25": "supported if |both-up share from the network's skyline - from the exact skyline| is at most 5 percentage points at 90 % or more of the held-out points (the 500 random points and the named positions together), 2.5 m, the rule of E67's when series (body up when its centre is above the skyline at its azimuth; skyline linear between bearings; hourly, 12 mean synodic months from 2026-11-14 00:00 UTC; SPICE DE440, MOON_ME, LT+S, from the point). Random and named points are also given separately; if the pooled set and the 500 random points disagree the outcome is 'partly'",
+  "H26": "supported (the network is no better than the coarse terrain at the named places) if the mean over the named positions of the per-place mean absolute skyline error at 2.5 m is not lower for the network than for the coarse terrain. If the mean is lower but the network is worse at half or more of the places, 'partly'. Per-place errors are listed. 'Named crest points' is read as all named positions, because the registration does not say which are crests; IM-1 (80.13 S, outside the trained latitudes, 4 km from the grid's edge) is included and also shown left out"
+ },
+ "not_done_on_purpose": "no input, loss, learning rate, tree setting or block size is varied after results are seen; the held-out set is scored once, after everything else is fixed"
+}
