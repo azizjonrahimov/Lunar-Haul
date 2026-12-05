@@ -389,3 +389,12 @@ simulation, the network training and the research.
   results stamp of the E50 / E54 families does not move for it.
 - **Simulation and research**: unchanged order. BACKEND: B-134, B-133 cut 2, the rest of B-123, B-124, B-126 to
   B-130. LEAD's agents: B-125 (E60, running), B-136 (E68, running), then B-135.
+
+## 16. Addendum, 5 Dec (midday): the papers as articles
+The owner: the papers have too few graphs and illustrations, should be formatted like other research papers, with
+the usual number of pages, not overcomplicated or too long. Measured: 61, 70 and 81 pages; 1, 3 and 0 figures; 14 to
+18 tables each. Decision (`paper/ARTICLE_FORMAT.md`): every paper gets an **article** of at most 12 two-column pages
+with 6 to 8 figures made from the results files, at most 4 tables and 25 to 40 references, in the usual sections;
+the existing long text stays, unchanged in content, as the **extended technical report** the article cites. P1 is
+written first as the pattern (with the shared build and figure style), then P2 and P3; P4 when E61 and E62 are in.
+The Publications page then links the article first and the extended report second.
