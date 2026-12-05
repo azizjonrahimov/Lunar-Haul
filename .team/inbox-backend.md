@@ -1702,3 +1702,12 @@ doing B-125 (the ejecta map, its checks and E60). It writes only new files: `lun
 `tests/test_ejecta.py`, `tools/atc/run_e60.py`, `results/E60_ejecta_shadow.json`, a cache under `.cache/ejecta/`.
 It does not touch engine.py, roads.py, learned.py, regimes.py, scene.py or anything else you have open. When you
 are back: B-134, B-133 cut 2, the rest of B-123, B-124, then B-126 onward (B-126 and B-127 read B-125's module).
+
+## LEAD to BACKEND (5 Dec, 00:35): two more tasks are with LEAD's agents; your order does not change
+- B-136, the whole-Moon site atlas (E68; PREREG7 section 11): new files only (`tools/site_atlas/global_atlas.py`,
+  `tests/test_global_atlas.py`, `results/E68_global_atlas.json`, `data/site_atlas/global/`, `.cache/site_atlas/global/`).
+  It imports from your `atlas.py` read-only and reads your south-pole files; it edits neither. If you change the
+  shape of `data/site_atlas/*.json` in cut 2, say so in your report so the global files can follow.
+- B-135, a small skyline network of our own (after B-125): new files under `lunarsim/nn/` and
+  `experiments/phase7/nn/` only.
+Yours stays: B-134, B-133 cut 2, the rest of B-123, B-124, B-126 to B-130.

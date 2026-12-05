@@ -368,3 +368,23 @@ The reading names the teams whose work ours sits beside: NASA Kennedy Swamp Work
 layout), NASA Ames (rover autonomy and the one "lunar operations coordination" project), the USC and Oregon State
 groups with JPL (robot teams for cargo), NASA Langley's plume instrument team, NASA Goddard's terrain team. Any
 contact with them is the owner's decision.
+
+## 15. Addendum, 5 Dec: the whole Moon, Publications, Home, and the network
+The owner (5 Dec, 00:20): the Base Site Finder for the entire Moon's surface with the same instruments; Home as the
+default leading page; the Publications page updated (it still showed the previous version); then on with the
+simulation, the network training and the research.
+- **E68, the whole-Moon site atlas** (B-136, LEAD's agent; PREREG7 section 11; page F-90). Global flat ground from the
+  LOLA gridded elevation model, sunlight and Earth view from the published polar maps and from the ephemeris on a
+  smooth Moon elsewhere, an optional "ice nearby" criterion at weight 0, every landing as a pin, both polar caps.
+  The page says in plain words that with the three default needs flat near-side plains score highest, and why the
+  poles matter anyway.
+- **Publications** (F-91): four cards, PDFs served by the site itself (P1-P3 PDFs rebuilt 5 Dec from the current
+  HTML). **Home** (F-92): the page everything leads to and from.
+- **The network** (B-135, LEAD's agent, after B-125 frees the memory): our own small skyline network, so the When
+  step can answer for any point on the map, not only the named places. Exact skylines from the 80 m elevation model
+  at random points as training data; split by terrain blocks so no test terrain is near training terrain; compared
+  with the simple methods it replaces (coarse terrain alone, no terrain, a linear model); reported with where it
+  helps and where it does not; exported for the browser (ONNX, as the Phase 6 network was). Registered in PREREG7
+  before training.
+- **Simulation and research**: unchanged order. BACKEND: B-134, B-133 cut 2, the rest of B-123, B-124, B-126 to
+  B-130. LEAD's agents: B-125 (E60, running), B-136 (E68, running), then B-135.
