@@ -264,3 +264,27 @@ Carried in the files and not read by the engine, said so in each value: position
 limits, shadow limits. The road list is not filtered by a vehicle's slope limit. The quotations in the files'
 `sources` come from research notes 01 and 06 to 09; LEAD spot-checks them against the documents before a paper
 prints one.
+
+## 14. Definitions for E63 and E64, fixed on 5 December 2026 before any 30-seed run
+Disclosure: while timing the runs, BACKEND saw seed 1 of each E63 cell and of 27 E64 cells (single runs, no interval,
+no comparison between rules). Item 7 below was added after that, because a fleet too light for its cargo showed
+"delivered 1.00": that is a gap in the measurement, not a preference about a result. No 30-seed run and no
+comparison existed when this was written.
+1. **The six rules** are plain allocation rules with perfect information (no message loss, no radio layer): in-house
+   fleets, random allocation, pooled greedy, batched assignment, the marketplace, and the bound.
+2. **Team lifts** are allowed under every rule; under in-house fleets only between vehicles of one owner. Cargo an
+   owner cannot move alone stays as backlog and is counted.
+3. **Mean delay of urgent cargo** is the censored mean of the earlier experiment family (an urgent item not
+   delivered by the end of the year counts as waiting until then); the uncensored mean is reported beside it. Share
+   within 24 h over the same items. Cost per kilogram is the engine's.
+4. **The bound** is the marketplace on twelve haulers with no faults.
+5. **E64**: payload classes 800, 1,500, 2,000, 3,000 and 4,000 kg; fleet sizes 1 to 8; the pack's own hauler
+   otherwise; the marketplace rule.
+6. **Backlog** is the mass waiting at the landers, in kilogram-days, and its slope is fitted over the last nine
+   months, as BACKEND's report of 5 December defines them.
+7. **Cargo too heavy for the fleet** is set aside by the engine at landing and enters no delay and no backlog. Its
+   share is reported in every cell. H21 is decided by its registered rule as written AND reported a second time
+   with set-aside cargo counted as backlog that never clears; the table "how many haulers each phase needs" is given
+   both ways, and the second (backlog bounded and nothing set aside) is the one the site shows.
+Added as a description, not a test: the radio-layer pair of the earlier papers (owners alone against the robots'
+auction, with message loss) on the three packs.

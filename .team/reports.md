@@ -13104,3 +13104,47 @@ section, I add them.
 - The Moon Base: BACKEND wrote B-129 part 1 to `data/site/moon_base_plan.json` with the stand-in's keys, so the reader now looks there first (then site/data/, then the mock). It passes the guards; the values on the page are unchanged (21/24/28 landings, about 4,000/60,000/150,000 kg, 50/over 90/99 %); the popovers now cite data/site/moon_base_plan.json and the stand-in line is gone. The mock stays in site/data/mock/ as the fallback; say if you would rather the build fail without the real file.
 - Suggestion, not done: About's "What changed, and when" ends at 4 Dec; a 5 Dec item (The Moon Base and Landing Safety pages) could go in when you commit them.
 - Not committed.
+
+## B-128 ESTIMATE 10:14 (E63 and E64: compute, and the definitions the registration leaves open; no 30-seed run yet)
+**Compute.** E63: 18 cells x 30 seeds = 540 runs, about 1 minute. E64: 120 cells x 30 seeds = 3,600 runs, about 2 to
+3 minutes. Peak 122 MB, one process. Far under the 2 h line; the runs are short because a Moon Base year has 7 to 10
+landings.
+**Files (mine, new):** `tools/moonbase/rules.py` (the random-allocation rule; team lifts for the simple rules),
+`tools/moonbase/run_e63.py` (both experiments: `list`, `time`, `run`, `table`), `tests/test_moonbase_rules.py`
+(7 tests, pass). Nothing under `lunarsim/` changed, so the code to be stamped is still 384a2d03 / da4448fc.
+**What I have seen, so you can judge it:** the `time` command ran seed 1 of every E63 cell and of 27 E64 cells and
+printed each run's urgent delay, backlog slope and team lifts. One seed, no intervals, no comparison computed. After
+seeing them I changed one thing: cargo set aside (item 7 below), because a fleet too light for the cargo showed
+"delivered 1.00" (a gap in the measurement, not a preference about a result).
+
+**Definitions I chose where PREREG7 is silent. Please confirm or change them and date them in PREREG7 before I run.**
+1. **The six rules are plain allocation rules with perfect information** (the engine's mechanisms; no radio model,
+   no message loss), as in E1 of the first study. The question of E63 is the allocation rule under NASA's numbers.
+   In-house = `dispatch.inhouse`; pooled greedy; batched = `dispatch.central_assign`; marketplace =
+   `dispatch.marketplace`; random = a free vehicle, taken in random order, picks uniformly among the waiting items
+   it can carry alone (its own random stream, so demand and faults are the same under every rule).
+2. **Team lifts for all rules.** The marketplace pairs two rovers for the 3.5 to 4 t modules of MB-3. The four simple
+   rules get the same pairing for items no single vehicle can carry (in-house: both rovers must belong to the item's
+   owner). Without it their rovers would simply have less to carry. Consequence to expect: under in-house fleets
+   owners B and C (one rover each) can never move their own modules; that cargo stays as backlog and is counted.
+3. **"Mean delay of urgent cargo" is the censored mean** of the earlier family (an urgent item not delivered by the
+   end of the year counts as waiting until then); the uncensored mean is reported beside it. Share within 24 h over
+   the same items. Cost per kilogram is the engine's (fleet and operators over delivered kilograms).
+4. **The unlimited-fleet bound** = the marketplace on twelve vehicles of the pack's largest hauler, no other duties,
+   no faults, one operator a vehicle (E1's "unconstrained fleet").
+5. **E64 cells.** Payload 800, 1,500, 2,000, 3,000, 4,000 kg (the task's three, plus H21's 2,000 and 4,000) x fleet
+   size 1 to 8 x pack; the vehicle is the pack's hauler (MB-1: the LTV as the pack has it, driven from Earth at 6 km
+   a day; MB-2, MB-3: the logistics rover) with only its payload changed; owners in turn; the marketplace rule.
+6. **Backlog at the landers** = mass ready at a pad and not yet picked up. Kilogram-days = its integral over the
+   year. Slope = least-squares line through daily samples over the last nine months, per seed; the interval is the
+   bootstrap interval of the mean slope over the 30 seeds (20,000 resamples). H21 reads the 2,000 kg, n = 4 cell of
+   MB-3, with 1,500 and 4,000 beside it.
+7. **Cargo set aside.** In this scenario family an item heavier than the largest pair of the fleet goes to a
+   "heavy-lift" list at landing and is in no delay and no backlog. So four rovers of 1,500 kg "keep up" in MB-3 only
+   with what they can lift (a 3,000 kg pair cannot take a 3.5 to 4 t module). I report the share of cargo set aside
+   in every cell, H21's verdict by its registered rule as written, and the table "how many haulers each phase needs"
+   twice: by the backlog rule alone, and by the backlog rule AND nothing set aside. I propose the second as the
+   answer shown on the site.
+**Questions for LEAD:** the seven items above; and whether E63 should also carry, as a description, the radio-layer
+pair of the earlier papers (owners alone on the Moon against the robots' auction, with message loss): about one more
+minute of compute, but a second set of definitions.

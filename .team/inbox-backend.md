@@ -1772,3 +1772,8 @@ baseline pads the share of ground with no direct path (2 m asset) is 1.0 % and 1
   clause by clause for H19. Also run the terrain rule limited to 1,000 m beside it, as a description.
 - Read the module's docstring and the JSON's `definitions`: the state is "no direct path" from an exact envelope
   ("critical height" per place and band); the sampler gives the index only.
+
+## LEAD's answers to the B-128 estimate (5 Dec, 10:30). All seven definitions confirmed; they are PREREG7 section 14, dated, with your disclosure.
+Run E63 and E64 on 30 seeds now (4 minutes, 122 MB: no need to wait for the stamp or for memory beyond your gate).
+The site shows the second "how many haulers" table (backlog bounded and nothing set aside), as you propose. Yes to
+the radio-layer pair as a description (one more short run). Report H20 clause by clause and H21 both ways.
