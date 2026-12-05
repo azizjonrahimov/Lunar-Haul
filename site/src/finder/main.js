@@ -222,8 +222,8 @@ async function pickSouth(xy) {
   const [lat, lon] = latLon(xy), P = { south: true, xy, lat, lon, loading: true };
   S.pick = P; S.sel = null; S.tie = null;
   for (const b of document.querySelectorAll('#sf-rank .sf-row, #sf-pins .sf-pin')) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('tied'); }
-  if (Math.hypot(xy[0], xy[1]) > TRAINED_M || !near.length) { P.loading = false; P.out = true; renderCard(); placePins(); return; }
-  renderCard(); placePins();
+  if (Math.hypot(xy[0], xy[1]) > TRAINED_M || !near.length) { P.loading = false; P.out = true; renderCard(); placePins(); showCard(); return; }
+  renderCard(); placePins(); showCard();
   try {
     const net = await skyNet(), t0 = performance.now(), sky = net.skyline(net.z, net.w, xy[0], xy[1]), ms = performance.now() - t0;
     const src = near[0][0], w = (await when(src.id)).window, n = w.sun_el.length, st = new Uint8Array(n);
@@ -234,6 +234,11 @@ async function pickSouth(xy) {
     Object.assign(P, { loading: false, st, ms, ground: net.sample(net.z, net.N, net.PX, xy[0], xy[1]) });
   } catch (e) { console.error(e); Object.assign(P, { loading: false, err: true }); }
   if (S.pick === P) { renderCard(); placePins(); }
+}
+// on a phone the card sits under the map: bring it into view after a tap, so the answer is seen
+function showCard() {
+  const card = $('sf-card'), r = card.getBoundingClientRect();
+  if (matchMedia('(max-width: 56.25em)').matches && (r.top > innerHeight - 80 || r.bottom < 0)) card.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
 }
 function renderSouthPick(card) {
   const P = S.pick, kids = [el('p', { class: 'eyebrow', text: 'This spot' }), el('h3', { text: `${Math.abs(P.lat).toFixed(2)}° S, ${lonText(P.lon)}` })];

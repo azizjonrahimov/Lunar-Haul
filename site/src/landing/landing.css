@@ -44,6 +44,7 @@
   .stage.instrument.ls-stage { display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; min-height: 0; }
   .ls-stage .stage-say { position: relative; left: auto; top: auto; max-width: none; margin: var(--s-3) var(--s-3) 0; }
   .stage.ls-stage > svg { position: relative; inset: auto; height: auto; aspect-ratio: 1; }
+  .ls-stage .ls-3d { left: var(--s-3); top: var(--s-3); bottom: auto; transform: none; }   /* over the map's empty top-left corner, on the first screen */
   .ls-strip { position: static; width: auto; grid-template-columns: repeat(3, 1fr); border-radius: 0; border: 0; }
   .ls-key { position: static; width: auto; border-radius: 0; padding-top: 0; }
   /* the controls go first, like tabs over the map, so they sit on the first screen */
