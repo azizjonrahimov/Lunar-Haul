@@ -12704,3 +12704,23 @@ seed-1 check (e50_m1) at that code and stamp once. Until then nothing is stamped
 **Servers**: none of mine running. Tab parked at about:blank.
 **What I need from BACKEND**: nothing.
 **Questions for LEAD**: none. Next: the Cargo Dispatch route (B-134), then the simulators.
+
+## Cargo Dispatch route DONE 01:13 (FRONTEND, 5 Dec) | B-134 follow-up: the line and its time are one road
+
+**Files changed**: new `site/lib/dispatch-data.mjs`, `site/scripts/prepare-data.mjs` (stages `dispatch/roads.json`), `site/.gitignore`, `site/src/dispatch/bids.js`, `main.js`, `scene3d.js`, `dispatch.css`, `site/dispatch/index.html` (one Details line), `tools/ci/budgets.json` (Dispatch's data list: `dispatch/roads.json` in place of `world/site_graph.json`; no limit changed), new `site/tests/dispatch.test.mjs`.
+
+**What changed**
+- The build cuts one small file (12 kB) from the scene package P2: for every edge of the road list, both ways, the terrain route at the scene's lighting (Sun at 70 degrees, so the "90" routes), its length, and the road-list length.
+- The flat map now shows the base as it lies on the terrain, with the real routes. The 3D film draws the same routes. Both take them from that one file.
+- Every time is that route's length over the rover's speed, said as "about": small rover about 36 min, mid-size about 48 min, heavy hauler about 58 min. The winner keeps its time on its label while it drives, and the clock is back ("Moon time: 36 min").
+- Details depth: each answer also shows "road list: 45 min" (59, 80), and one line under the list says where those come from.
+- A test holds that the road list never names another winner than the terrain routes, in all 24 cases the page can show.
+
+**One thing you should see (open point)**: on the terrain, the road from the landing pad to the cargo depot runs right past the home base. The job goes pad, depot, base (the road list has no pad-to-base road), so the rover drives past the base to the depot and comes 0.4 km back. It is what the engine does in a terrain run, and the picture now shows it. I named the depot in the scene and the last line says "Delivered by way of the cargo depot." Options: (a) leave it, (b) end the job at the cargo depot, (c) ask BACKEND whether cargo may leave the pad road at the base. I would take (a) for now.
+**Not used**: BACKEND's point that a true driving time comes from the driving table and the slope. The page follows your note (length over speed, "about").
+
+**Checks**: 1366 px: 2,162 px tall, 309 visible words, controls end at 833 px. 390 px: controls end at 765 px. Flat map (`?tier=0`), 3D film (`?tier=2`) and Details depth looked at; no console errors. `node --test "tests/*.test.mjs"`: 153 of 153. `budgets.py pages`: OK (Dispatch JS 8.5 of 9 kB).
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: the open point above. Next: F-82e part 2, the three simulators.

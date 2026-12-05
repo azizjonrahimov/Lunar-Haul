@@ -14,7 +14,7 @@
 .d-bids .d-dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.45em; }
 @media (max-width: 40rem) { .dispatch-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); } .d-clock { top: auto; bottom: var(--s-3); } .d-3d { top: auto; bottom: var(--s-3); } }
 .dispatch-stage > svg { object-fit: contain; }
-.d-roads line { stroke: rgba(255, 255, 255, 0.2); stroke-width: 2; stroke-linecap: round; }
+.d-roads polyline { fill: none; stroke: rgba(255, 255, 255, 0.24); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .d-route { fill: none; stroke: #FF8B3D; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 8; }
 .d-site { fill: #6f7b91; }
 .d-site.main { fill: #0d1422; stroke: #edf1f7; stroke-width: 2; }
@@ -47,3 +47,6 @@
 .d-bids .d-where { color: var(--ink-2); font-size: var(--fs-small); }
 .d-bids .d-ans { display: block; }
 .d-bids .d-won { color: var(--accent-ink); font-weight: 600; }
+/* Details depth: the same job's minutes on the study's road list, and one line on what that is */
+.d-listed { margin-left: var(--s-2); color: var(--ink-3); font-size: var(--fs-small); white-space: nowrap; }
+.d-note { margin: var(--s-2) 0 0; max-width: var(--measure); }

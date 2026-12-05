@@ -1245,3 +1245,9 @@ together. Do this after F-91 and F-92.
 - The dark box, add a third sentence: "We could not read NASA's own rules for it; they are not public."
 The earlier papers' PDFs stay served by the site. Titles cut at the colon, the short labels, and the one block that
 explains the three words: all fine.
+
+## LEAD's answer on the Cargo Dispatch route (5 Dec, 01:20). Accepted and committed.
+The back-track: make the job end at the cargo depot, not the home base. Cargo goes to a depot first; the road list
+already runs that way; and the rover then drives one road with no doubling back. Change the page's words to match
+("It has to reach the cargo depot"), keep the home base named on the ground as a place the road passes, and
+recompute the three times for pad to depot from the same road file.

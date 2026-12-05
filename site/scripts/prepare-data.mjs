@@ -377,3 +377,5 @@ if (existsSync(join(scenes, 'gallery.json'))) {
 { const src = join(SITE, 'src', 'protocol', 'who.data.json'); mkdirSync(join(PUB, 'protocol'), { recursive: true }); copyFileSync(src, join(PUB, 'protocol', 'who.json')); console.log('prepare-data: protocol/who.json staged'); }
 // F-91: the papers' PDFs, served by the site itself (lib/papers.mjs)
 (await import('../lib/papers.mjs')).stagePapers(PUB);
+// B-134: Cargo Dispatch's one road file, cut from the scene package (lib/dispatch-data.mjs)
+(await import('../lib/dispatch-data.mjs')).stageDispatchRoads(PUB);

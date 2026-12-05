@@ -3,8 +3,9 @@
 // name on every place a rover or the route touches, the low Sun, a slow drift and orbit by drag. play() runs the short
 // film: the bids pop up one after another, the best lights and the others dim, its route lights up on the ground, the
 // rover drives it, picks the load up at the pad and brings it in while a clock counts the Moon minutes.
-// The lines on the ground are the terrain routes of the scene package (the ones the Explorer shows); the times are
-// worked out by the page from the base's road list (bids.js), as the simulation does.
+// The lines on the ground are the terrain routes the page hands over (line(a, b): the engine's route for every edge of
+// the road list, from dispatch/roads.json); the page works its times out from those same routes (bids.js), so a lit
+// route and the time beside it are one road (B-134).
 import * as THREE from 'three';
 import '../ui/index.js';   // the label styles
 import { reducedMotion } from '../ui/dom.js';
@@ -16,13 +17,14 @@ const STOP_M = 190, CRATE_M = 85, END_M = 170;   // metres along the road: where
 const VIEW = { az: 172, el: 30 };   // where the camera stands round the scene's middle (degrees; 180 is due north of it) and how high
 const ease = u => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u));
 
-// rovers: [{id, name, at, colour}], job: {from, to}
-export async function createDispatchScene({ canvas, labelsHost, tier, rovers, job }) {
+// rovers: [{id, name, at, colour}], job: {from, to}, line(a, b): the points of the terrain road from a to b (metres),
+// places: the names of every place a rover or a road of the job touches (they get their name and stay in view)
+export async function createDispatchScene({ canvas, labelsHost, tier, rovers, job, line, places = [] }) {
   const [{ createWorldScene }, { loadScene }] = await Promise.all([import('../world/v2-scene.js'), import('../world/scene-data.js')]);
   const sc = await createWorldScene({ canvas, labelsHost, tier });
   const pkg = await loadScene(`${BASE}scenes/${DAY.scene}/`), chunk = await pkg.chunk(pkg.chunkIndex(DAY.t));
   pkg.index.landings.sort((a, b) => a.t_h - b.t_h);
-  const touched = new Set([job.from, job.to, ...rovers.map(r => r.at)]);
+  const touched = new Set([job.from, job.to, ...rovers.map(r => r.at), ...places]);
   sc.setPackage(pkg, null, { rovers: false, siteLabel: n => (touched.has(n) && PLACE[n] ? { text: PLACE[n] } : null) });
   sc.setIconSizes(DIORAMA);
   const still = () => sc.setTime(DAY.t, chunk);   // one moment: the Sun, the lander on its pad, the cargo waiting
@@ -31,13 +33,7 @@ export async function createDispatchScene({ canvas, labelsHost, tier, rovers, jo
   ctl.addEventListener('update', still);   // the lander keeps its size on screen as the camera moves
   ctl.mouseButtons.wheel = 0; ctl.touches.two = 0; ctl.touches.three = 0;   // the wheel and two fingers scroll and zoom the page
 
-  // the roads: a leg of the package between two places (pads are named with their standoff there), either way round
-  const S = pkg.index.sites, pad = n => (n.startsWith('PAD') ? n + '@1' : n);
-  const leg = (a, b) => {
-    let r = pkg.routes.find(q => q.leg === `${pad(a)}->${pad(b)}` && q.lighting !== 'night'); if (r) return sc.routePoints(r);
-    r = pkg.routes.find(q => q.leg === `${pad(b)}->${pad(a)}` && q.lighting !== 'night'); if (r) return sc.routePoints(r).reverse();
-    return [[S[a][0], S[a][1]], [S[b][0], S[b][1]]];   // no such road in the package: a straight line
-  };
+  const leg = (a, b) => line(a, b).map(p => [p[0], p[1]]);   // the page's road from a to b
   const len = p => { let d = 0; for (let i = 1; i < p.length; i++) d += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return d; };
   // the point d metres along a path, and the path cut there
   const along = (p, d) => { for (let i = 1; i < p.length; i++) { const s = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (d <= s || i === p.length - 1) { const f = s ? Math.min(1, d / s) : 0; return { i, pt: [p[i - 1][0] + f * (p[i][0] - p[i - 1][0]), p[i - 1][1] + f * (p[i][1] - p[i - 1][1])] }; } d -= s; } return { i: 1, pt: p[0] }; };
@@ -100,7 +96,7 @@ export async function createDispatchScene({ canvas, labelsHost, tier, rovers, jo
     hooks.say?.('win', win);
     await wait(650);
     if (!live()) return false;
-    for (const b of bids) if (!b.away) cast.find(x => x.id === b.id).actor.label.setText(cast.find(x => x.id === b.id).name);   // no time beside the route (see main.js: film)
+    for (const b of bids) if (!b.away && !b.wins) cast.find(x => x.id === b.id).actor.label.setText(cast.find(x => x.id === b.id).name);   // the winner keeps its time: it is the time of the route that lights up now
     W.line = sc.addPath(W.path, { colour: '#FF8B3D' });
     const drive = d => {
       const { pt } = along(W.path, d); W.actor.place(pt[0], pt[1], heading(W.path, d));
