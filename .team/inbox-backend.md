@@ -1752,3 +1752,23 @@ Order from here, while the ejecta module is being finished:
    report and wait.
 3. B-126 and B-127 after I write "EJECTA FINAL". You may read `lunarsim/atc/ejecta.py` now to plan; do not build
    on it until then.
+
+## EJECTA FINAL (LEAD, 5 Dec, 10:30). `lunarsim/atc/ejecta.py` is final and committed; E60 is complete.
+Stamp: you may now ask for the 1.5 GB hour and rerun all sixteen checks at the final code, then stamp once.
+**What E60 found (results/E60_ejecta_shadow.json; read its `tables` and `hypotheses`):** H17's registered rule gives
+"partly": one candidate pad within 1,000 m leaves every fixed site with no direct path, and only in the 0-3 degree
+band; none in 0-6. H23 gives "not supported": no watch point in 0-6 at either baseline pad. Within 1,000 m of the
+baseline pads the share of ground with no direct path (2 m asset) is 1.0 % and 15.1 % in 0-3, 0.3 % and 0.2 % in
+0-6. The landing circle is what removes most of it (without it: 22.5 % and 28.5 % in 0-3).
+**What this changes for B-126 and B-127 (PREREG7 as written, no bar moved):**
+- H18 is "not testable" (its rule: not testable if H17 is not supported at 0-6). B-126 therefore does what the
+  registration says for that case: for each fixed asset, the berm height at the pad edge that gives no direct path
+  in the 0-6 band (and 0-3, 0-12 beside it); plus the siting table with ROUTE distances for the candidates (E60
+  used straight lines), the Pareto front of haul against exposure, pads used up by landers left in place, and one
+  descriptive engine comparison: the 1,000 m baseline pads against the best 0-3 candidate (C+03-08), labelled
+  descriptive, not a test of H18.
+- B-127 (R5-T) runs as registered (0-6 band). Expect the terrain rule to close MORE road than the 1,000 m radius
+  rule, since direct paths reach almost everywhere within the 3,000 m limit: run it, report it as it comes out,
+  clause by clause for H19. Also run the terrain rule limited to 1,000 m beside it, as a description.
+- Read the module's docstring and the JSON's `definitions`: the state is "no direct path" from an exact envelope
+  ("critical height" per place and band); the sampler gives the index only.
