@@ -50,11 +50,54 @@ export function pdfFile(id) {
   if (pdfs.length > 1) throw new Error(`paper/${id}: more than one PDF (${pdfs.join(', ')})`);
   return pdfs.length ? `paper/${id}/${pdfs[0]}` : null;
 }
+// F-95: the article edition of a paper (paper/ARTICLE_FORMAT.md), paper/<id>/article/<name>_article.pdf. When it exists
+// the card links it first ("Read the paper") and the long PDF second ("Extended report"); until then the long PDF is
+// the paper's only one. Papers 2 to 4 pick theirs up the day the file appears; nothing here names a file.
+export const ARTICLE_IDS = ['p1', 'p2', 'p3', 'p4'];
+export function articleFile(id) {
+  const dir = join(ROOT, 'paper', id, 'article'), pdfs = existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('_article.pdf')) : [];
+  if (pdfs.length > 1) throw new Error(`paper/${id}/article: more than one article PDF (${pdfs.join(', ')})`);
+  return pdfs.length ? `paper/${id}/article/${pdfs[0]}` : null;
+}
+// the article's figures as the paper prints them: [{ name, kind, caption }] from article.html, in the paper's order
+export function articleFigures(id) {
+  const html = join(ROOT, 'paper', id, 'article', 'article.html');
+  if (!existsSync(html)) return [];
+  const out = [];
+  for (const m of readFileSync(html, 'utf8').matchAll(/<figure\b([^>]*)>([\s\S]*?)<\/figure>/g)) {
+    const src = /(?:src|href|data)="(?:[^"]*\/)?(fig[\w-]+)\.svg"/.exec(m[2]), cap = /<figcaption[^>]*>([\s\S]*?)<\/figcaption>/.exec(m[2]);
+    if (src) out.push({ name: src[1], kind: (/data-kind="([^"]+)"/.exec(m[1]) || [])[1] || '', caption: cap ? strip(cap[1]).replace(/&nbsp;|&#8239;/g, ' ').replace(/\s+/g, ' ').trim() : '' });
+  }
+  return out;
+}
+// the two or three figures a card shows (F-95): those chosen in site/content/paper-figures.json with a caption in plain
+// words; for a paper with no entry yet, its first schematic and its first two results, each with the first sentence of
+// its own caption (the figure number and anything in brackets dropped). Each must have its PNG beside the SVG.
+const FIGS = join(ROOT, 'site', 'content', 'paper-figures.json');
+export function paperFigures(id) {
+  if (!articleFile(id)) return [];
+  const all = articleFigures(id), chosen = existsSync(FIGS) ? JSON.parse(readFileSync(FIGS, 'utf8'))[id] : null;
+  const firstSentence = c => (c.replace(/^Figure\s*\d+\.\s*/, '').replace(/\s*\([^()]*\)/g, '').match(/^.*?[.!?](?=\s|$)/) || [c])[0];
+  const list = chosen ? chosen.map(f => { const a = all.find(x => x.name === f.fig); if (!a) throw new Error(`site/content/paper-figures.json: ${id} has no figure ${f.fig}`); return { ...a, plain: f.say }; })
+    : [all.find(f => f.kind === 'schematic'), ...all.filter(f => f.kind === 'result').slice(0, 2)].filter(Boolean).map(f => ({ ...f, plain: firstSentence(f.caption) }));
+  return list.map((f, i) => {
+    const png = join(ROOT, 'paper', id, 'article', 'fig', `${f.name}.png`);
+    if (!existsSync(png)) throw new Error(`paper/${id}/article/fig/${f.name}.png is missing`);
+    const b = readFileSync(png), num = (/^Figure\s*(\d+)/.exec(f.caption) || [])[1] || String(all.indexOf(all.find(x => x.name === f.name)) + 1);
+    return { ...f, n: num, png, file: `${id}-${f.name}.png`, w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  });
+}
 export function stagePapers(PUB) {
   const out = join(PUB, 'papers'), names = [];
   mkdirSync(out, { recursive: true });
   for (const id of PAPER_IDS) { const f = pdfFile(id); if (!f) continue; copyFileSync(join(ROOT, f), join(out, basename(f))); names.push(basename(f)); }
-  console.log(`prepare-data: ${names.length} paper PDFs staged in public/papers/`);
+  let figs = 0;
+  for (const id of ARTICLE_IDS) {
+    const a = articleFile(id); if (!a) continue;
+    copyFileSync(join(ROOT, a), join(out, basename(a))); names.push(basename(a));
+    for (const f of paperFigures(id)) { copyFileSync(f.png, join(out, f.file)); figs++; }
+  }
+  console.log(`prepare-data: ${names.length} paper PDFs and ${figs} figures staged in public/papers/`);
   return names;
 }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -64,18 +107,37 @@ export function pdfDate(file) {
   if (!m) throw new Error(`${file}: no creation date in the PDF`);
   return `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}`;
 }
-// <!--@paper:<id>:pdf--> the button to the site's own copy of the paper's PDF, with its page count and size read from the file
+// <!--@paper:<id>:pdf--> the button to the site's own copy of the paper's PDF, with its page count and size read from the
+// file; once the paper has an article this is its extended report, the second button
 function paperPdf(id) {
   const rel = pdfFile(id);
   if (!rel) return PENDING;
+  const f = join(ROOT, rel), mb = (readFileSync(f).length / 1e6).toFixed(1), href = `<!--@base-->papers/${basename(rel)}`;
+  if (articleFile(id)) return `<a class="btn pub-ext" href="${href}" type="application/pdf" title="The long text with every table: PDF, ${mb} MB">Extended report, ${pdfPages(f)} pages</a>`;
+  return `<a class="btn pub-pdf" href="${href}" type="application/pdf">PDF, ${pdfPages(f)} pages, ${mb} MB</a>`;
+}
+// <!--@paper:<id>:read--> the article, first (F-95); nothing until it exists
+function paperRead(id) {
+  const rel = articleFile(id);
+  if (!rel) return '';
   const f = join(ROOT, rel), mb = (readFileSync(f).length / 1e6).toFixed(1);
-  return `<a class="btn pub-pdf" href="<!--@base-->papers/${basename(rel)}" type="application/pdf">PDF, ${pdfPages(f)} pages, ${mb} MB</a>`;
+  return `<a class="btn pub-pdf pub-read" href="<!--@base-->papers/${basename(rel)}" type="application/pdf" title="PDF, ${mb} MB">Read the paper, ${pdfPages(f)} pages</a> `;
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+// <!--@paper:<id>:figs--> two or three of the article's figures as thumbnails (F-95); each opens large with its caption
+function paperFigs(id) {
+  const figs = paperFigures(id);
+  if (!figs.length) return '';
+  return `<ul class="pub-figs" aria-label="Figures from the paper">${figs.map(f => `<li><a class="pub-fig" href="<!--@base-->papers/${f.file}" data-caption="${esc(f.plain)}" data-n="${f.n}"><img src="<!--@base-->papers/${f.file}" width="${f.w}" height="${f.h}" loading="lazy" decoding="async" alt="Figure ${f.n}: ${esc(f.plain)}"></a></li>`).join('')}</ul>`;
 }
 
 // <!--@paper:<id>:title|main|sub|abstract|keywords|bibtex|pdf|version-->
 export function paperField(id, field) {
   if (field === 'pdf') return paperPdf(id);
-  if (field === 'version') { const rel = pdfFile(id); return rel ? `version of ${pdfDate(join(ROOT, rel))}` : PENDING; }
+  if (field === 'read') return paperRead(id);
+  if (field === 'readline') { const r = paperRead(id); return r ? `<p class="pub-actions">${r.trim()}</p>` : ''; }   // a card with no other buttons (paper 4)
+  if (field === 'figs') return paperFigs(id);
+  if (field === 'version') { const rel = articleFile(id) || pdfFile(id); return rel ? `version of ${pdfDate(join(ROOT, rel))}` : PENDING; }
   const { html } = load(id);
   if (!html) return PENDING;
   const title = one(new RegExp(`<h1 id="${id}-title">([\\s\\S]*?)</h1>`), html);

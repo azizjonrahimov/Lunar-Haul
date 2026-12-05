@@ -7,7 +7,7 @@ import { existsSync, readFileSync, mkdtempSync, rmSync, statSync } from 'node:fs
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { paperField, pdfFile, pdfDate, stagePapers, PAPER_IDS } from '../lib/papers.mjs';
+import { paperField, pdfFile, pdfDate, stagePapers, PAPER_IDS, ARTICLE_IDS, articleFile, articleFigures, paperFigures } from '../lib/papers.mjs';
 import { simpleText, banned, BANNED } from './lib/site-text.mjs';
 
 const SITE = fileURLToPath(new URL('..', import.meta.url)), ROOT = join(SITE, '..');
@@ -79,4 +79,41 @@ test('the build: the PDFs are in dist/papers and the page links them with their 
     assert.ok(built.includes(`version of ${pdfDate(join(ROOT, rel))}`), `${id}: the version date`);
   }
   assert.doesNotMatch(built, /github\.com\/[^"\s]*\.pdf/);
+});
+
+// F-95: the article edition. A paper with paper/<id>/article/*_article.pdf links it first ("Read the paper") and its long
+// PDF second ("Extended report"), and shows two or three of the article's figures; a paper without one keeps its long PDF
+// as the only one. Nothing names a file, so papers 2 to 4 pick theirs up when it appears.
+test('the article first, the extended report second; a paper without an article keeps one PDF', () => {
+  let n = 0;
+  for (const id of ARTICLE_IDS) {
+    const a = articleFile(id), read = paperField(id, 'read'), figs = paperField(id, 'figs'), c = card(id);
+    assert.ok(c.includes(`<!--@paper:${id}:figs-->`) && (c.includes(`<!--@paper:${id}:read-->`) || c.includes(`<!--@paper:${id}:readline-->`)), `${id}: the card has no place for the article`);
+    if (!a) { assert.equal(read, '', id); assert.equal(figs, '', id); if (pdfFile(id)) assert.match(paperField(id, 'pdf'), />PDF, \d+ pages/, id); continue; }
+    n++;
+    assert.match(read, new RegExp(`href="<!--@base-->papers/${a.split('/').pop()}"[^>]*>Read the paper, \\d+ pages<`), id);
+    if (pdfFile(id)) { assert.match(paperField(id, 'pdf'), />Extended report, \d+ pages/, id); assert.ok(c.indexOf(`@paper:${id}:read`) < c.indexOf(`@paper:${id}:pdf`), `${id}: the article comes first`); }
+    assert.equal(paperField(id, 'version'), `version of ${pdfDate(join(ROOT, a))}`, `${id}: the date is the article's`);
+    const f = paperFigures(id), all = articleFigures(id);
+    assert.ok(f.length >= 2 && f.length <= 3, `${id}: ${f.length} figures`);
+    for (const x of f) {
+      assert.ok(all.some(y => y.name === x.name), `${id}: ${x.name} is not a figure of the article`);
+      assert.ok(x.plain && x.plain.split(/[.!?](?:\s|$)/).filter(Boolean).every(t => t.trim().split(/\s+/).length <= 20), `${id} ${x.name}: a caption sentence over 20 words`);
+      assert.deepEqual(banned(x.plain), [], `${id} ${x.name}: a word Simple depth does not use`);
+      assert.ok(figs.includes(`papers/${x.file}`) && figs.includes(`alt="Figure ${x.n}: `), `${id}: ${x.name} not on the card`);
+    }
+  }
+  assert.ok(existsSync(join(ROOT, 'paper', 'p1', 'article')) ? n >= 1 : true, 'paper 1 has its article');
+});
+
+test('the build: articles and figure thumbnails are in dist/papers and linked', { skip: !existsSync(join(DIST, 'publications', 'index.html')) && 'site not built' }, () => {
+  const built = readFileSync(join(DIST, 'publications', 'index.html'), 'utf8');
+  for (const id of ARTICLE_IDS) {
+    const a = articleFile(id); if (!a) continue;
+    const name = a.split('/').pop();
+    assert.equal(statSync(join(DIST, 'papers', name)).size, statSync(join(ROOT, a)).size, `${name} in dist is not this checkout's file`);
+    assert.match(built, new RegExp(`href="[^"]*papers/${name}"[^>]*>Read the paper`), name);
+    for (const x of paperFigures(id)) { assert.equal(statSync(join(DIST, 'papers', x.file)).size, statSync(x.png).size, x.file); assert.ok(built.includes(`papers/${x.file}`), x.file); }
+  }
+  assert.match(built, /<dialog class="pub-big"/);
 });

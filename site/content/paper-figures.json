@@ -1,0 +1,7 @@
+{
+  "p1": [
+    { "fig": "fig01_system", "say": "Who decides. Control rooms on Earth can hand out jobs only while Earth is in view. On the Moon, the robots can share out the jobs themselves." },
+    { "fig": "fig06_earth_years", "say": "What waiting for Earth costs. Each mark is one starting year. It shows how much longer urgent cargo waits, against the best case, when Earth's dispatcher stops at every blackout." },
+    { "fig": "fig09_learned", "say": "Learned bids and a tuned hand-made rule, each against the hand-made rule as first written. Left of zero means less waiting. At the middle load the tuned hand rule did best." }
+  ]
+}
