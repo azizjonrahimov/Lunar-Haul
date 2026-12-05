@@ -16,7 +16,6 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - P4 (terrain-aware landing closures, pad siting and watch points) exists as a first draft written before its experiments: results are named placeholders.
 - **Each paper gets an article edition** of 25 to 30 pages, with 10 to 14 figures drawn from the results files, at most 8 tables and 40 to 60 references (`paper/ARTICLE_FORMAT.md`); the long text stays as the extended technical report. Done: P1 (28 pages, 13 figures, 53 references), P2 (29 pages, 13 figures, 56 references) and P3 (30 pages, 14 figures, 59 references, with the Moon Base runs). P4 waits for its experiments and is reframed: the ejecta map shows the terrain shelters very little, so its old title is dropped. No value changed; the build refuses a number that does not come from a results file.
 - The pre-registration for this phase (`paper/atc/PREREG7.md`) was written before any run and revised, with dates, before any hypothesis test: launch-angle bands, speeds, asset heights, the landing circle, the terrain's own error and a stand-off are fixed; a place behind terrain is described as having "no direct path", not as safe.
-
 - After an internal read of the three articles against each other: P1 now reports the re-run on NASA's numbers (it said the re-run was not in the paper) and says which protocol version its radio-traffic figures are for; P3 has two caveats back that had been cut for length (the whole-fleet dispatch call above one second; ledger bundles that expire during the Earth outage).
 
 ### New results
