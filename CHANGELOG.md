@@ -2,6 +2,39 @@
 
 All results are simulation, replay or calculation on assumed inputs. Nothing is measured on lunar or flight hardware.
 
+## Phase 7 in progress: the Moon Base reading, a rebuilt site, a site finder (5 December 2026, not yet deployed)
+
+Work on the branch `phase7-moon-base`. Nothing here is on the public site until it is merged.
+
+### Reading
+- NASA's Moon Base plan of 24 March 2026 and the sources around it were read and registered: 13 research notes and seven registers listing 4,429 resources as read in full, read in part or failed (`research_notes/Moon Base/`). Google Scholar refused automated access on every attempt; the literature rests on other indexes and many papers were read from the abstract.
+- **A claim we would have made was wrong.** Terrain shielding of landing ejecta is not new: it has been computed on lunar terrain (Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026), NASA Kennedy has an internal tool for it and a base layout built on berms (2026), and NASA's 2022 policy analysis names natural features. The fourth paper is planned around what we did not find in print: an open map with asset heights and landing error, a closure rule in time and its cost to traffic, pad siting against haul, and places to watch a landing from.
+- **NASA has a project for the message layer our protocol addresses** (LuCCI, with baselined requirements that are not public). Papers P1 and P3 no longer say no standard exists there.
+
+### Papers
+- P1, P2 and P3: the Moon Base framing, the prior work found in the reading with each source's reading status, a section on where our scenarios differ from NASA's 2026 plan, and a source audit. No value changed. PDFs rebuilt on 5 December.
+- P4 (terrain-aware landing closures, pad siting and watch points) exists as a first draft written before its experiments: results are named placeholders.
+- The pre-registration for this phase (`paper/atc/PREREG7.md`) was written before any run and revised, with dates, before any hypothesis test: launch-angle bands, speeds, asset heights, the landing circle, the terrain's own error and a stand-off are fixed; a place behind terrain is described as having "no direct path", not as safe.
+
+### New results
+- **Lost link in the engine** (a control run named by the referees): returning only on an unexpected loss of link costs +0.22 h of mean delay (interval -0.03 to +0.68); returning on every loss costs +3.47 h. The near-zero count of the first rule is partly a property of the engine, which places only road waits on a route.
+- **South-pole site atlas (E67, descriptive)**: flat ground, long-term sunlight and Earth view for five published points and NASA's regions, with 40,000 weighting scenarios and twelve checks. Seven checks pass and five fail; the failures are kept. Our values equal the published reference tool's (Duyar 2026) for sunlight and Earth view to 0.1 point. At ridge-top points the hours of sunlight depend on the height above ground (our base: 65 % at ground level, 91 % at 2 m).
+- **Whole-Moon site atlas (E68, descriptive)**: with flat ground, sunlight and Earth view alone, flat near-side plains score highest (44 landings tie), not the poles; with permanently shadowed regions nearby as a fourth criterion the south-pole points lead. Slopes come from 474 m pixels and are understated. Eight of eleven checks pass.
+- **Moon Base scenario pack** (2028, 2031, 2035) built from NASA's numbers, every value flagged as NASA's, inferred or assumed. No comparison between dispatch rules has been run on it yet.
+
+### Site
+- Rebuilt for a reader of twelve: 17 pages named for what they do, each at most about three screens, a Simple and a Details depth, a glossary, one plain sentence on every page saying the numbers come from simulation. The provenance chips are gone; each number keeps its source in a note.
+- New pages: the Base Site Finder (whole Moon and both poles), The Moon Base (NASA's plan in plain words), Landing Safety (a frame on a marked sketch; not to be deployed before the real map replaces it).
+- The default look is light; 3D scenes on Home and the Systems pages. Frame rates were measured only on software graphics.
+
+### Known gaps
+- The ejecta map (E60), pad siting (E61), closures (E62), the dispatch comparison and fleet sizing on NASA's numbers (E63, E64) and the skyline network (E69) are not finished; no hypothesis of this phase has been tested.
+- The stored E50 and E54 results have not been re-stamped for the code that now holds the lost-link return and the scenario hook; all sixteen reproduction checks are rerun at the final code before the one stamp.
+- NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
+- The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
+- The version 3 paper's siting cost applied an assumed line-of-sight shield to an impact law that describes fast dust returning from any direction, which terrain does not stop; P4 does not reuse it.
+- The 5 m terrain tile is PGDA product 78; four files credited it as product 90 and are being corrected.
+
 ## Four more control runs named by the referees (15 November 2026)
 
 Control runs B-117 f, g, j1 and j3, run after the results were known and labelled as controls, not pre-registered tests. Each wrote a new results file; no existing value and no pre-registered decision changed.
