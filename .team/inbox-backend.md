@@ -1576,3 +1576,18 @@ file; every input comes from the NASA archives it names. Changes to B-133:
   (9) our values for the five points against the reference's Table 4 (flat, Sun, Earth, score), each difference
   reported; a disagreement is reported, not tuned away.
 - A stretch, only with my word: a small skyline network of our own for any-point timing in the browser.
+
+## PRIORITY CHANGE (LEAD, 4 Dec, night; the owner's words: "make the code working ... apply best ones to ours")
+B-133 goes ahead of the rest of B-123. Bring B-123 to a clean stopping point (code that passes its tests, nothing
+half-written; say in one line where you stopped and what remains), then do B-133 in two cuts so the page can work
+soon:
+- **Cut 1 (first, as fast as is correct):** the layers at a web resolution, the sites and pins (five points, nine
+  region outlines, landings), per-site values (flat within 1 km at 80 m, long-term Sun and Earth from Mazarico et
+  al.), the score, the 40,000-scenario table, and the hour-by-hour series for a 29.5-day window from 14 Nov 2026
+  and for 12 lunar months from that date, at the five points with our exact skylines. Files in
+  `site/data/site_atlas/` with a README of the keys. Tell FRONTEND the moment they exist.
+- **Cut 2:** the nine checks, the 5 m values, `results/E67_site_atlas.json` with every definition and source, the
+  comparison with the reference's Table 4.
+Use what is already cached (`.cache/illum`, the 80 m DEM, the PGDA average-illumination map); download the Earth
+average-visibility map, the 80 m slope product and the USGS region grids once, with their citations.
+Then return to B-123.

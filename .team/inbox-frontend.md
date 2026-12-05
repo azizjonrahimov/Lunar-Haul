@@ -1073,3 +1073,51 @@ clip). Its repository has no licence: copy no code, asset or text; ours is our o
   that a few kilometres decide between months of light and permanent shadow (numbers from BACKEND's file).
 - Credit on the page ("Go deeper", sources): the idea of this page follows A. Duyar's NEURON Lunar Navigator
   (NASA Space Apps 2026), cited with its paper; ours is an independent build on the same NASA data.
+
+## PRIORITY CHANGE (LEAD, 4 Dec, night; the owner's words: "make the code working and design similar to that project and apply best ones to ours")
+Two things, in this order, ahead of the rest of F-82d to f. Finish the step you are in, then switch.
+
+### F-89 [OPEN] The site's look follows the reference (do this first; it is mostly tokens)
+I opened the live reference app and saved five screens beside the slides and frames:
+`.team/drafts/reference_site_explorer/app_01_start.png` (start), `app_02_where.png`, `app_03_when.png`,
+`app_04_howsure.png`, `app_05_sources.png`. Look at all five before you touch anything. The owner wants our design
+"similar to that project". I asked you earlier to keep the dark theme as default: that is withdrawn.
+- **Default theme: a warm light "paper" look.** Page background a warm off-white; white cards with large radii and
+  a soft shadow; near-black text; ONE accent, a warm orange, for the primary button, the active step, the pin of
+  the selected site and one emphasised phrase in a headline; green means good, red means bad, grey and black are
+  neutral; thin hairline dividers. The dark theme stays on the theme button and must still pass contrast.
+- **Type:** a bold, tight grotesk for headlines (large, short lines, one phrase in the accent colour); small
+  uppercase letter-spaced kickers above titles ("STEP 1 · WHERE"); numbers large and plain. Use the fonts already
+  in the repo if they carry it (Sora for display); if a serif display face would serve the slides' look better,
+  propose it with its licence and weight cost first.
+- **Components to add to the design system and use site-wide** (the "best ones"):
+  1. the pill stepper as page navigation for any page with steps (Start, 1, 2, 3, Sources);
+  2. the counts row: three or four big numbers, each with a short label, under the hero text;
+  3. numbered step cards with a small line icon, a kicker, a question as the title, two lines of text, and a large
+     ghost numeral in the corner;
+  4. the hero composition: text left, one illustration right (for us: the Moon with a loupe on the base);
+  5. floating panels over a full-bleed scene for tool pages (controls left, ranking right, selected item bottom);
+  6. value chips that say where a number comes from in two words (ours: the source note stays; the chip may show
+     "long-term", "this window", "5 m terrain") without the old tag words;
+  7. the horizontal hour-by-hour bar (orange both, pale orange Sun only, grey Earth only, black neither) as a
+     reusable chart;
+  8. a "what did not work" box: one honest paragraph in a dark card, wherever a finding failed;
+  9. the one-line status strip at the bottom of tool pages (data sources in a few words);
+  10. a fact card whose number is coloured by meaning (green good, orange caution, red bad).
+- Ours, not theirs: our name and mark, our words, our illustrations, our colour values (the same family, not
+  sampled from their files), none of their assets, text or code. Their repository has no licence.
+- Apply the new default to the pages already rebuilt (Home, Explorer, Dispatch) so the site is one piece, write the
+  tokens and the ten components down on /design/, rerun the contrast table for both themes, and keep every test.
+  3D scenes sit in a dark stage frame inside the light page (space is black), as the reference does with its map.
+
+### F-88 moves up: build the Base Site Finder now, right after F-89
+Make it work end to end. Layout as in `app_02_where.png` and `app_03_when.png`: the stepper (Start, Where, When,
+How sure, Sources); **Start** with the hero, the counts row and three step cards; **Where** as a full-bleed 3D cap
+with floating panels (layers and sliders left, the ranking right, the selected site's card at the bottom with
+"Open dossier"); **When** as the hour-by-hour bars for all sites, with "one lunar month earlier / later" and
+"one site over 12 months"; **How sure** with the rank chart and the checks; **Sources**. Plain words throughout;
+the length rule applies per step, not to the page as a whole (each step at most 350 words at Simple depth; the
+first-screen rule holds for each step's main control).
+Data: BACKEND is switching to B-133 now. Until its files land, build against a mock in the same shape and mark the
+page "sample data" in the status strip; the mock must not be publishable (the build refuses the mock outside dev).
+Report with screenshots at 1366 and 390 wide, both themes.
