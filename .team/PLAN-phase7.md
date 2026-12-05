@@ -225,3 +225,37 @@ M18 verification rows, the quality pass, the changelog, the pull request for the
 - Compute: E62 and E63 are the heavy ones (about 540 and 540 engine runs); at about 7 to 20 s a run they fit, in
   chunks. An estimate above 2 h is reported before the run.
 - The site rebuild is large: it lands page by page behind redirects, so the old addresses never break.
+
+## 13. Addendum, 4 Dec (evening): two more instructions from the owner
+**13.1 Read everything first.** "Look into and learn from each and every one" of the links, find every resource
+inside them, study each, "then continue our research based on that; first do this". A second, exhaustive reading
+pass is running; every resource is logged in `research_notes/Moon Base/register/` (read in full, read in part,
+failed with the reason). Notes 05 (LuCCI, LunaNet and LRIP), 06 (every resource linked from the challenge pages),
+07 (the whole NASA Moon Base site: all news, Ignition decks, podcast, solicitations, learning resources), 08 (the
+remaining white papers, the full ADD, all gaps), then 09 (NTRS in full), 10 (TechPort in full), 11 (literature,
+with Google Scholar if its block lifts), 12 (LOLA, the ephemeris and site selection). BACKEND's research tasks
+B-124 to B-130 are on HOLD until the reading is done and this plan is revised from it (sections 2 to 6 may change).
+
+**13.2 The site finder.** The owner sent a poster and a 20-second clip of a "Lunar Navigator" app (frames in
+`.team/drafts/reference_site_explorer/`, not for publication) and asked that its sources be studied and the same
+be applied to this project "as it shows in the video". What it shows: the south pole as a 3D cap coloured by flat
+ground (green) against steep ground (orange), with switchable layers (landing score, flat ground, long-term
+sunlight, long-term Earth view, the same for a mission window); named sites (Mons Mouton, Haworth, Connecting
+Ridge, Nobile Rim 1 and 2, Malapert Massif, de Gerlache Rim, earlier and planned landings); three weight sliders
+(terrain safety, power, direct-to-Earth) and a score S = (4 flat + 3 sun + 3 earth) / 10; a ranked site table; a
+site dossier (slope map and histogram within 2 km, share of flat ground, sunlight and Earth-view shares, longest
+night and longest Earth blackout, "when to land" hour by hour over 12 lunar months); a robustness figure (rank 1
+in 82.6 % of 40,000 weightings and slope limits); six checks against real data; sources NASA LOLA and JPL DE421.
+We build our own version on the methods this repository already has (LOLA 80 m polar DEM and 5 m site DEMs, SPICE
+with DE440 and the Moon's mean-Earth frame, the terrain-horizon method of `tools/illumination` and `tools/comms`):
+- **E67 (BACKEND B-133)**: the south-pole site atlas: layers, NASA's candidate regions and landed or planned
+  missions (coordinates from NASA or PGDA sources only), per-site metrics, the score with adjustable weights,
+  rank robustness over 40,000 weightings and slope limits, and at least six checks against published data. It is
+  descriptive (no hypothesis); its definitions are added to PREREG7 before the first run. It then gains what no
+  such tool has: logistics terms from our own work (haul terrain between pad and base, and whether a shielded pad
+  exists nearby, from E60/E61) for the sites that have 5 m terrain.
+- **F-88 (FRONTEND)**: the "Base Site Finder" page: the 3D cap, layers, pins, three sliders in plain words (flat
+  ground, sunlight, can see Earth), a ranking that reorders as the sliders move, a dossier per site, a "how sure"
+  view, sources. Our design system, our words; nothing of the reference's branding.
+- It joins the research as the regional half of P4's question: the site finder says where a base could stand; the
+  ejecta shadow map says where its pads go once it stands there.

@@ -87,3 +87,19 @@ particle reach this place"; it does not say how much damage it would do.
 
 ## 7. Changes after first results
 (none yet)
+
+## 8. Addition of 4 December 2026 (evening), before any Phase 7 run: E67, the south-pole site atlas
+E67 is descriptive. It has no hypothesis and decides nothing in sections 4 and 5. Fixed before the first run:
+- Layers: slope from the LOLA 80 m polar DEM (and from the 5 m site DEMs where PGDA publishes one); long-term
+  sunlight share and long-term Earth-view share from the published PGDA maps where they exist, checked at each site
+  against our own SPICE and terrain-horizon method; the same two shares over a stated mission window.
+- Sites: NASA's published candidate landing regions and landed or planned missions, coordinates from NASA or PGDA
+  documents only; a site with no primary source for its position is left out.
+- Per-site values over a disc of radius 2 km (swept 1 to 5 km): share of ground below the slope limit (default
+  8 degrees, swept 5 to 15), median slope, sunlight share, Earth-view share, longest night, longest Earth blackout.
+- Score: the weighted mean of the three shares; default weights 4 : 3 : 3 (flat, sun, Earth).
+- Robustness: 40,000 weightings drawn uniformly on the simplex, each with a slope limit drawn uniformly from 5 to
+  15 degrees; reported: the share of draws in which each site ranks first, and each site's rank distribution.
+- Checks (at least six, each against a published value or an independent tool, named in the results file with the
+  tolerance set before the comparison is made).
+- What it is not: NASA's site selection. NASA has not named the Moon Base site in the documents we read.

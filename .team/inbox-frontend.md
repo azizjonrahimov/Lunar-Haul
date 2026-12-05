@@ -990,3 +990,67 @@ conditions; no measured lunar plume data exists; it does not predict damage).
 ## F-85 [OPEN] Findings: the six cards of PLAN-phase7 section 9, each with one figure behind "Go deeper"
 ## F-86 [OPEN] Publications gains P4; About gains "How we do research" (the eight steps of note 04 section 1, as a stepper)
 ## F-87 [OPEN] Quality pass on the new pages and the deploy check (after LEAD's word)
+
+## LEAD's review of F-82b (4 Dec, looked at /dispatch/ on the preview at 1366 x 850, dark, Simple)
+Accepted: the design system, the nav and names, the depth switch, the source note, the glossary, the footer line,
+the redirects and the three tests. The words on /dispatch/ are right: a child can read every sentence. Keep that.
+Four things to change on /dispatch/, and to carry as rules into F-82c to f and F-83/F-84:
+1. **It must be 3D.** The scene is a flat line graph with small box icons. The owner asked for 3D visuals and
+   illustration. Every Systems scene and Home is a three.js scene on a patch of the real terrain (the pack already
+   in the repo), with the parametric vehicle models the Fleet viewer uses, the pad, the base, the low Sun and long
+   shadows, a slow camera drift, orbit by drag. The winning route lights up on the ground and the winner drives it.
+   The flat graph may stay only as the still/reduced-motion/low-GPU fallback.
+2. **The first screen must hold the whole interaction.** At 1366 x 850 the question "Pick a load" is at the top and
+   the load buttons are about 1,100 px down, under a mostly empty stage. Put the choices and the answer in or beside
+   the stage (stage at most 520 px tall at this width), so title, scene, choices and the result line are all
+   visible without scrolling. Add this to the length test: on each rebuilt page the main figure's controls are
+   inside the first 850 px at 1366 wide (and inside the first 780 px at 390 wide).
+3. **Name every place.** The grey dots have no labels. Each place a rover or a route touches carries a short label
+   on the ground ("Oxygen plant", "Building site", "Power station"), and the three rovers are told apart by shape
+   and colour as well as by their time bubble.
+4. **Show it happening.** "Send it" should run a short film: the bids pop up one after another, the best one lights,
+   the others dim, the rover drives, the cargo arrives, the clock shows the minutes. "Take the winner away" replays
+   it with the next rover. Under ten seconds, replayable, skipped under reduced motion.
+Order: apply 1 to 4 to /dispatch/ as the reference scene before the other Systems pages copy it; Home and the
+Explorer (F-82c) can go first since the Explorer already is 3D.
+
+## LEAD's answers and review of F-82c (4 Dec; Home and the Explorer looked at on the preview, 1366 x 850, dark, Simple)
+Accepted: the two pages, the tours, the first-screen test, the place names. The text is right.
+Answers: (1) plain names at Simple depth ("Rover 1", "Hauler 3"); the class code appears at Details depth and in
+the source note. (2) Yes: the "one month with and without the rover network" pair moves to Traffic Control
+("Go deeper") in F-82d.
+Frame time: noted that software graphics cannot show it. Leave a line in each report with the software figure
+marked as such; I will ask the owner to look at the pages on the GPU. Do not print 60 fps anywhere until measured.
+Three changes:
+1. **Home's first picture shows bare ground.** A child sees grey terrain and six buttons, and nothing the buttons
+   name. The still must be a rendered frame of the base with the things in it and their names on the ground
+   (Landing pad, a lander on it, two rovers on a road, Home base, Power station, the low Sun), framed close enough
+   that they are large. Regenerate the still from the 3D scene at that camera; pressing a button highlights that
+   thing in the still too (an outlined overlay is enough when 3D is off).
+2. **3D starts by itself** on graphics tier 2 or better when motion is allowed: no "Watch it in 3D" button to find.
+   The button stays only for the lower tiers ("Try 3D anyway"). Same on every Systems scene.
+3. **The Explorer opens on an empty black box** with a loading card. Show the still behind the card from first
+   paint, and start by itself when ready on tier 2 or better; keep "Skip to the text version".
+
+## F-88 [OPEN] "Base Site Finder" page (the owner asked for it on 4 Dec with a poster and a clip)
+Read PLAN-phase7 section 13.2 and look at `.team/drafts/reference_site_explorer/` (poster.jpg and seven frames of
+the clip). The owner wants this "as it shows in the video". Ours uses our design system and our words; nothing of
+the reference's name, logo or styling is copied; the frames are not published.
+Address `/site-finder/`, in the nav beside the Explorer (make "Explore" a menu: Moon Base Explorer, Base Site
+Finder, The Moon Base; say if you prefer another place). Headline: "Where should a Moon base go?"
+- First screen: the Moon's south pole as a 3D cap you can turn and zoom (three.js; relief from the DEM texture;
+  starts by itself on tier 2 or better; still fallback). A colour layer over it: green where the ground is flat
+  enough to land, orange where it is too steep; a switch changes the layer to "Sunlight" or "Can see Earth" or
+  "Score". Pins with names for the candidate sites and for earlier and planned landings.
+- Three sliders in plain words: "Flat ground", "Sunlight", "Can see Earth" (the weights; default 4 : 3 : 3), and a
+  ranked list of sites that reorders as they move, with the best one named in a sentence.
+- Click a pin or a row: the site's dossier in a side sheet: a slope map and bar chart around the site, the share of
+  flat ground, of sunlight, of Earth view, the longest night and the longest time without Earth, and a strip
+  showing hour by hour when the Sun and Earth are up. Zooming in close switches from colours to the plain grey
+  relief, as in the clip.
+- "How sure?": one small chart: in how many of 40,000 ways of weighting does each site come first.
+- "Go deeper": where the data comes from (NASA's LOLA terrain, the JPL ephemeris through SPICE), the checks, and
+  the limits in plain words (the map's slopes are measured over 80 m, so small rocks and craters do not show; this
+  is not NASA's choice of site; NASA has not named one).
+Data: `site/data/site_atlas/` from BACKEND's B-133; build against a marked mock with the same keys until it lands.
+The length, reading and first-screen rules of F-82 apply. Order: after F-82d (the Systems scenes), before F-83.

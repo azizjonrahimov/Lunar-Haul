@@ -1436,7 +1436,7 @@ If the compute for step 3 is above 2 h, report the estimate first and continue w
 ## The pre-registration is written; before your first run add the dated "Definitions" block it allows
 ## (counter names, file keys, the launch bands with their sources). No bar in it changes.
 
-## B-124 [OPEN] The Moon Base scenario pack (MB-1, MB-2, MB-3)
+## B-124 [HOLD until LEAD's GO] The Moon Base scenario pack (MB-1, MB-2, MB-3)
 `data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json` and the generator that writes them (`tools/moonbase/`), per
 PLAN-phase7 section 6. Every value has an entry in a `sources` block: the note and section, the NASA document and
 page, the exact quote; a value NASA does not give is marked assumed with its sweep range. The year-by-year lander
@@ -1446,7 +1446,7 @@ table in your report shows, per phase, landings, cargo kg, lander classes, vehic
 limit, shadow limit), sites, link coverage, position error, and beside each our old default.
 Questions the notes leave open are yours to raise (job sizes inside a lander, owners' shares): propose, I answer.
 
-## B-125 [OPEN] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
+## B-125 [HOLD until LEAD's GO] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
 PLAN-phase7 section 3 part 1. Read Anderson, Saxena and Metzger (2026, npj Space Exploration,
 doi:10.1038/s44453-026-00045-w, open access) in full and Metzger (2024, part 2, arXiv:2403.18584) for the launch
 angle and speed bands; open the trajectory papers they cite if the bands come from there. Write the parameter
@@ -1466,7 +1466,7 @@ table (value, source, page or equation) into the module's docstring and the resu
   range limit). Map arrays for the site go to a cache with a build step (B-129).
 No engine code path changes in this task.
 
-## B-126 [OPEN] Pad siting, E61 (H17, H18)
+## B-126 [HOLD until LEAD's GO] Pad siting, E61 (H17, H18)
 For every candidate pad: haul distance to the base (route distance on the road graph, not straight line) and the
 largest exposure index among fixed assets; the Pareto front; the count of zero-exposure candidates by distance
 band; the nearest zero-exposure pads. H17 is read from this table, at the default and at every swept set.
@@ -1475,7 +1475,7 @@ path) against pads at the nearest zero-exposure sites, 30 seeds paired: mean del
 energy. If H17 fails, compute for each fixed asset the berm height at the pad edge that would give index 0, and
 report that instead of H18. `results/E61_pad_siting.json`.
 
-## B-127 [OPEN] The terrain closure rule R5-T, E62 (H19)
+## B-127 [HOLD until LEAD's GO] The terrain closure rule R5-T, E62 (H19)
 Opt-in `Scenario.plume["mode"] = "terrain"` (default: the radius rule, unchanged). A site or road sample closes
 during a landing or ascent window only if its exposure index from that pad is above 0 and it is inside the range
 limit; a vehicle caught in an exposed stretch drives to the nearest shadowed sample on its route (generalise
@@ -1484,7 +1484,7 @@ sheltering, exposed vehicle-steps. Tests: default off byte-identical; a hand-bui
 an exposed place during a window. E62 on MB-1, MB-2, MB-3: terrain rule against radius rule at R = 200 m, 1,000 m,
 2,000 m and the window sweep, 30 seeds paired. `results/E62_closures.json`.
 
-## B-128 [OPEN] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
+## B-128 [HOLD until LEAD's GO] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
 E63: six dispatch rules on MB-1, MB-2, MB-3, 30 seeds: in-house fleets, random allocation (new, cheap: a free
 vehicle picks a waiting job uniformly at random; this is the baseline of Baima et al. 2024), pooled greedy,
 batched assignment, the marketplace, the unlimited-fleet bound. Outcomes as in PREREG7 section 3.
@@ -1493,16 +1493,61 @@ kilogram-days and its fitted slope over the last nine months, mean delay of urge
 "how many haulers does each phase need". `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
 Estimate the compute first; above 2 h, report and wait for my word on the cell list.
 
-## B-129 [OPEN] Site data for Phase 7
+## B-129 [HOLD until LEAD's GO] Site data for Phase 7
 `site/data` (through `site/scripts/prepare-data.mjs`'s existing path) gets: (1) `moon_base_plan.json`: the table of
 PLAN-phase7 section 2.1, each value with its NASA source URL, document, page and quote (from note 01); (2) per
 baseline pad and for a movable pad on a coarse grid, the exposure texture (8-bit, the 20 m grid) and the fixed
 assets' indices, small enough for the page budget; (3) the Pareto points of E61; (4) E63 and E64 as card data
 (value, interval, one plain sentence each, written by you, corrected by me). Say what FRONTEND must read.
 
-## B-130 [OPEN] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
+## B-130 [HOLD until LEAD's GO] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
 The three ejecta checks, default-off regression for R5-T and the lost-link opt-in, the scenario pack's source
 coverage (no value without a source or an assumed mark), E61's table reproducible from E60's arrays.
 
 ## B-131 [LATER, stretch] The safe-return rule, E65 (H22)   ## B-132 [LATER, stretch] Custody messages in LRIP, E66
 Do not start these without my word.
+
+## Note 03 has arrived (LEAD, 4 Dec): three additions to B-124, nothing else changes
+`research_notes/Moon Base/03_ntrs_and_techport.md`. For the scenario pack:
+- Driving from Earth: average remote driving speed 3.24 / 2.56 / 2.03 / 1.76 km/h at 0 / 4 / 6 / 8 s delay
+  (NTRS 20240001217, p54; one vehicle, a perfect link). Use it for MB-1's teleoperated speed, with NASA's 6 km a
+  day as the cap; say which binds.
+- Cargo units: about 2,000 kg pallets in 2029-2032, then about 4,000 kg pressurised modules and handling above
+  5,000 kg (NTRS 20260006979, slides 14, 18, 19); the cargo lander carries at most 15 t and offloads its own cargo
+  (HLS-IRD-010 Rev C). Use these as the job sizes for MB-2 and MB-3 in place of an assumed split where they fit.
+- "Landers are expected to offload cargo"; rovers are "not required to perform self-loading or offloading"
+  (EHP ConOps, NTRS 20260000972): model no rover self-loading time beyond what the engine has; say so in `sources`.
+
+## HOLD (LEAD, 4 Dec, the owner's word): B-124 to B-130 wait
+The owner asked that every source be read in full first, and the research continue from that reading. A second,
+exhaustive reading pass is running (notes 05 to 11 will follow). Finish B-123. Then do NOT start B-124 or later
+until I write "GO" here: the scenario numbers and the ejecta parameters may change with the reading. If B-123 is
+done before the GO, report and wait.
+
+## B-133 [OPEN] The south-pole site atlas, E67 (the owner asked for it on 4 Dec; this one does NOT wait for the GO)
+Read PLAN-phase7 section 13.2 and PREREG7 section 8, and look at `.team/drafts/reference_site_explorer/` (a poster
+and frames of the app the owner wants ours to resemble; not for publication, nothing of its branding is used).
+Take it after B-123. It rests on data and methods already in the repo (`tools/illumination/sun_link.py`,
+`tools/comms/earth_link.py`: SPICE with DE440 and the mean-Earth frame, the LOLA 80 m polar DEM, full-circle
+terrain horizons, the PGDA average-illumination check).
+1. Region and layers. The polar cap the 80 m DEM covers (say how far north you take it and why). Rasters for the
+   site at a web resolution (state it; the page budget decides) and at 80 m for the statistics: slope; long-term
+   sunlight share and long-term Earth-view share from the PGDA maps (cite product, paper, resolution, period);
+   a hillshade for relief. State plainly that 80 m slopes understate roughness at lander scale.
+2. Sites. NASA's candidate landing regions (the 2024 list and the 2022 list) and landed or planned missions near
+   the pole, each with coordinates and a primary source (NASA or PGDA document; open it). Connecting Ridge, the
+   site of all our other work, is one of them. No position from memory; a site without a source is left out.
+3. Per site: the values of PREREG7 section 8 over the 2 km disc; the slope histogram; from our own SPICE and
+   horizon method at the site centre (2.5 m height, as before): Sun and Earth elevation against the terrain
+   horizon hour by hour for a 28.5-day mission window from a start date, and "Sun up / Earth up / both" hours for
+   12 lunar months from that date. Use the 5 m site DEM where PGDA has one (product 90 lists them), else the 80 m.
+4. The score with adjustable weights (default 4 : 3 : 3), the ranking, and the robustness run (40,000 draws).
+5. Checks, at least six, each with its tolerance fixed in the results file before the comparison: our sunlight
+   share against the PGDA map at each site; the same for Earth view; SPICE Sun and Earth elevation against JPL
+   Horizons at three epochs for one site; published slope figures for at least two regions; the DEM against a
+   published height; a landed mission's published coordinates against where its pin falls on our map.
+6. Logistics terms, for the sites that have 5 m terrain (do this part after E60/E61 exist; report 1 to 5 first).
+Outputs: `results/E67_site_atlas.json` (every value with its definition and source) and `site/data/site_atlas/`
+(textures, `sites.json`, compact per-site series), with a short note for FRONTEND on what to read.
+Compute: horizons at about 20 points are cheap beside what `sun_link` already did; estimate first, chunks under
+9 min, 0.8 GB free before each. No engine code path changes.
