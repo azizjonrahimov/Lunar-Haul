@@ -375,3 +375,5 @@ if (existsSync(join(scenes, 'gallery.json'))) {
 (await import('../lib/protocol-data.mjs')).stageE53v02(PUB);   // F-73: the bit-rate figure at LRIP v0.2 sizes
 // F-70: /protocol/ figure 8's survey rows (research note 04, C), kept as data rather than in the figures chunk
 { const src = join(SITE, 'src', 'protocol', 'who.data.json'); mkdirSync(join(PUB, 'protocol'), { recursive: true }); copyFileSync(src, join(PUB, 'protocol', 'who.json')); console.log('prepare-data: protocol/who.json staged'); }
+// F-91: the papers' PDFs, served by the site itself (lib/papers.mjs)
+(await import('../lib/papers.mjs')).stagePapers(PUB);

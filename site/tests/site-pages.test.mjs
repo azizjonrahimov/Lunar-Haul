@@ -40,12 +40,12 @@ const todo = PAGES.filter(p => !p.rebuilt).map(p => p.path || '/');
 test(`rebuilt pages keep the length, reading-level and plain-word rules (${PAGES.length - todo.length} of ${PAGES.length} pages rebuilt)`, { skip }, () => {
   if (todo.length) console.log(`  not rebuilt yet, so not held to the rules: ${todo.join(' ')}`);
   for (const p of PAGES.filter(x => x.rebuilt)) {
-    const { shown, all } = simpleText(html(p.path)), n = words(shown).length, r = reading(all), where = p.path || '/';
+    const { shown, all, plain } = simpleText(html(p.path)), n = words(shown).length, r = reading(all), where = p.path || '/';
     console.log(`  ${where}: ${n} words shown, grade ${r.grade.toFixed(1)}, longest sentence ${r.longest.n} words`);
     assert.ok(n <= MAX_WORDS, `${where}: ${n} words at Simple depth (at most ${MAX_WORDS})`);
     assert.ok(r.grade <= MAX_GRADE, `${where}: reading grade ${r.grade.toFixed(1)} (at most ${MAX_GRADE})`);
     assert.ok(r.longest.n <= MAX_SENTENCE, `${where}: a sentence of ${r.longest.n} words: "${r.longest.text}"`);
-    assert.deepEqual(banned(all), [], `${where}: words a visitor must not meet`);
+    assert.deepEqual(banned(plain), [], `${where}: words a visitor must not meet`);
     assert.ok(!/class="flag"/.test(html(p.path)), `${where}: a flag chip`);
     assert.match(html(p.path), /<main[^>]*data-glossary/, `${where}: the glossary is not switched on`);
   }

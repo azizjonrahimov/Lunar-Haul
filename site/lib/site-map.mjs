@@ -17,7 +17,7 @@ export const PAGES = [
   { path: 'simulators/driving/', name: 'Driving Simulator', job: 'Drive a rover yourself', rebuilt: false },
   { path: 'simulators/mission/', name: 'Mission Planner', job: 'Set up a base and run a year', rebuilt: false },
   { path: 'findings/', name: 'Findings', job: 'Six things we learned, one card each', rebuilt: false },
-  { path: 'publications/', name: 'Publications', job: 'The three papers: title, two-sentence summary, PDF', rebuilt: false },
+  { path: 'publications/', name: 'Publications', job: 'The four papers, newest first: what each asks, found and could not show; PDF and citation', rebuilt: true },
   { path: 'approach/', name: 'Our Approach', job: 'How the research is done, in five steps; data downloads', rebuilt: false },
   { path: 'about/', name: 'About', job: 'Who, why, credits, what changed', rebuilt: false },
 ];

@@ -12637,3 +12637,40 @@ earlier code. Proposal: I run the nine remaining checks now; when `ejecta.py` is
 seed-1 check (e50_m1) at that code and stamp once. Until then nothing is stamped.
 
 **Questions for LEAD:** (1) the pad to pad leg above: leave as is? (2) the stamp timing above: agreed?
+
+## F-91 DONE 00:52 (FRONTEND, 5 Dec) | Publications rebuilt: four cards, the site's own PDFs, Cite popovers
+
+**Files changed**: `site/publications/index.html` (rewritten), new `site/src/publications/main.js` and `publications.css`, `site/content/paper.md` (now the Details-depth text of P1 to P3), `site/lib/papers.mjs` (local PDFs; fields `main`, `sub`, `version`), `site/scripts/prepare-data.mjs` (stages the PDFs), `site/.gitignore` (`public/papers/`), `site/lib/site-map.mjs` (`rebuilt: true`, 9 of 15), tests: new `publications.test.mjs`, changed `papers.test.mjs`, `papers-proved.test.mjs`, `site-pages.test.mjs`, `lib/site-text.mjs`.
+
+**What the page is**
+- Headline "The research, paper by paper". Four jump buttons (Paper 4 to Paper 1): they are the first-screen controls.
+- Paper 4 is a strip across the top: "in preparation", its title, two sentences on the question, "Results still to come." No PDF, no Cite. A test fails if `paper/p4` gets a PDF, so the card is not linked without your word.
+- Papers 3, 2, 1 side by side (one column on a phone). Each: title, two-sentence summary, three facts (Asks, Found, Could not show), the PDF button with page count and size, Cite, "version of 5 December 2026".
+- The dark box "What changed": the LuCCI line.
+- "Earlier papers" (R-1, the version 3 draft, version 2 with its correction in plain words) and "How to read these papers" (what a simulation is; proved, tested, assumed).
+- Details depth: subtitles, and under the cards each paper's abstract, keywords, P1's numbers and the paper's own proved/tested/assumed table.
+
+**The PDFs**: the build copies six PDFs from `paper/` into `papers/` of the site (P1, P2, P3, R-1, v3, v2; 15 MB). No link goes to GitHub. Page count, size and the version date are read from each file at build time (the date is the PDF's own creation date). Old links `publications/#p1`, `#p2`, `#p3`, `#r1` still land on the right paper; `#r1` opens the expander.
+
+**Checks**
+- 1366 px: 1,798 px tall, 334 visible words, controls end at 282 px. 390 px: controls end at 310 px. No sideways scroll. Reading grade 2.3, longest sentence 19 words.
+- Looked at: desktop and 390 px, light and dark, Cite open, both expanders open, Details depth. No console errors.
+- `node --test "tests/*.test.mjs"`: 144 of 144. `budgets.py pages`: OK, no budget changed (JS 2.6 of 5, CSS 8.6 of 10; PDFs are not page weight).
+
+**Your corrections wanted (drafts)**
+- P4: "Every landing throws Moon soil outward, low and fast. Which places does a hill hide from that throw?"
+- P3: "Every vehicle needs a radio, a computer and a way to pay. This paper sizes and prices them." Asks: "Does it fit, and is the pay fair?" Found: "It fits. Every owner did better than working alone." Could not show: "A price fair to all. One owner did better with no payments."
+- P2: "Rovers of several companies will share the roads, with no traffic rules yet. This paper writes ten and checks them." Asks: "Do the rules keep rovers apart, and what do they cost?" Found: "Ten of twelve kinds of meeting broke no rule. Delay rose 1.4 % at most." Could not show: "Safety in every case. A rover stopped dead on a one-lane road beats one rule."
+- P1: "Earth can direct rovers only while it is in view. This paper lets the robots share out jobs themselves." Asks: "Does sharing still help when robots decide, not Earth?" Found: "Yes. Waiting for Earth kept urgent cargo 89.9 hours longer. The robots' auction did not." Could not show: "That learned bidding beats hand-made rules. A tuned hand rule won at the main load."
+- Dark box: "Our papers said no standard covers what two rovers tell each other. NASA has a project for that layer, called LuCCI. Papers 1 and 3 now say so."
+- A test holds every number on a card to that paper's abstract.
+
+**Open points**
+1. Word limit: with full titles and the labels "What it asks / found / could not show" the page had 431 words. I show each title up to its colon (the rest at Details and in the citation) and shortened the labels to "Asks / Found / Could not show". 16 words of room are left.
+2. The three words (proved, tested, assumed) are allowed in one block only, marked `data-explains-words`; the word test skips that block and a new test holds the block to those three words.
+3. The earlier papers' PDFs are also served by the site, unchanged files. Say if they should stay on GitHub instead (saves 10 MB).
+4. No "what this means" line on this page; the words went to the cards.
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: none. Going to F-92 (Home as the leading page), then the Cargo Dispatch route note, then the simulators.

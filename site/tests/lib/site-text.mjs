@@ -22,13 +22,15 @@ const decode = s => s.replace(/&nbsp;/g, ' ').replace(/&ndash;/g, '–').replace
 
 // Text of the built page's <main> at Simple depth. shown: what is on the page with every "Go deeper" closed (the
 // summaries count); all: the same plus the text inside the expanders. Details-only and screen-reader-only text is left out.
+// plain: `all` without the one block whose job is to explain the papers' own words (an element marked data-explains-words,
+// F-91: "How to read these papers" on Publications); explained: that block's text. The word ban is held on `plain`.
 export function simpleText(html) {
   const m = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html);
   if (!m) throw new Error('no <main> in the page');
   const stack = [];   // {name, drop, deep}
-  let shown = '', all = '';
-  const drop = () => stack.some(x => x.drop), deep = () => stack.some(x => x.deep);
-  const put = s => { if (drop()) return; all += s; if (!deep()) shown += s; };
+  let shown = '', all = '', plain = '', explained = '';
+  const drop = () => stack.some(x => x.drop), deep = () => stack.some(x => x.deep), explains = () => stack.some(x => x.explains);
+  const put = s => { if (drop()) return; all += s; if (!deep()) shown += s; if (explains()) explained += s; else plain += s; };
   m[1].replace(/<!--[\s\S]*?-->|<\/?([a-zA-Z][\w-]*)\b([^>]*)>|[^<]+/g, (tok, tag, attrs) => {
     if (tok.startsWith('<!--')) return '';
     if (!tag) { put(decode(tok)); return ''; }
@@ -37,11 +39,12 @@ export function simpleText(html) {
     if (BLOCK.has(name)) put(' \n');
     if (VOID.has(name) || /\/\s*$/.test(attrs)) return '';
     const cls = (/\bclass="([^"]*)"/.exec(attrs) || [])[1] || '';
-    stack.push({ name, drop: DROP.has(name) || /\b(details-only|visually-hidden)\b/.test(cls) || /\bhidden\b(?!=)/.test(attrs.replace(/"[^"]*"/g, '""')),
-      deep: /\bdeeper-body\b/.test(cls) });
+    const bare = attrs.replace(/"[^"]*"/g, '""');   // the attribute names, without their values
+    stack.push({ name, drop: DROP.has(name) || /\b(details-only|visually-hidden)\b/.test(cls) || /\b(hidden|popover)\b(?!=)/.test(bare),   // a popover is closed until asked for
+      deep: /\bdeeper-body\b/.test(cls), explains: /\bdata-explains-words\b/.test(bare) });
     return '';
   });
-  return { shown, all };
+  return { shown, all, plain, explained };
 }
 
 export const words = text => (text.match(/[A-Za-z0-9][A-Za-z0-9'’.,%-]*/g) || []).filter(w => /[A-Za-z0-9]/.test(w));

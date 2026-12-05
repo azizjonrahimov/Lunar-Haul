@@ -32,10 +32,11 @@ test('the three papers: the field is a table or "(pending)", never an error', ()
 });
 
 test('/paper/ anchors exist and every paper link on /protocol/ and /network/ points at one', () => {
-  const html = markdown('paper');
-  const ids = new Set([...html.matchAll(/<h3 id="(p\d)">/g)].map(m => m[1]));
-  assert.deepEqual([...ids].sort(), ['p1', 'p2', 'p3']);
-  for (const id of ids) assert.match(html, new RegExp(`<!--@paper:${id}:proved-->`));
+  // F-91: the anchors are the paper cards of the Publications page; each paper's own table is in the Details-depth text
+  const html = markdown('paper'), page = readFileSync(new URL('../publications/index.html', import.meta.url), 'utf8');
+  const ids = new Set([...page.matchAll(/<article class="pub[^"]*" id="(p\d)"/g)].map(m => m[1]));
+  assert.deepEqual([...ids].sort(), ['p1', 'p2', 'p3', 'p4']);
+  for (const id of ['p1', 'p2', 'p3']) assert.match(html, new RegExp(`<!--@paper:${id}:proved-->`));
   for (const page of ['communication', 'fault-detection']) {   // F-82: the pages' new addresses (were /protocol/, /network/)
     const src = readFileSync(new URL(`../${page}/index.html`, import.meta.url), 'utf8');
     const targets = [...src.matchAll(/publications\/#(p\d)"/g)].map(m => m[1]);

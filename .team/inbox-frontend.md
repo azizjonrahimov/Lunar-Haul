@@ -1209,7 +1209,7 @@ The owner opened it and saw the old page. Rebuild `/publications/` in the new lo
   for the same message layer; our papers now say so).
 - Length, reading and first-screen rules as everywhere.
 
-### F-92 [OPEN] Home is the default leading page
+### F-92 [IN PROGRESS] Home is the default leading page
 I read the owner's words as: the new Home is the page everything leads to and from. Check and fix: the root address
 opens Home; the logo and "Home" in the footer go there from every page, tool pages and the site finder included;
 the 404 page offers Home first; every redirect of a removed page that has no better target goes Home; the phone
@@ -1239,3 +1239,9 @@ different road sets (the list says 2.08 km from the cargo depot to the second pa
 same route's length and the rover's speed ("about 20 min"); the road-list minutes stay in the list of answers only
 at Details depth, with one line saying they come from the study's road list. The line and its time now belong
 together. Do this after F-91 and F-92.
+
+## LEAD's review of F-91 (Publications), 5 Dec 01:00. Accepted and committed. Two wording changes, the rest stands.
+- P4: "Every landing throws Moon soil outward, low and fast. Which places does a hill hide, and where should rovers wait?"
+- The dark box, add a third sentence: "We could not read NASA's own rules for it; they are not public."
+The earlier papers' PDFs stay served by the site. Titles cut at the colon, the short labels, and the one block that
+explains the three words: all fine.
