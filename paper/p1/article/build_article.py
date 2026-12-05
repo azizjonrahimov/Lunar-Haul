@@ -276,6 +276,10 @@ def article_values(r, V):
     A["P1A-SIZE-MIN"] = B.nbytes(min(v["default"] for k, v in sizes.items() if k != "CAP_MANIFEST"))
     A["P1A-SIZE-MAX-MAC"] = B.nbytes(max(v["default"] for k, v in sizes.items() if v["default"] == v["mac8"]))
     e54 = p6.e54
+    # the companion paper P3 quotes the traffic of version 0.1 of the protocol; this article quotes version 0.2
+    v01, v02 = p6.e53_v01["h13"]["at_1hz_kbps_p95"], p6.e53["h13"]["at_1hz_kbps_p95"]
+    check(v02 > v01, "the heartbeat's declaration raises the load from version 0.1 to version 0.2")
+    A["P1A-E53-V01-1HZ"] = f"{num(v01, 2)}{NB}kbit/s"
     r25 = {x["protocol"]: x for x in e54["rows"] if abs(x["loss"] - 0.25) < 1e-9}
     A["P1A-E54-AWARDS"] = num(r25["drop_retry"]["award_n"])
     for loss, tag in ((0.1, "10"), (0.25, "25"), (0.4, "40")):
