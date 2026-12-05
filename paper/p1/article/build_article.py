@@ -306,6 +306,26 @@ def article_values(r, V):
     A["P1A-E54-UNCONFIRMED-H"] = h_(r25["sf"]["stuck_hours"], 0)
     A["P1A-E54-DRIVE-LINKED"] = sh(e54["link_shares"]["linked_share_driving_time"])
 
+    # ---- the re-run on NASA's Moon Base numbers (E63; reported in the companion paper P3, quoted here in one paragraph)
+    e63 = jl("E63_moon_base.json")
+    check(e63.get("complete") is True and not e63["missing_cells"], "the Moon Base results file is complete")
+    packs = ("MB-1", "MB-2", "MB-3")
+    for i, pk in enumerate(packs, 1):
+        mi, mr = e63["pairs"][pk]["marketplace_minus_inhouse"], e63["pairs"][pk]["marketplace_minus_random"]
+        check(mi["hi"] < 0, f"on NASA's numbers the marketplace waits less than in-house fleets ({pk})")
+        check(mr["hi"] > 0, f"on NASA's numbers the marketplace is not faster than random allocation ({pk})")
+        A[f"P1A-MB{i}-MR"] = f"{h_(mr['diff'], 1, sign=True)} (95{NB}% interval {num(mr['lo'], 1, sign=True)} to {num(mr['hi'], 1, sign=True)}{NB}h)"
+    seeds = {x["n"] for x in e63["cells"] if x["rule"] in ("marketplace", "random", "inhouse")}
+    check(len(seeds) == 1, "the Moon Base cells of the three rules have the same number of seeds")
+    A["P1A-MB-SEEDS"] = num(seeds.pop())
+    mbr = B.pd.read_csv(os.path.join(B.RES, "E63_runs.csv"), usecols=["pack", "rule", "utilisation"])
+    mbu = mbr[mbr["rule"].isin(["inhouse", "random", "pooled_greedy", "batched", "marketplace"])].groupby(["pack", "rule"])["utilisation"].mean()
+    check(float(mbu.max()) < 0.01, "the Moon Base fleets are idle more than 99 % of the year under every rule")
+    e40u = B.pd.read_csv(os.path.join(B.RES, "E40_runs.csv"), usecols=["load", "utilisation"]).groupby("load")["utilisation"].mean()
+    main_u = float(e40u.loc[B.LOAD_MAIN])
+    check(main_u > 10 * float(mbu.max()), "the vehicles of this paper's main load are busy over ten times as much of the year as on NASA's numbers")
+    A["P1A-UTIL-MAIN"] = sh(main_u, 0)
+
     # ---- the verification suite
     d_, rows = B.vv5_load("P1", check)
     ran = [x for x in rows if not x.get("skipped")]
