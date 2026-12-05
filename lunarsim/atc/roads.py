@@ -37,6 +37,39 @@ commit (after the plume hold) the road layer walks each vehicle's planned legs o
   stop that falls inside a single-lane segment is taken just after the segment's exit (a rover does not hold a single
   lane for a fix). The stops lengthen the leg (job delay) and shift the single-lane reservation windows after them.
   Deterministic (no random draws). Counted in road_fix_stops / road_fix_stop_h, keys present only with the option.
+- B-123 (opt-in, off by default; PR #6, the lost-link ladder of research note 03 C7 driven in the engine):
+  lost_link = {"mode": "unplanned" | "replay_retry", "t_hold_s": 600, "return_speed_factor": 0.5, "lease_h": 1.0}
+  (the values of lunarsim.atc.dtn.DEFAULTS). At commit, after the waits above are known, each driving vehicle's plan
+  is walked in time; it is LINKED when its route sample (the bins ATCState.position uses) or its site is seen by the
+  BASE mast at its antenna height (the R7 coverage, _mast_seen: direct view only; relays through other vehicles
+  are not counted, their later positions being unknown at commit, so the engine counts at least as much isolation
+  as E54's contact plan). An isolation is a maximal unlinked stretch of the plan.
+    replay_retry  E54's rule (dtn.lost_link_plan, rule "papers"): an isolation longer than T_hold triggers the
+                  return, unless the job carries an item that was already returned once (the one authorised retry:
+                  its second attempt is not interrupted; without it a route with a gap longer than T_hold could never
+                  be served).
+    unplanned     only a loss the vehicle did not file: the same isolation in the plan before the road layer's
+                  waits and stops is its filed length; the return triggers when the actual isolation is longer than
+                  the filed length + T_hold (the vehicle is still unheard T_hold after its filed exit). An
+                  isolation that runs to the end of the plan (the job ends at a site out of view) has no filed
+                  exit and never triggers; the idle robot's rally (regimes.py) takes over there.
+  The return: the vehicle carries on for T_hold (after the filed exit in "unplanned"), then retraces what it drove
+  since the loss at return_speed_factor x its speed, back to its last linked route sample. ASSUMED / approximations:
+  the engine keeps vehicles at sites, so the vehicle then drives on to the origin site of the leg that sample is on
+  (at its outbound speed, time added) and is free there; an isolation that is under way when the job starts counts
+  from the commit, with the start site as the return point; hoppers (no route samples) are exempt; the return drive
+  makes no reservation and the reservations of the cut job stay in the table until they run out (the base does not
+  release them, dtn.py); empty repositioning drives are outside the road layer and so outside the ladder. The job is
+  cut (Simulation._abort_job): items unloaded before the decision are delivered, the others go back to the pool at
+  loss + filed length + lease_h (an item on board not before the vehicle is back; it is then treated as waiting at
+  its origin again, exact when the return site is its origin pad, counted in road_ll_items_not_at_origin otherwise).
+  Counters, present only with the option: road_ll_returns (vehicles turned back), road_ll_return_h (vehicle-hours
+  from the decision to turn back until free at the return site), road_ll_reauctioned_items, road_ll_aborted_jobs,
+  road_ll_aborted_job_h (vehicle-hours of the cut jobs, commit to free), road_ll_delivered_before_abort,
+  road_ll_authorised_jobs (replay_retry: jobs that crossed a gap on their authorised retry),
+  road_ll_items_not_at_origin, road_ll_unmatched_jobs (unplanned: plans whose isolations could not be paired with
+  the filed ones; never cut). self.ll_log keeps one record per cut job, self.ll_authorised_t the commit times of
+  the jobs let through on their authorised retry.
 """
 from __future__ import annotations
 
@@ -56,7 +89,10 @@ ROADS_FILE = os.path.join(ROOT, "data", "atc", "connecting_ridge", "roads-v1.jso
 SAMPLES_FILE = os.path.join(ROOT, "data", "comms", "connecting_ridge", "earth_link-v1-samples.json.gz")
 DEFAULTS = {"r7": False, "mode": "atc", "single_share": 0.15, "bay_km": 1.0, "apron_slots": 2, "t_hand": 2.0,
             "eva": {"per_week": 2, "duration_h": 6.0, "first_h": 30.0, "zone_km": 0.05, "v_crew_kmh": 1.0},
-            "start_year": None, "planet": "moon", "mars": None, "pos_margin": None, "log_reservations": False}
+            "start_year": None, "planet": "moon", "mars": None, "pos_margin": None, "log_reservations": False,
+            "lost_link": None}
+LOST_LINK_DEFAULTS = {"mode": "unplanned", "t_hold_s": 600.0, "return_speed_factor": 0.5, "lease_h": 1.0}
+LOST_LINK_MODES = ("unplanned", "replay_retry")
 # Mars (B-82, E47): Earth contact for hand-resolution of an uncoordinated conflict. Flags: S = Spec, A = Assumed.
 MARS_DEFAULTS = {
     "rtt_min": 20.0,                  # one of 6, 20, 44 min; S (light time 3-22 min each way)
@@ -229,6 +265,28 @@ class RoadLayer:
                         "legs": {str(k): (float(v["per_traversal"]), np.sort(np.asarray(v.get("fractions") or [], float)))
                                  for k, v in (fs.get("legs") or {}).items()}}
             self._fs_acc: Dict[str, float] = {}
+        ll = c.get("lost_link")
+        self._ll = None
+        if ll is not None:                                     # B-123 opt-in: the lost-link ladder
+            unknown = set(ll) - set(LOST_LINK_DEFAULTS)
+            if unknown:
+                raise ValueError(f"roads lost_link: unknown keys {sorted(unknown)}")
+            q = dict(LOST_LINK_DEFAULTS, **ll)
+            if q["mode"] not in LOST_LINK_MODES:
+                raise ValueError(f"roads lost_link mode must be one of {LOST_LINK_MODES}")
+            if not 0.0 < float(q["return_speed_factor"]) <= 1.0:
+                raise ValueError("roads lost_link return_speed_factor must be in (0, 1]")
+            if sim.comms is not None and sim.comms.active:
+                raise ValueError("roads lost_link is not combined with Scenario.comms link rules")
+            self._ll = {"mode": q["mode"], "t_hold": float(q["t_hold_s"]) / 3600.0,
+                        "factor": float(q["return_speed_factor"]), "lease": float(q["lease_h"])}
+            self._ll_filed: Dict[int, list] = {}
+            self._ll_flags: Dict[Tuple[str, float], Any] = {}
+            self.ll_log: List[Dict[str, Any]] = []
+            self.ll_authorised_t: List[float] = []            # commit times of the jobs let through on their retry
+            self.m.update({"ll_returns": 0, "ll_return_h": 0.0, "ll_reauctioned_items": 0, "ll_aborted_jobs": 0,
+                           "ll_aborted_job_h": 0.0, "ll_delivered_before_abort": 0, "ll_authorised_jobs": 0,
+                           "ll_items_not_at_origin": 0, "ll_unmatched_jobs": 0})
 
     # --------------------------------------------------------------------------------------------- helpers
     def _bound(self, vid: int, t: float) -> float:
@@ -401,6 +459,8 @@ class RoadLayer:
         worst = 0.0
         pmc = getattr(self, "_pm", None)                 # B-90 opt-ins; absent on a layer built without __init__
         logr = bool(self.cfg.get("log_reservations", False))
+        if getattr(self, "_ll", None) is not None:       # B-123 opt-in: the plan as filed, before this layer's waits
+            self._ll_filed = {v.id: [list(x) for x in (sim._last_segments.get(v.id) or [])] for v in job.vehicles}
         for v in job.vehicles:
             segs = sim._last_segments.get(v.id) or []
             shift = 0.0
@@ -490,6 +550,233 @@ class RoadLayer:
             sim._last_segments[v.id] = new_segs
             worst = max(worst, shift)
         return worst
+
+    # --------------------------------------------------------------------------------------------- lost link (B-123)
+    def _ll_seen(self, h: float) -> set:
+        """Route samples from which an antenna h m up sees the BASE mast (the table _leg_cover builds)."""
+        if self._mast_seen is None:
+            from .radio import DEFAULT_D_MAX_M
+            from .regimes import _mesh
+            rm = _mesh()
+            self._mast_seen = {}
+            for hh, c in ((2.5, 0), (1.0, 1)):
+                ok = (rm.mast_clear_dm[c] >= 0) & (rm.mast_d <= DEFAULT_D_MAX_M)
+                self._mast_seen[hh] = set(rm.mast_j[ok].tolist()) | {rm.base}
+        return self._mast_seen[h]
+
+    def _ll_site_linked(self, site: str, h: float) -> bool:
+        from .regimes import _samples
+        k = ("site:" + site, h)
+        if k not in self._ll_flags:
+            sid = _samples()["ids"].get(self.name(site))
+            self._ll_flags[k] = site == "BASE" or (sid is not None and sid in self._ll_seen(h))
+        return self._ll_flags[k]
+
+    def _ll_leg_flags(self, key: str, h: float):
+        """Link flag per route sample of a leg (None when the leg has no samples)."""
+        k = (key, h)
+        if k not in self._ll_flags:
+            _, sdoc = _load()
+            ids = sdoc["legs"].get(key) or []
+            seen = self._ll_seen(h)
+            self._ll_flags[k] = [sid in seen for sid in ids] if ids else None
+        return self._ll_flags[k]
+
+    def _ll_pieces(self, v, segs) -> List[tuple]:
+        """A vehicle's plan as pieces (t0, t1, linked, moving, a, b, f0, f1, load) in time order: a stop at a site,
+        or a stretch of a leg between two fractions over which the link state does not change (bins of len(ids) equal
+        parts, the sample ATCState.position gives). A pause the plan does not list (team coupling) is a stop at the
+        last site. A leg without route samples (a hopper's flight) is taken as linked."""
+        from .regimes import antenna_m
+        h = antenna_m(v)
+        out: List[tuple] = []
+        t_prev, site_prev = None, None
+        for sg in segs:
+            a, b, t0, t1, load = sg[0], sg[1], float(sg[2]), float(sg[3]), float(sg[4])
+            if t_prev is not None and t0 > t_prev + 1e-12:
+                out.append((t_prev, t0, self._ll_site_linked(site_prev, h), False, site_prev, site_prev, 0.0, 0.0, load))
+            if t1 > t0 + 1e-12:
+                if a == b:
+                    out.append((t0, t1, self._ll_site_linked(a, h), False, a, a, 0.0, 0.0, load))
+                else:
+                    fl = self._ll_leg_flags(f"{self.name(a)}->{self.name(b)}", h)
+                    if not fl:
+                        out.append((t0, t1, True, True, a, b, 0.0, 1.0, load))
+                    else:
+                        n, i = len(fl), 0
+                        while i < n:
+                            j = i
+                            while j + 1 < n and fl[j + 1] == fl[i]:
+                                j += 1
+                            f0, f1 = i / n, (j + 1) / n
+                            out.append((t0 + f0 * (t1 - t0), t0 + f1 * (t1 - t0), fl[i], True, a, b, f0, f1, load))
+                            i = j + 1
+            t_prev, site_prev = max(t1, t0), b
+        return out
+
+    @staticmethod
+    def _ll_runs(pieces) -> List[Tuple[int, int]]:
+        """Index ranges (first, last) of the maximal unlinked stretches of a plan."""
+        out, cur = [], None
+        for k, p in enumerate(pieces):
+            if not p[2]:
+                cur = [k, k] if cur is None else [cur[0], k]
+            elif cur is not None:
+                out.append((cur[0], cur[1]))
+                cur = None
+        if cur is not None:
+            out.append((cur[0], cur[1]))
+        return out
+
+    def _ll_unload_ends(self, job, segs, filed) -> Dict[str, float]:
+        """When each route stop's unloading ends in the plan `segs`: the first stop segment after the arrival whose
+        length is the filed unloading time (the road layer's waits have other lengths); else the departure."""
+        def stops(ss):
+            out, k = [], 0
+            for i, sg in enumerate(ss):
+                if sg[0] != sg[1] and k < len(job.route) and sg[1] == job.route[k]:
+                    out.append(i)
+                    k += 1
+            return out
+        want = {}
+        for k, i in enumerate(stops(filed)):
+            if i + 1 < len(filed) and filed[i + 1][0] == filed[i + 1][1]:
+                want[job.route[k]] = float(filed[i + 1][3]) - float(filed[i + 1][2])
+        ends: Dict[str, float] = {}
+        for k, i in enumerate(stops(segs)):
+            stop, t_end = job.route[k], None
+            j = i + 1
+            while j < len(segs) and segs[j][0] == segs[j][1]:
+                if stop in want and abs((float(segs[j][3]) - float(segs[j][2])) - want[stop]) <= 1e-9:
+                    t_end = float(segs[j][3])
+                    break
+                j += 1
+            if t_end is None:                                  # no match: when the vehicle leaves the stop
+                while j < len(segs) and segs[j][0] == segs[j][1]:
+                    j += 1
+                t_end = float(segs[j][2]) if j < len(segs) else float(segs[-1][3])
+            ends[stop] = t_end
+        return ends
+
+    def lost_link(self, sim, job, t_start: float) -> Optional[Dict[str, Any]]:
+        """B-123: None, or the cut of this job by the lost-link ladder (module docstring). Call after apply()."""
+        ll = self._ll
+        retry = ll["mode"] == "replay_retry"
+        pieces: Dict[int, List[tuple]] = {}
+        trig = None
+        for v in job.vehicles:
+            pc = pieces[v.id] = self._ll_pieces(v, sim._last_segments.get(v.id) or [])
+            if getattr(v.cls, "flies", False):
+                continue
+            runs = self._ll_runs(pc)
+            if not runs:
+                continue
+            if retry:
+                allow = [0.0] * len(runs)
+            else:
+                fp = self._ll_pieces(v, self._ll_filed.get(v.id) or [])
+                allow = [fp[b][1] - fp[a][0] for a, b in self._ll_runs(fp)]
+                if len(allow) != len(runs):
+                    self.m["ll_unmatched_jobs"] += 1
+                    continue
+            for (ia, ib), al in zip(runs, allow):
+                t_loss = pc[ia][0]
+                if not retry and ib == len(pc) - 1:           # unplanned: the plan ends out of view: no filed exit
+                    continue
+                if pc[ib][1] - t_loss > al + ll["t_hold"] + 1e-9:
+                    t_dec = t_loss + al + ll["t_hold"]
+                    if trig is None or t_dec < trig[0]:
+                        trig = (t_dec, v.id, t_loss, al)
+                    break
+        if trig is None:
+            return None
+        items = list(job.items) + list(job.backhaul)
+        if retry and any(getattr(c, "ll_returns", 0) > 0 for c in items):
+            self.m["ll_authorised_jobs"] += 1                 # the one authorised retry: not interrupted
+            self.ll_authorised_t.append(float(t_start))
+            return None
+        t_dec, trig_vid, t_loss, allow_h = trig
+        fac = ll["factor"]
+        info: Dict[int, Dict[str, Any]] = {}
+        for v in job.vehicles:
+            pc = pieces[v.id]
+            segs = [list(x) for x in (sim._last_segments.get(v.id) or [])]
+            km = lambda p, f0, f1: abs(f1 - f0) * sim._leg_km(v, p[4], p[5])
+            if not pc or t_dec >= pc[-1][1] - 1e-12 or getattr(v.cls, "flies", False):   # its own plan is not cut
+                d = sum(km(p, p[6], p[7]) for p in pc if p[3])
+                info[v.id] = {"t_free": float(segs[-1][3]) if segs else t_start, "site": segs[-1][1] if segs else v.location,
+                              "segments": segs, "returned": False, "return_h": 0.0, "km": d,
+                              "km_empty": sum(km(p, p[6], p[7]) for p in pc if p[3] and p[8] <= 0.0)}
+                continue
+            kd = next(k for k, p in enumerate(pc) if p[0] <= t_dec < p[1])
+            new, d_km, d_empty = [], 0.0, 0.0
+            cut = []                                          # the plan up to the decision, piece by piece
+            for p in pc[:kd + 1]:
+                t1 = min(p[1], t_dec)
+                if p[3]:
+                    g1 = p[6] + (t1 - p[0]) / (p[1] - p[0]) * (p[7] - p[6])
+                    new.append([p[4], p[5], p[0], t1, p[8], (p[6], g1)])
+                    cut.append((p, t1, g1))
+                    d = km(p, p[6], g1)
+                    d_km += d
+                    d_empty += d if p[8] <= 0.0 else 0.0
+                else:
+                    new.append([p[4], p[4], p[0], t1, p[8]])
+                    cut.append((p, t1, 0.0))
+            load = pc[kd][8]
+            ia = kd                                           # first piece of the isolation the vehicle is in
+            while not pc[kd][2] and ia > 0 and not pc[ia - 1][2]:
+                ia -= 1
+            tau = t_dec
+            if not pc[kd][2]:                                 # isolated: retrace what it drove since the loss
+                for p, t1, g1 in reversed(cut[ia:]):
+                    if p[3] and t1 > p[0]:
+                        dt = (t1 - p[0]) / fac
+                        new.append([p[4], p[5], tau, tau + dt, load, (g1, p[6])])
+                        tau += dt
+                        d = km(p, p[6], g1)
+                        d_km += d
+                        d_empty += d if load <= 0.0 else 0.0
+                first, f_at = pc[ia], pc[ia][6]
+            else:                                             # linked (a team partner): it stops where it is
+                first, f_at = pc[kd], (cut[-1][2] if pc[kd][3] else 0.0)
+            site = first[4]
+            if first[3] and f_at > 0.0:                       # from the last linked sample on to the leg's origin site
+                dt = f_at * (first[1] - first[0]) / (first[7] - first[6])
+                new.append([first[4], first[5], tau, tau + dt, load, (f_at, 0.0)])
+                tau += dt
+                d = km(first, 0.0, f_at)
+                d_km += d
+                d_empty += d if load <= 0.0 else 0.0
+            info[v.id] = {"t_free": tau, "site": site, "segments": new, "returned": True, "return_h": tau - t_dec,
+                          "km": d_km, "km_empty": d_empty}
+        v0 = job.vehicles[0]
+        segs0 = sim._last_segments.get(v0.id) or []
+        ends = self._ll_unload_ends(job, segs0, self._ll_filed.get(v0.id) or [])
+        delivered = [(c, ends[c.dest]) for c in job.items if ends.get(c.dest, math.inf) <= t_dec + 1e-9]
+        done = {id(c) for c, _ in delivered}
+        loaded = any(sg[0] != sg[1] and float(sg[4]) > 0.0 and float(sg[2]) < t_dec for sg in segs0)
+        bh_on = False
+        if job.backhaul:
+            last = [sg for sg in segs0 if sg[0] != sg[1]]
+            bh_on = bool(last) and float(last[-1][2]) < t_dec
+        returned = [(c, loaded) for c in job.items if id(c) not in done] + [(c, bh_on) for c in job.backhaul]
+        n_ret = sum(1 for i in info.values() if i["returned"])
+        self.m["ll_returns"] += n_ret
+        self.m["ll_return_h"] += sum(i["return_h"] for i in info.values())
+        self.m["ll_aborted_jobs"] += 1
+        self.m["ll_reauctioned_items"] += len(returned)
+        self.m["ll_delivered_before_abort"] += len(delivered)
+        self.m["ll_items_not_at_origin"] += sum(1 for c, on in returned if on and info[v0.id]["site"] != c.origin)
+        self.ll_log.append({"t_commit": float(t_start), "t_loss": float(t_loss), "t_decide": float(t_dec),
+                            "filed_h": float(allow_h), "vehicle": int(trig_vid), "returns": int(n_ret),
+                            "sites": [info[v.id]["site"] for v in job.vehicles],
+                            "return_h": float(sum(i["return_h"] for i in info.values())),
+                            "items_returned": len(returned), "items_delivered": len(delivered),
+                            "start": str(segs0[0][0] if segs0 else v0.location),
+                            "pad": str(items[0].origin), "route": [str(x) for x in job.route]})
+        return {"t_decide": t_dec, "t_loss": t_loss, "t_release": max(t_dec, t_loss + allow_h + ll["lease"]),
+                "vehicles": info, "delivered": delivered, "returned": returned}
 
     def summary(self) -> Dict[str, float]:
         out = {f"road_{k}": float(v) for k, v in self.m.items()}

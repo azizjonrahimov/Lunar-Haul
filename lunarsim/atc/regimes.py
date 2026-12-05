@@ -305,7 +305,8 @@ class ATCState:
             if segs and segs[-1][3] < t_end:
                 segs.append([segs[-1][1], segs[-1][1], segs[-1][3], t_end, 0.0])
             self.plans[v.id] = segs
-            for a, b, t0, t1, _ in segs:
+            for sg in segs:                 # sg[5], when present (B-123, a cut job): the leg fractions it covers
+                a, b, t0, t1 = sg[0], sg[1], sg[2], sg[3]
                 if a == b and a in self.pads:
                     self.bookings.setdefault(a, []).append((t0, t1, v.owner))
                     break
@@ -326,12 +327,15 @@ class ATCState:
     def position(self, v, t: float) -> int:
         segs = self.plans.get(v.id)
         if segs and segs[0][2] <= t < segs[-1][3]:
-            for a, b, t0, t1, _ in segs:
+            for sg in segs:
+                a, b, t0, t1 = sg[0], sg[1], sg[2], sg[3]
                 if t0 <= t < t1:
                     if a == b:
                         return self.site_index(a)
                     ids = self.leg_ids(a, b)
                     f = (t - t0) / (t1 - t0) if t1 > t0 else 0.0
+                    if len(sg) > 5:         # B-123 (a cut job): this segment covers the leg from sg[5][0] to sg[5][1]
+                        f = sg[5][0] + f * (sg[5][1] - sg[5][0])
                     if not ids:
                         return self.site_index(a if f < 0.5 else b)
                     return ids[min(len(ids) - 1, int(f * len(ids)))]

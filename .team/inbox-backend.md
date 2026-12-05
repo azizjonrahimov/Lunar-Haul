@@ -1436,7 +1436,7 @@ If the compute for step 3 is above 2 h, report the estimate first and continue w
 ## The pre-registration is written; before your first run add the dated "Definitions" block it allows
 ## (counter names, file keys, the launch bands with their sources). No bar in it changes.
 
-## B-124 [OPEN; read the GO note of 4 Dec late night at the end first] The Moon Base scenario pack (MB-1, MB-2, MB-3)
+## B-124 [DONE; read the GO note of 4 Dec late night at the end first] The Moon Base scenario pack (MB-1, MB-2, MB-3)
 `data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json` and the generator that writes them (`tools/moonbase/`), per
 PLAN-phase7 section 6. Every value has an entry in a `sources` block: the note and section, the NASA document and
 page, the exact quote; a value NASA does not give is marked assumed with its sweep range. The year-by-year lander
@@ -1738,3 +1738,17 @@ On check 9: the half-pixel finding is recorded as you put it ("this offset repro
 pixel-centre rule"). Whether to tell the reference's author is the owner's decision; I will put it to them.
 The stamp: all sixteen checks rerun at the final code after "EJECTA FINAL": agreed.
 The product credit: thank you; I correct the four files that carry "product 90" for the 5 m tile.
+
+## LEAD's answers to B-124 (5 Dec, 03:55). Accepted and committed. All nine proposals are accepted and are now PREREG7 section 13.
+One change to proposal 9: crewed landings are exempt from failure (the sweep puts it back). Everything else as you
+wrote it. The stamp after "EJECTA FINAL" without waiting for B-127: agreed.
+Order from here, while the ejecta module is being finished:
+1. **B-129 part 1, now, small**: `data/site/` (or wherever `prepare-data` reads) gets `moon_base_plan.json`: the
+   table of `mb.values` joined with `mb.sources` (value, flag, the NASA document, page, quote, URL), plus the phase
+   summary of PLAN-phase7 section 2.1 as corrected by 14.5. FRONTEND is starting The Moon Base page (F-83) and
+   reads this. Tell me when it is there; I tell FRONTEND.
+2. **B-128**: E63 (six dispatch rules on MB-1, MB-2, MB-3; the random-allocation rule added) and E64 (fleet size x
+   payload class x phase; H21 at four haulers of 2,000 kg with 1,500 and 4,000 beside). Estimate first; above 2 h,
+   report and wait.
+3. B-126 and B-127 after I write "EJECTA FINAL". You may read `lunarsim/atc/ejecta.py` now to plan; do not build
+   on it until then.

@@ -12942,3 +12942,91 @@ Questions for LEAD:
 - Budgets: approach JS 5 to 8.3 and data 252 (measured 6.6 and 201.8, + 25 %, the check files counted as if All checks is always opened); verification entry removed; findings and about fit their old budgets.
 - Checks: 160 of 160 site tests (the length test now measures all three pages: controls end at 796/559, 703/712 and 407/436 px), budgets OK, 1366 and 390, light and dark, Details, no console errors; tab parked, settings cleared.
 - Questions: (1) Findings card 2 links to Traffic Control for the pads, which is the closest page today; should it point to The Moon Base (F-83) once that exists? (2) The old /verification/ ran some checks live in the browser (engine parity, lander and rover ports). The new list shows the recorded results only. The parity fixtures (verify/lander_parity.json, rover_driver_parity.json, 1.8 MB) are still staged but no page reads them: drop them from prepare-data? (3) About names "Azizjon Rahimov at Roatify Research", as the old About did. Keep?
+
+## B-124 DONE 03:25 (the Moon Base scenario pack MB-1, MB-2, MB-3)
+**Files changed (mine):** `lunarsim/moonbase.py` (new), `lunarsim/scenario.py` (field `mb`; `sample_cargo_manifest` takes
+`classes` and `filler`, default unchanged), `lunarsim/engine.py` (three opt-in places: landing schedule, manifest, class
+lookup; the landing model is asked for the class a Moon Base lander lands as), `lunarsim/config.py`, `lunarsim/formats.py`,
+`lunarsim/schemas/scenario-v1.schema.json`, `tools/moonbase/build_pack.py` (new), `tests/test_moonbase.py` (new, 14 tests),
+`tools/atc/restamp_pr6.py` (`--resume`, `--start-limit` for cells longer than one chunk).
+**Generated for LEAD to commit:** `data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json` (30 to 38 kB each).
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase.py -q -p no:cacheprovider` (14 passed);
+`python -m lunarsim validate data/scenarios/*.json` (12 of 12 valid); `python tools/ci/budgets.py schemas` (48 files, 0
+problems); the existing tests on scenarios, formats, the Phase 3 and Phase 5 engine paths and budgets: 120 passed.
+Rebuild: `python tools/moonbase/build_pack.py write`; the table below: `... table`; one seed of each: `... run --seed 1`
+(MB-1 1.8 s, MB-2 and MB-3 0.1 s; peak 365 MB).
+
+**What the block is.** `Scenario.mb` (absent = every earlier run unchanged; `scenario_to_dict` does not write it). It
+holds NASA's lander classes with the exact number of landings in the year (times uniform over the year: a Poisson
+process conditioned on its count, so only the count stops being a draw), pallet-sized cargo classes, the pack's own
+vehicle table (same format as `vehicles-p5.json`, every parameter with flag, confidence and source), a `values` table
+(each value: flag Spec / Inferred / Assumed, source ids, what uses it, our old default, the sweep for assumed
+values) and a `sources` block (22 entries: document, place, URL, the exact quote, the note and section that read it).
+The validator refuses a value whose source id does not exist and an assumed value without a sweep. The lander
+counts are marked as read by eye from picture slides, the icon meanings as inferred.
+
+**The table (short form; all 23 rows with flags are in each file's `mb.values`):**
+| Value | MB-1 (2028) | MB-2 (2031) | MB-3 (2035) | Flag | Our old default (P1 / P2 / P3) |
+|---|---|---|---|---|---|
+| landings_per_year | 10 | 7 | 7 | Spec | 5 / 8 / 11 |
+| cargo_kg_per_year | 1333.3 | 15000.0 | 37500.0 | Inferred | 3,700 kg of landed cargo (rates x mean payload) and 30 t of regolith lots / 29,700 kg of landed cargo (rates x mean payload) and 500 t of regolith lots / 74,200 kg of landed cargo (rates x mean payload) and 1,500 t of regolith lots |
+| lander_classes_kg | {"SMALL": 500, "MEDIUM": 3000, "CREW": 300} | {"MEDIUM": 5000, "HEAVY": 15000, "CREW": 1000} | {"MEDIUM": 8000, "HEAVY": 15000, "CREW": 1000} | Spec | CLPS 100-500, MK1 2,000-3,000, LARGE 12,000-30,000 (lunarsim/scenario.py) |
+| crew_lander_cargo_kg | 300 | 1000 | 1000 | Assumed |  |
+| vehicle_payload_kg | {"MB_LTV": 800} | {"MB_LOGI": 2000, "MB_LTV": 800, "MB_PR": 3000} | {"MB_LOGI": 2000} | Spec | LTV 1,500, HAUL 10,000, MICRO 300 (lunarsim/entities.py) |
+| vehicle_speed_kmh | {"MB_LTV": {"top": 10, "modelled_average": 6.0}} | {"MB_LTV": {"top": 10, "modelled_average": 6.0}, "MB_LOGI": {"top": null, "modelled_average": 6.0}, "MB_PR": {"top": 3.5, "modelled_average": 2.1}} | {"MB_LOGI": {"top": null, "modelled_average": 6.0}} | Spec | LTV 6, HAUL 4, MICRO 3 |
+| vehicle_slope_limit_deg | {"MB_LTV": 20} | {"MB_LOGI": "not printed", "MB_LTV": 20, "MB_PR": 15} | {"MB_LOGI": "not printed"} | Spec | none |
+| vehicle_shadow_survival_h | {"MB_LTV": 150} | {"MB_LOGI": "not printed", "MB_LTV": 150, "MB_PR": 150} | {"MB_LOGI": "not printed"} | Spec | night as a speed multiplier (night_fraction 0.15, night_speed_mult 0.6) |
+| km_per_day_from_earth | 6 | None | None | Spec/Assumed | none |
+| sites | ["BASE"] | ["BASE", "POWER", "SCI_1"] | ["BASE", "POWER", "SCI_1", "ISRU", "CONSTR"] | Inferred | nine sites: two pads and seven destinations |
+| relay_coverage | 0.5 | 0.9 | 0.99 | Spec | no link rule (always linked) |
+| position_error_m | 50 | 25 | 10 | Spec | none in the engine; 10 m to 1 km swept in E50 |
+| regolith_lots_t_per_year | 0 | 0 | 0 | Assumed | 30 / 500 / 1500 |
+Position error and relay coverage are carried in the file and stated as not read by the engine: the runs that
+switch the link rule on set `comms.relay.coverage` from it, and the road-rule replays take the position margin
+from it. Slope and shadow limits are carried for E61 and E65; the road list is not filtered by a vehicle's slope
+limit (a limit to state).
+
+**Smoke check, not a result** (20 seeds of each pack, one dispatch rule only, no comparison between rules, so no
+hypothesis was looked at): the landings are 10 / 7 / 7 in every seed; landed cargo is 1,389 / 15,434 / 38,411 kg a
+year on average (targets 1,333 / 15,000 / 37,500; the excess is the last crate of a landing, which may overfill
+by up to 15 % as in the old manifests); 3 to 4 % of landings fail under the existing landing model (17 of 480);
+nothing lands on the heavy list; the 4 t modules of MB-3 are carried by two logistics rovers together (64 team
+lifts in 20 seeds).
+
+**What I propose, for you to answer (all marked Assumed in the files, each with a sweep):**
+1. **Cargo to haul.** NASA's "payload to surface" (4,000 / 60,000 / 150,000 kg a phase) includes the vehicles and
+   instruments themselves. I take it divided by the phase's years as the yearly cargo, as the plan says, and call it
+   an upper bound, with a sweep down to a quarter. Each lander carries the same share of its class capacity (11 %,
+   45 %, 77 %), plus or minus 20 %.
+2. **Which icon is which lander.** Small = "500 kilogram"; two-box = "three metric tons" in 2028, the CLPS goal of
+   5 t in 2031 and 8 t in 2035; three-box = 15 t (the low end of "15 to 100"); crew lander = 300 kg of haulable
+   cargo in 2028 and 1,000 kg later (no source: swept 0 to 2,000).
+3. **Job sizes.** 2028: 10 to 400 kg items. 2031: pallets of 600 to 2,000 kg (cargo and carrier) and science
+   payloads of 50 to 400 kg. 2035: the same plus modules of 3,500 to 4,000 kg. Sweep: each range times 0.5 to 2.
+4. **Owners.** Two owners with equal cargo in 2028 (one LTV each); three owners 50 / 35 / 15 % in 2031 (A: two
+   logistics rovers and an LTV; B: one of each; C: the pressurized rover) and in 2035 (A two logistics rovers, B
+   one, C one). Lettered, no company implied. Sweep: 2 equal, 3 equal, 3 unequal, 5 equal.
+5. **Sites.** NASA's 1 / 3 / "3-5+" centralized sites are read as the number of places cargo goes to inside our one
+   base (BASE; plus POWER and SCI_1; plus ISRU and CONSTR). NASA may mean places far apart; the files say so.
+6. **Fleet of 2031.** Three logistics rovers, two LTVs, one pressurized rover (six of NASA's "7 rovers": the
+   seventh icon is 2032). 2035: four logistics rovers of 2,000 kg (H21's reading), no LTV.
+7. **Driving from Earth.** 2028: teleoperated, 6 km a day (sweep to 1 km a day, the figure before autonomy is
+   checked out). 2031 and 2035: supervised autonomy with no daily limit (assumed; the sweep puts 6 km back).
+8. **No regolith lots.** NASA prints no tonnage of regolith hauled by logistics rovers, so the packs have landed
+   cargo only (the old defaults had 30 / 500 / 1,500 t a year of lots).
+9. **Landing model.** The packs keep the Phase 5 choice (classical landing, a failed landing loses its cargo; 3 to
+   4 % of landings). Say if crewed landings should be exempt.
+
+**API / format changes FRONTEND must know:** three new files in `data/scenarios/` with a new top-level key `mb`
+(the site's scenario list will show them if it lists that folder); fleet class ids starting `MB_` are classes of
+the file's own table. Nothing existing changed. For B-129 the "Moon Base numbers table" is `mb.values` joined with
+`mb.sources` (each source has its URL).
+
+**The code stamp** moved with this hook, as agreed: now `eaffba6b8956a8cf` (E50) / `727c84e39ce4e98f` (E54). The
+sixteen checks run once after "EJECTA FINAL". My choice on timing: I do not wait for B-127's hook, because B-126
+needs the ejecta module's final form first and B-127 comes after it (more than a day in practice); the families
+are stamped after "EJECTA FINAL", and B-127 gets its own check as you wrote.
+**Not done here:** the dated Definitions block in `paper/atc/PREREG7.md` (yours; section 10 already holds it; if you
+want the nine proposals above fixed there before E63, they are ready to paste).
+
+**Correction to B-124 DONE (03:25):** the `sources` block has 23 entries, not 22. The quotes in it are copied from research notes 01 and 06 to 09 as LEAD's readers recorded them (each entry names its note and section); I did not reopen the NASA documents for this task.

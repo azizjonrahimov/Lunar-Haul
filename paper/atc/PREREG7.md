@@ -237,3 +237,30 @@ held-out seed.
 **Reporting.** Where it helps and where it does not, in the same table. The reference tool's published figures
 (0.94 degrees against 1.47 for coarse terrain, on its own data and split) are quoted beside ours, not as a target.
 The code lives outside `lunarsim/` (`tools/site_atlas/`, `experiments/phase7/nn/`); the browser file is ONNX.
+
+## 13. Definitions for the Moon Base scenario pack, fixed on 5 December 2026 before any run of E63 or E64
+The pack (MB-1, MB-2, MB-3: the years 2028, 2031, 2035) exists and has run only a smoke check (20 seeds, one
+dispatch rule, no comparison between rules). Nine choices NASA's documents leave open are fixed here; each is marked
+Assumed in the files and swept.
+1. **Cargo to haul** is NASA's "payload to surface" for the phase divided by the phase's years (1.33, 15 and 37.5 t
+   a year). It is an upper bound, because that payload includes vehicles and instruments; the sweep goes down to a
+   quarter.
+2. **Lander classes by icon**: small = 500 kg; two-box = 3 t in 2028, 5 t in 2031, 8 t in 2035; three-box = 15 t;
+   a crew lander carries 300 kg of haulable cargo in 2028 and 1,000 kg later (no source; swept 0 to 2,000 kg).
+3. **Job sizes**: 2028 items of 10 to 400 kg; 2031 pallets of 600 to 2,000 kg and science payloads of 50 to
+   400 kg; 2035 the same plus modules of 3,500 to 4,000 kg; each range swept times 0.5 to 2.
+4. **Owners**: two with equal cargo in 2028; three at 50 / 35 / 15 % in 2031 and 2035; swept over 2 equal, 3 equal,
+   3 unequal, 5 equal. Lettered; no company is meant.
+5. **Sites**: NASA's 1 / 3 / "3-5+" are read as the number of places cargo goes to inside our one base. NASA may
+   mean places kilometres apart; the files and the papers say so.
+6. **Fleets**: 2028 two LTVs (800 kg); 2031 three logistics rovers (2,000 kg), two LTVs, one pressurized rover
+   (3,000 kg); 2035 four logistics rovers (H21's reading).
+7. **Driving**: 2028 from Earth at 6 km a day (swept to 1 km a day); 2031 and 2035 supervised autonomy with no
+   daily limit (the sweep puts 6 km back).
+8. **No regolith lots**: landed cargo only.
+9. **Landings**: the Phase 5 landing model, with crewed landings exempt from failure (a lost crew lander is not a
+   logistics event we model); the sweep puts the failure back.
+Carried in the files and not read by the engine, said so in each value: position error, relay coverage, slope
+limits, shadow limits. The road list is not filtered by a vehicle's slope limit. The quotations in the files'
+`sources` come from research notes 01 and 06 to 09; LEAD spot-checks them against the documents before a paper
+prints one.

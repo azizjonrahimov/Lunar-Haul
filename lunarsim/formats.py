@@ -233,7 +233,7 @@ def _p5_classes() -> tuple:
     return tuple(load_table()["classes"])
 
 
-def _fleet_errors(errs: List[str], fleet) -> None:
+def _fleet_errors(errs: List[str], fleet, extra: tuple = ()) -> None:
     if not isinstance(fleet, list):
         errs.append("fleet: expected a list")
         return
@@ -251,8 +251,8 @@ def _fleet_errors(errs: List[str], fleet) -> None:
             continue
         if not isinstance(owner, str):
             errs.append(f"fleet[{i}].owner: expected string")
-        if cls not in _CLASSES and cls not in _p5_classes():
-            errs.append(f"fleet[{i}].cls: expected one of {_CLASSES + _p5_classes()}, got {cls!r}")
+        if cls not in _CLASSES and cls not in extra and cls not in _p5_classes():
+            errs.append(f"fleet[{i}].cls: expected one of {_CLASSES + tuple(extra) + _p5_classes()}, got {cls!r}")
         if aut not in _AUTONOMY:
             errs.append(f"fleet[{i}].autonomy: expected one of {_AUTONOMY}, got {aut!r}")
         if not isinstance(std, str):
@@ -291,8 +291,12 @@ def validate_scenario(d: Any) -> List[str]:
         return errs + [str(e)]
     if "name" in d and not isinstance(d["name"], str):
         errs.append("name: expected string")
+    if d.get("mb") is not None:             # Phase 7 (B-124): the Moon Base block, with its own vehicle table
+        from . import moonbase as MB
+        errs += [f"mb: {e}" for e in MB.validate(d["mb"])]
     if "fleet" in d:
-        _fleet_errors(errs, d["fleet"])
+        from . import moonbase as MB
+        _fleet_errors(errs, d["fleet"], MB.class_ids(d.get("mb") if isinstance(d.get("mb"), dict) else None))
     for k in ("night_fraction", "other_duty_share", "common_standard_share"):
         _range(errs, d, k, 0, 1)
     _range(errs, d, "n_operators", 0, None, integer=True)

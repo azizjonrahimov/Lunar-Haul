@@ -112,9 +112,14 @@ class Policy:
 
 def oracle_assignment(sim, waiting, free, inner_kw) -> Dict[int, set]:
     """The teacher: what the full-information pooled marketplace would give each free robot now (no side effects:
-    no staging, no wake-ups)."""
+    no staging, no wake-ups). B-122 / PR #6: the wake dedupe (sim.wake_pending, on with the dispatch fixed point) is
+    saved and restored too; before, the teacher's consolidation hold recorded lane deadlines there while its WAKE
+    pushes were silenced, so the real dispatch skipped its own WAKE and a collecting run differed from a plain one."""
     from .. import dispatch as D
     push = sim._push
+    pend = getattr(sim, "wake_pending", None)
+    pend_saved = dict(pend) if pend is not None else None
+    skipped = getattr(sim, "wake_skipped", None)
     sim._push = lambda *a, **k: None
     try:
         kw = dict(inner_kw)
@@ -122,6 +127,11 @@ def oracle_assignment(sim, waiting, free, inner_kw) -> Dict[int, set]:
         jobs = D.marketplace(sim, list(waiting), list(free), **kw)
     finally:
         sim._push = push
+        if pend is not None:
+            pend.clear()
+            pend.update(pend_saved)
+        if skipped is not None:
+            sim.wake_skipped = skipped
     out: Dict[int, set] = {}
     for j in jobs:
         if len(j.vehicles) == 1:

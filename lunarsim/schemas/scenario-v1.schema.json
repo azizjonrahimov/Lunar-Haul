@@ -59,17 +59,20 @@
               "type": "string"
             },
             {
-              "enum": [
-                "LTV",
-                "HAUL",
-                "MICRO",
-                "LTV1_CLV1",
-                "LTV1_PEGASUS",
-                "CARGO_FLEX",
-                "CARGO_EAGLE",
-                "MAPP_SMALL",
-                "HOPPER_MOONFALL",
-                "HOPPER_MICRONOVA"
+              "anyOf": [
+                {"enum": [
+                  "LTV",
+                  "HAUL",
+                  "MICRO",
+                  "LTV1_CLV1",
+                  "LTV1_PEGASUS",
+                  "CARGO_FLEX",
+                  "CARGO_EAGLE",
+                  "MAPP_SMALL",
+                  "HOPPER_MOONFALL",
+                  "HOPPER_MICRONOVA"
+                ]},
+                {"type": "string", "pattern": "^MB_[A-Z0-9_]+$", "description": "a class of the scenario's own table (mb.vehicles.classes); the Python validator checks that it is there"}
               ]
             },
             {
@@ -98,17 +101,20 @@
               "type": "string"
             },
             "cls": {
-              "enum": [
-                "LTV",
-                "HAUL",
-                "MICRO",
-                "LTV1_CLV1",
-                "LTV1_PEGASUS",
-                "CARGO_FLEX",
-                "CARGO_EAGLE",
-                "MAPP_SMALL",
-                "HOPPER_MOONFALL",
-                "HOPPER_MICRONOVA"
+              "anyOf": [
+                {"enum": [
+                  "LTV",
+                  "HAUL",
+                  "MICRO",
+                  "LTV1_CLV1",
+                  "LTV1_PEGASUS",
+                  "CARGO_FLEX",
+                  "CARGO_EAGLE",
+                  "MAPP_SMALL",
+                  "HOPPER_MOONFALL",
+                  "HOPPER_MICRONOVA"
+                ]},
+                {"type": "string", "pattern": "^MB_[A-Z0-9_]+$"}
               ]
             },
             "autonomy": {
@@ -365,6 +371,47 @@
             "null"
           ],
           "description": "Phase 3: \"driving-v1\" or a path to a lunarsim-driving table"
+        },
+        "mb": {
+          "type": ["object", "null"],
+          "description": "Phase 7 (B-124): the Moon Base block (lunarsim/moonbase.py, written by tools/moonbase/build_pack.py): NASA's lander classes with exact yearly counts, pallet-sized cargo classes, the scenario's own vehicle table, and the source of every value. null or absent = unchanged.",
+          "required": ["pack", "phase", "year", "landers", "cargo", "filler", "sources"],
+          "additionalProperties": false,
+          "properties": {
+            "pack": {"type": "string"},
+            "phase": {"type": "integer", "minimum": 1, "maximum": 3},
+            "year": {"type": "integer"},
+            "note": {"type": "string"},
+            "landers": {"type": "object", "minProperties": 1, "additionalProperties": {
+              "type": "object",
+              "required": ["count", "capacity_kg", "payload_kg", "offload_h", "max_item_kg", "sources"],
+              "properties": {
+                "count": {"type": "integer", "minimum": 0},
+                "capacity_kg": {"type": "number", "exclusiveMinimum": 0},
+                "payload_kg": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                "offload_h": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                "max_item_kg": {"type": "number", "exclusiveMinimum": 0},
+                "landing_class": {"enum": ["CLPS", "MK1", "LARGE"]},
+                "sources": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+              }
+            }},
+            "cargo": {"type": "array", "minItems": 1, "items": {
+              "type": "object",
+              "required": ["label", "mass_kg", "dest", "priority", "share", "sources"],
+              "properties": {
+                "label": {"type": "string"},
+                "mass_kg": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                "dest": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number", "exclusiveMinimum": 0}},
+                "priority": {"enum": [1, 2, 3]},
+                "share": {"type": "number", "exclusiveMinimum": 0},
+                "sources": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+              }
+            }},
+            "filler": {"type": "object", "required": ["label", "priority", "dest"]},
+            "vehicles": {"type": "object", "required": ["rules", "classes"], "description": "A vehicle table in the format of lunarsim/atc/vehicles-p5.json; fleet class ids found here are built from it."},
+            "values": {"type": "object", "description": "{key: {value, unit, flag, sources, used_by, old_default, sweep}}: the table of NASA's numbers beside our old defaults; documentation, not read by the engine.", "additionalProperties": {"type": "object", "required": ["value", "flag", "sources", "used_by"]}},
+            "sources": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "object", "required": ["doc", "where", "quote"]}}
+          }
         },
         "p5": {
           "type": ["object", "null"],
