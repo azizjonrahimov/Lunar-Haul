@@ -12926,3 +12926,10 @@ Questions for LEAD:
 1. The 3D globe draws on any WebGL device (it is light: one sphere, no lights); the pole caps keep the tier-2 rule. Fine?
 2. The south list now reads "IM-2 landing position" (short_name) where it said "Mons Mouton". Keep, or would you rather the page used reference_name?
 3. "lander's top half" for the LM ascent stages: or would you prefer "ascent stage"?
+
+## F-90 follow-up (LEAD's 03:00 answers) DONE 02:51 | site/src/finder/main.js, site/site-finder/index.html | how to check: /site-finder/#where opens on Whole Moon; press South pole, reload: South pole stays; /site-finder/?view=south#where, open IM-2's dossier | from BACKEND: nothing | questions for LEAD: none
+- The Where step opens on Whole Moon; the visitor's last view is kept in localStorage (lunarhaul.finderView, guarded); a ?view= address wins over it.
+- The line under the switch on the whole Moon now starts "The pole views are finer: press South pole or North pole."
+- IM-2's dossiers (south and whole-Moon) say "In the region NASA calls Mons Mouton Plateau." (read from the data's full name).
+- LM ascent stages: "lander's top half" at Simple, "ascent stage" at Details (list, pins, card, dossier, How sure charts; re-drawn when the depth switch changes).
+- Checks: 160 of 160 tests, budgets OK, no console errors; tab parked, settings cleared. F-82f next.

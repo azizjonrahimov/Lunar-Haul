@@ -83,15 +83,15 @@
     </div>
     <div class="sf-bar" data-controls>
       <div class="sf-seg sf-views" id="sf-views" role="group" aria-label="Which part of the Moon">
-        <button class="btn" type="button" data-view="moon" aria-pressed="false">Whole Moon</button>
-        <button class="btn" type="button" data-view="south" aria-pressed="true">South pole</button>
+        <button class="btn" type="button" data-view="moon" aria-pressed="true">Whole Moon</button>
+        <button class="btn" type="button" data-view="south" aria-pressed="false">South pole</button>
         <button class="btn" type="button" data-view="north" aria-pressed="false">North pole</button>
       </div>
       <label class="sf-find"><span class="visually-hidden">Find a place by name</span><input type="search" id="sf-search" list="sf-names" placeholder="Find a place" autocomplete="off"></label>
       <datalist id="sf-names"></datalist>
       <span class="small" id="sf-search-say" aria-live="polite"></span>
     </div>
-    <p class="sf-moonnote" id="sf-moonnote" hidden>This map is coarser: one square is about half a kilometre. Away from the poles, Sun and Earth are for a Moon without hills. That makes a step in the colours at 65 degrees north and south. We left the step in.</p>
+    <p class="sf-moonnote" id="sf-moonnote" hidden>The pole views are finer: press South pole or North pole. This map is coarser: one square is about half a kilometre. Away from the poles, Sun and Earth are for a Moon without hills. That makes a step in the colours at 65 degrees north and south. We left the step in.</p>
     <div class="tool-stage sf-stage" id="sf-stage">
       <div class="sf-view" id="sf-view">
         <canvas id="sf-map" width="760" height="760" role="img" aria-label="A map of the Moon's south pole, coloured by the layer picked on the left. The list on the right says the same in words."></canvas>

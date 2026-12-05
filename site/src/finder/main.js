@@ -29,7 +29,7 @@ const LAYERS = [['flat', 'Flat ground', 'too steep', 'flat', 'Green ground is fl
   ['earth', 'Can see Earth', 'no view', 'clear view', 'Pale blue ground can see Earth most of the time. Dark ground cannot.'],
   ['ice', 'Ice nearby', 'far', 'close', 'Pale ground is close to a crater floor the Sun never reaches.'],
   ['score', 'Score', 'low', 'high', 'Bright ground does best on what matters, with the weights you set.']];
-const S = { step: 'start', view: 'south', which: 'places', layer: 'flat', w: [4, 3, 3, 0], limit: '8', sel: null, tie: null, pick: null, month: 0, mode: 'all', one: null };
+const S = { step: 'start', view: 'moon', which: 'places', layer: 'flat', w: [4, 3, 3, 0], limit: '8', sel: null, tie: null, pick: null, month: 0, mode: 'all', one: null };
 // the three views; each fills in layers, G (its grid), L (its channels by name), colour (its picture), gl (its 3D view)
 const VIEWS = {
   moon: { id: 'moon', dir: 'global/', file: 'layers_global.json', kind: 'globe', canvas: 'sf-gl-moon', name: 'Whole Moon' },
@@ -52,14 +52,23 @@ function regions() {
   return regionList || [];
 }
 const ours = p => p.ranked === false;
-const short = p => (ours(p) ? 'Our base' : p.name);
+const short = p => (ours(p) ? 'Our base' : label(p));
 const when = async id => { if (!whenCache.has(id)) whenCache.set(id, json(`when/${id}.json`).then(w => ({ ...w, st: states(w) }))); return whenCache.get(id); };
 // plain names on the page: the data's short name where it has one, and plain words for the parts a lander left behind;
 // the full name stays in p.full_name (shown at Details depth)
-const PLAIN = [[/ LM descent stage$/, ' lander'], [/ LM ascent stage$/, " lander's top half"], [/ S-IVB$/, ' rocket stage'], [/ subsatellite$/, ' small satellite'], [/Chandraya'an/, 'Chandrayaan']];
+const PLAIN = [[/ LM descent stage$/, ' lander'], [/ LM ascent stage$/, " lander's top half", ' ascent stage'], [/ S-IVB$/, ' rocket stage'], [/ subsatellite$/, ' small satellite'], [/Chandraya'an/, 'Chandrayaan']];
+// (LEAD: "lander's top half" at Simple depth, "ascent stage" at Details: p.name_d is the Details name where it differs)
 function plainNames(list, short = {}) {
-  for (const p of list) { if (p.full_name) continue; p.full_name = p.name; let n = short[p.id] || p.short_name || p.name; for (const [a, b] of PLAIN) n = n.replace(a, b); p.name = n; if (p.what && n !== p.full_name) p.what = p.what.split(p.full_name).join(n); }
+  for (const p of list) {
+    if (p.full_name) continue; p.full_name = p.name; let n = short[p.id] || p.short_name || p.name, d = n;
+    for (const [a, b, c] of PLAIN) { n = n.replace(a, b); d = d.replace(a, c || b); }
+    p.name = n; if (d !== n) p.name_d = d; if (p.what && n !== p.full_name) p.what = p.what.split(p.full_name).join(n);
+  }
 }
+const details = () => document.documentElement.dataset.depth === 'details';
+const label = p => (details() && p.name_d) || p.name;
+// the region a south-pole place lies in, as NASA names it (from the data's full name, e.g. "... (Mons Mouton Plateau region)")
+const regionOf = p => (p.full_name || '').match(/\(([^)]+?) region\)/)?.[1];
 const named = p => !!p.when || p.named === true;   // a dossier: the places with hour-by-hour data and the whole-Moon list's named places
 const isLanding = p => p.kind === 'landing' || (!!p.date && !p.rank_probability && !ours(p));
 
@@ -177,7 +186,7 @@ function renderCard() {
   const text = south && landing ? `${p.name} landed here in ${new Date(p.date).getUTCFullYear()} and ended on its side. Our map calls ${pct(p.flat['8'])} of the ground around it flat. A map this coarse cannot see small craters.`
     : p.what || null;
   const kids = [el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: landing ? (p.outcome === 'Impact' ? 'A spacecraft hit the Moon here' : p.outcome === 'Crewed Landing' ? 'Astronauts landed here' : p.outcome === 'Rover' ? 'A rover drove here' : 'A lander came down here') : ours(p) ? 'The base in the rest of this site' : p.kind === 'region centre' ? "The middle of one of NASA's landing regions" : 'Picked place' }),
-    el('h3', { text: ours(p) ? 'LunarHaul base' : p.name }),
+    el('h3', { text: ours(p) ? 'LunarHaul base' : label(p) }),
     text ? el('p', { class: 'small', text }) : null,
     p.full_name && p.full_name !== p.name ? el('p', { class: 'small details-only', text: `Full name: ${p.full_name}` }) : null,
     p.source?.confirmed === false ? el('p', { class: 'small sf-warn', text: 'Position not yet checked by us.' }) : null),
@@ -251,7 +260,11 @@ $('sf-which').addEventListener('click', e => {
   $('sf-which').previousElementSibling.textContent = `The ${noun()}, best first`;
   renderRank(); renderPins(); pickTop(); placePins();
 });
-$('sf-views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b && b.dataset.view !== S.view) openView(b.dataset.view); });
+$('sf-views').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === S.view) return;
+  try { localStorage.setItem('lunarhaul.finderView', b.dataset.view); } catch { /* storage off */ }
+  openView(b.dataset.view);
+});
 
 async function meta(v) {   // the view's layers.json and grid
   if (!v.layers) { v.layers = await json(v.dir + v.file); v.G = v.kind === 'globe' ? gridEq(v.layers) : grid(v.layers); }
@@ -372,6 +385,7 @@ function placePins() {
   });
 }
 addEventListener('resize', () => { if (S.step === 'where' && sites) placePins(); });
+document.documentElement.addEventListener('depthchange', () => { if (S.step === 'where' && sites && places()) { renderRank(); renderPins(); renderCard(); if (S.tie != null) selectTie(S.tie); placePins(); } else if (S.step === 'sure' && sites) renderSure(); });
 
 // a click on the whole Moon: the marks at that spot, read from the layers
 function pickAt(lat, lon) {
@@ -513,8 +527,9 @@ function openDossier() {
 function openGlobalDossier(p) {   // a named place of the whole-Moon list: its marks, its ground and where its numbers come from
   const sheet = $('sf-sheet'), smooth = /smooth/i.test(p.sun_earth_kind || '');
   sheet.replaceChildren(...[
-    el('div', { class: 'sf-sheet-head' }, el('div', {}, el('p', { class: 'eyebrow', text: 'One place on the whole-Moon map' }), el('h2', { id: 'sf-sheet-h', text: p.name })),
+    el('div', { class: 'sf-sheet-head' }, el('div', {}, el('p', { class: 'eyebrow', text: 'One place on the whole-Moon map' }), el('h2', { id: 'sf-sheet-h', text: label(p) })),
       el('button', { class: 'btn', type: 'button', text: 'Close', onclick: () => sheet.close() })),
+    regionOf(p) ? el('p', { class: 'small', text: `In the region NASA calls ${regionOf(p)}.` }) : null,
     p.what ? el('p', { text: p.what }) : null,
     el('ul', { class: 'counts sf-shares' }, share(p.flat[S.limit], 'flat ground', `under ${S.limit}°`), share(p.sun, 'sunlight', smooth ? 'no hills' : 'long-term'), share(p.earth, 'Earth in view', smooth ? 'no hills' : 'long-term'), share(p.ice, 'ice nearby', p.psr_km != null ? `${Math.round(p.psr_km)} km` : 'over 100 km')),
     el('p', { class: 'small', text: smooth ? 'Sunlight and Earth here are worked out for a Moon without hills. Real hills can block them.' : "Sunlight and Earth here come from NASA's long-term maps, with the real hills." }),
@@ -532,6 +547,7 @@ async function openSouthDossier(p) {
     el('div', { class: 'sf-sheet-head' }, el('div', {}, el('p', { class: 'eyebrow', text: 'One point, four layers' }), el('h2', { id: 'sf-sheet-h', text: name })),
       el('button', { class: 'btn', type: 'button', text: 'Close', onclick: () => sheet.close() })),
     p.source.confirmed === false ? el('p', { class: 'small sf-warn', text: "We have not yet checked this spot's position at its original source." }) : null,
+    regionOf(p) ? el('p', { class: 'small', text: `In the region NASA calls ${regionOf(p)}.` }) : null,
     p.what ? el('p', { class: 'small' , text: p.what }) : null,
     el('p', { class: 'small details-only', text: `${p.full_name !== name ? `Full name: ${p.full_name}. ` : ''}Position from: ${p.source.cited}.` }),
     el('div', { class: 'sf-tiles' }, tile(p, null, 'The ground'), tile(p, 'flat', 'Flat ground'), tile(p, 'sun', 'Sunlight'), tile(p, 'earth', 'Earth in view')),
@@ -608,8 +624,8 @@ async function renderSure() {
     const g = await globalSites(), rb = g.robustness, byId = id => g.all.find(p => p.id === id);
     const rows = key => {
       const inTie = new Set(rb.tied_groups.flatMap(t => t.ids)), out = [];
-      for (const t of rb.tied_groups) out.push([`${t.ids.length} places tie: ${t.ids.map(id => byId(id)?.name || id).join(', ')}`, t.first_as_a_group[key]]);
-      for (const [id, pr] of Object.entries(rb[key].rank_probability)) if (!inTie.has(id)) out.push([byId(id)?.name || id, pr[0]]);
+      for (const t of rb.tied_groups) out.push([`${t.ids.length} places tie: ${t.ids.map(id => (byId(id) ? label(byId(id)) : id)).join(', ')}`, t.first_as_a_group[key]]);
+      for (const [id, pr] of Object.entries(rb[key].rank_probability)) if (!inTie.has(id)) out.push([byId(id) ? label(byId(id)) : id, pr[0]]);
       return out.sort((x, y) => y[1] - x[1]).filter((x, i) => x[1] > 0 || i < 6);
     };
     $('sf-sure-moon').replaceChildren(el('h3', { text: 'The three needs alone' }), firstList(rows('three_weights')),
@@ -650,7 +666,9 @@ const ENTER = {
 (async () => {
   try { [sites, SOUTH.layers] = await Promise.all([json('sites.json'), json('layers.json')]); SOUTH.G = grid(SOUTH.layers); plainNames([...sites.points, ...sites.landings]); }
   catch (e) { console.error(e); for (const n of [$('sf-load'), $('sf-best')]) n.textContent = 'The data for this page did not load. Try again in a while.'; return; }
-  const q = new URLSearchParams(location.search).get('view'); if (VIEWS[q]) S.view = q;
+  // LEAD: the Where step opens on the whole Moon; the last view a visitor chose is kept (a ?view= address wins)
+  let kept = null; try { kept = localStorage.getItem('lunarhaul.finderView'); } catch { /* storage off */ }
+  const q = new URLSearchParams(location.search).get('view'); if (VIEWS[q]) S.view = q; else if (VIEWS[kept]) S.view = kept;
   S.w = [...SOUTH.layers.default_weights.map(Number), 0]; S.limit = String(SOUTH.layers.default_limit_deg);
   S.w.forEach((v, i) => { $(`sf-w${i}`).value = v; $(`sf-w${i}-o`).textContent = String(v); });
   $('sf-limit').value = S.limit;
