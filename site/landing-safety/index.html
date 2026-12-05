@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing Safety · LunarHaul</title>
+<meta name="description" content="When a lander comes down, its engine throws sand and stones almost flat along the ground. A hill in the way stops the straight throw. Move the pad, play a landing day, and find where a rover can watch from.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/landing/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <p class="eyebrow">Systems · Landing Safety</p>
+    <h1 id="h-title">Where can a rover <em>hide from a landing?</em></h1>
+    <p class="lede ls-lede">When a lander comes down, its engine throws sand and stones out, almost flat along the ground. A hill in the way stops the straight throw.</p>
+    <div class="stage-wrap instrument ls-fig">
+      <div class="stage instrument ls-stage" id="ls-stage" role="group" aria-label="A map of the base from above. Light shows where a landing on the pad can throw stones in a straight line.">
+        <svg id="ls-svg" viewBox="0 0 600 600" role="img" aria-label="The ground around the base from above, lit where the pad's throw reaches."></svg>
+        <p class="stage-say" id="ls-say" aria-live="polite">Loading the map.</p>
+        <dl class="ls-strip" id="ls-strip"></dl>
+        <p class="ls-key" aria-hidden="true"><span><span class="ls-sw lit"></span>a low throw can reach</span><span><span class="ls-sw dark"></span>no straight throw</span><span><span class="ls-sw road"></span>road closed</span><b class="ls-tag">A sketch: the full map is still being made.</b></p>
+      </div>
+      <div class="stage-ui ls-ctl" data-controls>
+        <div class="ls-modes" role="group" aria-label="What to look at">
+          <button class="btn" type="button" data-mode="move" aria-pressed="true">Move pad</button>
+          <button class="btn" type="button" data-mode="day" aria-pressed="false">Landing day</button>
+          <button class="btn" type="button" data-mode="watch" aria-pressed="false">Watch</button>
+        </div>
+        <div class="ls-day" id="ls-day" hidden>
+          <div class="ls-rule" role="group" aria-label="The rule for landing day">
+            <button class="btn" type="button" data-rule="hill" aria-pressed="true">Behind the hill</button>
+            <button class="btn" type="button" data-rule="km" aria-pressed="false">A kilometre away</button>
+          </div>
+          <button class="btn primary" type="button" id="ls-play">Play landing day</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!--@landing-data-->
+
+  <p class="means"><b>What this means:</b> a hill lets a pad sit closer to the base. It also tells rovers where to wait on landing day.</p>
+
+  <section class="sec stack" aria-labelledby="h-not">
+    <h2 id="h-not">A hill helps. It does not make a place safe.</h2>
+    <p>Behind a hill, the spray cannot reach in a straight throw. Stones can still bounce or fall back, so a rover behind a hill is better off, not out of danger.</p>
+    <p>NASA engineers and others have shown that hills and walls block the spray. Our part is the plan for landing day: which roads close, where to wait and where to watch from. We also ask how close a pad can sit.</p>
+    <details class="deeper">
+      <summary>Go deeper: what the map leaves out</summary>
+      <div class="deeper-body stack">
+        <p>The map asks one thing. Can a stone thrown low from the pad reach a place without hitting the ground first? It leaves out stones that bounce off a hill and stones that knock each other upward. It leaves out fine dust that flies very far and comes back from any side, and the engine's gas. It says nothing about damage.</p>
+        <p>No one has yet recorded the speed or angle of stones thrown by a landing on the Moon. The throws follow what others worked out from Apollo films. Pictures from the Blue Ghost landing in 2025 show grains in flight, and trials on Earth began in 2026.</p>
+        <p>Others came first. NASA engineers at Kennedy Space Center plan pads behind low walls. Batcheldor and Mantovani followed stones over real polar ground. Anderson, Saxena and Metzger showed that crater rims can shelter a rover.</p>
+      </div>
+    </details>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

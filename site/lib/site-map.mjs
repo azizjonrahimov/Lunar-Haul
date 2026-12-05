@@ -8,8 +8,10 @@ export const PAGES = [
   { path: '', name: 'Home', job: 'What LunarHaul is, in one sentence, one 3D scene, three numbers, four steps', rebuilt: true },
   { path: 'explore/', name: 'Moon Base Explorer', job: 'Fly around the base in 3D; guided tours', rebuilt: true },
   { path: 'site-finder/', name: 'Base Site Finder', job: 'Compare places for a base near the south pole: where, when, how sure', rebuilt: true },
+  { path: 'moon-base/', name: 'The Moon Base', job: "NASA's plan in three phases, and what it has not decided yet", rebuilt: true },
   { path: 'dispatch/', name: 'Cargo Dispatch', job: 'How a delivery job finds a rover', rebuilt: true },
   { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: true },
+  { path: 'landing-safety/', name: 'Landing Safety', job: 'Where a landing throws sand and stones, where rovers wait and watch, how close a pad can sit', rebuilt: true },
   { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: true },
   { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: true },
   { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: true },
@@ -32,7 +34,7 @@ export const UNLISTED = [
 // Top navigation: six items, four of them menus (F-88: Explore became a menu; The Moon Base joins it in F-83). A fourth "Systems" entry has room (LEAD: one more page may come).
 export const NAV = [
   { label: 'Explore', id: 'nav-explore', items: [['explore/', 'Moon Base Explorer'], ['site-finder/', 'Base Site Finder']] },
-  { label: 'Systems', id: 'nav-systems', items: [['dispatch/', 'Cargo Dispatch'], ['traffic/', 'Traffic Control'], ['communication/', 'Rover Communication'], ['fault-detection/', 'Fault Detection']] },
+  { label: 'Systems', id: 'nav-systems', items: [['moon-base/', 'The Moon Base'], ['dispatch/', 'Cargo Dispatch'], ['traffic/', 'Traffic Control'], ['landing-safety/', 'Landing Safety'], ['communication/', 'Rover Communication'], ['fault-detection/', 'Fault Detection']] },
   ['fleet/', 'Fleet'],
   { label: 'Simulators', id: 'nav-simulators', items: [['simulators/landing/', 'Landing Simulator'], ['simulators/driving/', 'Driving Simulator'], ['simulators/mission/', 'Mission Planner']] },
   ['findings/', 'Findings'],

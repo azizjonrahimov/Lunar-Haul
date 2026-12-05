@@ -848,6 +848,13 @@ class Simulation:
         m = self.metrics
         lmodel = getattr(lt, "model", lt.name)      # a Moon Base lander class lands as one of the model's classes
         rec = self.landing.sample(lmodel, self.rng_ops) if self.landing is not None else None
+        if rec is not None and getattr(lt, "no_failure", False):      # Scenario.mb only: a class exempt from failure
+            for _ in range(1000):                                     # draws from the outcomes that are not failures
+                if not rec["failed"]:
+                    break
+                rec = self.landing.sample(lmodel, self.rng_ops)
+            else:
+                raise RuntimeError(f"{lt.name}: no landing outcome without failure in 1,000 draws")
         px, py = self.sites.xy_km[pad]
         miss = rec["miss_m"] if rec else [0.0, 0.0]
         out = {"t": self.t, "type": lt.name, "pad": pad, "xy_m": [1000.0 * px + miss[0], 1000.0 * py + miss[1]],

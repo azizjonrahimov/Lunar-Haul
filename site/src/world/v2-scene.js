@@ -342,7 +342,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   function iconsForCamera() {
     for (const v of vehicles) if (v.group.visible) iconFor(v);
     for (const P of pallets.values()) if (P.g.visible) P.g.scale.setScalar(iconMode ? Math.max(1, 9 * pxScale(P.g.position) / 1.5) : 1);
-    for (const a of actors) a.group.scale.setScalar(iconMode ? Math.max(1, px.vehicle * pxScale(a.group.position) / a.L) : 1);
+    for (const a of actors) a.group.scale.setScalar(iconMode ? Math.max(1, (a.iconPx ?? px.vehicle) * pxScale(a.group.position) / a.iconRef) : 1);
     for (const q of props) if (!q.carried) q.mesh.scale.setScalar(iconMode ? Math.max(1, q.px * pxScale(q.mesh.position) / q.size) : 1);
     if (sitesG) for (const g of sitesG.children) if (g.userData.iconH) g.scale.setScalar(iconMode && px.site ? Math.max(1, px.site * pxScale(g.position) / g.userData.iconH) : 1);
     placeSun();
@@ -416,6 +416,12 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     // the start of the next recorded descent after t (playback stops there so no landing is stepped over)
     nextLandingStart(t) { let m = Infinity; for (const L of landers) { const st = L.t_h - L.dur; if (L.view && st > t + 1e-6 && st < m) m = st; } return m; },
     sitePos: name => at(pkg.index.sites[name][0], pkg.index.sites[name][1]),
+    // F-83: only these sites (and their names) in view; the others stay loaded and hidden
+    setSitesShown(names) {
+      const on = new Set(names);
+      if (sitesG) for (const g of sitesG.children) { g.visible = on.has(g.userData.site); stage.labels.setHidden('site-' + g.userData.site, !g.visible); }
+      iconsForCamera(); stage.invalidate();
+    },
     // a Systems scene's own landing (F-82d; for a package loaded without descent recordings): hide the package's
     // landers, or lift the one standing on its pad by so many metres. Takes effect at the next setTime.
     setLanders({ hidden = false, lift = 0 } = {}) { landerShow.hidden = hidden; landerShow.lift = lift; },
@@ -426,7 +432,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     // ---------- pieces placed by hand, for the Systems scenes (F-82) ----------
     // a rover of the Fleet's kit on the ground, with a ring in its own colour and a label:
     // {group, label, place(x, y, headingDeg), roll(metres), setColour(c), dim(v)}; x, y in terrain metres
-    addActor(cls, { id, text, colour = '#ffffff' }) {
+    addActor(cls, { id, text, colour = '#ffffff', iconPx }) {   // iconPx: its own size on screen in far views (F-83), else the scene's
       const model = buildVehicle(catalog, mats, cls, { lod: 'simple' }), g = new THREE.Group(), L = Math.max(model.size.x, model.size.z);
       shade(model.root); g.add(model.root);
       const ringMat = new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
@@ -435,11 +441,13 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       model.root.traverse(o => { if (o.userData.group === 'wheels') for (const c of o.children) if (c.isGroup) wheels.push(c); });
       dyn.add(g);
       const label = stage.labels.add({ id: 'actor-' + id, text, object: g, anchor: new THREE.Vector3(0, model.size.y + 1, 0) });
-      const a = { id, cls, group: g, L, size: model.size, label,
+      const a = { id, cls, group: g, L, size: model.size, label, iconPx, iconRef: iconPx ? Math.max(L, model.size.y) : L,   // its own size goes by its largest side
         place(x, y, headingDeg) { g.position.copy(at(x, y)); if (headingDeg !== undefined) g.rotation.y = -headingDeg * Math.PI / 180 + Math.PI; iconsForCamera(); stage.invalidate(); },
         roll(m) { for (const w of wheels) w.rotation.x += m / (wd / 2); },
         setColour(c) { ringMat.color.set(c); stage.invalidate(); },
-        dim(v) { ringMat.opacity = v ? 0.22 : 0.95; label.pill.style.opacity = v ? '0.55' : ''; stage.invalidate(); } };
+        dim(v) { ringMat.opacity = v ? 0.22 : 0.95; label.pill.style.opacity = v ? '0.55' : ''; stage.invalidate(); },
+        show(v) { g.visible = !!v; stage.labels.setHidden('actor-' + id, !v); stage.invalidate(); },   // F-83: in the scene or not
+        ring(v) { ring.visible = !!v; stage.invalidate(); } };   // F-83: a building or a lander stands without a ring
       actors.push(a); return a;
     },
     // a lit ribbon over the ground along points [[x, y], ...] (terrain metres): {setProgress(0..1), setColour(c), show(v)}

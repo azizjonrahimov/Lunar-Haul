@@ -8,6 +8,7 @@ Scenario.mb (None = every earlier behaviour, byte-identical) is an object writte
                                "capacity_kg": 5000,       the class's payload capacity as NASA words it
                                "payload_kg": [lo, hi],    cargo that needs surface transport, one landing
                                "offload_h": [lo, hi], "max_item_kg": ..., "landing_class": "CLPS" | "MK1" | "LARGE",
+                               "failure_exempt": true,    optional: this class's landings never fail (crew landers)
                                "sources": [...]}},
       "cargo": [{"label", "mass_kg": [lo, hi], "dest": {site: weight}, "priority": 1 | 2 | 3, "share", "sources"}],
       "filler": {"label", "priority", "dest": {site: weight}},
@@ -16,11 +17,13 @@ Scenario.mb (None = every earlier behaviour, byte-identical) is an object writte
       "sources": {<id>: {"doc", "where", "url", "quote", "read"}}
     }
 
-What the engine does with it (three places, each behind `sc.mb is not None`):
+What the engine does with it (four places, each behind `sc.mb is not None`):
 - landings(): each lander class lands exactly `count` times in a year of horizon (rounded for other horizons), at
   times uniform over the horizon. A Poisson process conditioned on its count has exactly this law, so the only
   change from sample_landings is that the count is NASA's and not a draw. Classes are drawn in sorted id order, so
   the key order of the file never matters.
+  A class with "failure_exempt" draws its landing outcome from the outcomes that are not failures (the engine draws
+  again while the outcome is a failure): the loss of a crew lander is not a logistics event this model describes.
 - manifest_kwargs(): the cargo classes and the filler handed to scenario.sample_cargo_manifest in place of the
   built-in CARGO_CLASSES (same drawing code).
 - vehicle_class(): fleet class ids found in mb.vehicles are built from that table (the format of
@@ -51,6 +54,7 @@ def lander_types(mb: Dict[str, Any]) -> Dict[str, LanderType]:
         lt = LanderType(name, (float(c["payload_kg"][0]), float(c["payload_kg"][1])),
                         (float(c["offload_h"][0]), float(c["offload_h"][1])), True, float(c["max_item_kg"]))
         lt.model = c.get("landing_class", "CLPS")
+        lt.no_failure = bool(c.get("failure_exempt", False))
         out[name] = lt
     return out
 
@@ -166,6 +170,8 @@ def validate(mb: Any, sites: Optional[List[str]] = None) -> List[str]:
                     errs.append(f"{w}.{k}: expected a positive number")
             if _pair(c.get("payload_kg")) and _num(c.get("capacity_kg")) and c["payload_kg"][1] > c["capacity_kg"] + 1e-9:
                 errs.append(f"{w}: payload above the class capacity")
+            if not isinstance(c.get("failure_exempt", False), bool):
+                errs.append(f"{w}.failure_exempt: expected true or false")
             if c.get("landing_class", "CLPS") not in LANDING_CLASSES:
                 errs.append(f"{w}.landing_class: expected one of {LANDING_CLASSES}")
             refs(f"{w}.sources", c.get("sources"))

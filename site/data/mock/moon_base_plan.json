@@ -1,0 +1,51 @@
+{
+  "format": "lunarhaul-moon-base-plan",
+  "version": 1,
+  "mock": true,
+  "mock_note": "FRONTEND's stand-in for BACKEND's site/data/moon_base_plan.json (B-129), written from research_notes/Moon Base/01_nasa_moon_base_programme.md sections 2, 3 and 5. The page reads the real file when it exists and this one otherwise; the keys are FRONTEND's proposal.",
+  "as_of": "2026-12-04",
+  "documents": {
+    "users_guide": { "title": "Moon Base User's Guide", "id": "NP-2026-04-6806-HQ", "date": "April 2026", "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf" },
+    "ignition_slides": { "title": "Building the Moon Base (Ignition slides, C. Garcia-Galan)", "date": "24 March 2026", "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf" },
+    "fact_sheet": { "title": "NASA Unveils Plan to Establish America's First Moon Base (fact sheet)", "date": "24 March 2026", "url": "https://www.nasa.gov/wp-content/uploads/2026/03/building-the-moon-base-1.pdf" },
+    "scan_paper": { "title": "NASA Mission Needs at the Moon: Communications, PNT, and Observability", "date": "28 August 2026", "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf" },
+    "artemis_sheet": { "title": "Going back to the Moon (fact sheet)", "date": "March 2026", "url": "https://www.nasa.gov/wp-content/uploads/2026/03/going-back-to-the-moon.pdf" },
+    "about_page": { "title": "Moon Base: About (web page)", "date": "updated December 2026", "url": "https://www.nasa.gov/reference/moonbase-about/" }
+  },
+  "phases": [
+    {
+      "phase": 1, "years": [2026, 2028], "name": "Gain Reliable Access, Experiment, and Learn",
+      "landings": { "value": 21, "doc": "users_guide", "page": "p. 4", "quote": "21 LANDINGS" },
+      "cargo_kg": { "value": 4000, "approx": true, "doc": "users_guide", "page": "p. 4", "quote": "~4,000 KG payload to surface" },
+      "relay_coverage_pct": { "value": 50, "op": "", "doc": "scan_paper", "page": "p. 2, Table 2", "quote": "Relay coverage and availability (per Earth day): 50%" },
+      "sites": { "min": 1, "max": 1, "plus": false, "doc": "scan_paper", "page": "Table 1", "quote": "Number of Centralized Lunar Surface Sites: 1" },
+      "crew": { "text": "two crewed landings, in 2028", "doc": "artemis_sheet", "page": "p. 1", "quote": "Artemis IV \"early 2028\", Artemis V \"targeting late 2028\"" },
+      "vehicles": { "text": "VIPER, two Lunar Terrain Vehicles, four MoonFall drones, PROMISE", "doc": "ignition_slides", "page": "slide 10", "quote": "VIPER, MoonFall drone, uncrewed LTV, crewed LTV" },
+      "landings_by_year": { "values": { "2026": 2, "2027": 9, "2028": 10 }, "doc": "ignition_slides", "page": "slide 17", "quote": "read by eye from a picture slide (lander icons per year)" }
+    },
+    {
+      "phase": 2, "years": [2029, 2032], "name": "Build and Expand",
+      "landings": { "value": 24, "doc": "users_guide", "page": "p. 4", "quote": "24 LANDINGS" },
+      "cargo_kg": { "value": 60000, "approx": true, "doc": "users_guide", "page": "p. 4", "quote": "~60,000 KG payload to surface" },
+      "relay_coverage_pct": { "value": 90, "op": ">", "doc": "scan_paper", "page": "p. 2, Table 2", "quote": "Relay coverage and availability (per Earth day): > 90%" },
+      "sites": { "min": 3, "max": 3, "plus": false, "doc": "scan_paper", "page": "Table 1", "quote": "Number of Centralized Lunar Surface Sites: 3" },
+      "crew": { "text": "crew twice a year", "doc": "users_guide", "page": "p. 4", "quote": "Semi-annual Crewed Missions" },
+      "vehicles": { "text": "seven rovers, among them a pressurized rover for two people", "doc": "ignition_slides", "page": "slides 20 and 22", "quote": "7 rovers" },
+      "landings_by_year": { "values": { "2029": 5, "2030": 6, "2031": 7, "2032": 6 }, "doc": "ignition_slides", "page": "slide 27", "quote": "read by eye from a picture slide (lander icons per year)" }
+    },
+    {
+      "phase": 3, "years": [2033, 2036], "name": "Live and Work on the Moon",
+      "landings": { "value": 28, "doc": "users_guide", "page": "p. 4", "quote": "28 LANDINGS" },
+      "cargo_kg": { "value": 150000, "approx": true, "doc": "users_guide", "page": "p. 4", "quote": "~150,000 KG payload to surface" },
+      "relay_coverage_pct": { "value": 99, "op": "", "doc": "scan_paper", "page": "p. 2, Table 2", "quote": "Relay coverage and availability (per Earth day): 99%" },
+      "sites": { "min": 3, "max": 5, "plus": true, "doc": "scan_paper", "page": "Table 1", "quote": "Number of Centralized Lunar Surface Sites: 3-5+" },
+      "crew": { "text": "crew on the Moon all the time", "doc": "users_guide", "page": "p. 4", "quote": "Continuous Crew Presence" },
+      "vehicles": { "text": "four more rovers, and homes for the crew", "doc": "ignition_slides", "page": "slide 30", "quote": "Rovers, habitats, logistics, fission surface power, science; 4 rovers" },
+      "landings_by_year": { "values": { "2033": 6, "2034": 7, "2035": 7, "2036": 8 }, "doc": "ignition_slides", "page": "slide 36", "quote": "read by eye from a picture slide (lander icons per year)" }
+    }
+  ],
+  "dates_differ": {
+    "text": "NASA's web pages put the phase boundaries at 2029 and 2032; the year-by-year slides and the SCaN paper use 2026-2028, 2029-2032 and 2033 onward. We use the slides.",
+    "sources": ["about_page", "ignition_slides", "scan_paper"]
+  }
+}

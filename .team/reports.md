@@ -13030,3 +13030,77 @@ are stamped after "EJECTA FINAL", and B-127 gets its own check as you wrote.
 want the nine proposals above fixed there before E63, they are ready to paste).
 
 **Correction to B-124 DONE (03:25):** the `sources` block has 23 entries, not 22. The quotes in it are copied from research notes 01 and 06 to 09 as LEAD's readers recorded them (each entry names its note and section); I did not reopen the NASA documents for this task.
+
+## B-129 PART 1 DONE 03:51 (moon_base_plan.json) and the one change to B-124 (crew landings exempt from failure)
+**Files changed (mine):** `tools/moonbase/site_data.py` (new), `tools/moonbase/build_pack.py`, `lunarsim/moonbase.py`,
+`lunarsim/engine.py` (one opt-in block in the landing), `lunarsim/schemas/scenario-v1.schema.json`, `tests/test_moonbase.py`
+(now 16 tests).
+**Generated for LEAD to commit:** `data/site/moon_base_plan.json` (61 kB); `data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json`
+rewritten (crew landers carry `"failure_exempt": true`; a new values row `crewed_landings_exempt_from_failure`, Assumed,
+sweep true / false; one note corrected from "note 07 section 3" to "section 2").
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase.py -q -p no:cacheprovider` (16 passed);
+`python tools/moonbase/site_data.py check`; `python tools/ci/budgets.py schemas` (0 problems); `python -m lunarsim validate
+data/scenarios/*.json` (12 of 12).
+
+**The crew exemption (PREREG7 section 13 item 9).** A lander class with `failure_exempt` draws its landing outcome again
+while the outcome is a failure (so its outcome comes from the non-failed outcomes of its landing class; it can still land
+off the pad). Only the Moon Base block can set it. Test: 40 seeds of MB-2, no crew landing fails; with the flag removed
+(the sweep) some do. The code stamp moved once more with it: now 384a2d0330957134 / da4448fc4fba4746.
+
+**moon_base_plan.json: what FRONTEND must read.**
+- WHERE: I wrote it to `data/site/moon_base_plan.json`. FRONTEND's reader (`site/lib/pages.mjs`, `moonBasePlan`) looks for
+  `site/data/moon_base_plan.json`, which is under `site/**` and not mine to write. Either the reader points at
+  `data/site/`, or `prepare-data` copies the file: FRONTEND's choice, one line either way.
+- SHAPE: the keys of FRONTEND's stand-in, unchanged (format `lunarhaul-moon-base-plan`, version 1, `documents`, three
+  `phases` with `landings`, `cargo_kg`, `relay_coverage_pct`, `sites`, `crew`, `vehicles`, `landings_by_year`,
+  `dates_differ`), no `mock` key. I checked the reader's guards in Python (three phases, every cited document known,
+  page and quote present, the yearly landings add to 21, 24, 28). I did not run the site build: that is FRONTEND's.
+- NEW per phase: `lander_classes` (text, document, page, quote), `position_knowledge_m` (50 / 25 / 10 m, 3 sigma),
+  `scenario` (our pack for the phase: MB-1 2028, MB-2 2031, MB-3 2035, landings and cargo in that year, the fleet).
+- NEW at the top: `flags` (what Spec, Inferred, Assumed, Modelled mean, in plain words); `year_table` (2026 to 2036:
+  launches and the four lander icons, counted by eye, with the inferred meaning of each icon); `counts_differ` (21
+  landings against "up to 30 robotic landings starting in 2027"); `plan_notes` (eight lines of PLAN 14.5, each with
+  its sources written out); `values` (25 rows: `key`, `unit`, `by_pack` {MB-1, MB-2, MB-3: value, flag, sweep},
+  `used_by`, `old_default`, `notes`, `cites` [{id, doc, where, url, quote, read}]).
+- The Phase 1 vehicles line has `more`: the separate sources for "two", "four" and PROMISE, because slide 10 names the
+  vehicles without counts.
+**Differences from the stand-in:** the lander classes of Phases 2 and 3 cite the User's Guide p. 4 ("5MT", "8MT"), where
+note 01 places them; the document titles are shortened (no presenter name).
+**Left out, and why:** three lines of PLAN 14.5 for which I did not find NASA's words in notes 01 and 06 to 09 by
+search: the relay build-up of 75, 85, 95, 98 %; "no relay satellite launched by November 2026"; and the upper figure of
+"300 to 350 hours" of darkness (the file has "300+ hours or more", Directed Call 1). If you give me the note and
+section, I add them.
+**Questions for LEAD:** none beyond the path above.
+
+## 2026-12-05 03:59 FRONTEND: F-83 The Moon Base (/moon-base/), first under Systems
+- Page `site/moon-base/index.html`, script `site/src/moonbase/{main.js,plan.js,scene3d.js,moonbase.css}`. Nav: first item of the Systems menu (the header has no room for a sixth top item at 1366 next to Simple/Details); site map entry `moon-base/` rebuilt: true; footer lists it under Systems.
+- Opens with five sentences (note 01 section 1, made plain). One stage: a slider with three stops (Phase 1 2026-28, Phase 2 2029-32, Phase 3 2033-36); with each step the places, landers, rovers, cargo and the radio mast grow, and three numbers change: landings 21/24/28, cargo about 4,000/60,000/150,000 kg, radio relay in reach 50/over 90/99 % of each day. The phase line also gives main sites (1, 3, 3-5+), the vehicles and the crew, each with its own popover. Every popover names the NASA document, its date, the page and NASA's words, with the URL.
+- 3D on tier 2 (button otherwise, as Dispatch): our base on the real ground at the diorama moment, Fleet models, places named, slow drift, drag to orbit; phase 1 frames the pad, science site and dark crater (VIPER there), later phases the base. VIPER is drawn with the kit's VIPER-sized MICRO (VIPER's own model is a separate Fleet kit that addActor cannot build); the pressurized rover and MoonFall drones are counted in words, not drawn. Flat fallback: a hand-drawn plan with a legend (not to scale; the page says the map is our own drawing of one site and NASA has not said where each part goes).
+- "What NASA has not decided yet": who moves which cargo -> Cargo Dispatch; how vehicles share a road -> Traffic Control; what happens on landing day -> Traffic Control until Landing Safety exists (link has id mb-landing-day); what rovers say to each other -> Rover Communication.
+- Says plainly: "This is NASA's published plan as of December 2026. Dates differ between NASA documents; we use the year-by-year slides." No NASA insignia, no NASA images.
+- DATA: `site/data/moon_base_plan.json` (B-129) does not exist yet, so the page reads a marked stand-in, `site/data/mock/moon_base_plan.json` ("mock": true), written from note 01 sections 2, 3 and 5; the real file wins as soon as it is there (lib/pages.mjs moonBasePlan(), inlined at build time, guards: format "lunarhaul-moon-base-plan" version 1, three phases, yearly landings must add to each phase's total, every value needs doc + page + quote). Proposed keys for BACKEND: top `format, version, as_of, documents{key:{title,id?,date,url}}, phases[3]{phase, years[2], name, landings{value,doc,page,quote}, cargo_kg{value,approx,doc,page,quote}, relay_coverage_pct{value,op(""|">"),doc,page,quote}, sites{min,max,plus,doc,page,quote}, crew{text,doc,page,quote}, vehicles{text,doc,page,quote}, landings_by_year{values{year:n},doc,page,quote}}, dates_differ{text,sources[]}`. While the stand-in is used, Details depth adds one line saying so and each popover says "[read from site/data/mock/..., a stand-in until the plan file is ready]". Section 14.5 numbers (LTV 800 kg, lander classes, links 17-43 %) are not on the page: the page keeps to three numbers.
+- Engine (`site/src/world/v2-scene.js`, opt-in, other pages unchanged): `setSitesShown(names)`; actor `show(v)` and `ring(v)`; `addActor(..., {iconPx})` gives an actor its own far-view size, measured by its largest side (only when iconPx is passed).
+- Also: the two parity fixtures are no longer copied by prepare-data (rmSync); public/verify now holds only the three verify JSONs.
+- Checks: 1366 and 390, light and dark, no console errors, no sideways scroll. Length test: 1,782 px, 255 words; controls end at 718 (1366) / 701 (390); reading grade 3.3, longest sentence 17 words. Site tests 160/160 (site-map test now expects 16 pages). Budget `moon-base/index.html` new at measured + 25 %: js 8.0, css 10.9, data 3,787, lazy 328, lazy css 3.9, fonts 126 KB; `budgets.py pages` OK.
+- Not committed (LEAD handles git). New files: site/moon-base/, site/src/moonbase/, site/data/mock/moon_base_plan.json.
+
+## 2026-12-05 04:22 FRONTEND: F-84 frame, Landing Safety (/landing-safety/), against a marked sketch
+- Page `site/landing-safety/index.html`, script `site/src/landing/{main.js,landing.css}`; Systems menu and footer after Traffic Control; site map entry rebuilt: true.
+- One map on the real hill shading (3 km around the base, north up). The pad is a lamp: warm light where a low throw can reach a 2 m rover, dark where it cannot. Three modes in the controls: **Move pad** (drag; it snaps to the nine places a pad can stand, worked out in advance; arrow keys too; the buildings in the throw turn orange and the words name them), **Landing day** (rule switch "Behind the hill" / "A kilometre away", with the 1 km ring; Play: rovers drive to where they wait, the lander comes down, the dust settles, the roads reopen; a bar instead of a countdown in digits; reduced motion jumps to the end), **Watch** (a spot at least 300 m out that sees the pad and no straight throw reaches, with the sight line). Two numbers: pad to home base (km) and road closed on landing day under the chosen rule (km).
+- Wording per your section 14 note: never "safe" for a place; "the spray cannot reach in a straight throw"; "Stones can still bounce or fall back, so a rover behind a hill is better off, not out of danger"; NASA engineers and others came first, our part is the landing-day plan (which roads close, where to wait, where to watch from) and how close a pad can sit (split into two sentences for the 20-word rule). Go deeper names what the map leaves out, no damage claim, "No one has yet recorded the speed or angle of stones thrown by a landing on the Moon", SCALPSS/Blue Ghost 2025 and ground trials 2026, and who came first (Kennedy berm layout, Batcheldor and Mantovani, Anderson, Saxena and Metzger).
+- DATA: a stand-in, plainly marked on the stage ("A sketch: the full map is still being made.") and in every popover. `site/data/mock/landing_safety.json` is made by `site/scripts/mock-landing-safety.py` (vacuum arcs at 0.5 to 3 degrees, at most 2,380 m/s, on the 20 m height map with the Moon's curve; no landing circle, terrain error, stand-off or bounce). It is not E60 and the page does not read results/**. The build reads `site/data/landing_safety.json` instead the moment BACKEND writes it (lib/pages.mjs landingSafety(); guards: format "lunarhaul-landing-safety" v1, every grid n rows of n 0/1, PAD_A present). Proposed keys for B-129: `window{x0,y0,size,n}, asset_heights_m, sites, roads[[x,y]...], pads[{id, xy_m, pad_to_base_m, grid[n strings, row 0 north, '1' = a direct path reaches a 2 m asset], assets_in_throw{site:bool}, roads_closed_km{hill,km}, rovers[{at, hill:[path], km:[path]}], watch_xy_m}]`. Question: which band and asset height should the light show (I used 0-3 degrees, 2 m)? And note: in the sketch, the hill rule closes more road than the kilometre rule for PAD_A (9.6 vs 6.8 km, because it looks out to 3 km), so the "What this means" line does not claim fewer roads close.
+- Not yet: the 3D version of the map (it needs the real light texture to drape on the terrain; the flat map stays as the fallback). Once your data is final I will add it with the Systems scene rules.
+- Links now point here: Findings card 2 ("Landing Safety") and The Moon Base's "What happens on landing day".
+- Shared change: the footer's top padding is one step smaller (3 rem to 2 rem) on every page, because the sixth Systems link pushed the Driving Simulator to 2,805 px (limit 2,800); it is 2,789 now.
+- Checks: 1366 and 390, light and dark, no console errors, no sideways scroll, pad by keyboard. Length test: 1,673 px, 218 words; controls end at 724 (1366) and 436 (390; the controls come first on phones, like tabs over the map); grade 3.0, longest sentence 20 words. Site tests 160/160 (site-map test now 17 pages). Budget `landing-safety/index.html` at measured + 25 %: js 8.3, css 10.9, data 191 (the hill shading), fonts 35.1 KB; `budgets.py pages` OK.
+- Not committed. New files: site/landing-safety/, site/src/landing/, site/scripts/mock-landing-safety.py, site/data/mock/landing_safety.json.
+
+## 2026-12-05 04:35 FRONTEND: F-82g quality pass over every page (and The Moon Base now reads BACKEND's plan file)
+- Every page (Home, 16 listed, Account) at 1366 and 390, light and dark: no sideways scroll anywhere; no console errors except Account, which calls its API on localhost:8800 when served locally (not running here; the live site uses VITE_API_BASE). Elements past the right edge at 390 are all inside rows that scroll sideways on purpose (Home spots, Explore tours, Site Finder steps). A first-screen contact sheet of all 17 pages in both themes at 390 shows the same header, hero and stage pattern throughout and nothing clipped.
+- Old addresses: all 19 land on their page in the browser (world/, world/trace/, stories/, atc/, protocol/, network/, vehicles/, lab/ x3, simulator/, results/, paper/, method/, data/ -> approach/#data, verification/ and verify/ -> approach/#checks, changelog/ -> about/#changes, research/earth-sky/ -> communication/#earth-sky); the query and anchor carry over (simulator/?seed=3#x -> simulators/mission/?seed=3#x).
+- Links: every href/src inside site/dist (1,212) resolves to a file; none broken. External links not fetched.
+- Keyboard: on every page each visible control has a name, every input a label, every main image alt text, and the skip link is there. Buttons out of the Tab order: Explore's tour toolbars (roving, one Tab stop each, correct) and Home's scene markers, which repeat the keyboard row of places under the scene (Landing pad, Lander, Rover, Home base, Power station, The Sun), so nothing is mouse-only. Checked by real Tab presses on the two new pages: the Landing Safety pad takes focus (ring shows) and moves with the arrow keys; the Moon Base slider is reached by Tab and moves with the arrows.
+- Budgets: `budgets.py pages` OK (site 128.7 MB of 900), `budgets.py schemas` 48 files, 0 problems; site tests 160/160.
+- The Moon Base: BACKEND wrote B-129 part 1 to `data/site/moon_base_plan.json` with the stand-in's keys, so the reader now looks there first (then site/data/, then the mock). It passes the guards; the values on the page are unchanged (21/24/28 landings, about 4,000/60,000/150,000 kg, 50/over 90/99 %); the popovers now cite data/site/moon_base_plan.json and the stand-in line is gone. The mock stays in site/data/mock/ as the fallback; say if you would rather the build fail without the real file.
+- Suggestion, not done: About's "What changed, and when" ends at 4 Dec; a 5 Dec item (The Moon Base and Landing Safety pages) could go in when you commit them.
+- Not committed.

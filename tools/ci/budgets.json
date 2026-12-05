@@ -486,6 +486,16 @@
       },
       "note": "F-82d: the figure is a 3D scene on the terrain pack (LEAD's scene rules): the terrain, the P2 scene index and routes, and the one month of P2 that holds the scene's moment. All of it loads after first paint, and not at all with Save-Data or without 3D graphics. ?view=pair opens the month with and without the rover network (it came here from the Explorer). The encounter table and player (atc-sandbox, encounter) load when their block is opened."
     },
+    "landing-safety/index.html": {
+      "js_gzip_kb": 8.3,
+      "css_gzip_kb": 10.9,
+      "data": [
+        "terrain/hero/hillshade_20m.png"
+      ],
+      "data_gzip_kb": 191,
+      "note": "F-84: a flat map on the hill shading; the light per pad is in the page (inlined at build time from the landing-safety file, a marked stand-in until the ejecta map is ready).",
+      "fonts_kb": 35.1
+    },
     "fleet/index.html": {
       "js_gzip_kb": 100,
       "css_gzip_kb": 15,
@@ -661,6 +671,53 @@
           "count": "max"
         }
       ]
+    },
+    "moon-base/index.html": {
+      "js_gzip_kb": 8.0,
+      "css_gzip_kb": 10.9,
+      "data": [
+        "catalog/catalog-v1.json",
+        "terrain/hero/meta.json",
+        "terrain/hero/height_20m.png",
+        "terrain/hero/v2/manifest.json",
+        "terrain/hero/v2/normal_20m.png",
+        "terrain/hero/v2/normal_5m_BASE.png",
+        "terrain/hero/v2/height_5m_BASE.png",
+        "scenes/P2/scene.json",
+        "scenes/P2/routes.bin",
+        "scenes/P2/chunk_007.bin"
+      ],
+      "data_gzip_kb": 3787,
+      "fonts": [
+        "assets/sora-latin-wght-normal-*.woff2",
+        "assets/jetbrains-mono-latin-wght-normal-*.woff2"
+      ],
+      "fonts_kb": 126,
+      "lazy": [
+        "assets/stage-tier-*.js",
+        "assets/detect-gpu.esm-*.js",
+        "assets/moonbase-scene3d-*.js",
+        "assets/world-v2-scene-*.js",
+        "assets/world-scene-data-*.js",
+        "assets/ui-popover-????????.js"
+      ],
+      "lazy_gzip_kb": 328,
+      "computed": [
+        {
+          "glob": "terrain/hero/v2/horizon_20m_*.png",
+          "count": "max",
+          "n": 1
+        },
+        {
+          "glob": "detect-gpu/benchmarks/d-*.json",
+          "count": "max"
+        }
+      ],
+      "lazy_css": [
+        "assets/ui-*.css"
+      ],
+      "lazy_css_gzip_kb": 3.9,
+      "note": "F-83: NASA's plan in three phases. The flat plan and the numbers are in the page (the plan is inlined at build time); the 3D scene loads the terrain pack, the P2 scene index and routes and one month of P2 after first paint, and not at all with Save-Data or without 3D graphics."
     },
     "dispatch/index.html": {
       "js_gzip_kb": 9,

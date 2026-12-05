@@ -59,14 +59,12 @@ const index = { policies: polFiles.filter(f => /^lander_.*\.json$/.test(f) && !f
 writeFileSync(join(labOut, 'index.json'), JSON.stringify(index, null, 1));
 console.log(`prepare-data: lab policies ${index.policies.join(', ') || 'none'}; outcome tables ${index.outcomes.join(', ') || 'none'}`);
 
-// verification page: the recorded Phase 4 checks (data/verification/verification-v1.json, phase4[])
+// Our Approach, All checks: the recorded Phase 4 checks (data/verification/verification-v1.json, phase4[])
 const verRec = join(ROOT, 'data', 'verification', 'verification-v1.json');
 if (existsSync(verRec)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(verRec, join(PUB, 'verify', 'verification-v1.json')); }
-// verification page: BACKEND's lander parity fixture (tests/fixtures/lander_parity.json)
-const fixture = join(ROOT, 'tests', 'fixtures', 'lander_parity.json');
-if (existsSync(fixture)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(fixture, join(PUB, 'verify', 'lander_parity.json')); }
-const driverFixture = join(ROOT, 'tests', 'fixtures', 'rover_driver_parity.json');   // learned rover driver (B-18)
-if (existsSync(driverFixture)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(driverFixture, join(PUB, 'verify', 'rover_driver_parity.json')); }
+// (F-82f: the lander and rover-driver parity fixtures are no longer staged: no page reads them since /verification/
+// became a redirect; the Python and node tests read them from tests/fixtures/ directly)
+for (const f of ['lander_parity.json', 'rover_driver_parity.json']) rmSync(join(PUB, 'verify', f), { force: true });
 
 // rover lab: the 5 m layers, one small file per driving-table leg, and the four daylight shadow grids precomputed
 // with the page's own port of terrain.cast_shadow (bit-packed, row 0 = south), so the page does not spend ~5 s on them

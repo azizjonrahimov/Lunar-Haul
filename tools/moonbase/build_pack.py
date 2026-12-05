@@ -304,6 +304,7 @@ def build(phase: int):
                       "offload_h": list(off), "max_item_kg": mx, "landing_class": lc, "sources": src,
                       "note": (CREW_NOTE + "; " if name == "CREW" else "") + OFF}
                for name, n, k, off, mx, lc, src in c["landers"]}
+    landers["CREW"]["failure_exempt"] = True           # PREREG7 section 13 item 9 (LEAD, 5 Dec 2026)
     cargo = [{"label": lab, "mass_kg": list(m), "dest": d, "priority": pr, "share": sh, "sources": src}
              for lab, m, d, pr, sh, src in c["cargo"]]
     old_fleet = [f"{o}:{cl}" for o, cl, *_ in base.fleet]
@@ -318,7 +319,7 @@ def build(phase: int):
                                "engine (mb.landers: exact counts)", sum(base.landings_per_year.values()),
                                note="read by eye from picture slides; the meaning of each icon is inferred. NASA also "
                                "says 'up to 30 robotic landings starting in 2027' for Phase 1 against the slides' 21 "
-                               "(note 07 section 3): the pack follows the slides"),
+                               "(note 07 section 2): the pack follows the slides"),
         "cargo_kg_per_year": Q(round(c["cargo_year_kg"], 1), "kg", "Inferred", ["UG_p4", "FACT"],
                                "engine (mb.landers payload_kg)", f"{old_landed:,.0f} kg of landed cargo (rates x mean "
                                f"payload) and {old_bulk:,.0f} t of regolith lots",
@@ -408,6 +409,11 @@ def build(phase: int):
                               "true positions", "none in the engine; 10 m to 1 km swept in E50"),
         "landers_offload_themselves": Q(True, "", "Spec", ["NTRS_0972"], "engine (cargo is ready offload_h after "
                                         "touchdown; a rover's load time is the mate time)", "the same"),
+        "crewed_landings_exempt_from_failure": Q(
+            True, "", "Assumed", ["NONE"], "engine (mb.landers CREW failure_exempt: the landing outcome of a crew "
+            "lander is drawn from the outcomes that are not failures)", "every landing can fail (Phase 3 landing model)",
+            sweep=[True, False], note="PREREG7 section 13 item 9: the loss of a crew lander is not a logistics event "
+            "this model describes; the other classes keep the Phase 5 landing model, where a failed landing loses its cargo"),
         "pads_used_up": Q(True, "", "Spec", ["NTRS_8640"], "carried in the file; pad siting (E61) removes a pad whose "
                           "lander stays", "pads reused without limit"),
         "regolith_lots_t_per_year": Q(0, "t", "Assumed", ["NONE"], "engine (bulk_flows empty)",

@@ -1,7 +1,7 @@
 // Build-time HTML for every page: shared header/footer, Lucide icons, markdown content, headline numbers.
 // Used by the Vite plugin in vite.config.js (transformIndexHtml); nothing here ships to the browser.
 import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { marked } from 'marked';
 import { num, esc, srcAttrs } from '../src/components/num.js';
 import { NAV, FOOT } from './site-map.mjs';
@@ -373,7 +373,7 @@ export function findings(base) {
   const later = 'We are running this study now. We will show what comes out, even if it fails.';
   return `<ul class="findings">${[
     card({ eyebrow: '1 · Sharing', title: 'Sharing rovers gets urgent cargo there sooner', big: n(cut, '%', 0), label: 'less waiting', text: "When any free rover can take any owner's job, urgent cargo waits far less.", href: 'dispatch/', link: 'Cargo Dispatch' }),
-    card({ eyebrow: '2 · Distance', title: 'Each kilometre to the landing pad costs time', big: n(km, '%', 0), label: 'longer wait per kilometre', text: 'Each extra kilometre adds about a third to the wait. But a pad too close sprays the base.', href: 'traffic/', link: 'Traffic Control' }),
+    card({ eyebrow: '2 · Distance', title: 'Each kilometre to the landing pad costs time', big: n(km, '%', 0), label: 'longer wait per kilometre', text: 'Each extra kilometre adds about a third to the wait. But a pad too close sprays the base.', href: 'landing-safety/', link: 'Landing Safety' }),   // F-84 exists now (LEAD, 5 Dec)
     card({ eyebrow: '3 · Hills', title: 'A hill can do the work of a kilometre', text: `A pad behind a rise could sit closer and still keep the spray off the base. ${later}`, open: true }),
     card({ eyebrow: '4 · Road rules', title: 'Simple road rules stop rovers from crashing', big: num({ value: headOn.n, flag: 'Modelled', digits: 0, source: `${SRC}: "${headOn.title}": n (violations: ${headOn.violations})` }), label: 'head-on meetings, no rule broken', text: 'A few rules decide who goes first on a narrow road. Sometimes two rovers still wait for each other.', href: 'traffic/', link: 'Traffic Control' }),
     card({ eyebrow: '5 · Without Earth', title: 'Rovers keep working when Earth is out of sight', text: 'Rovers pass messages hand to hand. Then the base needs no help through Earth, even in the darkest month.', href: 'communication/', link: 'Rover Communication' }),
@@ -389,7 +389,7 @@ export function findingsFigure() {
   if (!km.every((d, i) => !i || I[d] < I[km[i - 1]])) throw new Error('findingsFigure: the spray no longer falls with distance; rewrite the figure text');
   const data = { km, wait: km.map(d => k ** (d - km[0])), spray: km.map(d => I[d]),
     sources: { wait: `${P.standoff_pct.source}; the wait at each distance is (1 + ${P.standoff_pct.value.toFixed(1)} %)^(km − 0.5), against the 0.5 km pad`, spray: 'results/E20_fit.json: siting.impacts_per_landing_at_standoffs; ejecta impacts on the base per landing, from the Wittal et al. (2022) anchors' } };
-  return `<script type="application/json" id="f-data">${JSON.stringify(data).replace(/</g, '\u003c')}</script>`;
+  return `<script type="application/json" id="f-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
 // ---------- F-82f: Our Approach ----------
@@ -413,3 +413,46 @@ export function approachText(key) {
   }
   throw new Error(`approachText: no key ${key}`);
 }
+
+// ---------- F-83: The Moon Base ----------
+// NASA's plan by phase: BACKEND's data/site/moon_base_plan.json (B-129) when it exists, FRONTEND's marked stand-in
+// (site/data/mock/moon_base_plan.json, written from research note 01) until then. Each number leaves here with its
+// popover text (the NASA document, its page and NASA's own words); the guards stop the build when the file no longer
+// fits the page (three phases, yearly landings that add up to each phase's total).
+export function moonBasePlan() {
+  // BACKEND writes data/site/ (B-129, tools/moonbase/site_data.py); site/data/ is kept for a copy placed by hand
+  const real = [join(ROOT, 'data', 'site', 'moon_base_plan.json'), join(SITE, 'data', 'moon_base_plan.json')].find(f => existsSync(f)), mock = join(SITE, 'data', 'mock', 'moon_base_plan.json');
+  const file = real || mock, D = JSON.parse(readFileSync(file, 'utf8')), rel = relative(ROOT, file).split(sep).join('/');
+  if (D.format !== 'lunarhaul-moon-base-plan' || D.version !== 1) throw new Error(`moonBasePlan: ${rel} is not version 1 of the plan format`);
+  if (!Array.isArray(D.phases) || D.phases.length !== 3) throw new Error(`moonBasePlan: ${rel} must have three phases`);
+  const cite = (v, what) => {
+    const d = D.documents[v.doc]; if (!d) throw new Error(`moonBasePlan: ${what} names an unknown document ${v.doc}`);
+    if (!v.page || !v.quote) throw new Error(`moonBasePlan: ${what} needs a page and NASA's words`);
+    return `NASA, ${d.title}${d.id ? ` (${d.id})` : ''}, ${d.date}, ${v.page}: "${v.quote}". ${d.url}${D.mock ? ` [read from ${rel}, a stand-in until the plan file is ready]` : ` [${rel}]`}`;
+  };
+  const phases = D.phases.map(p => {
+    const sum = Object.values(p.landings_by_year.values).reduce((a, b) => a + b, 0);
+    if (sum !== p.landings.value) throw new Error(`moonBasePlan: phase ${p.phase}: the yearly landings add to ${sum}, not ${p.landings.value}`);
+    const out = { phase: p.phase, years: p.years, sites: p.sites, crew: p.crew.text, vehicles: p.vehicles.text, byYear: p.landings_by_year.values, src: {} };
+    for (const k of ['landings', 'cargo_kg', 'relay_coverage_pct']) { out[k] = { value: p[k].value, approx: !!p[k].approx, op: p[k].op || '' }; out.src[k] = cite(p[k], `phase ${p.phase} ${k}`); }
+    for (const k of ['sites', 'crew', 'vehicles', 'landings_by_year']) out.src[k] = cite(p[k], `phase ${p.phase} ${k}`);
+    return out;
+  });
+  return { mock: !!D.mock, asOf: D.as_of, phases, datesDiffer: D.dates_differ.text, datesSrc: D.dates_differ.sources.map(s => `${D.documents[s].title}, ${D.documents[s].date}: ${D.documents[s].url}`).join('; ') };
+}
+export const moonBaseData = () => `<script type="application/json" id="mb-data">${JSON.stringify(moonBasePlan()).replace(/</g, '\\u003c')}</script>`;
+
+// ---------- F-84: Landing Safety ----------
+// Where a landing's low throw of sand and stones can reach, for each pad a visitor can pick: BACKEND's
+// site/data/landing_safety.json (from the ejecta map, B-125/B-129) when it exists, FRONTEND's marked stand-in
+// (site/data/mock/landing_safety.json, site/scripts/mock-landing-safety.py) until then. Inlined into the page.
+export function landingSafety() {
+  const real = join(SITE, 'data', 'landing_safety.json'), mock = join(SITE, 'data', 'mock', 'landing_safety.json');
+  const file = existsSync(real) ? real : mock, D = JSON.parse(readFileSync(file, 'utf8')), rel = relative(ROOT, file).split(sep).join('/');
+  if (D.format !== 'lunarhaul-landing-safety' || D.version !== 1) throw new Error(`landingSafety: ${rel} is not version 1 of the format`);
+  const n = D.window.n;
+  for (const p of D.pads) if (p.grid.length !== n || p.grid.some(r => r.length !== n || /[^01]/.test(r))) throw new Error(`landingSafety: ${rel} pad ${p.id}: the grid must be ${n} rows of ${n} 0s and 1s`);
+  if (!D.pads.some(p => p.id === 'PAD_A')) throw new Error(`landingSafety: ${rel} has no PAD_A (the page opens on it)`);
+  return { ...D, file: rel, src: D.mock ? `${rel}: a stand-in sketch until the full map is ready (${D.mock_note})` : rel };
+}
+export const landingData = () => `<script type="application/json" id="ls-data">${JSON.stringify(landingSafety()).replace(/</g, '\\u003c')}</script>`;

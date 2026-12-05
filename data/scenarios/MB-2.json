@@ -209,7 +209,8 @@
      "IGN_years",
      "NONE"
     ],
-    "note": "the lander-with-crew icon; NASA prints no cargo mass for it. Assumed: a small load of crew supplies and samples that needs surface transport; offload hours as the repo's lander types (lunarsim/scenario.py): no offload time is printed in any source read"
+    "note": "the lander-with-crew icon; NASA prints no cargo mass for it. Assumed: a small load of crew supplies and samples that needs surface transport; offload hours as the repo's lander types (lunarsim/scenario.py): no offload time is printed in any source read",
+    "failure_exempt": true
    }
   },
   "cargo": [
@@ -761,7 +762,7 @@
     ],
     "used_by": "engine (mb.landers: exact counts)",
     "old_default": 8,
-    "note": "read by eye from picture slides; the meaning of each icon is inferred. NASA also says 'up to 30 robotic landings starting in 2027' for Phase 1 against the slides' 21 (note 07 section 3): the pack follows the slides"
+    "note": "read by eye from picture slides; the meaning of each icon is inferred. NASA also says 'up to 30 robotic landings starting in 2027' for Phase 1 against the slides' 21 (note 07 section 2): the pack follows the slides"
    },
    "cargo_kg_per_year": {
     "value": 15000.0,
@@ -1074,6 +1075,21 @@
     ],
     "used_by": "engine (cargo is ready offload_h after touchdown; a rover's load time is the mate time)",
     "old_default": "the same"
+   },
+   "crewed_landings_exempt_from_failure": {
+    "value": true,
+    "unit": "",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (mb.landers CREW failure_exempt: the landing outcome of a crew lander is drawn from the outcomes that are not failures)",
+    "old_default": "every landing can fail (Phase 3 landing model)",
+    "sweep": [
+     true,
+     false
+    ],
+    "note": "PREREG7 section 13 item 9: the loss of a crew lander is not a logistics event this model describes; the other classes keep the Phase 5 landing model, where a failed landing loses its cargo"
    },
    "pads_used_up": {
     "value": true,

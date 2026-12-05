@@ -135,3 +135,47 @@ def test_one_seed_runs_and_lands_about_the_yearly_cargo(ph):
     assert {v.cls.name for v in sim.vehicles} <= set(sc.mb["vehicles"]["classes"])
     dests = {d for c in sc.mb["cargo"] for d in c["dest"]}
     assert {c.dest for c in sim.all_cargo} <= dests | set(sim.world.pads) | {"DEPOT"}      # returns go back to a pad
+
+
+def test_crew_landings_never_fail_and_the_sweep_puts_the_failure_back():
+    from lunarsim import Simulation
+    from lunarsim.atc import regimes as G
+    sc = PACKS[2][0]
+    assert sc.mb["landers"]["CREW"]["failure_exempt"] is True
+    assert all("failure_exempt" not in v for k, v in sc.mb["landers"].items() if k != "CREW")
+    mb2 = copy.deepcopy(sc.mb)
+    del mb2["landers"]["CREW"]["failure_exempt"]
+    bad = {"exempt": [0, 0], "swept": [0, 0]}
+    for name, s2 in (("exempt", sc), ("swept", sc.with_(mb=mb2))):
+        for seed in range(1, 41):
+            sim = Simulation(s2, G.mechanism("C_AUCTION"), seed=seed)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                sim.run()
+            for L in sim.p3_landings:
+                bad[name][0 if L["type"] == "CREW" else 1] += L["failure_kind"] not in (None, "offpad")
+    assert bad["exempt"][0] == 0 and bad["swept"][0] > 0
+    d = copy.deepcopy(PACKS[2][1])
+    d["mb"]["landers"]["CREW"]["failure_exempt"] = "yes"
+    assert any("failure_exempt" in e for e in validate_scenario(d))
+
+
+def test_the_site_plan_file_is_what_its_generator_writes_and_fits_the_page_reader():
+    import site_data as SD
+    d = SD.build()
+    with open(SD.OUT, encoding="utf-8") as f:
+        assert f.read() == SD._dump(d)
+    assert d["format"] == "lunarhaul-moon-base-plan" and d["version"] == 1 and len(d["phases"]) == 3 and "mock" not in d
+    for p in d["phases"]:                                   # the guards of site/lib/pages.mjs moonBasePlan
+        assert sum(p["landings_by_year"]["values"].values()) == p["landings"]["value"]
+        for k in ("landings", "cargo_kg", "relay_coverage_pct", "sites", "crew", "vehicles", "landings_by_year",
+                  "lander_classes", "position_knowledge_m"):
+            assert p[k]["doc"] in d["documents"] and p[k]["page"] and p[k]["quote"], (p["phase"], k)
+        assert p["scenario"]["landings_in_year"] == p["landings_by_year"]["values"][str(p["scenario"]["year"])]
+    assert all(s in d["documents"] for s in d["dates_differ"]["sources"])
+    assert [r[0] for r in d["year_table"]["rows"]] == list(range(2026, 2037))
+    for row in d["values"] + d["plan_notes"]:
+        assert row["cites"] and all(c["doc"] and c["where"] and c["quote"] for c in row["cites"]), row["key"]
+    for row in d["values"]:
+        for name, v in row["by_pack"].items():
+            assert v is None or v["flag"] != "Assumed" or "sweep" in v, (row["key"], name)

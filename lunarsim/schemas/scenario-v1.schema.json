@@ -392,6 +392,7 @@
                 "offload_h": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
                 "max_item_kg": {"type": "number", "exclusiveMinimum": 0},
                 "landing_class": {"enum": ["CLPS", "MK1", "LARGE"]},
+                "failure_exempt": {"type": "boolean", "description": "this class's landings never fail (crew landers; PREREG7 section 13 item 9)"},
                 "sources": {"type": "array", "items": {"type": "string"}, "minItems": 1}
               }
             }},

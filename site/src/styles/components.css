@@ -61,7 +61,8 @@ body.instrument [data-theme-toggle] { display: none; }   /* 3D pages are always 
 @media (max-width: 400px) { .depth button { padding: 0.25em 0.55em; } }
 
 /* ---- footer ---- */
-.site-footer { border-top: 1px solid var(--hairline); padding: var(--s-7) 0 var(--s-6); color: var(--ink-2); font-size: var(--fs-small); background: var(--bg-2); }
+.site-footer { border-top: 1px solid var(--hairline); padding: var(--s-6) 0 var(--s-6);   /* F-84: one step less, for the sixth Systems link */
+  color: var(--ink-2); font-size: var(--fs-small); background: var(--bg-2); }
 .site-footer .honest { max-width: 46rem; margin: 0 0 var(--s-6); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--accent);
   background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0; color: var(--ink); font-size: 1rem; line-height: 1.5; }
 .foot-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--s-5); margin-bottom: var(--s-6); }
