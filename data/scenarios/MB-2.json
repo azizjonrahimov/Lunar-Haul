@@ -860,7 +860,7 @@
     "used_by": "engine (mb.cargo)",
     "old_default": "consumables 60-400, science 10-150, equipment 300-2,000, infrastructure 2,000-6,000, element 6,000-15,000 (lunarsim/scenario.py)",
     "sweep": "each range scaled by 0.5 to 2",
-    "note": "pallets of up to about 2,000 kg (cargo and carrier); '0.5 to 1.5 metric tons' of logistics. How a lander's load divides into pallets is ours"
+    "note": "pallets of up to about 2,000 kg (cargo and carrier); '0.5 to 1.5 metric tons' of logistics. How a lander's load divides into pallets is ours. The last item of a landing is a crew supply pallet that takes what is left of the lander's load: it can be lighter than the range"
    },
    "cargo_class_shares": {
     "value": {

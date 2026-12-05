@@ -4,6 +4,7 @@
     python tools/moonbase/run_e63.py time  [--exp E63|E64]          one seed of a spread of cells: seconds, peak MB
     python tools/moonbase/run_e63.py run   --exp E63|E64 [--cells 0-5] [--seeds 1-30] [--max-seconds 500]
     python tools/moonbase/run_e63.py table --exp E63|E64            results/E63_moon_base.json, E64_fleet_sizing.json
+    python tools/moonbase/run_e63.py run|table --exp E63b           results/E63b_marketplace_ablations.json
 
 Registered in paper/atc/PREREG7.md sections 3, 4, 10 and 13. Conventions of experiments/phase5/run_phase5.py: a cell
 is replicated over seeds 1 to 30 with common random numbers (the same seed gives the same landings, manifests and
@@ -23,6 +24,12 @@ E63  pack {MB-1, MB-2, MB-3} x rule {inhouse, random, pooled_greedy, batched, ma
      packs, with the settings of E40 (experiments/phase5/run_phase5.py): A_MOON (each owner alone, decided on the
      Moon over its own mesh, own-owner pairs) and C_AUCTION (the robots' auction over the mesh, message loss 0.10);
      start year 2028 + seed mod 4. Rules "radio_A_MOON" and "radio_C_AUCTION".
+E63b A description made after E63's results (PREREG7 section 15.2); it decides nothing. The marketplace with one
+     of its parts switched off (lunarsim/dispatch.py: no bundling, no backhaul, no night rule, no priority weights,
+     no consolidation, no anticipation) on the three packs and the same 30 seeds, paired against the full
+     marketplace and against random allocation of E63. "No team lifts" is left out: without pairs the modules of
+     MB-3 are set aside, which is another cargo, not another rule. Its rows also record the item masses of each
+     run (the last item of a landing takes what is left of the lander's load).
 E64  pack x payload {800, 1500, 2000, 3000, 4000 kg} x fleet size {1..8}: n vehicles of the pack's hauler (MB-1:
      the LTV as the pack has it, driven from Earth at 6 km a day; MB-2, MB-3: the logistics rover) with the
      payload set by Scenario.p5 class_overrides, owners in turn (A, B, C, A, ...), the marketplace rule.
@@ -52,6 +59,7 @@ from __future__ import annotations
 import argparse
 import faulthandler
 import json
+import math
 import os
 import sys
 import time
@@ -76,6 +84,7 @@ PACKS = {"MB-1": 1, "MB-2": 2, "MB-3": 3}
 RULE_ORDER = ("inhouse", "random", "pooled_greedy", "batched", "marketplace", "bound")
 RADIO = {"radio_A_MOON": ("A_MOON", {"own_teams": True, "team_lift": True}),          # E40's settings
          "radio_C_AUCTION": ("C_AUCTION", {"loss": 0.10})}
+ABLATIONS = ("no_bundling", "no_backhaul", "no_night", "no_priority", "no_consolidate", "no_anticipate")
 PAYLOADS = (800, 1500, 2000, 3000, 4000)
 SIZES = tuple(range(1, 9))
 BOUND_N = 12
@@ -95,7 +104,7 @@ def scenario(cell: Dict[str, Any]):
     sc, _ = B.build(PACKS[cell["pack"]])
     ph = PACKS[cell["pack"]]
     aut = sc.fleet[0][2]
-    if cell["exp"] == "E63":
+    if cell["exp"] in ("E63", "E63b"):
         if cell["rule"] == "bound":
             n = BOUND_N
             sc = sc.with_(fleet=[[OWNERS[0], hauler(ph), aut, "A"]] * n, n_operators=n, other_duty_share=0.0,
@@ -117,6 +126,10 @@ def cells(exp: str) -> List[Dict[str, Any]]:
         for pack in PACKS:                              # the description cells come last: cells 0-17 are the test
             for rule in RADIO:
                 out.append({"exp": exp, "pack": pack, "rule": rule, "key": f"{pack};rule={rule}"})
+    elif exp == "E63b":
+        for pack in PACKS:
+            for ab in ABLATIONS:
+                out.append({"exp": exp, "pack": pack, "rule": f"marketplace_{ab}", "key": f"{pack};rule=marketplace_{ab}"})
     elif exp == "E64":
         for pack in PACKS:
             for kg in PAYLOADS:
@@ -124,7 +137,7 @@ def cells(exp: str) -> List[Dict[str, Any]]:
                     out.append({"exp": exp, "pack": pack, "rule": "marketplace", "payload_kg": kg, "n": n,
                                 "key": f"{pack};payload={kg};n={n}"})
     else:
-        raise SystemExit("--exp is E63 or E64")
+        raise SystemExit("--exp is E63, E63b or E64")
     return out
 
 
@@ -189,6 +202,21 @@ def outcomes(sim, s: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def item_masses(sim) -> Dict[str, Any]:
+    """The masses of the landed items of one run: the last item of a landing (the filler class of Scenario.mb) takes
+    what is left of the lander's load, so it can lie outside the range its class is drawn from."""
+    mb = getattr(sim.sc, "mb", None) or {}
+    label = (mb.get("filler") or {}).get("label")
+    single = max((v.cls.capacity_kg for v in sim.vehicles), default=0.0)
+    items = [c for c in sim.all_cargo if getattr(c, "cls", "") != "return"]
+    items += list(getattr(getattr(sim, "p5", None), "heavy", None) or [])
+    fill = [c.mass_kg for c in items if c.cls == label]
+    return {"items": len(items), "filler_items": len(fill), "filler_min_kg": float(min(fill)) if fill else float("nan"),
+            "filler_max_kg": float(max(fill)) if fill else float("nan"),
+            "filler_above_single_kg": int(sum(m > single for m in fill)),
+            "items_above_single_kg": int(sum(c.mass_kg > single for c in items)), "single_max_kg": float(single)}
+
+
 KEEP = ("landed_kg", "ready_kg", "delivered_kg", "delivered_share", "delay_mean_h", "delay_prio1_mean_h", "sl24_prio1",
         "km_total", "km_empty", "energy_kwh", "utilisation", "team_lifts", "bundled_jobs", "jobs", "faults",
         "fleet_cost_musd", "operator_cost_musd", "cost_per_kg_usd", "cost_per_landed_kg_usd", "failed_landings",
@@ -203,6 +231,9 @@ def run_one(cell: Dict[str, Any], seed: int) -> Dict[str, Any]:
         from lunarsim.atc import regimes as G
         regime, kw = RADIO[cell["rule"]]
         sim = Simulation(sc, G.mechanism(regime), seed=seed, mech_kwargs=dict(kw, start_year=2028 + seed % 4))
+    elif cell["exp"] == "E63b":
+        from lunarsim import dispatch as D
+        sim = Simulation(sc, D.MECHANISMS[cell["rule"]], seed=seed)
     else:
         sim = Simulation(sc, R.RULES[cell["rule"]], seed=seed)
     with warnings.catch_warnings():
@@ -213,6 +244,8 @@ def run_one(cell: Dict[str, Any], seed: int) -> Dict[str, Any]:
                 "landings": len(sim.landing_schedule)})
     row.update({k: s[k] for k in KEEP if k in s and np.isscalar(s[k])})
     row.update(outcomes(sim, s))
+    if cell["exp"] == "E63b":
+        row.update(item_masses(sim))
     row["run_s"] = round(time.time() - t0, 2)
     return row
 
@@ -330,6 +363,13 @@ def paired(a: pd.DataFrame, b: pd.DataFrame, metric: str, rng: np.random.Generat
             "ratio_lo": q(br, 2.5), "ratio_hi": q(br, 97.5), "ratio_lo90": q(br, 5), "ratio_hi90": q(br, 95)}
 
 
+def _doc(start: str, end: Optional[str]) -> str:
+    """The paragraph of this file's docstring that starts a line with `start`, up to the line that starts with `end`."""
+    t = "\n" + __doc__
+    t = t.split("\n" + start, 1)[1]
+    return (start + (t if end is None else t.split("\n" + end, 1)[0])).strip()
+
+
 def _code() -> Dict[str, str]:
     import hashlib
     out = {}
@@ -380,14 +420,29 @@ def table_e63() -> Dict[str, Any]:
                        "robots_auction": {m: boot_mean(gc[m].to_numpy(float), rng) for m in metrics if m in gc},
                        "auction_minus_owners_alone": paired(gc, ga, M, rng)}
     missing = _complete(d, "E63")
+    six = d[d["rule"].isin(RULE_ORDER)]
+    ui = six.groupby(["pack", "rule"])["urgent_items"].mean()
+    dk = six.groupby(["pack", "rule"])["delivered_kg"].mean()
+    busy = float(six[six["rule"] != "bound"].groupby(["pack", "rule"])["utilisation"].mean().max())
+    notes = [
+        f"A Moon Base year has {ui.min():.0f} to {ui.max():.0f} urgent items on average (by pack and rule), so every "
+        "interval on the urgent delay is wide.",
+        "Landing outcomes and faults come from the operations random stream, which the rules use in a different "
+        "order: the cargo lost in failed landings differs a little between rules in the same seed (delivered cargo "
+        f"in MB-1: {dk['MB-1'].min():,.0f} to {dk['MB-1'].max():,.0f} kg by rule). Landings, manifests and masses "
+        "are identical.",
+        "No radio layer, no road closures and no darkness rule in the six rules; the vehicles are idle "
+        f"{math.floor(100 * (1 - busy)):.0f} % of the year or more.",
+        "The last item of a landing takes what is left of the lander's load and can be heavier than the range its "
+        "class is drawn from (results/E63b_marketplace_ablations.json, item_masses)."]
     return {"experiment": "E63", "task": "B-128", "title": "Six dispatch rules on NASA's Moon Base numbers",
             "complete": not missing, "missing_cells": missing, "prior_work": PRIOR, "code": _code(),
-            "definitions": {"outcomes": __doc__.split("Outcomes", 1)[1].strip(),
-                            "rules": __doc__.split("E63  ", 1)[1].split("E64  ", 1)[0].strip(),
+            "definitions": {"outcomes": _doc("Outcomes", None),
+                            "rules": _doc("E63  ", "E63b "),
                             "statistics": f"30 seeds a cell, paired by seed; percentile bootstrap, {N_BOOT} resamples, "
                                           f"generator seed {BOOT_SEED}; 95 % intervals; the equivalence test (TOST) "
                                           "reads the 90 % interval of the relative difference against +-10 %"},
-            "cells": rows, "pairs": cmp_,
+            "notes": notes, "cells": rows, "pairs": cmp_,
             "radio_layer_description": {"what": "described, not tested (PREREG7 section 14): the radio-layer pair of "
                                         "the earlier papers with E40's settings: owners alone, decided on the Moon "
                                         "over each owner's own mesh (A_MOON, own-owner pairs), against the robots' "
@@ -438,10 +493,27 @@ def table_e64() -> Dict[str, Any]:
            for kg in (1500, 2000, 4000)}
     main = h21["2000"]
     missing = _complete(d, "E64")
+    cell = lambda pack, kg, n: next(r for r in rows if r["pack"] == pack and r["payload_kg"] == kg and r["n"] == n)  # noqa: E731
+    notes = []
+    if not missing:
+        one, by_n = cell("MB-3", 2000, 1), [cell("MB-3", 2000, n) for n in (2, 4, 8)]
+        notes = [
+            "What more haulers buy is delay, not backlog. MB-3 at 2,000 kg: urgent delay "
+            + ", ".join(f"{r['urgent_delay_cens_h']['mean']:.0f} h with {r['n']}" for r in by_n)
+            + f". The series starts at two rovers: one rover sets aside {100 * one['set_aside_share']['mean']:.0f} % "
+            "of the cargo, and its delay is over the rest only.",
+            "By the backlog rule alone every cell passes, because a fleet too light for the cargo keeps up with what "
+            "it can lift: read smallest_fleet_that_keeps_up only beside set_aside_share. The table to show is "
+            "smallest_fleet_that_keeps_up_and_lifts_everything.",
+            "The yearly cargo of each pack is an upper bound of our reading of NASA's numbers (PREREG7 13.1)."]
+    never = {pack: {str(kg): (None if need_all[pack][str(kg)] is not None else
+                             min(r["set_aside_share"]["mean"] for r in rows
+                                 if r["pack"] == pack and r["payload_kg"] == kg and r["n"] >= 2))
+                    for kg in PAYLOADS} for pack in PACKS}
     return {"experiment": "E64", "task": "B-128", "title": "How many haulers each phase needs",
             "complete": not missing, "missing_cells": missing, "prior_work": PRIOR, "code": _code(),
-            "definitions": {"outcomes": __doc__.split("Outcomes", 1)[1].strip(),
-                            "cells": __doc__.split("E64  ", 1)[1].split("Outcomes", 1)[0].strip(),
+            "definitions": {"outcomes": _doc("Outcomes", None),
+                            "cells": _doc("E64  ", "Outcomes"),
                             "steady": "a cell keeps up when the 95 % interval of the mean backlog slope over the last "
                                       "nine months includes 0 or lies below it (H21's rule). It lifts everything when "
                                       "no cargo was set aside in any seed. The answer to 'how many haulers' is the "
@@ -451,6 +523,10 @@ def table_e64() -> Dict[str, Any]:
                                           f"resamples, generator seed {BOOT_SEED}"},
             "cells": rows, "smallest_fleet_that_keeps_up": need,
             "smallest_fleet_that_keeps_up_and_lifts_everything": need_all,
+            "set_aside_share_where_never": {"what": "for a payload class that never lifts everything: the smallest "
+                                            "mean share of the cargo set aside among fleets of two or more (a pair "
+                                            "lifts twice the payload)", "by_pack": never},
+            "notes": notes,
             "hypotheses": {"H21": {"rule": "in MB-3 with four haulers of 2,000 kg the backlog at the landers does not "
                                    "grow over the year: the 95 % interval of the fitted slope over the last nine "
                                    "months includes 0 or lies below it; 1,500 kg and 4,000 kg are reported beside it",
@@ -466,23 +542,72 @@ def table_e64() -> Dict[str, Any]:
                                            "supported" if steady(main, "backlog_all_slope_kg_day") else "not supported")}}}}
 
 
+def table_e63b() -> Dict[str, Any]:
+    d, base = load_runs("E63b"), load_runs("E63")
+    rng = np.random.default_rng(BOOT_SEED)
+    metrics = ("urgent_delay_cens_h", "urgent_delay_h", "urgent_within24", "delay_mean_h", "cost_per_kg_usd", "jobs",
+               "bundled_jobs", "team_lifts", "km_total", "km_empty", "operator_hours")
+    M = "urgent_delay_cens_h"
+    rows, masses = [], {}
+    for pack in PACKS:
+        full = base[(base["pack"] == pack) & (base["rule"] == "marketplace")]
+        rand = base[(base["pack"] == pack) & (base["rule"] == "random")]
+        ref = {"pack": pack, "rule": "marketplace", "n": int(len(full)),
+               **{m: boot_mean(full[m].to_numpy(float), rng) for m in metrics if m in full},
+               "minus_random": {m: paired(full, rand, m, rng) for m in (M, "delay_mean_h", "jobs", "km_total")}}
+        rows.append(ref)
+        for ab in ABLATIONS:
+            g = d[(d["pack"] == pack) & (d["rule"] == f"marketplace_{ab}")] if len(d) else d
+            if not len(g):
+                continue
+            same = g[["seed", M, "km_total", "jobs"]].merge(full[["seed", M, "km_total", "jobs"]], on="seed")
+            ident = int(((same[f"{M}_x"] == same[f"{M}_y"]) & (same["km_total_x"] == same["km_total_y"])
+                         & (same["jobs_x"] == same["jobs_y"])).sum())
+            rows.append({"pack": pack, "rule": f"marketplace_{ab}", "n": int(len(g)),
+                         "seeds_identical_to_the_full_marketplace": ident,
+                         **{m: boot_mean(g[m].to_numpy(float), rng) for m in metrics if m in g},
+                         "minus_full_marketplace": {m: paired(g, full, m, rng) for m in (M, "delay_mean_h", "jobs", "km_total")},
+                         "minus_random": {m: paired(g, rand, m, rng) for m in (M, "delay_mean_h", "jobs", "km_total")}})
+        g = d[d["pack"] == pack].drop_duplicates("seed") if len(d) else d      # the manifest of a seed is the same under every rule
+        if len(g):
+            masses[pack] = {"seeds": int(len(g)), "items": int(g["items"].sum()),
+                            "last_item_of_a_landing": {"items": int(g["filler_items"].sum()),
+                                                       "min_kg": float(g["filler_min_kg"].min()),
+                                                       "max_kg": float(g["filler_max_kg"].max()),
+                                                       "above_one_vehicle": int(g["filler_above_single_kg"].sum())},
+                            "one_vehicle_lifts_kg": float(g["single_max_kg"].max()),
+                            "items_above_one_vehicle": int(g["items_above_single_kg"].sum())}
+    missing = _complete(d, "E63b")
+    return {"experiment": "E63b", "task": "B-128", "title": "The marketplace with one part switched off, on the Moon Base pack",
+            "status": "A description made after the results of E63 (PREREG7 section 15.2). It decides nothing: no "
+                      "hypothesis is tested here and no value of E63 or E64 changes.",
+            "complete": not missing, "missing_cells": missing, "code": _code(),
+            "definitions": {"cells": _doc("E63b ", "E64  "),
+                            "outcomes": _doc("Outcomes", None),
+                            "statistics": f"30 seeds a cell, paired by seed with E63's marketplace and random rows; "
+                                          f"percentile bootstrap, {N_BOOT} resamples, generator seed {BOOT_SEED}; "
+                                          "95 % intervals"},
+            "cells": rows, "item_masses": masses}
+
+
 def cmd_table(exp: str) -> None:
-    out = table_e63() if exp == "E63" else table_e64()
+    out = {"E63": table_e63, "E63b": table_e63b, "E64": table_e64}[exp]()
     out["made"] = time.strftime("%Y-%m-%d %H:%M:%S")
-    p = os.path.join(RESULTS, "E63_moon_base.json" if exp == "E63" else "E64_fleet_sizing.json")
+    p = os.path.join(RESULTS, {"E63": "E63_moon_base.json", "E63b": "E63b_marketplace_ablations.json",
+                               "E64": "E64_fleet_sizing.json"}[exp])
     with open(p, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")
     print(f"{os.path.relpath(p, ROOT)}: complete {out['complete']}, {len(out['cells'])} cells, "
           f"missing {len(out['missing_cells'])}")
-    for k, v in out["hypotheses"].items():
+    for k, v in out.get("hypotheses", {}).items():
         print(f"  {k}: {v['verdict']}")
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["list", "time", "run", "table"])
-    ap.add_argument("--exp", choices=["E63", "E64"])
+    ap.add_argument("--exp", choices=["E63", "E63b", "E64"])
     ap.add_argument("--cells")
     ap.add_argument("--seeds")
     ap.add_argument("--max-seconds", type=float, default=500.0)

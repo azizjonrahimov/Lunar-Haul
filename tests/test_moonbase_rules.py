@@ -120,6 +120,7 @@ def test_outcomes_hand_case():
 
 def test_cells_and_scenarios():
     assert len(E.cells("E63")) == 24 and len(E.cells("E64")) == 120
+    assert [c["rule"] for c in E.cells("E63b")[:6]] == [f"marketplace_{a}" for a in E.ABLATIONS] and len(E.cells("E63b")) == 18
     assert [c["rule"] for c in E.cells("E63")[:18:6]] == ["inhouse"] * 3 and E.cells("E63")[18]["rule"] == "radio_A_MOON"
     bound = E.scenario({"exp": "E63", "pack": "MB-2", "rule": "bound"})
     assert len(bound.fleet) == E.BOUND_N and {f[1] for f in bound.fleet} == {"MB_LOGI"} and bound.failures is False
@@ -155,3 +156,14 @@ def test_the_radio_layer_cells_run_on_a_pack():
     for rule in E.RADIO:
         row = E.run_one({"exp": "E63", "pack": "MB-2", "rule": rule, "key": f"MB-2;rule={rule}"}, 1)
         assert row["landings"] == 7 and row["delivered_kg"] > 0 and np.isfinite(row["urgent_delay_cens_h"])
+
+
+def test_an_ablation_cell_runs_the_engine_rule_of_that_name_and_records_the_item_masses():
+    cell = {"exp": "E63b", "pack": "MB-3", "rule": "marketplace_no_anticipate", "key": "MB-3;rule=marketplace_no_anticipate"}
+    row = E.run_one(cell, 3)
+    sim, s = _run(B.build(3)[0], dispatch.MECHANISMS["marketplace_no_anticipate"], 3)
+    assert row["km_total"] == s["km_total"] and row["delivered_kg"] == s["delivered_kg"]
+    m = E.item_masses(sim)
+    assert row["filler_max_kg"] == m["filler_max_kg"] and m["single_max_kg"] == 2000.0
+    assert m["items_above_single_kg"] >= sum(c.cls == "pressurized cargo module" for c in sim.all_cargo) > 0
+    assert E._doc("E63b ", "E64  ").startswith("E63b A description") and "E64  " not in E._doc("E63  ", "E63b ")

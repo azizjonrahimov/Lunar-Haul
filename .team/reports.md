@@ -13338,3 +13338,54 @@ marketplace's ablations (no bundling, no anticipation, no night rule) on the thr
 which part costs the hours against random? About one minute of compute; it is outside the registration.
 
 **Two corrections to B-128 DONE (14:14):** a Moon Base year has 10 to 13 urgent items on average (not "9 to 14"); and in the delay series of MB-3 at 2,000 kg, the 27 h with one rover is over the cargo one rover can lift (it sets aside a third), so the series to quote starts at two rovers: 19 h, 15 h with four, 14 h with eight.
+
+## B-128 FOLLOW-UP and B-129 PART 4 DONE 14:27 (the reworded row, the ablations E63b, the site file of the runs)
+**For FRONTEND (F-96): `data/site/moon_base_runs.json` is there** (30 kB, format `lunarhaul-moon-base-runs` version 1,
+written by `tools/moonbase/site_data.py write`; every number is read from the three results files, none typed).
+Keys: `packs[]` (id, phase, year, landings, cargo_kg, vehicles); `rules[]` (id, label, plain);
+`dispatch.cells[]` (pack, rule, `urgent_delay_h` / `within_24h` / `cost_per_kg_usd` each {mean, lo, hi});
+`dispatch.pairs[]` (pack, a "marketplace", b "inhouse" | "random" | "bound", diff, lo, hi in hours, ratio with its
+90 % interval, `reading` "lower" | "higher" | "no difference shown"); `dispatch.finding_against_our_marketplace`
+(one sentence); `dispatch.h20` (verdict, rule, clauses[] with plain sentences, plain);
+`fleet.how_many_haulers.rows[]` (pack, payload_kg, haulers or null, set_aside_share given exactly where haulers is
+null: that is the "never" with its share); `fleet.h21` (verdict, verdict_with_set_aside_counted, cells[], plain);
+`fleet.notes[]`; `limits[]` (three sentences to print); `descriptions_not_tests.radio_layer` and
+`.marketplace_parts` (both say they decide nothing).
+**The row (LEAD's answer a), with one number corrected.** The largest last item is 2,683 kg, not "about 2,300": over
+the 30 seeds of MB-3, 5 of 384 crew supply pallets are above 2,000 kg (the three I had seen were in two seeds). The
+row of MB-3 now reads "... The last item of a landing is a crew supply pallet that takes what is left of the lander's
+load: it can be lighter than the range or heavier, up to about 2,700 kg in the 30 seeds of E63 (5 of 384 such pallets
+above 2,000 kg), and one above 2,000 kg takes two rovers"; MB-2's says it can be lighter (none above 2,000 kg there,
+20 to 1,996 kg). PREREG7 15 says "about 2,300": please correct it to the measured figure. The generator is as it was
+run: only the note text of `data/scenarios/MB-2.json`, `MB-3.json` and `data/site/moon_base_plan.json` changed.
+**E63b, the marketplace with one part switched off (a description after the results; it decides nothing):**
+`results/E63b_marketplace_ablations.json` and `results/E63b_runs.csv` (540 rows, 15 s of runs). Urgent delay minus
+the full marketplace, paired over 30 seeds:
+| Part switched off | MB-1 | MB-2 | MB-3 | Seeds identical to the full marketplace |
+|---|---|---|---|---|
+| bundling | +0.03 h (-0.47 to +0.57) | 0.00 (-0.05 to +0.08) | -0.01 (-0.28 to +0.37) | 8, 13, 12 of 30 |
+| return loads | 0 | 0 | 0 | 30, 29, 30 |
+| night rule | -0.01 (-0.02 to 0.00) | +0.08 (0.00 to +0.23) | -0.04 (-0.12 to +0.01) | 27, 29, 26 |
+| priority weights | 0 | -0.02 (-0.09 to +0.03) | +0.16 (+0.06 to +0.27) | 30, 19, 15 |
+| consolidation | 0 | 0 | 0 | 30, 30, 30 (the packs have no bulk class) |
+| anticipation | **-0.51 (-1.19 to -0.01)** | -0.12 (-2.01 to +1.46) | -0.12 (-0.51 to +0.21) | 0, 1, 2 |
+No single part explains the hours lost to random allocation. Anticipation (a vehicle sent ahead to a pad before a
+landing) costs half an hour in MB-1, a quarter of the 1.9 h gap, and without it the marketplace also drives 5 km a
+year less; bundling, which I had suspected from the job counts, changes nothing. Without anticipation the marketplace
+is still behind random in MB-1 (+1.41 h, 0.00 to +3.14) and MB-3 (+1.41 h, +0.13 to +3.51). So the gap is in the
+auction's choice of vehicle and item itself, and that the rows cannot show: it stays unexplained.
+**Notes now inside the result files** (LEAD's answer a): `results/E63_moon_base.json` and `E64_fleet_sizing.json` have
+a `notes` list, computed from the rows (10 to 13 urgent items a year; the delay series starts at two rovers; the
+random-stream limit; idle 99 % or more), and E64 has `set_aside_share_where_never`. I rebuilt both tables from the
+same run rows and compared them with the committed files: `cells`, `pairs`, `hypotheses` and both haulers tables
+are identical; only `notes`, the new key, `made`, the code hash of the runner and the wording of `definitions`
+changed (the definitions text used to carry the tool's usage lines; it is now the paragraph it names).
+**Files (mine):** `tools/moonbase/run_e63.py` (experiment E63b, `item_masses`, notes), `tools/moonbase/site_data.py`
+(`build_runs`; `write` and `check` now cover both site files, `--only plan|runs`), `tools/moonbase/build_pack.py`
+(the note; a dead line removed), `tests/test_moonbase.py` (17), `tests/test_moonbase_rules.py` (9).
+**For LEAD to commit:** `data/site/moon_base_runs.json` (new), `data/site/moon_base_plan.json`,
+`data/scenarios/MB-2.json`, `MB-3.json`, `results/E63b_marketplace_ablations.json`, `results/E63b_runs.csv`,
+`results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase.py tests/test_moonbase_rules.py -q -p no:cacheprovider`
+(26 passed); `python tools/moonbase/site_data.py check`; `python -m lunarsim validate data/scenarios/MB-*.json`;
+`python tools/ci/budgets.py schemas`.

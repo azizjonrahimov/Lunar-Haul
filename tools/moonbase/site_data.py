@@ -217,6 +217,152 @@ def build() -> dict:
     }
 
 
+OUT_RUNS = os.path.join(ROOT, "data", "site", "moon_base_runs.json")
+RESULT_FILES = {"E63": "E63_moon_base.json", "E63b": "E63b_marketplace_ablations.json", "E64": "E64_fleet_sizing.json"}
+RULES = [("inhouse", "In-house fleets", "each owner moves only its own cargo with its own vehicles"),
+         ("random", "Random allocation", "a free vehicle takes any waiting item it can carry, chosen at random"),
+         ("pooled_greedy", "Pooled, nearest first", "all vehicles serve all owners; each takes the best next item"),
+         ("batched", "Batched assignment", "all vehicles serve all owners; items and vehicles are matched together"),
+         ("marketplace", "Marketplace", "vehicles bid for jobs; loads are bundled and heavy items get a pair"),
+         ("bound", "Bound: twelve haulers, no faults", "the marketplace on a fleet no cargo of the pack can saturate")]
+ABLATION_LABELS = {"no_bundling": "no bundling", "no_backhaul": "no return loads", "no_night": "no night rule",
+                   "no_priority": "no priority weights", "no_consolidate": "no consolidation",
+                   "no_anticipate": "no anticipation"}
+
+
+def _mlh(x, nd):
+    return {"mean": round(x["mean"], nd), "lo": round(x["lo"], nd), "hi": round(x["hi"], nd)}
+
+
+def _pair(r, nd=2):
+    side = "lower" if r["hi"] < 0 else "higher" if r["lo"] > 0 else "no difference shown"
+    return {"diff": round(r["diff"], nd), "lo": round(r["lo"], nd), "hi": round(r["hi"], nd),
+            "ratio": round(r["ratio"], 3), "ratio_lo90": round(r["ratio_lo90"], 3), "ratio_hi90": round(r["ratio_hi90"], 3),
+            "seeds": r["n"], "reading": side}
+
+
+def build_runs() -> dict:
+    """The small file of E63, E63b and E64 for the Moon Base page: every number is read from the results files."""
+    R = {}
+    for k, name in RESULT_FILES.items():
+        with open(os.path.join(ROOT, "results", name), encoding="utf-8") as f:
+            R[k] = json.load(f)
+        if not R[k]["complete"]:
+            raise SystemExit(f"results/{name} is not complete")
+    e63, e63b, e64 = R["E63"], R["E63b"], R["E64"]
+    plan = build()
+    packs = [{"id": p["scenario"]["pack"], "phase": p["phase"], "year": p["scenario"]["year"],
+              "landings": p["scenario"]["landings_in_year"], "cargo_kg": p["scenario"]["cargo_kg_in_year"],
+              "vehicles": len(p["scenario"]["fleet"])} for p in plan["phases"]]
+    ph = {p["id"]: f"Phase {p['phase']}" for p in packs}
+    cells = [{"pack": c["pack"], "rule": c["rule"], "urgent_delay_h": _mlh(c["urgent_delay_cens_h"], 1),
+              "within_24h": _mlh(c["urgent_within24"], 3), "cost_per_kg_usd": _mlh(c["cost_per_kg_usd"], 0),
+              "urgent_never_delivered_per_year": round(c["urgent_undelivered"]["mean"], 2)} for c in e63["cells"]]
+    pairs = []
+    for pack, v in e63["pairs"].items():
+        for key, other in (("marketplace_minus_inhouse", "inhouse"), ("marketplace_minus_random", "random"),
+                           ("marketplace_minus_bound", "bound")):
+            pairs.append({"pack": pack, "a": "marketplace", "b": other, "unit": "h", **_pair(v[key])})
+    by = {(q["pack"], q["b"]): q for q in pairs}
+    h20 = e63["hypotheses"]["H20"]
+    clauses = []
+    for pack in ("MB-2", "MB-3"):
+        q = by[(pack, "inhouse")]
+        clauses.append({"pack": pack, "clause": "a", "supported": h20["by_pack"][pack]["supported"],
+                        "plain": f"{ph[pack]}: with the marketplace urgent cargo waits {abs(q['diff']):.1f} h "
+                                 f"{'less' if q['diff'] < 0 else 'more'} than with in-house fleets "
+                                 f"(95 % interval {q['lo']:+.1f} to {q['hi']:+.1f} h)."})
+    q = by[("MB-1", "inhouse")]
+    clauses.append({"pack": "MB-1", "clause": "b", "supported": h20["by_pack"]["MB-1"]["supported"],
+                    "plain": f"{ph['MB-1']}: we expected the two to be equal within 10 %. The marketplace is "
+                             f"{abs(100 * q['ratio']):.0f} % {'faster' if q['ratio'] < 0 else 'slower'} (90 % interval "
+                             f"{100 * q['ratio_lo90']:+.0f} % to {100 * q['ratio_hi90']:+.0f} %), so they are "
+                             f"{'equal within 10 %' if h20['by_pack']['MB-1']['supported'] else 'not equal'}."})
+    rand = [by[(p["id"], "random")] for p in packs]
+    words = {"lower": "the marketplace is faster", "higher": "random allocation is faster",
+             "no difference shown": "no difference shown"}
+    against = ("Against our own marketplace: a vehicle that takes a random item it can carry is as fast or faster. "
+               + " ".join(f"{ph[q['pack']]}: {words[q['reading']]} ({q['diff']:+.1f} h, {q['lo']:+.1f} to {q['hi']:+.1f})."
+                          for q in rand))
+    # the stricter table: backlog bounded and nothing set aside
+    need, never = e64["smallest_fleet_that_keeps_up_and_lifts_everything"], e64["set_aside_share_where_never"]["by_pack"]
+    payloads = sorted({c["payload_kg"] for c in e64["cells"]})
+    table = [{"pack": p["id"], "payload_kg": kg, "haulers": need[p["id"]][str(kg)],
+              "set_aside_share": None if never[p["id"]][str(kg)] is None else round(never[p["id"]][str(kg)], 3)}
+             for p in packs for kg in payloads]
+    h21 = e64["hypotheses"]["H21"]
+
+    def slope(c, key):
+        return _mlh(c[key], 2)
+    h21_cells = [{"payload_kg": int(k), "haulers": c["n"], "backlog_slope_kg_per_day": slope(c, "backlog_slope_kg_day"),
+                  "with_set_aside_cargo_kg_per_day": slope(c, "backlog_all_slope_kg_day"),
+                  "set_aside_share": round(c["set_aside_share"]["mean"], 3),
+                  "keeps_up": c["backlog_slope_kg_day"]["lo"] <= 0.0,
+                  "keeps_up_with_set_aside_counted": h21["second_reading"]["by_payload"][k]}
+                 for k, c in h21["cells"].items()]
+    main = next(c for c in h21_cells if c["payload_kg"] == 2000)
+    light = next(c for c in h21_cells if c["payload_kg"] == 1500)
+    s_main, s_light = main["backlog_slope_kg_per_day"], light["with_set_aside_cargo_kg_per_day"]
+    h21_plain = (f"{h21['verdict'].capitalize()}, read both ways. Four haulers of 2,000 kg keep up with Phase 3's cargo: "
+                 f"the cargo waiting at the landers changes by {s_main['mean']:+.2f} kg a day over the last nine months "
+                 f"(95 % interval {s_main['lo']:+.2f} to {s_main['hi']:+.2f}) and nothing is too heavy for them. "
+                 f"Four haulers of 1,500 kg {'keep up' if light['keeps_up_with_set_aside_counted'] else 'fail'} when "
+                 f"the cargo they cannot lift is counted: {100 * light['set_aside_share']:.0f} % of the year's cargo "
+                 f"is too heavy for a pair of them, and with it the waiting cargo grows by {s_light['mean']:.1f} kg a "
+                 f"day ({s_light['lo']:.1f} to {s_light['hi']:.1f}).")
+    m3 = e63b["item_masses"]["MB-3"]
+    last = m3["last_item_of_a_landing"]
+    limits = [
+        e63["notes"][1],
+        f"The last item of a landing takes what is left of the lander's load. In Phase 3 that item was as heavy as "
+        f"{last['max_kg']:,.0f} kg ({last['above_one_vehicle']} of {last['items']} such items in {m3['seeds']} seeds "
+        f"were above the {m3['one_vehicle_lifts_kg']:,.0f} kg one rover lifts); with the cargo modules this is why "
+        f"Phase 3 needs two rovers of 2,000 kg and not one.",
+        e63["notes"][2] + " " + e63["notes"][0],
+    ]
+    abl = []
+    for c in e63b["cells"]:
+        if c["rule"] == "marketplace":
+            continue
+        key = c["rule"].replace("marketplace_", "")
+        abl.append({"pack": c["pack"], "switched_off": key, "label": ABLATION_LABELS[key],
+                    "seeds_identical_to_the_full_marketplace": c["seeds_identical_to_the_full_marketplace"],
+                    "minus_full_marketplace_h": _pair(c["minus_full_marketplace"]["urgent_delay_cens_h"]),
+                    "minus_random_h": _pair(c["minus_random"]["urgent_delay_cens_h"])})
+    radio = [{"pack": pack, "owners_alone_h": _mlh(v["owners_alone_on_the_moon"]["urgent_delay_cens_h"], 1),
+              "robots_auction_h": _mlh(v["robots_auction"]["urgent_delay_cens_h"], 1),
+              "auction_minus_owners_alone_h": _pair(v["auction_minus_owners_alone"])}
+             for pack, v in e63["radio_layer_description"]["by_pack"].items()]
+    return {
+        "format": "lunarhaul-moon-base-runs", "version": 1, "made_by": "tools/moonbase/site_data.py",
+        "sources": {k: {"file": f"results/{RESULT_FILES[k]}", "made": R[k]["made"], "code": R[k]["code"]} for k in R},
+        "note": "Every number here is read from the three results files. One simulated year of each phase, 30 seeds, "
+                "the same seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line "
+                "says 90 %. Urgent delay is the mean wait of urgent cargo from ready at the lander to delivered; an "
+                "urgent item never delivered counts as waiting to the end of the year.",
+        "packs": packs,
+        "rules": [{"id": i, "label": lab, "plain": plain} for i, lab, plain in RULES],
+        "dispatch": {"experiment": "E63", "cells": cells, "pairs": pairs,
+                     "finding_against_our_marketplace": against,
+                     "h20": {"verdict": h20["verdict"], "rule": h20["rule"], "clauses": clauses,
+                             "plain": {"supported": "Supported.", "partly": "Partly supported: ",
+                                       "not supported": "Not supported: "}[h20["verdict"]]
+                             + " ".join(c["plain"] for c in clauses)}},
+        "fleet": {"experiment": "E64", "rule": "marketplace", "payloads_kg": payloads,
+                  "how_many_haulers": {"what": "the smallest fleet whose waiting cargo does not grow over the year AND "
+                                       "that can lift every item (a pair lifts twice the payload). haulers null = no "
+                                       "fleet of up to eight: set_aside_share is then the share of the year's cargo "
+                                       "too heavy for a pair", "rows": table},
+                  "h21": {"verdict": h21["verdict"], "verdict_with_set_aside_counted": h21["second_reading"]["verdict"],
+                          "rule": h21["rule"], "cells": h21_cells, "plain": h21_plain},
+                  "notes": e64["notes"]},
+        "limits": limits,
+        "descriptions_not_tests": {
+            "radio_layer": {"what": e63["radio_layer_description"]["what"], "rows": radio},
+            "marketplace_parts": {"what": e63b["status"], "rows": abl}},
+    }
+
+
 def _dump(d) -> str:
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
 
@@ -224,15 +370,22 @@ def _dump(d) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["write", "check"])
+    ap.add_argument("--only", choices=["plan", "runs"])
     a = ap.parse_args()
-    text = _dump(build())
-    if a.cmd == "write":
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
-        print(f"{os.path.relpath(OUT, ROOT)}: {len(text.encode('utf-8')) / 1024:.1f} kB")
-    else:
-        with open(OUT, encoding="utf-8") as f:
-            same = f.read() == text
-        print("the file on disk is what the generator writes" if same else "the file on disk DIFFERS from the generator")
-        sys.exit(0 if same else 1)
+    bad = 0
+    for name, out, fn in (("plan", OUT, build), ("runs", OUT_RUNS, build_runs)):
+        if a.only and a.only != name:
+            continue
+        text = _dump(fn())
+        if a.cmd == "write":
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(out, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+            print(f"{os.path.relpath(out, ROOT)}: {len(text.encode('utf-8')) / 1024:.1f} kB")
+        else:
+            with open(out, encoding="utf-8") as f:
+                same = f.read() == text
+            print(f"{os.path.relpath(out, ROOT)}: " + ("the file on disk is what the generator writes" if same
+                                                        else "the file on disk DIFFERS from the generator"))
+            bad += not same
+    sys.exit(1 if bad else 0)

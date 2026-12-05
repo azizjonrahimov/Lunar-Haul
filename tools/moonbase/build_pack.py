@@ -347,9 +347,14 @@ def build(phase: int):
                           note={1: "NASA prints '10kg' for the first unloading demonstration and '100s of kg' for the "
                                 "Phase 1 gap; pallets come 'at the beginning of phase two'",
                                 2: "pallets of up to about 2,000 kg (cargo and carrier); '0.5 to 1.5 metric tons' of "
-                                "logistics. How a lander's load divides into pallets is ours",
+                                "logistics. How a lander's load divides into pallets is ours. The last item of "
+                                "a landing is a crew supply pallet that takes what is left of the lander's load: it "
+                                "can be lighter than the range",
                                 3: "pallets as in Phase 2 and pressurized cargo modules of about 4,000 kg, which take "
-                                "two logistics rovers together"}[phase]),
+                                "two logistics rovers together. The last item of a landing is a crew supply pallet "
+                                "that takes what is left of the lander's load: it can be lighter than the range or "
+                                "heavier, up to about 2,700 kg in the 30 seeds of E63 (5 of 384 such pallets above "
+                                "2,000 kg), and one above 2,000 kg takes two rovers"}[phase]),
         "cargo_class_shares": Q({x["label"]: x["share"] for x in cargo}, "1", "Assumed", ["NONE"], "engine (mb.cargo)",
                                 sweep="each share +/- 0.15, renormalised"),
         "owners_cargo_shares": Q(c["shares"], "1", "Assumed", ["NONE"], "engine (cargo_owners)",
@@ -486,7 +491,6 @@ def cmd_run(seed, max_s):
         by = {}
         for _, lt, _pad in sim.landing_schedule:
             by[lt.name] = by.get(lt.name, 0) + 1
-        landed = [x for x in sim.cargo if not getattr(x, "is_bulk", False)] if hasattr(sim, "cargo") else []
         keep = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in s.items()
                 if k in WANT or k.startswith("p5_heavy")}
         print(f"{sc.name} seed {seed}: {time.time() - t:.1f} s, peak {peak_mb():.0f} MB, "

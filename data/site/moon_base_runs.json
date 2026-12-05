@@ -1,0 +1,1339 @@
+{
+ "format": "lunarhaul-moon-base-runs",
+ "version": 1,
+ "made_by": "tools/moonbase/site_data.py",
+ "sources": {
+  "E63": {
+   "file": "results/E63_moon_base.json",
+   "made": "2026-12-05 14:25:21",
+   "code": {
+    "run_e63.py": "4be63f16d68d",
+    "rules.py": "9697fa1d61f6",
+    "build_pack.py": "ec134a34481d",
+    "lunarsim": "384a2d0330957134"
+   }
+  },
+  "E63b": {
+   "file": "results/E63b_marketplace_ablations.json",
+   "made": "2026-12-05 14:25:29",
+   "code": {
+    "run_e63.py": "4be63f16d68d",
+    "rules.py": "9697fa1d61f6",
+    "build_pack.py": "ec134a34481d",
+    "lunarsim": "384a2d0330957134"
+   }
+  },
+  "E64": {
+   "file": "results/E64_fleet_sizing.json",
+   "made": "2026-12-05 14:25:45",
+   "code": {
+    "run_e63.py": "4be63f16d68d",
+    "rules.py": "9697fa1d61f6",
+    "build_pack.py": "ec134a34481d",
+    "lunarsim": "384a2d0330957134"
+   }
+  }
+ },
+ "note": "Every number here is read from the three results files. One simulated year of each phase, 30 seeds, the same seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line says 90 %. Urgent delay is the mean wait of urgent cargo from ready at the lander to delivered; an urgent item never delivered counts as waiting to the end of the year.",
+ "packs": [
+  {
+   "id": "MB-1",
+   "phase": 1,
+   "year": 2028,
+   "landings": 10,
+   "cargo_kg": 1333.3,
+   "vehicles": 2
+  },
+  {
+   "id": "MB-2",
+   "phase": 2,
+   "year": 2031,
+   "landings": 7,
+   "cargo_kg": 15000.0,
+   "vehicles": 6
+  },
+  {
+   "id": "MB-3",
+   "phase": 3,
+   "year": 2035,
+   "landings": 7,
+   "cargo_kg": 37500.0,
+   "vehicles": 4
+  }
+ ],
+ "rules": [
+  {
+   "id": "inhouse",
+   "label": "In-house fleets",
+   "plain": "each owner moves only its own cargo with its own vehicles"
+  },
+  {
+   "id": "random",
+   "label": "Random allocation",
+   "plain": "a free vehicle takes any waiting item it can carry, chosen at random"
+  },
+  {
+   "id": "pooled_greedy",
+   "label": "Pooled, nearest first",
+   "plain": "all vehicles serve all owners; each takes the best next item"
+  },
+  {
+   "id": "batched",
+   "label": "Batched assignment",
+   "plain": "all vehicles serve all owners; items and vehicles are matched together"
+  },
+  {
+   "id": "marketplace",
+   "label": "Marketplace",
+   "plain": "vehicles bid for jobs; loads are bundled and heavy items get a pair"
+  },
+  {
+   "id": "bound",
+   "label": "Bound: twelve haulers, no faults",
+   "plain": "the marketplace on a fleet no cargo of the pack can saturate"
+  }
+ ],
+ "dispatch": {
+  "experiment": "E63",
+  "cells": [
+   {
+    "pack": "MB-1",
+    "rule": "inhouse",
+    "urgent_delay_h": {
+     "mean": 21.1,
+     "lo": 17.4,
+     "hi": 25.3
+    },
+    "within_24h": {
+     "mean": 0.702,
+     "lo": 0.637,
+     "hi": 0.762
+    },
+    "cost_per_kg_usd": {
+     "mean": 65873.0,
+     "lo": 61726.0,
+     "hi": 71066.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-1",
+    "rule": "random",
+    "urgent_delay_h": {
+     "mean": 14.4,
+     "lo": 11.1,
+     "hi": 18.2
+    },
+    "within_24h": {
+     "mean": 0.823,
+     "lo": 0.771,
+     "hi": 0.871
+    },
+    "cost_per_kg_usd": {
+     "mean": 69903.0,
+     "lo": 61193.0,
+     "hi": 84004.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-1",
+    "rule": "pooled_greedy",
+    "urgent_delay_h": {
+     "mean": 15.4,
+     "lo": 12.0,
+     "hi": 19.1
+    },
+    "within_24h": {
+     "mean": 0.817,
+     "lo": 0.765,
+     "hi": 0.864
+    },
+    "cost_per_kg_usd": {
+     "mean": 64594.0,
+     "lo": 60225.0,
+     "hi": 69910.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-1",
+    "rule": "batched",
+    "urgent_delay_h": {
+     "mean": 15.4,
+     "lo": 12.0,
+     "hi": 19.0
+    },
+    "within_24h": {
+     "mean": 0.817,
+     "lo": 0.764,
+     "hi": 0.864
+    },
+    "cost_per_kg_usd": {
+     "mean": 64594.0,
+     "lo": 60233.0,
+     "hi": 69873.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-1",
+    "rule": "marketplace",
+    "urgent_delay_h": {
+     "mean": 16.3,
+     "lo": 12.7,
+     "hi": 20.3
+    },
+    "within_24h": {
+     "mean": 0.807,
+     "lo": 0.754,
+     "hi": 0.856
+    },
+    "cost_per_kg_usd": {
+     "mean": 63390.0,
+     "lo": 59442.0,
+     "hi": 68401.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-1",
+    "rule": "bound",
+    "urgent_delay_h": {
+     "mean": 13.2,
+     "lo": 9.6,
+     "hi": 17.1
+    },
+    "within_24h": {
+     "mean": 0.855,
+     "lo": 0.803,
+     "hi": 0.901
+    },
+    "cost_per_kg_usd": {
+     "mean": 395145.0,
+     "lo": 369502.0,
+     "hi": 422604.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-2",
+    "rule": "inhouse",
+    "urgent_delay_h": {
+     "mean": 18.8,
+     "lo": 13.9,
+     "hi": 24.3
+    },
+    "within_24h": {
+     "mean": 0.759,
+     "lo": 0.694,
+     "hi": 0.82
+    },
+    "cost_per_kg_usd": {
+     "mean": 15912.0,
+     "lo": 15472.0,
+     "hi": 16352.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-2",
+    "rule": "random",
+    "urgent_delay_h": {
+     "mean": 14.2,
+     "lo": 9.7,
+     "hi": 19.3
+    },
+    "within_24h": {
+     "mean": 0.837,
+     "lo": 0.772,
+     "hi": 0.895
+    },
+    "cost_per_kg_usd": {
+     "mean": 16285.0,
+     "lo": 15659.0,
+     "hi": 16966.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-2",
+    "rule": "pooled_greedy",
+    "urgent_delay_h": {
+     "mean": 13.7,
+     "lo": 9.1,
+     "hi": 18.9
+    },
+    "within_24h": {
+     "mean": 0.833,
+     "lo": 0.766,
+     "hi": 0.895
+    },
+    "cost_per_kg_usd": {
+     "mean": 17587.0,
+     "lo": 16114.0,
+     "hi": 19629.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-2",
+    "rule": "batched",
+    "urgent_delay_h": {
+     "mean": 13.9,
+     "lo": 9.5,
+     "hi": 19.0
+    },
+    "within_24h": {
+     "mean": 0.826,
+     "lo": 0.759,
+     "hi": 0.888
+    },
+    "cost_per_kg_usd": {
+     "mean": 17604.0,
+     "lo": 16076.0,
+     "hi": 19703.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-2",
+    "rule": "marketplace",
+    "urgent_delay_h": {
+     "mean": 13.8,
+     "lo": 9.3,
+     "hi": 18.9
+    },
+    "within_24h": {
+     "mean": 0.834,
+     "lo": 0.768,
+     "hi": 0.894
+    },
+    "cost_per_kg_usd": {
+     "mean": 15844.0,
+     "lo": 15329.0,
+     "hi": 16392.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-2",
+    "rule": "bound",
+    "urgent_delay_h": {
+     "mean": 13.9,
+     "lo": 9.5,
+     "hi": 18.9
+    },
+    "within_24h": {
+     "mean": 0.837,
+     "lo": 0.772,
+     "hi": 0.895
+    },
+    "cost_per_kg_usd": {
+     "mean": 32046.0,
+     "lo": 31002.0,
+     "hi": 33124.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-3",
+    "rule": "inhouse",
+    "urgent_delay_h": {
+     "mean": 37.5,
+     "lo": 18.7,
+     "hi": 64.1
+    },
+    "within_24h": {
+     "mean": 0.735,
+     "lo": 0.676,
+     "hi": 0.792
+    },
+    "cost_per_kg_usd": {
+     "mean": 5597.0,
+     "lo": 5132.0,
+     "hi": 6122.0
+    },
+    "urgent_never_delivered_per_year": 0.07
+   },
+   {
+    "pack": "MB-3",
+    "rule": "random",
+    "urgent_delay_h": {
+     "mean": 13.8,
+     "lo": 10.0,
+     "hi": 17.8
+    },
+    "within_24h": {
+     "mean": 0.833,
+     "lo": 0.77,
+     "hi": 0.891
+    },
+    "cost_per_kg_usd": {
+     "mean": 4465.0,
+     "lo": 4261.0,
+     "hi": 4715.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-3",
+    "rule": "pooled_greedy",
+    "urgent_delay_h": {
+     "mean": 14.8,
+     "lo": 11.0,
+     "hi": 18.9
+    },
+    "within_24h": {
+     "mean": 0.823,
+     "lo": 0.764,
+     "hi": 0.88
+    },
+    "cost_per_kg_usd": {
+     "mean": 4520.0,
+     "lo": 4330.0,
+     "hi": 4739.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-3",
+    "rule": "batched",
+    "urgent_delay_h": {
+     "mean": 14.6,
+     "lo": 10.9,
+     "hi": 18.5
+    },
+    "within_24h": {
+     "mean": 0.83,
+     "lo": 0.772,
+     "hi": 0.884
+    },
+    "cost_per_kg_usd": {
+     "mean": 4390.0,
+     "lo": 4236.0,
+     "hi": 4573.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-3",
+    "rule": "marketplace",
+    "urgent_delay_h": {
+     "mean": 15.3,
+     "lo": 11.4,
+     "hi": 19.3
+    },
+    "within_24h": {
+     "mean": 0.819,
+     "lo": 0.759,
+     "hi": 0.877
+    },
+    "cost_per_kg_usd": {
+     "mean": 4329.0,
+     "lo": 4196.0,
+     "hi": 4482.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   },
+   {
+    "pack": "MB-3",
+    "rule": "bound",
+    "urgent_delay_h": {
+     "mean": 13.0,
+     "lo": 9.5,
+     "hi": 16.7
+    },
+    "within_24h": {
+     "mean": 0.838,
+     "lo": 0.779,
+     "hi": 0.894
+    },
+    "cost_per_kg_usd": {
+     "mean": 13164.0,
+     "lo": 12535.0,
+     "hi": 13944.0
+    },
+    "urgent_never_delivered_per_year": 0.0
+   }
+  ],
+  "pairs": [
+   {
+    "pack": "MB-1",
+    "a": "marketplace",
+    "b": "inhouse",
+    "unit": "h",
+    "diff": -4.81,
+    "lo": -7.1,
+    "hi": -2.36,
+    "ratio": -0.227,
+    "ratio_lo90": -0.317,
+    "ratio_hi90": -0.135,
+    "seeds": 30,
+    "reading": "lower"
+   },
+   {
+    "pack": "MB-1",
+    "a": "marketplace",
+    "b": "random",
+    "unit": "h",
+    "diff": 1.92,
+    "lo": 0.36,
+    "hi": 3.82,
+    "ratio": 0.133,
+    "ratio_lo90": 0.037,
+    "ratio_hi90": 0.258,
+    "seeds": 30,
+    "reading": "higher"
+   },
+   {
+    "pack": "MB-1",
+    "a": "marketplace",
+    "b": "bound",
+    "unit": "h",
+    "diff": 3.19,
+    "lo": 1.71,
+    "hi": 4.77,
+    "ratio": 0.242,
+    "ratio_lo90": 0.137,
+    "ratio_hi90": 0.385,
+    "seeds": 30,
+    "reading": "higher"
+   },
+   {
+    "pack": "MB-2",
+    "a": "marketplace",
+    "b": "inhouse",
+    "unit": "h",
+    "diff": -4.96,
+    "lo": -6.9,
+    "hi": -3.27,
+    "ratio": -0.264,
+    "ratio_lo90": -0.354,
+    "ratio_hi90": -0.192,
+    "seeds": 30,
+    "reading": "lower"
+   },
+   {
+    "pack": "MB-2",
+    "a": "marketplace",
+    "b": "random",
+    "unit": "h",
+    "diff": -0.38,
+    "lo": -1.78,
+    "hi": 1.17,
+    "ratio": -0.027,
+    "ratio_lo90": -0.112,
+    "ratio_hi90": 0.07,
+    "seeds": 30,
+    "reading": "no difference shown"
+   },
+   {
+    "pack": "MB-2",
+    "a": "marketplace",
+    "b": "bound",
+    "unit": "h",
+    "diff": -0.05,
+    "lo": -0.77,
+    "hi": 0.41,
+    "ratio": -0.003,
+    "ratio_lo90": -0.05,
+    "ratio_hi90": 0.028,
+    "seeds": 30,
+    "reading": "no difference shown"
+   },
+   {
+    "pack": "MB-3",
+    "a": "marketplace",
+    "b": "inhouse",
+    "unit": "h",
+    "diff": -22.19,
+    "lo": -49.29,
+    "hi": -3.83,
+    "ratio": -0.592,
+    "ratio_lo90": -0.75,
+    "ratio_hi90": -0.234,
+    "seeds": 30,
+    "reading": "lower"
+   },
+   {
+    "pack": "MB-3",
+    "a": "marketplace",
+    "b": "random",
+    "unit": "h",
+    "diff": 1.53,
+    "lo": 0.25,
+    "hi": 3.6,
+    "ratio": 0.112,
+    "ratio_lo90": 0.024,
+    "ratio_hi90": 0.258,
+    "seeds": 30,
+    "reading": "higher"
+   },
+   {
+    "pack": "MB-3",
+    "a": "marketplace",
+    "b": "bound",
+    "unit": "h",
+    "diff": 2.28,
+    "lo": 1.07,
+    "hi": 3.84,
+    "ratio": 0.175,
+    "ratio_lo90": 0.094,
+    "ratio_hi90": 0.293,
+    "seeds": 30,
+    "reading": "higher"
+   }
+  ],
+  "finding_against_our_marketplace": "Against our own marketplace: a vehicle that takes a random item it can carry is as fast or faster. Phase 1: random allocation is faster (+1.9 h, +0.4 to +3.8). Phase 2: no difference shown (-0.4 h, -1.8 to +1.2). Phase 3: random allocation is faster (+1.5 h, +0.2 to +3.6).",
+  "h20": {
+   "verdict": "partly",
+   "rule": "(a) in MB-2 and in MB-3 the marketplace's mean delay of urgent cargo is below that of in-house fleets (paired 95 % interval below 0); (b) in MB-1 the two are equal within +-10 % (TOST). Secondary, reported and not tested: the marketplace against random allocation.",
+   "clauses": [
+    {
+     "pack": "MB-2",
+     "clause": "a",
+     "supported": true,
+     "plain": "Phase 2: with the marketplace urgent cargo waits 5.0 h less than with in-house fleets (95 % interval -6.9 to -3.3 h)."
+    },
+    {
+     "pack": "MB-3",
+     "clause": "a",
+     "supported": true,
+     "plain": "Phase 3: with the marketplace urgent cargo waits 22.2 h less than with in-house fleets (95 % interval -49.3 to -3.8 h)."
+    },
+    {
+     "pack": "MB-1",
+     "clause": "b",
+     "supported": false,
+     "plain": "Phase 1: we expected the two to be equal within 10 %. The marketplace is 23 % faster (90 % interval -32 % to -14 %), so they are not equal."
+    }
+   ],
+   "plain": "Partly supported: Phase 2: with the marketplace urgent cargo waits 5.0 h less than with in-house fleets (95 % interval -6.9 to -3.3 h). Phase 3: with the marketplace urgent cargo waits 22.2 h less than with in-house fleets (95 % interval -49.3 to -3.8 h). Phase 1: we expected the two to be equal within 10 %. The marketplace is 23 % faster (90 % interval -32 % to -14 %), so they are not equal."
+  }
+ },
+ "fleet": {
+  "experiment": "E64",
+  "rule": "marketplace",
+  "payloads_kg": [
+   800,
+   1500,
+   2000,
+   3000,
+   4000
+  ],
+  "how_many_haulers": {
+   "what": "the smallest fleet whose waiting cargo does not grow over the year AND that can lift every item (a pair lifts twice the payload). haulers null = no fleet of up to eight: set_aside_share is then the share of the year's cargo too heavy for a pair",
+   "rows": [
+    {
+     "pack": "MB-1",
+     "payload_kg": 800,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-1",
+     "payload_kg": 1500,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-1",
+     "payload_kg": 2000,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-1",
+     "payload_kg": 3000,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-1",
+     "payload_kg": 4000,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-2",
+     "payload_kg": 800,
+     "haulers": null,
+     "set_aside_share": 0.314
+    },
+    {
+     "pack": "MB-2",
+     "payload_kg": 1500,
+     "haulers": 2,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-2",
+     "payload_kg": 2000,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-2",
+     "payload_kg": 3000,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-2",
+     "payload_kg": 4000,
+     "haulers": 1,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-3",
+     "payload_kg": 800,
+     "haulers": null,
+     "set_aside_share": 0.585
+    },
+    {
+     "pack": "MB-3",
+     "payload_kg": 1500,
+     "haulers": null,
+     "set_aside_share": 0.321
+    },
+    {
+     "pack": "MB-3",
+     "payload_kg": 2000,
+     "haulers": 2,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-3",
+     "payload_kg": 3000,
+     "haulers": 2,
+     "set_aside_share": null
+    },
+    {
+     "pack": "MB-3",
+     "payload_kg": 4000,
+     "haulers": 1,
+     "set_aside_share": null
+    }
+   ]
+  },
+  "h21": {
+   "verdict": "supported",
+   "verdict_with_set_aside_counted": "supported",
+   "rule": "in MB-3 with four haulers of 2,000 kg the backlog at the landers does not grow over the year: the 95 % interval of the fitted slope over the last nine months includes 0 or lies below it; 1,500 kg and 4,000 kg are reported beside it",
+   "cells": [
+    {
+     "payload_kg": 1500,
+     "haulers": 4,
+     "backlog_slope_kg_per_day": {
+      "mean": 0.11,
+      "lo": -0.11,
+      "hi": 0.36
+     },
+     "with_set_aside_cargo_kg_per_day": {
+      "mean": 34.5,
+      "lo": 27.19,
+      "hi": 41.94
+     },
+     "set_aside_share": 0.33,
+     "keeps_up": true,
+     "keeps_up_with_set_aside_counted": false
+    },
+    {
+     "payload_kg": 2000,
+     "haulers": 4,
+     "backlog_slope_kg_per_day": {
+      "mean": 0.24,
+      "lo": -0.17,
+      "hi": 0.67
+     },
+     "with_set_aside_cargo_kg_per_day": {
+      "mean": 0.24,
+      "lo": -0.17,
+      "hi": 0.67
+     },
+     "set_aside_share": 0.0,
+     "keeps_up": true,
+     "keeps_up_with_set_aside_counted": true
+    },
+    {
+     "payload_kg": 4000,
+     "haulers": 4,
+     "backlog_slope_kg_per_day": {
+      "mean": 0.17,
+      "lo": -0.19,
+      "hi": 0.54
+     },
+     "with_set_aside_cargo_kg_per_day": {
+      "mean": 0.17,
+      "lo": -0.19,
+      "hi": 0.54
+     },
+     "set_aside_share": 0.0,
+     "keeps_up": true,
+     "keeps_up_with_set_aside_counted": true
+    }
+   ],
+   "plain": "Supported, read both ways. Four haulers of 2,000 kg keep up with Phase 3's cargo: the cargo waiting at the landers changes by +0.24 kg a day over the last nine months (95 % interval -0.17 to +0.67) and nothing is too heavy for them. Four haulers of 1,500 kg fail when the cargo they cannot lift is counted: 33 % of the year's cargo is too heavy for a pair of them, and with it the waiting cargo grows by 34.5 kg a day (27.2 to 41.9)."
+  },
+  "notes": [
+   "What more haulers buy is delay, not backlog. MB-3 at 2,000 kg: urgent delay 19 h with 2, 15 h with 4, 14 h with 8. The series starts at two rovers: one rover sets aside 33 % of the cargo, and its delay is over the rest only.",
+   "By the backlog rule alone every cell passes, because a fleet too light for the cargo keeps up with what it can lift: read smallest_fleet_that_keeps_up only beside set_aside_share. The table to show is smallest_fleet_that_keeps_up_and_lifts_everything.",
+   "The yearly cargo of each pack is an upper bound of our reading of NASA's numbers (PREREG7 13.1)."
+  ]
+ },
+ "limits": [
+  "Landing outcomes and faults come from the operations random stream, which the rules use in a different order: the cargo lost in failed landings differs a little between rules in the same seed (delivered cargo in MB-1: 1,407 to 1,461 kg by rule). Landings, manifests and masses are identical.",
+  "The last item of a landing takes what is left of the lander's load. In Phase 3 that item was as heavy as 2,683 kg (5 of 384 such items in 30 seeds were above the 2,000 kg one rover lifts); with the cargo modules this is why Phase 3 needs two rovers of 2,000 kg and not one.",
+  "No radio layer, no road closures and no darkness rule in the six rules; the vehicles are idle 99 % of the year or more. A Moon Base year has 10 to 13 urgent items on average (by pack and rule), so every interval on the urgent delay is wide."
+ ],
+ "descriptions_not_tests": {
+  "radio_layer": {
+   "what": "described, not tested (PREREG7 section 14): the radio-layer pair of the earlier papers with E40's settings: owners alone, decided on the Moon over each owner's own mesh (A_MOON, own-owner pairs), against the robots' auction over the shared mesh with message loss 0.10 (C_AUCTION); start year 2028 + seed mod 4; same packs, seeds and outcomes",
+   "rows": [
+    {
+     "pack": "MB-1",
+     "owners_alone_h": {
+      "mean": 24.8,
+      "lo": 18.7,
+      "hi": 32.4
+     },
+     "robots_auction_h": {
+      "mean": 15.5,
+      "lo": 11.9,
+      "hi": 19.6
+     },
+     "auction_minus_owners_alone_h": {
+      "diff": -9.28,
+      "lo": -14.23,
+      "hi": -5.29,
+      "ratio": -0.374,
+      "ratio_lo90": -0.455,
+      "ratio_hi90": -0.276,
+      "seeds": 30,
+      "reading": "lower"
+     }
+    },
+    {
+     "pack": "MB-2",
+     "owners_alone_h": {
+      "mean": 25.6,
+      "lo": 18.8,
+      "hi": 33.1
+     },
+     "robots_auction_h": {
+      "mean": 14.8,
+      "lo": 10.1,
+      "hi": 19.9
+     },
+     "auction_minus_owners_alone_h": {
+      "diff": -10.77,
+      "lo": -16.25,
+      "hi": -6.04,
+      "ratio": -0.421,
+      "ratio_lo90": -0.539,
+      "ratio_hi90": -0.302,
+      "seeds": 30,
+      "reading": "lower"
+     }
+    },
+    {
+     "pack": "MB-3",
+     "owners_alone_h": {
+      "mean": 44.9,
+      "lo": 25.6,
+      "hi": 72.3
+     },
+     "robots_auction_h": {
+      "mean": 14.8,
+      "lo": 10.9,
+      "hi": 18.8
+     },
+     "auction_minus_owners_alone_h": {
+      "diff": -30.12,
+      "lo": -56.96,
+      "hi": -11.52,
+      "ratio": -0.671,
+      "ratio_lo90": -0.784,
+      "ratio_hi90": -0.465,
+      "seeds": 30,
+      "reading": "lower"
+     }
+    }
+   ]
+  },
+  "marketplace_parts": {
+   "what": "A description made after the results of E63 (PREREG7 section 15.2). It decides nothing: no hypothesis is tested here and no value of E63 or E64 changes.",
+   "rows": [
+    {
+     "pack": "MB-1",
+     "switched_off": "no_bundling",
+     "label": "no bundling",
+     "seeds_identical_to_the_full_marketplace": 8,
+     "minus_full_marketplace_h": {
+      "diff": 0.03,
+      "lo": -0.47,
+      "hi": 0.57,
+      "ratio": 0.002,
+      "ratio_lo90": -0.023,
+      "ratio_hi90": 0.029,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.95,
+      "lo": 0.35,
+      "hi": 3.91,
+      "ratio": 0.135,
+      "ratio_lo90": 0.037,
+      "ratio_hi90": 0.262,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-1",
+     "switched_off": "no_backhaul",
+     "label": "no return loads",
+     "seeds_identical_to_the_full_marketplace": 30,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.92,
+      "lo": 0.37,
+      "hi": 3.87,
+      "ratio": 0.133,
+      "ratio_lo90": 0.038,
+      "ratio_hi90": 0.26,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-1",
+     "switched_off": "no_night",
+     "label": "no night rule",
+     "seeds_identical_to_the_full_marketplace": 27,
+     "minus_full_marketplace_h": {
+      "diff": -0.01,
+      "lo": -0.02,
+      "hi": 0.0,
+      "ratio": -0.0,
+      "ratio_lo90": -0.001,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.91,
+      "lo": 0.36,
+      "hi": 3.84,
+      "ratio": 0.132,
+      "ratio_lo90": 0.038,
+      "ratio_hi90": 0.259,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-1",
+     "switched_off": "no_priority",
+     "label": "no priority weights",
+     "seeds_identical_to_the_full_marketplace": 30,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.92,
+      "lo": 0.36,
+      "hi": 3.84,
+      "ratio": 0.133,
+      "ratio_lo90": 0.038,
+      "ratio_hi90": 0.258,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-1",
+     "switched_off": "no_consolidate",
+     "label": "no consolidation",
+     "seeds_identical_to_the_full_marketplace": 30,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.92,
+      "lo": 0.36,
+      "hi": 3.83,
+      "ratio": 0.133,
+      "ratio_lo90": 0.037,
+      "ratio_hi90": 0.256,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-1",
+     "switched_off": "no_anticipate",
+     "label": "no anticipation",
+     "seeds_identical_to_the_full_marketplace": 0,
+     "minus_full_marketplace_h": {
+      "diff": -0.51,
+      "lo": -1.19,
+      "hi": -0.01,
+      "ratio": -0.031,
+      "ratio_lo90": -0.065,
+      "ratio_hi90": -0.004,
+      "seeds": 30,
+      "reading": "lower"
+     },
+     "minus_random_h": {
+      "diff": 1.41,
+      "lo": 0.0,
+      "hi": 3.14,
+      "ratio": 0.098,
+      "ratio_lo90": 0.012,
+      "ratio_hi90": 0.208,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-2",
+     "switched_off": "no_bundling",
+     "label": "no bundling",
+     "seeds_identical_to_the_full_marketplace": 13,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": -0.05,
+      "hi": 0.08,
+      "ratio": 0.0,
+      "ratio_lo90": -0.003,
+      "ratio_hi90": 0.005,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": -0.37,
+      "lo": -1.79,
+      "hi": 1.19,
+      "ratio": -0.026,
+      "ratio_lo90": -0.112,
+      "ratio_hi90": 0.069,
+      "seeds": 30,
+      "reading": "no difference shown"
+     }
+    },
+    {
+     "pack": "MB-2",
+     "switched_off": "no_backhaul",
+     "label": "no return loads",
+     "seeds_identical_to_the_full_marketplace": 29,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": -0.38,
+      "lo": -1.77,
+      "hi": 1.2,
+      "ratio": -0.027,
+      "ratio_lo90": -0.112,
+      "ratio_hi90": 0.067,
+      "seeds": 30,
+      "reading": "no difference shown"
+     }
+    },
+    {
+     "pack": "MB-2",
+     "switched_off": "no_night",
+     "label": "no night rule",
+     "seeds_identical_to_the_full_marketplace": 29,
+     "minus_full_marketplace_h": {
+      "diff": 0.08,
+      "lo": 0.0,
+      "hi": 0.23,
+      "ratio": 0.006,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.014,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": -0.3,
+      "lo": -1.71,
+      "hi": 1.3,
+      "ratio": -0.021,
+      "ratio_lo90": -0.109,
+      "ratio_hi90": 0.075,
+      "seeds": 30,
+      "reading": "no difference shown"
+     }
+    },
+    {
+     "pack": "MB-2",
+     "switched_off": "no_priority",
+     "label": "no priority weights",
+     "seeds_identical_to_the_full_marketplace": 19,
+     "minus_full_marketplace_h": {
+      "diff": -0.02,
+      "lo": -0.09,
+      "hi": 0.03,
+      "ratio": -0.001,
+      "ratio_lo90": -0.005,
+      "ratio_hi90": 0.002,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": -0.4,
+      "lo": -1.78,
+      "hi": 1.18,
+      "ratio": -0.028,
+      "ratio_lo90": -0.112,
+      "ratio_hi90": 0.067,
+      "seeds": 30,
+      "reading": "no difference shown"
+     }
+    },
+    {
+     "pack": "MB-2",
+     "switched_off": "no_consolidate",
+     "label": "no consolidation",
+     "seeds_identical_to_the_full_marketplace": 30,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": -0.38,
+      "lo": -1.79,
+      "hi": 1.17,
+      "ratio": -0.027,
+      "ratio_lo90": -0.112,
+      "ratio_hi90": 0.068,
+      "seeds": 30,
+      "reading": "no difference shown"
+     }
+    },
+    {
+     "pack": "MB-2",
+     "switched_off": "no_anticipate",
+     "label": "no anticipation",
+     "seeds_identical_to_the_full_marketplace": 1,
+     "minus_full_marketplace_h": {
+      "diff": -0.12,
+      "lo": -2.01,
+      "hi": 1.46,
+      "ratio": -0.008,
+      "ratio_lo90": -0.114,
+      "ratio_hi90": 0.099,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": -0.49,
+      "lo": -2.66,
+      "hi": 1.55,
+      "ratio": -0.035,
+      "ratio_lo90": -0.153,
+      "ratio_hi90": 0.095,
+      "seeds": 30,
+      "reading": "no difference shown"
+     }
+    },
+    {
+     "pack": "MB-3",
+     "switched_off": "no_bundling",
+     "label": "no bundling",
+     "seeds_identical_to_the_full_marketplace": 12,
+     "minus_full_marketplace_h": {
+      "diff": -0.01,
+      "lo": -0.28,
+      "hi": 0.37,
+      "ratio": -0.001,
+      "ratio_lo90": -0.016,
+      "ratio_hi90": 0.019,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.52,
+      "lo": 0.21,
+      "hi": 3.64,
+      "ratio": 0.111,
+      "ratio_lo90": 0.022,
+      "ratio_hi90": 0.262,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-3",
+     "switched_off": "no_backhaul",
+     "label": "no return loads",
+     "seeds_identical_to_the_full_marketplace": 30,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.53,
+      "lo": 0.24,
+      "hi": 3.68,
+      "ratio": 0.112,
+      "ratio_lo90": 0.023,
+      "ratio_hi90": 0.263,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-3",
+     "switched_off": "no_night",
+     "label": "no night rule",
+     "seeds_identical_to_the_full_marketplace": 26,
+     "minus_full_marketplace_h": {
+      "diff": -0.04,
+      "lo": -0.12,
+      "hi": 0.01,
+      "ratio": -0.003,
+      "ratio_lo90": -0.007,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.49,
+      "lo": 0.22,
+      "hi": 3.54,
+      "ratio": 0.109,
+      "ratio_lo90": 0.021,
+      "ratio_hi90": 0.256,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-3",
+     "switched_off": "no_priority",
+     "label": "no priority weights",
+     "seeds_identical_to_the_full_marketplace": 15,
+     "minus_full_marketplace_h": {
+      "diff": 0.16,
+      "lo": 0.06,
+      "hi": 0.27,
+      "ratio": 0.01,
+      "ratio_lo90": 0.005,
+      "ratio_hi90": 0.015,
+      "seeds": 30,
+      "reading": "higher"
+     },
+     "minus_random_h": {
+      "diff": 1.69,
+      "lo": 0.38,
+      "hi": 3.76,
+      "ratio": 0.123,
+      "ratio_lo90": 0.034,
+      "ratio_hi90": 0.272,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-3",
+     "switched_off": "no_consolidate",
+     "label": "no consolidation",
+     "seeds_identical_to_the_full_marketplace": 30,
+     "minus_full_marketplace_h": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.53,
+      "lo": 0.24,
+      "hi": 3.61,
+      "ratio": 0.112,
+      "ratio_lo90": 0.023,
+      "ratio_hi90": 0.259,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    },
+    {
+     "pack": "MB-3",
+     "switched_off": "no_anticipate",
+     "label": "no anticipation",
+     "seeds_identical_to_the_full_marketplace": 2,
+     "minus_full_marketplace_h": {
+      "diff": -0.12,
+      "lo": -0.51,
+      "hi": 0.21,
+      "ratio": -0.008,
+      "ratio_lo90": -0.03,
+      "ratio_hi90": 0.011,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "minus_random_h": {
+      "diff": 1.41,
+      "lo": 0.13,
+      "hi": 3.51,
+      "ratio": 0.103,
+      "ratio_lo90": 0.015,
+      "ratio_hi90": 0.253,
+      "seeds": 30,
+      "reading": "higher"
+     }
+    }
+   ]
+  }
+ }
+}

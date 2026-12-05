@@ -179,3 +179,38 @@ def test_the_site_plan_file_is_what_its_generator_writes_and_fits_the_page_reade
     for row in d["values"]:
         for name, v in row["by_pack"].items():
             assert v is None or v["flag"] != "Assumed" or "sweep" in v, (row["key"], name)
+
+
+def test_the_site_runs_file_is_what_its_generator_writes_from_the_results_files():
+    import site_data as SD
+    d = SD.build_runs()
+    with open(SD.OUT_RUNS, encoding="utf-8") as f:
+        assert f.read() == SD._dump(d)
+    assert d["format"] == "lunarhaul-moon-base-runs" and d["version"] == 1
+    packs, rules = [p["id"] for p in d["packs"]], [r["id"] for r in d["rules"]]
+    assert packs == ["MB-1", "MB-2", "MB-3"] and len(rules) == 6
+    cells = {(c["pack"], c["rule"]): c for c in d["dispatch"]["cells"]}
+    assert set(cells) == {(p, r) for p in packs for r in rules}
+    for c in cells.values():
+        for k in ("urgent_delay_h", "within_24h", "cost_per_kg_usd"):
+            assert c[k]["lo"] <= c[k]["mean"] <= c[k]["hi"]
+    with open(os.path.join(ROOT, "results", "E63_moon_base.json"), encoding="utf-8") as f:
+        e63 = json.load(f)
+    with open(os.path.join(ROOT, "results", "E64_fleet_sizing.json"), encoding="utf-8") as f:
+        e64 = json.load(f)
+    for q in d["dispatch"]["pairs"]:                        # a pair is the difference of its two cells
+        a, b = cells[(q["pack"], q["a"])], cells[(q["pack"], q["b"])]
+        assert q["diff"] == pytest.approx(a["urgent_delay_h"]["mean"] - b["urgent_delay_h"]["mean"], abs=0.11)
+        assert q["lo"] <= q["diff"] <= q["hi"] and q["reading"] in ("lower", "higher", "no difference shown")
+    assert d["dispatch"]["h20"]["verdict"] == e63["hypotheses"]["H20"]["verdict"]
+    assert [c["supported"] for c in d["dispatch"]["h20"]["clauses"]] == [
+        e63["hypotheses"]["H20"]["by_pack"][p]["supported"] for p in ("MB-2", "MB-3", "MB-1")]
+    assert d["fleet"]["h21"]["verdict"] == e64["hypotheses"]["H21"]["verdict"]
+    rows = d["fleet"]["how_many_haulers"]["rows"]
+    assert len(rows) == 15
+    for r in rows:                                          # "never" always comes with the share that is too heavy
+        assert (r["haulers"] is None) == (r["set_aside_share"] is not None)
+        assert r["haulers"] == e64["smallest_fleet_that_keeps_up_and_lifts_everything"][r["pack"]][str(r["payload_kg"])]
+    assert len(d["limits"]) == 3 and all(len(x) > 40 for x in d["limits"])
+    assert len(d["descriptions_not_tests"]["marketplace_parts"]["rows"]) == 18
+    assert "decides nothing" in d["descriptions_not_tests"]["marketplace_parts"]["what"]

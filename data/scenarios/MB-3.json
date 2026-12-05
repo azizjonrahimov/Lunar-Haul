@@ -727,7 +727,7 @@
     "used_by": "engine (mb.cargo)",
     "old_default": "consumables 60-400, science 10-150, equipment 300-2,000, infrastructure 2,000-6,000, element 6,000-15,000 (lunarsim/scenario.py)",
     "sweep": "each range scaled by 0.5 to 2",
-    "note": "pallets as in Phase 2 and pressurized cargo modules of about 4,000 kg, which take two logistics rovers together"
+    "note": "pallets as in Phase 2 and pressurized cargo modules of about 4,000 kg, which take two logistics rovers together. The last item of a landing is a crew supply pallet that takes what is left of the lander's load: it can be lighter than the range or heavier, up to about 2,700 kg in the 30 seeds of E63 (5 of 384 such pallets above 2,000 kg), and one above 2,000 kg takes two rovers"
    },
    "cargo_class_shares": {
     "value": {

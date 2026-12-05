@@ -291,8 +291,10 @@ auction, with message loss) on the three packs.
 
 ## 15. After the E63 and E64 results (5 December 2026): one correction of a description, one added description
 1. **A value row described the generator wrongly.** The Moon Base pack's values table gave crew supply pallets as 600
-   to 2,000 kg. In MB-3 the last item of a landing takes what is left of the lander's load and can reach about
-   2,300 kg (1 of 134 such pallets in ten seeds was above 2,000 kg). The generator is left as it was run; the row is
+   to 2,000 kg. In MB-3 the last item of a landing takes what is left of the lander's load and can be heavier: over
+   the 30 seeds 5 of 384 crew supply pallets were above 2,000 kg, the largest 2,683 kg (none in MB-2). [This item
+   first said "about 2,300 kg (1 of 134 pallets in ten seeds)", from a count over ten seeds; corrected the same day
+   to the count over all 30.] The generator is left as it was run; the row is
    reworded to say so. No run is repeated and no value changes. It matters for one reading: MB-3 needs two haulers
    of 2,000 kg, not one, because of those pallets and the modules.
 2. **Added after the results, as a description and not a test:** the marketplace with one part switched off at a

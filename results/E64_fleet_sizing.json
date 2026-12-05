@@ -6,14 +6,14 @@
  "missing_cells": [],
  "prior_work": "Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026; NASA's LUNEXT and the Lunar Innovation Park papers; the 2022 policy analysis (NTRS 20220015973). The random-allocation baseline is that of Baima et al. 2024.",
  "code": {
-  "run_e63.py": "d03fba18a35a",
+  "run_e63.py": "4be63f16d68d",
   "rules.py": "9697fa1d61f6",
-  "build_pack.py": "522b6121e739",
+  "build_pack.py": "ec134a34481d",
   "lunarsim": "384a2d0330957134"
  },
  "definitions": {
-  "outcomes": "(computed here from the run's cargo records; H = the horizon, one year):\n  urgent_delay_cens_h   mean over urgent items (priority 1, ready before H, not lost in a failed landing) of\n                        delivered - ready, an item not delivered by H counted as H - ready (a lower bound for it).\n                        This is \"mean delay of urgent cargo\" (the definition of the earlier family,\n                        lunarsim/atc/regimes.py atc_urgent_wait_mean_cens_h). urgent_delay_h is the same over\n                        delivered items only.\n  urgent_within24       share of those urgent items delivered within 24 h of being ready.\n  cost_per_kg_usd       the engine's cost per kilogram moved (fleet and operators over delivered kilograms).\n  backlog_kg_days       integral over the year of the mass standing ready at the landers and not yet picked up\n                        (items that start at a pad; items set aside as unliftable are counted apart), in kg days.\n  backlog_slope_kg_day  least-squares slope of that mass, sampled once a day, over the last nine months.\n  set_aside_kg          mass no vehicle or pair of the fleet can lift: the Phase 5 block's heavy-lift list (an item\n                        heavier than the largest pair of the fleet is put on it at landing and is not cargo for the\n                        run) plus the engine's stranded items. set_aside_share is that mass over all landed cargo\n                        that was not lost. These items are in no delay and no backlog, so a fleet too light for\n                        the cargo can look idle: read every delay and backlog beside set_aside_share.\n  backlog_all_*         the same backlog with the set-aside items counted as mass that never clears, from the hour\n                        each was ready to the end of the year (PREREG7 section 14 item 7: H21's second reading). A\n                        set-aside item of a failed landing cannot be told from the others and is counted too.",
-  "cells": "results/E63_moon_base.json, E64_fleet_sizing.json\n\nRegistered in paper/atc/PREREG7.md sections 3, 4, 10 and 13. Conventions of experiments/phase5/run_phase5.py: a cell\nis replicated over seeds 1 to 30 with common random numbers (the same seed gives the same landings, manifests and\nmasses under every rule and fleet), rows go to results/<exp>_runs.csv at once, keyed by cell and seed, so a chunk can\nstop anywhere and the next resumes; one process; --max-seconds stops the process (faulthandler) if a run hangs.\n\nE63  pack {MB-1, MB-2, MB-3} x rule {inhouse, random, pooled_greedy, batched, marketplace, bound}.\n     The rules are plain engine mechanisms with perfect information (no radio, no message loss): the question is\n     the allocation rule under NASA's numbers. inhouse: each owner's vehicles carry that owner's cargo\n     (dispatch.inhouse). random: a free vehicle takes a waiting item it can carry, uniformly at random (Baima et al.\n     2024's baseline; tools/moonbase/rules.py). pooled_greedy, batched (dispatch.central_assign, one assignment\n     problem per decision), marketplace: lunarsim/dispatch.py as they are. The four simple rules also get team\n     lifts for items no single vehicle can carry (rules.with_teams; inhouse: pairs of the item's own owner), since\n     the marketplace has them. bound: the marketplace on twelve vehicles of the pack's largest hauler, no other\n     duties, no faults, one operator a vehicle (the \"unconstrained fleet\" of E1, experiments/run_all.py).\n     Described beside them, not tested (PREREG7 section 14): the radio-layer pair of the earlier papers on the same\n     packs, with the settings of E40 (experiments/phase5/run_phase5.py): A_MOON (each owner alone, decided on the\n     Moon over its own mesh, own-owner pairs) and C_AUCTION (the robots' auction over the mesh, message loss 0.10);\n     start year 2028 + seed mod 4. Rules \"radio_A_MOON\" and \"radio_C_AUCTION\".\nE64  pack x payload {800, 1500, 2000, 3000, 4000 kg} x fleet size {1..8}: n vehicles of the pack's hauler (MB-1:\n     the LTV as the pack has it, driven from Earth at 6 km a day; MB-2, MB-3: the logistics rover) with the\n     payload set by Scenario.p5 class_overrides, owners in turn (A, B, C, A, ...), the marketplace rule.",
+  "outcomes": "Outcomes (computed here from the run's cargo records; H = the horizon, one year):\n  urgent_delay_cens_h   mean over urgent items (priority 1, ready before H, not lost in a failed landing) of\n                        delivered - ready, an item not delivered by H counted as H - ready (a lower bound for it).\n                        This is \"mean delay of urgent cargo\" (the definition of the earlier family,\n                        lunarsim/atc/regimes.py atc_urgent_wait_mean_cens_h). urgent_delay_h is the same over\n                        delivered items only.\n  urgent_within24       share of those urgent items delivered within 24 h of being ready.\n  cost_per_kg_usd       the engine's cost per kilogram moved (fleet and operators over delivered kilograms).\n  backlog_kg_days       integral over the year of the mass standing ready at the landers and not yet picked up\n                        (items that start at a pad; items set aside as unliftable are counted apart), in kg days.\n  backlog_slope_kg_day  least-squares slope of that mass, sampled once a day, over the last nine months.\n  set_aside_kg          mass no vehicle or pair of the fleet can lift: the Phase 5 block's heavy-lift list (an item\n                        heavier than the largest pair of the fleet is put on it at landing and is not cargo for the\n                        run) plus the engine's stranded items. set_aside_share is that mass over all landed cargo\n                        that was not lost. These items are in no delay and no backlog, so a fleet too light for\n                        the cargo can look idle: read every delay and backlog beside set_aside_share.\n  backlog_all_*         the same backlog with the set-aside items counted as mass that never clears, from the hour\n                        each was ready to the end of the year (PREREG7 section 14 item 7: H21's second reading). A\n                        set-aside item of a failed landing cannot be told from the others and is counted too.",
+  "cells": "E64  pack x payload {800, 1500, 2000, 3000, 4000 kg} x fleet size {1..8}: n vehicles of the pack's hauler (MB-1:\n     the LTV as the pack has it, driven from Earth at 6 km a day; MB-2, MB-3: the logistics rover) with the\n     payload set by Scenario.p5 class_overrides, owners in turn (A, B, C, A, ...), the marketplace rule.",
   "steady": "a cell keeps up when the 95 % interval of the mean backlog slope over the last nine months includes 0 or lies below it (H21's rule). It lifts everything when no cargo was set aside in any seed. The answer to 'how many haulers' is the second table: a fleet too light for the cargo keeps up only with what it can lift",
   "statistics": "30 seeds a cell; percentile bootstrap of the mean over seeds, 20000 resamples, generator seed 20261205"
  },
@@ -10865,6 +10865,37 @@
    "4000": 1
   }
  },
+ "set_aside_share_where_never": {
+  "what": "for a payload class that never lifts everything: the smallest mean share of the cargo set aside among fleets of two or more (a pair lifts twice the payload)",
+  "by_pack": {
+   "MB-1": {
+    "800": null,
+    "1500": null,
+    "2000": null,
+    "3000": null,
+    "4000": null
+   },
+   "MB-2": {
+    "800": 0.3137918374935435,
+    "1500": null,
+    "2000": null,
+    "3000": null,
+    "4000": null
+   },
+   "MB-3": {
+    "800": 0.5854578281125575,
+    "1500": 0.32065520020549426,
+    "2000": null,
+    "3000": null,
+    "4000": null
+   }
+  }
+ },
+ "notes": [
+  "What more haulers buy is delay, not backlog. MB-3 at 2,000 kg: urgent delay 19 h with 2, 15 h with 4, 14 h with 8. The series starts at two rovers: one rover sets aside 33 % of the cargo, and its delay is over the rest only.",
+  "By the backlog rule alone every cell passes, because a fleet too light for the cargo keeps up with what it can lift: read smallest_fleet_that_keeps_up only beside set_aside_share. The table to show is smallest_fleet_that_keeps_up_and_lifts_everything.",
+  "The yearly cargo of each pack is an upper bound of our reading of NASA's numbers (PREREG7 13.1)."
+ ],
  "hypotheses": {
   "H21": {
    "rule": "in MB-3 with four haulers of 2,000 kg the backlog at the landers does not grow over the year: the 95 % interval of the fitted slope over the last nine months includes 0 or lies below it; 1,500 kg and 4,000 kg are reported beside it",
@@ -11152,5 +11183,5 @@
    }
   }
  },
- "made": "2026-12-05 10:49:50"
+ "made": "2026-12-05 14:25:45"
 }
