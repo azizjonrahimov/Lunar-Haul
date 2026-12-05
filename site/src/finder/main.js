@@ -262,7 +262,7 @@ function selectTie(i) {
   renderCard();
 }
 $('sf-rank').addEventListener('click', e => { const b = e.target.closest('.sf-row'); if (!b) return; if (b.dataset.tie != null) selectTie(+b.dataset.tie); else select(b.dataset.id, { look: true }); });
-$('sf-pins').addEventListener('click', e => { const b = e.target.closest('.sf-pin'); if (b) select(b.dataset.id); });
+$('sf-pins').addEventListener('click', e => { const b = e.target.closest('.sf-pin'); if (b) { select(b.dataset.id); showCard(); } });
 
 let composeQueued = false;
 function pickTop() { const t0 = shownTiers[0]; if (!t0) renderCard(); else if (t0.places.length > 1) selectTie(0); else select(t0.places[0].id); }

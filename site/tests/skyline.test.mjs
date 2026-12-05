@@ -62,9 +62,10 @@ test('the vectors\' azimuth and grid bearing follow the page\'s rule: grid beari
 test('a direction moved from one named place to another matches that place\'s own Sun and Earth series', () => {
   const sites = read(join(ROOT, 'data', 'site_atlas', 'sites.json')).points, at = id => sites.find(p => p.id === id);
   const when = id => read(join(ROOT, 'data', 'site_atlas', 'when', `${id}.json`)).window;
-  // nearby pairs (tens of km, as a click from the nearest named place) and one far pair (about 120 km). The series round
+  // nearby pairs (tens of km, as a click from the nearest named place) and far pairs (about 120 and 190 km, the most a
+  // spot of the trained area lies from a named place). The series round
   // elevations to 0.01 and azimuths to 0.1 degrees, so two of them can differ by that much from rounding alone.
-  for (const [a, b, tolEl] of [['lunarhaul_base', 'connecting_ridge', 0.015], ['nobile_rim_1', 'mons_mouton', 0.03], ['haworth', 'nobile_rim_1', 0.05]]) {
+  for (const [a, b, tolEl] of [['lunarhaul_base', 'connecting_ridge', 0.015], ['nobile_rim_1', 'mons_mouton', 0.03], ['haworth', 'nobile_rim_1', 0.05], ['haworth', 'nobile_rim_2', 0.05]]) {
     const A = at(a), B = at(b), wa = when(a), wb = when(b);
     let el0 = 0, az0 = 0;
     for (const body of ['sun', 'earth']) for (let i = 0; i < wa[`${body}_el`].length; i += 7) {

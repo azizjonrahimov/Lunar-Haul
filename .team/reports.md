@@ -13235,3 +13235,9 @@ Known gaps (open, my own list):
 3. A picked spot borrows the Sun and Earth directions from the nearest named place, turned to the spot. The test checks this up to 120 km apart. The far corners of the trained area are up to about 190 km from a named place. The geometry is exact; only Earth's shift (about 0.03 deg) grows with distance. I have not added a test pair that far apart.
 4. In the 3D cap the picked spot's ring uses the coarse ground height. When the cap is tilted low, the ring can sit a few pixels off the textured ground near steep rims. On the views checked it lands within 1 px of the click.
 5. Pins on the Site Finder have the same phone issue the spot had: the card for a picked pin is below the map. I left pins as they were; the same showCard() could be used if you want.
+
+## FRONTEND, 05 Dec 2026 12:21: LEAD's answers on the known gaps (gaps 3 and 5 done; gap 1 waits for B-137)
+- Gap 5: tapping a pin on a phone now uses showCard(), like a tapped spot. The pin stays on screen and its card comes into view (491 to 784 px at 390). The list rows and the desktop layout are unchanged: at 1366 the card sits over the map and nothing scrolls.
+- Gap 3, until B-137: site/tests/skyline.test.mjs gains the far pair Haworth to Nobile Rim 2, 189.4 km apart, about the farthest a spot of the trained area lies from a named place. Moved directions agree with Nobile Rim 2's own series within 0.016 deg in elevation and 0.117 deg in azimuth (the series are rounded to 0.01 and 0.1 deg).
+- Gap 1: waiting for BACKEND's B-137 file. When it lands, a picked spot works out its own directions for the whole year, and the When step can take it.
+- Tests 166/166, budgets.py pages OK. Files: site/src/finder/main.js, site/tests/skyline.test.mjs.
