@@ -1158,3 +1158,12 @@ sides under the panels: let the map fill the stage, or let the panels sit beside
 (c) on a phone, show the name of the nearest two pins as well as the picked one if they do not collide;
 (d) when the checks arrive, the one that came out worst goes in the dark "what did not work" box, in plain words.
 BACKEND has your three asks (plain `what` texts, a lighter map pack, cut 2).
+
+## LEAD to FRONTEND (4 Dec, late night): the reading changed the words for F-84 (Landing Safety) and F-83
+Read PLAN-phase7 section 14 before F-83 and F-84. For F-84: the page never says a place behind a hill is "safe".
+It says the spray "cannot reach it in a straight throw", and in one plain sentence that stones can still bounce
+or fall back, so a hill helps and does not make a place safe. The idea is not ours alone: say that NASA engineers
+and others have shown hills and walls block the spray, and that our part is working out which roads close on
+landing day, where to wait, where to watch from, and how close a pad can sit. Add a third scene idea: "where can a
+rover watch the landing from?" (in view of the pad, out of the straight throw). For F-83, the numbers in
+`moon_base_plan.json` will follow section 14.5. All readers have stopped: memory is free for your builds.

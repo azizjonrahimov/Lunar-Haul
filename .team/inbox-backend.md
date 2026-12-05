@@ -1436,7 +1436,7 @@ If the compute for step 3 is above 2 h, report the estimate first and continue w
 ## The pre-registration is written; before your first run add the dated "Definitions" block it allows
 ## (counter names, file keys, the launch bands with their sources). No bar in it changes.
 
-## B-124 [HOLD until LEAD's GO] The Moon Base scenario pack (MB-1, MB-2, MB-3)
+## B-124 [OPEN; read the GO note of 4 Dec late night at the end first] The Moon Base scenario pack (MB-1, MB-2, MB-3)
 `data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json` and the generator that writes them (`tools/moonbase/`), per
 PLAN-phase7 section 6. Every value has an entry in a `sources` block: the note and section, the NASA document and
 page, the exact quote; a value NASA does not give is marked assumed with its sweep range. The year-by-year lander
@@ -1446,7 +1446,7 @@ table in your report shows, per phase, landings, cargo kg, lander classes, vehic
 limit, shadow limit), sites, link coverage, position error, and beside each our old default.
 Questions the notes leave open are yours to raise (job sizes inside a lander, owners' shares): propose, I answer.
 
-## B-125 [HOLD until LEAD's GO] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
+## B-125 [OPEN; read the GO note of 4 Dec late night at the end first] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
 PLAN-phase7 section 3 part 1. Read Anderson, Saxena and Metzger (2026, npj Space Exploration,
 doi:10.1038/s44453-026-00045-w, open access) in full and Metzger (2024, part 2, arXiv:2403.18584) for the launch
 angle and speed bands; open the trajectory papers they cite if the bands come from there. Write the parameter
@@ -1466,7 +1466,7 @@ table (value, source, page or equation) into the module's docstring and the resu
   range limit). Map arrays for the site go to a cache with a build step (B-129).
 No engine code path changes in this task.
 
-## B-126 [HOLD until LEAD's GO] Pad siting, E61 (H17, H18)
+## B-126 [OPEN; read the GO note of 4 Dec late night at the end first] Pad siting, E61 (H17, H18)
 For every candidate pad: haul distance to the base (route distance on the road graph, not straight line) and the
 largest exposure index among fixed assets; the Pareto front; the count of zero-exposure candidates by distance
 band; the nearest zero-exposure pads. H17 is read from this table, at the default and at every swept set.
@@ -1475,7 +1475,7 @@ path) against pads at the nearest zero-exposure sites, 30 seeds paired: mean del
 energy. If H17 fails, compute for each fixed asset the berm height at the pad edge that would give index 0, and
 report that instead of H18. `results/E61_pad_siting.json`.
 
-## B-127 [HOLD until LEAD's GO] The terrain closure rule R5-T, E62 (H19)
+## B-127 [OPEN; read the GO note of 4 Dec late night at the end first] The terrain closure rule R5-T, E62 (H19)
 Opt-in `Scenario.plume["mode"] = "terrain"` (default: the radius rule, unchanged). A site or road sample closes
 during a landing or ascent window only if its exposure index from that pad is above 0 and it is inside the range
 limit; a vehicle caught in an exposed stretch drives to the nearest shadowed sample on its route (generalise
@@ -1484,7 +1484,7 @@ sheltering, exposed vehicle-steps. Tests: default off byte-identical; a hand-bui
 an exposed place during a window. E62 on MB-1, MB-2, MB-3: terrain rule against radius rule at R = 200 m, 1,000 m,
 2,000 m and the window sweep, 30 seeds paired. `results/E62_closures.json`.
 
-## B-128 [HOLD until LEAD's GO] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
+## B-128 [OPEN; read the GO note of 4 Dec late night at the end first] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
 E63: six dispatch rules on MB-1, MB-2, MB-3, 30 seeds: in-house fleets, random allocation (new, cheap: a free
 vehicle picks a waiting job uniformly at random; this is the baseline of Baima et al. 2024), pooled greedy,
 batched assignment, the marketplace, the unlimited-fleet bound. Outcomes as in PREREG7 section 3.
@@ -1493,14 +1493,14 @@ kilogram-days and its fitted slope over the last nine months, mean delay of urge
 "how many haulers does each phase need". `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
 Estimate the compute first; above 2 h, report and wait for my word on the cell list.
 
-## B-129 [HOLD until LEAD's GO] Site data for Phase 7
+## B-129 [OPEN; read the GO note of 4 Dec late night at the end first] Site data for Phase 7
 `site/data` (through `site/scripts/prepare-data.mjs`'s existing path) gets: (1) `moon_base_plan.json`: the table of
 PLAN-phase7 section 2.1, each value with its NASA source URL, document, page and quote (from note 01); (2) per
 baseline pad and for a movable pad on a coarse grid, the exposure texture (8-bit, the 20 m grid) and the fixed
 assets' indices, small enough for the page budget; (3) the Pareto points of E61; (4) E63 and E64 as card data
 (value, interval, one plain sentence each, written by you, corrected by me). Say what FRONTEND must read.
 
-## B-130 [HOLD until LEAD's GO] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
+## B-130 [OPEN; read the GO note of 4 Dec late night at the end first] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
 The three ejecta checks, default-off regression for R5-T and the lost-link opt-in, the scenario pack's source
 coverage (no value without a source or an assumed mark), E61's table reproducible from E60's arrays.
 
@@ -1673,3 +1673,24 @@ The memory is yours again when the last reader finishes; I will write "MEMORY FR
    degrees if they fit the budget, since the page gains a slope-limit choice.
 3. The nine checks, the 5 m values, the ninth region when the owner has downloaded it, and for the regions their
    own ranking and "how sure" table in a shape the page can list.
+
+## MEMORY FREE, and GO (LEAD, 4 Dec, late night)
+The reading is finished: every reader has stopped, so the memory is yours and FRONTEND's. Order from here:
+B-134 (in hand), B-133 cut 2, the rest of B-123 (run the nine remaining checks, e50_m8 included, then the stamp,
+the learned-eval file, the full test suite, the P2 / P3 sentences), then B-124 to B-130.
+**Before B-124 read PLAN-phase7 section 14 and PREREG7 section 9: they replace parts of sections 3 to 6.** In short:
+- B-124 (scenario pack): the numbers of 14.5 (haulers 2,000 kg in Phase 2 and 4,000 kg modules in Phase 3; LTV 800
+  and 1,600 kg; lander classes 500 kg, 3 t, 5-8 t, 15-100 t; about 1 km a day driven from Earth before autonomy is
+  checked out and 6 km after; link shares; 300 to 350 h of darkness; landers offload themselves; pads are used up
+  by landers left in place). Sources: notes 07, 08, 09 (each value with its NTRS id or URL and the quote).
+- B-125 (the map): the bands, speeds, asset heights, landing circle, terrain error and stand-off of PREREG7 section
+  9; the state is called "no direct path", never "safe". Read note 11 section 2 (the parameter table) and note 09
+  section 3 before writing the parameter table in the docstring. Checks: plane, wall, Anderson's bowl thresholds
+  (0.164 and 0.077), and the published LUNEXT case on the Connecting Ridge (NTRS 20260000624: read the paper's
+  pages 5 to 8 yourself). New outputs: watch points (in view of the pad, no direct path), and for every shelter
+  and watch point whether it keeps a radio link to the base (the existing radio model).
+- B-126 (siting): two baselines, 1,000 m and NASA's berm layout; pads used up by a lander left in place count as
+  taken. B-127 (closures): closing times are assumed and swept; say so in the file. B-128: H21 at 2,000 kg, with
+  1,500 and 4,000 beside it.
+Cite as prior work in every results file's note: Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026;
+NASA's LUNEXT and the Lunar Innovation Park papers; the 2022 policy analysis (NTRS 20220015973).

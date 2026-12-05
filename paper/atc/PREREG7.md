@@ -116,3 +116,37 @@ from 5 to 15, and flat ground is taken within 1 km (2 km as a second value). Rea
 (Duyar, NASA Space Apps 2026; research note 12) uses these, and E67 is to be set beside it. Three checks are added:
 the score inside against outside NASA's nine regions; slope at the measured IM-1 and IM-2 positions; our values for
 the reference's five points against its Table 4.
+
+## 9. Revision of 4 December 2026 (late night), before any Phase 7 hypothesis test has been run
+Only E67 (descriptive) has produced numbers. No ejecta map, no Moon Base scenario run, no test of H17 to H22 exists.
+The full reading (research notes 05 to 13; PLAN-phase7 section 14) showed that the launch conditions, the asset
+heights and the meaning of "exposure index 0" in sections 2 to 4 above were too loose. The original text stays;
+these replace it.
+- **Meaning.** "No direct path" replaces "exposure index 0" as the name of the state. It is not a statement of
+  safety. Secondary ejecta, grain collisions, returning fast dust, plume gas, channelling and the flyover path are
+  not modelled.
+- **Conditions fixed now.** Launch angle bands 0-3, 0-6, 0-12 and 0-20 degrees, each reported on its own; speeds 10
+  to 2,380 m/s; the named case 1 km/s at 3 degrees; asset heights 2, 4, 6, 20 and 30 m; landing circle 50 m (and
+  100 m): a place has "no direct path" only if none exists from any point of the circle; terrain height error
+  +/-0.5 m, applied against shielding (the terrain between pad and asset lowered by 0.5 m); a stand-off of 8 m
+  behind any shielding crest; range limit 3,000 m (swept 1,000 to 5,000 m).
+- **H17 (terrain shields), restated.** At least one candidate pad within 1,000 m haul of the base leaves every fixed
+  base asset of height up to 6 m with no direct path in the 0-6 degree band, with the 50 m landing circle, the
+  terrain error and the stand-off applied. Supported: such a pad exists. Partly: it exists in the 0-3 band only.
+  Not supported: not even in the 0-3 band. Reported beside it, not tested: the 0-12 and 0-20 bands, and the 20 m
+  and 30 m assets.
+- **H18 (closer pads pay), restated.** In MB-2, pads at the nearest sites that meet H17's condition give a mean
+  delay of urgent cargo at least 15 % below pads at 1,000 m, paired by seed, interval below 0. Not testable if H17
+  is not supported at 0-6 degrees. Reported beside it: NASA's berm layout as a second baseline (pads at the
+  distance its papers print), as a description, not a test.
+- **H19 (closures), restated.** As in section 4, with "vehicle-steps with a direct path" for "exposed
+  vehicle-steps", the 0-6 degree band, and closing times labelled assumed and swept (no source prints one).
+- **H21, restated.** Four haulers of 2,000 kg (NASA's Phase 2 figure, cargo and carrier); 1,500 kg and 4,000 kg are
+  reported beside it.
+- **H23 (new) watch points.** For each baseline pad there is at least one place within 1,000 m that has line of
+  sight to the pad and no direct path in the 0-6 degree band, at an observer height of 2 m, outside the landing
+  circle. Supported if one exists for both pads; partly if for one.
+- **Checks added to E60.** The published LUNEXT case on the Connecting Ridge, compared in words and extent with the
+  figure NASA printed; Anderson et al.'s depth-to-diameter thresholds on an ideal bowl; the count of shelter and
+  watch points that keep a radio link to the base.
+- H20 and H22 are unchanged.

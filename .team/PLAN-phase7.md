@@ -259,3 +259,112 @@ with DE440 and the Moon's mean-Earth frame, the terrain-horizon method of `tools
   view, sources. Our design system, our words; nothing of the reference's branding.
 - It joins the research as the regional half of P4's question: the site finder says where a base could stand; the
   ejecta shadow map says where its pads go once it stands there.
+
+## 14. Plan, second version: what the full reading changed (4 Dec 2026, late night; written before any Phase 7 hypothesis test)
+The owner asked that every source be read before the research continues. Thirteen notes now sit in
+`research_notes/Moon Base/` and seven registers in `register/` list 4,429 resources with their status. Where this
+section and sections 2 to 6 disagree, this section rules.
+
+### 14.1 What was read, and what was not
+| Register | Source | Found | Read in full | Read in part |
+|---|---|---|---|---|
+| A | every resource linked from the Moon Base Challenge pages | 181 | 91 | 28 |
+| B | NASA's Moon Base site: all pages, 61 news items, Ignition decks, the podcast, solicitations | 1,335 (204 on the subject) | 79 | 70 |
+| C | architecture white papers (35 of 35), ADD Rev C, technology and data gaps | 179 | 52 | 21 |
+| D | NTRS: the title search paged to the end (4,764 records), 99 documents opened | 1,440 | 22 | 45 |
+| E | TechPort: 21,230 records filtered, 100 project records read | 1,044 | 76 | 24 |
+| F | scholarly literature | 130 | 6 | 31 |
+| G | the site navigator's sources (products, papers, landings) | 120 | 54 | 38 |
+Not done, said plainly: Google Scholar refused this network on all four attempts (HTTP 429); the literature rests on
+Crossref, OpenAlex, arXiv, NTRS and Semantic Scholar's citation lists, and most papers there were read from the
+abstract. 33 of 61 NASA news items were read through a fact filter. 57 pages of the ADD are unread. NASA's LuCCI
+requirements (M2M-43025), the HDL requirements, the EHP ground rules and the LTV concept of operations are not
+public. Several key papers are paywalled (Fontes 2022, Immer 2011, Mazarico 2011, Koebel 2012, ICES-2024-211).
+
+### 14.2 The correction that matters: terrain shielding is not new
+Section 2.2 said nobody had asked what vehicles on the ground should do or sited pads against haul cost. Wrong.
+- Batcheldor and Mantovani (2023, presented 2022) matched ejecta paths to LOLA 5 m terrain at south-pole landing
+  sites and found topography "can both prevent ejecta leaving landing site locations and vary impact locations by
+  over 100%".
+- Anderson, Saxena and Metzger (2026) did it in two dimensions for 238 real craters and say a rover should "retreat
+  to an umbrella zone and shelter in place".
+- NASA Kennedy has an internal ballistic tool, LUNEXT (TechPort 146625), run for a landing on the Connecting Ridge
+  ("ejecta velocity of 1 km/s and angle of 3°"), and a base layout built on shielding, the Lunar Innovation Park
+  (NTRS 20260000624, 20260000627): pads about 20 m apart behind 2.5 m berms in pits 0.8 m deep, with a stand-off of
+  at least 8 m behind a berm for secondary ejecta.
+- NASA's 2022 policy analysis (NTRS 20220015973) says a blanket safety distance has "no technical basis", proposes
+  energy flux as the measure, says the landing target radius is added to the safety distance, and says natural
+  features and berms "might also be useful in decreasing this safety distance" but "will not provide absolute
+  protection".
+- The Moon Base programme manager (podcast, August 2026): the base must be "at least a mile away" from the landing
+  site, and berms are wanted "so they don't have to be so far".
+So ">1,000 m" is one printed figure among several (155 to 180 m observed damage; 200 m; 1 km "a common
+assumption"; 2 km around Apollo sites; 3.5 km; 5 km; about 20 m with berms).
+
+### 14.3 What P4 can still contribute (each stated as "we found none", with the search named)
+1. An **open, reproducible** exposure map for a base's own terrain in three dimensions, with asset heights, the
+   landing circle and the terrain's own error, checked against what is in print: the LUNEXT Connecting Ridge case,
+   Anderson's crater thresholds (depth to diameter 0.164 always shields a 1 m object, 0.077 never), a wall.
+2. A **closure rule in time** for roads and sites, and what it costs traffic at NASA's cadence. No source gives a
+   closing time or a tolerable flux; ours are labelled assumed and swept.
+3. **Pad siting traded against haul**, with two baselines: distance (1 km) and NASA's berm layout (tens of metres).
+   Natural terrain matters most early: the excavator that builds berms flies "No earlier than 2029".
+4. **Watch points**: places in view of the pad yet out of the direct spray. NASA's concept of operations sends
+   rovers "outside of the plume impingement and landing accuracy zones to video descent and landing" and flags that
+   being out of the plume yet in view "may be difficult" (FWD-EHP-10033-011).
+5. **Shelter that still has a radio link**: a shelter point behind a rise may also be radio-dark.
+6. **Pads are used up**: a lander left in place makes its site "unavailable for future use"; siting must count it.
+
+### 14.4 Words and parameters that change
+- "Exposure index 0" means **no direct path reaches the place**. It does not mean safe. Not modelled, and said so
+  wherever a result is shown: secondary ejecta thrown off the shield, grain collisions that loft particles over an
+  edge, fast dust that returns from any direction (Wittal 2020: 1.7 to 2.3 km/s), plume gas, relief that channels
+  the plume, the lander's flyover path. NASA's 8 m stand-off behind a shield is adopted as a minimum.
+- Launch angle bands, each reported on its own: **0 to 3 degrees** (the measured core: Apollo 11, 14, 15, 16, 17 at
+  2.6, 2.4, 8.1, 1.4, 2.0), **0 to 6** (NASA's design angle), **0 to 12** (the limit a 2.5 m berm covers in NASA's
+  layout), **0 to 20** (Anderson's range); one blow-out above 22 degrees is noted, not modelled.
+- Speeds 10 to 2,380 m/s (Anderson's range), with NASA's published case (1 km/s at 3 degrees) as a named run.
+- Asset heights fixed in advance: 2 m (rover), 4 m (habitat and lander body), 6 m (extended solar array), 20 m
+  (solar mast), 30 m (radio tower). A hill that hides a rover will not hide a tower.
+- Landing circle 50 m (NASA's target, technology gap 1101) and 100 m; terrain height error 0.5 m (Barker et al.
+  2021 give 0.30 to 0.50 m RMS for the 5 m maps; 0.5 m moves a 3 degree shadow edge by about 9.5 m).
+- "No measured lunar plume data" becomes "no measured ejecta speed or angle from the Moon": flight imagery exists
+  (SCALPSS on Blue Ghost, March 2025; visible grains at 0.5 to 3 m/s), and ground tests began in 2026.
+
+### 14.5 The scenario pack (B-124), corrected
+- Haulers: about 2,000 kg cargo and carrier on pallets in Phase 2; about 4,000 kg modules in Phase 3 (NTRS
+  20260006979). The LTV carries 800 kg at full and 1,600 kg at reduced performance (2025 logistics briefing).
+- Lander classes in NASA's words: 500 kg; three tonnes; five to eight tonnes; 15 to 100 tonnes.
+- Driving from Earth: about 1 km a day before autonomy is checked out, 6 km a day after; 10 km per charge.
+- Links: direct to Earth 17 to 43 % of the time at polar sites; one relay 80 to 86 %; the relay build-up 75, 85,
+  95, 98 % (all "to be reviewed"); no relay satellite launched by November 2026.
+- Darkness: 300 to 350 hours or more. First crew: two people, six or seven days. Cargo hauling on pallets is hoped
+  for "at the beginning of phase two"; landers offload their own cargo; rovers do not self-load.
+- NASA's own numbers disagree in places (21 landings in Phase 1 against "up to 30 robotic landings starting in
+  2027"); the pack names both and uses the slides.
+
+### 14.6 The other papers
+- **P1**: NASA asked industry the question itself (CLPS 2.0): "mobility-as-a-service (e.g., fixed-price per
+  distance/mass) or is another model recommended?". Three NASA-funded university projects on robot teams for lunar
+  cargo began in September 2026 (single owner, TRL 2): concurrent work to name. The swarm state-of-the-art report is
+  a spacecraft survey and is not cited for markets.
+- **P2**: the 2022 policy analysis ("transit corridors" 20 to 40 m wide, safety zones that "are not exclusion
+  zones"); Kim, Li and Wang (2025) is policy only (priority of passage, bypass direction, signals); the orbital
+  rendezvous standard's keep-out sphere as a precedent; NASA's phrase "rules of the road". Lost link is a NASA
+  requirement with no procedure: the LTV must "execute all critical functions without communication with Earth".
+- **P3**: done for LuCCI (note 05). Add RAPID and PLUMMRS (NASA's operator-to-robot messages and plan ledger),
+  shortfall 1543, 5G sidelink, the frame clash (relay broadcast in the principal-axis frame, surface exchange in
+  Mean Earth, up to 875 m apart), LunaNet 1.0 removing the surface sections.
+- **Site finder**: "what no such tool has" becomes "none found"; nearest are Menges and Cannon (2026), O'Hara and
+  Matty (2023), Raya-Armenta (2023).
+
+### 14.7 Order of work from here
+BACKEND: B-134 (road set), B-133 cut 2 (the checks), the rest of B-123 (the stamp; memory is free now), then
+B-124 to B-130 with the changes above (GO given in the inbox). FRONTEND: F-82d to g, F-88b, F-83, F-84 with the
+new wording, F-85 to F-87. LEAD: the papers follow each result; P4 is written around section 14.3; a referee round.
+
+### 14.8 Who would know better than we do
+The reading names the teams whose work ours sits beside: NASA Kennedy Swamp Works (the ejecta tool and the berm
+layout), NASA Ames (rover autonomy and the one "lunar operations coordination" project), the USC and Oregon State
+groups with JPL (robot teams for cargo), NASA Langley's plume instrument team, NASA Goddard's terrain team. Any
+contact with them is the owner's decision.
