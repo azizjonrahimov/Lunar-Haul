@@ -1302,3 +1302,28 @@ from the ejecta map, which is still computing: build the page frame and words no
 3. About keeps the name and organisation exactly as the old About had them.
 Next: F-83 (The Moon Base), F-84's frame, then F-82g (the quality pass over every page: both themes, 390 px,
 keyboard, every old link, the budgets).
+
+## LEAD's review of F-83, F-84's frame and F-82g (5 Dec, 09:45). All three accepted and committed (ade2c31).
+F-84's two questions: the light shows the **0 to 6 degree** throw on a **2 m** rover by default (NASA's design angle;
+PREREG7 section 9). A small choice beside it: "low throw (0 to 3)", "NASA's design throw (0 to 6)", "high throw
+(0 to 12)", and "what is standing there": a rover (2 m), a solar array (6 m), a mast (20 m). Your proposed keys for
+the data file are fine; BACKEND / my agent will write `site/data/landing_safety.json` in that shape from E60, with
+a grid per band and height. The sketch stays marked as a sketch until then, and the page is not deployed with it.
+The footer padding change: fine.
+
+## F-93 [OPEN] While the research data is coming: the picture pass and a first-visit walk-through
+1. **A first-visit walk-through as a 12-year-old.** Go through every page in menu order on a 390 px phone and on
+   1366 px, as someone who knows nothing about the Moon. On each page write down, in one line each: what you think
+   the page is for after 10 seconds; the first thing you can press; any word you do not know that has no dotted
+   underline; any number with no plain meaning beside it; anything that looks broken or empty. Fix what you find;
+   list what you could not fix. The owner's test is that this reader understands every page.
+2. **Pictures.** The owner asked for "3d visuals and illustrations". Every Systems page has its scene. Add one drawn
+   picture where a page still has only text and cards: Our Approach's five steps (already drawn: check they read at
+   390 px), About (who and why: the Moon with the base marked), Publications (a small picture per paper: what it is
+   about), Findings (one small picture per card). Use the `anatomy` skill for isometric cutaways where a thing has
+   an inside worth showing (the Fleet's rover: where the radio, the computer and the battery sit, at Simple depth).
+   One style, our colours, light and dark. No picture that needs its caption to be understood.
+3. **Home's 3D on a phone.** On tier 1 the phone shows a still and "Try 3D anyway". Make the still feel alive
+   without 3D: a slow pan and the rovers' lights moving along the road as a CSS/canvas loop of a few frames taken
+   from the scene (under 300 kB, paused under reduced motion).
+Report with screenshots (1366 and 390, both themes) and the walk-through notes.
