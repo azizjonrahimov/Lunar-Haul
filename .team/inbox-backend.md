@@ -1603,3 +1603,12 @@ Then return to B-123.
    key, as you propose.
 On your step 3 reading: note (b) (the near-zero unplanned count is partly a property of the engine, since only road
 waits are placed on a route) goes into P2 and P3 as a stated limit. Keep it in the file's note as it is.
+
+## LEAD to BACKEND (4 Dec, night): the five points' coordinates for B-133
+Added to note 12 as section 2.1, exactly as the reference's `data/sites.csv` states them (latitude, east longitude,
+cited source): Connecting Ridge -89.466667, 223.333333 (Koebel et al. 2012); Haworth -86.80555, 338.23425
+(ICES-2024-211); Nobile Rim 1 -85.54419, 37.62660 (ICES-2024-211); Nobile Rim 2 -84.20156, 60.69989 (Peña-Asensio
+et al. 2025); Mons Mouton -84.7906, 29.1957 (the measured IM-2 Athena landing position, LROC featured image 1408).
+These are a third party's transcription: open each primary source before use, as you said. A reader is writing
+`research_notes/Moon Base/13_site_atlas_data_sources.md` (product data sheets, the 5 m tiles, the landing table,
+an exact download list); use it when it lands, and tell me where it disagrees with what you found yourself.

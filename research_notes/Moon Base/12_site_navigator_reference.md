@@ -41,6 +41,19 @@ dropped it because "adding a site could reorder the others"; the absolute score 
 (paper Table 4; weights 4:3:3, slope limit 8 degrees, values within 1 km). Connecting Ridge, the site of all our
 other work, is one of the five: 89.466667 S, 223.333333 E, from Koebel et al. 2012 (the repository's `sites.csv`).
 
+### 2.1 The five points as the reference's `data/sites.csv` states them (to be confirmed at each primary source before use)
+| Point | Latitude | East longitude | What the point is, in the reference's words | Primary source it cites |
+|---|---|---|---|---|
+| Connecting Ridge | -89.466667 | 223.333333 | "Published landing-site point (89°28′S, 136°40′W)"; "NASA 2022 candidate region; not in Oct 2024 list of nine" | Koebel et al. 2012 |
+| Haworth | -86.80555 | 338.23425 | "Published landing-site point (highest Sun visibility in region)"; "NASA Oct 2024 candidate region" | ICES-2024-211 |
+| Nobile Rim 1 | -85.54419 | 37.62660 | "Published landing-site point" | ICES-2024-211 |
+| Nobile Rim 2 | -84.20156 | 60.69989 | "Published optimum of TOPSIS ranking (1,247 points)" | Peña-Asensio et al. 2025 |
+| Mons Mouton | -84.7906 | 29.1957 | "Measured landing position of IM-2 Athena (LROC)"; "IM-2 landed here 2025-03-06" | LROC featured image 1408, "IM-2 Athena seen obliquely" (2025) |
+The file also carries two literature illumination values: Connecting Ridge 85.7 % ("Integral solar illumination,
+Kaguya LALT DEM, 2016 epoch", Koebel et al.) and Haworth 70.32 % ("Sun visibility fraction reported for this
+point", ICES-2024-211). These coordinates are a third party's transcription: each is opened at its primary source
+by BACKEND before it enters our files, and a point whose source cannot be opened is marked so.
+
 **When** (hour by hour, never used to rank a site). JPL DE421 with librations, hourly from 2026 to 2030 (43,824
 epochs), light-time corrected, rotated to the Moon's Mean Earth frame; Earth's direction taken from the surface
 point (parallax up to 0.28 degrees); a body counts as up when its centre is above the **real skyline**. The skyline:
