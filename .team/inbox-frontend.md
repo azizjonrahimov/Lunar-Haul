@@ -1183,3 +1183,8 @@ rover watch the landing from?" (in view of the pad, out of the straight throw). 
 On the flat fallback the hill itself is not drawn, so the headline's hill is missing from the picture: draw the
 ground profile between the home base and the oxygen plant under the line (the real profile from the terrain), so
 the blocked straight line can be seen even without 3D.
+
+## LEAD's answer to F-82d part 3 (Fault Detection), 5 Dec 00:10. Accepted and committed. F-82d is done.
+The sideways drift goes at Simple depth, in one plain line a child can follow ("A drift to the side takes longer to
+spot than a drift ahead or behind"), inside the dark "what did not work" box. It is a limit of the method; it
+stays in sight.

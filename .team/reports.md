@@ -12496,3 +12496,53 @@ Next: B-133 cut 2 (the nine checks with tolerances fixed first, 5 m values, resu
 2. The cards show what waiting for Earth costs (43 % against 96 %). Should one card instead show what the rover network gains (the month without Earth: 0 hours of hand coordination against 8.7)?
 
 **Next:** Fault Detection (`/fault-detection/`).
+
+## F-82d part 2, LEAD's answers applied 23:39 (FRONTEND, 4 Dec) | Rover Communication: Earth switch, cards, side view
+
+- **Earth switch** starts in the state that is true at the scene's hour. The page reads the top of Earth's disc from the package's hourly table (-4.2 degrees) and compares it with the base's skyline (-1.9 to -0.9 degrees; the test reads `comms/horizons_dark_sample.json` and compares). So it starts "Link to Earth: off", and the line under the stage says "Earth is below the skyline right now. The message does not need it." Switched on: "on, as when Earth is up."
+- **Cards**: 59 % (Earth in view from the home base); 43 % (urgent cargo delivered in a year when rovers wait for Earth; "with Earth always in view it is nearly all", and the build stops if that is ever under 90 %); 8.7 h (hand work through Earth in the darkest month; "with rovers that talk to each other it was zero", and the build stops if that is ever not zero). Sources: the two resolved story files.
+- **Flat fallback** is now a side view: the real ground under the straight line from the home base to the oxygen plant (height map, every 10 m, drawn past both ends), the straight line running into the hill, the rovers and their links between antenna tops, and a note "Side view. Heights drawn 2 times taller." (3 on a phone; the number is worked out from the drawing). A stretch keeps straight lines straight. The rovers stand on the road, up to 20 m to the side of the line; a test checks that no link dips more than 1 m into the drawn ground and that the hill stands more than 20 m above the straight line.
+- Files: `site/src/comm/main.js`, `model.js` (`profile`, `project`, `earthState`), `comm.css`, `site/communication/index.html`, `site/lib/pages.mjs`, `site/tests/comm.test.mjs` (7 tests).
+- Checks: 133 of 133 site tests pass; `budgets.py pages`: OK (JS 11.1 of 14). Flat view looked at on 1366 px and 390 px, switch on and off, no console errors. No server of mine; tab parked.
+- Screenshots: `D:\Temp\claude\s\496123490575\scratchpad\comm-flat-end.png`, `D:\Temp\claude\s\496123490575\scratchpad\comm-flat-390.png`.
+
+## F-82d part 3 of 3 DONE 00:05 (FRONTEND, 5 Dec) | Fault Detection rebuilt as a scene page; F-82d is complete
+
+**Files changed**
+- New: `site/src/fault/model.js` (the check's arithmetic, pure), `main.js` (flat top view, slider, film, result lines), `scene3d.js` (lazy 3D scene), `fault.css`, `deep-network.js` (lazy wrapper for the old page's script), `site/tests/fault.test.mjs` (5 tests).
+- Rewritten: `site/fault-detection/index.html`. Changed: `site/lib/pages.mjs` (`facts('fault-detection')` and `fault-detection-didnt`), `site/lib/site-map.mjs` (`rebuilt: true`, now 7 of 15), `site/src/network/landscape.js` (its readout and legend get `details-only`), `tools/ci/budgets.json` (the page's entry).
+
+**What the page is**
+- Headline "Is that rover where it says it is?". Scene: the Mid-size rover and the Heavy hauler stand 65 m apart on the real road from the home base to the building site. The hauler's reported place (a ring, "Its report") slides away from it. The other rover compares the report with the real distance and raises a flag when the two differ by more than the limit. The visitor drags the drift speed (1 to 50 cm each second) and presses Start; the film runs 6.5 s; under reduced motion it cuts to its end.
+- At the default 20 cm each second: flag after 54 s, with the report 11 m off. Below about 1.8 cm each second: "Ten minutes pass and no flag."
+- Three cards: 90 % of faulty reports caught by the network; 63 % of slow drifts caught by the best of the five methods; 14 false alarms a day for each pair once conditions changed (target one). Dark box: the best method missed 37 % of slow drifts; every method raised far more false alarms when conditions changed; none is good enough yet to stop a rover on its own.
+- "Go deeper" 1: the loss landscape (picture at both depths with a plain text; its technical text, legend and readout at Details). "Go deeper" 2: a plain summary; at Details the old page's sections (what it found, two minutes of data, the bars, real data, where it runs, sources). The old script loads only when a block is opened.
+
+**Where the numbers come from**
+- The check is the study's simplest method (`chi2_step`): misfit = measured distance minus distance to the reported place; flag when misfit squared over spread squared passes 19.1057 (one false alarm per pair-day). Noise figures, the limit, the drift range and the ten-minute watch are read from `results/E56_integrity.json` and `lunarsim/nn/faults.py`; the test compares each constant with those files.
+- The page shows the expected course with no random noise, and says so in each number's source line. Scene setup, not data: both rovers stand still and have just fixed their place; the drift points straight away from the checking rover.
+- Cards: `site/public/network/e56.json` (from `results/table_E56.csv`). The build throws if the false alarms no longer rise well past the target, if there are not five methods, or if any method stays under 5 a day when conditions change.
+
+**Checks**
+- 1366 px, Simple depth: 2,317 px tall, 318 visible words, stage 520 px, controls end at 803 px. 390 px: controls end at 729 px. No sideways scroll at either width.
+- Light and dark; flat (`?tier=0`) and 3D (`?tier=2`); no console errors, also with both blocks open at Details depth (landscape, inside, bars and the anatomy slot all mount).
+- Reduced motion (headless Chrome): Start cuts to the end; the slider cuts to the end; "Show it in 3D" works.
+- `node --test "tests/*.test.mjs"`: 138 of 138 pass. `budgets.py pages`: OK.
+- Frame time: about 0.77 s per frame on the software renderer during the film. This is not a GPU figure.
+
+**Budgets (new entry at measured + 25 %)**
+- `fault-detection/index.html`: JS 11 (measured 8.7), CSS 11 (8.5), data 3916 (3132.1), lazy 344 (274.5), lazy CSS 11 (8.2), fonts 126 (100.4). Data is the terrain pack plus the P2 scene index, routes and one month, as on Traffic Control. Variant "a Go deeper block open" carries the old page's five data files and four lazy scripts.
+
+**Open points**
+1. I moved the rovers to 65 m apart (short-range radio, limit 11 m). At 185 m the limit is 17 m but the drift was too small to see on the stage.
+2. On the phone's 3D stage the names are short ("Checks", "Hauler") and the flag line has no name; the red bar stays.
+3. The hauler's own ring (pink) and its flagged report ring (red) are close in colour. The label and the larger size tell them apart. Say if the hauler should take another colour here.
+4. Rover Communication still holds all eight protocol questions; "Is that report true?" there could now link to this page (F-82g).
+
+**Servers**: none of mine running (5173 and 4173 answer nothing). Your 4174 is untouched. The browser tab is parked at about:blank.
+
+**What I need from BACKEND**: nothing new. (Still open from part 2: the two story links and B-134.)
+
+**Questions for LEAD**
+1. The scene shows a drift straight away from the checking rover. A drift to the side shows far later (the test covers it). Should the page say that at Simple depth, or is Details enough?
+2. Next is F-82e (Fleet). Going on with it unless you say otherwise.

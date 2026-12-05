@@ -29,9 +29,9 @@ export function mountLandscape(host, L) {
   svg.setAttribute('aria-label', 'Contour map of the loss in the plane of the training path, with the path');
   const scrub = h('input', { type: 'range', min: 0, max: path.length - 1, step: 1, value: idx, id: 'nw-scrub', 'aria-describedby': 'nw-read' });
   const play = h('button', { type: 'button', class: 'ui-btn' }, 'Play the path');
-  const read = h('p', { class: 'nw-read', id: 'nw-read', 'aria-live': 'polite' });
+  const read = h('p', { class: 'nw-read details-only', id: 'nw-read', 'aria-live': 'polite' });   // F-82d: the technical readout and legend show at Details depth
   const seg = segmented({ legend: 'View', options: [{ value: 'surface', label: 'Surface (3D)' }, { value: 'contour', label: 'Contour (2D)' }], value: view, onChange: v => { view = v; draw(); } });
-  const legend = h('div', { class: 'nw-legend' });
+  const legend = h('div', { class: 'nw-legend details-only' });
   host.append(h('div', { class: 'nw-ctl' }, seg.el, h('div', { class: 'nw-scrub' }, h('label', { for: 'nw-scrub', class: 'ui-label' }, 'Training step'), scrub), play), h('div', { class: 'nw-stage' }, canvas, svg), legend, read);
 
   function project(gx, gy, z, W, H) {   // gx, gy in 0..1, z = normalised loss

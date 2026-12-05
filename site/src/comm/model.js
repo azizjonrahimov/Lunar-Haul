@@ -76,3 +76,22 @@ export function relay(adj, present, from, to) {
   const held = [...prev.keys()].sort((a, b) => Math.abs(to - a) - Math.abs(to - b))[0];
   return { ok: false, path: back(held), held };
 }
+
+// ---------- the side view (the flat picture) ----------
+// the ground under the straight line from a to b: [[metres from a, height], ...] every `step` metres
+export function profile(H, a, b, step = 10) {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / step)), out = [];
+  for (let i = 0; i <= n; i++) { const f = i / n; out.push([f * d, H.z(a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]))]); }
+  return out;
+}
+// where a point p stands in that side view: metres from a along the line, metres to the side of it, its own ground height
+export function project(H, a, b, p) {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d;
+  return { s: (p[0] - a[0]) * ux + (p[1] - a[1]) * uy, side: -(p[0] - a[0]) * uy + (p[1] - a[1]) * ux, z: H.z(p[0], p[1]) };
+}
+
+// Is Earth above the base's skyline? top: the height of the top of Earth's disc above the level line, in degrees (a link
+// needs only part of the disc). The skyline at the base lies between SKYLINE_BASE_DEG[0] and [1] over the part of the
+// sky Earth can stand in (comms/horizons_dark_sample.json; the test reads that file and compares).
+export const SKYLINE_BASE_DEG = [-1.9, -0.9];
+export const earthState = top => (top < SKYLINE_BASE_DEG[0] ? 'down' : top > SKYLINE_BASE_DEG[1] ? 'up' : 'edge');

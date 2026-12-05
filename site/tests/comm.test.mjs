@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { png16 } from '../src/finder/core.js';
-import { heightField, sight, relays, links, relay, dense, MAST_M } from '../src/comm/model.js';
+import { heightField, sight, relays, links, relay, dense, profile, project, earthState, SKYLINE_BASE_DEG, MAST_M } from '../src/comm/model.js';
 
 const pub = f => new URL(`../public/${f}`, import.meta.url);
 const meta = JSON.parse(readFileSync(pub('terrain/hero/meta.json'), 'utf8'));
@@ -50,11 +50,34 @@ test('relay: the fewest hops; with no way through, the node nearest the goal kee
   assert.equal(w.ok, false); assert.equal(w.held, 1); assert.deepEqual(w.path, [0, 1]);
 });
 
+test('the side view: the straight line is under the drawn ground at the hill; no link dips more than a metre into it', () => {
+  const road = route('BASE->ISRU'), mid = relays(H, road), nodes = [road[0], ...mid, road[road.length - 1]], A = nodes[0], B = nodes[nodes.length - 1];
+  const G = profile(H, A, B), D = G[G.length - 1][0], P = nodes.map(q => project(H, A, B, q)), ground = s => { const i = Math.min(G.length - 2, Math.floor(s / D * (G.length - 1))), f = (s - G[i][0]) / (G[i + 1][0] - G[i][0]); return G[i][1] + f * (G[i + 1][1] - G[i][1]); };
+  const line = (a, b, s) => a.z + MAST_M + (s - a.s) / (b.s - a.s) * (b.z - a.z);
+  const block = sight(H, A, B), bs = project(H, A, B, block.at).s;
+  assert.ok(ground(bs) - line(P[0], P[P.length - 1], bs) > 20, 'the hill stands well above the straight line in the picture');
+  for (const p of P) assert.ok(Math.abs(p.side) <= 25, `a rover stands ${p.side} m to the side of the line`);
+  for (let i = 1; i < P.length; i++) { assert.ok(P[i].s > P[i - 1].s); for (let s = P[i - 1].s + 5; s < P[i].s - 5; s += 5) assert.ok(ground(s) - line(P[i - 1], P[i], s) < 1, `hop ${i} at ${s} m`); }
+});
+
+test('Earth at the scene\'s hour: below the base\'s skyline, so the switch starts off', async () => {
+  const hz = JSON.parse(readFileSync(pub('comms/horizons_dark_sample.json'), 'utf8')), base = Object.entries(hz.points).find(([k, p]) => /BASE/i.test(k) || /BASE/i.test(p.name || p.site || ''))[1];
+  const sky = Object.values(base).find(v => Array.isArray(v) && v.length === hz.bearing.n);
+  assert.ok(Math.abs(Math.min(...sky) - SKYLINE_BASE_DEG[0]) < 0.06 && Math.abs(Math.max(...sky) - SKYLINE_BASE_DEG[1]) < 0.06, `the base's skyline runs from ${Math.min(...sky)} to ${Math.max(...sky)}`);
+  const { DAY } = await import('../src/scene/diorama.js'), c = scene.chunks.find(q => DAY.t >= q.t0 && DAY.t < q.t1), buf = readFileSync(pub(`scenes/P2/${c.file}`)), h = c.hourly;
+  const f = new Float32Array(buf.buffer, buf.byteOffset + h.offset, h.rows * h.cols), col = n => scene.hourly_columns.indexOf(n), row = (Math.floor(DAY.t) - h.first_hour) * h.cols;
+  const top = f[row + col('earth_el_deg')] + f[row + col('earth_radius_deg')];
+  assert.equal(earthState(top), 'down', `the top of Earth's disc stands at ${top} degrees`);
+  assert.equal(earthState(-1.4), 'edge'); assert.equal(earthState(2), 'up');
+});
+
 test('the built page: three numbers from the Earth-link study; the Earth-sky view has moved here', () => {
   const html = readFileSync(new URL('../dist/communication/index.html', import.meta.url), 'utf8');
   const N = JSON.parse(readFileSync(new URL('../../data/stories/resolved/earth-horizon.json', import.meta.url), 'utf8')).numbers;
   const cards = /<ul class="facts[^"]*"[^>]*>([\s\S]*?)<\/ul>/.exec(html)[1], vals = [...cards.matchAll(/<span class="v">([^<]*)<\/span>/g)].map(m => +m[1].replace(/[^\d.]/g, ''));
-  assert.deepEqual(vals, [N.base_link, N.done_dte, N.done_always].map(n => Math.round(n.value)));
+  const M = JSON.parse(readFileSync(new URL('../../data/stories/resolved/month-without-earth.json', import.meta.url), 'utf8')).numbers;
+  assert.deepEqual(vals, [Math.round(N.base_link.value), Math.round(N.done_dte.value), +M.without_hand.value.toFixed(1)]);
+  assert.equal(M.with_hand.value, 0, 'the card says "it was zero"'); assert.ok(N.done_always.value >= 90, 'the card says "nearly all"');
   assert.match(html, /<details class="deeper" id="earth-sky">/);
   assert.match(html, /id="es-sky"/); assert.match(html, /id="es-cal"/);
   assert.match(html, /Lunar Rover Interaction Protocol/);

@@ -11,7 +11,7 @@ export const PAGES = [
   { path: 'dispatch/', name: 'Cargo Dispatch', job: 'How a delivery job finds a rover', rebuilt: true },
   { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: true },
   { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: true },
-  { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: false },
+  { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: true },
   { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: false },
   { path: 'simulators/landing/', name: 'Landing Simulator', job: 'Land a cargo lander yourself', rebuilt: false },
   { path: 'simulators/driving/', name: 'Driving Simulator', job: 'Drive a rover yourself', rebuilt: false },

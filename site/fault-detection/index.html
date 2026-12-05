@@ -4,105 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fault Detection · LunarHaul</title>
-<meta name="description" content="A small neural network that checks another rover's position reports, trained on simulated faults: its loss landscape and Adam's path through it, what happens inside it, how it compares with the simple tests, and where it runs on a rover.">
+<meta name="description" content="How one rover can tell that another rover's reported position is wrong: it measures the real distance between them and compares.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
 <!--@boot-->
 <script type="module" src="/src/main.js"></script>
-<script type="module" src="/src/network/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/fault/main.js"></script>
 </head>
 <body>
 <!--@header-->
-<main id="main"><div class="wrap">
-  <header class="page-head">
-    <p class="ui-label">A learned check on position reports · simulated data</p>
-    <h1>Can a small network tell that a rover's position report is wrong?</h1>
-    <p>A rover hears another rover's position once a second and measures the range to it. We trained a network of
-      <!--@nw:params--> parameters to say, from the last two minutes, whether the other rover's reports are wrong, and
-      compared it with the simple tests it would replace. Everything here is simulated: motion from our simulator,
-      simulated sensors and five kinds of simulated fault.</p>
-  </header>
-
-  <section class="nw-sec" aria-labelledby="nw-found-h">
-    <h2 id="nw-found-h">What it found</h2>
-    <ul class="nw-points prose">
-      <li><b>Where it wins.</b> On the test set, at one false alarm per pair-day, it finds <!--@nw:net_all--> of all
-        faults; the four simple tests find <!--@nw:base_min_all--> to <!--@nw:base_max_all-->. It finds noise
-        inflation (<!--@nw:net_noise-->, against <!--@nw:chi2_noise--> for chi-square and <!--@nw:cusum_noise--> for
-        CUSUM) and more jumps than the chi-square test (<!--@nw:net_jump--> against <!--@nw:chi2_jump-->). On slow
-        drifts its median delay is <!--@nw:drift_diff--> against chi-square's.</li>
-      <li><b>Where it does not.</b> It is not better than a logistic regression on jumps (<!--@nw:net_jump--> against
-        <!--@nw:logreg_jump-->). Slow drifts defeat everyone: the best detector finds <!--@nw:drift_best-->, so at
-        least <!--@nw:drift_missed--> are missed by every detector.</li>
-      <li><b>Out of distribution</b> (noisier ranging, worse dead reckoning, smaller faults) no detector keeps its
-        false-alarm rate: the network's rises <!--@nw:fa_ratio-->, from <!--@nw:net_fa_test--> to <!--@nw:net_fa_ood-->,
-        CUSUM's to <!--@nw:ood_cusum_fa-->. Side by side, the network finds <!--@nw:ood_net_jump--> of small
-        jumps and <!--@nw:ood_net_drift--> of slow drifts, CUSUM <!--@nw:ood_cusum_jump--> and <!--@nw:ood_cusum_drift-->,
-        but at such different false-alarm rates the recall is not comparable. Part of what they find out of
-        distribution was already flagged before the fault began: an alarm was on in the minute before onset for
-        <!--@nw:ood_before_cusum--> of fault events with CUSUM, <!--@nw:ood_before_chi2_step--> with chi-square per
-        step and <!--@nw:ood_before_net--> with the network (on the test streams at most
-        <!--@nw:test_before_max-->). On the events with a quiet minute before, CUSUM finds
-        <!--@nw:ood_quiet_cusum--> of faults (<!--@nw:ood_all_cusum--> of all), chi-square per step
-        <!--@nw:ood_quiet_chi2_step--> (<!--@nw:ood_all_chi2_step-->) and the network <!--@nw:ood_quiet_net-->
-        (<!--@nw:ood_all_net-->). On this evidence no detector is qualified for the safety path.</li>
-    </ul>
-  </section>
-
-  <section class="nw-sec" aria-labelledby="nw-land-h">
-    <h2 id="nw-land-h">What did training look like?</h2>
-    <p class="prose">The loss over two directions in weight space: the plane that best fits the path of the training
-      run (its two directions carry <!--@nw:ev1--> and <!--@nw:ev2--> of the path's variance). The optimiser is Adam
-      (learning rate <!--@nw:lr-->, cosine decay, <!--@nw:epochs--> epochs), so the line is Adam's path, not plain
-      gradient descent. Away from the plane the drawn surface can differ from the loss the run recorded: median gap
-      <!--@nw:gap_med-->, largest <!--@nw:gap_max-->, early in the first epoch where the path moves fastest.</p>
-    <figure class="nw-fig" aria-labelledby="nw-land-cap">
-      <div class="nw-host" id="nw-landscape"><p class="small muted">Loading the landscape…</p></div>
-      <figcaption id="nw-land-cap">Validation loss (log scale) on a 42 × 42 grid in the plane of the path; both directions are
-        stretched to the same size on screen. The dot is the chosen checkpoint; the final model sits at the centre.
-        Drag the surface or use the arrow keys to turn it; the contour view shows the same grid flat.</figcaption>
-    </figure>
-  </section>
-
-  <section class="nw-sec" aria-labelledby="nw-in-h">
-    <h2 id="nw-in-h">What does it do with two minutes of data?</h2>
-    <p class="prose">Ten inputs per second, all things the rover already knows, go through six causal convolutions
-      that look ever further back (dilations 1 to 32), so the last second of the last layer sees the whole 127 s
-      window. A last step turns that into one number: the probability that the other rover's reports are wrong. The
-      network below runs in your browser on the same weights the experiment used.</p>
-    <figure class="nw-fig" aria-labelledby="nw-in-cap">
-      <div class="nw-host" id="nw-inside"><p class="small muted">Loading the network…</p></div>
-      <figcaption id="nw-in-cap">Each strip is one layer: a row per channel, a column per second, darker = stronger.
-        Inputs use a two-sided scale (blue negative, orange positive). Windows from the validation set.</figcaption>
-    </figure>
-  </section>
-
-  <section class="nw-sec" aria-labelledby="nw-base-h">
-    <h2 id="nw-base-h">Is it better than the simple tests?</h2>
-    <p class="prose">Every detector's threshold was set on validation data to one false alarm per pair-day; the test
-      set was scored once. The bars are the share of faults found, with their 95 % intervals.</p>
-    <figure class="nw-fig">
-      <div class="nw-host" id="nw-bars"><p class="small muted">Loading the results…</p></div>
-    </figure>
-  </section>
-
-  <section class="nw-sec" aria-labelledby="nw-real-h">
-    <h2 id="nw-real-h">Does the idea hold on real data?</h2>
-    <p class="ui-label">Real spacecraft telemetry · a satellite and a Mars rover · not lunar data</p>
-    <!--@b97:telemetry-->
-  </section>
-
-  <section class="nw-sec" aria-labelledby="nw-where-h">
-    <h2 id="nw-where-h">Where does it run on a rover?</h2>
-    <div class="an-slot" data-anat="net">
-      <noscript><img src="<!--@base-->protocol/anatomy/nav-still.svg" width="760" height="470" alt="The rover navigation deck, opened: cameras, star tracker, sun sensor, IMU, clock, computer and radio."></noscript>
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">Systems · Fault Detection</p>
+      <h1 id="h-title">Is that rover <em>where it says it is?</em></h1>
+      <p class="lead">Each rover reports its place by radio. A second rover measures the real distance between them. If the two do not fit, it raises a flag.</p>
+    </div>
+    <div>
+      <div class="stage-wrap">
+        <div class="stage fault-stage instrument" id="fault" role="group" aria-label="One rover checks another rover's reported place">
+          <svg id="f-svg" viewBox="0 0 800 500" role="img" aria-label="Two rovers seen from above. The reported place of one drifts away from it, towards a line where the other raises a flag."></svg>
+          <canvas id="f-canvas" class="f-canvas" tabindex="-1" aria-label="The base in 3D, close up: two rovers near the home base. Drag to look around."></canvas>
+          <div class="f-labels" id="f-labels"></div>
+          <p class="f-clock" id="f-clock" aria-hidden="true" hidden></p>
+          <button class="btn f-3d" type="button" id="f-3d" hidden>Try 3D anyway</button>
+          <p class="stage-say" id="f-say" aria-live="polite">Loading the map of the base.</p>
+        </div>
+        <div class="stage-ui f-ctl" data-controls>
+          <label class="f-slide"><span class="f-ask">How fast the report drifts</span>
+            <input type="range" id="f-speed" min="0" max="100" step="1" value="77" aria-describedby="f-speed-out">
+            <output id="f-speed-out" class="f-val">20 cm each second</output></label>
+          <button class="btn primary" type="button" id="f-play">Start the drift</button>
+        </div>
+      </div>
+      <ol class="f-out" id="f-out" aria-label="What the check does"></ol>
     </div>
   </section>
 
-  <p class="small muted nw-src">Sources: results/E56_README.md, results/table_E56.csv, results/E56_integrity.json,
-    data/atc/integrity/landscape.json and data/policies/integrity_net_v1.json. See also
-    <a href="<!--@base-->communication/#integrity">problem 7 on the protocol page</a>; in the papers,
-    <a href="<!--@base-->publications/#p2">P2 (position uncertainty and integrity)</a>.</p>
+  <p class="means"><b>What this means:</b> rovers can check each other without help from Earth. But a slow error is still hard to catch.</p>
+
+  <section class="sec" aria-labelledby="h-how">
+    <h2 id="h-how">How the check works</h2>
+    <ol class="steps">
+      <li><h3>Hear the report</h3><p>Once a second, each rover says by radio where it thinks it is.</p></li>
+      <li><h3>Measure the distance</h3><p>The checking rover times a radio signal. That gives the real distance to the other rover.</p></li>
+      <li><h3>Compare the two</h3><p>If the report and the distance differ by more than a set limit, it raises a flag.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec" aria-labelledby="h-good">
+    <h2 id="h-good">How well does it work?</h2>
+    <p>We also trained a small network to do this check. We tried it, and four simpler methods, on many made-up faults.</p>
+    <!--@facts:fault-detection-->
+    <div class="didnt">
+      <h3>What did not work</h3>
+      <!--@facts:fault-detection-didnt-->
+    </div>
+    <details class="deeper" id="landscape">
+      <summary>Go deeper: how the network learned <span class="hint">a picture to turn</span></summary>
+      <div class="deeper-body">
+        <p>A network learns by trial and error. Each try changes its numbers a little, and the result gets better or worse.</p>
+        <p>The picture shows that as a landscape. Low ground means few mistakes. The line is the path the network took downhill.</p>
+        <p class="prose details-only">The loss over two directions in weight space: the plane that best fits the path of the training
+              run (its two directions carry <!--@nw:ev1--> and <!--@nw:ev2--> of the path's variance). The optimiser is Adam
+              (learning rate <!--@nw:lr-->, cosine decay, <!--@nw:epochs--> epochs), so the line is Adam's path, not plain
+              gradient descent. Away from the plane the drawn surface can differ from the loss the run recorded: median gap
+              <!--@nw:gap_med-->, largest <!--@nw:gap_max-->, early in the first epoch where the path moves fastest.</p>
+        <figure class="nw-fig" aria-labelledby="nw-land-cap">
+              <div class="nw-host" id="nw-landscape"><p class="small muted">Loading the landscape…</p></div>
+              <figcaption id="nw-land-cap" class="details-only">Validation loss (log scale) on a 42 × 42 grid in the plane of the path; both directions are
+                stretched to the same size on screen. The dot is the chosen checkpoint; the final model sits at the centre.
+                Drag the surface or use the arrow keys to turn it; the contour view shows the same grid flat.</figcaption>
+            </figure>
+      </div>
+    </details>
+    <details class="deeper" id="more">
+      <summary>Go deeper: the five methods side by side <span class="hint">charts at Details</span></summary>
+      <div class="deeper-body">
+        <p>The network caught the most faults overall. It was not the best at every kind. A sudden jump is easy for all five. A slow drift is hard for all five.</p>
+        <p>Everything here is made up in the computer: the driving, the sensors and the faults. Switch the page to Details for the charts and the full numbers.</p>
+        <div class="details-only nw-old" id="nw-old">
+          <p>A rover hears another rover's position once a second and measures the range to it. We trained a network of
+                <!--@nw:params--> parameters to say, from the last two minutes, whether the other rover's reports are wrong, and
+                compared it with the simple tests it would replace. Everything here is simulated: motion from our simulator,
+                simulated sensors and five kinds of simulated fault.</p>
+        <section class="nw-sec" aria-labelledby="nw-found-h">
+          <h3 id="nw-found-h">What it found</h3>
+          <ul class="nw-points prose">
+            <li><b>Where it wins.</b> On the test set, at one false alarm per pair-day, it finds <!--@nw:net_all--> of all
+              faults; the four simple tests find <!--@nw:base_min_all--> to <!--@nw:base_max_all-->. It finds noise
+              inflation (<!--@nw:net_noise-->, against <!--@nw:chi2_noise--> for chi-square and <!--@nw:cusum_noise--> for
+              CUSUM) and more jumps than the chi-square test (<!--@nw:net_jump--> against <!--@nw:chi2_jump-->). On slow
+              drifts its median delay is <!--@nw:drift_diff--> against chi-square's.</li>
+            <li><b>Where it does not.</b> It is not better than a logistic regression on jumps (<!--@nw:net_jump--> against
+              <!--@nw:logreg_jump-->). Slow drifts defeat everyone: the best detector finds <!--@nw:drift_best-->, so at
+              least <!--@nw:drift_missed--> are missed by every detector.</li>
+            <li><b>Out of distribution</b> (noisier ranging, worse dead reckoning, smaller faults) no detector keeps its
+              false-alarm rate: the network's rises <!--@nw:fa_ratio-->, from <!--@nw:net_fa_test--> to <!--@nw:net_fa_ood-->,
+              CUSUM's to <!--@nw:ood_cusum_fa-->. Side by side, the network finds <!--@nw:ood_net_jump--> of small
+              jumps and <!--@nw:ood_net_drift--> of slow drifts, CUSUM <!--@nw:ood_cusum_jump--> and <!--@nw:ood_cusum_drift-->,
+              but at such different false-alarm rates the recall is not comparable. Part of what they find out of
+              distribution was already flagged before the fault began: an alarm was on in the minute before onset for
+              <!--@nw:ood_before_cusum--> of fault events with CUSUM, <!--@nw:ood_before_chi2_step--> with chi-square per
+              step and <!--@nw:ood_before_net--> with the network (on the test streams at most
+              <!--@nw:test_before_max-->). On the events with a quiet minute before, CUSUM finds
+              <!--@nw:ood_quiet_cusum--> of faults (<!--@nw:ood_all_cusum--> of all), chi-square per step
+              <!--@nw:ood_quiet_chi2_step--> (<!--@nw:ood_all_chi2_step-->) and the network <!--@nw:ood_quiet_net-->
+              (<!--@nw:ood_all_net-->). On this evidence no detector is qualified for the safety path.</li>
+          </ul>
+        </section>
+        <section class="nw-sec" aria-labelledby="nw-in-h">
+          <h3 id="nw-in-h">What does it do with two minutes of data?</h3>
+          <p class="prose">Ten inputs per second, all things the rover already knows, go through six causal convolutions
+            that look ever further back (dilations 1 to 32), so the last second of the last layer sees the whole 127 s
+            window. A last step turns that into one number: the probability that the other rover's reports are wrong. The
+            network below runs in your browser on the same weights the experiment used.</p>
+          <figure class="nw-fig" aria-labelledby="nw-in-cap">
+            <div class="nw-host" id="nw-inside"><p class="small muted">Loading the network…</p></div>
+            <figcaption id="nw-in-cap">Each strip is one layer: a row per channel, a column per second, darker = stronger.
+              Inputs use a two-sided scale (blue negative, orange positive). Windows from the validation set.</figcaption>
+          </figure>
+        </section>
+
+        <section class="nw-sec" aria-labelledby="nw-base-h">
+          <h3 id="nw-base-h">Is it better than the simple tests?</h3>
+          <p class="prose">Every detector's threshold was set on validation data to one false alarm per pair-day; the test
+            set was scored once. The bars are the share of faults found, with their 95 % intervals.</p>
+          <figure class="nw-fig">
+            <div class="nw-host" id="nw-bars"><p class="small muted">Loading the results…</p></div>
+          </figure>
+        </section>
+
+        <section class="nw-sec" aria-labelledby="nw-real-h">
+          <h3 id="nw-real-h">Does the idea hold on real data?</h3>
+          <p class="ui-label">Real spacecraft telemetry · a satellite and a Mars rover · not lunar data</p>
+          <!--@b97:telemetry-->
+        </section>
+
+        <section class="nw-sec" aria-labelledby="nw-where-h">
+          <h3 id="nw-where-h">Where does it run on a rover?</h3>
+          <div class="an-slot" data-anat="net">
+            <noscript><img src="<!--@base-->protocol/anatomy/nav-still.svg" width="760" height="470" alt="The rover navigation deck, opened: cameras, star tracker, sun sensor, IMU, clock, computer and radio."></noscript>
+          </div>
+        </section>
+
+        <p class="small muted nw-src">Sources: results/E56_README.md, results/table_E56.csv, results/E56_integrity.json,
+          data/atc/integrity/landscape.json and data/policies/integrity_net_v1.json. See also
+          <a href="<!--@base-->communication/#integrity">problem 7 on the protocol page</a>; in the papers,
+          <a href="<!--@base-->publications/#p2">P2 (position uncertainty and integrity)</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
 </div></main>
 <!--@footer-->
 </body>

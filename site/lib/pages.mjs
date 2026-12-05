@@ -156,13 +156,32 @@ export function facts(name, as = 'cards') {
       { n: stuck, label: 'Times the rovers got stuck, each waiting for another.', tone: 'bad' },
     ];
   } else if (name === 'communication') {
-    // F-82d: the Earth-link study's year (data/stories/resolved/earth-horizon.json carries each number with its source)
-    const N = JSON.parse(readFileSync(join(ROOT, 'data', 'stories', 'resolved', 'earth-horizon.json'), 'utf8')).numbers;
-    const n = k => { if (!N[k]) throw new Error(`facts communication: no number ${k} in the earth-horizon story`); return { value: N[k].value, unit: '%', flag: N[k].flag, digits: 0, source: N[k].source }; };
+    // F-82d: what waiting for Earth costs (the Earth-link study's year) and what the rover network gains (the month
+    // without Earth); data/stories/resolved/*.json carry each number with its source. LEAD's answer: both sides.
+    const story = f => JSON.parse(readFileSync(join(ROOT, 'data', 'stories', 'resolved', `${f}.json`), 'utf8')).numbers, E = story('earth-horizon'), M = story('month-without-earth');
+    const n = (N, k, unit, digits) => { if (!N[k]) throw new Error(`facts communication: no number ${k} in the story`); return { value: N[k].value, unit, flag: N[k].flag, digits, source: N[k].source }; };
+    if (M.with_hand.value !== 0) throw new Error('facts communication: the month with the network now needs hand coordination through Earth; rewrite the card');
+    if (E.done_always.value < 90) throw new Error('facts communication: "nearly all" no longer fits the year with Earth always in view; rewrite the card');
     items = [
-      { n: n('base_link'), label: 'Share of the time Earth is in view from the home base.' },
-      { n: n('done_dte'), label: 'Urgent cargo delivered that year, when rovers wait for Earth.', tone: 'bad' },
-      { n: n('done_always'), label: 'The same if Earth were always in view.', tone: 'good' },
+      { n: n(E, 'base_link', '%', 0), label: 'Share of the time Earth is in view from the home base.' },
+      { n: n(E, 'done_dte', '%', 0), label: 'Urgent cargo delivered in a year when rovers wait for Earth. With Earth always in view it is nearly all.', tone: 'bad' },
+      { n: n(M, 'without_hand', 'h', 1), label: 'Hand work through Earth in the darkest month. With rovers that talk to each other it was zero.', tone: 'good' },
+    ];
+  } else if (name === 'fault-detection' || name === 'fault-detection-didnt') {
+    // F-82d: the fault-detection study's test runs (site/public/network/e56.json, staged from results/table_E56.csv by
+    // lib/network.mjs: every method set to one false alarm a day for each pair of rovers)
+    const D = JSON.parse(readFileSync(join(ROOT, 'site', 'public', 'network', 'e56.json'), 'utf8')), T = D.sets.test, O = D.sets.ood, SRC = 'results/table_E56.csv';
+    const drift = Object.entries(T).map(([d, v]) => [d, v.drift.recall]).sort((a, b) => b[1] - a[1])[0];
+    const fa = { value: O.net.all.fa_per_pair_day, flag: 'Modelled', digits: 0, source: `${SRC}: out of distribution, network, all faults, false alarms per pair-day (test set: ${T.net.all.fa_per_pair_day})` };
+    if (T.net.all.fa_per_pair_day > 1 || O.net.all.fa_per_pair_day < 5) throw new Error('facts fault-detection: the false alarms no longer rise well past the target of one a day; rewrite the card');
+    if (Object.keys(T).length !== 5) throw new Error('facts fault-detection: the text says five methods');
+    if (Object.values(O).some(v => v.all.fa_per_pair_day < 5)) throw new Error('facts fault-detection: "every method raised far more false alarms" no longer holds; rewrite the dark box');
+    const missed = { value: (1 - drift[1]) * 100, unit: '%', flag: 'Modelled', digits: 0, source: `${SRC}: 1 minus the best method's share of slow drifts found (test set, ${drift[0]})` };
+    if (name === 'fault-detection-didnt') return `<p>Slow drifts beat every method. Even the best one missed ${num(missed)} of them.</p><p>When conditions changed, every method raised far more false alarms. None is good enough yet to stop a rover on its own.</p>`;
+    items = [
+      { n: { value: T.net.all.recall * 100, unit: '%', flag: 'Modelled', digits: 0, source: `${SRC}: test set, network, all faults, share found` }, label: 'Share of faulty reports the network caught in our test runs.', tone: 'good' },
+      { n: { value: drift[1] * 100, unit: '%', flag: 'Modelled', digits: 0, source: `${SRC}: test set, slow drift, the best of the five methods (${drift[0]}), share found` }, label: 'Share of slow drifts caught by the best of the five methods.', tone: 'caution' },
+      { n: fa, label: 'False alarms a day, for each pair of rovers, once conditions changed. The target was one.', tone: 'bad' },
     ];
   } else throw new Error(`facts: no set named ${name}`);
   if (items.length > 3) throw new Error(`facts ${name}: at most three numbers on a page`);

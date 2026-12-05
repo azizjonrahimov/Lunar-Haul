@@ -12,7 +12,7 @@
 @media (max-width: 40rem) { .comm-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); } }
 
 /* the flat map */
-.c-road { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.c-ground { fill: #27314a; stroke: #aab3c5; stroke-width: 2; stroke-linejoin: round; }
 .c-direct { fill: none; stroke: #FF5A4F; stroke-width: 3; stroke-dasharray: 7 7; stroke-linecap: round; }
 .c-hop { fill: none; stroke: #FF8B3D; stroke-width: 4; stroke-linecap: round; }
 .c-earthline { fill: none; stroke: #7FB2FF; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
@@ -21,6 +21,7 @@
 .c-label { fill: #edf1f7; font: 600 15px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
 .c-label.hill { fill: #FFC9C4; font-size: 13px; }
 .c-label.earth { fill: #D6E6FF; font-size: 13px; }
+.c-label.note { fill: #aab3c5; font-size: 12px; font-weight: 500; }
 .c-hill { fill: #FF5A4F; stroke: #070b14; stroke-width: 1.5; }
 .c-rover > circle { stroke: #070b14; stroke-width: 2; }
 .c-rover .c-num { fill: #070b14; font: 700 12px var(--font-sans); }
