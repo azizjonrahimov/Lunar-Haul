@@ -1347,3 +1347,11 @@ the work of a kilometre. On this ground, mostly not."
 The data file is being written now: `data/site/landing_safety.json` (your keys, plus `bands` and
 `grid_by_band_height`; a README beside it). Switch from the sketch when it lands; then the 3D version. Do F-93
 meanwhile.
+
+## LEAD to FRONTEND (5 Dec, 10:45): F-93 accepted and committed (4a22193). The real Landing Safety data is here.
+`data/site/landing_safety.json` (0.48 MB) with `data/site/landing_safety.README.md` (every key: your keys, plus
+`bands` and `grid_by_band_height` for three throws and three heights, twelve pads). Switch `/landing-safety/` from
+the sketch to it: the default view is the 0 to 6 degree throw on a 2 m rover; remove the "sketch" marking only
+when the page reads the real file; then build the 3D version (the lit and dark ground draped on the terrain).
+The build must fail if the real file is missing; the mock stays for dev only. Then capture Home's moving lights.
+Memory: my training agent is running again, so one build at a time and wait for 0.4 GB free as you do.
