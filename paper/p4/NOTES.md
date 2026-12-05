@@ -275,4 +275,5 @@ terrain at this site does not deliver, so it goes.
 - **Prior work** stays as in the plan's section 14: Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026;
   NASA Kennedy's tool and the Lunar Innovation Park studies. Our claim is the registered test with a landing circle
   and terrain error at a named base layout, and a negative result; phrase novelty as "we found no ... in ...".
-- **The article** (`paper/p4/article/`) follows `paper/ARTICLE_FORMAT.md` and is written when E61 and E62 are in.
+- **The article** (`paper/p4/article/`) follows `paper/ARTICLE_FORMAT.md`. Changed the same day: it is drafted now with
+  the E60 findings in full and the E61 and E62 results as pending placeholders, and completed when those are in.
