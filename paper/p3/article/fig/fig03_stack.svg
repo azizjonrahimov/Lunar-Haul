@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="453.543307pt" height="243.779528pt" viewBox="0 0 453.543307 243.779528" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>paper/figstyle.py</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 243.779528 
+L 453.543307 243.779528 
+L 453.543307 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 11.905512 230.740157 
+L 280.062992 230.740157 
+Q 283.464567 230.740157 283.464567 227.338583 
+L 283.464567 212.88189 
+Q 283.464567 209.480315 280.062992 209.480315 
+L 11.905512 209.480315 
+Q 8.503937 209.480315 8.503937 212.88189 
+L 8.503937 227.338583 
+Q 8.503937 230.740157 11.905512 230.740157 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #f4f4f4; stroke: #c9c9c9; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 11.905512 205.795276 
+L 280.062992 205.795276 
+Q 283.464567 205.795276 283.464567 202.393701 
+L 283.464567 187.937008 
+Q 283.464567 184.535433 280.062992 184.535433 
+L 11.905512 184.535433 
+Q 8.503937 184.535433 8.503937 187.937008 
+L 8.503937 202.393701 
+Q 8.503937 205.795276 11.905512 205.795276 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #f4f4f4; stroke: #c9c9c9; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 11.905512 180.850394 
+L 280.062992 180.850394 
+Q 283.464567 180.850394 283.464567 177.448819 
+L 283.464567 162.992126 
+Q 283.464567 159.590551 280.062992 159.590551 
+L 11.905512 159.590551 
+Q 8.503937 159.590551 8.503937 162.992126 
+L 8.503937 177.448819 
+Q 8.503937 180.850394 11.905512 180.850394 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #f4f4f4; stroke: #c9c9c9; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 11.905512 155.905512 
+L 280.062992 155.905512 
+Q 283.464567 155.905512 283.464567 152.503937 
+L 283.464567 138.047244 
+Q 283.464567 134.645669 280.062992 134.645669 
+L 11.905512 134.645669 
+Q 8.503937 134.645669 8.503937 138.047244 
+L 8.503937 152.503937 
+Q 8.503937 155.905512 11.905512 155.905512 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #f4f4f4; stroke: #c9c9c9; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 11.905512 130.96063 
+L 280.062992 130.96063 
+Q 283.464567 130.96063 283.464567 127.559055 
+L 283.464567 113.102362 
+Q 283.464567 109.700787 280.062992 109.700787 
+L 11.905512 109.700787 
+Q 8.503937 109.700787 8.503937 113.102362 
+L 8.503937 127.559055 
+Q 8.503937 130.96063 11.905512 130.96063 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #f4f4f4; stroke: #c9c9c9; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 11.905512 106.015748 
+L 280.062992 106.015748 
+Q 283.464567 106.015748 283.464567 102.614173 
+L 283.464567 88.15748 
+Q 283.464567 84.755906 280.062992 84.755906 
+L 11.905512 84.755906 
+Q 8.503937 84.755906 8.503937 88.15748 
+L 8.503937 102.614173 
+Q 8.503937 106.015748 11.905512 106.015748 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #f4f4f4; stroke: #c9c9c9; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 11.905512 81.070866 
+L 280.062992 81.070866 
+Q 283.464567 81.070866 283.464567 77.669291 
+L 283.464567 63.212598 
+Q 283.464567 59.811024 280.062992 59.811024 
+L 11.905512 59.811024 
+Q 8.503937 59.811024 8.503937 63.212598 
+L 8.503937 77.669291 
+Q 8.503937 81.070866 11.905512 81.070866 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #f4f4f4; stroke: #c9c9c9; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 11.905512 56.125984 
+L 280.062992 56.125984 
+Q 283.464567 56.125984 283.464567 52.724409 
+L 283.464567 7.086614 
+Q 283.464567 3.685039 280.062992 3.685039 
+L 11.905512 3.685039 
+Q 8.503937 3.685039 8.503937 7.086614 
+L 8.503937 52.724409 
+Q 8.503937 56.125984 11.905512 56.125984 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #e8f1f8; stroke: #0072b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 8.503937 57.968504 
+L 283.464567 57.968504 
+" clip-path="url(#pbaf53e24a7)" style="fill: none; stroke-dasharray: 3.6,1.8; stroke-dashoffset: 0; stroke: #1a1a1a; stroke-width: 0.9"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 301.03937 56.125984 
+L 441.637795 56.125984 
+Q 445.03937 56.125984 445.03937 52.724409 
+L 445.03937 7.086614 
+Q 445.03937 3.685039 441.637795 3.685039 
+L 301.03937 3.685039 
+Q 297.637795 3.685039 297.637795 7.086614 
+L 297.637795 52.724409 
+Q 297.637795 56.125984 301.03937 56.125984 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #ffffff; stroke-dasharray: 1.4,1.05; stroke-dashoffset: 0; stroke: #444444; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 297.637795 30.614173 
+Q 290.551181 30.614173 284.247191 30.614173 
+" clip-path="url(#pbaf53e24a7)" style="fill: none; stroke: #444444; stroke-width: 0.7; stroke-linecap: round"/>
+    <path d="M 287.047191 32.014173 
+L 284.247191 30.614173 
+L 287.047191 29.214173 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #444444; stroke: #444444; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 297.637795 164.409449 
+L 319.208757 164.409449 
+L 319.208757 138.897638 
+L 297.637795 138.897638 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #d9d9d9; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(299.811823 172.546878)">packet</text>
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(299.629808 179.508009)">header</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 319.208757 164.409449 
+L 347.97004 164.409449 
+L 347.97004 138.897638 
+L 319.208757 138.897638 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #bdbdbd; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(322.592149 172.546878)">protocol</text>
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(324.79593 179.508009)">header</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 347.97004 164.409449 
+L 369.541002 164.409449 
+L 369.541002 138.897638 
+L 347.97004 138.897638 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #e69f00; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(348.308959 172.540691)">security</text>
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(349.962053 179.508009)">header</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 369.541002 164.409449 
+L 416.278087 164.409449 
+L 416.278087 138.897638 
+L 369.541002 138.897638 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #56b4e9; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #444444" x="392.909545" y="172.876878" transform="rotate(-0 392.909545 172.876878)">content</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 416.278087 164.409449 
+L 445.03937 164.409449 
+L 445.03937 138.897638 
+L 416.278087 138.897638 
+z
+" clip-path="url(#pbaf53e24a7)" style="fill: #e69f00; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 6.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #444444" x="430.658729" y="173.207394" transform="rotate(-0 430.658729 173.207394)">code</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #1a1a1a" x="308.423276" y="153.499246" transform="rotate(-0 308.423276 153.499246)">6</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #1a1a1a" x="333.589399" y="153.499246" transform="rotate(-0 333.589399 153.499246)">8</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #1a1a1a" x="358.755521" y="153.499246" transform="rotate(-0 358.755521 153.499246)">6</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #1a1a1a" x="392.909545" y="153.499246" transform="rotate(-0 392.909545 153.499246)">13</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #1a1a1a" x="430.658729" y="153.499246" transform="rotate(-0 430.658729 153.499246)">8</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="221.865955" transform="rotate(-0 14.173228 221.865955)">Physical</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="96.377953" y="221.833174" transform="rotate(-0 96.377953 221.833174)">Proximity-1 (CCSDS 211.1); surface bands</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="196.921073" transform="rotate(-0 14.173228 196.921073)">Coding and link</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="96.377953" y="196.888292" transform="rotate(-0 96.377953 196.888292)">Proximity-1, AOS, USLP (CCSDS 211, 732)</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="172.736785" transform="rotate(-0 14.173228 172.736785)">Surface wireless</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="96.377953" y="171.95016" transform="rotate(-0 96.377953 171.95016)">Wi-Fi 6, LTE Release 12 (CCSDS 883.0)</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="147.031309" transform="rotate(-0 14.173228 147.031309)">Link security</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="96.377953" y="146.998528" transform="rotate(-0 96.377953 146.998528)">Space Data Link Security (CCSDS 355)</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="122.794771" transform="rotate(-0 14.173228 122.794771)">Packet</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="96.377953" y="122.060396" transform="rotate(-0 96.377953 122.060396)">Space Packet Protocol (CCSDS 133.0)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="97.844546" transform="rotate(-0 14.173228 97.844546)">Network</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="96.377953" y="97.115514" transform="rotate(-0 96.377953 97.115514)">IP; Bundle Protocol 7 (RFC 9171)</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="72.194289" transform="rotate(-0 14.173228 72.194289)">System</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="96.377953" y="72.170632" transform="rotate(-0 96.377953 72.170632)">LunaNet specification, version 5</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 7.8px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="14.173228" y="15.415534" transform="rotate(-0 14.173228 15.415534)">Application, between vehicles of different owners</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7.1px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(14.173228 29.993755)">this paper: one proposal, 15 message types (reports, alerts, jobs,</text>
+    <text style="font-size: 7.1px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(14.173228 37.415543)">reservations, capability, map notice, heartbeat), implemented and</text>
+    <text style="font-size: 7.1px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(14.173228 45.013722)">serialised; not transmitted</text>
+   </g>
+   <g id="text_27">
+    <text style="font-style: italic; font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #444444" x="145.984252" y="239.761385" transform="rotate(-0 145.984252 239.761385)">below the dashed line: published standards, reused unchanged</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(347.865106 20.876881)">also at this layer:</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(314.759661 28.097691)">NASA's LuCCI requirements (baselined,</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(328.023294 35.312032)">not public); ICSIS: one distress</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(328.865848 42.519904)">message, for emergencies only</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="297.637795" y="105.227411" transform="rotate(-0 297.637795 105.227411)">One position report, with authentication:</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7.2px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #444444" x="297.637795" y="116.242623" transform="rotate(-0 297.637795 116.242623)">41 bytes, of which 13 are content</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 6.8px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: start; fill: #7a7a7a" x="297.637795" y="133.154778" transform="rotate(-0 297.637795 133.154778)">bytes</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(297.637795 208.377039)">The code and its header are what</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(297.637795 215.064176)">authentication adds; an award or a</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(297.637795 222.108713)">grant carries a 64-byte signature</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #444444" transform="translate(297.637795 229.329522)">in place of the code.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pbaf53e24a7">
+   <rect x="0" y="0" width="453.543307" height="243.779528"/>
+  </clipPath>
+ </defs>
+</svg>

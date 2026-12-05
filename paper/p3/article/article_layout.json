@@ -1,0 +1,11 @@
+{
+ "note": "text units that each figure or table is moved down from where the parts have it; written by build_article.py --reflow, read by every build",
+ "moved_down": {
+  "tab-prior": 2,
+  "fig-setting": 2,
+  "tab-carries": 2,
+  "fig-clocks": 1,
+  "fig-money": 2,
+  "fig-nasa": 1
+ }
+}
