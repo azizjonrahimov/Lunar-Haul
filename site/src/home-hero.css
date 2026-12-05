@@ -66,3 +66,12 @@
 }
 /* a label's code (a rover's class) follows its plain name at Details depth only */
 [data-depth="details"] .ui-callout-pill[data-code]::after { content: " · " attr(data-code); opacity: 0.75; }
+
+/* F-93: the still kept alive until the 3D view runs: a slow pan of the frame (picture, names and lights together) and
+   the rovers' lights moving along the roads (home-hero.js alive()); never under reduced motion */
+.home-lights { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.home-lights ellipse { fill: #ffe2a8; filter: drop-shadow(0 0 2px #ffb25e) drop-shadow(0 0 5px rgba(255, 178, 94, 0.8)); transition: opacity 0.6s ease; }
+.home-stage.alive .home-frame { animation: home-pan 40s ease-in-out infinite alternate; }
+.home-stage.alive.paused .home-frame { animation-play-state: paused; }
+@keyframes home-pan { from { transform: translate(-50%, -50%) scale(1.035) translate(-1.2%, 0.4%); } to { transform: translate(-50%, -50%) scale(1.035) translate(1.2%, -0.4%); } }
+@media (prefers-reduced-motion: reduce) { .home-stage.alive .home-frame { animation: none; } .home-lights { display: none; } }

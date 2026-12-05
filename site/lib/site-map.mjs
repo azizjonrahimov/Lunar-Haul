@@ -11,7 +11,7 @@ export const PAGES = [
   { path: 'moon-base/', name: 'The Moon Base', job: "NASA's plan in three phases, and what it has not decided yet", rebuilt: true },
   { path: 'dispatch/', name: 'Cargo Dispatch', job: 'How a delivery job finds a rover', rebuilt: true },
   { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: true },
-  { path: 'landing-safety/', name: 'Landing Safety', job: 'Where a landing throws sand and stones, where rovers wait and watch, how close a pad can sit', rebuilt: true },
+  { path: 'landing-safety/', name: 'Landing Safety', job: 'Where a landing throws sand and stones, where rovers wait, and whether a hill can do the job of a kilometre', rebuilt: true },
   { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: true },
   { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: true },
   { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: true },

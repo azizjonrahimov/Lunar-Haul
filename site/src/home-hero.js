@@ -44,7 +44,38 @@ if (root) {
     b.addEventListener('click', () => pick(s.id));
     host.append(b);
   }
+  // F-93: until (or unless) the 3D view runs, the still is kept alive: a slow pan, and the rovers' lights moving along
+  // the roads, at places taken from the 3D scene (public/hero/lights.json, inlined at build time when it exists; a few kB). Off under reduced motion, paused
+  // off screen or in a hidden tab, and stopped for good once the 3D scene takes over.
+  const stage = root.querySelector('.home-stage'), frame = root.querySelector('.home-frame');
+  let lights = null;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && frame)
+    try { const el = document.getElementById('home-lights-data'); if (el && !stage.classList.contains('is-3d')) lights = alive(stage, frame, JSON.parse(el.textContent)); } catch { /* no lights: the still stays still */ }
+  const stopLights = () => { lights?.stop(); lights = null; };
   // the 3D part is fetched after first paint, and not at all with Save-Data
   if (!navigator.connection?.saveData)
-    (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => import('./home-hero-3d.js').then(m => m.offer(root, { say, pick, onScene: s => { scene = s; } })), { timeout: 2500 });
+    (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => import('./home-hero-3d.js').then(m => m.offer(root, { say, pick, onScene: s => { scene = s; stopLights(); } })), { timeout: 2500 });
+}
+
+// the moving lights: one glowing dot per rover, eased between the sampled places; a loop of `hours` of base time in 24 s
+function alive(stage, frame, d) {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'home-lights'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  const tracks = Object.values(d.paths).map(p => { const c = document.createElementNS(NS, 'ellipse'); c.setAttribute('rx', '0.9'); c.setAttribute('ry', '1.2'); svg.append(c); return { p, c }; });
+  frame.append(svg); stage.classList.add('alive');
+  const LOOP = 24000; let raf = 0, t0 = performance.now(), on = true, seen = true;
+  const step = now => {
+    raf = 0; const f = ((now - t0) % LOOP) / LOOP * (d.n - 1), i = Math.floor(f), u = f - i;
+    for (const { p, c } of tracks) {
+      const a = p[i], b = p[Math.min(i + 1, d.n - 1)];
+      if (!a || !b) { c.style.opacity = '0'; continue; }
+      c.setAttribute('cx', a[0] + (b[0] - a[0]) * u); c.setAttribute('cy', a[1] + (b[1] - a[1]) * u); c.style.opacity = '1';
+    }
+    if (on && seen && !document.hidden) raf = requestAnimationFrame(step);
+  };
+  const kick = () => { if (!raf && on && seen && !document.hidden) raf = requestAnimationFrame(step); };
+  document.addEventListener('visibilitychange', kick);
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; stage.classList.toggle('paused', !seen); kick(); }); io.observe(stage);
+  kick();
+  return { stop() { on = false; cancelAnimationFrame(raf); io.disconnect(); svg.remove(); stage.classList.remove('alive'); } };
 }

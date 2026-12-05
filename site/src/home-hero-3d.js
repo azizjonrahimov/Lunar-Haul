@@ -97,6 +97,23 @@ async function build(root, tier, hooks) {
   hooks.say.textContent = 'The base, one year sped up. Drag to look around, or pick a thing below.';
   // dev only: take the still again. still('wide' | 'tall') -> {img: {width: data URL}, marks: per cent positions}
   if (import.meta.env.DEV) window.__hero = { sc, pkg, chunks, set, pause: v => sc.stage.pause(v), get time() { return time; },
+    // F-93: the rovers' places in the still's own view, n steps over `hours` from the still's moment (per cent of the
+    // frame, null when out of view), for the phone's moving lights (public/hero/lights.json)
+    async lights(hours = 6, n = 120) {
+      const raf = () => new Promise(r => requestAnimationFrame(r));
+      sc.stage.pause(true); sc.stage.director.autoRotate(0); set(STILL.t); await view(); sc.stage.invalidate(); await raf();
+      const [W, H] = sc.stage.size, paths = {};
+      for (let i = 0; i < n; i++) {
+        set(STILL.t + hours * i / n);
+        for (const q of sc.vehicles) {
+          if (!/^(LTV|HAUL|MICRO)/.test(q.cls)) continue;
+          const p = q.group.visible && sc.project(q.group.position), key = q.cls + q.id;
+          (paths[key] ||= Array(n).fill(null))[i] = p && p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H ? [+(p[0] / W * 100).toFixed(2), +(p[1] / H * 100).toFixed(2)] : null;
+        }
+      }
+      for (const k of Object.keys(paths)) { const pts = paths[k].filter(Boolean); const moved = pts.length > 1 && Math.hypot(pts[0][0] - pts.at(-1)[0], pts[0][1] - pts.at(-1)[1]) + pts.reduce((m, p, i) => i ? m + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0); if (!moved || moved < 3) delete paths[k]; }
+      return { view: 'tall', t0: STILL.t, hours, n, paths };
+    },
     async still(which = 'wide', widths = which === 'wide' ? [1280, 800] : [800, 480]) {
       const v = STILL[which], st = root.querySelector('.home-stage'), raf = () => new Promise(r => requestAnimationFrame(r));
       sc.stage.pause(true); sc.stage.director.autoRotate(0); sc.stage.labels.show(false);

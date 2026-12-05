@@ -61,10 +61,18 @@ function show(i) {
   $('mb-strip').innerHTML =
     `<div><dt>Landings</dt><dd>${v('landings', 0)}</dd></div>`
     + `<div><dt>Cargo to the ground</dt><dd>${p.cargo_kg.approx ? 'about ' : ''}${v('cargo_kg', 0, ' kg')}</dd></div>`
-    + `<div><dt>Radio relay in reach</dt><dd>${p.relay_coverage_pct.op === '>' ? 'over ' : ''}${v('relay_coverage_pct', 0, '%')} of each day</dd></div>`;
-  $('mb-say').innerHTML = `<b>Phase ${p.phase}, ${p.years[0]} to ${p.years[1]}:</b> <span${src('sites')}>${esc(sitesText(p.sites))}</span>. <span${src('vehicles')}>${esc(p.vehicles[0].toUpperCase() + p.vehicles.slice(1))}</span>. Crew: <span${src('crew')}>${esc(p.crew)}</span>.`;
+    + `<div><dt>Radio satellite in reach</dt><dd>${p.relay_coverage_pct.op === '>' ? 'over ' : ''}${v('relay_coverage_pct', 0, '%')} of each day</dd></div>`;
+  $('mb-say').innerHTML = `<b>Phase ${p.phase}, ${p.years[0]} to ${p.years[1]}:</b> <span${src('sites')}>${esc(sitesText(p.sites))}</span>. <span${src('vehicles')}>${esc(plainVehicles(p.vehicles))}</span>. Crew: <span${src('crew')}>${esc(p.crew)}</span>.`;
   range.value = i; range.setAttribute('aria-valuetext', `Phase ${p.phase}, ${p.years[0]} to ${p.years[1]}`);
   drawMap(); view?.setPhase(i + 1);
+}
+// F-93: NASA's names mean nothing to a new reader; say what each one is (the name stays where the map labels it)
+const PLAIN_V = [[/^VIPER/, 'an ice-hunting rover (VIPER)'], [/Lunar Terrain Vehicles/, 'rovers astronauts can drive'], [/MoonFall drones/, 'flying drones'],
+  [/PROMISE/, 'a nuclear-powered rover'], [/a pressurized rover for two people/, 'a closed rover two people can live in']];
+function plainVehicles(t) {
+  for (const [a, b] of PLAIN_V) t = t.replace(a, b);
+  if ((t.match(/,/g) || []).length >= 2) t = t.replace(/, ([^,]+)$/, ' and $1');   // a list "a, b, c" -> "a, b and c"
+  return t[0].toUpperCase() + t.slice(1);
 }
 range.addEventListener('input', () => show(+range.value));
 if (D.mock) $('mb-asof').insertAdjacentHTML('beforeend', ' <span class="details-only">The numbers are read from our own copy of NASA\'s figures until the plan file is ready.</span>');

@@ -27,7 +27,7 @@ export const STORIES = {
     exploded: 'Six legs, a hexagonal body wrapped in silver insulation, two tanks and one methane-oxygen engine.',
   },
   MK1: {
-    whole: 'A Blue Moon MK1-class lander, {{dims.height_m|2}} tall and {{dims.diameter_m|2}} across, landing about {{capacity_kg|t}} of cargo. Its legs are a representative shape: the real ones are unpublished.',
+    whole: 'A Blue Moon MK1-class lander, {{dims.height_m|2}} tall and {{dims.diameter_m|2}} across, landing about {{capacity_kg|t}} of cargo. Its legs are our best guess: the real ones have not been shown.',
     cutaway: 'Liquid hydrogen fills the large upper tank and liquid oxygen the lower one. The BE-7 engine burns them with a nearly invisible flame, up to {{gate.t_max_n|kN}}.',
     exploded: 'Tanks up, engine down, legs out: the parts of a single-stage cargo lander.',
   },

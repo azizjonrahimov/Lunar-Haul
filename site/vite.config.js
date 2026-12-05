@@ -16,6 +16,7 @@ import { nb, vv6 } from './lib/phase6.mjs';
 import { num } from './src/components/num.js';
 import { PAGES as MAP_PAGES, UNLISTED, REDIRECTS, redirectHtml } from './lib/site-map.mjs';
 import { glossarize, glossaryList } from './lib/glossary.mjs';
+import { picture } from './lib/pictures.mjs';
 
 // Public base: '/' locally; CI sets SITE_BASE from actions/configure-pages (/Lunar-Haul/ on GitHub Pages).
 const base = process.env.SITE_BASE || '/';
@@ -77,6 +78,8 @@ function lunarsimPages() {
           .replace(/<!--@e53air:(\w+)-->/g, (_, k) => e53air(k))   // F-73: scheduled airtime, twenty rovers at 1 Hz (v1, v2, pf)
           .replace(/<!--@pn:(\w+)-->/g, (_, k) => { if (!PROTOCOL[k]) throw new Error(`protocol: no parameter ${k}`); return num(PROTOCOL[k]); })   // F-60: /protocol/ numbers, src/protocol/params.js
           .replace(/<!--@figure:([\w-]+)-->/g, (_, n) => figure(n))
+          .replace(/<!--@pic:([\w-]+)-->/g, (_, n) => picture(n))
+          .replace('<!--@home-lights-->', () => { const f = join(SITE, 'public', 'hero', 'lights.json'); return existsSync(f) ? `<script type="application/json" id="home-lights-data">${readFileSync(f, 'utf8').trim().replace(/</g, '\u003c')}</script>` : ''; })   // F-93: the moving lights on Home's still
           .replace(/<!--@icon:([\w-]+)-->/g, (_, n) => icon(n))
           .replace(/<!--@tex:([\w-]+)-->/g, (_, n) => tex(n))
           .replace('<!--@glossary-->', () => glossaryList())

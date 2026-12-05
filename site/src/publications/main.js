@@ -1,6 +1,7 @@
 // Publications (F-91): the page is plain HTML written at build time (lib/papers.mjs). "Cite" opens the browser's own
 // popover; this script adds the Copy button's work and opens an "Earlier papers" entry when a link points at it.
 import './publications.css';
+import '../styles/pictures.css';
 
 for (const b of document.querySelectorAll('.pub-cite [data-copy]')) {
   b.addEventListener('click', async () => {

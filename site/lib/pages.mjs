@@ -2,6 +2,7 @@
 // Used by the Vite plugin in vite.config.js (transformIndexHtml); nothing here ships to the browser.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { picture } from './pictures.mjs';
 import { marked } from 'marked';
 import { num, esc, srcAttrs } from '../src/components/num.js';
 import { NAV, FOOT } from './site-map.mjs';
@@ -369,15 +370,16 @@ export function findings(base) {
   if (!headOn || headOn.violations !== 0) throw new Error('findings: the head-on meetings no longer pass without a rule break; rewrite card 4');
   if (!(stuck > 0)) throw new Error('findings: the rovers no longer get stuck at all; card 4 says they sometimes do');
   const n = (x, unit, digits) => num({ value: x.value, unit, flag: x.flag, digits, source: x.source });
-  const card = ({ eyebrow, title, big, label, text, href, link, open }) => `<li class="finding${open ? ' open' : ''}"><p class="eyebrow">${eyebrow}</p><h3>${title}</h3>${big ? `<p><span class="big">${big}</span> <span class="label">${label}</span></p>` : ''}<p>${text}</p>${href ? `<a class="more" href="${base}${href}">${link}</a>` : ''}</li>`;
+  const card = ({ eyebrow, title, big, label, text, href, link, open, pic }) => `<li class="finding${open ? ' open' : ''}">${pic ? picture(pic) : ''}<p class="eyebrow">${eyebrow}</p><h3>${title}</h3>${big ? `<p><span class="big">${big}</span> <span class="label">${label}</span></p>` : ''}<p>${text}</p>${href ? `<a class="more" href="${base}${href}">${link}</a>` : ''}</li>`;
   const later = 'We are running this study now. We will show what comes out, even if it fails.';
   return `<ul class="findings">${[
-    card({ eyebrow: '1 · Sharing', title: 'Sharing rovers gets urgent cargo there sooner', big: n(cut, '%', 0), label: 'less waiting', text: "When any free rover can take any owner's job, urgent cargo waits far less.", href: 'dispatch/', link: 'Cargo Dispatch' }),
-    card({ eyebrow: '2 · Distance', title: 'Each kilometre to the landing pad costs time', big: n(km, '%', 0), label: 'longer wait per kilometre', text: 'Each extra kilometre adds about a third to the wait. But a pad too close sprays the base.', href: 'landing-safety/', link: 'Landing Safety' }),   // F-84 exists now (LEAD, 5 Dec)
-    card({ eyebrow: '3 · Hills', title: 'A hill can do the work of a kilometre', text: `A pad behind a rise could sit closer and still keep the spray off the base. ${later}`, open: true }),
-    card({ eyebrow: '4 · Road rules', title: 'Simple road rules stop rovers from crashing', big: num({ value: headOn.n, flag: 'Modelled', digits: 0, source: `${SRC}: "${headOn.title}": n (violations: ${headOn.violations})` }), label: 'head-on meetings, no rule broken', text: 'A few rules decide who goes first on a narrow road. Sometimes two rovers still wait for each other.', href: 'traffic/', link: 'Traffic Control' }),
-    card({ eyebrow: '5 · Without Earth', title: 'Rovers keep working when Earth is out of sight', text: 'Rovers pass messages hand to hand. Then the base needs no help through Earth, even in the darkest month.', href: 'communication/', link: 'Rover Communication' }),
-    card({ eyebrow: '6 · Fleet', title: 'How many cargo rovers the Moon Base needs', text: `Year by year, as the base grows. ${later}`, open: true }),
+    card({ pic: 'sharing', eyebrow: '1 · Sharing', title: 'Sharing rovers gets urgent cargo there sooner', big: n(cut, '%', 0), label: 'less waiting', text: "When any free rover can take any owner's job, urgent cargo waits far less.", href: 'dispatch/', link: 'Cargo Dispatch' }),
+    card({ pic: 'distance', eyebrow: '2 · Distance', title: 'Each kilometre to the landing pad costs time', big: n(km, '%', 0), label: 'longer wait per kilometre', text: 'Each extra kilometre adds about a third to the wait. But a pad too close sprays the base.', href: 'landing-safety/', link: 'Landing Safety' }),   // F-84 exists now (LEAD, 5 Dec)
+    // E60 (LEAD, 5 Dec 10:40): once the landing error is counted, hills hide very little near a pad
+    card({ pic: 'hill', eyebrow: '3 · Hills', title: 'Can a hill do the work of a kilometre?', text: 'We asked if a hill could do the work of a kilometre. On this ground, mostly not. Near a pad, hills hide very little from the spray.', href: 'landing-safety/', link: 'Landing Safety' }),
+    card({ pic: 'road', eyebrow: '4 · Road rules', title: 'Simple road rules stop rovers from crashing', big: num({ value: headOn.n, flag: 'Modelled', digits: 0, source: `${SRC}: "${headOn.title}": n (violations: ${headOn.violations})` }), label: 'head-on meetings, no rule broken', text: 'A few rules decide who goes first on a narrow road. Sometimes two rovers still wait for each other.', href: 'traffic/', link: 'Traffic Control' }),
+    card({ pic: 'noearth', eyebrow: '5 · Without Earth', title: 'Rovers keep working when Earth is out of sight', text: 'Rovers pass messages hand to hand. Then the base needs no help through Earth, even in the darkest month.', href: 'communication/', link: 'Rover Communication' }),
+    card({ pic: 'fleet', eyebrow: '6 · Fleet', title: 'How many cargo rovers the Moon Base needs', text: `Year by year, as the base grows. ${later}`, open: true }),
   ].join('')}</ul>`;
 }
 // the pad-distance figure: the studied distances, the urgent wait against the nearest one (the fit's % per km) and the

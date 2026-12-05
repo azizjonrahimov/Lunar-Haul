@@ -1,6 +1,7 @@
 // About (F-82f): "What changed, and when" as a timeline. The dates become buttons along a track; one change shows at a
 // time. Without JavaScript the six changes stay a plain list.
 import './about.css';
+import '../styles/pictures.css';
 
 const list = document.getElementById('ab-list'), items = [...list.children], dots = document.getElementById('ab-dots');
 items.forEach((li, i) => {

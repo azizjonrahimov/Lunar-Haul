@@ -80,7 +80,7 @@ export function door({ title, subtitle = '', skip, enterLabel = 'Enter', autoEnt
       cover(true);
       fill.style.width = '100%'; bar.classList.remove('indeterminate'); bar.setAttribute('aria-valuenow', '100');
       enter.disabled = false;
-      status.textContent = `Ready · ${MB([...files.values()].reduce((s, f) => s + f.loaded, 0))} loaded`;
+      { const got = [...files.values()].reduce((s, f) => s + f.loaded, 0); status.textContent = got < 1e6 ? 'Ready' : `Ready · ${MB(got)} downloaded`; }   // F-93: "1 kB" means nothing to a new reader; big downloads still say their size
       if (autoEnter) go();
       // F-40: focus moves to Enter only from inside the door; on a fresh page it stays put, so Tab starts at 'Skip to content'
       else if (el.contains(document.activeElement)) enter.focus({ preventScroll: true });

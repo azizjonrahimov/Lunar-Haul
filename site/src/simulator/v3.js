@@ -18,9 +18,9 @@ const fmtN = (x, d = 1) => (Number.isFinite(x) ? x.toLocaleString('en-GB', { max
 const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const css = k => getComputedStyle(document.querySelector('.sim')).getPropertyValue(k).trim();   // the palette lives on .sim
 const PHASE_TEXT = { P1: 'Phase 1, before 2029: about 5 t a year', P2: 'Phase 2, 2029–2032: about 30 t a year', P3: 'Phase 3, after 2032: about 74 t a year' };
-const MECH_TEXT = { inhouse: 'Separate fleets: each owner uses only its own carrier', pooled_greedy: 'Shared fleet: nearest free rover takes the oldest job', central_assign: 'Shared fleet: best rover-to-job matching every hour', marketplace: 'Marketplace: rovers bid for jobs' };
+const MECH_TEXT = { inhouse: 'Separate fleets: each owner uses only its own rovers', pooled_greedy: 'Nearest free rover: all rovers are shared, and the closest free one takes the oldest job', central_assign: 'Hourly matching: once an hour, the base pairs free rovers with waiting jobs', marketplace: 'Marketplace: each job is offered to every rover, and the best offer wins' };
 const WAY = { inhouse: 'separate fleets', pooled_greedy: 'the nearest free rover', central_assign: 'hourly matching', marketplace: 'the marketplace' };
-const OWNER = { NASA: 'NASA', CoA: 'Co. A', CoB: 'Co. B', CoC: 'Co. C' };
+const OWNER = { NASA: 'NASA', CoA: 'Company A', CoB: 'Company B', CoC: 'Company C' };
 const SRC = n => `LunarHaul browser engine (sim.js), ${n} simulated year${n === 1 ? '' : 's'}`;
 // Observable Plot (with d3, about 85 kB gz) is fetched at once but after the controls and stat chips; charts draw when it lands
 let Plot = null;

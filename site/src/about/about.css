@@ -28,3 +28,7 @@
   .ab-dots .d { font-size: 0.75rem; text-align: center; max-width: 3.2rem; }
   .ab-list.on > li { min-height: 8.5rem; }
 }
+
+/* F-93: the Moon on its stand, the base's place marked, under the lead */
+.ab-pic { max-width: 15rem; margin: var(--s-4) 0 0 }
+@media (max-width: 56.25em) { .ab-pic { max-width: 11rem; margin: var(--s-3) auto 0 } }

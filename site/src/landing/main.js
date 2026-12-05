@@ -76,9 +76,9 @@ function words() {
     say.innerHTML = hit.length ? `<b>From this pad,</b> a straight throw reaches the ${esc(listWords(hit))}. Drag the pad to try another place.`
       : `<b>From this pad,</b> no straight throw reaches a building. Drag the pad to try another place.`;
   } else if (S.mode === 'day') {
-    if (S.t === 0) say.innerHTML = S.rule === 'hill' ? '<b>Behind the hill:</b> only roads in the light close. Rovers wait at the nearest dark spot. Press play.' : '<b>A kilometre away:</b> every road near the pad closes. Rovers drive a kilometre out. Press play.';
+    if (S.t === 0) say.innerHTML = S.rule === 'hill' ? '<b>Close what the spray can reach:</b> only roads in the light close. Rovers drive to the nearest dark spot. Press play.' : '<b>Close everything within a kilometre:</b> every road near the pad closes. Rovers drive a kilometre out. Press play.';
   } else {
-    say.innerHTML = S.pad.watch_xy_m ? '<b>A place to watch from:</b> a rover here can see the pad, and no straight throw reaches it.' : '<b>No place to watch from</b> near this pad: everywhere that sees the pad is in the light.';
+    say.innerHTML = S.pad.watch_xy_m ? '<b>A place to watch from:</b> a rover here can see the pad, and no straight throw reaches it.' : '<b>No place to watch from</b> near this pad: everywhere that sees the pad is in reach of the spray.';
   }
 }
 

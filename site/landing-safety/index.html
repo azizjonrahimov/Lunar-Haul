@@ -17,14 +17,14 @@
 <main id="main" data-glossary><div class="wrap">
   <section class="hero7 stack" aria-labelledby="h-title">
     <p class="eyebrow">Systems · Landing Safety</p>
-    <h1 id="h-title">Where can a rover <em>hide from a landing?</em></h1>
-    <p class="lede ls-lede">When a lander comes down, its engine throws sand and stones out, almost flat along the ground. A hill in the way stops the straight throw.</p>
+    <h1 id="h-title">Can a hill do the job <em>of a kilometre?</em></h1>
+    <p class="lede ls-lede">When a lander comes down, its engine throws sand and stones out, almost flat along the ground. We asked if a hill could stop it. Near our pads, mostly no.</p>
     <div class="stage-wrap instrument ls-fig">
       <div class="stage instrument ls-stage" id="ls-stage" role="group" aria-label="A map of the base from above. Light shows where a landing on the pad can throw stones in a straight line.">
         <svg id="ls-svg" viewBox="0 0 600 600" role="img" aria-label="The ground around the base from above, lit where the pad's throw reaches."></svg>
         <p class="stage-say" id="ls-say" aria-live="polite">Loading the map.</p>
         <dl class="ls-strip" id="ls-strip"></dl>
-        <p class="ls-key" aria-hidden="true"><span><span class="ls-sw lit"></span>a low throw can reach</span><span><span class="ls-sw dark"></span>no straight throw</span><span><span class="ls-sw road"></span>road closed</span><b class="ls-tag">A sketch: the full map is still being made.</b></p>
+        <p class="ls-key" aria-hidden="true"><span><span class="ls-sw lit"></span>the spray can reach</span><span><span class="ls-sw dark"></span>no straight throw</span><span><span class="ls-sw road"></span>road closed</span><b class="ls-tag">A sketch: the full map is still being made.</b></p>
       </div>
       <div class="stage-ui ls-ctl" data-controls>
         <div class="ls-modes" role="group" aria-label="What to look at">
@@ -34,8 +34,8 @@
         </div>
         <div class="ls-day" id="ls-day" hidden>
           <div class="ls-rule" role="group" aria-label="The rule for landing day">
-            <button class="btn" type="button" data-rule="hill" aria-pressed="true">Behind the hill</button>
-            <button class="btn" type="button" data-rule="km" aria-pressed="false">A kilometre away</button>
+            <button class="btn" type="button" data-rule="hill" aria-pressed="true">Close what the spray can reach</button>
+            <button class="btn" type="button" data-rule="km" aria-pressed="false">Close everything within a kilometre</button>
           </div>
           <button class="btn primary" type="button" id="ls-play">Play landing day</button>
         </div>
@@ -44,12 +44,17 @@
   </section>
   <!--@landing-data-->
 
-  <p class="means"><b>What this means:</b> a hill lets a pad sit closer to the base. It also tells rovers where to wait on landing day.</p>
+  <p class="means"><b>What this means:</b> on this ground, a hill is no shortcut. Distance still does most of the work.</p>
 
   <section class="sec stack" aria-labelledby="h-not">
-    <h2 id="h-not">A hill helps. It does not make a place safe.</h2>
-    <p>Behind a hill, the spray cannot reach in a straight throw. Stones can still bounce or fall back, so a rover behind a hill is better off, not out of danger.</p>
-    <p>NASA engineers and others have shown that hills and walls block the spray. Our part is the plan for landing day: which roads close, where to wait and where to watch from. We also ask how close a pad can sit.</p>
+    <h2 id="h-not">Why so little shade?</h2>
+    <p>A lander never comes down on one exact spot. A shadow that works for one spot misses the next one. Stones can also bounce or fall back.</p>
+    <div class="didnt">
+      <h3>What did not work</h3>
+      <p>Near our two pads, hills hide very little ground from the spray. No place near a pad lets a rover watch and stay out of it.</p>
+      <p>What would help more: a lander that lands exactly on its spot, or a built wall from NASA's plans.</p>
+    </div>
+    <p>NASA engineers and others have shown that hills and walls block the spray. Our part is the plan for landing day: which roads close and where rovers wait.</p>
     <details class="deeper">
       <summary>Go deeper: what the map leaves out</summary>
       <div class="deeper-body stack">

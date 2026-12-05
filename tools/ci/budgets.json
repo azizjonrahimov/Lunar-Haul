@@ -380,7 +380,7 @@
     },
     "publications/index.html": {
       "js_gzip_kb": 5,
-      "css_gzip_kb": 10,
+      "css_gzip_kb": 12.8,
       "fonts": [
         "assets/sora-latin-wght-normal-*.woff2",
         "assets/jetbrains-mono-latin-wght-normal-*.woff2",

@@ -56,7 +56,7 @@ const short = p => (ours(p) ? 'Our base' : label(p));
 const when = async id => { if (!whenCache.has(id)) whenCache.set(id, json(`when/${id}.json`).then(w => ({ ...w, st: states(w) }))); return whenCache.get(id); };
 // plain names on the page: the data's short name where it has one, and plain words for the parts a lander left behind;
 // the full name stays in p.full_name (shown at Details depth)
-const PLAIN = [[/ LM descent stage$/, ' lander'], [/ LM ascent stage$/, " lander's top half", ' ascent stage'], [/ S-IVB$/, ' rocket stage'], [/ subsatellite$/, ' small satellite'], [/Chandraya'an/, 'Chandrayaan']];
+const PLAIN = [[/ LM descent stage$/, ' lander'], [/ LM ascent stage$/, " lander's top half", ' ascent stage'], [/ S-IVB$/, ' rocket stage'], [/ subsatellite$/, ' small satellite'], [/Chandraya'an/, 'Chandrayaan'], [/^IM-2 landing position$/, 'Mons Mouton', 'IM-2 landing position']];   // F-93: "IM-2" means nothing at Simple depth; the place's own name does
 // (LEAD: "lander's top half" at Simple depth, "ascent stage" at Details: p.name_d is the Details name where it differs)
 function plainNames(list, short = {}) {
   for (const p of list) {

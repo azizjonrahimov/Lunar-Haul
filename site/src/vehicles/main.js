@@ -12,6 +12,7 @@
 // itself on good graphics when motion is allowed, and the part list, the properties and the finer controls show at
 // Details depth.
 import './vehicles.css';
+import '../styles/pictures.css';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { segmented, narrative, door, tooltip, h, reducedMotion } from '../ui/index.js';

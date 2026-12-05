@@ -3,6 +3,7 @@
 // spray reach the base per landing. The numbers come from the page (<script id="f-data">, written at build time from
 // data/stories/resolved/pads-distance.json and results/E20_fit.json) and carry their sources.
 import './findings.css';
+import '../styles/pictures.css';
 import { srcAttrs, fmt } from '../components/num.js';
 
 const $ = id => document.getElementById(id);
@@ -37,14 +38,14 @@ let cur = null;
 function show(i, animate) {
   const km = D.km[i], x = xOf(km), wait = D.wait[i], hits = D.spray[i];
   pad.setAttribute('transform', `translate(${x} 0)`);
-  // spray: arcs from the pad toward the base; one dot on the base for each bit that lands there (at most 12 drawn, in rows of four)
+  // spray: arcs from the pad toward the base; one dot on the base for each stone that lands there (at most 12 drawn, in rows of four)
   spray.replaceChildren();
   const dots = Math.max(0, Math.round(hits));
   for (let k = 0; k < 9; k++) { const reach = X0 + 30 + (x - X0 - 30) * (k / 9), h = 20 + (x - reach) * 0.3; node('path', { d: `M${x - 12} ${GROUND - 8} Q${(x + reach) / 2} ${GROUND - 8 - h} ${reach} ${GROUND - 4}`, class: 'f-arc' }, spray); }
   for (let k = 0; k < Math.min(12, dots); k++) node('circle', { cx: X0 - 18 + (k % 4) * 12, cy: GROUND - 10 - Math.floor(k / 4) * 12, r: 4, class: 'f-hit' + (animate && !reduce ? ' pop' : '') }, spray);
   $('f-km-o').textContent = `${fmt(km, km % 1 ? 1 : 0)} km`;  // the readout always says km $('f-km').setAttribute('aria-valuetext', `${fmt(km, km % 1 ? 1 : 0)} km`);
   $('f-strip').innerHTML = `<div><dt>Urgent cargo waits</dt><dd><span class="num"${srcAttrs('Modelled', D.sources.wait)}><span class="v">${fmt(wait, 1)}</span><span class="u"> times</span></span> as long as at ${fmt(D.km[0], 1)} km</dd></div>`
-    + `<div><dt>Spray hitting the base</dt><dd><span class="num"${srcAttrs('Modelled', D.sources.spray)}><span class="v">${fmt(hits, hits < 1 ? 1 : 0)}</span></span> bits each landing</dd></div>`;
+    + `<div><dt>Spray hitting the base</dt><dd><span class="num"${srcAttrs('Modelled', D.sources.spray)}><span class="v">${fmt(hits, hits < 1 ? 1 : 0)}</span></span> stones each landing</dd></div>`;
   $('f-say').textContent = i === 0 ? 'Close pad: deliveries are quick, but the base gets sprayed.' : i === D.km.length - 1 ? 'Far pad: almost no spray, but every delivery takes much longer.' : 'Farther away: less spray, a longer wait.';
   cur = i;
 }

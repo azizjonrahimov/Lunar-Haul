@@ -66,3 +66,11 @@
   .pub-jump .btn { flex: 1 1 auto; justify-content: center; }
   .pub-words > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+/* F-93: a small picture per paper, at the top of its card; beside the text for the wide paper-in-preparation card */
+.pub-pic { margin: calc(-1 * var(--s-2)) 0 0 }
+.pub-pic .pic-svg { height: 7.5rem; width: auto; max-width: 100%; margin: 0 auto }
+@media (min-width: 56.26em) {
+  .pub-soon { position: relative; padding-right: 17rem; min-height: 9rem }
+  .pub-soon .pub-pic { position: absolute; right: var(--s-5); top: 50%; transform: translateY(-50%); margin: 0 }
+}
