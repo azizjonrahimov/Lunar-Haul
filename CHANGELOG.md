@@ -17,6 +17,8 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - **Each paper gets an article edition** of 25 to 30 pages, with 10 to 14 figures drawn from the results files, at most 8 tables and 40 to 60 references (`paper/ARTICLE_FORMAT.md`); the long text stays as the extended technical report. Done: P1 (28 pages, 13 figures, 53 references), P2 (29 pages, 13 figures, 56 references) and P3 (30 pages, 14 figures, 59 references, with the Moon Base runs). P4 waits for its experiments and is reframed: the ejecta map shows the terrain shelters very little, so its old title is dropped. No value changed; the build refuses a number that does not come from a results file.
 - The pre-registration for this phase (`paper/atc/PREREG7.md`) was written before any run and revised, with dates, before any hypothesis test: launch-angle bands, speeds, asset heights, the landing circle, the terrain's own error and a stand-off are fixed; a place behind terrain is described as having "no direct path", not as safe.
 
+- After an internal read of the three articles against each other: P1 now reports the re-run on NASA's numbers (it said the re-run was not in the paper) and says which protocol version its radio-traffic figures are for; P3 has two caveats back that had been cut for length (the whole-fleet dispatch call above one second; ledger bundles that expire during the Earth outage).
+
 ### New results
 - **Lost link in the engine** (a control run named by the referees): returning only on an unexpected loss of link costs +0.22 h of mean delay (interval -0.03 to +0.68); returning on every loss costs +3.47 h. The near-zero count of the first rule is partly a property of the engine, which places only road waits on a route.
 - **South-pole site atlas (E67, descriptive)**: flat ground, long-term sunlight and Earth view for five published points and NASA's regions, with 40,000 weighting scenarios and twelve checks. Seven checks pass and five fail; the failures are kept. Our values equal the published reference tool's (Duyar 2026) for sunlight and Earth view to 0.1 point. At ridge-top points the hours of sunlight depend on the height above ground (our base: 65 % at ground level, 91 % at 2 m).
@@ -30,10 +32,11 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - Rebuilt for a reader of twelve: 17 pages named for what they do, each at most about three screens, a Simple and a Details depth, a glossary, one plain sentence on every page saying the numbers come from simulation. The provenance chips are gone; each number keeps its source in a note.
 - New pages: the Base Site Finder (whole Moon and both poles), The Moon Base (NASA's plan in plain words), Landing Safety (a frame on a marked sketch; not to be deployed before the real map replaces it).
 - The default look is light; 3D scenes on Home and the Systems pages. Frame rates were measured only on software graphics.
+- A data file of the Sun's and the Earth's directions for every hour of twelve lunar months (180 kB), so the Site Finder can show a full year at a picked spot; the page does not use it yet.
 
 ### Known gaps
 - Pad siting (E61) and closures (E62) are not run, so P4 has no article yet.
-- The stored E50 and E54 results have not been re-stamped for the code that now holds the lost-link return and the scenario hook; all sixteen reproduction checks are rerun at the final code before the one stamp.
+- The stored E50 and E54 results have not been re-stamped for the code that now holds the lost-link return and the scenario hook. Fifteen of the sixteen reproduction checks are equal at the final code; the sixteenth (the fleet at eight times) needs more free memory than the machine had, and nothing is stamped until it has run.
 - NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
 - The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
 - The version 3 paper's siting cost applied an assumed line-of-sight shield to an impact law that describes fast dust returning from any direction, which terrain does not stop; P4 does not reuse it.
