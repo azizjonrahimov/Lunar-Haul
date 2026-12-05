@@ -35,7 +35,7 @@ The earlier papers are [40, 41, 42] in P2's numbering and [56, 57, 58] here; the
 NOTE: [21] titles added on 11 Nov 2026 from the source list of `research_notes/Lunar Rover Interaction Protocol/03_comms_protocol_security.md` (G4, [HWU08] and [GRC23], both opened on that date); the Hwu initials are the VCI note's, the Glenn authors' initials are in neither note. [21] is now also the source cited for the flat-ground two-ray law of Section 4.2 (note 03 Q2 and E1: the JSC model shows the 1/R^4 law and its independence of frequency at long range; it is a model, not a lunar measurement).
 
 [22] NASA. Delay/Disruption Tolerant Networking page. https://www.nasa.gov/communicating-with-missions/delay-disruption-tolerant-networking/ (VCI, High)
-[23] N. Ashby, B. Patla. "A Relativistic Framework to Establish Coordinate Time on the Moon and Beyond." *Astronomical Journal* 168:3, 2024. arXiv:2402.11150, https://arxiv.org/pdf/2402.11150; APS Physics summary https://physics.aps.org/articles/v17/140 (VCI, High; title from LRIP note 01, where the preprint was opened)
+[23] N. Ashby, B. Patla. "A Relativistic Framework to Establish Coordinate Time on the Moon and Beyond." Preprint arXiv:2402.11150, https://arxiv.org/pdf/2402.11150; published as "A Relativistic Framework to Estimate Clock Rates on the Moon", *Astronomical Journal* 168:3, 2024, doi:10.3847/1538-3881/ad643a; APS Physics summary https://physics.aps.org/articles/v17/140 (VCI, High; title from LRIP note 01, where the preprint was opened)
 [24] UNOOSA ICG Working Group B, Lunar PNT, June 2024 slides (draft lunar UHF band 390-405 MHz). https://www.unoosa.org/documents/pdf/icg/2024/WG-B_Lunar_PNT_Jun24/LunarPNT_Jun24_02_01.pdf (VCI, Medium; draft)
 [25] A. Krawciw et al. "Sharing the Load: Autonomous Multi-Rover Cargo Transport." arXiv:2510.18766v2, 2026. (VCI/MOA, High; the 13.8 kB/s convoy figure is quoted in MOA section 5)
 [26] G. Rabideau, J. Russino, A. Branch, N. Dhamani, T. Stegun Vaquero, J.-P. de la Croix, F. Rossi. "Multi-Robot Cooperative Autonomy on the Moon: The CADRE Technology Demonstration Mission." ASTRA 2025. https://ai.jpl.nasa.gov/public/documents/papers/CADRE-ASTRA-2025-Extended-Abstract.pdf (MOA, High)
@@ -66,9 +66,9 @@ NOTE: [37] is not in the research notes; it is the standard reference for the Sh
 [48] M. Alshiekh, R. Bloem, R. Ehlers, B. Könighofer, S. Niekum, U. Topcu. "Safe reinforcement learning via shielding." AAAI 2018, 32(1). arXiv:1708.08611 (TAS, High)
 [49] K. Dresner, P. Stone. "A multiagent approach to autonomous intersection management." *Journal of Artificial Intelligence Research* 31:591-656, 2008. doi:10.1613/jair.2502 (TAS, High)
 [50] P. Kopardekar, J. Rios, T. Prevot, M. Johnson, J. Jung, J. E. Robinson. "Unmanned Aircraft System Traffic Management (UTM) Concept of Operations." AIAA 2016-3292. NTRS 20190000370. (TAS, High; DOI to check)
-[51] G. Swiney, A. Hernandez. *Lunar Landing and Operations Policy Analysis*. NASA Office of Technology, Policy, and Strategy, report 20220015973, 30 September 2022. (TAS, High)
+[51] G. Swiney, A. Hernandez. *Lunar Landing and Operations Policy Analysis*. NASA Office of Technology, Policy, and Strategy, report 20220015973, 30 September 2022. https://www.nasa.gov/wp-content/uploads/2023/05/nasa-otps-lunar-landing-and-operations-policy-analysis-final-report-2.pdf (TAS, High)
 [52] *The Artemis Accords: Principles for Cooperation in the Civil Exploration and Use of the Moon, Mars, Comets, and Asteroids*. Signed 13 October 2020. https://www.nasa.gov/wp-content/uploads/2022/11/Artemis-Accords-signed-13Oct2020.pdf (TAS, High)
-[53] Kim, Li, Wang. "Lunar Surface Space Traffic Management: Considerations for Future Regulations." GLEX-2025, 11, IP, 15, x93808. https://iafastro.directory/iac/archive/browse/GLEX-2025/11/IP/93808/ (TAS/MOA, Medium)
+[53] K. Kim, B. Li, Y. Wang. "Lunar Surface Space Traffic Management: Considerations for Future Regulations." IAF Global Space Exploration Conference (GLEX 2025), New Delhi, pp. 243-245; paper GLEX-2025, 11, IP, 15, x93808. doi:10.52202/080562-0026. Read at the level of its abstract in the IAF archive; the paper itself was not read. https://iafastro.directory/iac/archive/browse/GLEX-2025/11/IP/93808/ (TAS/MOA, Medium)
 [54] M. Saboia et al. "ACHORD: Communication-Aware Multi-Robot Coordination With Intermittent Connectivity." *IEEE Robotics and Automation Letters* 7(4):10184-10191, 2022. arXiv:2206.02245 (MOA, High)
 [55] M. Tranzatto et al. "Team CERBERUS Wins the DARPA Subterranean Challenge: Technical Overview and Lessons Learned." *Field Robotics* 2, 2022. arXiv:2207.04914 (MOA, High)
 [56] A. Rahimov. *Who Hauls the Habitat? A Verified Simulation Testbed, a Pooled Dispatch Marketplace and a Reference Design for Lunar Surface Logistics*. Preprint, version 2, October 2026. (P2 [40])
@@ -106,7 +106,7 @@ NOTE: entries [67] to [114] were added in the revision of 11 Nov 2026 (Phase 6).
 [80] M. Murata. "Japan LNSS and Towards LunaNet LANS Interoperability Demonstration." ICG-IOAG Cislunar PNT Workshop, 10 February 2026. https://ioag.org/Cislunar2026/Tuesday/02%20Lunar/1125%20LNSS_LANS_demo_Cislunar_PNT_Workshop.pdf (LRIP-01 MUR26)
 [81] Brinkmann. "NASA expects one lunar launch this year, Moon Base manager says." *Aerospace America* (AIAA), 15 September 2026. https://aerospaceamerica.aiaa.org/nasa-expects-one-lunar-launch-this-year-moon-base-manager-says/ (LRIP-04 M3)
 [82] Parker et al. "GNSS Reception at the Moon: First Results of the Lunar GNSS Receiver Experiment (LuGRE)." *NAVIGATION* 73(1), 2026. doi:10.33012/navi.756 (LRIP-01 LUGRE26; an open-access copy was read)
-[83] Kopeikin, Kaplan. "Lunar Time in General Relativity." 2024. https://arxiv.org/pdf/2407.04862 (LRIP-01 KK24)
+[83] Kopeikin, Kaplan. "Lunar Time in General Relativity." *Physical Review D* 110:084047, 2024. doi:10.1103/PhysRevD.110.084047; the preprint was read, https://arxiv.org/pdf/2407.04862 (LRIP-01 KK24)
 [84] Turyshev, Williams, Boggs, Park. "Relativistic Time Transformations Between the Solar System Barycenter, Earth, and Moon." 2024. https://arxiv.org/pdf/2406.16147 (LRIP-01 TUR25)
 [85] White House Office of Science and Technology Policy. "Policy on Celestial Time Standardization in Support of the National Cislunar Science and Technology Strategy." 2 April 2024. https://bidenwhitehouse.archives.gov/wp-content/uploads/2024/04/Celestial-Time-Standardization-Policy.pdf (LRIP-01 OSTP24)
 [86] Microchip. CSAC SA65 chip-scale atomic clock, data sheet (a copy was read). https://gps-world.biz/wp-content/uploads/2023/10/microchip-csac-sa65-1.pdf (LRIP-01 CSAC)
@@ -148,6 +148,27 @@ NOTE: [16] title corrected on 12 Nov 2026 to the one in the source list of LRIP 
 [119] Wikipedia. "IM-3" (a secondary source, read 11 November 2026). https://en.wikipedia.org/wiki/IM-3 (LRIP-01 WIKI-IM3)
 [120] Wikipedia. "Griffin Mission One" (a secondary source, last edited 9 November 2026). https://en.wikipedia.org/wiki/Griffin_Mission_One (LRIP-04 M7)
 [121] Cobham Gaisler. GR740 benchmark results, ESA DSP Day 2016 (as cited in the design file of experiment E48; not recorded as opened in the research notes). https://indico.esa.int/event/102/contributions/62/ (LRIP none)
+[122] NASA. *Moon Base User's Guide*. NP-2026-04-6806-HQ, April 2026, 16 pages. https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf
+[123] C. Garcia-Galan. "Building the Moon Base." Slides of NASA's Ignition event, 24 March 2026, 65 slides; the landing counts by year are on slides 17, 27 and 36, which are pictures without a legend. https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf
+[124] NASA. "NASA Mission Needs at the Moon: Communications, PNT, and Observability." 28 August 2026, 7 pages. https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf
+[125] NASA. *Moon to Mars Architecture Definition Document*. ESDMD-001 Revision C, NASA/TP-20250010956, 12 December 2025, 304 pages; read in part. https://www.nasa.gov/wp-content/uploads/2025/12/add-revision-c-20251211.pdf
+[126] NASA's Moon Base, research notes 01 (NASA's Moon Base programme), 02 (the Moon to Mars architecture white papers) and 04 (literature and the Moon Base Challenge rules), research_notes/Moon Base/ in the repository, 4 December 2026: what was read with quotations, pages and addresses, the search terms used and what could not be opened.
+[127] Pre-registration of the Phase 7 experiments (the Moon Base scenarios; terrain-aware landing closures and pad siting), paper/atc/PREREG7.md in the repository, written 4 December 2026 before any of its results existed.
+[128] NASA. "LunaNet." Web page, no date shown, read 4 December 2026. https://www.nasa.gov/communicating-with-missions/lunanet/
+[129] International Deep Space Interoperability Standards. Web site, revisions from 2019 to January 2026; the home page was read and the standards themselves were not opened. https://www.internationaldeepspacestandards.com/
+[130] B. L. Edwards, R. S. Wagner, M. J. Zemba, W. P. Millard, S. P. Braham, K. K. Gifford, O. F. Somerlock. "3GPP Mobile Telecommunications Technology on the Moon." IEEE Aerospace Conference 2023, pp. 1-12. doi:10.1109/AERO55745.2023.10115746. Abstract only.
+[131] Giordano, Swinden, Gramling, Crenshaw et al. "LunaNet Position, Navigation, and Timing Services and Signals, Enabling the Future of Lunar Exploration." ION GNSS+ 2023. doi:10.33012/2023.19345. Abstract only.
+[132] F. T. Melman, P. Zoccarato, C. Orgel, R. Swinden, P. Giordano, J. Ventura-Traveset. "LCNS Positioning of a Lunar Surface Rover Using a DEM-Based Altitude Constraint." *Remote Sensing* 14(16):3942, 2022. doi:10.3390/rs14163942. Abstract only.
+[133] Pöhlmann, Staudinger, Zhang, Dammann. "Radio Localization for Robotic Planetary Exploration: Lessons Learned from a Space-Analogue Mission." *Journal of Intelligent & Robotic Systems* 111:99, 2025. doi:10.1007/s10846-025-02296-3. Abstract only.
+[134] Bourgoin, Defraigne, Meynadier. "Lunar reference timescale." *Metrologia* 63:015003, 2026. doi:10.1088/1681-7575/ae2c03. The introduction and the summary table were read.
+[135] L. Chovet, G. M. Garcia, A. Bera, A. Richard, K. Yoshida, M. A. Olivares-Mendez. "Performance Comparison of ROS2 Middlewares for Multi-robot Mesh Networks in Planetary Exploration." *Journal of Intelligent & Robotic Systems* 111:18, 2025. doi:10.1007/s10846-024-02211-2. Abstract only.
+[136] D. Oberacker, J. Richter, P. Arm et al. "MOSAIC: Modular Supervised Autonomy for Intelligent Coordination of Heterogeneous Robotic Teams." *IEEE Transactions on Field Robotics* 3:637-664, 2026. doi:10.1109/TFR.2026.3710657. arXiv:2601.23038. The abstract and the section on lessons were read.
+[137] Kim, Han, Har. "Operational Tests for Delay-Tolerant Network between the Moon and Earth Using the Korea Pathfinder Lunar Orbiter in Lunar Orbit." *Electronics* 13(15):3088, 2024. doi:10.3390/electronics13153088. Abstract only.
+[138] Y. Choi. "A Review of ISO 23725:2024 for Smart Mining Interoperability: Implications and Implementation Pathways in Korea." *Journal of the Korean Society of Mineral and Energy Resources Engineers* 63(3):370-380, 2026. doi:10.32390/ksmer.2026.63.3.370. Abstract only; ISO 23725 itself was not opened.
+[139] R. Molina-Masegosa, S. S. Avedisov, M. Sepulcre, J. Gozalvez, Y. Z. Farid, O. Altintas. "Importance of Intent-Sharing for V2X-based Maneuver Coordination." IEEE Vehicular Technology Conference (VTC2025-Fall), 2025, pp. 1-5. doi:10.1109/VTC2025-Fall65116.2025.11310180. Abstract only.
+[140] Winfield, Jirotka. Paper on an ethical black box for robots. LNCS (TAROS), 2017. doi:10.1007/978-3-319-64107-2_21. Title only; our notes record its subject and its DOI, not its full title.
+[141] Škerlj et al. Paper on a data recorder for a healthcare robot. IEEE ARSO 2023. doi:10.1109/ARSO56563.2023.10187414. Abstract only; our notes record its subject and its DOI, not its title.
+[142] NASA Jet Propulsion Laboratory. MoonFall mission page, no date shown, read 4 December 2026. https://www.jpl.nasa.gov/missions/moonfall/
 
 ## Reference statistics (draft 0; the revision of 11 Nov 2026 brings the list to 116 entries, of which 67 and 68 are own work)
 
@@ -309,3 +330,41 @@ foundations [29]-[33], [37] are older and reported as such). Entries needing pub
   and `results/E51_clocks_m4.json` (E51M4). The new text is in 5.6 (value of time, H5's third clause, efficiency loss) and 5.9 (E51 at four times). 5.8 and 7
   now print the 30-seed ranging sweep. 3.9, 6, 7, 6.6 and Table 18 are reworded. Each run is labelled a control run after the results, not pre-registered.
   B-117 (e2) is not done.
+
+## Phase 7 additions (4 Dec 2026): the Moon Base framing and related-work pass, entries 122 to 142
+
+Sources: `research_notes/Moon Base/01_nasa_moon_base_programme.md` (MB01), `02_architecture_white_papers.md` (MB02)
+and `04_literature_and_challenge.md` (MB04), all read 4 December 2026. Note 03 (NTRS and TechPort) had not arrived
+when this pass was made. Only facts and quotations that those notes give with a source are used. Where a note says
+"abstract only" or "title only", the printed entry says so. The entries carry no trailing tag, so `references()`
+prints them whole; the note and the reading status of each are listed here instead. What the pass changed and what
+it left open is in `SOURCE_AUDIT.md` beside this file.
+
+- 122 User's Guide: MB01, MB02 [UG26] (read in full).
+- 123 Ignition slides: MB01 (all text read; slides 17, 27 and 36 read as images).
+- 124 NASA Mission Needs at the Moon: MB01 ("SCaN paper"; read in full; Table 1 sites, Table 2 links, Table 3
+  position, time and availability, "absolute, 3D, RSS, 3 sigma").
+- 125 Architecture Definition Document, Revision C: MB02 [ADD-C] (read in part; p.206 gap 0103, p.167 FN-C-205 L).
+- 126 The three notes themselves. 127 PREREG7: the file itself.
+- 128 NASA LunaNet page: MB04 3.2 and 7.2 (page text read; the LNIS documents were not opened by that note; entry 15
+  was opened by the earlier note VCI).
+- 129 International Deep Space Interoperability Standards: MB04 4.6 and 7.2 (home page only).
+- 130 Edwards et al. 2023, 131 Giordano et al. 2023, 132 Melman et al. 2022, 133 Pöhlmann et al. 2025: MB04 4.4
+  (abstracts only).
+- 134 Bourgoin et al. 2026: MB04 4.4 (full text, open access; introduction and summary table).
+- 135 Chovet et al. 2025: MB04 4.4 (abstract only). 136 Oberacker et al. 2026: MB04 4.2 and 4.6 (abstract; the
+  lessons section of the arXiv text). 137 Kim, Han and Har 2024: MB04 4.4 (abstract only).
+- 138 Choi 2026: MB04 4.6 (abstract only; ISO 23725 not opened). 139 Molina-Masegosa et al. 2025: MB04 4.6
+  (abstract only).
+- 140 Winfield and Jirotka 2017 (title only) and 141 Škerlj et al. 2023 (abstract only): MB04 section 5 (vii) and
+  7.3 give the authors, the venue and the DOI and describe the subject; they do not give the titles, so the entries
+  print none. The titles are to be taken from the publisher's record.
+- 142 NASA JPL MoonFall page: MB01 3.3 ("About 550 pounds including propellant"; one plain download of the page).
+
+Existing entries changed from the same notes: 23 (MB04 4.4: the journal title and DOI), 53 (MB04 4.3: initials, pages
+and DOI), 83 (MB04 4.4: journal and DOI). 51 gained the address that `paper/p2/NOTES.md` entry 2 already carries.
+In Section 2.1 the sentence on the Lunar Terrain Vehicle's 800 kg now quotes the white paper as MB02 and MB04 quote
+it ("limited to 800 kg of uncrewed cargo mass").
+
+The differences listed in Section 7.1 follow MB01 section 8.1 (items 2, 4, 7, 8, 10, 12 and 13). Total 142 entries;
+own work 56 to 61, 67, 68, 126 and 127.

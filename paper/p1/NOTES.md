@@ -30,12 +30,12 @@ research note's (High / Medium / Low). Numbers in brackets are the ones used in 
 [24] S. Ross, G. Gordon, D. Bagnell. "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning." AISTATS 2011, PMLR 15:627-635. (MOA, Medium; title to confirm)
 [25] C. K. Joshi, Q. Cappart, L.-M. Rousseau, T. Laurent. "Learning the travelling salesperson problem requires rethinking generalization." *Constraints* 27(1-2):70-98, 2022. (MOA, Medium)
 [26] L. Accorsi, A. Lodi, D. Vigo. "Guidelines for the computational testing of machine learning approaches to vehicle routing problems." *Operations Research Letters* 50(2):229-234, 2022. (MOA, Medium)
-[27] T. Séjourné, S. Samaranayake, S. Banerjee. "The Price of Fragmentation in Mobility-on-Demand Services." *Proc. ACM Meas. Anal. Comput. Syst.* 2(2), 2018. (MOA, High)
-[28] D. Kondor, I. Bojic, G. Resta, F. Duarte, P. Santi, C. Ratti. "The cost of non-coordination in urban on-demand mobility." *Scientific Reports* 12:4669, 2022. (MOA, High)
+[27] T. Séjourné, S. Samaranayake, S. Banerjee. "The Price of Fragmentation in Mobility-on-Demand Services." *Proc. ACM Meas. Anal. Comput. Syst.* 2(2), 2018. arXiv:1711.10963 (MOA, High)
+[28] D. Kondor, I. Bojic, G. Resta, F. Duarte, P. Santi, C. Ratti. "The cost of non-coordination in urban on-demand mobility." *Scientific Reports* 12:4669, 2022. doi:10.1038/s41598-022-08427-2 (MOA, High)
 [29] F. Cruijssen, M. Cools, W. Dullaert. "Horizontal cooperation in logistics: opportunities and impediments." *Transportation Research Part E* 43(2):129-142, 2007. (MOA via notes/03, Medium-High; title to confirm)
 [30] Open-RMF. "The State of Open-RMF." ROSCon 2024. https://roscon.ros.org/2024/talks/The_State_of_Open-RMF.pdf (MOA, Medium)
 [31] G. Rabideau et al. "Multi-Robot Cooperative Autonomy on the Moon: The CADRE Technology Demonstration Mission." ASTRA 2025. (MOA, High)
-[32] J.-P. de la Croix et al. "Multi-Agent Autonomy for Space Exploration on the CADRE Lunar Technology Demonstration." IEEE Aerospace 2024. doi:10.1109/AERO58975.2024.10521425 (MOA, Medium)
+[32] J.-P. de la Croix et al. "Multi-Agent Autonomy for Space Exploration on the CADRE Lunar Technology Demonstration." IEEE Aerospace 2024. doi:10.1109/AERO58975.2024.10521425. Abstract only (paywalled). (MOA, Medium)
 [33] Zhang, Li, Zheng, Ouyang, Sun, Guo, Li, Jing. "Research on task allocation method for multi-agent systems on the Moon with a distributed architecture." IAC-24, A3, IP, paper 86984. (MOA, High, abstract)
 [34] Kashid, Kumat. "Hierarchically Decentralized Heterogeneous Multi-Robot Task Allocation System." arXiv:2405.02484, 2024. (MOA, Medium)
 [35] M. Saboia et al. "ACHORD: Communication-Aware Multi-Robot Coordination With Intermittent Connectivity." *IEEE RA-L* 7(4):10184-10191, 2022. (MOA, High)
@@ -53,7 +53,7 @@ research note's (High / Medium / Low). Numbers in brackets are the ones used in 
 [47] D. Lakens. "Equivalence tests: a practical primer for t tests, correlations, and meta-analyses." *Social Psychological and Personality Science* 8(4):355-362, 2017. (PWG; title to confirm)
 [48] B. A. Nosek et al. "The preregistration revolution." *PNAS* 115(11):2600-2606, 2018. (PWG)
 [49] NASA. Delay/Disruption Tolerant Networking page, https://www.nasa.gov/communicating-with-missions/delay-disruption-tolerant-networking/ (VCI, High)
-[50] Kim, Li, Wang. "Lunar Surface Space Traffic Management: Considerations for Future Regulations." GLEX-2025, 11, IP, 15, x93808. (MOA, Medium)
+[50] K. Kim, B. Li, Y. Wang. "Lunar Surface Space Traffic Management: Considerations for Future Regulations." IAF Global Space Exploration Conference (GLEX 2025), New Delhi, pp. 243-245; paper GLEX-2025, 11, IP, 15, x93808. doi:10.52202/080562-0026. Not read in full. (MOA, Medium)
 [51] F. Cruijssen, O. Bräysy, W. Dullaert, H. Fleuren, M. Salomon. "Joint route planning under varying market conditions." *International Journal of Physical Distribution and Logistics Management* 37(4):287-304, 2007. (MOA via notes/03, Medium-High; title to confirm)
 [52] S. Holm. "A simple sequentially rejective multiple test procedure." *Scandinavian Journal of Statistics* 6(2):65-70, 1979. (added by LEAD, 28 Oct)
 [53] B. Efron, R. J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993. (added by LEAD, 28 Oct)
@@ -85,6 +85,20 @@ research note's (High / Medium / Low). Numbers in brackets are the ones used in 
 [79] HumanProgress. Item on Waymo's remote-assistance staffing, 3 March 2026. It quotes a newsletter; the primary letter was not opened. https://humanprogress.org/waymo-achieves-industry-leading-143-remote-operator-ratio/ (N04, opened; secondary)
 [80] Yates et al. "Age of Information: An Introduction and Survey." arXiv:2007.08564, 2020. https://arxiv.org/abs/2007.08564 (N03, opened)
 [81] Bedewy, Sun, Shroff. "The Age of Information in Multihop Networks." arXiv:1712.10061, 2017. https://arxiv.org/abs/1712.10061 (N03, opened)
+[82] NASA. *Moon Base User's Guide*. NP-2026-04-6806-HQ, April 2026, 16 pages. https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf
+[83] C. Garcia-Galan. "Building the Moon Base." Slides of NASA's Ignition event, 24 March 2026, 65 slides; the landing counts by year are on slides 17, 27 and 36, which are pictures without a legend. https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf
+[84] NASA. *Lunar Mobility Drivers and Needs*. Moon to Mars Architecture white paper, 2024 Architecture Concept Review, June 2024; written before the Moon Base plan of March 2026. https://www.nasa.gov/wp-content/uploads/2024/06/acr24-lunar-mobility-drivers-and-needs.pdf
+[85] NASA. "NASA Mission Needs at the Moon: Communications, PNT, and Observability." 28 August 2026, 7 pages. https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf
+[86] R. L. Baima, L. Chovet, E. Hartwich, A. Bera, J. Sedlmeir, G. Fridgen, M. A. Olivares-Mendez. "Trustful Coopetitive Infrastructures for the New Space Exploration Era." ACM Symposium on Applied Computing (SAC '24), April 2024, pp. 612-621. doi:10.1145/3605098.3635887. arXiv:2402.06014
+[87] L. Chovet, R. L. Baima, A. Bera, M. A. Olivares-Mendez, G. Fridgen. "Coopetitive Lunar Mapping: A distributed non-proprietary Multi-Robot Coordination using Blockchain-based Cost Optimisation." IEEE International Conference on Automation Science and Engineering (CASE), 2024, pp. 1276-1282. doi:10.1109/CASE59546.2024.10711434. Read in the authors' copy.
+[88] K. Ho. "Space Logistics Modeling and Optimization: Review of the State of the Art." *Journal of Spacecraft and Rockets* 61(5):1417-1427, 2024. doi:10.2514/1.A35982. arXiv:2306.01107. Abstract read; the arXiv text was searched by keyword.
+[89] N. Gollins, K. Ho. "Hierarchical Framework for Space Exploration Campaign Schedule Optimization." *Journal of Spacecraft and Rockets* 61(5):1146-1164, 2024. doi:10.2514/1.A35828. arXiv:2308.00632. Abstract only.
+[90] D. Bienhoff, S. Dyke, C. S. Iacomini, R. L. Kobrick, G. C. Lordos, R. W. Moses, C. R. Neal, B. O'Hara. "Lunar surface exploration and development: logistics beyond crew mobility." *Space and Planetary Resources* 2:21, 2026. doi:10.1007/s44461-026-00025-8
+[91] A. Krawciw, N. A. Olmedo, F. Rehmatullah, M. Desjardins-Goulet, P. Toupin, T. D. Barfoot. "Lunar Rover Cargo Transport: Mission Concept and Field Test." *IEEE Transactions on Field Robotics* 3:162-176, 2026. doi:10.1109/TFR.2026.3652156. arXiv:2601.03371
+[92] D. L. Akin. "Developing an Integrated Logistics Infrastructure for Lunar Surface Habitats." International Conference on Environmental Systems (ICES), July 2023. doi:10.32865/2346/94800. Abstract only.
+[93] *NASA's Moon Base*, research notes 01 (NASA's Moon Base programme), 02 (the Moon to Mars architecture white papers) and 04 (literature and the Moon Base Challenge rules), 4 December 2026: `research_notes/Moon Base/` in the repository, https://github.com/azizjonrahimov/Lunar-Haul ; each note gives what was read with quotations, pages and addresses, the search terms used and what could not be opened.
+[94] Pre-registration of the Phase 7 experiments (the Moon Base scenarios; terrain-aware landing closures and pad siting): `paper/atc/PREREG7.md` in the repository, written 4 December 2026 before any of its results existed; experiments E63 and E64 and hypotheses H20 and H21 apply to this paper.
+[95] NASA. *NASA's Lunar Communications and Navigation Architecture*. Moon to Mars Architecture white paper, 2023 Architecture Concept Review; file dated 17 January 2024. https://www.nasa.gov/wp-content/uploads/2024/01/lunar-communications-and-navigation-architecture.pdf
 
 Missing from the research notes and needed:
 - The Hungarian method (Kuhn 1955) is named in 2.1 and 3.11 and is cited only through [1].
@@ -107,3 +121,36 @@ page only: the 50 % bound is quoted as reported by [5] and [74]); Fisher, Nemhau
 Appendix B with the flag "not re-read": Proposition 1 is proved without it); de la Croix et al. 2024 ([32], kept from
 draft 1, paywalled: the CADRE facts added in Phase 6 rest on [71]-[73]). [78] and [79] are secondary reports and the
 text says so. Total 81 entries; own work [40]-[45] and [54] = 7 of 81 (9 %).
+
+## Phase 7 additions (4 Dec 2026): the Moon Base framing and related-work pass, entries 82 to 95
+
+Sources: `research_notes/Moon Base/01_nasa_moon_base_programme.md` (MB01), `02_architecture_white_papers.md` (MB02)
+and `04_literature_and_challenge.md` (MB04), all read 4 December 2026. Note 03 (NTRS and TechPort) had not arrived
+when this pass was made. Only facts and quotations that those notes give with a source are used. Where a note says
+"abstract only" or "title only", the printed entry says so. The entries carry no trailing tag, so `references()`
+prints them whole; the note and the reading status of each are listed here instead. What the pass changed and what
+it left open is in `SOURCE_AUDIT.md` beside this file.
+
+- 82 User's Guide: MB01 (short name "User's Guide"; 16 pages, read in full), MB02 [UG26].
+- 83 Ignition slides: MB01 ("Ignition slides"; all text read; slides 17, 27 and 36 read as images, icon meanings inferred).
+- 84 Lunar Mobility Drivers and Needs: MB02 [MOB24] (read in full; p.N is the page of the PDF file), MB04 7.2.
+- 85 NASA Mission Needs at the Moon: MB01 ("SCaN paper"; 7 pages, read in full; Tables 1 to 3).
+- 86 Baima et al. 2024: MB04 4.2 (full text, arXiv).
+- 87 Chovet et al. 2024: MB04 4.2 (full text, authors' copy at orbilu.uni.lu).
+- 88 Ho 2024: MB04 4.1 (abstract, and a keyword search of the arXiv full text).
+- 89 Gollins and Ho 2024: MB04 4.1 (abstract only).
+- 90 Bienhoff et al. 2026: MB04 4.1 (full text, open access).
+- 91 Krawciw et al. 2026, IEEE TFR: MB04 4.1 (full text, arXiv). Not the same paper as entry 17.
+- 92 Akin 2023: MB04 4.1 (abstract only).
+- 93 The three notes themselves (the search of 23 NASA documents is MB02 section 8c; the literature search and
+  its limits are MB04 sections 4.0, 5 and 8; the older name of the base is MB04, quoting the challenge's guide).
+- 94 PREREG7: the file itself.
+- 95 Lunar Communications and Navigation Architecture: MB02 [CN23] (read; "only about half of every sidereal month", p.2).
+
+Existing entries changed from the same notes: 32 (MB04: abstract only, paywalled), 50 (MB04 4.3: initials, pages and
+DOI from the Crossref record; the paper was not read). 27 and 28 gained the arXiv ID and the DOI that
+`paper/p3/NOTES.md` already carries for the same works (P3 entries 40 and 39).
+
+The differences listed in Section 7.1 follow MB01 section 8.1 (items 2, 5, 7, 8, 10 and 12). "Eight landings a year
+in three lander classes" is the scenario's input (`lunarsim/atc/p5.py` builds on `PHASES["P2"]`: CLPS 4, MK1 3,
+LARGE 1), typed with the flag Assumed. Total 95 entries; own work 40 to 45, 54, 93 and 94.
