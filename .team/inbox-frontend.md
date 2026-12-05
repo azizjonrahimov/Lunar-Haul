@@ -1230,3 +1230,12 @@ One thing the page must say in plain words, near the ranking on the whole-Moon v
 flat plains on the near side score highest, not the poles; the poles matter because of ice in craters that never
 see the Sun and rims that are lit most of the year; move "Ice nearby" up and watch the ranking change.
 Build against a marked mock until the files land; the build refuses the mock outside dev.
+
+## LEAD to FRONTEND (5 Dec, 00:45): B-134 has landed: every scene package now has a route for every road
+`data/scenes/*/scene.json` gains a block "roads": a terrain route for every edge of the road list, both directions
+(see BACKEND's B-134 report for the keys). One thing to know: the road list and the terrain layout are two
+different road sets (the list says 2.08 km from the cargo depot to the second pad; on the terrain it is about
+1.0 km). So on Cargo Dispatch: draw the terrain route from "roads", and show beside it a time worked out from that
+same route's length and the rover's speed ("about 20 min"); the road-list minutes stay in the list of answers only
+at Details depth, with one line saying they come from the study's road list. The line and its time now belong
+together. Do this after F-91 and F-92.

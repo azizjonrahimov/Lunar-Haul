@@ -12576,3 +12576,64 @@ Next: B-133 cut 2 (the nine checks with tolerances fixed first, 5 m values, resu
 **Servers**: none of mine running. Tab parked at about:blank.
 **What I need from BACKEND**: nothing.
 **Questions for LEAD**: none beyond point 1. Going to F-91 (Publications), then F-92, then the simulators.
+
+## B-134 DONE 00:41 (one road set: the scene package carries a terrain route for every road-list edge)
+**Files changed:** `lunarsim/scene.py` (opt-in: `build(..., roads=True)`, `--roads`, and `--add-roads PKG...` for
+packages already written; off by default and then byte-identical, tested), `tests/test_scene_roads.py` (4 tests),
+the 14 packages in `data/scenes/` (`routes.bin` and `scene.json` only; no chunk file changed) and
+`data/scenes/gallery.json` (15 leaves, all `gz_bytes` / `total_gz_bytes`, by `experiments/phase4/gallery.py index`).
+No engine code path changed; `lunarsim/engine.py` untouched by this task.
+
+**How to test:** `.venv/Scripts/python -m pytest tests/test_scene_roads.py tests/test_scene.py tests/test_gallery.py tests/test_ci_budgets.py tests/test_stories.py -q -p no:cacheprovider`
+(57 passed). `python tools/ci/budgets.py pages` OK, `schemas` 45 files, 0 problems. To redo:
+`.venv/Scripts/python -m lunarsim.scene --add-roads data/scenes/<pkg> ...` (running it twice changes nothing; it gives
+the same bytes as building with `--roads`, tested).
+
+**What was missing.** `data/driving/routes-v1.json` has a planned terrain route for every road-list edge in both
+directions and five lightings, except pad to pad. But a package carried only the routes its own run drove, so each
+lacked 6 to 20 of the 24 directed edges (P1: 19, among them DEPOT->PAD_B@1 and back; P2: 10; P3: 6; the full lists
+are in my session log). Now every package has all of them: routes appended after the run's routes, so no route
+index of the run moves. Packages grow by 18 to 34 kB gzip each; all 14 together 2.61 -> 2.98 MB (budget 4 MB).
+
+**API / format FRONTEND must know.** `scene.json` gains `roads`: `{note, lighting[], items[]}`, one item per directed
+edge: `a, b, leg` (routes-v1 key), `road_km, slope` (the road list's values), `engine_km, engine_flat_km,
+engine_path` (what the engine uses between the two sites without terrain; time = engine_flat_km / speed), `routes`
+(lighting -> index into `routes.items`; that item's `length_m` is the engine's length in a terrain run), and for pad
+to pad `routes: {}` with `straight_m`. The schema allows the extra key; nothing else in the index changed.
+
+**The two road sets are two layouts, and the page mixes them** (lengths in km, standoff 1):
+| edge | road list (slope) | engine without terrain | terrain routes, by lighting and direction |
+|---|---|---|---|
+| DEPOT - PAD_A | 1.695 (flat) | 1.695 | 1.378 to 1.521 |
+| DEPOT - PAD_B | 2.084 (moderate) | 2.084 | 0.951 to 1.044 |
+| PAD_A - PAD_B | 1.950 (flat) | 1.950 | none (straight line 1.797) |
+| BASE - DEPOT | 0.552 (flat) | 0.552 | 0.408 to 0.455 |
+| BASE - POWER | 1.015 (moderate) | 1.015 | 0.751 |
+| BASE - CONSTR | 0.832 (flat) | 0.832 | 0.266 |
+| DEPOT - ISRU | 1.967 (moderate) | 1.967 | 1.568 to 1.714 |
+| BASE - ISRU | 1.565 (moderate) | 1.565 | 1.210 to 1.259 |
+| POWER - SCI_1 | 1.919 (steep) | 1.919 | 1.662 to 1.882 |
+| ISRU - SCI_1 | 1.980 (moderate) | 1.980 | 1.405 to 1.513 |
+| PSR - SCI_1 | 2.035 (steep) | 2.035 | 2.066 to 2.132 |
+| ISRU - PSR | 3.770 (steep) | 4.015 via SCI_1 | 3.152 to 3.748 |
+1. A time worked out as "road-list distance / rover speed" beside a terrain route is a time for a different road:
+   DEPOT - PAD_B is 2.08 km in the road list and about 1.0 km on the terrain. Beside a terrain route, show the
+   terrain length (and, for a time, the driving table's, not length / speed).
+2. "Distance / speed" also leaves out the slope: the engine's time without terrain is `engine_flat_km / speed`
+   (moderate x 1/0.75, steep x 1/0.5), and it leaves out the empty-speed, autonomy, team and night factors.
+3. The road list's ISRU - PSR edge (3.77 km, steep) is never driven by the engine without terrain: going by SCI_1
+   (4.01 km) is quicker, so that is the path and the length it uses.
+
+**Does an engine value depend on the difference?** One, by design and unchanged: in a terrain run a pad to pad leg
+has no planned route and no driving-table row, so the engine times it from the road list (1.95 km, flat) while the
+pads of the terrain layout are 1.797 km apart in a straight line at standoff 1. Every other leg of a terrain run
+comes from the driving table. I changed nothing here; say if a pad to pad terrain route is wanted (it needs a
+route-planning run and would move terrain results, so it is a new experiment, not a fix).
+
+**Note for B-123 (the one stamp).** The E50 / E54 code stamp hashes every `lunarsim/**/*.py` outside FP_EXCLUDE.
+This task changed `lunarsim/scene.py`, and your agent's new `lunarsim/atc/ejecta.py` is in the hash too, so the
+stamp value has moved again and will move with every edit there. The seven checks already passed ran at the
+earlier code. Proposal: I run the nine remaining checks now; when `ejecta.py` is final, tell me, I rerun the cheap
+seed-1 check (e50_m1) at that code and stamp once. Until then nothing is stamped.
+
+**Questions for LEAD:** (1) the pad to pad leg above: leave as is? (2) the stamp timing above: agreed?

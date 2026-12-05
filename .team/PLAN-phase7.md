@@ -385,6 +385,7 @@ simulation, the network training and the research.
   at random points as training data; split by terrain blocks so no test terrain is near training terrain; compared
   with the simple methods it replaces (coarse terrain alone, no terrain, a linear model); reported with where it
   helps and where it does not; exported for the browser (ONNX, as the Phase 6 network was). Registered in PREREG7
-  before training.
+  before training. Its code lives outside `lunarsim/` (`tools/site_atlas/`, `experiments/phase7/nn/`), so the
+  results stamp of the E50 / E54 families does not move for it.
 - **Simulation and research**: unchanged order. BACKEND: B-134, B-133 cut 2, the rest of B-123, B-124, B-126 to
   B-130. LEAD's agents: B-125 (E60, running), B-136 (E68, running), then B-135.

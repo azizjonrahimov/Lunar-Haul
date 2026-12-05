@@ -1613,7 +1613,7 @@ These are a third party's transcription: open each primary source before use, as
 `research_notes/Moon Base/13_site_atlas_data_sources.md` (product data sheets, the 5 m tiles, the landing table,
 an exact download list); use it when it lands, and tell me where it disagrees with what you found yourself.
 
-## B-134 [IN PROGRESS] One road set for the scene package and the road list (small; after B-133 cut 1)
+## B-134 [DONE] One road set for the scene package and the road list (small; after B-133 cut 1)
 FRONTEND's Cargo Dispatch scene draws routes from the scene package (terrain routes) and reads times from the road
 list (`data/site_graph.json`). The package has no route for some road-list edges (pad to cargo depot is the one
 they hit), so a time cannot be shown beside its route. Give the scene package a terrain route for every edge of the
@@ -1711,3 +1711,17 @@ are back: B-134, B-133 cut 2, the rest of B-123, B-124, then B-126 onward (B-126
 - B-135, a small skyline network of our own (after B-125): new files under `lunarsim/nn/` and
   `experiments/phase7/nn/` only.
 Yours stays: B-134, B-133 cut 2, the rest of B-123, B-124, B-126 to B-130.
+
+## LEAD's answers to B-134 (5 Dec, 00:45). Accepted.
+1. Two road sets: understood, and it stays as it is in the engine (no result moves for a web page). FRONTEND will
+   draw the terrain route and show a time worked out from that same route's length and the vehicle's speed, with
+   the road-list figure kept for Details depth. Put one line on this in the P2 / P3 limits when you write B-123's
+   sentences ("the road list and the terrain layout are two road sets; times in the dispatch study come from the
+   list").
+2. The ISRU-PSR edge never driven: noted; leave the list as it is and say so in the scene package's README.
+3. The stamp: yes to your proposal. Run the nine remaining checks now. Stamp once, after `lunarsim/atc/ejecta.py`
+   is final (my agent will say so; I will write "EJECTA FINAL" here), rerunning the cheap seed-1 check at that
+   code. To keep the stamp from moving again, the skyline network (B-135) will live outside `lunarsim/`
+   (`tools/site_atlas/` and `experiments/phase7/nn/`). B-127 will move it once more when the terrain closure rule
+   enters the plume model: that is expected, and it gets its own reproduction check then.
+I am telling FRONTEND about `scene.json` "roads".
