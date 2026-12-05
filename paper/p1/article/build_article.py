@@ -13,8 +13,9 @@ same R, the same row labels (build_p1.LABELS) and the same number formats; each 
 article's wording asserts, and the build stops if a check fails.
 
 References: the entries of paper/p1/NOTES.md (the extended report's list), cited by their number there, e.g.
-[[cite:82,83]]; article_build renumbers them in order of first citation. One entry is not in the report's list
-(key clps2); it is typed below, and NOTES.md beside this file says what was read of it and of every other entry.
+[[cite:82,83]]; article_build renumbers them in order of first citation. One entry is cited by the article only
+(key clps2): it is in the same file under "Article edition", with a key in place of a number so that the report's
+list does not print it. NOTES.md beside this file says what was read of every entry.
 """
 import html
 import json
@@ -33,13 +34,7 @@ import build_p1 as B  # noqa: E402  (the extended report's build: R, values, the
 
 TITLE = ("Working Together Without Earth: Job Sharing, Team Lifts, Learned Bidding and a Message Protocol for Lunar "
          "Robots of Different Owners")
-EXTRA_REFS = {
-    # not in the extended report's list; reading status in NOTES.md beside this file (research note 07, section 5.4)
-    "clps2": ('NASA. "Commercial Lunar Payload Services (CLPS) 2.0." Notice 80JSC026CLPS2, first posted 5 January '
-              '2026, with the draft request for proposals 80JSC026R0015 attached on 24 March 2026. The notice text '
-              'was read; the draft request (169 pages) was searched by keyword. '
-              'https://sam.gov/opp/952ef3887980411aacd9dee70a370dd9/view'),
-}
+ARTICLE_ONLY = ("clps2",)       # entries of paper/p1/NOTES.md with a key in place of a number: cited by the article only
 
 
 # an entry that names another entry by the report's number: reworded, because the article renumbers its references
@@ -50,7 +45,8 @@ def references():
     """key -> html of the entry: the numbered entries of paper/p1/NOTES.md, formatted as build_p1.references does."""
     notes = open(os.path.join(P1, "NOTES.md"), encoding="utf-8").read()
     out = {}
-    for m in re.finditer(r"^\[(\d+)\]\s+(.+?)(?=\n\n|\n\[\d+\]|\Z)", notes, re.S | re.M):
+    keys = "|".join(("\\d+",) + ARTICLE_ONLY)
+    for m in re.finditer(r"^\[(%s)\]\s+(.+?)(?=\n\n|\n\[\d+\]|\Z)" % keys, notes, re.S | re.M):
         txt = html.escape(" ".join(m.group(2).split()), quote=False)
         txt = re.sub(r"\s*\((MOA|VCI|PWG|R1|added by LEAD|N03|N04)[^)]*\)\s*$", "", txt)   # the note's grade
         txt = re.sub(r"\s*\(R1 \[\d+\]\)\s*$", "", txt)
@@ -64,8 +60,9 @@ def references():
         out[m.group(1)] = txt
     if len(out) < 50:
         raise SystemExit("paper/p1/NOTES.md: fewer than 50 numbered references found")
-    for k, v in EXTRA_REFS.items():
-        out[k] = re.sub(r"(https?://[^\s<]+)", lambda u: f'<a href="{u.group(1)}">{u.group(1)}</a>', v)
+    for k in ARTICLE_ONLY:
+        if k not in out:
+            raise SystemExit(f"paper/p1/NOTES.md has no entry [{k}] (section 'Article edition')")
     return out
 
 
@@ -271,6 +268,9 @@ def article_values(r, V):
     A["P1A-SPREAD-REACH-20"] = sh(spread["reachable_share"])
     A["P1A-SPREAD-LOAD-20"] = B.kbps(spread["busiest_link_kbps_p95"])
     check(spread["reachable_share"] < 2 / 3, "fewer than two spread rovers in three have a path to the base at a fleet of 20")
+    s1 = p6.v02["driving_split"]["status_intent_at_1hz"]["lrip"]["sources_20_rovers_kbps"]
+    check(s1 > min(p6.e53["channels_kbps"].values()), "with status and intent at 1 Hz the 20 rovers exceed the channel")
+    A["P1A-STATUS-1HZ-20"] = B.kbps(s1, 2)
     A["P1A-LOAD-40-1HZ"] = B.kbps(p6.row53("fleet", "on", 1.0, 40)["busiest_link_kbps_p95"], 1)
     sizes = p6.e53["sizes"]
     A["P1A-SIZE-MIN"] = B.nbytes(min(v["default"] for k, v in sizes.items() if k != "CAP_MANIFEST"))
@@ -287,6 +287,10 @@ def article_values(r, V):
     A["P1A-E54-REPORTS-DR"] = sh(r25["drop_retry"]["task_state_lost_share"])
     A["P1A-E54-REPORTS-SF"] = sh(r25["sf"]["task_state_lost_share"], 1)
     check(r25["sf"]["task_state_delay_mean_s"] > 10 * r25["drop_retry"]["task_state_delay_mean_s"] / 2, "store and forward delivers end-of-job reports late")
+    cap = r25["drop_retry"]["award_n"] * 0.25 ** e54["parameters"]["max_tries"]      # all tries lost, at loss 0.25
+    check(0.5 * r25["drop_retry"]["award_lost"] < cap <= r25["drop_retry"]["award_lost"],
+          "most of drop and retry's lost awards are its tries all being lost")
+    A["P1A-E54-CAP-EXPECTED"] = num(cap, 1)
     d = e54["h14"]["difference_sf_ll_minus_drop_retry"]
     check(d["ci"][1] < 0, "store and forward with the return loses fewer jobs than drop and retry")
     A["P1A-E54-DIFF"], A["P1A-E54-DIFF-CI"] = num(-d["mean"], 2), ci2(-d["ci"][1], -d["ci"][0], 2, "")

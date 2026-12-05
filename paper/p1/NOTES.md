@@ -188,3 +188,17 @@ paragraph on the open layer now treats LuCCI and ICSIS), 2.7 (the search stateme
 corrected from "from a provider to a user" to "between a provider and a user or between two providers" (MB05
 2.2, page 31 of the specification). Not obtained, and said so in the text: M2M-43025 and the LuCCI concept of
 operations. No result value was changed. Total 104 entries; own work 40 to 45, 54, 93, 94 and 103.
+
+## Article edition (5 Dec 2026): one entry cited by the article only
+
+The article (`paper/p1/article/`) cites one source that the extended report does not cite. The entry carries a key
+in place of a number, so the report's reference list, which prints the numbered entries, leaves it out;
+`paper/p1/article/build_article.py` reads it from here.
+
+[clps2] NASA. "Commercial Lunar Payload Services (CLPS) 2.0." Notice 80JSC026CLPS2, first posted 5 January 2026, with the draft request for proposals 80JSC026R0015 attached on 24 March 2026. The notice text was read; the draft request (169 pages) was searched by keyword. https://sam.gov/opp/952ef3887980411aacd9dee70a370dd9/view
+
+Reading status of clps2: `research_notes/Moon Base/07_nasa_moon_base_site_complete.md`, section 5.4.
+The notice text was read in full; the attached draft request for proposals (169 pages) was searched by keyword
+and not read through. The article uses it for one quotation, NASA's question to industry whether surface mobility
+should be provided "as mobility-as-a-service (e.g., fixed-price per distance/mass) or is another model recommended?",
+and says that it does not answer that question (it compares assignment rules, not prices).

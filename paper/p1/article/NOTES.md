@@ -4,7 +4,7 @@ The article edition of P1 (`paper/ARTICLE_FORMAT.md`): `article.html` and
 `working_together_without_earth_article.pdf`, built by `build_article.py` from the five part files, the figures of
 `figures.py` and the values of the extended report's build (`paper/p1/build_p1.py`, imported, not copied).
 
-Built state when these notes were written: 28 pages, 11,587 words of running text
+Built state when these notes were written: 28 pages, 11,652 words of running text
 (abstract to conclusion, without tables, captions and equations; the captions hold 1,623 more),
 abstract 247 words, 13 figures (2 schematics, 10
 of results, one of the setting), 8 tables, 53 references, 4 numbered
@@ -24,7 +24,7 @@ Section numbers below are those of the extended report (`paper/p1/paper.html`).
 | The per-regime table of every cell at three loads (urgent wait, 95th percentile, within 24 h, tonnes, backlog, utilisation) | 5.1, Table 5. The article shows the urgent wait as Figure 4 |
 | The confirmatory family with differences, intervals and raw p | 5.6, Table 7. The article gives the verdicts and Holm's p in Table 6 and the differences in the figures |
 | Every team-lift cell (39 cells: timeouts 0.5 and 2 h, the base-arbitrated variant, owners alone at each share) | 5.7, Table 8. The article keeps the share delivered, failed meetings and the cost of the commit step (Figure 11) |
-| The byte table by rate and fleet size, with and without authentication; the spread geometry table; framing in Proximity-1; the driving-only draws; status and intent at 1 Hz; the link-budget aside | 5.8, Tables 9 and 10. The article keeps Figure 12 and three sentences |
+| The byte table by rate and fleet size, with and without authentication; the spread geometry table; framing in Proximity-1; the driving-only draws; the link-budget aside | 5.8, Tables 9 and 10. The article keeps Figure 12 and three sentences |
 | The replay table (award delay, grants, worst vehicle, ledgers to Earth, the corrections of 13 and 14 November) | 5.9, Table 11. The article keeps Figure 13 and the unconfirmed-segment count |
 | The out-of-range table for the linear bids, the guard runs by cargo class, the re-evaluations on two engine states | 5.6, Table 6; 4.6. One sentence each in the article |
 | The linear policy's weights in words, the imitation statistics beyond the agreement share, the monotonicity probes | 5.6, 5.11. The weights are printed on Figure 10 |
@@ -45,16 +45,17 @@ Section numbers below are those of the extended report (`paper/p1/paper.html`).
 - The lost-link rule's development history (58 t against 1,487 t in a five-seed run) is not in the article; the
   article reports the registered experiment with the rule switched off instead.
 - NASA's white paper on lunar mobility (the "cadence" quotation) and the swarm survey are not cited in the article.
-- The article does not print the per-hop explanation of the replay's baseline (five losses in a row); it says that
-  the comparison is mostly one of retry budgets.
+- Restored on LEAD's review (5 December): the counter-case of the radio calculation (status and intent reports at
+  once a second, 4.8), the arithmetic of the replay's five-try cap (4.9) and the size of the original yardstick (3.8).
 - The second mast, bursty loss and hopper refuelling are not mentioned.
 
-## 3. One entry that the extended report does not have
+## 3. One entry that the extended report does not cite
 
 `clps2`, NASA's CLPS 2.0 notice, is cited in the Introduction and in 5.3 for NASA's question to industry about
 "mobility-as-a-service (e.g., fixed-price per distance/mass)". It is quoted from research note 07 (section 5.4), which
-read the notice text. The article says that it does not answer that question. The entry is typed in
-`build_article.py` (EXTRA_REFS). If LEAD prefers, add it to `paper/p1/NOTES.md` as entry 105 and cite it by number.
+read the notice text. The article says that it does not answer that question. The entry and its reading status are
+in `paper/p1/NOTES.md` under "Article edition", with the key `clps2` in place of a number, so the extended report's
+reference list does not print it; `build_article.py` reads it from there (ARTICLE_ONLY).
 
 ## 4. References: reading status
 
@@ -67,7 +68,7 @@ from the research notes it names; nothing was read anew for the article.
 | 1 | 37 | NASA. News release on Lunar Terrain Vehicle Phase 1 task orders, 26-27 May 2026, https://www ... | research note on vehicles and communications (VCI), High; NASA web pages |
 | 2 | 82 | NASA. Moon Base User's Guide. NP-2026-04-6806-HQ, April 2026, 16 pages. https://www.nasa.gov ... | Moon Base note 01; 16 pages, read in full |
 | 3 | 83 | C. Garcia-Galan. "Building the Moon Base." Slides of NASA's Ignition event, 24 March 2026, 6 ... | Moon Base note 01; all text read; slides 17, 27 and 36 are pictures without a legend, read as images |
-| 4 | clps2 | NASA, CLPS 2.0 notice 80JSC026CLPS2 (2026) | Moon Base note 07, section 5.4; the notice text read, the draft request for proposals (169 pages) searched by keyword. NOT in the extended report's list: added for the article |
+| 4 | clps2 | NASA, CLPS 2.0 notice 80JSC026CLPS2 (2026) | Moon Base note 07, section 5.4; the notice text read, the draft request for proposals (169 pages) searched by keyword. Cited by the article only (paper/p1/NOTES.md, section Article edition) |
 | 5 | 93 | NASA's Moon Base, research notes 01 (NASA's Moon Base programme), 02 (the Moon to Mars archi ... | the research notes themselves (notes 01, 02 and 04) |
 | 6 | 42 | A. Rahimov. What Earth's Horizon Costs a Lunar Base: Terrain-Masked Communication Windows in ... | own earlier paper |
 | 7 | 95 | NASA. NASA's Lunar Communications and Navigation Architecture. Moon to Mars Architecture whi ... | Moon Base note 02; read |

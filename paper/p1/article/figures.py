@@ -319,16 +319,19 @@ def fig02_setting():
     axc = fig.add_subplot(gs[1, 1])
     yrs = sorted(vis)
     vals = [100 * vis[y] for y in yrs]
+    raised = False
     for k, (y, v) in enumerate(zip(yrs, vals)):
         c = C_EARTH if y in low else fs.GREY
         axc.plot([k, k], [min(vals) - 3, v], color=c, lw=0.8, zorder=1)
         axc.plot([k], [v], "D" if y in low else "o", color=c, ms=4.4, mew=0, zorder=2)
-        axc.annotate(f"{v:.1f}", (k, v), xytext=(0, 4), textcoords="offset points", ha="center", fontsize=6.8,
-                     color=fs.INK2)
+        high = k > 0 and abs(v - vals[k - 1]) < 1.5 and not raised      # a neighbour at the same height: go above it
+        raised = high
+        axc.annotate(f"{v:.1f}", (k, v), xytext=(0, 11 if high else 4), textcoords="offset points", ha="center",
+                     fontsize=6.8, color=fs.INK2)
     axc.set_xticks(range(len(yrs)), [f"'{y[2:]}" for y in yrs])
     axc.tick_params(axis="x", length=0)
     axc.set_xlim(-0.6, len(yrs) - 0.4)
-    axc.set_ylim(min(vals) - 3, max(vals) + 3.5)
+    axc.set_ylim(min(vals) - 3, max(vals) + 5.5)
     axc.set_ylabel("Earth in view (%)")
     axc.set_xlabel(f"start year ({yrs[0]} to {yrs[-1]})")
     fs.panel_label(axc, "c", text="By start year of a run")
@@ -757,13 +760,13 @@ def fig12_protocol_load():
                       (nb * float(eta["slotted_aloha"]), "random access")):
         b.axhline(cap, color=fs.INK2, lw=0.6, ls=(0, (1, 1.5)))
         up = cap == nb
-        b.text(640, cap * (1.05 if up else 0.95), f"{word}: {cap:.1f}", fontsize=7.0, color=fs.INK2,
-               va="bottom" if up else "top", ha="right")
+        b.text(1.015, cap, f"{word}: {cap:.1f}", transform=b.get_yaxis_transform(), fontsize=7.0, color=fs.INK2,
+               va="bottom" if up else ("top" if word == "scheduled" else "center"), ha="left", clip_on=False)
     b.set_xscale("log")
     b.set_yscale("log")
     b.set_xticks(fleet, [str(k) for k in fleet])
     b.set_xticks([], minor=True)
-    b.set_xlim(4, 660)
+    b.set_xlim(4, 300)
     b.set_xlabel("rovers in the fleet")
     b.set_ylabel("load on the busiest link (kbit/s)")
     fs.panel_label(b, "b", text="Load against a narrow-band channel")
