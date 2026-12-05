@@ -20,7 +20,7 @@ of counters and file keys; it may not change a bar below.
 - **Q-F (fleet).** How many cargo haulers does each phase need to keep cargo from piling up at the landers?
 
 ## 2. Conditions and data
-- Terrain: the 5 m Connecting Ridge pack already in the repository (LOLA, PGDA product 90).
+- Terrain: the 5 m Connecting Ridge pack already in the repository (LOLA, PGDA product 90). [Wrong label, kept as written: the 5 m tile is PGDA product 78; see section 10.1.]
 - Scenarios: MB-1 (year 2028), MB-2 (2031), MB-3 (2035), built from `research_notes/Moon Base/` notes 01 and 02;
   every value carries its source; a value NASA does not give is ASSUMED and swept. 30 seeds per cell, paired across
   conditions by seed. If run time forces fewer, the number is stated.

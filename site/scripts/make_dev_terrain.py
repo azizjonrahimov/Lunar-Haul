@@ -37,7 +37,7 @@ def main():
     meta = {
         "format": "lunarsim-terrain", "version": 1, "site_id": "dev_site01", "name": "Site01 (development stand-in)",
         "dev_standin": True,
-        "source": {"product": "PGDA LOLA 5mpp Site01", "url": "https://pgda.gsfc.nasa.gov/products/90",
+        "source": {"product": "PGDA LOLA 5mpp Site01", "url": "https://pgda.gsfc.nasa.gov/products/78",
                    "citation": "Barker et al. (2021), Planetary and Space Science 203, 105119",
                    "credit": "NASA Goddard PGDA / LOLA"},
         "crs": "Moon south polar stereographic (LOLA)",

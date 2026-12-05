@@ -30,7 +30,7 @@ Sources used for fixes: Moon Base notes 01, 02 and 04 (MB01, MB02, MB04). Note 0
 |---|---|---|---|---|
 | 1 | 1, paragraph 1 | cargo rovers "able to move a tonne or more exist so far only as company designs" | no citation | the makers' pages that P3 cites as [2, 3]; MB01 8.1 item 4 found no such figure on NASA's pages, so the source is the companies, and the sentence should say so |
 | 2 | 1, paragraph 3 | 59 %, about 16 days, about 11 days, 1.2 km [42] | our own preprint; entry [42] has no DOI, arXiv ID or address (the same holds for [40], [41]) | an identifier for the three earlier preprints, or the repository path of each |
-| 3 | 1, paragraphs 6 and contributions; 2.7 | "NASA's 5 m terrain" | no data-product ID in this paper's list (Section 3.1 names NASA Goddard's laser-altimeter tile; `paper/atc/PREREG7.md` calls it PGDA product 90) | add the data product with its ID, as P3 does in its entries [90], [92] |
+| 3 | 1, paragraphs 6 and contributions; 2.7 | "NASA's 5 m terrain" | no data-product ID in this paper's list (Section 3.1 names NASA Goddard's laser-altimeter tile; `paper/atc/PREREG7.md` calls it PGDA product 90, a wrong label corrected in its section 10.1: the 5 m tile is PGDA product 78, Barker et al. 2021) | add the data product with its ID, as P3 does in its entries [90], [92] |
 | 4 | 1, paragraph 6 | "10 m mast" | an assumed input, no source or flag beside it (Section 3.4 flags it) | a pointer to Section 3.4 |
 | 5 | 2.1 | "fewer than about 200 robots" [1] | entry [1] has volume and pages, no DOI | DOI from the publisher's record |
 | 6 | 2.1 | Hungarian method optimal; greedy "within a factor of two" | no citation (NOTES.md already lists Kuhn 1955 as missing) | a primary reference for each |

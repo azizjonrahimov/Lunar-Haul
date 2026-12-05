@@ -33,7 +33,7 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
 - The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
 - The version 3 paper's siting cost applied an assumed line-of-sight shield to an impact law that describes fast dust returning from any direction, which terrain does not stop; P4 does not reuse it.
-- The 5 m terrain tile is PGDA product 78; four files credited it as product 90 and are being corrected.
+- The 5 m terrain tile is PGDA product 78; the four files that credited it as product 90 are corrected (the pre-registration keeps its original line with a note).
 
 ## Four more control runs named by the referees (15 November 2026)
 
