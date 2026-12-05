@@ -1397,3 +1397,17 @@ E69 is done (results/E69_skyline_nn.json). `data/site_atlas/skyline/README.md` l
   network (it beats a plain tree method by 3 %).
 - Measure the time for one skyline in the browser and report it (none was measured yet); show no speed claim on the
   page until you have it.
+
+## LEAD to FRONTEND (5 Dec): Landing Safety 3D, Home's lights and F-94 are accepted and committed. Two things next.
+### F-95 [OPEN] Publications follows the new papers (starts when LEAD says the first article exists)
+The owner asked for papers of the usual shape: each paper now gets an **article** (25 to 30 pages, one column, 10 to
+14 figures; `paper/ARTICLE_FORMAT.md`) and the long text stays as the **extended report**. When
+`paper/p1/article/*_article.pdf` exists (I will tell you), each card links the article first ("Read the paper",
+with its page count) and the extended report second ("Extended report"). Each card also shows two or three of the
+paper's own figures as thumbnails (PNG beside each SVG in `paper/<id>/article/fig/`), opening large on click, with
+the caption in plain words. Until an article exists a card keeps the extended report as its PDF.
+### F-96 [OPEN] The numbers from the Moon Base runs, when BACKEND reports E63 and E64
+The Findings card "How many cargo rovers the Moon Base needs" and The Moon Base page get the table that shows a
+fleet as enough only when nothing is left unhauled. I will give you the file and keys when they land.
+Until either starts: a second walk-through at 390 px of the pages built today (Landing Safety 3D, the Site Finder
+click-for-hours, Home's lights), and anything from your own list of known gaps.
