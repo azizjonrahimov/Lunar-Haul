@@ -86,7 +86,13 @@ check against; NASA calls its own predictions "largely qualitative and uncertain
 particle reach this place"; it does not say how much damage it would do.
 
 ## 7. Changes after first results
-(none yet)
+- 4 December 2026 (night), after E67's first build existed (five points scored; no Phase 7 hypothesis test run):
+  section 8 said "a site with no primary source for its position is left out". Three of the reference's five
+  points (Connecting Ridge, Haworth, Nobile Rim 1) have a cited primary source that we could not open (the
+  publisher and a university repository refused the browser). They are kept, marked unconfirmed, and E67 reports
+  two versions of every ranking and robustness table: "all five" and "confirmed only". When the primary sources
+  have been read (research note 13), each point is confirmed or moves to the comparison with the reference's table
+  only. Reason: the comparison with the published reference needs the same five points. E67 stays descriptive.
 
 ## 8. Addition of 4 December 2026 (evening), before any Phase 7 run: E67, the south-pole site atlas
 E67 is descriptive. It has no hypothesis and decides nothing in sections 4 and 5. Fixed before the first run:

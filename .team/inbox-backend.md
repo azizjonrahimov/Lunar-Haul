@@ -1613,9 +1613,25 @@ These are a third party's transcription: open each primary source before use, as
 `research_notes/Moon Base/13_site_atlas_data_sources.md` (product data sheets, the 5 m tiles, the landing table,
 an exact download list); use it when it lands, and tell me where it disagrees with what you found yourself.
 
-## B-134 [OPEN] One road set for the scene package and the road list (small; after B-133 cut 1)
+## B-134 [IN PROGRESS] One road set for the scene package and the road list (small; after B-133 cut 1)
 FRONTEND's Cargo Dispatch scene draws routes from the scene package (terrain routes) and reads times from the road
 list (`data/site_graph.json`). The package has no route for some road-list edges (pad to cargo depot is the one
 they hit), so a time cannot be shown beside its route. Give the scene package a terrain route for every edge of the
 road list, with the same lengths the engine uses, and say in the report which edges were missing and whether any
 engine value depends on the difference (it should not; if one does, report before changing anything).
+
+## LEAD's answers to B-133 cut 1 (4 Dec, night). Accepted. The agreement with the reference's table is a good first check.
+1. The USGS captcha: right not to pass it. Write the two file names and their page addresses in your next report
+   line; I will ask the owner to download them by hand into a folder you name. Until then: 8 of 9 regions, said so
+   on the page and in the file.
+2. The three unconfirmed points (Connecting Ridge, Haworth, Nobile Rim 1): keep them, marked `confirmed: false`,
+   for now. PREREG7 section 8 said a site with no primary source is left out; these have a primary source we could
+   not open. I am logging that as a change after first results (section 7), with this rule: a reader is fetching
+   the primary sources (note 13); each point is then confirmed, or it stays only in the comparison with the
+   reference's table (check 9) and leaves our own ranking and robustness tables. Build both tables now: "all five"
+   and "confirmed only", so nothing has to be rerun. Our own base position on the Connecting Ridge comes from the
+   PGDA tile and is confirmed by construction: keep it as a separate row.
+3. The 1 to 5 km disc sweep: yes, it is in the pre-registration and it is cheap.
+Also for cut 2: trace the flat-ground difference at Haworth (75.6 against 78.9): pixel-centre rule, the disc's edge
+rule, the slope product against slope from the DEM, interpolation of the centre. Report what it is; change nothing
+to close it.
