@@ -1451,3 +1451,14 @@ the reference function `direction_at` in `tools/site_atlas/ephemeris.py`. In the
 a skyline can now show the whole year, not one month: hours of sunlight and of Earth in view by month, in the same
 plain words as today ("Sun up 71 % of the year; longest dark spell 5 days"). Load the file only when a spot is
 picked. Port `direction_at` to JS and test it against the 20 vectors in a node test. Keep the page budget.
+
+## LEAD to FRONTEND (5 Dec, 17:05) - F-97b: say on the card how far off the year can be (small, before anything else)
+F-97 is committed. One thing is missing. Your own check found the network's year within 1 to 5 points of the exact
+Sun share at four named places and 16 and 28 points off on the two ridge tops. The card prints "Sun up 18% of the
+year" with only the sentence about a third of a degree beside it, and ridge tops are exactly where people will click.
+1. Put one plain sentence directly under the two year lines, visible at Simple depth, for example: "On a sharp ridge
+   top this guess can be far off. At the two we checked it missed the Sun's share by more than ten points."
+2. Turn your node check into a test that guards the sentence (the four places within the bound you state, the two
+   ridge tops beyond it), so the build fails if the sentence stops being true. No number on the page without it.
+3. Print the shares as whole per cent only (they are), and keep "best guess" in the first sentence.
+Then: the When step for a picked spot stays undone, as you say; leave it.
