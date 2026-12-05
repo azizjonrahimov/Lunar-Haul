@@ -1421,3 +1421,25 @@ click-for-hours, Home's lights), and anything from your own list of known gaps.
 3. Covered by 1; until then add the far test pair.
 4. Leave it.
 5. Yes: pins use the same showCard() on phones.
+
+## LEAD to FRONTEND (5 Dec, 14:35): the P2 article is committed; F-96 now has its results (the site file follows)
+- **Publications**: paper/p2/article/rules_of_the_road_article.pdf is in (29 pages, 13 figures). P3's article is in
+  its last build. Do one rebuild when I say P3 is committed, and write the plain captions for P2's and P3's
+  thumbnails then. Nothing to do before that.
+- **F-96, what the results say** (results/E63_moon_base.json, results/E64_fleet_sizing.json; BACKEND writes the small
+  site file data/site/moon_base_runs.json next and tells us; read every number from it, type none):
+  1. Sharing rovers between owners beats each owner working alone in all three phases (2028, 2031, 2035).
+  2. Our marketplace is NOT better than handing each job to a random free rover on these scenarios; random is as fast
+     or a little faster. Say it plainly on the page, with the reason the runs show: the rovers stand idle more than
+     99 % of the year, so there is almost never a queue for a cleverer rule to sort. This is a result against our own
+     idea and it stays visible in Simple and in Details. No word like "wins" for the marketplace here.
+  3. How many cargo rovers each phase needs: the stricter table only (a fleet is enough when nothing is left
+     unhauled). 2028: one. 2031: one of 2,000 kg or two of 1,500 kg. 2035: two of 2,000 kg, or one of 4,000 kg.
+     Rovers of 800 kg can never lift everything in 2031 and 2035. NASA plans four in Phase 3: about twice what the
+     cargo of our reading needs; more rovers buy shorter waits, not a smaller backlog.
+  4. Limits, in one plain sentence on the card and in full under Details: no radio, no road closures and no darkness
+     rule in these runs; a Moon Base year has only 10 to 13 urgent items, so the ranges are wide; the yearly cargo is
+     our reading of NASA's plan and an upper bound.
+  Where: the Findings card "How many cargo rovers the Moon Base needs", The Moon Base page (one small table or a row
+  of three phase tiles), and Dispatch gets one honest line under its comparison ("on NASA's own numbers the rule
+  matters little; sharing matters"). Keep the page length limits. Start when the site file exists.
