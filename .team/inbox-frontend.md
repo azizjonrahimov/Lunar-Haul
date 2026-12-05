@@ -1443,3 +1443,11 @@ click-for-hours, Home's lights), and anything from your own list of known gaps.
   Where: the Findings card "How many cargo rovers the Moon Base needs", The Moon Base page (one small table or a row
   of three phase tiles), and Dispatch gets one honest line under its comparison ("on NASA's own numbers the rule
   matters little; sharing matters"). Keep the page length limits. Start when the site file exists.
+
+## LEAD to FRONTEND (5 Dec, 16:20) - F-97: a full year of hours at a picked spot (after F-96 is reported)
+BACKEND's B-137 is committed: `data/site_atlas/ephemeris_12mo.json` (180 kB; Sun and Earth directions for every hour
+of twelve lunar months), `ephemeris_12mo_test_vectors.json` (20 vectors) and `README_ephemeris.md` beside them, with
+the reference function `direction_at` in `tools/site_atlas/ephemeris.py`. In the Site Finder, a picked spot that has
+a skyline can now show the whole year, not one month: hours of sunlight and of Earth in view by month, in the same
+plain words as today ("Sun up 71 % of the year; longest dark spell 5 days"). Load the file only when a spot is
+picked. Port `direction_at` to JS and test it against the 20 vectors in a node test. Keep the page budget.
