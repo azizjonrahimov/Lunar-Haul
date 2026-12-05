@@ -1378,3 +1378,22 @@ The README beside it lists every key. From the agent that wrote it:
 10. There is no `mock` key; the source note then shows the file path.
 `road_samples` (592 points with a radio flag) and per pad `road_state_by_band` replace the old shelter list; watch
 points are the eight nearest per list, with full counts beside them.
+
+## F-94 [OPEN] The skyline network in the Site Finder: hours of Sun and Earth for any place the visitor picks (after Landing Safety's 3D and Home's lights)
+E69 is done (results/E69_skyline_nn.json). `data/site_atlas/skyline/README.md` lists every file and the five steps.
+- Port three small functions from `tools/site_atlas/skyline_nn.py` to plain JavaScript (`ref_sample`,
+  `ref_features`, `ref_forward`: about 100 lines of arithmetic) and run the network from
+  `skyline_net_weights.json` (no runtime needed). Check your port against `skyline_test_vectors.json` in a node
+  test: features equal to 1e-9, the skyline to 1e-4 degrees, on all 20 vectors and the full 360-bearing one.
+- On the south-pole view, a visitor who clicks any point (not a named place) gets the hour bars for that point: the
+  skyline from the network, the Sun and Earth directions from the series the page already has. Load the 781 kB
+  terrain file and the weights only on that first click.
+- Say what it is, in plain words, on the card: "This skyline is a small network's best guess from a coarse map. On
+  average it is off by about a third of a degree." Named places keep their exact skyline and series, and say so.
+  The dark box gets the two limits: at the named ridge-top places the network was no better than the coarse map, so
+  we do not use it there; and at one place (Nobile Rim 1) its guess of sunlit hours was off by 28 points.
+- Under "Go deeper": the small figure of the training (`skyline_histories.json`), the table of five folds against
+  the four simple methods, and one line that most of the gain comes from what the network is fed, not from the
+  network (it beats a plain tree method by 3 %).
+- Measure the time for one skyline in the browser and report it (none was measured yet); show no speed claim on the
+  page until you have it.
