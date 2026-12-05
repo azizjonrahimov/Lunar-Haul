@@ -263,7 +263,9 @@ def build_runs() -> dict:
         for key, other in (("marketplace_minus_inhouse", "inhouse"), ("marketplace_minus_random", "random"),
                            ("marketplace_minus_bound", "bound")):
             pairs.append({"pack": pack, "a": "marketplace", "b": other, "unit": "h", **_pair(v[key])})
-    by = {(q["pack"], q["b"]): q for q in pairs}
+    # the sentences are written from the unrounded values of the results file (rounded once, where printed)
+    by = {(q["pack"], q["b"]): {**e63["pairs"][q["pack"]][f"marketplace_minus_{q['b']}"], "pack": q["pack"],
+                                "reading": q["reading"]} for q in pairs}
     h20 = e63["hypotheses"]["H20"]
     clauses = []
     for pack in ("MB-2", "MB-3"):
@@ -302,12 +304,14 @@ def build_runs() -> dict:
                  for k, c in h21["cells"].items()]
     main = next(c for c in h21_cells if c["payload_kg"] == 2000)
     light = next(c for c in h21_cells if c["payload_kg"] == 1500)
-    s_main, s_light = main["backlog_slope_kg_per_day"], light["with_set_aside_cargo_kg_per_day"]
+    s_main = h21["cells"]["2000"]["backlog_slope_kg_day"]
+    s_light = h21["cells"]["1500"]["backlog_all_slope_kg_day"]
+    share_light = h21["cells"]["1500"]["set_aside_share"]["mean"]
     h21_plain = (f"{h21['verdict'].capitalize()}, read both ways. Four haulers of 2,000 kg keep up with Phase 3's cargo: "
                  f"the cargo waiting at the landers changes by {s_main['mean']:+.2f} kg a day over the last nine months "
                  f"(95 % interval {s_main['lo']:+.2f} to {s_main['hi']:+.2f}) and nothing is too heavy for them. "
                  f"Four haulers of 1,500 kg {'keep up' if light['keeps_up_with_set_aside_counted'] else 'fail'} when "
-                 f"the cargo they cannot lift is counted: {100 * light['set_aside_share']:.0f} % of the year's cargo "
+                 f"the cargo they cannot lift is counted: {100 * share_light:.0f} % of the year's cargo "
                  f"is too heavy for a pair of them, and with it the waiting cargo grows by {s_light['mean']:.1f} kg a "
                  f"day ({s_light['lo']:.1f} to {s_light['hi']:.1f}).")
     m3 = e63b["item_masses"]["MB-3"]

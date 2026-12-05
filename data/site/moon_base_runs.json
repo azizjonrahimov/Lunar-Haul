@@ -585,7 +585,7 @@
     "reading": "higher"
    }
   ],
-  "finding_against_our_marketplace": "Against our own marketplace: a vehicle that takes a random item it can carry is as fast or faster. Phase 1: random allocation is faster (+1.9 h, +0.4 to +3.8). Phase 2: no difference shown (-0.4 h, -1.8 to +1.2). Phase 3: random allocation is faster (+1.5 h, +0.2 to +3.6).",
+  "finding_against_our_marketplace": "Against our own marketplace: a vehicle that takes a random item it can carry is as fast or faster. Phase 1: random allocation is faster (+1.9 h, +0.4 to +3.8). Phase 2: no difference shown (-0.4 h, -1.8 to +1.2). Phase 3: random allocation is faster (+1.5 h, +0.3 to +3.6).",
   "h20": {
    "verdict": "partly",
    "rule": "(a) in MB-2 and in MB-3 the marketplace's mean delay of urgent cargo is below that of in-house fleets (paired 95 % interval below 0); (b) in MB-1 the two are equal within +-10 % (TOST). Secondary, reported and not tested: the marketplace against random allocation.",
