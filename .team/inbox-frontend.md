@@ -1355,3 +1355,26 @@ the sketch to it: the default view is the 0 to 6 degree throw on a 2 m rover; re
 when the page reads the real file; then build the 3D version (the lit and dark ground draped on the terrain).
 The build must fail if the real file is missing; the mock stays for dev only. Then capture Home's moving lights.
 Memory: my training agent is running again, so one build at a time and wait for 0.4 GB free as you do.
+
+## LEAD to FRONTEND (5 Dec, 11:00): the Landing Safety file is FINAL now (399 kB; my 10:45 note pointed at a draft). Ten things your reader needs
+The README beside it lists every key. From the agent that wrote it:
+1. Path: read `data/site/landing_safety.json` first (as the Moon Base reader does), then nothing else outside dev.
+2. `window.n` is 50 (60 m cells), not 60. A cell is dark only if all nine 20 m cells inside it are, so drawn shadows
+   are a little smaller than the shares in `words`.
+3. `grid` is the 0 to 6 degree throw on a 2 m rover (the registered case). At that throw the first pad lights almost
+   everything, all seven sites are in the throw, and Watch has no spot at either of our pads. Other throws and
+   heights: `grid_by_band_height` (0-3, 0-6, 0-12 x 2, 6, 20 m).
+4. One pad (`C-20-07`) has `in_window: false`: it stands 950 m west of the window. Show it as off-map; do not snap to it.
+5. Twelve pads with E60 ids (`C+03-08`), not nine.
+6. Six sites inside the window (SCI_1 added; the depot is 4 m); the dark crater is outside (`sites_outside_window`).
+   `assets_in_throw` has all seven.
+7. Nulls: `watch_xy_m` is null for six pads, both of ours included; `rovers[].hill` is null where no road sample is
+   out of the throw (all three rovers at the first pad).
+8. **The road lengths are not what the sketch had.** `roads_closed_km` counts the whole route network (about 59 km).
+   At our first pad, at the design throw, closing what the spray can reach closes 59.0 km; closing everything within
+   a kilometre closes 36.7 km. So the page must not say fewer roads close behind the hill: it says the opposite, and
+   that is the finding. Put it in the two numbers and in the dark box.
+9. `roads` are 35 route lines that share stretches: draw each stretch once.
+10. There is no `mock` key; the source note then shows the file path.
+`road_samples` (592 points with a radio flag) and per pad `road_state_by_band` replace the old shelter list; watch
+points are the eight nearest per list, with full counts beside them.
