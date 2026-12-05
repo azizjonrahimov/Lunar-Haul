@@ -259,7 +259,7 @@ async function openDossier() {
   sheet.replaceChildren(...[
     el('div', { class: 'sf-sheet-head' }, el('div', {}, el('p', { class: 'eyebrow', text: 'One point, four layers' }), el('h2', { id: 'sf-sheet-h', text: name })),
       el('button', { class: 'btn', type: 'button', text: 'Close', onclick: () => sheet.close() })),
-    p.source.confirmed === false ? el('p', { class: 'small sf-warn', text: 'Position not yet checked by us.' }) : null,
+    p.source.confirmed === false ? el('p', { class: 'small sf-warn', text: "We have not yet checked this spot's position at its original source." }) : null,
     p.what ? el('p', { class: 'small details-only', text: `${p.what}. Position from: ${p.source.cited}.` }) : null,
     el('div', { class: 'sf-tiles' }, tile(p, null, 'The ground'), tile(p, 'flat', 'Flat ground'), tile(p, 'sun', 'Sunlight'), tile(p, 'earth', 'Earth in view')),
     el('p', { class: 'small', text: 'Each square is 800 metres wide. The circle is one kilometre around the point. The arrow points to the south pole.' }),

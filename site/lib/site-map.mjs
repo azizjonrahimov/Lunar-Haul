@@ -9,7 +9,7 @@ export const PAGES = [
   { path: 'explore/', name: 'Moon Base Explorer', job: 'Fly around the base in 3D; guided tours', rebuilt: true },
   { path: 'site-finder/', name: 'Base Site Finder', job: 'Compare places for a base near the south pole: where, when, how sure', rebuilt: true },
   { path: 'dispatch/', name: 'Cargo Dispatch', job: 'How a delivery job finds a rover', rebuilt: true },
-  { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: false },
+  { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: true },
   { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: false },
   { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: false },
   { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: false },

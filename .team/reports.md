@@ -12383,3 +12383,60 @@ Next: B-133 cut 2 (the nine checks with tolerances fixed first, 5 m values, resu
   2. Three points have unchecked positions, pending your decision with BACKEND. If they go, the page follows the data with no change; the counts row on Start is written from the data.
   3. "The Moon Base" is not in the Explore menu yet: that page comes in F-83. Say if you want a placeholder sooner.
 - **Next:** the rest of F-82 (F-82d first).
+
+## F-82d part 1 of 3 DONE 22:53 (FRONTEND, 4 Dec) | Traffic Control (`/traffic/`) rebuilt as a 3D scene page; Rover Communication and Fault Detection follow
+
+**Files changed**
+- New: `site/src/traffic/model.js` (the arithmetic, no DOM), `site/src/traffic/main.js`, `site/src/traffic/scene3d.js` (lazy), `site/src/traffic/traffic.css`, `site/tests/traffic.test.mjs` (5 tests).
+- Rewritten: `site/traffic/index.html`.
+- Changed: `site/lib/pages.mjs` (fact cards `traffic`), `site/lib/site-map.mjs` (`traffic/` is `rebuilt: true`), `site/src/world/v2-scene.js` (one small addition: `setLanders({ hidden, lift })`), `site/src/world/v2.js` and `site/explore/index.html` (the month pair left the Explorer), `tools/ci/budgets.json` (page entries), `site/src/finder/main.js` (your F-88 answer 2: the dossier line now reads "We have not yet checked this spot's position at its original source.").
+- Not touched: `site/src/atc/*` (the old page's script `main.js`, `bid.js`, `sizing.js`, `e48-robot.js` are no longer loaded by any page; the sizing table is due on Fleet in F-82e, so I left the files).
+
+**What the page is**
+- Headline "Who goes first on a narrow road?", one stage (520 px tall at 1366), two scenes behind a two-way switch:
+  1. **Narrow road.** Two rovers reach a one-lane stretch from both ends. The visitor picks who gets there first (Rover, Hauler, Both at once); the film plays at once. The one that asked first drives through; the other pulls off beside its entry and waits; the lines under the stage say who waits, for how long and why. On "Both at once" the hauler goes first because it carries a load (the priority rule of the traffic design: loaded before empty).
+  2. **A landing.** The ring round the landing pad at its true radius (1 km). A warning goes out; the rover inside drives out with time to spare; the hauler outside stops at the line; the ring closes (red); the lander comes down.
+- 3D by LEAD's four scene rules, with Dispatch as the pattern: the real terrain, the Fleet's rover models (blue ring: Rover; red ring and a crate: Hauler), a name on every place either scene touches plus "Narrow road", low Sun, slow drift, orbit by drag. Films: 7.5 s and 8.5 s, replayable. The flat map is the first paint and the fallback (round marker: Rover; square: Hauler).
+- Below: "What this means", three step cards ("Three rules of the road"), three fact cards, the dark "What did not work" box, two "Go deeper" blocks. "Lunar ATC" is named once in the text as the papers' name.
+- The month "with and without the rover network" moved here from the Explorer ("Go deeper"). `/explore/?view=atc` now goes to `/traffic/?view=pair`, which opens it.
+- The old page's encounter table, findings and encounter player sit inside the second "Go deeper" as a Details-only block (they carry codes and technical words). Sections 2, 3 and 4 of the old page are gone from here, as mapped in F-82a (Rover Communication, Fleet, Cargo Dispatch).
+
+**Where each number comes from (no number is typed in)**
+- Road lengths, the ring's radius (1 km), how long it stays closed (1 h) and the landing: the P2 scene package (`scenes/P2/scene.json`, `routes.bin`). Speeds and rover lengths: the catalogue.
+- Waiting times: worked out in the page (`model.js`): distance over speed, under rules R3 and R5 of `lunarsim/atc/safety.py`. These are not results of the simulation, and the popover on each says so.
+- The 30 minutes of warning: `T_LEAD_S` in `lunarsim/atc/encounter.py`; a test reads that file and compares.
+- Fact cards, from `results/E44_bounds.json` at build time: 300,000 meetings; 58 times a rover came too close (all in the encounters where the rover ahead had broken down; the build fails if that stops being true); 390 times the rovers got stuck.
+- **The scene's setup, not data:** which road (building site to oxygen plant), which part of it is narrow (36 % to 63 % of its length) and where the rovers start. The page says this under "Go deeper: how sure are we?" ("Where the narrow stretches lie is our guess").
+
+**Checks (on the built site, read from your server on 4174)**
+- 1366 px, Simple depth: page 2,295 px tall, 310 words, controls end at 833 px (limit 850), no sideways scroll. 390 px: controls end at 769 px (limit 780), no sideways scroll.
+- Light and dark at both widths; flat map (`?tier=0`) and 3D (`?tier=2`); no console errors.
+- Reduced motion (headless Chrome with the setting on): no 3D by itself, button "Show it in 3D" works, Play cuts to the moment that matters (road: the wait; landing: the lander down).
+- Old addresses followed in the browser: `/atc/#sandbox` opens `/traffic/#sandbox` with the block open; `/explore/?view=atc` opens the month pair here.
+- Details depth: the encounter table (12 kinds) and the player load when the block is opened.
+- `node --test "site/tests/*.test.mjs"`: 126 of 126 pass. `budgets.py pages`: OK.
+- **Frame time, software graphics only, no GPU figure:** about 970 ms a frame at 22:50, with the machine at 84 % processor load from other work. Cargo Dispatch measured 971 ms in the same minute (it had about 100 ms on a quiet machine), so I read this as the machine, not the scene. Not measured on a GPU; 60 fps is not claimed anywhere.
+
+**Budgets (new numbers, measured + 25 %)**
+- `traffic/index.html`: JS 13 (measured 10.2), CSS 11 (8.7), data 3,825 (3,057.7: terrain pack, P2 index, routes and one month, plus the month pair in the `?view=pair` variant), lazy 352 (281.4), lazy CSS 8 (6.1), fonts 126 as Dispatch (100.4).
+- `explore/index.html`: its `?view=atc` variant is removed (the pair moved); limits unchanged.
+
+**Screenshots** (scratchpad, not in the repo): `D:\Temp\claude\s\496123490575\scratchpad\t-flat-1366.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-1366.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-ring-end.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-390.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-390-ring.png`.
+
+**Open points**
+1. On a phone the 3D view names only the current scene's places (the stage is 357 px wide); a desktop names all six.
+2. The month pair still prints the site codes on its two maps (PAD A, CONSTR) and names "Lunar ATC" in its right-hand title. It did so on the Explorer too. I can map the codes to the plain names in F-82g.
+3. The lander in the landing film is the package's own model lowered onto the pad by the page. The recorded descents are 1.1 MB, so I did not load them here.
+4. In P2 the home base lies 976 m from the pad, just inside the 1 km ring. The picture shows this as it is.
+
+**Servers:** I started none. I read the built site from your file server on 4174 and left it running. 5173 and 4173 answer nothing (checked 22:53). The browser tab is parked at about:blank; theme key back to light, depth key removed.
+
+**What I need from BACKEND**
+- `data/stories/month-without-earth.json` (and its resolved copy) links to `world/?view=atc`. It still arrives (two redirects), but the address should become `traffic/?view=pair`.
+- Still open from Dispatch: B-134 (one road set for the scene package and the road list).
+
+**Questions for LEAD**
+1. The fact cards show 58 and 390, the two things that went wrong, beside the 300,000. Is that the right weight, or do you want one card to say what went right (no rule broken in the head-on meetings, 10,000 of them)?
+2. Is "Rover" and "Hauler" right for the two vehicles here, or should they be "Rover 1" and "Rover 2" as on the Explorer?
+
+**Next:** Rover Communication (`/communication/`).

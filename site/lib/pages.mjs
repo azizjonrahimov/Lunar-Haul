@@ -138,6 +138,16 @@ export function facts(name, as = 'cards') {
       { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for urgent cargo when all owners share their rovers.', short: 'wait for urgent cargo with shared rovers', tone: 'good' },
       { n: { value: fit.standoff.pct, unit: '%', flag: 'Modelled', digits: 0, source: fit.standoff.source }, label: 'Longer wait for each extra kilometre between the landing pad and the base.', short: 'longer wait for each extra kilometre to the pad', tone: 'caution' },
     ];
+  } else if (name === 'traffic') {
+    // F-82d: the encounter runs of the traffic rules (results/E44_bounds.json; Python writes NaN where a mean is empty)
+    const SRC = 'results/E44_bounds.json', T = Object.values(JSON.parse(readFileSync(join(ROOT, SRC), 'utf8').replace(/\bNaN\b/g, 'null')).types);
+    const sum = f => T.reduce((n, t) => n + f(t), 0), broke = T.filter(t => t.violations > 0);
+    if (T.length !== 12 || broke.length !== 1 || !/nonconforming vehicle/.test(broke[0].title)) throw new Error(`facts traffic: ${SRC} no longer has its rule breaks in the broken-rover encounters alone; rewrite the card`);
+    items = [
+      { n: { value: sum(t => t.n), flag: 'Modelled', digits: 0, source: `${SRC}: n, summed over the ${T.length} encounter types` }, label: 'Meetings between rovers that we played out in the computer.' },
+      { n: { value: sum(t => t.violations), flag: 'Modelled', digits: 0, source: `${SRC}: violations, summed over the types (all in "${broke[0].title}")` }, label: 'Times a rover came too close to the one ahead. Each time, the rover ahead had broken down.', tone: 'caution' },
+      { n: { value: sum(t => t.outcomes.deadlock), flag: 'Modelled', digits: 0, source: `${SRC}: outcomes.deadlock, summed over the types` }, label: 'Times the rovers got stuck, each waiting for another.', tone: 'bad' },
+    ];
   } else throw new Error(`facts: no set named ${name}`);
   if (items.length > 3) throw new Error(`facts ${name}: at most three numbers on a page`);
   // <!--@counts:name-->: the same numbers as a counts row under the hero text (big plain numbers, short labels)

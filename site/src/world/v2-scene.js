@@ -189,6 +189,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   // ---------- one moment ----------
   let lastSun = null, lastNight = null, lastHzCam = new THREE.Vector3(Infinity, 0, 0), active = [];
   let lastMotion = 0;
+  const landerShow = { hidden: false, lift: 0 };
   function setTime(t, ch, chB = null) {
     if (!pkg || !ch) return;
     const nowM = performance.now(), dtReal = lastMotion ? Math.min(0.25, (nowM - lastMotion) / 1000) : 0; lastMotion = nowM;
@@ -267,12 +268,12 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     active = [];
     for (const L of landers) {
       const next = landers.find(q => q.pad === L.pad && q.t_h > L.t_h), start = L.t_h - L.dur;
-      const show = t >= start && (!next || t < next.t_h - next.dur);
+      const show = !landerShow.hidden && t >= start && (!next || t < next.t_h - next.dur);
       L.holder.visible = show;
       // no recording of the descent (Home loads none): the lander stands on its pad from touchdown on
       if (show && !L.view) {
         L.holder.visible = t >= L.t_h;
-        if (L.holder.visible) { L.holder.position.copy(L.padPos); L.holder.scale.setScalar(iconMode ? Math.max(1, px.landerDown * pxScale(L.holder.position) / L.vehicle.size.y) : 1); }
+        if (L.holder.visible) { L.holder.position.copy(L.padPos); L.holder.position.y += landerShow.lift; L.holder.scale.setScalar(iconMode ? Math.max(1, px.landerDown * pxScale(L.holder.position) / L.vehicle.size.y) : 1); }
         continue;
       }
       if (!show || !L.view) { if (L.dust) { dyn.remove(L.dust.group); L.dust.dispose(); L.dust = null; L.glow?.dispose(); L.glow = null; } continue; }
@@ -415,6 +416,9 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     // the start of the next recorded descent after t (playback stops there so no landing is stepped over)
     nextLandingStart(t) { let m = Infinity; for (const L of landers) { const st = L.t_h - L.dur; if (L.view && st > t + 1e-6 && st < m) m = st; } return m; },
     sitePos: name => at(pkg.index.sites[name][0], pkg.index.sites[name][1]),
+    // a Systems scene's own landing (F-82d; for a package loaded without descent recordings): hide the package's
+    // landers, or lift the one standing on its pad by so many metres. Takes effect at the next setTime.
+    setLanders({ hidden = false, lift = 0 } = {}) { landerShow.hidden = hidden; landerShow.lift = lift; },
     clearFollow() { followId = null; },
     go: (name, instant = false) => stage.director.go(name, { instant: instant || reducedMotion() }),
     setIcons(v) { iconMode = v; if (pkg) iconsForCamera(); stage.invalidate(); },

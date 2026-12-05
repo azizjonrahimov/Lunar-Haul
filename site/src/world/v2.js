@@ -20,14 +20,8 @@ let Q = null;   // quiet.js once loaded
 
 const $ = id => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL;
-// F-53: Lunar ATC with and without the network (B-80's trace pair), a lazy chunk loaded on a click or with ?view=atc
-function openPair() {
-  $('atc-pair-go').disabled = true;
-  import('./atc-pair.js').then(m => m.mount($('atc-pair-view'), BASE)).then(() => $('atc-pair-go').remove())
-    .catch(e => { $('atc-pair-go').disabled = false; $('atc-pair-view').textContent = `The comparison could not be loaded: ${e.message}`; });
-}
-$('atc-pair-go')?.addEventListener('click', openPair);
-if (new URLSearchParams(location.search).get('view') === 'atc') { $('atc-pair').open = true; openPair(); $('atc-pair').scrollIntoView(); }
+// F-82d: the month with and without the rover network now lives on Traffic Control; the old ?view=atc goes there
+if (new URLSearchParams(location.search).get('view') === 'atc') location.replace(`${BASE}traffic/?view=pair`);
 // a link to something inside a closed "Go deeper" opens it first (the door's "Skip to the text version")
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'), d = a && document.getElementById(a.getAttribute('href').slice(1))?.closest('details'); if (d) d.open = true; });
 const q = new URLSearchParams(location.search);

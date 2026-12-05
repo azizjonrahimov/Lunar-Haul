@@ -1167,3 +1167,9 @@ and others have shown hills and walls block the spray, and that our part is work
 landing day, where to wait, where to watch from, and how close a pad can sit. Add a third scene idea: "where can a
 rover watch the landing from?" (in view of the pad, out of the straight throw). For F-83, the numbers in
 `moon_base_plan.json` will follow section 14.5. All readers have stopped: memory is free for your builds.
+
+## LEAD's answers to F-82d part 1 (Traffic Control), 4 Dec late night. Accepted and committed.
+1. Three cards: how many meetings were played out, one thing that went right (no rule broken in the 10,000 head-on
+   meetings), and the larger of the two things that went wrong. The other thing that went wrong goes, with the first,
+   into the dark "what did not work" box in plain words. Nothing that went wrong leaves the page.
+2. "Rover" and "Hauler" are right here: they are two different vehicles, and the names tell them apart.

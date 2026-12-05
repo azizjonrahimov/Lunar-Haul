@@ -308,24 +308,76 @@
       "fonts_kb": 150
     },
     "traffic/index.html": {
-      "js_gzip_kb": 16,
-      "css_gzip_kb": 15,
+      "js_gzip_kb": 13,
+      "css_gzip_kb": 11,
       "data": [
-        "atc/ATC_regimes_smoke.json"
+        "catalog/catalog-v1.json",
+        "terrain/hero/meta.json",
+        "terrain/hero/height_20m.png",
+        "terrain/hero/v2/manifest.json",
+        "terrain/hero/v2/normal_20m.png",
+        "terrain/hero/v2/normal_5m_BASE.png",
+        "terrain/hero/v2/height_5m_BASE.png"
       ],
-      "data_gzip_kb": 5,
+      "data_gzip_kb": 3825,
+      "fonts": [
+        "assets/sora-latin-wght-normal-*.woff2",
+        "assets/jetbrains-mono-latin-wght-normal-*.woff2"
+      ],
+      "fonts_kb": 126,
       "lazy": [
-        "assets/atc-bid-????????.js",
+        "assets/stage-tier-*.js",
+        "assets/detect-gpu.esm-*.js",
+        "assets/traffic-scene3d-*.js",
+        "assets/world-v2-scene-*.js",
+        "assets/world-scene-data-*.js",
+        "assets/ui-popover-????????.js",
         "assets/atc-sandbox-????????.js",
         "assets/encounter-????????.js"
       ],
-      "lazy_gzip_kb": 15,
-      "fonts": [
-        "assets/sora-latin-wght-normal-*.woff2",
-        "assets/jetbrains-mono-latin-wght-normal-*.woff2",
-        "assets/source-sans-3-latin-wght-italic-*.woff2"
+      "lazy_gzip_kb": 352,
+      "computed": [
+        {
+          "glob": "terrain/hero/v2/horizon_20m_*.png",
+          "count": "max",
+          "n": 1
+        },
+        {
+          "glob": "detect-gpu/benchmarks/d-*.json",
+          "count": "max"
+        }
       ],
-      "fonts_kb": 165
+      "lazy_css": [
+        "assets/ui-*.css",
+        "assets/atc-????????.css"
+      ],
+      "lazy_css_gzip_kb": 8,
+      "variants": {
+        "(no query)": {
+          "data": [
+            "scenes/P2/scene.json",
+            "scenes/P2/routes.bin",
+            "scenes/P2/chunk_007.bin"
+          ]
+        },
+        "?view=pair": {
+          "data": [
+            "scenes/P2/scene.json",
+            "scenes/P2/routes.bin",
+            "scenes/P2/chunk_007.bin",
+            "world/atc/index.json",
+            "world/atc/with.json.gz",
+            "world/atc/without.json.gz"
+          ],
+          "lazy": [
+            "assets/world-atc-pair-*.js"
+          ],
+          "lazy_css": [
+            "assets/atc-pair-????????.css"
+          ]
+        }
+      },
+      "note": "F-82d: the figure is a 3D scene on the terrain pack (LEAD's scene rules): the terrain, the P2 scene index and routes, and the one month of P2 that holds the scene's moment. All of it loads after first paint, and not at all with Save-Data or without 3D graphics. ?view=pair opens the month with and without the rover network (it came here from the Explorer). The encounter table and player (atc-sandbox, encounter) load when their block is opened."
     },
     "fleet/index.html": {
       "js_gzip_kb": 100,
@@ -419,22 +471,6 @@
             "scenes/P2/scene.json",
             "scenes/P2/routes.bin",
             "scenes/P2/chunk_*.bin"
-          ]
-        },
-        "?view=atc": {
-          "data": [
-            "scenes/P2/scene.json",
-            "scenes/P2/routes.bin",
-            "scenes/P2/chunk_*.bin",
-            "world/atc/index.json",
-            "world/atc/with.json.gz",
-            "world/atc/without.json.gz"
-          ],
-          "lazy": [
-            "assets/world-atc-pair-*.js"
-          ],
-          "lazy_css": [
-            "assets/atc-pair-????????.css"
           ]
         },
         "?tour=landing": {
