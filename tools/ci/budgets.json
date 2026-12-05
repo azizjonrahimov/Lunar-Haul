@@ -586,6 +586,40 @@
       ],
       "lazy_css_gzip_kb": 4,
       "note": "F-82: the figure is a 3D scene on the terrain pack (LEAD's scene rules): the terrain, the P2 scene index and routes, and the one month of P2 that holds the scene's moment (src/scene/diorama.js). All of it loads after first paint, and not at all with Save-Data or without 3D graphics."
+    },
+    "site-finder/index.html": {
+      "js_gzip_kb": 16,
+      "css_gzip_kb": 15,
+      "data": [
+        "site_atlas/sites.json",
+        "site_atlas/layers.json",
+        "site_atlas/flat_5_8_10.png",
+        "site_atlas/flat15_sun_earth.png",
+        "site_atlas/slope_relief.png",
+        "site_atlas/height_u16.png",
+        "site_atlas/when/*.json"
+      ],
+      "data_gzip_kb": 5375,
+      "fonts": [
+        "assets/sora-latin-wght-normal-*.woff2",
+        "assets/jetbrains-mono-latin-wght-normal-*.woff2"
+      ],
+      "fonts_kb": 126,
+      "lazy": [
+        "assets/stage-tier-*.js",
+        "assets/detect-gpu.esm-*.js",
+        "assets/finder-cap3d-*.js",
+        "assets/three.core-*.js",
+        "assets/three.module-*.js"
+      ],
+      "lazy_gzip_kb": 185,
+      "computed": [
+        {
+          "glob": "detect-gpu/benchmarks/d-*.json",
+          "count": "max"
+        }
+      ],
+      "note": "F-88, the Base Site Finder: measured + 25 %. The Start step loads sites.json and layers.json only (16 kB). The three layer pictures (3.4 MB) load when the Where step opens; the height picture and three.js only where the 3D dome starts; the six hour files when the When step opens."
     }
   }
 }

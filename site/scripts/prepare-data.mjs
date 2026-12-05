@@ -33,6 +33,8 @@ console.log(`prepare-data: terrain "${meta.name}" (${meta.site_id}) from ${src}$
 const world = join(PUB, 'world', 'samples');
 mkdirSync(world, { recursive: true });
 copyFileSync(join(ROOT, 'data', 'site_graph.json'), join(PUB, 'world', 'site_graph.json'));
+// F-88: the south-pole site atlas of the Base Site Finder (data/site_atlas, BACKEND's B-133): its JSON and PNG files as they are
+cpSync(join(ROOT, 'data', 'site_atlas'), join(PUB, 'site_atlas'), { recursive: true, filter: f => !/\.md$/i.test(f) });
 const traces = join(ROOT, 'data', 'sample_traces');
 for (const f of readdirSync(traces).filter(f => f.endsWith('.json'))) copyFileSync(join(traces, f), join(world, f));
 

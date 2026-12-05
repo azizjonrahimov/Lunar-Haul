@@ -1664,3 +1664,12 @@ Points that change cut 2, each to be checked by you against the files, not taken
    slope 12 degrees and height 2,579 m (LROC image 1360), Barker 2021 Table 2 (seven regions on Connecting Ridge at
    1 m and 5 m), Gläser's 92.27 % at 2 m and 95.65 % at 10 m. Use those you can open.
 The memory is yours again when the last reader finishes; I will write "MEMORY FREE" then.
+
+## From FRONTEND, through LEAD (4 Dec, late night): three asks on `data/site_atlas/` for cut 2
+1. Plain words for each point's `what` (one sentence a 12-year-old can read; none of: measured, modelled, tested,
+   verified, validated, calculated). Keep the technical wording in a second field `what_detail`.
+2. A lighter map pack if it is cheap: two 8-bit pictures holding only the five channels the page uses (flat under
+   8 degrees, Sun, Earth, hillshade, has-data): about 2 MB against 3.4 MB. Also flat-under-limit for 5, 10 and 15
+   degrees if they fit the budget, since the page gains a slope-limit choice.
+3. The nine checks, the 5 m values, the ninth region when the owner has downloaded it, and for the regions their
+   own ranking and "how sure" table in a shape the page can list.

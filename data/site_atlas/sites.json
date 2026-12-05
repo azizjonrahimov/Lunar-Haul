@@ -42,13 +42,16 @@
     137993.3
    ],
    "source": {
-    "cited": "LROC featured image 1408 (the IM-2 Athena landing site as LROC measured it)",
-    "url": null,
-    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
-    "confirmed": false
+    "cited": "LROC featured image 1408, 'IM-2 Athena Seen Obliquely' (NASA/GSFC/Arizona State University)",
+    "url": "https://lroc.im-ldi.com/images/1408",
+    "quote": "ended up on its side within a 20-meter diameter crater (84.7906\u00b0 S, 29.1957\u00b0 E)",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04",
+    "how": "page opened by BACKEND with the gstack browser; the position is in the second caption"
    },
    "ranked": true,
    "height_m": 5321.5,
+   "slope_at_point_deg": 2.2,
    "flat": {
     "5": 89.8,
     "8": 100.0,
@@ -137,13 +140,15 @@
     89983.9
    ],
    "source": {
-    "cited": "ICES-2024-211",
-    "url": null,
-    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
-    "confirmed": false
+    "cited": "ICES-2024-211 (53rd International Conference on Environmental Systems, 2024)",
+    "url": "https://ttu-ir.tdl.org/server/api/core/bitstreams/1602811b-0ad5-4fff-b607-c9c77c99ba2f/content",
+    "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false,
+    "why_not": "the university repository answered 403 to curl and to the gstack browser on 4 Dec 2026; the paper has not been read by us"
    },
    "ranked": true,
    "height_m": 1810.7,
+   "slope_at_point_deg": 2.5,
    "flat": {
     "5": 62.2,
     "8": 75.6,
@@ -232,13 +237,15 @@
     -11763.5
    ],
    "source": {
-    "cited": "Koebel et al. 2012",
-    "url": null,
-    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
-    "confirmed": false
+    "cited": "Koebel, D., Bonerba, M., Behrenwaldt, D., Wieser, M., Borowy, C., Analysis of landing site attributes for future missions targeting the rim of the lunar South Pole Aitken basin, Acta Astronautica 80 (2012) 197-215, doi:10.1016/j.actaastro.2012.03.007",
+    "url": "https://doi.org/10.1016/j.actaastro.2012.03.007",
+    "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false,
+    "why_not": "the publisher's page and the ADS record refused the automated browser on 4 Dec 2026; a library record of the abstract, seen only through a search result, gives 89\u00b028' S, 136\u00b040' W and 1,947 m altitude (the position is the same; our 80 m model gives 1,944 m there)"
    },
    "ranked": true,
    "height_m": 1944.4,
+   "slope_at_point_deg": 2.1,
    "flat": {
     "5": 26.8,
     "8": 44.5,
@@ -327,13 +334,15 @@
     107066.0
    ],
    "source": {
-    "cited": "ICES-2024-211",
-    "url": null,
-    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
-    "confirmed": false
+    "cited": "ICES-2024-211 (53rd International Conference on Environmental Systems, 2024)",
+    "url": "https://ttu-ir.tdl.org/server/api/core/bitstreams/1602811b-0ad5-4fff-b607-c9c77c99ba2f/content",
+    "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false,
+    "why_not": "the university repository answered 403 to curl and to the gstack browser on 4 Dec 2026; the paper has not been read by us"
    },
    "ranked": true,
    "height_m": 6119.0,
+   "slope_at_point_deg": 3.2,
    "flat": {
     "5": 14.2,
     "8": 34.6,
@@ -422,13 +431,16 @@
     86121.0
    ],
    "source": {
-    "cited": "Pena-Asensio et al. 2025",
-    "url": null,
-    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
-    "confirmed": false
+    "cited": "Pe\u00f1a-Asensio, E., Neira-Acosta, A.-S., S\u00e1nchez-Lozano, J. M., Evaluating potential landing sites for the Artemis III mission using a multi-criteria decision making approach, arXiv:2406.19863v2 (the reference cites it as Pe\u00f1a-Asensio et al. 2025)",
+    "url": "https://arxiv.org/abs/2406.19863",
+    "quote": "the optimal point is at latitude 84\u00b012'5.61\" S (-84.20156\u00b0) and longitude 60\u00b041'59.61\" E (60.69989\u00b0)",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04",
+    "how": "full text (HTML, version 2) opened by BACKEND with the gstack browser; the sentence is in the abstract and the conclusions"
    },
    "ranked": true,
    "height_m": 1122.0,
+   "slope_at_point_deg": 2.6,
    "flat": {
     "5": 19.7,
     "8": 43.0,
@@ -522,6 +534,7 @@
    },
    "ranked": false,
    "height_m": 1957.2,
+   "slope_at_point_deg": 1.1,
    "flat": {
     "5": 24.2,
     "8": 54.5,
@@ -3378,7 +3391,85 @@
   "false_m": 500000.0,
   "k0": 0.994
  },
- "landings": [],
+ "landings": [
+  {
+   "id": "im1_odysseus",
+   "name": "IM-1 Odysseus",
+   "what": "Intuitive Machines Nova-C lander, touched down 22 February 2024 (23:23:53 UTC); came to rest tipped over",
+   "date": "2024-02-22",
+   "lat": -80.13,
+   "lon": 1.44,
+   "published": {
+    "elevation_m": 2579,
+    "local_slope_deg": 12,
+    "note": "within a degraded one-kilometer diameter crater"
+   },
+   "source": {
+    "cited": "LROC featured image 1360, 'Intuitive Machines IM-1 On The Moon!' (M. Robinson, 26 February 2024)",
+    "url": "https://lroc.im-ldi.com/images/1360",
+    "quote": "Odysseus came to rest at 80.13\u00b0S, 1.44\u00b0E, 2579 m elevation, within a degraded one-kilometer diameter crater where the local terrain is sloped at a sporty 12\u00b0",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04"
+   },
+   "xy_m": [
+    7539.9,
+    299939.0
+   ],
+   "height_m": 2591.9,
+   "slope_at_point_deg": 11.2,
+   "mean_slope_deg": 9.14,
+   "flat": {
+    "5": 17.4,
+    "8": 38.3,
+    "10": 56.5,
+    "15": 92.1
+   },
+   "sun": 37.0,
+   "earth": 100.0
+  },
+  {
+   "id": "im2_athena",
+   "name": "IM-2 Athena",
+   "what": "Intuitive Machines Nova-C lander, reached the surface 6 March 2025 near the centre of Mons Mouton; ended on its side in a 20 m crater",
+   "date": "2025-03-06",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "published": {
+    "note": "within a 20-meter diameter crater"
+   },
+   "same_as_point": "mons_mouton",
+   "source": {
+    "cited": "LROC featured image 1408, 'IM-2 Athena Seen Obliquely'",
+    "url": "https://lroc.im-ldi.com/images/1408",
+    "quote": "ended up on its side within a 20-meter diameter crater (84.7906\u00b0 S, 29.1957\u00b0 E)",
+    "confirmed": true,
+    "confirmed_on": "2026-12-04"
+   },
+   "xy_m": [
+    77108.2,
+    137993.3
+   ],
+   "height_m": 5321.5,
+   "slope_at_point_deg": 2.2,
+   "mean_slope_deg": 3.24,
+   "flat": {
+    "5": 89.8,
+    "8": 100.0,
+    "10": 100.0,
+    "15": 100.0
+   },
+   "sun": 46.5,
+   "earth": 91.8
+  }
+ ],
+ "landings_note": "Only landings whose measured position we read at a primary source are listed. The NSSDCA coordinate table (nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html) was opened on 4 Dec 2026: it was last updated on 6 March 2017 and has no polar landing. Planned missions have no measured position and are left out until a primary source gives one.",
+ "regions_names_source": {
+  "cited": "NASA Release 24-136, 'NASA Provides Update on Artemis III Moon Landing Regions', 28 October 2024",
+  "url": "https://www.nasa.gov/news-release/nasa-provides-update-on-artemis-iii-moon-landing-regions/",
+  "quote": "The refined candidate Artemis III lunar landing regions are, in no priority order: Peak near Cabeus B, Haworth, Malapert Massif, Mons Mouton Plateau, Mons Mouton, Nobile Rim 1, Nobile Rim 2, de Gerlache Rim 2, Slater Plain",
+  "confirmed": true,
+  "confirmed_on": "2026-12-04"
+ },
  "robustness": {
   "points": {
    "scenarios": 40000,
@@ -3484,29 +3575,37 @@
  },
  "status": {
   "regions": "present",
-  "landings": "not yet in this build",
+  "landings": "present",
   "positions": "see each point's source.confirmed"
  },
  "sources": {
   "dem": {
    "file": "LDEM_80S_80MPP_ADJ.TIF",
    "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_80MPP_ADJ.TIF",
-   "what": "LOLA elevation model, 80 m, south pole to 80 S, heights above the 1737.4 km sphere"
+   "what": "LOLA elevation model, 80 m, south pole to 80 S, heights above the 1737.4 km sphere",
+   "sha256": "82030dcbdd7c4bb0c7d858e9b4b293b9f2cda5a543ba31ec0f42784bd6beee5a",
+   "downloaded": "2026-12-04"
   },
   "slope": {
    "file": "LDSM_80S_80MPP_ADJ.TIF",
    "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDSM_80S_80MPP_ADJ.TIF",
-   "what": "slope of that model, degrees, 80 m"
+   "what": "slope of that model, degrees, 80 m",
+   "sha256": "d1270c4a69d01a8e4eb5503bd25713f0b2251dbb4ffee6c3161ef7a792c8f059",
+   "downloaded": "2026-12-04"
   },
   "sun": {
    "file": "AVGVISIB_75S_120M_201608.IMG",
    "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608.IMG",
-   "what": "average visibility of the solar disc (any part), 120 m, to 75 S; Mazarico et al. 2011, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016"
+   "what": "average visibility of the solar disc (any part), 120 m, to 75 S; Mazarico et al. 2011, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016",
+   "sha256": "a354543b62871227a5066077f5ac61ed7e8dabd5268eb5a5aa4b147aa5bba61e",
+   "downloaded": "2026-12-04"
   },
   "earth": {
    "file": "AVGVISIB_75S_120M_201608_EARTH.IMG",
    "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608_EARTH.IMG",
-   "what": "the same for the Earth disc"
+   "what": "the same for the Earth disc",
+   "sha256": "443ad251a480dea19e96417dfcfe1cb87a91eb02ee158b262d78abe899258fff",
+   "downloaded": "2026-12-04"
   }
  },
  "source_note": "Positions of the points, regions and landings of the site atlas (B-133, E67). Every entry names the document its position comes from; 'confirmed' says whether BACKEND opened that document and found the position there, and when. An entry with confirmed false is shown with that label; an entry with no source is not in this file."

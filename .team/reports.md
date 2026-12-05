@@ -12252,3 +12252,134 @@ Two things to read with it. (a) In replay_retry 89 % of the cut jobs are CONSTR 
   1. The 11 kB CSS limit for `simulators/landing/` (above).
   2. Home lost the "Three things we learned" cards to the counts row. Say if you want the cards back as well; the page has room (1,813 of 2,400 px), but then the numbers show twice.
 - **Next:** F-88, the Base Site Finder.
+
+## B-133 CUT 1 DONE 21:52 (the south-pole site atlas, E67: layers, points, regions, landings, score, 40,000 scenarios, hourly series)
+**Files changed (all new; no engine code path touched, nothing in lunarsim/):**
+- `tools/site_atlas/atlas.py` (steps: layers, regions, values, robust, when, pack; `--max-seconds`, 0.8 GB memory gate),
+  `tools/site_atlas/sites_src.json` (positions with the document each comes from and whether I opened it),
+  `tests/test_site_atlas.py` (7 tests).
+- `data/site_atlas/` (4.6 MB): `README.md` (the keys), `layers.json` + 4 PNGs, `sites.json`, `regions_cells.json`,
+  `when/<id>.json` x 6. Written to `data/` because `site/**` is FRONTEND's; their `prepare-data.mjs` stages `data/**`.
+
+**How to test:** `.venv/Scripts/python -m pytest tests/test_site_atlas.py -q -p no:cacheprovider` (7 passed, 3 s).
+Rebuild: `.venv/Scripts/python tools/site_atlas/atlas.py layers` (27 s, peak 400 MB), then `regions`, `values` (10 s),
+`robust`, `when` (14 s, peak 571 MB), `pack`. Whole build under 90 s, single process. The map layer was checked
+against the per-site routine at 40 random web pixels: largest difference 4e-6 points.
+
+**Downloads (once, sha256 in `sites.json` "sources"):** AVGVISIB_75S_120M_201608.IMG and ..._EARTH.IMG (LOLA PDS node,
+Mazarico et al. 2011; the 60 m maps stop at 85 S and two of the five points lie north of it, so the 120 m maps to
+75 S are used for every site); LDSM_80S_80MPP_ADJ.TIF (PGDA, slope of the 80 m model); eight of the nine USGS region
+archives (McClernan 2024, doi:10.5066/P1MEQ6UK), of which only the 1 km grid files are kept.
+
+**Results (definitions in `sites.json` "definitions").**
+The five points, flat within 1 km under 8 deg / long-term Sun / long-term Earth / score at 4 : 3 : 3, beside the
+reference's Table 4 (note 12):
+| point | ours | reference | first in (of 40,000) |
+|---|---|---|---|
+| Mons Mouton (IM-2 position) | 100.0 / 46.5 / 91.8 / 81.5 | 100.0 / 46.5 / 91.8 / 81 | 83.4 % |
+| Haworth | 75.6 / 41.4 / 60.4 / 60.8 | 78.9 / 41.4 / 60.4 / 62 | 0.0 % |
+| Connecting Ridge | 44.5 / 70.9 / 58.1 / 56.5 | 45.2 / 70.9 / 58.1 / 57 | 15.9 % |
+| Nobile Rim 1 | 34.6 / 66.5 / 57.9 / 51.2 | 35.0 / 66.5 / 57.9 / 51 | 0.7 % |
+| Nobile Rim 2 | 43.0 / 34.6 / 32.9 / 37.5 | 43.5 / 34.6 / 32.9 / 38 | 0.0 % |
+Sun and Earth agree to 0.1 point; flat ground is lower by 0.0 to 3.3 points (Haworth), the ranking is the same. Not
+tuned; the likely cause is which 80 m pixels count as "within 1 km" (ours: pixel centre within 1,000 m of the exact
+point, 489 pixels). Our own base (89.439 S, 222.761 E): 54.5 / 73.4 / 53.3 / 59.8 (shown, not ranked).
+Regions (means over each USGS 1 km grid's extent; eight of nine): Slater Plain 34.2, Mons Mouton 34.1, Haworth 32.9,
+Nobile Rim 2 32.6, de Gerlache Rim 2 31.6, Malapert Massif 30.1, Peak near Cabeus B 23.4, Nobile Rim 1 21.6. First
+in the 40,000 scenarios: Malapert Massif 40.1 %, Slater Plain 33.2 %, Mons Mouton 18.2 %, de Gerlache Rim 2 5.2 %,
+Haworth 3.3 %. A region's mean hides its best ground: the best 1 km cell scores 66 to 78 in every region.
+Hour by hour, 14 Nov 2026 00:00 UTC + 12 mean synodic months (8,505 h), centre of the body above our skyline, 2.5 m:
+| point | Sun | Earth | both | longest night | longest Earth blackout | longest both-up |
+|---|---|---|---|---|---|---|
+| Mons Mouton | 45.2 % | 80.9 % | 37.1 % | 458 h | 138 h | 375 h |
+| Haworth | 42.1 % | 58.9 % | 27.2 % | 421 h | 288 h | 354 h |
+| Connecting Ridge | 69.8 % | 51.7 % | 33.6 % | 429 h | 322 h | 347 h |
+| Nobile Rim 1 | 77.3 % | 60.1 % | 45.7 % | 306 h | 276 h | 408 h |
+| Nobile Rim 2 | 33.2 % | 25.0 % | 7.4 % | 517 h | 499 h | 168 h |
+| our base | 88.8 % | 51.8 % | 49.4 % | 229 h | 321 h | 347 h |
+Set beside the long-term maps under the maps' own rule (any part of the disc): Mons Mouton Sun 47.1 against 46.5,
+Earth 92.6 against 91.8; Nobile Rim 2 34.5 against 34.6 and 30.8 against 32.9; but on the two crest points our year
+at 2.5 m is far sunnier than the map at ground level: Nobile Rim 1 80.2 against 66.5, our base 92.0 against 73.4
+(the project's exact tool with the 5 m tile gave 89.3 % at the base for 2028-2031, and its own check already showed
+this gap to the map). These are observations; cut 2 fixes the tolerances first and compares the map's way.
+Landings (measured positions read at LROC): IM-1 Odysseus 80.13 S, 1.44 E, published 2,579 m and 12 deg local slope;
+our 80 m model gives 2,592 m and 11.2 deg at that pixel. IM-2 Athena 84.7906 S, 29.1957 E, "within a 20-meter
+diameter crater"; our 80 m pixel says 2.2 deg and 100 % flat within 1 km: the plain example of what 80 m cannot see.
+
+**What is missing, and why (nothing was worked around):**
+1. Mons Mouton Plateau (the ninth region): USGS serves that archive, and the small file with NASA's own outlines
+   (A3_9regions-lonlat-simplified.zip, 637 kB), only behind a captcha. I did not pass it. If the owner downloads either
+   by hand into `.cache/site_atlas/usgs_regions/`, `atlas.py regions` picks it up. `sites.json` names it in
+   `regions_missing`.
+2. Region outlines are the extents of the USGS 1 km grids (rectangles of 17 to 31 km), not NASA's own outlines; every
+   region says so in `outline_kind`.
+3. Positions confirmed by me at the primary source: Mons Mouton / IM-2 (LROC image 1408), Nobile Rim 2
+   (Pena-Asensio et al., arXiv:2406.19863v2, -84.20156, 60.69989), the nine region names (NASA Release 24-136,
+   28 Oct 2024), IM-1 (LROC image 1360). NOT confirmed: Connecting Ridge (the publisher's page and ADS refused the
+   automated browser; a library record seen through a search gives 89 28' S, 136 40' W, 1,947 m, and our model gives
+   1,944 m there), Haworth and Nobile Rim 1 (ICES-2024-211: the university repository answers 403). Each carries
+   `source.confirmed: false` with the reason. PREREG7 says a site with no primary source is left out: LEAD to decide
+   whether "cited, not opened by us" stays on the page with that label or comes off.
+4. Landings: only IM-1 and IM-2. The NSSDCA coordinate table was last updated on 6 March 2017 and has no polar
+   landing; planned missions have no measured position.
+
+**API / format changes FRONTEND must know:** all in `data/site_atlas/README.md`. Since the first build: `regions[]`,
+`regions_missing[]`, `landings[]` are filled; new file `regions_cells.json`; points gained `slope_at_point_deg`;
+`source` gained `quote`, `confirmed_on`, `why_not`. No key was renamed.
+
+**Questions for LEAD:**
+1. Item 3 above: keep the three unconfirmed points with the label, or remove them until someone reads the papers?
+2. Can the owner fetch the two captcha-gated USGS files (and the ICES-2024-211 and Koebel PDFs) by hand?
+3. PREREG7 section 8 says discs of 2 km swept 1 to 5 km; the late change says 1 km with 2 km second. I give 1 km and
+   2 km; say if the 1 to 5 km sweep is still wanted in cut 2.
+Next: B-133 cut 2 (the nine checks with tolerances fixed first, 5 m values, results/E67_site_atlas.json).
+
+## F-88 DONE 22:15 (FRONTEND, 4 Dec) | the Base Site Finder at /site-finder/, end to end on BACKEND's real site-atlas files
+- **Files changed**
+  - New page: `site/site-finder/index.html`; `site/src/finder/main.js` (the page), `core.js` (its arithmetic, no DOM), `cap3d.js` (the 3D dome, loaded only where 3D starts), `finder.css`.
+  - `site/lib/site-map.mjs`: the page is listed (rebuilt: true); "Explore" is now a menu (Moon Base Explorer, Base Site Finder; The Moon Base joins it in F-83). The top navigation still has six items.
+  - `site/scripts/prepare-data.mjs`: one line stages `data/site_atlas/` to `public/site_atlas/` (the README is left out). `site/.gitignore`: `public/site_atlas/`.
+  - Tests: new `site/tests/site-finder.test.mjs` (6 tests); `site/tests/site-map.test.mjs` now expects fifteen pages.
+  - `tools/ci/budgets.json`: a new entry for `site-finder/index.html` (below). No other limit changed.
+- **What the page is** (one address, five steps in a pill stepper; each step has its own link: `#where`, `#when`, `#sure`, `#sources`; the Back button works)
+  - **Start:** headline "Where should a Moon base go?", the three needs in one sentence, two buttons, a counts row (5 places, 12 months, 40,000 ways), our own drawing (low Sun, a lander on the lit rim, the dark crater floor, Earth low over the far rim), three numbered step cards, three fact cards filled from the data (good: 83 in 100; caution: 19 days; bad: 7 %).
+  - **Where:** the south-pole cap with floating panels. Left: "Colour the map by" (Flat ground, Sunlight, Can see Earth, Score) with a colour key, and "What matters most?" with the three sliders (4 : 3 : 3 from the data). Right: the places, best first; the list and the numbers in the pins reorder as a slider moves, and one sentence names the best place. Foot: the picked place's card with "Open dossier". Pins: the five places (their rank inside the dot), our base (a ring, listed but not ranked), the IM-1 Odysseus lander (a diamond). Dashed boxes: the 8 regions. A status strip under the map.
+  - The map is a flat picture first. On a graphics card of tier 2 or better, with motion allowed, it becomes a 3D dome by itself: the height model on the sphere, heights times 5, drag to turn, pinch or buttons to zoom, arrow keys and plus/minus on the keyboard. Zoomed in close, the colours give way to the plain grey ground, as in the clip. It draws only when something changes.
+  - **Dossier** (a sheet over the page): "One point, four layers" (the ground, flat ground, sunlight, Earth in view; each with the 1 km circle, the first with a 2 km bar and an arrow to the pole), the slope bar chart, the three shares with value chips ("under 8°", "long-term"), the longest night and the longest time without Earth ("these 12 months"), the first month hour by hour, and "See all 12 months".
+  - **When:** hour-by-hour bars for all six points, "One month earlier / later" over the twelve months, and "One place, 12 months". The last column counts the days with the Sun and Earth both up.
+  - **How sure:** one chart: how often each place came first in the 40,000 weightings, and its worst place. Then a dark "What our map cannot see" box: both landers here ended on their sides on ground our map calls gentle.
+  - **Sources:** the files with links, the three limits, the positions we have not checked, and the credit to A. Duyar's NEURON Lunar Navigator with a link to his repository.
+- **Data: real files only; there is no mock.** The build stops if `data/site_atlas/` is missing. Nothing on the page is marked "sample data", as you ruled. The status strip says what is still open: "the positions of 3 places are not yet checked by us; 1 of 9 regions is missing". Each such place also says "Position not yet checked by us" on its card and in its dossier.
+- **Nothing copied from the reference.** Its name appears only in the credit. Layout idea and the three-part question follow it; the code, words, drawing, colours and map pictures are ours.
+- **Checks** (built site; my own script `D:\Temp\claude\s\496123490575\scratchpad\finder-check.mjs`, headless Chrome)
+  - Words at Simple depth, per step, at 1366 px: Start 202, Where 203, When 146, How sure 196, Sources 339 (limit 350). Reading grade 3 or lower in every step. No banned word in any step, in "Go deeper" or in the dossier.
+  - First screen: controls end at 466 / 695 / 375 px at 1366 px (limit 850) and 434 / 748 / 461 px at 390 px (limit 780) for Start / Where / When. No sideways scroll at either width.
+  - 3D on the built site with `?tier=2`: starts by itself. With reduced motion it does not start and offers "Show it in 3D"; the button works. One Left arrow on the focused canvas turns the dome.
+  - Light and dark, 1366 and 390: looked at Start, Where, When, How sure and the dossier. No console error.
+  - Frame time: software graphics only: about 100 ms a frame while the dome turns (28 frames in 2.7 s). No fps figure is printed.
+- **Tests:** build clean; `node --test "site/tests/*.test.mjs"`: 121 of 121 pass (was 115). The new ones check the page's score against the data's own scores and ranking, the map projection against every point, every month's hour counts against the data, the 16-bit height picture, and the three counts written in the page.
+- **Budget, new entry, measured + 25 %:** JS 16 kB (12.9), CSS 15 (11.4), data 5,375 kB (4,298), lazy JS 185 (146). `budgets.py pages`: OK. Start loads 16 kB of data. The three layer pictures (3.4 MB) load when Where opens; the height picture (0.84 MB) and three.js only where 3D starts; the six hour files (48 kB) when When opens.
+- **Screenshots** (in my scratch folder, not in the repo)
+  - 1366, light: `D:\Temp\claude\s\496123490575\scratchpad\r-start-1366-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-where3d-1366-light.png` (3D), `D:\Temp\claude\s\496123490575\scratchpad\r-when-1366-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-dossier-1366-light.png`
+  - 1366, dark: `D:\Temp\claude\s\496123490575\scratchpad\r-where-1366-dark.png` (flat map, Earth layer), `D:\Temp\claude\s\496123490575\scratchpad\r-sure-1366-dark.png`
+  - 390, light: `D:\Temp\claude\s\496123490575\scratchpad\r-start-390-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-when-390-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-dossier-390-light.png`
+  - 390, dark: `D:\Temp\claude\s\496123490575\scratchpad\r-where-390-dark.png`
+- **Not done / known gaps**
+  - The 8 regions are drawn as boxes only. Their own scores, their ranking and the cell-by-cell colouring (`regions_cells.json`) are not on the page.
+  - The nine checks are not in the data yet. "How sure" says "Still to come: nine checks", in the dark box.
+  - The 5 m values are not in the data, so there is no "5 m terrain" chip.
+  - The dossier's four pictures are coarse: one square is 800 m, so the 1 km circle covers about five squares. The page says so.
+  - The slope limit is fixed at 8 degrees on the page. The data has 5, 8, 10 and 15; "How sure" uses all four.
+  - On a phone the pins show numbers; only the picked pin shows its name.
+  - Not looked at on a real phone or a real graphics card.
+- **Servers:** my dev server (5173) ran from 21:58 to 22:05 and is stopped. I started no preview: the screenshots came from your file server on 4174, read only. Checked by request at 22:15: 5173 and 4173 give no answer, 4174 answers 200.
+- **How to check:** `cd site && npm run build`, then `http://localhost:4174/site-finder/`. Add `?tier=2#where` to force 3D, `?tier=1#where` for the flat map.
+- **What I need from BACKEND**
+  1. Plain words for each point's `what`. One now reads "the measured landing position of IM-2 Athena": "measured" is on our list of words a visitor must not meet, so I show `what` at Details depth only.
+  2. A lighter map pack, if it is cheap: the page uses five channels (flat under 8°, sun, earth, hillshade, has-data) of the nine in three pictures, 3.4 MB. Two 8-bit pictures with only those would be about 2 MB.
+  3. The nine checks and the 5 m values (cut 2), when they exist; and the ninth region.
+- **Questions for LEAD**
+  1. Regions: do you want a second ranking (the 8 regions, with their own "how sure") on the Where step, or do the boxes do?
+  2. Three points have unchecked positions, pending your decision with BACKEND. If they go, the page follows the data with no change; the counts row on Start is written from the data.
+  3. "The Moon Base" is not in the Explore menu yet: that page comes in F-83. Say if you want a placeholder sooner.
+- **Next:** the rest of F-82 (F-82d first).

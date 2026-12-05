@@ -16,8 +16,8 @@ import { words, sentences, reading, banned } from './lib/site-text.mjs';
 const SITE = join(import.meta.dirname, '..'), ROOT = join(SITE, '..');
 const page = p => join(SITE, p, 'index.html');
 
-test('every page of the site map has its source file, and the fourteen named pages are all there', () => {
-  assert.equal(PAGES.length, 14);
+test('every page of the site map has its source file, and the fifteen named pages are all there (F-88 added the Base Site Finder)', () => {
+  assert.equal(PAGES.length, 15);
   for (const p of [...PAGES, ...UNLISTED]) assert.ok(existsSync(page(p.path)), `${p.path || '/'} (${p.name}) has no index.html`);
   const paths = [...PAGES, ...UNLISTED].map(p => p.path);
   assert.equal(new Set(paths).size, paths.length, 'a path is listed twice');

@@ -23,6 +23,10 @@ score, the 40,000-scenario table and the hour-by-hour series. Not yet here (cut 
   extent), `cell_scores {min, median, max}`, `best_cell {lat, lon, flat, sun, earth, score}`, `rank_probability[]`
   among the regions present, `source`. `regions_missing[]` names a region we could not load and why.
   The outline is the extent of the USGS 1 km grid made for the region (a rectangle), not NASA's own outline: say so.
+  Per landing (`landings[]`): `id, name, what, date, lat, lon, xy_m, published {..}` (what the source states),
+  `source {cited, url, quote, confirmed}`, and our ground values there (`height_m`, `slope_at_point_deg`,
+  `mean_slope_deg`, `flat`, `sun`, `earth`). Both landers listed ended tipped over on ground the 80 m map calls
+  gentle: the plain example of what an 80 m slope cannot see.
 - `regions_cells.json`: for each region, the 1 km cells: `xy_m[]` (centres), `flat[]`, `sun[]`, `earth[]`; for
   colouring a region cell by cell at the current weights (flat here is at the 8 degree limit only).
 - `when/<id>.json`: the hour-by-hour series of one point, hourly from `start_utc` for 12 lunar months (`hours`):

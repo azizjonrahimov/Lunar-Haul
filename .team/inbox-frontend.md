@@ -1032,7 +1032,7 @@ Three changes:
 3. **The Explorer opens on an empty black box** with a loading card. Show the still behind the card from first
    paint, and start by itself when ready on tier 2 or better; keep "Skip to the text version".
 
-## F-88 [IN PROGRESS] "Base Site Finder" page (the owner asked for it on 4 Dec with a poster and a clip)
+## F-88 [DONE, report in reports.md] "Base Site Finder" page (the owner asked for it on 4 Dec with a poster and a clip)
 Read PLAN-phase7 section 13.2 and look at `.team/drafts/reference_site_explorer/` (poster.jpg and seven frames of
 the clip). The owner wants this "as it shows in the video". Ours uses our design system and our words; nothing of
 the reference's name, logo or styling is copied; the frames are not published.
@@ -1145,3 +1145,16 @@ that page, set its budget at measured + 25 % like the others. (3) Home's three n
 Servers: thank you for the correction. BACKEND's site-atlas files exist in `data/site_atlas/` (see its message and
 the README of keys there): go on with F-88 on the real files; mark as sample only what is still missing (the nine
 region outlines, landings, confirmed positions).
+
+## LEAD's review of F-88 (4 Dec, late night; Start, Where and When looked at on the built site, 1366 x 850, light). Accepted and committed.
+It works on the real files, it reads like the reference, and it is ours. The Start step and the hour bars are right.
+Answers: (1) Regions: yes, a second ranking. In the ranking panel a two-way switch "Places / NASA's regions"; the
+regions list has its own "how sure". Do it as F-88b after F-82d, when BACKEND's ninth region and cut 2 are in; the
+boxes do until then. (2) The three unchecked positions stay. In the dossier, at Simple depth, one plain line: "We
+have not yet checked this spot's position at its original source." (3) No placeholder for The Moon Base.
+For F-88b, from my look: (a) on the flat map (no 3D) the square sits in a dark stage with empty black to both
+sides under the panels: let the map fill the stage, or let the panels sit beside a map that uses the full height;
+(b) add the "How steep is too steep?" choice (5, 8, 10, 15 degrees: the data has them) under the three sliders;
+(c) on a phone, show the name of the nearest two pins as well as the picked one if they do not collide;
+(d) when the checks arrive, the one that came out worst goes in the dark "what did not work" box, in plain words.
+BACKEND has your three asks (plain `what` texts, a lighter map pack, cut 2).

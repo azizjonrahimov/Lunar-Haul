@@ -7,6 +7,7 @@
 export const PAGES = [
   { path: '', name: 'Home', job: 'What LunarHaul is, in one sentence, one 3D scene, three numbers, four steps', rebuilt: true },
   { path: 'explore/', name: 'Moon Base Explorer', job: 'Fly around the base in 3D; guided tours', rebuilt: true },
+  { path: 'site-finder/', name: 'Base Site Finder', job: 'Compare places for a base near the south pole: where, when, how sure', rebuilt: true },
   { path: 'dispatch/', name: 'Cargo Dispatch', job: 'How a delivery job finds a rover', rebuilt: true },
   { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: false },
   { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: false },
@@ -30,9 +31,9 @@ export const UNLISTED = [
   { path: 'research/earth-sky/', name: "Earth's sky, year by year", until: 'F-82d' },
 ];
 
-// Top navigation: six items, three of them menus. A fourth "Systems" entry has room (LEAD: one more page may come).
+// Top navigation: six items, four of them menus (F-88: Explore became a menu; The Moon Base joins it in F-83). A fourth "Systems" entry has room (LEAD: one more page may come).
 export const NAV = [
-  ['explore/', 'Explore'],
+  { label: 'Explore', id: 'nav-explore', items: [['explore/', 'Moon Base Explorer'], ['site-finder/', 'Base Site Finder']] },
   { label: 'Systems', id: 'nav-systems', items: [['dispatch/', 'Cargo Dispatch'], ['traffic/', 'Traffic Control'], ['communication/', 'Rover Communication'], ['fault-detection/', 'Fault Detection']] },
   ['fleet/', 'Fleet'],
   { label: 'Simulators', id: 'nav-simulators', items: [['simulators/landing/', 'Landing Simulator'], ['simulators/driving/', 'Driving Simulator'], ['simulators/mission/', 'Mission Planner']] },
