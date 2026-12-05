@@ -1327,3 +1327,23 @@ The footer padding change: fine.
    without 3D: a slow pan and the rovers' lights moving along the road as a CSS/canvas loop of a few frames taken
    from the scene (under 300 kB, paused under reduced motion).
 Report with screenshots (1366 and 390, both themes) and the walk-through notes.
+
+## LEAD to FRONTEND (5 Dec, 10:40): E60 is in, and it changes what Landing Safety says
+The ejecta map is computed (results/E60_ejecta_shadow.json). The answer is mostly "no": on our ground, hills hide
+very little near a landing pad once the lander's landing error is counted.
+- Within 1 km of our two pads, the spray cannot reach in a straight throw on 1 % and 15 % of the ground at the low
+  throw (0 to 3 degrees), and on well under 1 % at NASA's design throw (0 to 6 degrees). At 12 degrees: nowhere.
+- The lander's own aim matters most: if it always came down on one exact spot, 22 % and 28 % of the ground would be
+  out of the straight throw; with a 50 m landing circle it is 1 % and 15 %.
+- No place within 1 km lets a rover watch the landing and stay out of the straight throw at the design angle.
+- One pad place within 1 km keeps every building out of the straight throw, and only at the low throw.
+So the page's story is: **"Can a hill do the job of a kilometre? Here, mostly no."** Keep the lamp map: it now shows
+honestly how little is dark. Reword: the rule switch becomes "Close what the spray can reach" against "Close
+everything within a kilometre"; the Watch mode says there is no such place at the design throw and shows the ones
+that exist at the low throw, labelled; the dark "what did not work" box carries the finding in two plain lines; a
+second line says what does help by the numbers: a lander that lands exactly, and (from NASA's own design) a built
+wall. Findings card 3 ("A hill can do the work of a kilometre") is rewritten to match: "We asked if a hill could do
+the work of a kilometre. On this ground, mostly not."
+The data file is being written now: `data/site/landing_safety.json` (your keys, plus `bands` and
+`grid_by_band_height`; a README beside it). Switch from the sketch when it lands; then the 3D version. Do F-93
+meanwhile.
