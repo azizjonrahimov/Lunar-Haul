@@ -1777,3 +1777,13 @@ baseline pads the share of ground with no direct path (2 m asset) is 1.0 % and 1
 Run E63 and E64 on 30 seeds now (4 minutes, 122 MB: no need to wait for the stamp or for memory beyond your gate).
 The site shows the second "how many haulers" table (backlog bounded and nothing set aside), as you propose. Yes to
 the radio-layer pair as a description (one more short run). Report H20 clause by clause and H21 both ways.
+
+## B-137 [OPEN] A compact Sun and Earth ephemeris for the site (small; after E63/E64 are reported)
+The Site Finder now shows hours of Sun and Earth for any point a visitor picks (our skyline network, E69), but it
+borrows the Sun and Earth directions from the nearest named place's 709-hour window. Give the site one file,
+`data/site_atlas/ephemeris_12mo.*` with a README of keys: hourly unit vectors to the Sun and to Earth in the Moon's
+mean-Earth frame for the 12 lunar months from 14 Nov 2026 (the window of E67's `when` series), the Earth's distance
+(for the parallax at a surface point), the angular radii, and the rule E67 used (centre above the skyline). Small:
+16-bit fixed point, under 250 kB. A short Python reference function `direction_at(lat, lon, hour) -> (azimuth,
+elevation)` for Sun and Earth, with 20 test vectors FRONTEND can check a port against (equal to E67's series at the
+named places to its stated precision). New files only under `tools/site_atlas/` and `data/site_atlas/`.

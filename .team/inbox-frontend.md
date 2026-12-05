@@ -1411,3 +1411,13 @@ The Findings card "How many cargo rovers the Moon Base needs" and The Moon Base 
 fleet as enough only when nothing is left unhauled. I will give you the file and keys when they land.
 Until either starts: a second walk-through at 390 px of the pages built today (Landing Safety 3D, the Site Finder
 click-for-hours, Home's lights), and anything from your own list of known gaps.
+
+## LEAD's answers on the five known gaps (5 Dec). The walk-through fixes are committed.
+1. A full year for a picked spot: yes. BACKEND gets B-137: one compact file of the Sun's and Earth's directions in
+   the Moon's frame for the 12 lunar months (hourly). With it any spot works out its own directions, the borrowing
+   from the nearest named place goes away (your gap 3 with it), and the When step can take a picked spot. Wait for
+   the file.
+2. No speed claim on the page: agreed; nothing to do.
+3. Covered by 1; until then add the far test pair.
+4. Leave it.
+5. Yes: pins use the same showCard() on phones.
