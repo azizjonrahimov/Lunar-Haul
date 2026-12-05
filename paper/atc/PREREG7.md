@@ -176,3 +176,26 @@ Drafting P4 showed ten things sections 2 to 9 left open. Fixed now; no bar chang
 9. **Pads used up.** A lander left in place takes its pad out of the candidate set for later landings in E61's
    siting table. Reported, not tested.
 10. **The bowl check** uses a 1 m object, as Anderson et al. do; 1 m is used for that check only.
+
+## 11. Addition of 5 December 2026, before any whole-Moon number exists: E68, the site atlas for the entire Moon
+The owner asked for the Base Site Finder to cover the whole surface. E68 is descriptive, like E67: no hypothesis.
+- **Layers, same three criteria, same score.** Flat ground: the share of elevation-model pixels within 1 km below
+  the slope limit (5, 8, 10, 15 degrees), from the finest global LOLA elevation model the machine can process
+  (its pixel size is printed on the page; it is several times coarser than the 80 m polar map, so slopes are
+  understated, and the two are compared along the seam at 80 S). Long-term sunlight and Earth view: the published
+  PGDA maps where they exist (both polar regions); elsewhere computed from the ephemeris on a smooth Moon over one
+  18.6-year cycle, with the same "any part of the disc" rule as the maps, and labelled "smooth Moon".
+- **Two more criteria, off by default (weight 0), so that the default score stays the published one.** "Ice
+  nearby": 100 where a mapped permanently shadowed region lies within 10 km, falling linearly to 0 at 100 km
+  (assumed shape; the map of such regions from its published source). "Short nights" is NOT added as a map: on a
+  smooth Moon it is the same almost everywhere and wrong at the poles, where terrain decides; the longest night is
+  reported only at points where we have a real skyline.
+- **What the page must say.** With the default weights the highest scores are flat near-side plains, not the
+  poles: the three criteria do not contain the reasons NASA goes to the south pole (ice in permanent shadow, and
+  rims that are lit most of the year). This is stated on the page and in the results file, not tuned away.
+- **Places.** Landings and planned sites from the NSSDCA table and LROC positions; NASA's candidate regions; each
+  with its source. Rank robustness (40,000 scenarios) for a named list fixed in the results file before the draw.
+- **Checks**, each with its tolerance fixed in the file before the comparison: the share of the surface from which
+  Earth is ever visible, against the published figure; sunlight near one half away from the poles; the global
+  flat-ground layer against the 80 m polar layer along the seam; the pins of well-known landings against their
+  published coordinates; the polar maps against our own skyline counts where both exist.

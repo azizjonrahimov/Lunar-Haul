@@ -1188,3 +1188,45 @@ the blocked straight line can be seen even without 3D.
 The sideways drift goes at Simple depth, in one plain line a child can follow ("A drift to the side takes longer to
 spot than a drift ahead or behind"), inside the dark "what did not work" box. It is a limit of the method; it
 stays in sight.
+
+## NEW FROM THE OWNER (5 Dec, 00:20): "upgrade/improve and make the base site finder map for the entire moon's surface with that instruments/features; also make the home leading page default and improve the publication page, I think it still uses previous version, update it"
+Order: F-91 first (it is short), then F-92, then back to F-82e/f; F-90 when its data lands.
+
+### F-91 [OPEN] Publications, now (this replaces the Publications part of F-82f)
+The owner opened it and saw the old page. Rebuild `/publications/` in the new look:
+- Four cards, newest first: P4 (in preparation: title, two plain sentences on the question, "results still to
+  come", no PDF until LEAD says so), P3, P2, P1. Each: the title, a two-sentence plain summary (I will correct
+  your drafts), three small facts ("what it asks", "what it found", "what it could not show"), a PDF button with
+  page count and size, and "Cite" (BibTeX in a popover).
+- **The PDFs are served by the site itself.** Today the link goes to the file on GitHub's main branch, which is
+  the old version until the owner merges. Copy `paper/p1|p2|p3/*.pdf` into the build (LEAD rebuilt all three
+  today, 5 Dec 00:25: they carry the Moon Base framing and the LuCCI corrections) and link the local copy; show
+  "version of 5 December 2026" beside each. Budget: the PDFs count as downloads, not page weight.
+- One expander "Earlier papers" (version 2, version 3, R-1) with their PDFs as they are.
+- One expander "How to read these papers" in plain words: what a simulation is, what the three words in the
+  papers' tables (proved, tested, assumed) mean. This is the one place those words appear, inside the expander.
+- The dark box: one honest line on what has changed since the last version (the LuCCI finding: NASA has a project
+  for the same message layer; our papers now say so).
+- Length, reading and first-screen rules as everywhere.
+
+### F-92 [OPEN] Home is the default leading page
+I read the owner's words as: the new Home is the page everything leads to and from. Check and fix: the root address
+opens Home; the logo and "Home" in the footer go there from every page, tool pages and the site finder included;
+the 404 page offers Home first; every redirect of a removed page that has no better target goes Home; the phone
+menu lists Home first; the browser title of Home is the site's name. Also put a clear way home on the site
+finder's stepper (the logo is enough if it is always in view on a phone). If you see another reading of "make the
+home leading page default" in the site's behaviour (for example a page that opens somewhere else on first visit),
+tell me what you found.
+
+### F-90 [OPEN] The Base Site Finder for the entire Moon (data: LEAD's agent, `data/site_atlas/global/`, E68)
+Read PREREG7 section 11. The Where step gains a view switch: **Whole Moon** (a globe you can turn, coloured by the
+chosen layer, with every landing as a pin), **South pole**, **North pole** (the caps, as now, at finer detail).
+Zooming the globe into a pole hands over to the cap. Same instruments everywhere: the layer buttons, the three
+sliders, the slope choice, the ranking, the dossier, When and How sure for the places that have hour-by-hour data.
+Two more sliders, at zero to start: "Ice nearby" (and say in one line what permanent shadow is). Click anywhere on
+the globe: a small card with the three shares and the score at that point (from the layers; no dossier unless it is
+a named place). Search box for a place by name (landings, regions).
+One thing the page must say in plain words, near the ranking on the whole-Moon view: with these three needs alone,
+flat plains on the near side score highest, not the poles; the poles matter because of ice in craters that never
+see the Sun and rims that are lit most of the year; move "Ice nearby" up and watch the ranking change.
+Build against a marked mock until the files land; the build refuses the mock outside dev.
