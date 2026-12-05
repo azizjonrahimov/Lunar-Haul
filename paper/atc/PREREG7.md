@@ -288,3 +288,13 @@ comparison existed when this was written.
    both ways, and the second (backlog bounded and nothing set aside) is the one the site shows.
 Added as a description, not a test: the radio-layer pair of the earlier papers (owners alone against the robots'
 auction, with message loss) on the three packs.
+
+## 15. After the E63 and E64 results (5 December 2026): one correction of a description, one added description
+1. **A value row described the generator wrongly.** The Moon Base pack's values table gave crew supply pallets as 600
+   to 2,000 kg. In MB-3 the last item of a landing takes what is left of the lander's load and can reach about
+   2,300 kg (1 of 134 such pallets in ten seeds was above 2,000 kg). The generator is left as it was run; the row is
+   reworded to say so. No run is repeated and no value changes. It matters for one reading: MB-3 needs two haulers
+   of 2,000 kg, not one, because of those pallets and the modules.
+2. **Added after the results, as a description and not a test:** the marketplace with one part switched off at a
+   time (bundling, anticipation, the night rule) on the three packs, to see which part costs the hours against
+   random allocation. It is outside the registration, decides no hypothesis and is labelled so wherever it is shown.

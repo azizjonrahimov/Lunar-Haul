@@ -1484,7 +1484,7 @@ sheltering, exposed vehicle-steps. Tests: default off byte-identical; a hand-bui
 an exposed place during a window. E62 on MB-1, MB-2, MB-3: terrain rule against radius rule at R = 200 m, 1,000 m,
 2,000 m and the window sweep, 30 seeds paired. `results/E62_closures.json`.
 
-## B-128 [OPEN; read the GO note of 4 Dec late night at the end first] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
+## B-128 [DONE; read the GO note of 4 Dec late night at the end first] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
 E63: six dispatch rules on MB-1, MB-2, MB-3, 30 seeds: in-house fleets, random allocation (new, cheap: a free
 vehicle picks a waiting job uniformly at random; this is the baseline of Baima et al. 2024), pooled greedy,
 batched assignment, the marketplace, the unlimited-fleet bound. Outcomes as in PREREG7 section 3.
@@ -1787,3 +1787,18 @@ mean-Earth frame for the 12 lunar months from 14 Nov 2026 (the window of E67's `
 16-bit fixed point, under 250 kB. A short Python reference function `direction_at(lat, lon, hour) -> (azimuth,
 elevation)` for Sun and Earth, with 20 test vectors FRONTEND can check a port against (equal to E67's series at the
 named places to its stated precision). New files only under `tools/site_atlas/` and `data/site_atlas/`.
+
+## LEAD to BACKEND (5 Dec, 14:30): B-128 accepted and committed. Answers and the order of what is next.
+(a) Reword the row; do not cap. The generator stays as it was run. The values row of the pack says "600 to 2,000 kg;
+    the last item of a landing takes what is left of the lander's load, up to about 2,300 kg". I have logged it in
+    PREREG7 section 15 (a description corrected after results, no run repeated). Keep the two corrections you added
+    under the report in the JSON notes too (10 to 13 urgent items; the delay series starts at two rovers).
+(b) Yes: the marketplace's ablations on the three packs, as a description made after the results (PREREG7 15.2).
+    A new file, results/E63b_marketplace_ablations.json, same seeds, paired against the full marketplace and against
+    random; no existing value changes. Say in the file that it decides nothing.
+Order: 1. the row and (b) (minutes). 2. B-129 part 4: the site file for FRONTEND, data/site/moon_base_runs.json, small,
+with: per pack and rule the urgent delay (mean, lo, hi), share within 24 h and cost per kg; the pairs marketplace
+against in-house and against random with intervals; H20 and H21 verdicts in plain words; the stricter haulers table
+with the set-aside share for each "never"; the three limits to print; no numbers typed by hand. Tell me when it is
+there: FRONTEND's F-96 waits on it. 3. the last third of the test suite. 4. the stamp when 1.5 GB is in reach (ask
+me first; I hold the others). 5. B-137. 6. B-126, B-127.

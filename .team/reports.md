@@ -13252,3 +13252,89 @@ Known gaps (open, my own list):
 - Checked at 1366 and 390, light and dark, with the dialog opened; no console errors; no sideways scroll.
 - The coming text change to the P1 article needs nothing from me beyond a rebuild: same file name, and the page count and date are read from the file.
 - Files: site/lib/papers.mjs, site/publications/index.html, site/src/publications/main.js and publications.css, site/content/paper-figures.json (new), site/tests/publications.test.mjs and papers.test.mjs.
+
+## B-128 DONE 14:14 (E63: six dispatch rules on the Moon Base pack, H20; E64: fleet sizing, H21)
+**First, the finding against our own marketplace.** On NASA's numbers random allocation is as fast as the
+marketplace or faster. Mean delay of urgent cargo, marketplace minus random, paired over 30 seeds: MB-1 +1.9 h
+(95 % interval +0.4 to +3.8; random 14.4 h), MB-2 -0.4 h (-1.8 to +1.2; equal), MB-3 +1.5 h (+0.3 to +3.6; random
+13.8 h). Pooled greedy and batched assignment are also level with or ahead of the marketplace. Only in-house fleets
+are clearly worse. What the run rows show about why, and no further: (1) the fleets are idle more than 99 % of the
+year (22 to 37 jobs a year for 2 to 6 vehicles), so a queue almost never forms and there is little for a cleverer
+rule to decide; (2) the marketplace's higher mean comes from a few seeds: it is slower in 17 seeds and faster in 13
+in MB-1 and in MB-3, and its largest single-seed excess is 20 h (MB-1) and 28 h (MB-3) against at most 2.3 h the
+other way; (3) it runs fewer jobs (2.2 fewer a year in MB-1, 1.3 bundled jobs a year), which fits an item held back
+to be bundled, but the rows do not record which decision made an item wait. Beyond that it is unexplained. The
+marketplace does drive fewer kilometres in MB-2 (-3.2 km a year, -5.9 to -0.5); its cost per kilogram is not
+distinguishable from random's on any pack.
+
+**H20 (registered rule, clause by clause): "partly".**
+- (a) MB-2: supported. Marketplace minus in-house -4.96 h (-6.90 to -3.27); 13.8 h against 18.8 h.
+- (a) MB-3: supported. -22.2 h (-49.3 to -3.8); 15.3 h against 37.5 h. The width comes from censoring: under
+  in-house fleets owners B and C have one rover each and can never move an item above 2,000 kg, so their 3.5 to 4 t
+  modules and, in 2 of 30 seeds, one urgent crew pallet of 2.2 t wait to the end of the year (25 of 30 seeds end
+  with mass never picked up, 6.7 t on average). Over delivered urgent items only: 20.4 h against 15.3 h.
+- (b) MB-1: NOT supported. The two are not equal within 10 %: the marketplace is 23 % below in-house (90 % interval
+  -32 % to -14 %; 16.3 h against 21.1 h). Sharing helps already with two owners and two LTVs.
+| Pack | In-house | Random | Pooled greedy | Batched | Marketplace | Bound (12 haulers) |
+|---|---|---|---|---|---|---|
+| MB-1 urgent delay, h | 21.1 [17.4, 25.3] | 14.4 [11.1, 18.2] | 15.4 [12.0, 19.1] | 15.4 [12.0, 19.0] | 16.3 [12.7, 20.3] | 13.2 [9.6, 17.1] |
+| MB-2 | 18.8 [13.9, 24.3] | 14.2 [9.7, 19.3] | 13.7 [9.1, 18.9] | 13.9 [9.5, 19.0] | 13.8 [9.3, 18.9] | 13.9 [9.5, 18.9] |
+| MB-3 | 37.5 [18.7, 64.1] | 13.8 [10.0, 17.8] | 14.8 [11.0, 18.9] | 14.6 [10.9, 18.5] | 15.3 [11.4, 19.3] | 13.0 [9.5, 16.7] |
+| MB-1 within 24 h | 0.70 | 0.82 | 0.82 | 0.82 | 0.81 | 0.85 |
+| MB-2 | 0.76 | 0.84 | 0.83 | 0.83 | 0.83 | 0.84 |
+| MB-3 | 0.73 | 0.83 | 0.82 | 0.83 | 0.82 | 0.84 |
+| MB-1 cost, $ per kg | 65,900 | 69,900 | 64,600 | 64,600 | 63,400 | 395,000 |
+| MB-2 | 15,900 | 16,300 | 17,600 | 17,600 | 15,800 | 32,000 |
+| MB-3 | 5,600 | 4,500 | 4,500 | 4,400 | 4,300 | 13,200 |
+The marketplace is within reach of the bound in MB-2 (-0.05 h, -0.77 to +0.41) and 3.2 h and 2.3 h above it in MB-1
+and MB-3. The intervals are wide everywhere: a Moon Base year has 9 to 14 urgent items.
+**The radio-layer pair, a description, not a test** (E40's settings; owners alone on the Moon against the robots'
+auction with 10 % message loss): the auction is lower on all three packs, 15.5 h against 24.8 h (MB-1), 14.8 against
+25.6 (MB-2), 14.8 against 44.9 (MB-3); paired differences -9.3 h (-14.2 to -5.3), -10.8 h (-16.3 to -6.0), -30.1 h
+(-57.0 to -11.5).
+
+**H21: supported, by the registered rule and by the second reading.** MB-3, four haulers of 2,000 kg: backlog slope
+over the last nine months +0.24 kg a day (95 % interval -0.17 to +0.67), nothing set aside, urgent delay 15.3 h.
+Beside it: **four haulers of 1,500 kg fail when the set-aside cargo is counted**: a pair of them lifts 3,000 kg, so
+33 % of the year's cargo (the modules and the heaviest pallets) is set aside at landing; the backlog of what they
+can lift is flat (+0.11 kg a day, -0.11 to +0.36), which passes the rule as written, but with the set-aside cargo
+counted the backlog grows by 34.5 kg a day (27.2 to 41.9). Four of 4,000 kg: +0.17 (-0.19 to +0.54), nothing set
+aside.
+**How many haulers each phase needs** (the stricter table: backlog bounded AND nothing set aside; marketplace rule):
+| Payload | MB-1 (2028) | MB-2 (2031) | MB-3 (2035) |
+|---|---|---|---|
+| 800 kg | 1 | never (a third of the cargo is too heavy for a pair) | never (59 %) |
+| 1,500 kg | 1 | 2 | never (33 %) |
+| 2,000 kg | 1 | 1 | 2 |
+| 3,000 kg | 1 | 1 | 2 |
+| 4,000 kg | 1 | 1 | 1 |
+By the backlog rule alone every cell passes, even one 800 kg rover in MB-3 (it sets aside 88 % of the cargo): that
+table is in the file and should not be shown without the set-aside share. What more haulers buy is delay, not
+backlog: in MB-3 at 2,000 kg the urgent delay is 27 h with one, 19 h with two, 15 h with four, 14 h with eight.
+So NASA's four rovers in Phase 3 are about twice what the cargo of our reading needs; the yearly cargo is itself an
+upper bound (PREREG7 13.1).
+
+**Limits to print with these numbers.** (1) Landing outcomes and faults come from the operations random stream,
+which the rules use in a different order, so the cargo lost in failed landings differs a little between rules in
+the same seed (delivered cargo in MB-1: 1,407 to 1,461 kg by rule); landings, manifests and masses are identical.
+(2) In MB-3 the last item of a landing can be a crew supply pallet of up to about 2.3 t (it takes what is left of
+the lander's load): 1 of 134 such pallets in ten seeds was above 2,000 kg. The values table says 600 to 2,000 kg:
+that row of B-124 should say "up to about 2,300 kg for the last item", or the generator should cap it. Your choice;
+it decides whether one 2,000 kg rover is enough in MB-3 (today: two, because of those pallets and the modules).
+(3) No radio, no closures, no darkness rule in E63 and E64; vehicles idle over 99 % of the time.
+**Files (mine):** `tools/moonbase/rules.py`, `tools/moonbase/run_e63.py`, `tests/test_moonbase_rules.py` (8 tests).
+**Results for LEAD to commit:** `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`, `results/E63_runs.csv`
+(720 rows), `results/E64_runs.csv` (3,600 rows). Both JSON files carry the definitions, the prior-work note, the
+code hashes and "complete": true.
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase_rules.py -q -p no:cacheprovider`;
+rebuild the tables from the rows: `python tools/moonbase/run_e63.py table --exp E63` (and `E64`); rerun from
+nothing: delete the two CSV files, then `python tools/moonbase/run_e63.py run --exp E63` (24 s of runs) and
+`--exp E64` (100 s). Peak 122 MB (the radio cells about 365 MB).
+**For FRONTEND (B-129 part 4, card data, not yet written as a site file):** E63 `cells[]` (pack, rule, each outcome
+as mean, lo, hi), `pairs`, `hypotheses.H20`; E64 `smallest_fleet_that_keeps_up_and_lifts_everything` (the table
+above) and `cells[]` with `set_aside_share`.
+**Questions for LEAD:** (a) limit 2 above: reword the values row or cap the last item? (b) Do you want the
+marketplace's ablations (no bundling, no anticipation, no night rule) on the three packs as a description, to see
+which part costs the hours against random? About one minute of compute; it is outside the registration.
+
+**Two corrections to B-128 DONE (14:14):** a Moon Base year has 10 to 13 urgent items on average (not "9 to 14"); and in the delay series of MB-3 at 2,000 kg, the 27 h with one rover is over the cargo one rover can lift (it sets aside a third), so the series to quote starts at two rovers: 19 h, 15 h with four, 14 h with eight.
