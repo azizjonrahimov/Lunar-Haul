@@ -398,3 +398,5 @@ with 6 to 8 figures made from the results files, at most 4 tables and 25 to 40 r
 the existing long text stays, unchanged in content, as the **extended technical report** the article cites. P1 is
 written first as the pattern (with the shared build and figure style), then P2 and P3; P4 when E61 and E62 are in.
 The Publications page then links the article first and the extended report second.
+**Changed the same day by the owner: 25 to 30 pages each.** The article is now one column, 25 to 30 pages, 10 to 14
+figures, at most 8 tables, 40 to 60 references (`paper/ARTICLE_FORMAT.md`). The rest of the decision stands.
