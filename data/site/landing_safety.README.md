@@ -1,6 +1,6 @@
 # data/site/landing_safety.json
 
-Written by `tools/atc/e60_site_data.py` on 2026-12-05 from `results/E60_ejecta_shadow.json` (experiment E60, model `lunarsim/atc/ejecta.py`, code stamp `872628b974a7+e8a47b47+9481a2de`). 481 kB. Nothing in it is typed: every number is read from E60's results or cache, or computed by E60's model with E60's settings. Do not edit it by hand; rerun the tool.
+Written by `tools/atc/e60_site_data.py` on 2026-12-05 from `results/E60_ejecta_shadow.json` (experiment E60, model `lunarsim/atc/ejecta.py`, code stamp `872628b974a7+e8a47b47+9481a2de`). 399 kB. Nothing in it is typed: every number is read from E60's results or cache, or computed by E60's model with E60's settings. Do not edit it by hand; rerun the tool.
 
 The state of a place is "direct path" or "no direct path". "No direct path" says that no stone thrown from the landing circle inside the stated launch band can fly straight to an asset standing there. It says nothing about harm; the `words.not_modelled` list must be shown with it.
 
@@ -21,6 +21,7 @@ The state of a place is "direct path" or "no direct path". "No direct path" says
 | `sites` | `{id: [x, y]}` for the fixed sites inside the window and the two baseline pads |
 | `sites_outside_window` | fixed sites the window does not hold |
 | `roads`, `roads_note` | polylines `[[x, y], ...]` of E60's route network that touch the window (points about 100 m apart) |
+| `road_samples` | `{xy_m, radio_link, note}`: E60's road samples once, and per sample whether it keeps a radio link to the base mast (a string of `'0'`/`'1'`) |
 | `pads` | one entry per pad, see below |
 | `checks` | per pad: the largest difference between the area shares of the map used here and those in the results file |
 | `words` | the plain facts for the page, see below |
@@ -43,11 +44,12 @@ The state of a place is "direct path" or "no direct path". "No direct path" says
 | `roads_closed_km` | `{hill, km}` for `grid_default.band`: road with a direct path for a 2 m rover, and road within 1,000 m of the pad |
 | `roads_closed_km_by_band` | the same per band |
 | `rovers` | up to three `{at, hill, km}` for `grid_default.band`: a rover on a road sample a direct path reaches, its way to the nearest sample with no direct path (`hill`) and to 1,000 m from the pad (`km`); `null` where there is none |
-| `rovers_by_band` | the same per band |
+| `rovers_by_band` | the same for the 0-3 and 0-6 bands |
 | `watch_xy_m` | nearest watch point at least 300 m out for `grid_default.band`, or `null` |
-| `watch_points_by_band` | `{band: {to_touchdown_point, to_lander_body_4m}}`: up to 20 nearest watch points `[x, y, distance, radio link 0/1]` (a 20 m cell within 1,000 m, outside the landing circle, no direct path for a 2 m observer, straight sight line to the pad centre or to 4 m above it) |
+| `watch_points_by_band` | `{band: {to_touchdown_point, to_lander_body_4m}}`: up to 8 nearest watch points `[x, y, distance, radio link 0/1]` (a 20 m cell within 1,000 m, outside the landing circle, no direct path for a 2 m observer, straight sight line to the pad centre or to 4 m above it) |
 | `watch_point_counts_by_band` | how many there are in all |
-| `shelter_points_by_band` | `{band: [[x, y, radio link 0/1], ...]}`: road samples with no direct path for a 2 m rover, within the range limit |
+| `road_state_by_band` | `{band: string}`, one character per entry of `road_samples.xy_m`: `'1'` a direct path reaches a 2 m rover there, `'0'` no direct path (a shelter point), `'x'` beyond the 3,000 m range limit |
+| `shelter_point_counts_by_band` | `{band: {shelter_points, with_radio_link}}`: road samples with no direct path, and how many of them keep the radio link |
 
 ## `words`
 
@@ -79,4 +81,4 @@ The state of a place is "direct path" or "no direct path". "No direct path" says
 | `C+16-04` | 1,649 m | 19 | spread by distance: of the candidates 1,473 to 1,791 m from the base inside the window, the one farthest from the pads already chosen |
 | `C+17-12` | 2,081 m | 19 | spread by distance: of the candidates 1,791 to 2,110 m from the base inside the window, the one farthest from the pads already chosen |
 
-Example keys of one pad: `id`, `xy_m`, `z_m`, `why`, `kind`, `in_window`, `pad_to_base_m`, `pad_to_base_kind`, `touchdown_points`, `range_limit_m`, `map_source`, `grid`, `grid_by_band_height`, `share_no_direct_path_within_1000m`, `assets_in_throw`, `assets_in_throw_by_band`, `roads_closed_km`, `roads_closed_km_by_band`, `rovers`, `rovers_by_band`, `watch_xy_m`, `watch_points_by_band`, `watch_point_counts_by_band`, `shelter_points_by_band`.
+Example keys of one pad: `id`, `xy_m`, `z_m`, `why`, `kind`, `in_window`, `pad_to_base_m`, `pad_to_base_kind`, `touchdown_points`, `range_limit_m`, `map_source`, `grid`, `grid_by_band_height`, `share_no_direct_path_within_1000m`, `assets_in_throw`, `assets_in_throw_by_band`, `roads_closed_km`, `roads_closed_km_by_band`, `rovers`, `rovers_by_band`, `watch_xy_m`, `watch_points_by_band`, `watch_point_counts_by_band`, `road_state_by_band`, `shelter_point_counts_by_band`.

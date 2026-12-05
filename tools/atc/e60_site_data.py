@@ -13,7 +13,8 @@ three by three cells of the 20 m map. It is marked '1' (a direct path reaches an
 so '0' ("no direct path") means none of the nine has one. A pad whose map (range limit 3,000 m) does not cover the
 whole window is mapped with a longer range limit (inside the registered sweep of 1,000 to 5,000 m), stated per pad.
 
-One process, a hard stop by faulthandler, 0.8 GB of free memory wanted before it starts (tools/atc/run_e60.py's rule).
+One process, a hard stop by faulthandler, 0.8 GB of free memory wanted before any model work (tools/atc/run_e60.py's
+rule); with every pad in the cache the tool only reads JSON.
 The state is "no direct path". Not modelled: secondary ejecta, collisions between grains, fast dust that returns,
 plume gas, relief that channels the plume, the lander's flyover path.
 """
@@ -179,6 +180,12 @@ def pad_work(pid, pad, win, baseline, clock):
     rec = R.load(name)
     if rec.get("window") == win and "grids" in rec:
         return rec
+    if not R._CHUNK["started"]:          # model work ahead: 0.8 GB free, not counting what this process already holds
+        g = R.free_gb()
+        if g is not None and g + R.own_gb() < R.MIN_FREE_GB:
+            print(f"stop before {pid}: {g:.2f} GB free (+{R.own_gb():.2f} held here), {R.MIN_FREE_GB} GB wanted; rerun later", flush=True)
+            raise SystemExit(3)
+        R._CHUNK["started"] = True
     S = R.setup()
     t, base = S["t"], S["base"]
     ts = time.time()
@@ -291,7 +298,7 @@ def build(max_seconds):
     bands = [bkey(b) for b in BANDS_DEG]
     dband = bkey(DEFAULT_BAND)
     c = res["candidates"]
-    pads, checks = [], {}
+    pads, checks, road_ids, road_link = [], {}, [], []
     for pid, why in chosen:
         baseline = pid in S["pads"]
         pad = tuple(S["pads"][pid]) if baseline else (rows[pid]["x_m"], rows[pid]["y_m"])
@@ -312,14 +319,18 @@ def build(max_seconds):
         throw = {b: {sid: not no_path(crit[sid][b], own[sid]) for sid in own} for b in bands}
         dist = {i: math.hypot(sxy[i][0] - pad[0], sxy[i][1] - pad[1]) for i in sxy}
         ids = rec["road_sample_ids"]
-        closed, shelters = {}, {}
+        closed, shelters, road_state = {}, {}, {}
         for b in bands:
             cr = dict(zip(ids, rec["road_critical_height_m"][b]))
             reached = [i for i in ids if dist[i] <= rec["range_limit_m"] and not no_path(cr[i])]
             closed[b] = {"hill": round(0.1 * len(reached), 1), "km": round(0.1 * sum(1 for i in ids if dist[i] < KM_RULE_M), 1)}
             lk = dict(zip(ids, rec["road_radio_link"]))
+            lim = min(rec["range_limit_m"], E.Params().range_limit_m)
             shelters[b] = [[round(sxy[i][0]), round(sxy[i][1]), int(lk[i])] for i in ids
-                           if no_path(cr[i]) and INSIDE_M < dist[i] <= min(rec["range_limit_m"], E.Params().range_limit_m)]
+                           if no_path(cr[i]) and INSIDE_M < dist[i] <= lim]
+            road_state[b] = "".join("x" if dist[i] > lim else ("0" if no_path(cr[i]) and dist[i] > INSIDE_M else "1") for i in ids)
+        road_ids.append(ids)
+        road_link.append(rec["road_radio_link"])
         if baseline:                                             # the same road states and watch points as E60's
             e60 = res["baseline"][pid]
             for b in bands:
@@ -327,8 +338,8 @@ def build(max_seconds):
                 assert sum(s[2] for s in shelters[b]) == e60["shelter_points"][b]["of_these_with_radio_link_to_base_mast"], (pid, b)
                 assert len(rec["watch"][b]["to_touchdown_point"]) == e60["watch_points"][b]["sight_line_to_the_touchdown_point_0m"]["watch_points"], (pid, b)
                 assert len(rec["watch"][b]["to_lander_body_4m"]) == e60["watch_points"][b]["sight_line_to_a_lander_body_4m"]["watch_points"], (pid, b)
-        rov = {b: rovers_for(pad, b, rec, legs, sxy, rec["range_limit_m"]) for b in bands}
-        wl = {b: {k: [w[:2] + [w[2], int(w[3])] for w in rec["watch"][b][k][:20]] for k in ("to_touchdown_point", "to_lander_body_4m")} for b in bands}
+        rov = {b: rovers_for(pad, b, rec, legs, sxy, rec["range_limit_m"]) for b in bands[:2]}   # 0-3 and 0-6 (file size)
+        wl = {b: {k: [[round(w[0]), round(w[1]), round(w[2]), int(w[3])] for w in rec["watch"][b][k][:8]] for k in ("to_touchdown_point", "to_lander_body_4m")} for b in bands}
         wn = {b: {k: len(rec["watch"][b][k]) for k in ("to_touchdown_point", "to_lander_body_4m")} for b in bands}
         first = next((w for w in rec["watch"][dband]["to_touchdown_point"] if w[2] >= WATCH_MIN_M), None)
         gb = {b: {f"{h:g}": rec["grids"][f"{h:g}"][b] for h in GRID_HEIGHTS_M} for b in bands}
@@ -345,7 +356,9 @@ def build(max_seconds):
             "rovers": rov[dband], "rovers_by_band": rov,
             "watch_xy_m": [round(first[0]), round(first[1])] if first else None,
             "watch_points_by_band": wl, "watch_point_counts_by_band": wn,
-            "shelter_points_by_band": shelters})
+            "road_state_by_band": road_state,
+            "shelter_point_counts_by_band": {b: {"shelter_points": len(shelters[b]), "with_radio_link": sum(v[2] for v in shelters[b])} for b in bands}})
+    assert all(r == road_ids[0] for r in road_ids) and all(r == road_link[0] for r in road_link)
     # ---- the plain facts, read from the results file
     B = res["baseline"]
     pa, pb = list(S["pads"])
@@ -386,9 +399,8 @@ def build(max_seconds):
         "not_modelled": res["not_modelled"],
         "prior_work": list(res["prior_work"].keys())[1:],
     }
-    roads = []
-    seen = set()
-    for k, v in legs.items():
+    roads, seen = [], set()
+    for k, v in legs.items():                                    # one polyline per pair of places (legs share stretches)
         key = tuple(sorted(k.split("->")))
         if key in seen:
             continue
@@ -414,8 +426,14 @@ def build(max_seconds):
         "sites": dict({sid: xy for sid, xy in all_sites.items() if in_win(xy)}, **{p: [round(v) for v in S["pads"][p]] for p in S["pads"]}),
         "sites_outside_window": {sid: xy for sid, xy in all_sites.items() if not in_win(xy)},
         "roads": roads,
-        "roads_note": "the legs of E60's route network (samples every 100 m of the engine's routes) that touch the window; road "
-                      "lengths are counts of samples times 0.1 km",
+        "road_samples": {"xy_m": [[round(sxy[i][0]), round(sxy[i][1])] for i in road_ids[0]],
+                         "radio_link": "".join("1" if v else "0" for v in road_link[0]),
+                         "note": "E60's road samples (about every 100 m along the engine's routes), in the order of every pad's "
+                                 "road_state_by_band; radio_link: '1' where the sample has a link to the mast at the base (10 m mast, "
+                                 "2.5 m rover antenna, at most 5 km, clear straight ray)"},
+        "roads_note": "E60's route network (samples every 100 m of the engine's routes): one polyline per pair of places, of "
+                      "the routes that touch the window (routes share stretches); road lengths are counts of distinct samples "
+                      "times 0.1 km over the whole network",
         "pads": pads,
         "checks": {"per_pad": checks, "note": "largest difference between the area shares of the map used here and those in the "
                                               "results file; 0 where the settings are E60's; a pad mapped with a longer range limit "
@@ -467,6 +485,7 @@ def readme(doc, size):
         "| `sites` | `{id: [x, y]}` for the fixed sites inside the window and the two baseline pads |",
         "| `sites_outside_window` | fixed sites the window does not hold |",
         "| `roads`, `roads_note` | polylines `[[x, y], ...]` of E60's route network that touch the window (points about 100 m apart) |",
+        "| `road_samples` | `{xy_m, radio_link, note}`: E60's road samples once, and per sample whether it keeps a radio link to the base mast (a string of `'0'`/`'1'`) |",
         "| `pads` | one entry per pad, see below |",
         "| `checks` | per pad: the largest difference between the area shares of the map used here and those in the results file |",
         "| `words` | the plain facts for the page, see below |",
@@ -489,11 +508,12 @@ def readme(doc, size):
         "| `roads_closed_km` | `{hill, km}` for `grid_default.band`: road with a direct path for a 2 m rover, and road within 1,000 m of the pad |",
         "| `roads_closed_km_by_band` | the same per band |",
         "| `rovers` | up to three `{at, hill, km}` for `grid_default.band`: a rover on a road sample a direct path reaches, its way to the nearest sample with no direct path (`hill`) and to 1,000 m from the pad (`km`); `null` where there is none |",
-        "| `rovers_by_band` | the same per band |",
+        "| `rovers_by_band` | the same for the 0-3 and 0-6 bands |",
         "| `watch_xy_m` | nearest watch point at least 300 m out for `grid_default.band`, or `null` |",
-        "| `watch_points_by_band` | `{band: {to_touchdown_point, to_lander_body_4m}}`: up to 20 nearest watch points `[x, y, distance, radio link 0/1]` (a 20 m cell within 1,000 m, outside the landing circle, no direct path for a 2 m observer, straight sight line to the pad centre or to 4 m above it) |",
+        "| `watch_points_by_band` | `{band: {to_touchdown_point, to_lander_body_4m}}`: up to 8 nearest watch points `[x, y, distance, radio link 0/1]` (a 20 m cell within 1,000 m, outside the landing circle, no direct path for a 2 m observer, straight sight line to the pad centre or to 4 m above it) |",
         "| `watch_point_counts_by_band` | how many there are in all |",
-        "| `shelter_points_by_band` | `{band: [[x, y, radio link 0/1], ...]}`: road samples with no direct path for a 2 m rover, within the range limit |",
+        "| `road_state_by_band` | `{band: string}`, one character per entry of `road_samples.xy_m`: `'1'` a direct path reaches a 2 m rover there, `'0'` no direct path (a shelter point), `'x'` beyond the 3,000 m range limit |",
+        "| `shelter_point_counts_by_band` | `{band: {shelter_points, with_radio_link}}`: road samples with no direct path, and how many of them keep the radio link |",
         "",
         "## `words`",
         "",
@@ -525,9 +545,4 @@ if __name__ == "__main__":
     a = ap.parse_args()
     import faulthandler
     faulthandler.dump_traceback_later(a.max_seconds + 120, exit=True)
-    g = R.free_gb()                      # 0.8 GB free before the run, not counting what this process already holds
-    if g is not None and g + R.own_gb() < R.MIN_FREE_GB:
-        print(f"stop before the step: {g:.2f} GB free (+{R.own_gb():.2f} held here), {R.MIN_FREE_GB} GB wanted; rerun later", flush=True)
-        raise SystemExit(3)
-    R._CHUNK["started"] = True
     build(a.max_seconds)
