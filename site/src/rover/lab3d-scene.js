@@ -9,6 +9,7 @@
 // Rocks are representative (LOLA cannot resolve them; the driving model sees only the 5 m and 20 m grids).
 // Frames: the drive's terrain-pack x east, y north -> scene x east, y up, z south (terrain.toScene).
 import * as THREE from 'three';
+import { PLACE } from '../scene/places.js';   // plain place names on the labels (F-82e)
 import { createStage } from '../stage/index.js';
 import { createLunarTerrain } from '../stage/terrain.js';
 import { dirFromAzEl } from '../stage/lighting.js';
@@ -143,7 +144,7 @@ export async function createRoverScene({ canvas, labelsHost, tier, fetchFn = fet
       const [x, z] = S(...xy), g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#e9eef5', toneMapped: false });
       const post = new THREE.Mesh(postGeo, m); post.scale.set(1, 8, 1); const head = new THREE.Mesh(headGeo, m); head.position.y = 8; g.add(post, head);
       g.position.set(x, ground(x, z), z); legG.add(flat(g));
-      stage.labels.add({ id: 'end-' + name, text: name.replace('_', ' '), object: g, anchor: new THREE.Vector3(0, 8.5, 0) });
+      stage.labels.add({ id: 'end-' + name, text: PLACE[name] || name.replace('_', ' '), object: g, anchor: new THREE.Vector3(0, 8.5, 0) });
     }
     rocksAlong(P);
     const box = new THREE.Box3().setFromPoints(P);

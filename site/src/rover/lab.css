@@ -19,7 +19,7 @@
 .r-sees { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: var(--s-5); align-items: start; }
 @media (max-width: 960px) { .r-sees { grid-template-columns: minmax(0, 1fr); } }
 .r-patch { width: 100%; aspect-ratio: 1; max-width: 34rem; display: block; margin-top: var(--s-2); border-radius: var(--radius); }
-.r-ctl { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+.r-ctl-view { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
 .r-wheel-svg { width: 10rem; height: 10rem; }
 .r-thr-svg { width: 12rem; }
 .wheel { transition: transform 80ms linear; }
@@ -81,3 +81,27 @@
 #r-soil { width: 17rem; }
 #r-level { width: 19rem; }
 #r-ctrl { width: 22rem; max-width: 100%; }
+
+/* ---- F-82e: the first screen (the plan view in the shared dark stage, a short strip of numbers, the driver buttons) ---- */
+.r-strip { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; margin: 0; padding: var(--s-2) var(--s-3); display: grid; gap: 1px 0; border-radius: var(--radius);
+  background: rgba(7, 11, 20, 0.84); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.8125rem; line-height: 1.45; }
+.r-strip > div { display: flex; justify-content: space-between; gap: var(--s-4); }
+.r-strip dt { color: #aab5c7; }
+.r-strip dd { margin: 0; color: #edf1f7; font-family: var(--font-num, var(--font-sans)); font-variant-numeric: tabular-nums; font-weight: 600; }
+.r-strip:empty { display: none; }
+.r-ctl { margin: 0; }
+.r-pick { display: inline-flex; flex-wrap: wrap; gap: var(--s-1); margin-right: auto; }
+.r-ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.rover-stage .stage-say { max-width: min(26rem, calc(100% - 14rem)); }
+.r-keys { margin-top: var(--s-2); }
+@media (max-width: 40rem) {
+  .rover-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); }
+  .r-strip { left: var(--s-3); top: auto; bottom: var(--s-2); display: flex; flex-wrap: wrap; gap: 0 var(--s-3); padding: var(--s-1) var(--s-2); font-size: 0.75rem; }
+  .r-strip > div { gap: 0.4em; }
+  .r-ctl .btn { padding: 0.45em 0.8em; }
+}
+.r-facts { margin-top: var(--s-4); }
+details.deeper .r-prof { background: var(--bg-2); }
+/* the 3D drive keeps its dark frame inside the light page */
+.r3-frame { margin-top: var(--s-3); padding: var(--s-2); border-radius: var(--radius-lg); box-shadow: var(--e-2); }
+@media (min-width: 901px) { .r3-frame .r3-stage { height: clamp(420px, 60vh, 560px); } }

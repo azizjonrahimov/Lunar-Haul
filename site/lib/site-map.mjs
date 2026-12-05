@@ -14,7 +14,7 @@ export const PAGES = [
   { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: true },
   { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: true },
   { path: 'simulators/landing/', name: 'Landing Simulator', job: 'Watch a pilot land a cargo lander', rebuilt: true },
-  { path: 'simulators/driving/', name: 'Driving Simulator', job: 'Drive a rover yourself', rebuilt: false },
+  { path: 'simulators/driving/', name: 'Driving Simulator', job: 'Drive a rover yourself', rebuilt: true },
   { path: 'simulators/mission/', name: 'Mission Planner', job: 'Set up a base and run a year', rebuilt: false },
   { path: 'findings/', name: 'Findings', job: 'Six things we learned, one card each', rebuilt: false },
   { path: 'publications/', name: 'Publications', job: 'The four papers, newest first: what each asks, found and could not show; PDF and citation', rebuilt: true },

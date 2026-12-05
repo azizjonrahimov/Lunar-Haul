@@ -305,7 +305,7 @@
     },
     "simulators/driving/index.html": {
       "js_gzip_kb": 25,
-      "css_gzip_kb": 10,
+      "css_gzip_kb": 12.5,
       "data": [
         "terrain/hero/meta.json",
         "terrain/hero/height_5m.png",

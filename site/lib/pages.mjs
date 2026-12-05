@@ -197,6 +197,20 @@ export function facts(name, as = 'cards') {
       { n: { value: classic.ok, flag: 'Modelled', digits: 0, source: `${classic.f}: episodes that met every touchdown limit` }, label: 'Safe landings by the classic autopilot.', tone: 'good' },
       { n: { value: learned.ok, flag: 'Modelled', digits: 0, source: `${learned.f}: episodes that met every touchdown limit` }, label: 'Safe landings by the best learned pilot.', tone: 'caution' },
     ];
+  } else if (name === 'driving') {
+    // F-82e: the driving table (data/driving/driving-v1.json, lunarsim.rover.tables) for the Driving Simulator's first
+    // drive: home base to the dark crater, low Sun from grid west, 4 s round trip. Driving time excludes the help from
+    // Earth; the rate of that help is the table's hazard model, which is a guess (the card says so).
+    const SRC = 'data/driving/driving-v1.json', D = JSON.parse(readFileSync(join(ROOT, SRC), 'utf8')), cell = (lv, rtt) => D.legs['BASE->PSR'].autonomy[lv].rtt_s[rtt].lighting['270'];
+    const earth = cell('teleop', '4'), self = cell('autonomous', '4'), at = `leg BASE->PSR, lighting 270, 4 s round trip, ${D.seeds} runs`;
+    const ratio = earth.time_h.mean / self.time_h.mean;
+    if (ratio < 2.5 || ratio > 3.5) throw new Error(`facts driving: steering from Earth is now ${ratio.toFixed(1)} times slower, not "about three times"; rewrite the sentence`);
+    if (self.interventions.lambda <= earth.interventions.lambda) throw new Error('facts driving: the rover that drives itself no longer needs more help; rewrite the page');
+    items = [
+      { n: { value: earth.time_h.mean, unit: 'h', flag: 'Modelled', digits: 1, source: `${SRC}: teleop, ${at}: time_h mean (without the help from Earth)` }, label: 'Driving time when a person on Earth steers, four seconds behind.', tone: 'bad' },
+      { n: { value: self.time_h.mean, unit: 'h', flag: 'Modelled', digits: 1, source: `${SRC}: autonomous, ${at}: time_h mean (without the help from Earth)` }, label: 'Driving time when the rover drives itself.', tone: 'good' },
+      { n: { value: self.interventions.lambda, flag: 'Assumed', digits: 1, source: `${SRC}: autonomous, ${at}: interventions lambda (the hazard model is Assumed: there are no lunar data on interventions per km)` }, label: 'Times a person on Earth must step in, on average, when it drives itself. This rate is our own guess.', tone: 'caution' },
+    ];
   } else throw new Error(`facts: no set named ${name}`);
   if (items.length > 3) throw new Error(`facts ${name}: at most three numbers on a page`);
   // <!--@counts:name-->: the same numbers as a counts row under the hero text (big plain numbers, short labels)
