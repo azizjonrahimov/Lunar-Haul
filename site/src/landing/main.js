@@ -1,8 +1,9 @@
-// Landing Safety (F-84): where a landing's low throw of sand and stones can reach, on the real ground around the base.
-// The pad is a lamp: where its light falls, a straight throw reaches; the dark is out of the straight throw (never
-// "safe": stones bounce and fall back). Three things to do on one map: move the pad (it snaps to the places a pad can
-// stand, each worked out in advance), play a landing day under either rule (a kilometre away, or behind the hill), and
-// find where a rover can watch from. The data is in the page (<script id="ls-data">, lib/pages.mjs landingSafety()).
+// Landing Safety (F-84, on E60's map since 5 Dec): where a landing's throw of sand and stones can fly straight to, on
+// the real ground around the base. The pad is a lamp: where its light falls, a direct path exists; the dark has none
+// (never "safe": stones bounce and fall back). Three things to do on one map: move the pad (it snaps to the places E60
+// worked out), play a landing day under either rule (close what the spray can reach, or everything within a kilometre),
+// and look for a place to watch from. Two small choices: the throw (launch angles 0-3, 0-6, 0-12 degrees; NASA's design
+// is 0-6, the default) and what stands there (2, 6 or 20 m). Data: <script id="ls-data">, lib/pages.mjs landingSafety().
 import './landing.css';
 import { srcAttrs, fmt, esc } from '../components/num.js';
 import { PLACE } from '../scene/places.js';
@@ -11,8 +12,12 @@ const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg', 
 const D = JSON.parse($('ls-data').textContent), W = D.window, U = W.size / 600;   // metres per map unit
 const svg = $('ls-svg'), say = $('ls-say');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ASSETS = Object.keys(D.asset_heights_m);
-const S = { pad: D.pads.find(p => p.id === 'PAD_A'), mode: 'move', rule: 'hill', t: 0, raf: 0 };
+const ASSETS = Object.keys(D.sites);
+const S = { pad: D.pads.find(p => p.id === 'PAD_A'), mode: 'move', rule: 'hill', band: D.def.band, h: D.def.h, t: 0, raf: 0 };
+// a packed grid (base64 bits, row 0 north) -> a function (i, j) -> lit
+const grids = new Map();
+const gridOf = (p, band, h) => { const k = `${p.id}|${band}|${h}`; if (!grids.has(k)) { const bin = atob(p.grids[band][h]); grids.set(k, (i, j) => { const n = j * W.n + i; return i >= 0 && j >= 0 && i < W.n && j < W.n && !!(bin.charCodeAt(n >> 3) & (128 >> (n & 7))); }); } return grids.get(k); };
+const LOW = D.bands[0];
 const M = ([x, y]) => [(x - W.x0) / U, (W.y0 + W.size - y) / U];   // terrain metres -> map units, north up
 
 const node = (tag, attrs = {}, parent = svg) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); parent.append(e); return e; };
@@ -23,14 +28,20 @@ const hill = node('image', { href: `${BASE_URL}terrain/hero/hillshade_20m.png`, 
 const light = node('image', { x: 0, y: 0, width: 600, height: 600, preserveAspectRatio: 'none', class: 'ls-light' });
 node('path', { d: 'M-3000 -3000H3600V3600H-3000Z M0 0V600H600V0Z', 'fill-rule': 'evenodd', class: 'ls-outside' });   // beyond the map: dimmed
 const roadsG = node('g', { class: 'ls-roads' }), closedG = node('g', { class: 'ls-closed' });
-for (const pts of D.roads) node('polyline', { points: pts.map(p => M(p).join(',')).join(' ') }, roadsG);
+const SEGS = [], seen = new Set();
+for (const pts of D.roads) for (let i = 1; i < pts.length; i++) {
+  const a = pts[i - 1], b = pts[i], k = [a, b].map(p => p.map(Math.round).join(',')).sort().join('|');
+  if (!seen.has(k)) { seen.add(k); SEGS.push([a, b]); }
+}
+node('path', { d: SEGS.map(([a, b]) => `M${M(a).join(' ')}L${M(b).join(' ')}`).join('') }, roadsG);
 const ghosts = node('g', { class: 'ls-ghosts' });
 for (const p of D.pads) node('circle', { cx: M(p.xy_m)[0], cy: M(p.xy_m)[1], r: 7 }, ghosts);
+for (const xy of D.offMap) { const [x, y] = M(xy); node('circle', { cx: Math.min(592, Math.max(8, x)), cy: Math.min(592, Math.max(8, y)), r: 6, class: 'off' }, ghosts); }
 const sitesG = node('g', { class: 'ls-sites' }), siteEl = {};
 for (const a of ASSETS) {
   const [x, y] = M(D.sites[a]), g = node('g', { transform: `translate(${x} ${y})` }, sitesG);
   node('rect', { x: -7, y: -7, width: 14, height: 14, rx: 2 }, g);
-  node('text', { y: 24, 'text-anchor': 'middle' }, g).textContent = PLACE[a];
+  node('text', { y: 24, 'text-anchor': x > 530 ? 'end' : x < 70 ? 'start' : 'middle', x: x > 530 ? 8 : x < 70 ? -8 : 0 }, g).textContent = PLACE[a];   // names near an edge stay on the map
   siteEl[a] = g;
 }
 const watchG = node('g', { class: 'ls-watch' });
@@ -44,41 +55,50 @@ function paintLight() {
   // lit ground a warm tint, the rest darkened; drawn small, then scaled up with a blur so the 50 m cells read as light
   const n = W.n, c = document.createElement('canvas'); c.width = c.height = n;
   const g = c.getContext('2d'), img = g.createImageData(n, n);
-  S.pad.grid.forEach((row, j) => { for (let i = 0; i < n; i++) img.data.set(row[i] === '1' ? [255, 170, 80, 105] : [4, 7, 14, 165], (j * n + i) * 4); });
+  const lit = gridOf(S.pad, S.band, S.h);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) img.data.set(lit(i, j) ? [255, 170, 80, 105] : [4, 7, 14, 165], (j * n + i) * 4);
   g.putImageData(img, 0, 0);
   const big = document.createElement('canvas'); big.width = big.height = n * 8;
   const b = big.getContext('2d'); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high'; b.filter = 'blur(6px)';
   b.drawImage(c, 0, 0, big.width, big.height);
   light.setAttribute('href', big.toDataURL());
 }
-const thrown = ([x, y]) => { const i = Math.floor((x - W.x0) / W.size * W.n), j = Math.floor((W.y0 + W.size - y) / W.size * W.n); return S.pad.grid[j]?.[i] === '1'; };
+// roads close for a 2 m rover (the file's road numbers are for one), whatever stands at the sites
+const thrown = ([x, y]) => gridOf(S.pad, S.band, D.heights[0])(Math.floor((x - W.x0) / W.size * W.n), Math.floor((W.y0 + W.size - y) / W.size * W.n));
 
 function closedRoads(rule) {
   closedG.replaceChildren();
-  for (const pts of D.roads) for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    const shut = rule === 'hill' ? thrown(mid) : Math.hypot(mid[0] - S.pad.xy_m[0], mid[1] - S.pad.xy_m[1]) < 1000;
-    if (shut) node('line', { x1: M(a)[0], y1: M(a)[1], x2: M(b)[0], y2: M(b)[1] }, closedG);
+  let d = '';
+  for (const [a, b] of SEGS) {
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (rule === 'hill' ? thrown(mid) : Math.hypot(mid[0] - S.pad.xy_m[0], mid[1] - S.pad.xy_m[1]) < 1000) d += `M${M(a).join(' ')}L${M(b).join(' ')}`;
   }
+  node('path', { d }, closedG);
 }
 
 // ---------- words and numbers ----------
 function strip() {
   const src = what => srcAttrs('Modelled', `${D.src}. ${what}`);
-  const km = S.pad.roads_closed_km[S.rule];
+  const R = S.pad.roads[S.band], share = S.pad.share?.[S.band]?.[S.h];
+  const road = (rule, dt, what) => `<div class="${S.rule === rule ? 'on' : ''}"><dt>${dt}</dt><dd><span class="num"${src(`pads[${S.pad.id}].roads_closed_km_by_band["${S.band}"].${rule}: ${what}`)}><span class="v">${fmt(R[rule], 1)}</span><span class="u"> km</span></span></dd></div>`;
   $('ls-strip').innerHTML =
-    `<div><dt>Pad to home base</dt><dd><span class="num"${src('Straight line from the pad to the home base.')}><span class="v">${fmt(S.pad.pad_to_base_m / 1000, 1)}</span><span class="u"> km</span></span></dd></div>`
-    + `<div><dt>Road closed on landing day</dt><dd><span class="num"${src(S.rule === 'hill' ? 'Road in the light of this pad.' : 'Road within 1 km of this pad.')}><span class="v">${fmt(km, 1)}</span><span class="u"> km</span></span></dd></div>`;
+    road('hill', 'Road closed: what the spray can reach', `road of the whole network with a direct path for a 2 m rover, launch angles ${S.band} degrees.`)
+    + road('km', 'Road closed: everything within a kilometre', 'road of the whole network within 1,000 m of the pad.')
+    + (share == null ? '' : `<div><dt>Ground within 1 km the spray cannot reach</dt><dd><span class="num"${src(`pads[${S.pad.id}].share_no_direct_path_within_1000m["${S.band}"]["${S.h}"]: share of the 20 m cells within 1,000 m of the pad with no direct path for something ${S.h} m tall, launch angles ${S.band} degrees.`)}><span class="v">${fmt(share * 100, share > 0 && share < 0.01 ? 1 : 0)}</span><span class="u"> %</span></span></dd></div>`);
 }
 function words() {
   if (S.mode === 'move') {
-    const hit = ASSETS.filter(a => S.pad.assets_in_throw[a]).map(a => PLACE[a].toLowerCase());
+    const hit = ASSETS.filter(a => S.pad.assets[S.band][a]).map(a => PLACE[a].toLowerCase());
     say.innerHTML = hit.length ? `<b>From this pad,</b> a straight throw reaches the ${esc(listWords(hit))}. Drag the pad to try another place.`
       : `<b>From this pad,</b> no straight throw reaches a building. Drag the pad to try another place.`;
   } else if (S.mode === 'day') {
-    if (S.t === 0) say.innerHTML = S.rule === 'hill' ? '<b>Close what the spray can reach:</b> only roads in the light close. Rovers drive to the nearest dark spot. Press play.' : '<b>Close everything within a kilometre:</b> every road near the pad closes. Rovers drive a kilometre out. Press play.';
+    const none = S.pad.shelters[S.band] === 0, stuck = S.pad.rovers[S.band].some(r => !r.hill);
+    const how = none ? 'At this throw no road near the pad is out of reach.' : stuck ? 'Near this pad there is hardly any dark road, so some rovers drive away by distance.' : 'Rovers drive to the nearest dark spot.';
+    if (S.t === 0) say.innerHTML = S.rule === 'hill' ? `<b>Close what the spray can reach:</b> every road in the light closes. ${how} Press play.` : '<b>Close everything within a kilometre:</b> every road near the pad closes. Rovers drive a kilometre out. Press play.';
   } else {
-    say.innerHTML = S.pad.watch_xy_m ? '<b>A place to watch from:</b> a rover here can see the pad, and no straight throw reaches it.' : '<b>No place to watch from</b> near this pad: everywhere that sees the pad is in reach of the spray.';
+    const low = S.band !== LOW && S.pad.watchN[LOW] > 0;
+    say.innerHTML = S.pad.watchN[S.band] > 0 ? '<b>Places to watch from:</b> a rover at an eye can see the lander, and no straight throw reaches it.'
+      : `<b>No place to watch from</b> near this pad at this throw: everywhere that sees the lander is in reach of the spray.${low ? ' The rings would work only if no stone left above 3 degrees.' : ''}`;
   }
 }
 
@@ -86,8 +106,8 @@ function words() {
 function rovers(k = S.mode === 'day' ? S.t : 0) {
   roversG.replaceChildren();
   if (S.mode !== 'day') return;
-  for (const r of S.pad.rovers) {
-    const path = r[S.rule] || [r.at], at = along(path, Math.min(1, k / 0.35));
+  for (const r of S.pad.rovers[S.band]) {
+    const path = r[S.rule] || r.km || [r.at], at = along(path, Math.min(1, k / 0.35));
     const [x, y] = M(at), g = node('g', { transform: `translate(${x} ${y})` }, roversG);
     node('rect', { x: -6, y: -4, width: 12, height: 8, rx: 2 }, g);
   }
@@ -102,18 +122,24 @@ function along(path, f) {
 }
 function watch() {
   watchG.replaceChildren();
-  if (S.mode !== 'watch' || !S.pad.watch_xy_m) return;
-  const [x, y] = M(S.pad.watch_xy_m), [px, py] = M(S.pad.xy_m);
-  node('line', { x1: x, y1: y, x2: px, y2: py, class: 'sight' }, watchG);
-  const g = node('g', { transform: `translate(${x} ${y})` }, watchG);
-  node('circle', { r: 9 }, g); node('path', { d: 'M-5 0q5 -5 10 0q-5 5 -10 0z', class: 'eye' }, g);
+  if (S.mode !== 'watch') return;
+  // the watch places at this throw (an eye each, the nearest with its sight line); with none, the low throw's as rings
+  const here = S.pad.watch[S.band], pts = here.length ? here : S.band !== LOW ? S.pad.watch[LOW] : [], [px, py] = M(S.pad.xy_m);
+  pts.forEach((q, i) => {
+    const [x, y] = M(q);
+    if (!here.length) { node('circle', { cx: x, cy: y, r: 6, class: 'ring-only' }, watchG); return; }
+    if (i === 0) node('line', { x1: x, y1: y, x2: px, y2: py, class: 'sight' }, watchG);
+    const g = node('g', { transform: `translate(${x} ${y})` }, watchG);
+    node('circle', { r: i ? 5 : 9 }, g); if (!i) node('path', { d: 'M-5 0q5 -5 10 0q-5 5 -10 0z', class: 'eye' }, g);
+  });
+  if (!here.length && pts.length) { const [x, y] = M(pts[0]); node('text', { x, y: y - 12, 'text-anchor': 'middle', class: 'ring-label' }, watchG).textContent = 'only at a low throw'; }
 }
 function draw() {
   const [x, y] = M(S.pad.xy_m);
   padG.setAttribute('transform', `translate(${x} ${y})`);
   kmRing.setAttribute('cx', x); kmRing.setAttribute('cy', y); kmRing.style.display = S.mode === 'day' && S.rule === 'km' ? '' : 'none';
   lander.setAttribute('transform', S.mode === 'day' && S.t > 0 && S.t < 0.55 ? `translate(0 ${-60 * (1 - Math.min(1, Math.max(0, (S.t - 0.35) / 0.2)))})` : '');
-  for (const a of ASSETS) siteEl[a].classList.toggle('hit', !!S.pad.assets_in_throw[a]);
+  for (const a of ASSETS) siteEl[a].classList.toggle('hit', !!S.pad.assets[S.band][a]);
   const roadsShut = S.mode === 'day' && S.t > 0 && S.t < 0.85;
   closedG.style.display = roadsShut || (S.mode === 'day' && S.t === 0) ? '' : 'none';
   ghosts.style.display = S.mode === 'move' ? '' : 'none';
@@ -149,6 +175,14 @@ for (const b of document.querySelectorAll('[data-rule]')) b.addEventListener('cl
   closedRoads(S.rule); draw();
 });
 $('ls-play').addEventListener('click', play);
+// the two small choices: how steep the throw, and what stands there (only what the file holds is offered)
+const bandSel = $('ls-band'), hSel = $('ls-h');
+for (const o of [...bandSel.options]) if (!D.bands.includes(o.value)) o.remove();
+for (const o of [...hSel.options]) if (!D.heights.includes(o.value)) o.remove();
+bandSel.value = S.band; hSel.value = S.h;
+bandSel.addEventListener('change', () => { stop(); S.band = bandSel.value; paintLight(); closedRoads(S.rule); draw(); });
+hSel.addEventListener('change', () => { S.h = hSel.value; paintLight(); draw(); });
+if (D.mock) $('ls-tag').hidden = false;   // the dev server's sketch says what it is
 
 // drag the pad: it snaps to the nearest place a pad can stand
 const toMap = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); return [W.x0 + q.x * U, W.y0 + W.size - q.y * U]; };

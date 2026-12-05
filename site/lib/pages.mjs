@@ -445,16 +445,40 @@ export function moonBasePlan() {
 export const moonBaseData = () => `<script type="application/json" id="mb-data">${JSON.stringify(moonBasePlan()).replace(/</g, '\\u003c')}</script>`;
 
 // ---------- F-84: Landing Safety ----------
-// Where a landing's low throw of sand and stones can reach, for each pad a visitor can pick: BACKEND's
-// site/data/landing_safety.json (from the ejecta map, B-125/B-129) when it exists, FRONTEND's marked stand-in
-// (site/data/mock/landing_safety.json, site/scripts/mock-landing-safety.py) until then. Inlined into the page.
-export function landingSafety() {
-  const real = join(SITE, 'data', 'landing_safety.json'), mock = join(SITE, 'data', 'mock', 'landing_safety.json');
-  const file = existsSync(real) ? real : mock, D = JSON.parse(readFileSync(file, 'utf8')), rel = relative(ROOT, file).split(sep).join('/');
+// Where a landing's throw of sand and stones can fly straight to, for each pad a visitor can pick: BACKEND's
+// data/site/landing_safety.json (E60, tools/atc/e60_site_data.py; keys in the README beside it). A build fails without
+// it; only the dev server falls back to FRONTEND's old marked sketch (site/data/mock/landing_safety.json), which the page
+// labels as such. The page gets a compact copy: pads inside the window, each grid packed as bits (base64), per band
+// (launch angles) and asset height, with what the page draws and says for each.
+const LS_REAL = join(ROOT, 'data', 'site', 'landing_safety.json'), LS_MOCK = join(SITE, 'data', 'mock', 'landing_safety.json');
+const packGrid = rows => { const t = rows.join(''), b = Buffer.alloc(Math.ceil(t.length / 8)); for (let i = 0; i < t.length; i++) if (t[i] === '1') b[i >> 3] |= 128 >> (i & 7); return b.toString('base64'); };
+export function landingSafety({ allowMock = !process.argv.includes('build') } = {}) {
+  const real = existsSync(LS_REAL);
+  if (!real && !allowMock) throw new Error('landingSafety: data/site/landing_safety.json is missing (E60, tools/atc/e60_site_data.py); the sketch is for the dev server only');
+  const file = real ? LS_REAL : LS_MOCK, D = JSON.parse(readFileSync(file, 'utf8')), rel = relative(ROOT, file).split(sep).join('/');
   if (D.format !== 'lunarhaul-landing-safety' || D.version !== 1) throw new Error(`landingSafety: ${rel} is not version 1 of the format`);
-  const n = D.window.n;
-  for (const p of D.pads) if (p.grid.length !== n || p.grid.some(r => r.length !== n || /[^01]/.test(r))) throw new Error(`landingSafety: ${rel} pad ${p.id}: the grid must be ${n} rows of ${n} 0s and 1s`);
-  if (!D.pads.some(p => p.id === 'PAD_A')) throw new Error(`landingSafety: ${rel} has no PAD_A (the page opens on it)`);
-  return { ...D, file: rel, src: D.mock ? `${rel}: a stand-in sketch until the full map is ready (${D.mock_note})` : rel };
+  if (!!D.mock === real) throw new Error(`landingSafety: ${rel} says mock: ${!!D.mock}`);
+  const n = D.window.n, check = (g, what) => { if (g.length !== n || g.some(r => r.length !== n || /[^01]/.test(r))) throw new Error(`landingSafety: ${rel} ${what}: the grid must be ${n} rows of ${n} 0s and 1s`); return packGrid(g); };
+  const bands = D.bands || ['0-3'], heights = (D.grid_heights_m || [2]).map(String), def = D.grid_default ? { band: D.grid_default.band, h: String(D.grid_default.height_m) } : { band: '0-3', h: '2' };
+  const pads = D.pads.filter(p => p.in_window !== false).map(p => {
+    const gbh = p.grid_by_band_height || { [def.band]: { [def.h]: p.grid } }, by = (k, one) => p[k] || { [def.band]: one };
+    const grids = {}; for (const b of bands) { grids[b] = {}; for (const h of heights) grids[b][h] = check(gbh[b][h] ?? gbh[b][Number(h).toFixed(1)], `pad ${p.id} ${b} ${h} m`); }
+    const watch = {}, watchN = {};
+    for (const b of bands) { const w = p.watch_points_by_band?.[b]; watch[b] = w ? w.to_lander_body_4m.map(q => q.slice(0, 2)) : p.watch_xy_m ? [p.watch_xy_m] : []; watchN[b] = w ? p.watch_point_counts_by_band[b].to_lander_body_4m : watch[b].length; }
+    return { id: p.id, xy_m: p.xy_m, pad_to_base_m: p.pad_to_base_m, grids, share: p.share_no_direct_path_within_1000m || null,
+      assets: by('assets_in_throw_by_band', p.assets_in_throw), roads: by('roads_closed_km_by_band', p.roads_closed_km),
+      // rovers come per band only where a road sample is out of the throw (none at 0-12); shelters: such samples, per band
+      rovers: Object.fromEntries(bands.map(b => [b, by('rovers_by_band', p.rovers)[b] || []])),
+      shelters: Object.fromEntries(bands.map(b => [b, p.shelter_point_counts_by_band?.[b]?.shelter_points ?? null])), watch, watchN };
+  });
+  if (!pads.some(p => p.id === 'PAD_A')) throw new Error(`landingSafety: ${rel} has no PAD_A (the page opens on it)`);
+  if (!bands.includes(def.band) || !heights.includes(def.h)) throw new Error(`landingSafety: ${rel}: the default view ${def.band} / ${def.h} m is not in the file`);
+  const sites = Object.fromEntries(Object.entries(D.sites).filter(([k]) => !/^PAD_/.test(k)));
+  const src = real ? `${rel} (from ${D.source.results}, model ${D.source.model}; ${D.source.registered_conditions})` : `${rel}: a stand-in sketch, not the ejecta map (${D.mock_note})`;
+  const offMap = D.pads.filter(p => p.in_window === false).map(p => p.xy_m);   // shown at the map's edge, not offered
+  return { mock: !real, file: rel, src, offMap, window: D.window, bands, heights, def, sites, asset_heights_m: D.asset_heights_m, roads: D.roads, pads,
+    notModelled: D.words?.not_modelled || [] };
 }
-export const landingData = () => `<script type="application/json" id="ls-data">${JSON.stringify(landingSafety()).replace(/</g, '\\u003c')}</script>`;
+export const landingData = () => `<script type="application/json" id="ls-data">${JSON.stringify(landingSafety()).replace(/</g, '\u003c')}</script>`;
+// the file's own list of what the map leaves out, at Details depth wherever the map's result is shown (README: words.not_modelled)
+export const landingNotModelled = () => { const L = landingSafety().notModelled; return L.length ? `<ul class="details-only ls-notmod">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };

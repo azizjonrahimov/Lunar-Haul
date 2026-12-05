@@ -6,9 +6,9 @@
 .ls-stage .stage-say { max-width: 20rem; }
 .ls-hill { opacity: 0.9; }
 .ls-outside { fill: rgba(7, 11, 20, 0.72); }
-.ls-roads polyline { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; stroke-linejoin: round; }
+.ls-roads path { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; stroke-linejoin: round; }
 .ls-km { fill: none; stroke: #ffd29a; stroke-width: 1.5; stroke-dasharray: 2 6; }
-.ls-closed line { stroke: #ff5a3c; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 6 5; }
+.ls-closed path { fill: none; stroke: #ff5a3c; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 6 5; }
 .ls-ghosts circle { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.5; stroke-dasharray: 3 3; cursor: pointer; }
 .ls-sites rect { fill: #0d1422; stroke: #edf1f7; stroke-width: 2; }
 .ls-sites .hit rect { fill: #FF8B3D; stroke: #fff; }
@@ -44,9 +44,19 @@
   .stage.instrument.ls-stage { display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; min-height: 0; }
   .ls-stage .stage-say { position: relative; left: auto; top: auto; max-width: none; margin: var(--s-3) var(--s-3) 0; }
   .stage.ls-stage > svg { position: relative; inset: auto; height: auto; aspect-ratio: 1; }
-  .ls-strip { position: static; width: auto; grid-template-columns: 1fr 1fr; border-radius: 0; border: 0; }
+  .ls-strip { position: static; width: auto; grid-template-columns: repeat(3, 1fr); border-radius: 0; border: 0; }
   .ls-key { position: static; width: auto; border-radius: 0; padding-top: 0; }
   /* the controls go first, like tabs over the map, so they sit on the first screen */
   .ls-fig { display: flex; flex-direction: column; }
   .ls-ctl { position: static; width: auto; order: -1; margin: 0 0 var(--s-2); }
 }
+/* the two small choices (throw, what stands there), and the low throw's watch places shown as rings */
+.ls-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-1); }
+.ls-pick label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-small); color: var(--ink-2); font-weight: 600; }
+.ls-pick select { font: inherit; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: .3rem .4rem; min-height: 2.25rem; }
+.ls-watch .ring-only { fill: none; stroke: #9fd3ff; stroke-width: 1.5; stroke-dasharray: 2 3; opacity: .8; }
+.ls-watch .ring-label { fill: #cfe8ff; font: 600 12px/1 var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 3px; }
+.ls-notmod { margin: 0; padding-left: 1.2em; color: var(--ink-2); font-size: var(--fs-small); }
+.ls-ghosts .off { fill: none; stroke-dasharray: 1 3; cursor: default; pointer-events: none; }
+.ls-strip > div { opacity: .72; }
+.ls-strip > div.on, .ls-strip > div:last-child { opacity: 1; }
