@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { picture } from './pictures.mjs';
 import { marked } from 'marked';
-import { num, esc, srcAttrs } from '../src/components/num.js';
+import { num, esc, srcAttrs, fmt } from '../src/components/num.js';
 import { NAV, FOOT } from './site-map.mjs';
 import { read as readChecks, COMPONENTS, COMPONENTS_6 } from '../src/verify/phase5.js';
 
@@ -371,7 +371,6 @@ export function findings(base) {
   if (!(stuck > 0)) throw new Error('findings: the rovers no longer get stuck at all; card 4 says they sometimes do');
   const n = (x, unit, digits) => num({ value: x.value, unit, flag: x.flag, digits, source: x.source });
   const card = ({ eyebrow, title, big, label, text, href, link, open, pic }) => `<li class="finding${open ? ' open' : ''}">${pic ? picture(pic) : ''}<p class="eyebrow">${eyebrow}</p><h3>${title}</h3>${big ? `<p><span class="big">${big}</span> <span class="label">${label}</span></p>` : ''}<p>${text}</p>${href ? `<a class="more" href="${base}${href}">${link}</a>` : ''}</li>`;
-  const later = 'We are running this study now. We will show what comes out, even if it fails.';
   return `<ul class="findings">${[
     card({ pic: 'sharing', eyebrow: '1 · Sharing', title: 'Sharing rovers gets urgent cargo there sooner', big: n(cut, '%', 0), label: 'less waiting', text: "When any free rover can take any owner's job, urgent cargo waits far less.", href: 'dispatch/', link: 'Cargo Dispatch' }),
     card({ pic: 'distance', eyebrow: '2 · Distance', title: 'Each kilometre to the landing pad costs time', big: n(km, '%', 0), label: 'longer wait per kilometre', text: 'Each extra kilometre adds about a third to the wait. But a pad too close sprays the base.', href: 'landing-safety/', link: 'Landing Safety' }),   // F-84 exists now (LEAD, 5 Dec)
@@ -379,7 +378,7 @@ export function findings(base) {
     card({ pic: 'hill', eyebrow: '3 · Hills', title: 'Can a hill do the work of a kilometre?', text: 'We asked if a hill could do the work of a kilometre. On this ground, mostly not. Near a pad, hills hide very little from the spray.', href: 'landing-safety/', link: 'Landing Safety' }),
     card({ pic: 'road', eyebrow: '4 · Road rules', title: 'Simple road rules stop rovers from crashing', big: num({ value: headOn.n, flag: 'Modelled', digits: 0, source: `${SRC}: "${headOn.title}": n (violations: ${headOn.violations})` }), label: 'head-on meetings, no rule broken', text: 'A few rules decide who goes first on a narrow road. Sometimes two rovers still wait for each other.', href: 'traffic/', link: 'Traffic Control' }),
     card({ pic: 'noearth', eyebrow: '5 · Without Earth', title: 'Rovers keep working when Earth is out of sight', text: 'Rovers pass messages hand to hand. Then the base needs no help through Earth, even in the darkest month.', href: 'communication/', link: 'Rover Communication' }),
-    card({ pic: 'fleet', eyebrow: '6 · Fleet', title: 'How many cargo rovers the Moon Base needs', text: `Year by year, as the base grows. ${later}`, open: true }),
+    card({ pic: 'fleet', eyebrow: '6 · Fleet', title: 'How many cargo rovers the Moon Base needs', text: fleetCard(), href: 'moon-base/', link: 'The Moon Base' }),   // F-96: E64, data/site/moon_base_runs.json
   ].join('')}</ul>`;
 }
 // the pad-distance figure: the studied distances, the urgent wait against the nearest one (the fit's % per km) and the
@@ -443,6 +442,101 @@ export function moonBasePlan() {
   return { mock: !!D.mock, asOf: D.as_of, phases, datesDiffer: D.dates_differ.text, datesSrc: D.dates_differ.sources.map(s => `${D.documents[s].title}, ${D.documents[s].date}: ${D.documents[s].url}`).join('; ') };
 }
 export const moonBaseData = () => `<script type="application/json" id="mb-data">${JSON.stringify(moonBasePlan()).replace(/</g, '\\u003c')}</script>`;
+
+// ---------- F-96: what the Moon Base runs found (E63, E64; BACKEND's data/site/moon_base_runs.json, B-129) ----------
+// Every number is read from the site file and leaves with its key as its source; small counts are written as words
+// ("two") and still open their source. The guards stop the build when the file no longer fits the sentences: sharing
+// ahead of owners alone in every phase, the marketplace never ahead of random allocation (LEAD: a result against our
+// own idea, shown plainly), Phase 1 needing one rover of any size, NASA's Phase 3 fleet about twice what is needed.
+const MBR_REL = 'data/site/moon_base_runs.json', MBR = join(ROOT, ...MBR_REL.split('/'));
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+export function moonBaseRuns(given = null) {   // given: the file's object, for the tests of the guards
+  if (!given && !existsSync(MBR)) throw new Error(`moonBaseRuns: ${MBR_REL} is missing (BACKEND: tools/moonbase/site_data.py write)`);
+  const D = given || JSON.parse(readFileSync(MBR, 'utf8'));
+  if (D.format !== 'lunarhaul-moon-base-runs' || D.version !== 1) throw new Error(`moonBaseRuns: ${MBR_REL} is not version 1 of the runs format`);
+  const packs = D.packs;
+  if (packs.map(p => `${p.id}:${p.phase}`).join() !== 'MB-1:1,MB-2:2,MB-3:3') throw new Error(`moonBaseRuns: ${MBR_REL} must hold MB-1 to MB-3, one per phase`);
+  const find = (list, what, f) => { const x = list.find(f); if (!x) throw new Error(`moonBaseRuns: ${MBR_REL} has no ${what}`); return x; };
+  const pair = (pack, b) => find(D.dispatch.pairs, `pair ${pack} marketplace - ${b}`, x => x.pack === pack && x.a === 'marketplace' && x.b === b);
+  const cell = (pack, rule) => find(D.dispatch.cells, `cell ${pack} ${rule}`, x => x.pack === pack && x.rule === rule);
+  const rows = D.fleet.how_many_haulers.rows, haul = (pack, kg) => find(rows, `haulers row ${pack} ${kg} kg`, r => r.pack === pack && r.payload_kg === kg);
+  if (!packs.every(p => pair(p.id, 'inhouse').reading === 'lower')) throw new Error('moonBaseRuns: sharing is no longer ahead of owners alone in every phase; rewrite "in all three phases"');
+  if (packs.some(p => pair(p.id, 'random').reading === 'lower')) throw new Error('moonBaseRuns: the marketplace is now ahead of random allocation in a phase; rewrite the finding against it');
+  if (!packs.some(p => pair(p.id, 'random').reading === 'higher')) throw new Error('moonBaseRuns: random allocation is no longer faster anywhere; rewrite "or a little faster"');
+  const L = D.limits.join(' '), idle = /idle (\d+) % of the year/.exec(L), urgent = /(\d+) to (\d+) urgent items/.exec(L);
+  if (!idle || !urgent || !/no radio layer, no road closures and no darkness rule/i.test(L)) throw new Error(`moonBaseRuns: ${MBR_REL} limits no longer say what the page says (idle share, urgent items a year, radio, closures, darkness)`);
+  if (!/^What more haulers buy is delay, not backlog/.test(D.fleet.notes[0] || '')) throw new Error('moonBaseRuns: the note "more haulers buy delay, not backlog" is gone; rewrite "more rovers shorten the wait"');
+  if (!rows.filter(r => r.pack === 'MB-1').every(r => r.haulers === 1)) throw new Error('moonBaseRuns: Phase 1 no longer needs one rover of any size; rewrite the card');
+  const need = haul('MB-3', 2000), big = haul('MB-3', 4000), nasa = packs[2].vehicles;
+  if (!need.haulers || !big.haulers || Math.abs(nasa / need.haulers - 2) > 0.25) throw new Error('moonBaseRuns: NASA\'s Phase 3 fleet is no longer about twice what the cargo needs; rewrite');
+  for (const r of rows) if ((r.haulers === null) !== (typeof r.set_aside_share === 'number')) throw new Error(`moonBaseRuns: ${r.pack} ${r.payload_kg} kg: a "never" needs its set-aside share, and only a "never"`);
+  return { D, packs, pair, cell, rows, haul, idle: +idle[1], urgent: [+urgent[1], +urgent[2]], need, big, nasa };
+}
+const E64 = 'from results/E64_fleet_sizing.json', E63 = 'from results/E63_moon_base.json';
+const count = (n, source, flag = 'Modelled') => { if (!(n in COUNT)) throw new Error(`count: no word for ${n}`); return `<span class="num"${srcAttrs(flag, source)}>${COUNT[n]}</span>`; };
+const haulSrc = r => `${MBR_REL}: fleet.how_many_haulers.rows, ${r.pack}, payload_kg ${r.payload_kg}: haulers, the smallest fleet whose waiting cargo does not grow and that lifts every item (${E64})`;
+const kgNum = kg => num({ value: kg, unit: 'kg', flag: 'Assumed', digits: 0, source: `${MBR_REL}: fleet.payloads_kg, the rover sizes the runs tried (${E64})` });
+const nasaNum = R => count(R.nasa, `${MBR_REL}: packs, MB-3: vehicles, from NASA's Phase 3 plan: ${moonBasePlan().phases[2].src.vehicles}`, 'Spec');
+// the Findings card "How many cargo rovers the Moon Base needs"
+export function fleetCard() {
+  const R = moonBaseRuns(), [p1, , p3] = R.packs, one = R.rows.find(r => r.pack === 'MB-1');
+  return `In ${p1.year} ${count(1, haulSrc(one))} rover of any size is enough. By ${p3.year} it takes ${count(R.need.haulers, haulSrc(R.need))} of ${kgNum(R.need.payload_kg)}. NASA plans ${nasaNum(R)}. ` +
+    'Our runs leave out radio, road closures and darkness.';   // F-82: Findings keeps its 350 words; the rest is on The Moon Base
+}
+// <!--@mbruns:key-->: dispatch (one honest line under Dispatch's comparison),
+// moonbase (The Moon Base: the section of what the runs found, with the table of rovers needed)
+export function mbRuns(key, base = '/') {
+  const R = moonBaseRuns();
+  if (key === 'dispatch') return `<p class="d-honest">On NASA's own plan for the Moon Base, the rule matters little. Our bidding did no better than handing each job to a random free rover. Sharing the rovers is what matters. <a href="${base}moon-base/">The Moon Base</a></p>`;
+  if (key !== 'moonbase') throw new Error(`mbRuns: no key ${key}`);
+  const { D, packs } = R, pct = s => `${Math.round(100 * s)} %`;
+  const idle = num({ value: R.idle, unit: '%', flag: 'Modelled', digits: 0, source: `${MBR_REL}: limits, the share of the year the vehicles stand idle, at least (${E63})` });
+  const urgent = R.urgent.map(v => num({ value: v, flag: 'Modelled', digits: 0, source: `${MBR_REL}: limits, urgent items a year on average, by pack and rule (${E63})` }));
+  const head = `<tr><th scope="col">Each rover lifts</th>${packs.map(p => `<th scope="col">Phase ${p.phase}<span class="mb-yr">${p.year}</span></th>`).join('')}</tr>`;
+  const body = D.fleet.payloads_kg.map(kg => `<tr><th scope="row">${kgNum(kg)}</th>${packs.map(p => {
+    const r = R.haul(p.id, kg);
+    return r.haulers === null ? `<td class="mb-never">never<span class="details-only"> (${pct(r.set_aside_share)} too heavy)</span></td>`
+      : `<td>${num({ value: r.haulers, flag: 'Modelled', digits: 0, source: haulSrc(r) })}</td>`;
+  }).join('')}</tr>`).join('');
+  const RULES = [['inhouse', "Each owner's own rovers"], ['random', 'A random free rover'], ['marketplace', 'Our bidding rule']];
+  const wait = RULES.map(([id, label]) => `<tr><th scope="row">${label}<span class="details-only"> (${esc((D.rules.find(r => r.id === id) || {}).label || id)})</span></th>${packs.map(p => {
+    const c = R.cell(p.id, id).urgent_delay_h;
+    return `<td>${num({ value: c.mean, unit: 'h', flag: 'Modelled', digits: 1, source: `${MBR_REL}: dispatch.cells, ${p.id}, ${id}: urgent_delay_h.mean (95 % interval ${c.lo} to ${c.hi} h; ${E63}, ${R.pair(p.id, id === 'marketplace' ? 'random' : id).seeds} seeds)` })}<span class="details-only mb-ci"> ${fmt(c.lo, 1)}–${fmt(c.hi, 1)}</span></td>`;
+  }).join('')}</tr>`).join('');
+  const parts = D.descriptions_not_tests.marketplace_parts;
+  const detail = [D.dispatch.finding_against_our_marketplace, D.dispatch.h20.plain, D.fleet.h21.plain, D.fleet.notes[0], D.fleet.notes[2], parts.what];
+  // the phase tiles: for each phase the fewest rovers of each size that is the smallest to need that many (2035: two of
+  // 2,000 kg or one of 4,000 kg); a phase that one rover of any size serves says so
+  const tile = p => {
+    const ok = R.rows.filter(r => r.pack === p.id && r.haulers !== null);
+    if (ok.length === D.fleet.payloads_kg.length && ok.every(r => r.haulers === 1)) return `${count(1, haulSrc(ok[0]))} of any size`;
+    const best = [], seen = new Set();
+    for (const r of [...ok].sort((x, y) => x.payload_kg - y.payload_kg)) if (!seen.has(r.haulers) && !best.some(b => b.haulers < r.haulers)) { seen.add(r.haulers); best.push(r); }
+    return best.map(r => `${count(r.haulers, haulSrc(r))} of ${kgNum(r.payload_kg)}`).join(' or ');
+  };
+  return `<section class="sec mb-runs" aria-labelledby="h-runs">
+    <h2 id="h-runs">What our runs found</h2>
+    <ul class="mb-found">
+      <li><b>Sharing helps.</b> Shared rovers got urgent cargo there sooner in every phase.</li>
+      <li><b>Our bidding rule did not.</b> A random free rover was as fast, or a little faster. The rovers sit idle over ${idle} of the year.</li>
+    </ul>
+    <h3 id="h-need">Rovers needed, with nothing left behind</h3>
+    <ul class="mb-tiles">${packs.map(p => `<li><b>${p.year}</b> <span>${tile(p)}</span></li>`).join('')}</ul>
+    <details class="deeper">
+      <summary>Go deeper: every rover size, the waits, the limits <span class="hint">two tables</span></summary>
+      <div class="deeper-body">
+        <div class="mb-need-wrap"><table class="mb-need" aria-describedby="h-need-say"><caption>Rovers needed in each phase, by what one rover lifts</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>
+        <p class="small mb-need-say" id="h-need-say">A fleet counts only if it moves every item. Never: some loads are too heavy even for two of these rovers together.</p>
+        <p>NASA plans ${nasaNum(R)} rovers in Phase 3, about twice what this cargo needs. More rovers shorten the wait; they do not move more cargo.</p>
+        <div class="mb-need-wrap"><table class="mb-wait"><caption>Hours urgent cargo waits, on average</caption><thead><tr><th scope="col">Who moves it</th>${packs.map(p => `<th scope="col">Phase ${p.phase}</th>`).join('')}</tr></thead><tbody>${wait}</tbody></table></div>
+        <p>The rovers are idle almost all year, so there is almost never a queue for a clever rule to sort. We switched off one part of our bidding rule at a time. No single part explains the hours it loses to the random pick. We do not know why yet.</p>
+        <p>These runs leave out radio, road closures and darkness. A year has only ${urgent[0]} to ${urgent[1]} urgent loads, so the numbers are rough. The cargo is the most we read in NASA's plan.</p>
+        <div class="details-only">${detail.map(s => `<p>${esc(s)}</p>`).join('')}<ul>${D.limits.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Source: ${MBR_REL} (${Object.values(D.sources).map(s => s.file).join(', ')}).</p></div>
+        <p><a href="${base}dispatch/">Cargo Dispatch</a> · <a href="${base}findings/">See all findings</a></p>
+      </div>
+    </details>
+  </section>`;
+}
 
 // ---------- F-84: Landing Safety ----------
 // Where a landing's throw of sand and stones can fly straight to, for each pad a visitor can pick: BACKEND's

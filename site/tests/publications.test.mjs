@@ -92,7 +92,7 @@ test('the article first, the extended report second; a paper without an article 
     if (!a) { assert.equal(read, '', id); assert.equal(figs, '', id); if (pdfFile(id)) assert.match(paperField(id, 'pdf'), />PDF, \d+ pages/, id); continue; }
     n++;
     assert.match(read, new RegExp(`href="<!--@base-->papers/${a.split('/').pop()}"[^>]*>Read the paper, \\d+ pages<`), id);
-    if (pdfFile(id)) { assert.match(paperField(id, 'pdf'), />Extended report, \d+ pages/, id); assert.ok(c.indexOf(`@paper:${id}:read`) < c.indexOf(`@paper:${id}:pdf`), `${id}: the article comes first`); }
+    if (pdfFile(id)) { assert.match(paperField(id, 'pdf'), /PDF, \d+ pages, [\d.]+ MB">Extended report</, id); assert.ok(c.indexOf(`@paper:${id}:read`) < c.indexOf(`@paper:${id}:pdf`), `${id}: the article comes first`); }
     assert.equal(paperField(id, 'version'), `version of ${pdfDate(join(ROOT, a))}`, `${id}: the date is the article's`);
     const f = paperFigures(id), all = articleFigures(id);
     assert.ok(f.length >= 2 && f.length <= 3, `${id}: ${f.length} figures`);

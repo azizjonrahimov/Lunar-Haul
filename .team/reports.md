@@ -13429,3 +13429,42 @@ e51_m4 135.6 s with the highest peak, 700 MB, e50_m4 488.4 s in two resumed chun
 530 MB). The 8x cell (e50_m8) waits for 1.5 GB; free memory was 0.57 to 1.14 GB all afternoon. Nothing is stamped.
 The full suite passes at this code: 73 files (347 + 240 + 205 + 71 by parts, the Moon Base files 26 after today's
 additions).
+
+**Small fix (15:38), LEAD 16:05:** `tools/moonbase/site_data.py` writes its sentences from the unrounded values of the results files; `data/site/moon_base_runs.json` rewritten: one line changed (Phase 3 against random now reads "+0.3 to +3.6"). `python tools/moonbase/site_data.py check` passes. To commit: those two files.
+
+## F-96 DONE and the Publications rebuild (P2, P3) 15:45
+**F-96, the Moon Base runs** (every number read from data/site/moon_base_runs.json at build time, each opening its key
+as its source; small counts are written as words and still open their source):
+- **The Moon Base** gets a section "What our runs found": "Sharing helps" (shared rovers got urgent cargo there sooner in
+  every phase) and "Our bidding rule did not" (a random free rover was as fast, or a little faster; the rovers sit idle
+  over 99 % of the year). Then "Rovers needed, with nothing left behind" as three phase tiles: 2028 one of any size;
+  2031 two of 1,500 kg or one of 2,000 kg; 2035 two of 2,000 kg or one of 4,000 kg. Its "Go deeper" holds the full
+  table by rover size ("never" where no fleet lifts everything; the share too heavy at Details depth), "NASA plans four
+  rovers in Phase 3, about twice what this cargo needs; more rovers shorten the wait, they do not move more cargo", the
+  hours urgent cargo waits (own rovers, random, our bidding rule, three phases), "no queue for a clever rule to sort",
+  "We switched off one part of our bidding rule at a time. No single part explains the hours it loses to the random pick.
+  We do not know why yet.", the limits in plain words, and at Details depth the file's finding, H20 and H21 sentences,
+  two notes, the three limits and the ablation note. No word like "wins".
+- **Findings**, card 6: "In 2028 one rover of any size is enough. By 2035 it takes two of 2,000 kg. NASA plans four.
+  Our runs leave out radio, road closures and darkness." It links The Moon Base; the "study running" text and the dashed
+  border are gone. A first version with more on the card was 374 visible words; this one is 338.
+- **Dispatch**, under the comparison: "On NASA's own plan for the Moon Base, the rule matters little. Our bidding did no
+  better than handing each job to a random free rover. Sharing the rovers is what matters."
+- **Guards** stop the build if the file stops fitting the words: sharing not ahead of owners alone in some phase, the
+  marketplace ahead of random anywhere, random faster nowhere, Phase 1 needing more than one rover, NASA's fleet no
+  longer about twice the need, the limit sentences or the delay-not-backlog note gone, a "never" without its share.
+- **First version too long**: the full table and limits on the page made The Moon Base 414 words (472 in the browser).
+  They went into the section's "Go deeper"; the page is now 274 words (329 in the browser), 2,256 px tall at 1366.
+**Publications**: P2 (29 pages) and P3 (30 pages) now link "Read the paper" first, with thumbnails and plain captions in
+site/content/paper-figures.json (P2: figures 3, 5, 6, the rules, the kinds of meeting, where the rules failed; P3:
+figures 1, 8, 12, inside a vehicle, the radio load, each owner alone and sharing; each figure looked at first). To stay
+within 350 words, "Extended report" now carries its page count in its tooltip, as it did its size, and the lead reads
+"Three papers are done. A fourth is coming." (348 words).
+**Checked**: site tests 173/173 (new tests/moon-base-runs.test.mjs: the tables against the file, the Simple-depth
+wording, the card's counts and sources, eight guards); budgets.py pages OK. Browser: The Moon Base, Findings, Dispatch
+and Publications at 1366 and 390, light and dark (Go deeper open, a P3 figure open large): no console error, no sideways
+scroll. The browser is stopped.
+**For LEAD to commit** (all mine): site/lib/pages.mjs, site/lib/papers.mjs, site/vite.config.js,
+site/moon-base/index.html, site/findings/index.html, site/dispatch/index.html, site/publications/index.html,
+site/src/moonbase/moonbase.css, site/src/dispatch/dispatch.css, site/content/paper-figures.json,
+site/tests/moon-base-runs.test.mjs (new), site/tests/papers.test.mjs, site/tests/publications.test.mjs.

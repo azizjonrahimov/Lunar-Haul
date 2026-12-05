@@ -50,3 +50,4 @@
 /* Details depth: the same job's minutes on the study's road list, and one line on what that is */
 .d-listed { margin-left: var(--s-2); color: var(--ink-3); font-size: var(--fs-small); white-space: nowrap; }
 .d-note { margin: var(--s-2) 0 0; max-width: var(--measure); }
+.d-honest { max-width: var(--measure); margin: var(--s-4) 0 0; }   /* F-96: one honest line under the comparison */

@@ -30,6 +30,25 @@
 .mb-range input { width: 100%; accent-color: var(--accent); min-height: 2rem; margin: 0; }
 .mb-ticks { display: flex; flex: 1 1 100%; width: 100%; gap: var(--s-2); justify-content: space-between; font-size: var(--fs-micro); font-weight: 700; color: var(--ink-2); }
 .mb-asof { max-width: 48rem; margin-top: var(--s-3); }
+/* F-96: what the runs found; the table of rovers needed (a fleet counts only when nothing is left behind) */
+.mb-runs > p, .mb-found { max-width: var(--measure); }
+.mb-found { padding-left: 1.2em; display: grid; gap: var(--s-2); }
+.mb-runs h3 { margin-top: var(--s-5); }
+.mb-need-wrap { max-width: 34rem; overflow-x: auto; }
+.mb-need, .mb-wait { font-variant-numeric: tabular-nums; }
+.mb-need td, .mb-need thead th:not(:first-child), .mb-wait td, .mb-wait thead th:not(:first-child) { text-align: right; }
+.mb-need td { font-size: var(--fs-body, 1rem); font-weight: 600; color: var(--ink); }
+.mb-need td.mb-never { font-weight: 400; color: var(--ink-2); font-style: italic; }
+.mb-yr { display: block; font-weight: 400; }
+.mb-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); max-width: 48rem; }
+.mb-tiles li { padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
+.mb-tiles b { display: block; font-size: var(--fs-small); color: var(--ink-2); font-weight: 600; }
+.mb-tiles span { font-weight: 600; color: var(--ink); }
+@media (max-width: 40em) { .mb-tiles { grid-template-columns: 1fr; } }
+.mb-need caption, .mb-wait caption { text-align: left; font-weight: 600; padding-bottom: var(--s-2); }
+.mb-ci { display: block; font-size: 0.85em; color: var(--ink-2); }
+.mb-need-say { max-width: var(--measure); margin-top: var(--s-2); }
+@media (max-width: 30em) { .mb-need th, .mb-need td, .mb-wait th, .mb-wait td { padding: var(--s-2); } }
 .mb-open { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
 .mb-open li { padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); }
 .mb-open a { text-decoration: none; color: var(--ink); }
