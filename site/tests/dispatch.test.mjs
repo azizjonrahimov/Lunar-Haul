@@ -49,13 +49,16 @@ test('the road file: every edge of the road list both ways, the engine\'s route 
 
 test('the line and its time are one road: a time is the drawn way\'s length over the speed', { skip }, () => {
   const d = dispatchRoads(), T = terrain(d);
-  for (const [a, b] of [['PAD_A', 'BASE'], ['ISRU', 'PAD_A'], ['CONSTR', 'PAD_A']]) {
+  for (const [a, b] of [['PAD_A', 'DEPOT'], ['ISRU', 'PAD_A'], ['CONSTR', 'PAD_A']]) {
     const line = T.line(a, b);
     assert.ok(Math.abs(len(line) / 1000 - T.km(a, b)) < 0.01 * T.km(a, b) + 0.002, `${a} -> ${b}: drawn ${len(line).toFixed(0)} m, timed ${(1000 * T.km(a, b)).toFixed(0)} m`);
     assert.ok(Math.hypot(line[0][0] - d.sites[a][0], line[0][1] - d.sites[a][1]) < 5 && Math.hypot(line.at(-1)[0] - d.sites[b][0], line.at(-1)[1] - d.sites[b][1]) < 5);
   }
-  const [r] = bids([{ id: 'X', at: 'PAD_A', speedKmh: 3, capacityKg: 300 }], { from: 'PAD_A', to: 'BASE', kg: 300 }, T);
-  assert.ok(Math.abs(r.hours - T.km('PAD_A', 'BASE') / 3) < 1e-12);
+  const [r] = bids([{ id: 'X', at: 'PAD_A', speedKmh: 3, capacityKg: 300 }], { from: 'PAD_A', to: 'DEPOT', kg: 300 }, T);
+  assert.ok(Math.abs(r.hours - T.km('PAD_A', 'DEPOT') / 3) < 1e-12);
+  // the job is one road: from the pad to the cargo depot, no place passed twice
+  assert.match(main, /const JOB = \{ from: 'PAD_A', to: 'DEPOT' \};/);
+  assert.deepEqual(T.path('PAD_A', 'DEPOT'), ['PAD_A', 'DEPOT']);
 });
 
 test('the study\'s road list never names another winner than the terrain routes, in every case the page can show', { skip }, () => {
@@ -66,7 +69,7 @@ test('the study\'s road list never names another winner than the terrain routes,
   const R = setup.map(r => ({ ...r, speedKmh: entry(r.id).speed_kmh.value, capacityKg: entry(r.id).capacity_kg.value }));
   let cases = 0;
   for (let mask = 0; mask < 8; mask++) for (const load of R) {
-    const rs = R.map((r, i) => ({ ...r, away: !!(mask & (1 << i)) })), job = { from: 'PAD_A', to: 'BASE', kg: load.capacityKg };
+    const rs = R.map((r, i) => ({ ...r, away: !!(mask & (1 << i)) })), job = { from: 'PAD_A', to: 'DEPOT', kg: load.capacityKg };
     const w = x => (x.find(a => a.wins) || {}).id;
     assert.equal(w(bids(rs, job, T)), w(bids(rs, job, L)), `load ${load.capacityKg} kg, away ${rs.filter(r => r.away).map(r => r.id)}`);
     cases++;

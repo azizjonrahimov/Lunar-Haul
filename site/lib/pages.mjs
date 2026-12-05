@@ -185,6 +185,18 @@ export function facts(name, as = 'cards') {
       { n: { value: drift[1] * 100, unit: '%', flag: 'Modelled', digits: 0, source: `${SRC}: test set, slow drift, the best of the five methods (${drift[0]}), share found` }, label: 'Share of slow drifts caught by the best of the five methods.', tone: 'caution' },
       { n: fa, label: 'False alarms a day, for each pair of rovers, once conditions changed. The target was one.', tone: 'bad' },
     ];
+  } else if (name === 'landing') {
+    // F-82e: the landing tables of the small lander (data/policies/outcomes_*.json, written by lunarsim.lander.evaluate):
+    // the classic autopilot against the best learned pilot, the one the Landing Simulator offers first
+    const read = id => { const f = `data/policies/outcomes_${id}.json`, d = JSON.parse(readFileSync(join(ROOT, f), 'utf8')); return { f, n: d.n, ok: d.episodes.filter(e => e.ok).length }; };
+    const classic = read('classical_CLPS'), learned = read('lander_CLPS_bc_v3_s0');
+    if (classic.n !== learned.n) throw new Error('facts landing: the two pilots no longer flew the same number of landings; rewrite the text');
+    if (learned.ok >= classic.ok) throw new Error('facts landing: the learned pilot now lands at least as often as the classic autopilot; rewrite the page');
+    items = [
+      { n: { value: classic.n, flag: 'Modelled', digits: 0, source: `${classic.f}: n (the same starts for every pilot)` }, label: 'Landings each pilot flew, all from the same starts.' },
+      { n: { value: classic.ok, flag: 'Modelled', digits: 0, source: `${classic.f}: episodes that met every touchdown limit` }, label: 'Safe landings by the classic autopilot.', tone: 'good' },
+      { n: { value: learned.ok, flag: 'Modelled', digits: 0, source: `${learned.f}: episodes that met every touchdown limit` }, label: 'Safe landings by the best learned pilot.', tone: 'caution' },
+    ];
   } else throw new Error(`facts: no set named ${name}`);
   if (items.length > 3) throw new Error(`facts ${name}: at most three numbers on a page`);
   // <!--@counts:name-->: the same numbers as a counts row under the hero text (big plain numbers, short labels)

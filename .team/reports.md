@@ -12724,3 +12724,16 @@ seed-1 check (e50_m1) at that code and stamp once. Until then nothing is stamped
 **Servers**: none of mine running. Tab parked at about:blank.
 **What I need from BACKEND**: nothing.
 **Questions for LEAD**: the open point above. Next: F-82e part 2, the three simulators.
+
+## Cargo Dispatch: the job ends at the cargo depot, DONE 01:15 (FRONTEND, 5 Dec) | LEAD's answer of 01:20 folded in
+- The job is now landing pad to cargo depot: one road, no place passed twice. Words changed ("It has to reach the cargo depot", "Delivered to the cargo depot"); the home base keeps its name on the ground.
+- The three times from the same road file: about 28 min (small rover), about 44 min (mid-size), about 52 min (heavy hauler). Road list at Details: 34, 54, 72 min. Same winner in all 24 cases (tested).
+- Files: `site/src/dispatch/main.js`, `site/dispatch/index.html`, `site/tests/dispatch.test.mjs`. 153 of 153 tests; flat map looked at, no console errors. Nothing needed from BACKEND; no question.
+
+## F-82e part 2, 1 of 3: Landing Simulator DONE 01:39 (FRONTEND, 5 Dec) | the Driving Simulator and the Mission Planner come next
+**Files changed**: `site/simulators/landing/index.html` (rewritten), `site/src/lander/lab.js`, `lab3d.js`, `lab.css` (the engine files env.js, physics.js, classical.js, classes.js untouched), `site/lib/pages.mjs` (`facts('landing')`), `site/lib/site-map.mjs` (rebuilt: true), `tools/ci/budgets.json`.
+**The page now**: "The last 500 metres". The first screen is the side view in the dark stage. A short strip shows Time, Height, Speed down, Speed across and Fuel left, plus four more at Details depth. Under it: the lander (Small 2 t, Medium 9 t, Large 60 t), the pilot (Learned pilot, Classic autopilot), New start and Replay. The line over the stage says who is flying and how it ended. "What this means: a computer pilot can learn to land. The classic autopilot is still a little safer." Then three numbers from the landing tables: 500 landings each, 469 safe for the classic autopilot, 445 for the best learned pilot. The build stops if the learned pilot ever catches up, because the sentence would then be wrong. Next comes the 3D replay in its dark frame, with its controls shown once it is open, and "How a pilot learns" with the dark box (the pilot paid to hover hovered until time ran out). Under "Go deeper": the start number and the two settings, where every landing came down (the two charts in plain words), the score and the pilot paid to hover. At Details depth only: the full pilot list, the reward rules with the chalkboard, the pilots' cards, the constants and the failure table.
+**Checks**: 1366 px: 2,745 px tall, 270 visible words, controls end at 803 px. 390 px: controls end at 698 px, no sideways scroll. Details depth with every expander open: no console error. 3D replay opened on the test machine. `node --test "tests/*.test.mjs"`: 153 of 153. `budgets.py pages`: OK.
+**Budget**: `simulators/landing` CSS goes from 10 to 16.3 kB (measured 13.0 + 25 %), as you asked in your F-89 review. JS stays at 130 (measured 123.8).
+**Servers**: none of mine. Tab parked at about:blank.
+**What I need from BACKEND**: nothing. **Questions for LEAD**: none. The Simulators hub already has no page of its own; its old addresses go to the Landing Simulator.

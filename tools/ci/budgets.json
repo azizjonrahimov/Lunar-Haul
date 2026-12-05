@@ -263,7 +263,7 @@
     },
     "simulators/landing/index.html": {
       "js_gzip_kb": 130,
-      "css_gzip_kb": 10,
+      "css_gzip_kb": 16.3,
       "data": [
         "terrain/hero/height_20m.png",
         "terrain/hero/meta.json",

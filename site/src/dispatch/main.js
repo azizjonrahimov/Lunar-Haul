@@ -1,5 +1,5 @@
 // Cargo Dispatch (F-82): "Which rover takes the job?" One load waits at the landing pad; three rovers answer with the
-// time each needs to bring it to the base; the fastest one that can carry it wins. The visitor picks the load, takes the
+// time each needs to bring it to the cargo depot; the fastest one that can carry it wins. The visitor picks the load, takes the
 // winner away and sends the rover. Every number that drives the picture comes from two data files: the base's roads
 // (dispatch/roads.json, cut by the build from the scene package: lib/dispatch-data.mjs) and each rover's speed and load
 // limit (lunarsim/catalog-v1.json). Where the three rovers stand at the start is the scene's setup, written here.
@@ -22,15 +22,16 @@ const NS = 'http://www.w3.org/2000/svg';
 const el = (name, attrs = {}, ...kids) => { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// the scene: a load from the landing pad to the base; where each rover happens to stand
-const JOB = { from: 'PAD_A', to: 'BASE' };
+// the scene: a load from the landing pad to the cargo depot (LEAD, 5 Dec: cargo goes to a depot first, and that is one road
+// with no doubling back; on the terrain the road passes the home base on its way); where each rover happens to stand
+const JOB = { from: 'PAD_A', to: 'DEPOT' };
 const ROVERS = [
   { id: 'MICRO', name: 'Small rover', at: 'PAD_A', where: 'at the landing pad', colour: TRIO[0] },
   { id: 'LTV', name: 'Mid-size rover', at: 'ISRU', where: 'at the oxygen plant', colour: TRIO[1] },
   { id: 'HAUL', name: 'Heavy hauler', at: 'CONSTR', where: 'at the building site', colour: TRIO[2] },
 ];
 const LOADS = [['MICRO', 'Small box'], ['LTV', 'Fuel tank'], ['HAUL', 'Big machine']];   // each as heavy as that rover's limit
-const TOUCHED = new Set([JOB.from, JOB.to, 'DEPOT', ...ROVERS.map(r => r.at)]);   // every place a rover or the route touches gets its name (the road from the pad runs by the cargo depot)
+const TOUCHED = new Set([JOB.from, JOB.to, 'BASE', ...ROVERS.map(r => r.at)]);   // every place a rover or the route touches gets its name (the road from the pad passes the home base)
 const SRC = "Worked out in this page: the length of the terrain route drawn here (the scene package's roads, data/scenes/P2/scene.json) divided by the rover's speed in lunarsim/catalog-v1.json";
 const SRC_LIST = "Worked out in this page: the distance in the study's road list (data/site_graph.json) divided by the rover's speed in lunarsim/catalog-v1.json";
 
@@ -98,7 +99,7 @@ function update() {
   if (view) {   // 3D: the rovers wait at their places; the answers come with the film
     view.reset({ away: rovers.filter(r => r.away).map(r => r.id) }); clock.hidden = true;
     say.textContent = `A ${LOADS[loadIdx][1].toLowerCase()} waits at the landing pad. Press Send it to ask the rovers.`;
-  } else say.textContent = win ? `The ${name(win.id)} wins. It can have the load at the base in ${about(win.hours)}.`
+  } else say.textContent = win ? `The ${name(win.id)} wins. It can have the load at the cargo depot in ${about(win.hours)}.`
     : 'No free rover can carry this load. The job waits until one comes back.';
   list.innerHTML = rovers.map((r, i) => {
     const a = answers[i];
@@ -113,7 +114,7 @@ function update() {
   busyBtn.disabled = !win && !anyAway;
 }
 
-// drive the winner along its road to the pad and on to the base (about six seconds; a cut under reduced motion)
+// drive the winner along its road to the pad and on to the cargo depot (about six seconds; a cut under reduced motion)
 function send() {
   const win = answers.find(a => a.wins);
   if (view) { film(); return; }
@@ -130,7 +131,7 @@ function send() {
     g.setAttribute('transform', `translate(${x}, ${y})`);
     if (d >= upTo) { crate.setAttribute('x', x - 6.5); crate.setAttribute('y', y - 22); }
   };
-  const done = () => { frame(total); say.textContent = `Delivered by way of the cargo depot. On the Moon that drive takes ${about(win.hours)}.`; };
+  const done = () => { frame(total); say.textContent = `Delivered to the cargo depot. On the Moon that drive takes ${about(win.hours)}.`; };
   g.querySelector('.d-bid').textContent = 'on the way';
   say.textContent = `The ${r.name.toLowerCase()} is on its way.`;
   if (reduced()) { done(); return; }
@@ -156,7 +157,7 @@ async function film() {
         : step === 'none' ? 'No free rover can carry this load. The job waits until one comes back.'
         : step === 'win' ? `The ${name(win.id)} is fastest, so it wins the job.`
         : step === 'drive' ? `The ${name(win.id)} drives to the pad and picks up the load.`
-        : `Delivered by way of the cargo depot. On the Moon that drive takes ${about(win.hours)}.`;
+        : `Delivered to the cargo depot. On the Moon that drive takes ${about(win.hours)}.`;
     },
     clock(f) { clock.hidden = false; clock.textContent = `Moon time: ${duration(f * win.hours)}`; },
   });
