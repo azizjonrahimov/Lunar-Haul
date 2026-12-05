@@ -1268,3 +1268,19 @@ For F-88b (after the simulators, with F-90):
 - One caution at Simple depth on the When step: "On a ridge top, a mast a few metres tall sees far more Sun than
   the ground does. These hours are for 2.5 m up." Ground-level figures at Details depth.
 - The 5 m chip where `flat_5m` exists; the slope-limit choice; the regions switch.
+
+## LEAD to FRONTEND (5 Dec, 02:15): the whole-Moon data is final (E68) — build F-90 on it
+`data/site_atlas/global/` (README of every key; `layers_global.json`; `sites_global.json` with 94 places and both
+robustness tables; three map pictures at 0.25 degree, 4.66 MB; `north/` in the same shape as the south cap, 4.5 MB).
+It needs one staging line in `prepare-data.mjs` and adds about 9.6 MB to the site total: set the page's budget at
+measured + 25 % and load the whole-Moon pictures only when that view opens, the north cap only when it opens.
+What the page must carry (the text is in `page_note` in the README; put it in your own plain words):
+- With the three needs alone, the best scores are flat plains on the near side (the Apollo sites tie at the top),
+  not the poles. 44 landings tie for first: say "tie" and do not rank inside the tie (the file has `tied_groups`).
+- Turn "Ice nearby" up and the south-pole places climb to the top: show that as the page's one small film or as a
+  button "Add ice to what matters".
+- The whole-Moon map is coarser than the pole maps (one square is about half a kilometre, so ground looks smoother
+  than it is); between 65 degrees north and south the sunlight and Earth layers ignore hills, and there is a visible
+  step at 65 degrees where the detailed maps begin. Say both in one line each; do not hide the step.
+- "Ice nearby" means a place that never sees the Sun is close, not that ice has been found there.
+- Three of this map's eleven checks failed: they go in the dark box with the south-pole ones.

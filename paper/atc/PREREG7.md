@@ -93,6 +93,15 @@ particle reach this place"; it does not say how much damage it would do.
   two versions of every ranking and robustness table: "all five" and "confirmed only". When the primary sources
   have been read (research note 13), each point is confirmed or moves to the comparison with the reference's table
   only. Reason: the comparison with the published reference needs the same five points. E67 stays descriptive.
+- 5 December 2026, E68 (the whole-Moon atlas), recorded from the results file's `departures_from_the_registration`:
+  (a) the "ice nearby" layer counts permanently shadowed pixels only at and poleward of 65 degrees, decided after the
+  first ice picture showed four lobes from the square maps' corners and before any place value existed; (b) the web
+  pictures are 0.25 degree (the computing grid is 0.125) for the page budget; (c) three of E68's eleven checks fail
+  and stay in the file as they are: a step of about 6 points in sunlight and Earth view at 65 degrees where the
+  published maps meet the smooth-Moon values, one crest point where the map and a skyline count differ by 11
+  points, and a rounding tolerance of 1e-6 that 32-bit storage misses at 2.6e-6. No tolerance was changed.
+- 5 December 2026, E67: twelve checks were run; four were not blind (values seen before the tolerance was written)
+  and the file says which. Five fail and stay in the file as they are.
 
 ## 8. Addition of 4 December 2026 (evening), before any Phase 7 run: E67, the south-pole site atlas
 E67 is descriptive. It has no hypothesis and decides nothing in sections 4 and 5. Fixed before the first run:
