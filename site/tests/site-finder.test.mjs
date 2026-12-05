@@ -70,9 +70,31 @@ test('the 16-bit height picture is read whole (its heights at the points match t
 
 test('the built page: staged data is the real data; the numbers written in the page are the data\'s', { skip: !existsSync(join(DIST, 'site-finder', 'index.html')) && 'site/dist is not built' }, () => {
   const html = readFileSync(join(DIST, 'site-finder', 'index.html'), 'utf8');
-  for (const f of ['sites.json', 'layers.json', ...Object.keys(layers.files)]) assert.ok(readFileSync(join(DIST, 'site_atlas', f)).equals(readFileSync(join(ATLAS, f))), `${f} in the built site is not data/site_atlas/${f}`);
+  // the south cap is drawn from the light pictures; its full-size cut-1 pictures stay out of the site (F-88b), the heights stay in
+  for (const f of ['sites.json', 'layers.json', 'height_u16.png', ...Object.keys(layers.light.files)]) assert.ok(readFileSync(join(DIST, 'site_atlas', f)).equals(readFileSync(join(ATLAS, f))), `${f} in the built site is not data/site_atlas/${f}`);
+  for (const f of Object.keys(layers.files).filter(f => f !== 'height_u16.png')) assert.ok(!existsSync(join(DIST, 'site_atlas', f)), `${f} should not be in the built site`);
+  const lightChannels = Object.values(layers.light.files).flatMap(f => f.channels);
+  for (const c of ['flat_5', 'flat_8', 'flat_10', 'flat_15', 'sun', 'earth', 'hillshade', 'has_data']) assert.ok(lightChannels.includes(c), `the light pictures hold ${c}`);
   const big = [...html.matchAll(/<li><span class="big">([^<]+)<\/span><span class="label">/g)].map(m => m[1]);
   assert.deepEqual(big, [String(sites.points.filter(p => p.ranked).length), String(sites.when.months), sites.robustness.points.scenarios.toLocaleString('en-US')]);
   assert.match(html, /NEURON Lunar Navigator<\/a> by Ahmet Duyar/, 'the credit to the idea\'s author');
   assert.doesNotMatch(html, /mock|sample data/i);
+});
+
+test('F-88b: the dark box names exactly the south checks that failed, with their numbers; the page lists all twelve', () => {
+  const E = JSON.parse(readFileSync(join(ROOT, 'results', 'E67_site_atlas.json'), 'utf8')), C = Object.fromEntries(E.checks.map(c => [c.id, c]));
+  const html = readFileSync(join(import.meta.dirname, '..', 'site-finder', 'index.html'), 'utf8'), tpl = html.match(/<template id="sf-e67-failed">([\s\S]*?)<\/template>/)[1];
+  const failed = E.checks.filter(c => c.pass === false).map(c => c.id).sort();
+  assert.deepEqual([...tpl.matchAll(/data-check="([^"]+)"/g)].flatMap(m => m[1].split(' ')).sort(), failed);
+  assert.deepEqual(failed, [...sites.checks_summary.failed].sort(), 'sites.json and the checks file agree');
+  assert.equal(sites.checks.length, 12); assert.match(html, /Twelve checks/);
+  const base = sites.points.find(p => p.ranked === false), sp = read(base.when.file).share_pct;
+  assert.match(tpl, new RegExp(`${Math.round(sp.sun_any_part_0m)}&nbsp;% of the hours at ground level and ${Math.round(sp.sun_any_part_2m)}&nbsp;% two metres up`));
+  assert.match(tpl, new RegExp(`by up to ${Math.round(Math.max(C['1_sun_named'].largest_abs_difference, C['2_earth_named'].largest_abs_difference))} points`));
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  assert.match(tpl, new RegExp(`the ${words[C['7_inside_outside'].regions_used.length]} regions we hold`)); assert.equal(C['7_inside_outside'].regions_missing.length, 1);
+  assert.match(tpl, new RegExp(`At Haworth, our flat ground is ${Math.round(Math.abs(C['9_table4'].points.haworth.difference.flat))} points below`));
+  assert.ok(Object.entries(C['9_table4'].points).every(([id, p]) => p.agrees || id === 'haworth'), 'Haworth is the one that does not agree');
+  const t10 = C['10_earth_map_published'];
+  assert.match(tpl, new RegExp(`at ${t10.b_within_2_5 ?? t10['b_within_2.5']} spots`)); assert.match(tpl, new RegExp(`within ${Math.ceil(t10.b_largest_abs_difference)} points`));
 });

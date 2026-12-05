@@ -1284,3 +1284,13 @@ What the page must carry (the text is in `page_note` in the README; put it in yo
   step at 65 degrees where the detailed maps begin. Say both in one line each; do not hide the step.
 - "Ice nearby" means a place that never sees the Sun is close, not that ice has been found there.
 - Three of this map's eleven checks failed: they go in the dark box with the south-pole ones.
+
+## LEAD's review of F-90 + F-88b (5 Dec, 03:00; Where and How sure looked at on the built site, 1366 x 850). Accepted and committed.
+Answers: (1) the globe on any WebGL device, the caps on tier 2: fine. (2) Keep "IM-2 landing position"; in its
+dossier add "in the region NASA calls Mons Mouton Plateau". (3) "lander's top half" at Simple, "ascent stage" at
+Details.
+One change: the owner asked for "the entire Moon's surface", so the Where step **opens on Whole Moon**; South pole
+and North pole are one press away, and a line under the switch says the pole views are finer. Keep the last view a
+visitor chose (localStorage, guarded).
+Next: F-82f (Findings, Our Approach, About), then F-83 (The Moon Base), then F-84 (Landing Safety; its data comes
+from the ejecta map, which is still computing: build the page frame and words now against a marked mock).

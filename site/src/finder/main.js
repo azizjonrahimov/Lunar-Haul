@@ -1,8 +1,12 @@
 // Base Site Finder (F-88): five steps on one page (Start, Where, When, How sure, Sources) over BACKEND's south-pole
 // site atlas (public/site_atlas, from data/site_atlas). The map is a flat picture first; on a graphics card of tier 2
 // or better, with motion allowed, it becomes a 3D dome by itself (cap3d.js, loaded only then).
+// F-90: the Where step has three views of the same instruments: the whole Moon (a globe, globe.js, over the global
+// atlas in site_atlas/global/), the south pole (as before) and the north pole (site_atlas/global/north/, the same
+// shape as the south cap). Each view loads its pictures only when it opens. A fourth need, "ice nearby", starts at 0;
+// the slope limit can be 5, 8, 10 or 15 degrees. Places whose scores agree to a tenth of a point share a rank (a tie).
 import './finder.css';
-import { score, rank, grid, states, monthSpan, runs, count, STATES, slopeBins, days, pct, inHundred, dateAt, png16, RAMPS } from './core.js';
+import { score, tiers, grid, gridEq, latLon, mapXY, latLonNorth, mapXYNorth, states, monthSpan, runs, count, STATES, slopeBins, days, pct, inHundred, dateAt, png16, RAMPS } from './core.js';
 
 const BASE = import.meta.env.BASE_URL, DATA = BASE + 'site_atlas/';
 const $ = id => document.getElementById(id);
@@ -23,14 +27,59 @@ const STEPS = ['start', 'where', 'when', 'sure', 'sources'];
 const LAYERS = [['flat', 'Flat ground', 'too steep', 'flat', 'Green ground is flat enough to land on. Orange ground is too steep.'],
   ['sun', 'Sunlight', 'dark', 'sunny', 'Bright ground gets the most sunlight. Dark ground gets little or none.'],
   ['earth', 'Can see Earth', 'no view', 'clear view', 'Pale blue ground can see Earth most of the time. Dark ground cannot.'],
-  ['score', 'Score', 'low', 'high', 'Bright ground does best on all three needs, with the weights you set.']];
-const S = { step: 'start', layer: 'flat', w: [4, 3, 3], sel: null, month: 0, mode: 'all', one: null };
-let sites, layers, G, L = null, cap = null, mapLoading = null, grey = null;
+  ['ice', 'Ice nearby', 'far', 'close', 'Pale ground is close to a crater floor the Sun never reaches.'],
+  ['score', 'Score', 'low', 'high', 'Bright ground does best on what matters, with the weights you set.']];
+const S = { step: 'start', view: 'south', which: 'places', layer: 'flat', w: [4, 3, 3, 0], limit: '8', sel: null, tie: null, pick: null, month: 0, mode: 'all', one: null };
+// the three views; each fills in layers, G (its grid), L (its channels by name), colour (its picture), gl (its 3D view)
+const VIEWS = {
+  moon: { id: 'moon', dir: 'global/', file: 'layers_global.json', kind: 'globe', canvas: 'sf-gl-moon', name: 'Whole Moon' },
+  south: { id: 'south', dir: '', file: 'layers.json', kind: 'cap', canvas: 'sf-gl', name: 'South pole' },
+  north: { id: 'north', dir: 'global/north/', file: 'layers.json', kind: 'cap', canvas: 'sf-gl-north', name: 'North pole' },
+};
+for (const v of Object.values(VIEWS)) Object.assign(v, { layers: null, G: null, L: {}, files: {}, colour: null, gl: null, ready: null, tried3d: false });
+const SOUTH = VIEWS.south, MOON = VIEWS.moon, V = () => VIEWS[S.view];
+let sites, GS = null, gsLoading = null, tierInfo = null;
 const whenCache = new Map();
-const point = id => sites.points.find(p => p.id === id) || sites.landings.find(p => p.id === id);
+const point = id => sites.points.find(p => p.id === id) || sites.landings.find(p => p.id === id) || regions().find(p => p.id === id) || (GS && GS.all.find(p => p.id === id));
+// F-88b: NASA's landing regions as a second list at the south pole (sites.json regions_table, with each region's flat
+// share at every slope limit and its centre from sites.json regions); a region's marks are averages over its whole box
+let regionList = null;
+function regions() {
+  if (!regionList && sites) regionList = sites.regions_table.map(r => {
+    const g = sites.regions.find(x => x.id === r.id), flat = g && typeof g.flat === 'object' ? g.flat : { 5: r.flat, 8: r.flat, 10: r.flat, 15: r.flat };
+    return { ...r, id: 'rg_' + r.id, kind: 'nasa region', flat, xy_m: g ? mapXY(g.centre.lat, g.centre.lon) : null, size_km: g?.size_km };
+  });
+  return regionList || [];
+}
 const ours = p => p.ranked === false;
 const short = p => (ours(p) ? 'Our base' : p.name);
 const when = async id => { if (!whenCache.has(id)) whenCache.set(id, json(`when/${id}.json`).then(w => ({ ...w, st: states(w) }))); return whenCache.get(id); };
+// plain names on the page: the data's short name where it has one, and plain words for the parts a lander left behind;
+// the full name stays in p.full_name (shown at Details depth)
+const PLAIN = [[/ LM descent stage$/, ' lander'], [/ LM ascent stage$/, " lander's top half"], [/ S-IVB$/, ' rocket stage'], [/ subsatellite$/, ' small satellite'], [/Chandraya'an/, 'Chandrayaan']];
+function plainNames(list, short = {}) {
+  for (const p of list) { if (p.full_name) continue; p.full_name = p.name; let n = short[p.id] || p.short_name || p.name; for (const [a, b] of PLAIN) n = n.replace(a, b); p.name = n; if (p.what && n !== p.full_name) p.what = p.what.split(p.full_name).join(n); }
+}
+const named = p => !!p.when || p.named === true;   // a dossier: the places with hour-by-hour data and the whole-Moon list's named places
+const isLanding = p => p.kind === 'landing' || (!!p.date && !p.rank_probability && !ours(p));
+
+// the whole-Moon places (sites_global.json): every place once; the north cap's own list; ice for the south places
+function globalSites() {
+  if (!gsLoading) gsLoading = json('global/sites_global.json').then(g => {
+    g.all = [...g.points, ...g.regions, ...g.landings];
+    plainNames(g.all, Object.fromEntries(sites.points.map(p => ['pt_' + p.id, p.name])));
+    g.northList = g.all.filter(p => p.lat >= 75).map(p => Object.assign(p, { xy_n: mapXYNorth(p.lat, p.lon) })).filter(p => p.xy_n.every(v => Math.abs(v) < 304000));   // on the north map's square
+    for (const p of sites.points) { const q = g.points.find(x => x.id === 'pt_' + p.id); if (q) p.ice = q.ice; }
+    GS = g; return g;
+  });
+  return gsLoading;
+}
+function places(id = S.view) {   // the pins of a view
+  if (id === 'south') return S.which === 'regions' ? regions() : [...sites.points, ...sites.landings.filter(l => !l.same_as_point)];
+  if (!GS) return null;
+  return id === 'north' ? GS.northList : GS.all;
+}
+function ranked(id = S.view) { return id === 'south' ? (S.which === 'regions' ? regions() : sites.points.filter(p => p.ranked)) : places(id); }
 
 // ---------------------------------------------------------------- steps
 function go(step, { push = true, focus = true } = {}) {
@@ -49,12 +98,12 @@ addEventListener('popstate', () => go(location.hash.slice(1) || 'start', { push:
 
 // ---------------------------------------------------------------- Start
 function renderStart() {
-  const ranked = sites.points.filter(p => p.ranked), best = [...ranked].sort((a, b) => b.rank_probability[0] - a.rank_probability[0])[0];
+  const rk = sites.points.filter(p => p.ranked), best = [...rk].sort((a, b) => b.rank_probability[0] - a.rank_probability[0])[0];
   const big = (v, label) => el('li', {}, el('span', { class: 'big', text: v }), el('span', { class: 'label', text: label }));
-  $('sf-counts').replaceChildren(big(String(ranked.length), 'places compared'), big(String(sites.when.months), 'months, hour by hour'),
+  $('sf-counts').replaceChildren(big(String(rk.length), 'places near the south pole, hour by hour'), big(String(sites.when.months), 'months on the Moon'),
     big(sites.robustness.points.scenarios.toLocaleString('en-US'), 'ways of weighing the three needs'));
   const fact = (tone, v, u, label) => el('li', { class: 'fact', 'data-tone': tone }, el('span', { class: 'big' }, el('span', { class: 'v', text: v }), u ? el('span', { class: 'u', text: ' ' + u }) : null), el('span', { class: 'label', text: label }));
-  const worst = [...ranked].sort((a, b) => a.when.both_pct - b.when.both_pct)[0], night = best.when.longest_night_h.hours;
+  const worst = [...rk].sort((a, b) => a.when.both_pct - b.when.both_pct)[0], night = best.when.longest_night_h.hours;
   $('sf-facts').replaceChildren(
     fact('good', String(Math.round(best.rank_probability[0] * 100)), 'in 100', `How often ${best.name} came first when we weighed the three needs in many ways.`),
     fact('caution', String(Math.round(night / 24)), 'days', `The longest night at ${best.name} in these twelve months. A base must store power for it.`),
@@ -62,41 +111,119 @@ function renderStart() {
 }
 
 // ---------------------------------------------------------------- Where: the list, the card, the sliders
+const ROWS = { moon: 8, north: 12, south: 12 };
+let shownTiers = [];
+const noun = () => (S.view === 'south' && S.which === 'regions' ? 'regions' : 'places');
 function renderRank() {
-  const r = rank(sites.points, S.w), base = sites.points.find(ours), any = S.w.some(v => v > 0);
-  const row = (p, n, s) => el('li', {}, el('button', { type: 'button', class: 'sf-row', 'data-id': p.id, 'aria-pressed': String(S.sel === p.id) },
-    el('span', { class: 'n', text: n }), el('span', { class: 'name', text: ours(p) ? 'Our base' : p.name }),
+  const list = ranked(), any = S.w.some(v => v > 0);
+  if (!list) { $('sf-rank').replaceChildren(); $('sf-best').textContent = 'Loading the places.'; return; }
+  const t = tiers(list, S.w, S.limit); shownTiers = t.slice(0, ROWS[S.view]);
+  const row = (p, n, s) => el('li', {}, el('button', { type: 'button', class: 'sf-row', 'data-id': p.id, 'aria-pressed': String(S.sel === p.id && !S.tie) },
+    el('span', { class: 'n', text: n }), el('span', { class: 'name', text: short(p) }),
     el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${s.toFixed(1)}%` })), el('span', { class: 's', text: String(Math.round(s)) })));
-  $('sf-rank').replaceChildren(...r.map((x, i) => row(x.point, String(i + 1), x.score)), ...(base ? [el('li', { class: 'ours' }, row(base, '·', score(base, S.w)).firstChild)] : []));
-  $('sf-best').replaceChildren(...(any ? [el('b', { text: r[0].point.name }), ' comes first with these weights.', base ? ' Our base is in the list to compare. It is not ranked.' : ''] : ['Move a slider to the right to rank the places.']));
+  const tie = (x, i) => el('li', { class: 'tie' }, el('button', { type: 'button', class: 'sf-row', 'data-tie': String(i), 'aria-pressed': String(S.tie === i) },
+    el('span', { class: 'n', text: String(x.rank) }), el('span', { class: 'name', text: `${x.places.length} ${noun()} tie` }),
+    el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${x.score.toFixed(1)}%` })), el('span', { class: 's', text: String(Math.round(x.score)) })));
+  const base = S.view === 'south' && S.which === 'places' ? sites.points.find(ours) : null;
+  $('sf-rank').replaceChildren(...shownTiers.map((x, i) => (x.places.length > 1 ? tie(x, i) : row(x.places[0], String(x.rank), x.score))),
+    ...(base ? [el('li', { class: 'ours' }, row(base, '·', score(base, S.w, S.limit)).firstChild)] : []));
+  const top = t[0], kids = [];
+  if (!any) kids.push('Move a slider to the right to rank the places.');
+  else if (top.places.length > 1) {
+    const plains = top.places.every(p => p.earth >= 99 && Math.abs(p.lat) < 75);
+    const few = top.places.length <= 3 ? top.places.map(short).join(' and ') : `${top.places.length} ${noun()}`;
+    kids.push(el('b', { text: `${few} tie for first` }), plains ? ': flat plains on the near side, not the poles.' : '. Their order inside the tie means nothing.');
+  } else kids.push(el('b', { text: short(top.places[0]) }), ' comes first with these weights.');
+  if (base && any) kids.push(' Our base is in the list to compare. It is not ranked.');
+  if (S.view === 'south' && S.which === 'regions' && any) kids.push(` Each region's marks are the average over its whole box. ${sites.regions_missing?.length ? `${sites.regions_missing.length} of ${sites.regions_table.length + sites.regions_missing.length} regions could not be loaded.` : ''}`);
+  if (S.view === 'moon' && any && !S.w[3]) kids.push(' The poles matter for ice in craters that never see the Sun, and for rims lit most of the year.');
+  if (S.view === 'moon' && any) kids.push(' ', S.w[3] ? el('span', { text: 'Ice nearby now counts.' }) : el('button', { class: 'btn sf-addice', type: 'button', text: 'Add ice to what matters', onclick: addIce }));
+  $('sf-best').replaceChildren(...kids);
+}
+function addIce() { $('sf-w3').value = '5'; weightsChanged(); if (S.view === 'moon') MOON.gl?.lookAt(-72, 10, 3.4); }
+const mark = (v, label, plain = false) => el('li', {}, el('b', { text: v == null ? '–' : plain ? String(Math.round(v)) : pct(v) }), ' ' + label);
+const lonText = lon => (lon <= 180 ? `${lon.toFixed(1)}° E` : `${(360 - lon).toFixed(1)}° W`);
+function marks(p) {
+  const out = [mark(p.flat[S.limit], 'flat ground'), mark(p.sun, 'sunlight'), mark(p.earth, 'Earth in view')];
+  if (p.flat_5m?.tile) out.splice(1, 0, mark(p.flat_5m[S.limit], 'flat on the 5 m map'));
+  if (p.ice != null && (S.view !== 'south' || S.w[3] > 0)) out.push(mark(p.ice, 'ice nearby'));
+  return el('ul', { class: 'sf-marks' }, ...out);
 }
 function renderCard() {
-  const p = point(S.sel), landing = !p.rank_probability && !ours(p) && p.date;
-  const mark = (v, label) => el('li', {}, el('b', { text: pct(v) }), ' ' + label);
-  const kids = [el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: landing ? 'A lander came down here' : ours(p) ? 'The base in the rest of this site' : 'Picked place' }),
+  const card = $('sf-card');
+  if (S.tie != null && shownTiers[S.tie]) {   // a tie: its places, in no order
+    const x = shownTiers[S.tie], names = x.places.map(short), cut = names.slice(0, 10);
+    card.replaceChildren(el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: `${x.places.length} ${noun()} with the same score` }),
+      el('h3', { text: `A tie at ${Math.round(x.score)}` }),
+      el('p', { class: 'small', text: `${cut.join(', ')}${names.length > cut.length ? ` and ${names.length - cut.length} more` : ''}. The order inside a tie means nothing.` })));
+    return;
+  }
+  if (S.pick) {   // a spot on the globe, from the layers
+    const { lat, lon, v } = S.pick;
+    card.replaceChildren(el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: 'This spot' }),
+      el('h3', { text: `${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? 'N' : 'S'}, ${lonText(lon)}` }),
+      el('p', { class: 'small', text: Math.abs(lat) < 65 ? 'Sunlight and Earth here are for a Moon without hills.' : 'Sunlight and Earth here come from NASA\'s maps with the real hills.' })),
+    el('ul', { class: 'sf-marks' }, mark(v.flat, 'flat ground'), mark(v.sun, 'sunlight'), mark(v.earth, 'Earth in view'), mark(v.ice, 'ice nearby'), mark(v.score, 'score', true)));
+    return;
+  }
+  const p = S.sel && point(S.sel);
+  if (!p) { card.replaceChildren(el('p', { class: 'small', text: 'Pick a place in the list or on the map.' })); return; }
+  if (p.kind === 'nasa region') {
+    card.replaceChildren(el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: "One of NASA's landing regions" }), el('h3', { text: p.name }),
+      el('p', { class: 'small', text: `The marks are averages over its box, about ${Math.round(p.size_km?.[0] || 20)} km wide. Its best square scores ${Math.round(p.best_cell_score)}.` })), marks(p));
+    return;
+  }
+  const landing = isLanding(p), south = S.view === 'south';
+  const text = south && landing ? `${p.name} landed here in ${new Date(p.date).getUTCFullYear()} and ended on its side. Our map calls ${pct(p.flat['8'])} of the ground around it flat. A map this coarse cannot see small craters.`
+    : p.what || null;
+  const kids = [el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: landing ? (p.outcome === 'Impact' ? 'A spacecraft hit the Moon here' : p.outcome === 'Crewed Landing' ? 'Astronauts landed here' : p.outcome === 'Rover' ? 'A rover drove here' : 'A lander came down here') : ours(p) ? 'The base in the rest of this site' : p.kind === 'region centre' ? "The middle of one of NASA's landing regions" : 'Picked place' }),
     el('h3', { text: ours(p) ? 'LunarHaul base' : p.name }),
-    landing ? el('p', { class: 'small', text: `${p.name} landed here in ${new Date(p.date).getUTCFullYear()} and ended on its side. Our map calls ${pct(p.flat['8'])} of the ground around it flat. A map this coarse cannot see small craters.` })
-      : p.source.confirmed === false ? el('p', { class: 'small sf-warn', text: 'Position not yet checked by us.' }) : null),
-  el('ul', { class: 'sf-marks' }, mark(p.flat['8'], 'flat ground'), mark(p.sun, 'sunlight'), mark(p.earth, 'Earth in view'))];
-  if (!landing) kids.push(el('button', { class: 'btn primary', type: 'button', id: 'sf-open', text: 'Open dossier', onclick: openDossier }));
-  $('sf-card').replaceChildren(...kids);
+    text ? el('p', { class: 'small', text }) : null,
+    p.full_name && p.full_name !== p.name ? el('p', { class: 'small details-only', text: `Full name: ${p.full_name}` }) : null,
+    p.source?.confirmed === false ? el('p', { class: 'small sf-warn', text: 'Position not yet checked by us.' }) : null),
+  marks(p)];
+  if (named(p) && !(landing && south)) kids.push(el('button', { class: 'btn primary', type: 'button', id: 'sf-open', text: 'Open dossier', onclick: openDossier }));
+  card.replaceChildren(...kids);
 }
-function select(id) {
-  S.sel = id;
-  for (const b of document.querySelectorAll('#sf-rank .sf-row, #sf-pins .sf-pin')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+function select(id, { look = false } = {}) {
+  S.sel = id; S.tie = null; S.pick = null;
+  for (const b of document.querySelectorAll('#sf-rank .sf-row, #sf-pins .sf-pin')) { b.setAttribute('aria-pressed', String(b.dataset.id === id)); b.classList.remove('tied'); }
+  renderCard();
+  const p = point(id);
+  if (look && p && S.view === 'moon') MOON.gl?.lookAt(p.lat, p.lon);
+  placePins();
+}
+function selectTie(i) {
+  S.tie = i; S.sel = null; S.pick = null;
+  const ids = new Set(shownTiers[i].places.map(p => p.id));
+  for (const b of document.querySelectorAll('#sf-rank .sf-row')) b.setAttribute('aria-pressed', String(b.dataset.tie === String(i)));
+  for (const b of document.querySelectorAll('#sf-pins .sf-pin')) { b.setAttribute('aria-pressed', 'false'); b.classList.toggle('tied', ids.has(b.dataset.id)); }
   renderCard();
 }
-$('sf-rank').addEventListener('click', e => { const b = e.target.closest('.sf-row'); if (b) select(b.dataset.id); });
+$('sf-rank').addEventListener('click', e => { const b = e.target.closest('.sf-row'); if (!b) return; if (b.dataset.tie != null) selectTie(+b.dataset.tie); else select(b.dataset.id, { look: true }); });
 $('sf-pins').addEventListener('click', e => { const b = e.target.closest('.sf-pin'); if (b) select(b.dataset.id); });
 
 let composeQueued = false;
-function weightsChanged() {
-  S.w = [0, 1, 2].map(i => +$(`sf-w${i}`).value);
-  S.w.forEach((v, i) => { $(`sf-w${i}-o`).textContent = String(v); });
-  renderRank(); labelPins();
-  if (S.layer === 'score' && L && !composeQueued) { composeQueued = true; requestAnimationFrame(() => { composeQueued = false; compose(); }); }
+function pickTop() { const t0 = shownTiers[0]; if (!t0) renderCard(); else if (t0.places.length > 1) selectTie(0); else select(t0.places[0].id); }
+// the weights or the slope limit changed: rank again; a picked tie or nothing picked follows the new top, a spot is read again
+function rerank() {
+  const wasTie = S.tie != null;
+  const refresh = () => { S.tie = null; renderRank(); labelPins(); if (S.pick) pickAt(S.pick.lat, S.pick.lon); else if (wasTie || !S.sel) pickTop(); else renderCard(); };
+  refresh();
+  return S.w[3] > 0 ? iceReady().then(refresh) : Promise.resolve();
 }
-for (const i of [0, 1, 2]) $(`sf-w${i}`).addEventListener('input', weightsChanged);
+function weightsChanged() {
+  S.w = [0, 1, 2, 3].map(i => +$(`sf-w${i}`).value);
+  S.w.forEach((v, i) => { $(`sf-w${i}-o`).textContent = String(v); });
+  rerank().then(() => { if (S.layer === 'score') queueCompose(); });
+  if (S.layer === 'score') queueCompose();
+}
+const queueCompose = () => { if (!composeQueued) { composeQueued = true; requestAnimationFrame(() => { composeQueued = false; compose(); }); } };
+for (const i of [0, 1, 2, 3]) $(`sf-w${i}`).addEventListener('input', weightsChanged);
+$('sf-limit').addEventListener('change', async e => {
+  S.limit = e.target.value; rerank();
+  const v = V(); if (v.layers) { await need(v, [`flat_${S.limit}`]); compose(); }
+});
 
 function renderLayers() {
   $('sf-layers').replaceChildren(...LAYERS.map(([id, name]) => el('button', { class: 'btn', type: 'button', 'data-layer': id, 'aria-pressed': String(S.layer === id), text: name })));
@@ -105,116 +232,239 @@ function renderLayers() {
   const [bar, a, b] = $('sf-ramp').children;
   bar.style.background = `linear-gradient(90deg, ${stops.join(', ')})`; a.textContent = lo; b.textContent = hi;
 }
-$('sf-layers').addEventListener('click', e => { const b = e.target.closest('[data-layer]'); if (!b) return; S.layer = b.dataset.layer; renderLayers(); if (L) compose(); });
+$('sf-layers').addEventListener('click', async e => {
+  const b = e.target.closest('[data-layer]'); if (!b) return;
+  S.layer = b.dataset.layer; renderLayers();
+  if (S.layer === 'ice' || (S.layer === 'score' && S.w[3] > 0)) await iceReady();
+  compose();
+});
 
-// ---------------------------------------------------------------- Where: the map picture
+// ---------------------------------------------------------------- Where: the views
+function renderViews() {
+  for (const b of $('sf-views').querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === S.view));
+  $('sf-moonnote').hidden = S.view !== 'moon'; $('sf-which').hidden = S.view !== 'south';
+}
+$('sf-which').addEventListener('click', e => {
+  const b = e.target.closest('[data-which]'); if (!b || b.dataset.which === S.which) return;
+  S.which = b.dataset.which; S.sel = null; S.tie = null;
+  for (const x of $('sf-which').children) x.setAttribute('aria-pressed', String(x === b));
+  $('sf-which').previousElementSibling.textContent = `The ${noun()}, best first`;
+  renderRank(); renderPins(); pickTop(); placePins();
+});
+$('sf-views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b && b.dataset.view !== S.view) openView(b.dataset.view); });
+
+async function meta(v) {   // the view's layers.json and grid
+  if (!v.layers) { v.layers = await json(v.dir + v.file); v.G = v.kind === 'globe' ? gridEq(v.layers) : grid(v.layers); }
+  return v;
+}
+// a named channel: the file and the byte offset in its RGBA pixels (a grey + alpha file keeps its second channel in alpha)
+function source(v, name) {
+  for (const files of [v.layers.light?.files, v.layers.files]) if (files) for (const [file, f] of Object.entries(files)) {
+    const i = (f.channels || []).indexOf(name); if (i >= 0) return { file, off: f.channels.length === 2 ? [0, 3][i] : i, channels: f.channels };
+  }
+  return null;
+}
 const image = f => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fail(new Error(`${f} did not load`)); i.src = DATA + f; });
-function channel(name) {   // the bytes of one named channel of the layer PNGs (layers.json files{}.channels[])
-  for (const [file, f] of Object.entries(layers.files)) { const i = (f.channels || []).indexOf(name); if (i >= 0) return { file, i }; }
-  throw new Error(`layers.json has no channel named ${name}`);
-}
-async function loadLayers() {
-  const want = { flat: channel(`flat_${layers.default_limit_deg}`), sun: channel('sun'), earth: channel('earth'), shade: channel('hillshade'), mask: channel('has_data') };
-  const files = [...new Set(Object.values(want).map(c => c.file))], px = {};
-  await Promise.all(files.map(async f => {
-    const im = await image(f), c = el('canvas', { width: G.w, height: G.h }), x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(im, 0, 0); px[f] = x.getImageData(0, 0, G.w, G.h).data;
+async function need(v, names) {   // load the files that hold these channels; every channel of a loaded file is kept
+  await meta(v);
+  const wanted = names.filter(n => !v.L[n]).map(n => source(v, n)).filter(Boolean);
+  await Promise.all([...new Set(wanted.map(c => c.file))].map(file => {
+    if (!v.files[file]) v.files[file] = image(v.dir + file).then(im => {
+      const { w, h } = v.G, c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, w, h).data, chans = wanted.find(q => q.file === file).channels;
+      chans.forEach((name, i) => { const a = new Uint8Array(w * h), off = chans.length === 2 ? [0, 3][i] : i; for (let k = 0, o = off; k < a.length; k++, o += 4) a[k] = d[o]; v.L[name] = a; });
+    });
+    return v.files[file];
   }));
-  const out = {};
-  for (const [k, c] of Object.entries(want)) { const a = new Uint8Array(G.w * G.h), d = px[c.file]; for (let i = 0, o = c.i; i < a.length; i++, o += 4) a[i] = d[o]; out[k] = a; }
-  return out;
 }
+const baseChannels = v => [`flat_${S.limit}`, 'sun', 'earth', 'hillshade', ...(v.kind === 'cap' ? ['has_data'] : [])];
+// ice for a pole's map: the whole-Moon ice layer read at each square's latitude and longitude
+async function iceReady() {
+  await globalSites();
+  const v = V();
+  if (v.kind === 'globe') return need(v, ['ice']);
+  await need(MOON, ['ice']); await meta(v);
+  if (!v.L.ice) {
+    const { w, h } = v.G, a = new Uint8Array(w * h), toLL = v.id === 'north' ? latLonNorth : latLon;
+    for (let r = 0, k = 0; r < h; r++) for (let c = 0; c < w; c++, k++) { const [lat, lon] = toLL(v.G.toMetres(c, r)), [mc, mr] = MOON.G.toPixel(lat, lon); a[k] = MOON.L.ice[Math.min(MOON.G.h - 1, mr | 0) * MOON.G.w + Math.min(MOON.G.w - 1, mc | 0)]; }
+    v.L.ice = a;
+  }
+  if (v.id === 'south') { const b = sites.points.find(ours); if (b && b.ice == null) { const [c, r] = v.G.toPixel(b.xy_m), q = v.L.ice[(r | 0) * v.G.w + (c | 0)]; b.ice = q ? (q - 1) / 2.54 : 0; } }
+}
+
 // one colour per byte value: 0 = no data (grey), else the layer's ramp at (v - 1) / 254 * 100
 const LUT = {};
 for (const id of Object.keys(RAMPS)) { const t = LUT[id] = new Uint8Array(768); t[0] = t[1] = t[2] = 96; for (let v = 1; v < 256; v++) { const c = RAMPS[id]((v - 1) / 2.54); t[3 * v] = c[0]; t[3 * v + 1] = c[1]; t[3 * v + 2] = c[2]; } }
-function paint(ctx, colour) {   // colour: byte index -> LUT row, or null for the plain grey ground
-  const n = G.w * G.h, im = ctx.createImageData(G.w, G.h), d = im.data, lut = LUT[S.layer], [a, b, c] = S.w, sum = a + b + c;
+function paint(v, ctx, colour) {   // colour: false paints the plain grey ground
+  const { w, h } = v.G, n = w * h, im = ctx.createImageData(w, h), d = im.data, L = v.L, lut = LUT[S.layer], [a, b, c, e] = S.w;
+  const flat = L[`flat_${S.limit}`], ice = L.ice, mask = L.has_data, shade = L.hillshade, useIce = e > 0 && ice, sum = a + b + c + (useIce ? e : 0);
+  const layer = S.layer === 'flat' ? flat : S.layer === 'ice' ? ice : L[S.layer];
   for (let i = 0, o = 0; i < n; i++, o += 4) {
     d[o + 3] = 255;
-    if (!L.mask[i]) { d[o] = 7; d[o + 1] = 11; d[o + 2] = 20; continue; }
-    const k = 0.42 + 0.8 * (L.shade[i] ? (L.shade[i] - 1) / 254 : 0.5);
+    if (mask && !mask[i]) { d[o] = 7; d[o + 1] = 11; d[o + 2] = 20; continue; }
+    const k = 0.42 + 0.8 * (shade && shade[i] ? (shade[i] - 1) / 254 : 0.5);
     if (!colour) { d[o] = d[o + 1] = d[o + 2] = Math.min(255, 215 * k); continue; }
-    let v = L[S.layer] ? L[S.layer][i] : 0;
-    if (S.layer === 'score') { const f = L.flat[i], s = L.sun[i], e = L.earth[i]; v = f && s && e && sum > 0 ? Math.round((a * f + b * s + c * e) / sum) : 0; }
-    d[o] = Math.min(255, lut[3 * v] * k); d[o + 1] = Math.min(255, lut[3 * v + 1] * k); d[o + 2] = Math.min(255, lut[3 * v + 2] * k);
+    let q = layer ? layer[i] : 0;
+    if (S.layer === 'score') { const f = flat[i], s = L.sun[i], t = L.earth[i]; q = f && s && t && sum > 0 ? Math.round((a * f + b * s + c * t + (useIce ? e * Math.max(1, ice[i]) : 0)) / sum) : 0; }
+    d[o] = Math.min(255, lut[3 * q] * k); d[o + 1] = Math.min(255, lut[3 * q + 1] * k); d[o + 2] = Math.min(255, lut[3 * q + 2] * k);
   }
   ctx.putImageData(im, 0, 0);
-  // the regions: the outline of each survey grid, a thin light line
-  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.setLineDash([4, 2.5]);
-  for (const r of sites.regions) { ctx.beginPath(); r.outline_xy_m.forEach((xy, i) => { const [x, y] = G.toPixel(xy); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.stroke(); }
-  ctx.setLineDash([]);
+  if (v.id === 'south') {   // the regions: the outline of each survey grid, a thin light line
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.setLineDash([4, 2.5]);
+    for (const r of sites.regions) { ctx.beginPath(); r.outline_xy_m.forEach((xy, i) => { const [x, y] = v.G.toPixel(xy); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
 }
 function compose() {
-  paint($('sf-map').getContext('2d'), true);
-  cap?.refresh();
+  const v = V(); if (!v.colour || !v.L.sun || !v.L[`flat_${S.limit}`]) return;
+  paint(v, v.colour.getContext('2d'), true);
+  if (v.gl) v.gl.refresh();
+  else { const m = $('sf-map'); m.width = v.G.w; m.height = v.G.h; m.getContext('2d').drawImage(v.colour, 0, 0); m.classList.toggle('eq', v.kind === 'globe'); }
 }
 
-// pins: the ranked places (their rank inside), our base (a ring) and the landings (a diamond)
+// pins: the ranked places (their rank inside), our base (a ring) and the landings (a diamond); on the whole Moon only
+// the named places carry their names until picked
 function renderPins() {
-  const pin = (p, kind) => el('button', { type: 'button', class: `sf-pin ${kind}`, 'data-id': p.id, 'aria-pressed': String(S.sel === p.id) }, el('i', {}), el('span', { text: kind === 'landing' ? p.name.replace(/^IM-\d\s+/, '') + ' lander' : short(p) }));
-  $('sf-pins').replaceChildren(...sites.points.map(p => pin(p, ours(p) ? 'ours' : 'place')), ...sites.landings.filter(l => !l.same_as_point).map(l => pin(l, 'landing')));
+  const list = places() || [];
+  const pin = (p, kind, quiet) => el('button', { type: 'button', class: `sf-pin ${kind}${quiet ? ' quiet' : ''}`, 'data-id': p.id, 'aria-pressed': String(S.sel === p.id) }, el('i', {}),
+    el('span', { text: S.view === 'south' && kind === 'landing' ? p.name.replace(/^IM-\d\s+/, '') + ' lander' : short(p) }));
+  $('sf-pins').replaceChildren(...list.map(p => S.view === 'south' ? pin(p, ours(p) ? 'ours' : p.rank_probability || p.kind === 'nasa region' ? 'place' : 'landing') : pin(p, p.kind === 'landing' ? 'landing' : 'place', S.view === 'moon' && !p.named)));
   labelPins();
 }
 function labelPins() {
-  const order = new Map(rank(sites.points, S.w).map((x, i) => [x.point.id, i + 1]));
+  const list = ranked(); if (!list) return;
+  const order = new Map(); for (const t of tiers(list, S.w, S.limit)) for (const p of t.places) order.set(p.id, t.rank);
   for (const b of $('sf-pins').children) {
-    const p = point(b.dataset.id), n = order.get(p.id);
-    b.firstChild.textContent = n ? String(n) : '';
-    b.setAttribute('aria-label', n ? `${p.name}: place ${n} of ${order.size}` : ours(p) ? 'Our base, not ranked' : `${p.name}: a lander came down here`);
+    const p = point(b.dataset.id), n = order.get(p.id), landing = isLanding(p);
+    b.firstChild.textContent = n && !landing && S.view !== 'moon' ? String(n) : '';
+    b.setAttribute('aria-label', ours(p) ? 'Our base, not ranked' : n ? `${p.name}: place ${n} of ${order.size}` : `${p.name}: a lander came down here`);
   }
 }
+function xyOf(p) { return S.view === 'north' ? p.xy_n : p.xy_m; }
 function placePins() {
-  const view = $('sf-view').getBoundingClientRect(), pins = [...$('sf-pins').children], spots = [];
-  const flat = !cap && $('sf-map').getBoundingClientRect();
+  const v = V(), view = $('sf-view').getBoundingClientRect(), pins = [...$('sf-pins').children], spots = [];
+  const flat = !v.gl && $('sf-map').getBoundingClientRect();
   for (const b of pins) {
     const p = point(b.dataset.id); let x, y, show = true;
-    if (cap) ({ x, y, show } = cap.project(p.xy_m, p.height_m));
-    else { const [c, r] = G.toPixel(p.xy_m); x = flat.left - view.left + c / G.w * flat.width; y = flat.top - view.top + r / G.h * flat.height; show = !!L; }
+    if (v.kind !== 'globe' && !xyOf(p)) show = false;
+    else if (v.gl) ({ x, y, show } = v.kind === 'globe' ? v.gl.project(p.lat, p.lon) : v.gl.project(xyOf(p), p.height_m || 0));
+    else if (v.G && v.L.sun) { const [c, r] = v.kind === 'globe' ? v.G.toPixel(p.lat, p.lon) : v.G.toPixel(xyOf(p)); x = flat.left - view.left + c / v.G.w * flat.width; y = flat.top - view.top + r / v.G.h * flat.height; }
+    else show = false;
     b.hidden = !show || x < 0 || y < 0 || x > view.width || y > view.height;
-    b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    if (!b.hidden) spots.push({ b, x, y });
+    if (!b.hidden) { b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; spots.push({ b, x, y }); }
   }
+  // on a phone only the picked pin and the two nearest it carry names (F-88b), each only where it fits
+  const phone = matchMedia('(max-width: 56.25em)').matches, picked = spots.find(s => s.b.getAttribute('aria-pressed') === 'true');
+  for (const s of spots) s.b.classList.remove('near');
+  if (phone && picked) spots.filter(s => s !== picked && !s.b.classList.contains('quiet')).sort((a, b) => Math.hypot(a.x - picked.x, a.y - picked.y) - Math.hypot(b.x - picked.x, b.y - picked.y)).slice(0, 2).forEach(s => s.b.classList.add('near'));
+  spots.sort((a, b) => (b === picked) - (a === picked));   // the picked name is placed first
   // names: beside the dot where there is room (right, left, above, below), never on another dot or name
-  const taken = spots.map(s => [s.x - 12, s.y - 12, s.x + 12, s.y + 12]), hit = (r, own) => taken.some((t, i) => i !== own && r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);
+  const taken = spots.map(s => [s.x - 12, s.y - 12, s.x + 12, s.y + 12]);
+  if (!phone) for (const q of document.querySelectorAll('#sf-stage > .fpanel, #sf-3d:not([hidden]), #sf-zoom:not([hidden])')) { const r = q.getBoundingClientRect(); taken.push([r.left - view.left, r.top - view.top, r.right - view.left, r.bottom - view.top]); }
+  const hit = (r, own) => taken.some((t, i) => i !== own && r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);
   spots.forEach((s, i) => {
+    if (s.b.classList.contains('quiet') && s.b.getAttribute('aria-pressed') !== 'true') return;
+    if (phone && s !== picked && !s.b.classList.contains('near')) return;
     const w = s.b.lastChild.offsetWidth || 90, h = 20;
     const at = { right: [s.x + 15, s.y - h / 2, s.x + 15 + w, s.y + h / 2], left: [s.x - 15 - w, s.y - h / 2, s.x - 15, s.y + h / 2], above: [s.x - w / 2, s.y - 15 - h, s.x + w / 2, s.y - 15], below: [s.x - w / 2, s.y + 15, s.x + w / 2, s.y + 15 + h] };
-    const side = Object.keys(at).find(k => at[k][0] > 2 && at[k][2] < view.width - 2 && !hit(at[k], i)) || 'right';
-    s.b.dataset.side = side; taken.push(at[side]);
+    const side = Object.keys(at).find(k => at[k][0] > 2 && at[k][2] < view.width - 2 && !hit(at[k], i)) || (S.view === 'moon' || (phone && s !== picked) ? 'none' : 'right');
+    s.b.dataset.side = side; if (at[side]) taken.push(at[side]);
   });
 }
 addEventListener('resize', () => { if (S.step === 'where' && sites) placePins(); });
 
-async function loadMap() {
-  const note = $('sf-load');
+// a click on the whole Moon: the marks at that spot, read from the layers
+function pickAt(lat, lon) {
+  const [c, r] = MOON.G.toPixel(lat, lon), k = Math.min(MOON.G.h - 1, r | 0) * MOON.G.w + Math.min(MOON.G.w - 1, c | 0);
+  const val = a => (a && a[k] ? (a[k] - 1) / 2.54 : null), v = { flat: val(MOON.L[`flat_${S.limit}`]), sun: val(MOON.L.sun), earth: val(MOON.L.earth), ice: val(MOON.L.ice) };
+  v.score = v.flat == null ? null : score({ flat: { [S.limit]: v.flat }, sun: v.sun, earth: v.earth, ice: v.ice || 0 }, S.w, S.limit);
+  S.pick = { lat, lon, v }; S.sel = null; S.tie = null;
+  for (const b of document.querySelectorAll('#sf-rank .sf-row, #sf-pins .sf-pin')) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('tied'); }
+  renderCard();
+}
+$('sf-map').addEventListener('click', e => {   // the flat whole-Moon map (no 3D) answers a click too
+  if (S.view !== 'moon' || MOON.gl || !MOON.G) return;
+  const r = e.currentTarget.getBoundingClientRect(), [lat, lon] = MOON.G.toLatLon((e.clientX - r.left) / r.width * MOON.G.w - 0.5, (e.clientY - r.top) / r.height * MOON.G.h - 0.5);
+  pickAt(lat, lon);
+});
+
+async function openView(id) {
+  S.view = id; S.tie = null; S.pick = null;
+  const v = V(), note = $('sf-load');
+  renderViews();
+  for (const w of Object.values(VIEWS)) { const c = $(w.canvas); if (c) c.hidden = w !== v || !w.gl; }
+  $('sf-map').classList.toggle('off', !!v.gl); $('sf-zoom').hidden = !v.gl; $('sf-3d').hidden = true;
+  if (v.kind === 'globe' && v.gl && v.gl.view.dist < 1.6) v.gl.zoom(2.5);   // back from a pole: step out again
+  note.textContent = 'Loading the map.'; note.hidden = false;
   try {
-    L = await loadLayers();
+    if (id !== 'south' || S.w[3] > 0) await globalSites();
+    renderRank(); const list = ranked();
+    if (!S.sel || !list.some(p => p.id === S.sel)) { const t0 = shownTiers[0]; S.sel = t0 && t0.places.length === 1 ? t0.places[0].id : null; if (t0 && !S.sel) S.tie = 0; }
+    renderCard(); renderPins(); renderStatus(); if (S.tie != null) selectTie(S.tie);
+    await need(v, baseChannels(v));
+    if (S.w[3] > 0 || S.layer === 'ice') await iceReady();
+    if (!v.colour) v.colour = el('canvas', { width: v.G.w, height: v.G.h });
+    if (S.view !== id) return;   // the visitor moved on while this loaded
     compose(); note.hidden = true; placePins();
-  } catch (e) { note.textContent = 'The map did not load. The list of places still works.'; console.error(e); return; }
-  // 3D: by itself on tier 2 or better when motion is allowed; a button otherwise; nothing without WebGL2
-  const { detectTier } = await import('../stage/tier.js'), info = await detectTier();
-  if (info.tier < 1) return;
-  if (info.tier >= 2 && !reduced()) { start3d(); return; }
-  const b = $('sf-3d'); b.textContent = info.tier >= 2 ? 'Show it in 3D' : 'Try 3D anyway'; b.hidden = false;
+  } catch (e) { console.error(e); note.textContent = 'The map did not load. The list of places still works.'; return; }
+  if (!v.tried3d) { v.tried3d = true; start3dWhenAble(v); }
+}
+// 3D: the globe on any WebGL2 device; a pole by itself on tier 2 or better when motion is allowed, a button otherwise
+async function start3dWhenAble(v) {
+  if (!tierInfo) { const { detectTier } = await import('../stage/tier.js'); tierInfo = await detectTier(); }
+  if (tierInfo.tier < 1 || S.view !== v.id) return;
+  if (v.kind === 'globe' || (tierInfo.tier >= 2 && !reduced())) { start3d(v); return; }
+  const b = $('sf-3d'); b.textContent = tierInfo.tier >= 2 ? 'Show it in 3D' : 'Try 3D anyway'; b.hidden = false;
 }
 const inflate = async z => new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
-async function start3d() {
+async function start3d(v = V()) {
   const b = $('sf-3d'), note = $('sf-load'); b.hidden = true; note.textContent = 'Loading the 3D view.'; note.hidden = false;
   try {
-    const [{ createCap }, buf] = await Promise.all([import('./cap3d.js'), fetch(DATA + 'height_u16.png').then(r => { if (!r.ok) throw new Error('heights: ' + r.status); return r.arrayBuffer(); })]);
-    const height = await png16(buf, inflate);
-    grey = el('canvas', { width: G.w, height: G.h }); paint(grey.getContext('2d'), false);
-    const canvas = $('sf-gl'); canvas.hidden = false;
-    cap = createCap({ canvas, grid: G, height, colour: $('sf-map'), grey, intro: !reduced(), onFrame: placePins });
-    $('sf-map').classList.add('off'); canvas.tabIndex = 0; $('sf-zoom').hidden = false; note.hidden = true;
-    if (import.meta.env.DEV) window.__finder = { cap, S };
-  } catch (e) { console.error(e); cap = null; $('sf-gl').hidden = true; note.textContent = 'The 3D view did not start here. The flat map shows the same.'; setTimeout(() => { note.hidden = true; }, 5000); placePins(); }
+    const canvas = $(v.canvas);
+    if (v.kind === 'globe') {
+      const { createGlobe } = await import('./globe.js');
+      v.gl = createGlobe({ canvas, colour: v.colour, onPick: pickAt, onPole: pole => openView(pole), onFrame: placePins, lift: () => (matchMedia('(min-width: 56.25em)').matches ? 0.09 : 0), home: matchMedia('(min-width: 56.25em)').matches ? 5.6 : 4.3 });
+    } else {
+      const [{ createCap }, buf] = await Promise.all([import('./cap3d.js'), fetch(DATA + v.dir + 'height_u16.png').then(r => { if (!r.ok) throw new Error('heights: ' + r.status); return r.arrayBuffer(); })]);
+      const height = await png16(buf, inflate), grey = el('canvas', { width: v.G.w, height: v.G.h }); paint(v, grey.getContext('2d'), false);
+      v.gl = createCap({ canvas, grid: v.G, height, colour: v.colour, grey, intro: !reduced(), onFrame: placePins });
+    }
+    if (S.view === v.id) { canvas.hidden = false; $('sf-map').classList.add('off'); $('sf-zoom').hidden = false; }
+    canvas.tabIndex = 0; note.hidden = true; compose();
+    if (import.meta.env.DEV) window.__finder = { VIEWS, S };
+  } catch (e) { console.error(e); v.gl = null; $(v.canvas).hidden = true; note.textContent = 'The 3D view did not start here. The flat map shows the same.'; setTimeout(() => { note.hidden = true; }, 5000); compose(); placePins(); }
 }
-$('sf-3d').addEventListener('click', start3d);
-$('sf-in').addEventListener('click', () => cap?.zoom(0.75));
-$('sf-out').addEventListener('click', () => cap?.zoom(1 / 0.75));
+$('sf-3d').addEventListener('click', () => start3d());
+$('sf-in').addEventListener('click', () => V().gl?.zoom(0.75));
+$('sf-out').addEventListener('click', () => V().gl?.zoom(1 / 0.75));
+
+// search: a place by name, on the whole Moon or near a pole
+async function fillNames() {
+  await globalSites();
+  const seen = new Set(), opts = [];
+  for (const p of [...sites.points.filter(q => q.ranked), ...GS.all]) if (!seen.has(p.name)) { seen.add(p.name); opts.push(el('option', { value: p.name })); }
+  $('sf-names').replaceChildren(...opts);
+}
+async function find(q) {
+  q = q.trim().toLowerCase(); if (!q) return;
+  await globalSites();
+  const hit = list => list.find(p => p.name.toLowerCase() === q) || list.find(p => p.name.toLowerCase().startsWith(q)) || list.find(p => p.name.toLowerCase().includes(q));
+  const here = hit(places() || []);
+  if (here) { select(here.id, { look: true }); return; }
+  const southHit = hit(places('south')), any = hit(GS.all);
+  if (!any && !southHit) { $('sf-search-say').textContent = 'No place by that name.'; return; }
+  const p = southHit && !any ? southHit : any, to = southHit && !any ? 'south' : 'moon';
+  S.sel = p.id; await openView(to); select(p.id, { look: true });
+}
+$('sf-search').addEventListener('change', e => { $('sf-search-say').textContent = ''; find(e.target.value); });
+$('sf-search').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('sf-search-say').textContent = ''; find(e.target.value); } });
 
 function renderStatus() {
+  if (S.view !== 'south') {
+    $('sf-status').replaceChildren(el('span', {}, el('b', { text: 'Data: ' }), S.view === 'moon' ? "NASA LOLA ground heights for the whole Moon, NASA's maps of sunlight and Earth near both poles, and a Moon without hills elsewhere"
+      : 'NASA LOLA ground heights near the north pole and long-term maps of sunlight and Earth view'), el('span', { text: `Built ${dateAt((GS?.made || sites.made) + ' 00:00')}` }));
+    return;
+  }
   const open = sites.points.filter(p => p.ranked && p.source.confirmed === false), missing = sites.regions_missing || [];
   const gaps = [open.length ? `the ${open.length === 1 ? 'position of 1 place is' : `positions of ${open.length} places are`} not yet checked by us` : '', missing.length ? `${missing.length} of ${sites.regions.length + missing.length} regions ${missing.length === 1 ? 'is' : 'are'} missing` : ''].filter(Boolean);
   $('sf-status').replaceChildren(el('span', {}, el('b', { text: 'Data: ' }), 'NASA LOLA ground heights and long-term maps of sunlight and Earth view'), el('span', { text: `Built ${dateAt(sites.made + ' 00:00')}` }),
@@ -224,13 +474,14 @@ function renderStatus() {
 
 // ---------------------------------------------------------------- the dossier of one place
 function tile(p, layer, title) {   // 16 map dots (12.8 km) around the place, each dot a square; the 1 km circle on top
+  const G = SOUTH.G, L = SOUTH.L, data = layer === 'flat' ? L[`flat_${S.limit}`] : layer ? L[layer] : null;
   const N = 16, K = 11, size = N * K, c = el('canvas', { width: size, height: size, role: 'img', 'aria-label': `${title} around ${p.name}` }), x = c.getContext('2d');
-  const [pc, pr] = G.toPixel(p.xy_m), c0 = pc - N / 2, r0 = pr - N / 2, lut = LUT[layer] || null;
+  const [pc, pr] = G.toPixel(p.xy_m), c0 = pc - N / 2, r0 = pr - N / 2, lut = layer ? LUT[layer] : null;
   x.fillStyle = '#070b14'; x.fillRect(0, 0, size, size);
   for (let r = Math.floor(r0); r < r0 + N; r++) for (let q = Math.floor(c0); q < c0 + N; q++) {
     if (q < 0 || r < 0 || q >= G.w || r >= G.h) continue;
-    const i = r * G.w + q; if (!L.mask[i]) continue;
-    const k = 0.42 + 0.8 * (L.shade[i] ? (L.shade[i] - 1) / 254 : 0.5), v = lut ? L[layer][i] : 0;
+    const i = r * G.w + q; if (!L.has_data[i]) continue;
+    const k = 0.42 + 0.8 * (L.hillshade[i] ? (L.hillshade[i] - 1) / 254 : 0.5), v = data ? data[i] : 0;
     x.fillStyle = lut ? `rgb(${Math.min(255, lut[3 * v] * k)},${Math.min(255, lut[3 * v + 1] * k)},${Math.min(255, lut[3 * v + 2] * k)})` : `rgb(${Math.min(255, 215 * k)},${Math.min(255, 215 * k)},${Math.min(255, 215 * k)})`;
     x.fillRect((q - c0) * K, (r - r0) * K, K + 0.5, K + 0.5);
   }
@@ -252,20 +503,41 @@ function hourbar(st, a, b, label) {
   return el('span', { class: 'hourbar', role: 'img', 'aria-label': `${label}: Sun and Earth up ${c[0]} hours, Sun only ${c[1]}, Earth only ${c[2]}, neither ${c[3]}` },
     ...runs(st, a, b).map(r => el('i', { class: 'hb-' + STATES[r.state], style: `width:${(r.hours / n * 100).toFixed(3)}%` })));
 }
-async function openDossier() {
-  const p = point(S.sel), sheet = $('sf-sheet'), w = p.when, name = ours(p) ? 'LunarHaul base' : p.name;
-  const share = (v, label, chip) => el('li', {}, el('span', { class: 'big', text: pct(v) }), el('span', { class: 'label' }, label + ' ', el('span', { class: 'vchip', text: chip })));
+const share = (v, label, chip) => el('li', {}, el('span', { class: 'big', text: pct(v) }), el('span', { class: 'label' }, label + ' ', el('span', { class: 'vchip', text: chip })));
+const bins = p => el('ul', { class: 'sf-bins' }, ...slopeBins(p).map(b => el('li', { class: b.ok ? 'ok' : 'steep' }, el('span', { text: b.label }), el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${b.pct.toFixed(1)}%` })), el('span', { text: pct(b.pct) }))));
+function openDossier() {
+  const p = point(S.sel);
+  if (!p.when) { openGlobalDossier(p); return; }
+  openSouthDossier(p);
+}
+function openGlobalDossier(p) {   // a named place of the whole-Moon list: its marks, its ground and where its numbers come from
+  const sheet = $('sf-sheet'), smooth = /smooth/i.test(p.sun_earth_kind || '');
+  sheet.replaceChildren(...[
+    el('div', { class: 'sf-sheet-head' }, el('div', {}, el('p', { class: 'eyebrow', text: 'One place on the whole-Moon map' }), el('h2', { id: 'sf-sheet-h', text: p.name })),
+      el('button', { class: 'btn', type: 'button', text: 'Close', onclick: () => sheet.close() })),
+    p.what ? el('p', { text: p.what }) : null,
+    el('ul', { class: 'counts sf-shares' }, share(p.flat[S.limit], 'flat ground', `under ${S.limit}°`), share(p.sun, 'sunlight', smooth ? 'no hills' : 'long-term'), share(p.earth, 'Earth in view', smooth ? 'no hills' : 'long-term'), share(p.ice, 'ice nearby', p.psr_km != null ? `${Math.round(p.psr_km)} km` : 'over 100 km')),
+    el('p', { class: 'small', text: smooth ? 'Sunlight and Earth here are worked out for a Moon without hills. Real hills can block them.' : "Sunlight and Earth here come from NASA's long-term maps, with the real hills." }),
+    el('p', { class: 'small', text: p.psr_km != null ? `A crater floor the Sun never reaches lies ${Math.round(p.psr_km)} km away. That does not say ice is there.` : 'No crater floor the Sun never reaches lies within 100 km.' }),
+    el('h3', { text: 'How steep is the ground within one kilometre?' }), bins(p),
+    el('p', { class: 'small', text: 'One square of this map is about half a kilometre, so the ground looks smoother than it is.' }),
+    el('p', { class: 'small details-only', text: `${p.what_detail || ''} Position from: ${p.source?.cited || 'the NSSDCA table'}.` })].filter(Boolean));
+  sheet.showModal(); sheet.scrollTop = 0;
+}
+async function openSouthDossier(p) {
+  const sheet = $('sf-sheet'), w = p.when, name = ours(p) ? 'LunarHaul base' : p.name;
   const bar = el('p', { class: 'sf-strip', text: 'Loading the hours.' });
+  await need(SOUTH, baseChannels(SOUTH));
   sheet.replaceChildren(...[
     el('div', { class: 'sf-sheet-head' }, el('div', {}, el('p', { class: 'eyebrow', text: 'One point, four layers' }), el('h2', { id: 'sf-sheet-h', text: name })),
       el('button', { class: 'btn', type: 'button', text: 'Close', onclick: () => sheet.close() })),
     p.source.confirmed === false ? el('p', { class: 'small sf-warn', text: "We have not yet checked this spot's position at its original source." }) : null,
-    p.what ? el('p', { class: 'small details-only', text: `${p.what}. Position from: ${p.source.cited}.` }) : null,
+    p.what ? el('p', { class: 'small' , text: p.what }) : null,
+    el('p', { class: 'small details-only', text: `${p.full_name !== name ? `Full name: ${p.full_name}. ` : ''}Position from: ${p.source.cited}.` }),
     el('div', { class: 'sf-tiles' }, tile(p, null, 'The ground'), tile(p, 'flat', 'Flat ground'), tile(p, 'sun', 'Sunlight'), tile(p, 'earth', 'Earth in view')),
     el('p', { class: 'small', text: 'Each square is 800 metres wide. The circle is one kilometre around the point. The arrow points to the south pole.' }),
-    el('h3', { text: 'How steep is the ground inside the circle?' }),
-    el('ul', { class: 'sf-bins' }, ...slopeBins(p).map(b => el('li', { class: b.ok ? 'ok' : 'steep' }, el('span', { text: b.label }), el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${b.pct.toFixed(1)}%` })), el('span', { text: pct(b.pct) })))),
-    el('ul', { class: 'counts sf-shares' }, share(p.flat['8'], 'flat ground', 'under 8°'), share(p.sun, 'sunlight', 'long-term'), share(p.earth, 'Earth in view', 'long-term')),
+    el('h3', { text: 'How steep is the ground inside the circle?' }), bins(p),
+    el('ul', { class: 'counts sf-shares' }, share(p.flat[S.limit], 'flat ground', `under ${S.limit}°`), share(p.sun, 'sunlight', 'long-term'), share(p.earth, 'Earth in view', 'long-term')),
     el('ul', { class: 'sf-longest' }, el('li', {}, el('b', { text: days(w.longest_night_h.hours) }), ' the longest night ', el('span', { class: 'vchip', 'data-kind': 'window', text: 'these 12 months' })),
       el('li', {}, el('b', { text: days(w.longest_earth_blackout_h.hours) }), ' the longest time without Earth ', el('span', { class: 'vchip', 'data-kind': 'window', text: 'these 12 months' }))),
     el('h3', { text: 'The first month, hour by hour' }), bar,
@@ -279,7 +551,7 @@ $('sf-sheet').addEventListener('click', e => { if (e.target === $('sf-sheet')) $
 // ---------------------------------------------------------------- When
 async function renderWhen() {
   const t = $('sf-when-t'), pts = sites.points, one = S.mode === 'one';
-  if (!S.one) S.one = S.sel && point(S.sel).when ? S.sel : pts[0].id;
+  if (!S.one) S.one = S.sel && point(S.sel)?.when ? S.sel : pts[0].id;
   $('sf-all').setAttribute('aria-pressed', String(!one)); $('sf-one').setAttribute('aria-pressed', String(one));
   $('sf-pick-l').hidden = !one; $('sf-prev').hidden = $('sf-next').hidden = one;
   if (!$('sf-pick').options.length) $('sf-pick').replaceChildren(...pts.map(p => el('option', { value: p.id, text: ours(p) ? 'Our base' : p.name })));
@@ -294,6 +566,10 @@ async function renderWhen() {
   $('sf-prev').disabled = S.month === 0; $('sf-next').disabled = S.month === f0.months.length - 1;
   const top = [...pts].sort((a, b) => b.when.both_pct - a.when.both_pct)[0];
   $('sf-when-note').textContent = `Over the twelve months, the Sun and Earth are up together most at ${ours(top) ? 'our base' : top.name}: ${pct(top.when.both_pct)} of the hours.`;
+  try {   // the ground-level figures (Details depth): the Sun's middle above the skyline seen from the ground, and from 2.5 m up
+    const all = await Promise.all(pts.map(p => when(p.id)));
+    $('sf-when-ground').textContent = 'The Sun up, seen from the ground and from 2.5 m up: ' + pts.map((p, i) => `${ours(p) ? 'our base' : p.name} ${pct(all[i].share_pct.sun_centre_0m)} and ${pct(all[i].share_pct['sun_centre_2.5m'])}`).join('; ') + '.';
+  } catch (e) { $('sf-when-ground').textContent = ''; }
 }
 $('sf-prev').addEventListener('click', () => { S.month = Math.max(0, S.month - 1); renderWhen(); });
 $('sf-next').addEventListener('click', () => { S.month = Math.min(sites.when.months - 1, S.month + 1); renderWhen(); });
@@ -303,16 +579,22 @@ $('sf-pick').addEventListener('change', e => { S.one = e.target.value; renderWhe
 
 // ---------------------------------------------------------------- How sure
 const nth = n => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][n - 1] || `${n}th`;
+const firstList = rows => el('ul', { class: 'sf-first' }, ...rows.map(([name, p, low]) => el('li', {}, el('span', { class: 'name', text: name }),
+  el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${(p * 100).toFixed(1)}%` })),
+  el('span', { class: 'v', text: p ? `first ${inHundred(p)}` : 'never first' }), low ? el('span', { class: 'low', text: low }) : null)));
 async function renderSure() {
   const r = [...sites.points.filter(p => p.ranked)].sort((a, b) => b.rank_probability[0] - a.rank_probability[0]), rob = sites.robustness.points, [a, b] = r;
-  $('sf-sure-chart').replaceChildren(el('ul', { class: 'sf-first' }, ...r.map(p => el('li', {}, el('span', { class: 'name', text: p.name }),
-    el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${(p.rank_probability[0] * 100).toFixed(1)}%` })),
-    el('span', { class: 'v', text: p.rank_probability[0] ? `first ${inHundred(p.rank_probability[0])}` : 'never first' }), el('span', { class: 'low', text: `never lower than ${nth(p.worst_rank)}` })))));
+  $('sf-sure-chart').replaceChildren(firstList(r.map(p => [p.name, p.rank_probability[0], `never lower than ${nth(p.worst_rank)}`])));
   $('sf-sure-means').replaceChildren(el('b', { text: 'What this means: ' }), `${a.name} came first ${inHundred(a.rank_probability[0])}. ${b.name} came first ${inHundred(b.rank_probability[0])}. So the answer does not hang on our own choice of weights.`);
   const tipped = sites.landings.filter(l => l.flat);
   $('sf-didnt').replaceChildren(el('h3', { text: 'What our map cannot see' }),
     el('p', { text: tipped.length ? `${tipped.map(l => l.name).join(' and ')} came down in this region and ended on ${tipped.length > 1 ? 'their sides' : 'its side'}. Our map has one slope for every 80 metres, so it calls that ground gentle. A good score here is a first step, not a safe landing.` : 'Our map has one slope for every 80 metres. It cannot show a rock or a small crater.' }),
-    el('p', { text: 'Still to come: nine checks of our numbers against other people\'s numbers.' }));
+    ...$('sf-e67-failed').content.cloneNode(true).children, ...$('sf-e68-failed').content.cloneNode(true).children);
+  // F-88b: the twelve checks as they are; the technical line of each at Details depth
+  $('sf-checks').replaceChildren(...sites.checks.map(c => el('li', {}, el('span', { class: c.pass ? 'ok' : 'no', text: c.pass ? 'As hoped' : 'Not as hoped' }), el('span', { text: c.plain }),
+    el('span', { class: 'details-only', text: `${c.title}. Line we drew: ${c.tolerance}.` }))));
+  const rt = [...sites.regions_table].sort((x, y) => y.first_pct - x.first_pct);
+  $('sf-sure-regions').replaceChildren(firstList(rt.map(r => [r.name, r.first_pct / 100, `in the top three ${Math.round(r.top3_pct)} times in 100`])));
   const lim = rob.limits_deg, firsts = lim.map(d => rob.first_by_limit[String(d)][a.id]), lo = Math.round(Math.min(...firsts) * 100), hi = Math.round(Math.max(...firsts) * 100);
   const deep = [el('p', { text: `We drew ${rob.weightings.toLocaleString('en-US')} mixes of the three sliders by chance. We used each mix with ${lim.length} limits for "flat": ${lim.join(', ').replace(/, (\d+)$/, ' and $1')} degrees. That makes ${rob.scenarios.toLocaleString('en-US')} ways.` }),
     el('p', { text: `At every limit, ${a.name} came first most often: between ${lo} and ${hi} times in 100.` })];
@@ -321,11 +603,23 @@ async function renderSure() {
     const f = await when(a.id), sp = f.share_pct;
     $('sf-sure-deep').append(el('p', { text: `The hours depend on what "up" means. At ${a.name} the Sun is up ${pct(sp['sun_centre_2.5m'])} of the time if its middle must clear the skyline, and ${pct(sp['sun_any_part_2.5m'])} if any part of it counts. On a Moon with no hills it would be ${pct(sp.sun_smooth_moon)}.` }));
   } catch (e) { /* the sentence is extra; the chart stands without it */ }
+  // the whole Moon: the named places of sites_global.json, with three needs and with ice nearby; a tie counts as one row
+  try {
+    const g = await globalSites(), rb = g.robustness, byId = id => g.all.find(p => p.id === id);
+    const rows = key => {
+      const inTie = new Set(rb.tied_groups.flatMap(t => t.ids)), out = [];
+      for (const t of rb.tied_groups) out.push([`${t.ids.length} places tie: ${t.ids.map(id => byId(id)?.name || id).join(', ')}`, t.first_as_a_group[key]]);
+      for (const [id, pr] of Object.entries(rb[key].rank_probability)) if (!inTie.has(id)) out.push([byId(id)?.name || id, pr[0]]);
+      return out.sort((x, y) => y[1] - x[1]).filter((x, i) => x[1] > 0 || i < 6);
+    };
+    $('sf-sure-moon').replaceChildren(el('h3', { text: 'The three needs alone' }), firstList(rows('three_weights')),
+      el('h3', { text: 'With ice nearby as a fourth need' }), firstList(rows('four_weights')));
+  } catch (e) { $('sf-sure-moon').textContent = 'The whole-Moon list did not load.'; }
 }
 
 // ---------------------------------------------------------------- Sources
-function renderSources() {
-  const s = layers.sources, link = (u, t) => el('a', { href: u, rel: 'noopener', text: t });
+async function renderSources() {
+  const s = SOUTH.layers.sources, link = (u, t) => el('a', { href: u, rel: 'noopener', text: t });
   const items = [
     ['The shape of the ground', 'NASA\'s LOLA laser heights near the south pole, one height every 80 metres.', s.dem.url, s.dem.file],
     ['How steep the ground is', 'Slopes made from the same heights.', s.slope.url, s.slope.file],
@@ -338,18 +632,28 @@ function renderSources() {
   $('sf-src').replaceChildren(...items.map(([t, d, u, a]) => el('li', {}, el('b', { text: t + '. ' }), d + ' ', u ? link(u, a) : null)));
   $('sf-papers').replaceChildren(...sites.points.filter(p => p.ranked).map(p => el('li', {}, el('b', { text: p.name + '. ' }), p.source.cited + '. ', p.source.url ? link(p.source.url, 'Open it') : null,
     p.source.confirmed === false ? ' We have not yet read it ourselves.' : '')));
+  try {   // the whole Moon and the north pole
+    const m = (await meta(MOON)).layers.sources, file = u => u.split('/').pop();
+    const more = [['The shape of the whole Moon', 'NASA\'s LOLA heights for the whole Moon, one height every 474 metres.', m.ldem_64],
+      ['The north pole', 'NASA\'s LOLA heights near the north pole, one height every 80 metres.', m.ldem_80n],
+      ['Sunlight and Earth near the north pole', 'The same long-term maps as for the south pole, for the north.', m.sun_n],
+      ['Craters the Sun never reaches', 'Published maps of the lasting shadows near both poles. "Ice nearby" is the distance to them.', m.psr_s]].filter(x => x[2]);
+    $('sf-src').append(...more.map(([t, d, x]) => el('li', {}, el('b', { text: t + '. ' }), d + ' ', link(x.url, file(x.url)))));
+  } catch (e) { /* the south-pole list stands without them */ }
 }
 
 const ENTER = {
-  where() { renderRank(); renderCard(); if (!mapLoading) mapLoading = loadMap(); else requestAnimationFrame(placePins); },
+  where() { renderLayers(); renderViews(); if (!V().colour && !V().ready) { V().ready = true; openView(S.view); } else { renderRank(); renderCard(); requestAnimationFrame(placePins); } fillNames(); },
   when: renderWhen, sure: renderSure, sources: renderSources,
 };
 
 (async () => {
-  try { [sites, layers] = await Promise.all([json('sites.json'), json('layers.json')]); }
+  try { [sites, SOUTH.layers] = await Promise.all([json('sites.json'), json('layers.json')]); SOUTH.G = grid(SOUTH.layers); plainNames([...sites.points, ...sites.landings]); }
   catch (e) { console.error(e); for (const n of [$('sf-load'), $('sf-best')]) n.textContent = 'The data for this page did not load. Try again in a while.'; return; }
-  G = grid(layers); S.w = layers.default_weights.map(Number); S.sel = rank(sites.points, S.w)[0].point.id;
+  const q = new URLSearchParams(location.search).get('view'); if (VIEWS[q]) S.view = q;
+  S.w = [...SOUTH.layers.default_weights.map(Number), 0]; S.limit = String(SOUTH.layers.default_limit_deg);
   S.w.forEach((v, i) => { $(`sf-w${i}`).value = v; $(`sf-w${i}-o`).textContent = String(v); });
-  renderStart(); renderLayers(); renderPins(); renderStatus();
+  $('sf-limit').value = S.limit;
+  renderStart(); renderLayers(); renderViews(); renderStatus();
   go(location.hash.slice(1) || 'start', { push: false, focus: false });
 })();

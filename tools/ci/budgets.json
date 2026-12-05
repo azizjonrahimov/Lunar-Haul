@@ -717,18 +717,40 @@
       "note": "F-82: the figure is a 3D scene on the terrain pack (LEAD's scene rules): the terrain, the P2 scene index and routes, and the one month of P2 that holds the scene's moment (src/scene/diorama.js). All of it loads after first paint, and not at all with Save-Data or without 3D graphics."
     },
     "site-finder/index.html": {
-      "js_gzip_kb": 16,
+      "js_gzip_kb": 23.3,
       "css_gzip_kb": 15,
       "data": [
         "site_atlas/sites.json",
         "site_atlas/layers.json",
-        "site_atlas/flat_5_8_10.png",
-        "site_atlas/flat15_sun_earth.png",
-        "site_atlas/slope_relief.png",
+        "site_atlas/light_flat8_sun_earth.png",
+        "site_atlas/light_relief_mask.png",
+        "site_atlas/light_flat_5_10_15.png",
         "site_atlas/height_u16.png",
-        "site_atlas/when/*.json"
+        "site_atlas/when/*.json",
+        "site_atlas/global/sites_global.json"
       ],
-      "data_gzip_kb": 5375,
+      "variants": {
+        "?view=moon": {
+          "data": [
+            "site_atlas/global/layers_global.json",
+            "site_atlas/global/flat_5_8_10.png",
+            "site_atlas/global/flat15_sun_earth.png",
+            "site_atlas/global/ice_relief_smooth.png"
+          ]
+        },
+        "?view=north": {
+          "data": [
+            "site_atlas/global/north/layers.json",
+            "site_atlas/global/north/flat_5_8_10.png",
+            "site_atlas/global/north/flat15_sun_earth.png",
+            "site_atlas/global/north/slope_relief.png",
+            "site_atlas/global/north/height_u16.png",
+            "site_atlas/global/layers_global.json",
+            "site_atlas/global/ice_relief_smooth.png"
+          ]
+        }
+      },
+      "data_gzip_kb": 11475,
       "fonts": [
         "assets/sora-latin-wght-normal-*.woff2",
         "assets/jetbrains-mono-latin-wght-normal-*.woff2"
@@ -738,6 +760,7 @@
         "assets/stage-tier-*.js",
         "assets/detect-gpu.esm-*.js",
         "assets/finder-cap3d-*.js",
+        "assets/finder-globe-*.js",
         "assets/three.core-*.js",
         "assets/three.module-*.js"
       ],
@@ -748,7 +771,7 @@
           "count": "max"
         }
       ],
-      "note": "F-88, the Base Site Finder: measured + 25 %. The Start step loads sites.json and layers.json only (16 kB). The three layer pictures (3.4 MB) load when the Where step opens; the height picture and three.js only where the 3D dome starts; the six hour files when the When step opens."
+      "note": "F-88, the Base Site Finder: measured + 25 %. The Start step loads sites.json and layers.json only (16 kB). The south pole's light pictures load when the Where step opens (the third only for a slope limit other than 8 degrees); the height picture and three.js only where the 3D dome starts; the six hour files when the When step opens. F-90 (5 Dec): measured + 25 % again (JS 18.6 kB, data 9,180 kB at the heaviest view). The whole-Moon pictures load only when the Whole Moon view opens (?view=moon), the north cap's only when the North pole view opens (?view=north, which also counts the whole-Moon ice picture an ice weight needs); sites_global.json loads with the first view that needs it."
     }
   }
 }

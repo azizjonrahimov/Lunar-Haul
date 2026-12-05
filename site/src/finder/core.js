@@ -3,15 +3,28 @@
 
 export const R_MOON = 1737400;   // m, the sphere the layers are projected on
 
-// ---- the score: S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3), each mark in %, 0 to 100 ----
+// ---- the score: S = (w1 flat + w2 sun + w3 earth + w4 ice) / (w1 + w2 + w3 + w4), each mark in %, 0 to 100.
+// F-90: the fourth need, "ice nearby", is off (0) by default; a place without an ice value counts it as 0 ----
 export function score(point, weights, limit = '8') {
-  const [a, b, c] = weights, sum = a + b + c;
+  const [a, b, c, d = 0] = weights, sum = a + b + c + d;
   if (!(sum > 0)) return 0;
-  return (a * point.flat[limit] + b * point.sun + c * point.earth) / sum;
+  return (a * point.flat[limit] + b * point.sun + c * point.earth + d * (point.ice || 0)) / sum;
 }
 // ranked points, best first; ties keep the data's order
 export function rank(points, weights, limit = '8') {
   return points.filter(p => p.ranked).map((p, i) => ({ p, i, s: score(p, weights, limit) })).sort((x, y) => y.s - x.s || x.i - y.i).map(x => ({ point: x.p, score: x.s }));
+}
+
+// F-90: places whose scores agree to a tenth of a point share one rank (a tie); the order inside a tie carries no
+// information (sites_global.json, robustness.tied_groups). [{ rank, score, places }], best first; rank counts places
+export function tiers(places, weights, limit = '8') {
+  const out = [];
+  for (const x of places.map((p, i) => ({ p, i, s: score(p, weights, limit) })).sort((u, v) => v.s - u.s || u.i - v.i)) {
+    const k = Math.round(x.s * 10), last = out[out.length - 1];
+    if (last && last.k === k) last.places.push(x.p);
+    else out.push({ k, rank: last ? last.rank + last.places.length : 1, score: x.s, places: [x.p] });
+  }
+  return out;
 }
 
 // ---- the map grid: pixel <-> map metres <-> latitude and east longitude (layers.json "grid") ----
@@ -32,6 +45,35 @@ export function mapXY(lat, lon) {
   const r = 2 * R_MOON * Math.tan((90 + lat) * Math.PI / 360), l = lon * Math.PI / 180;
   return [r * Math.sin(l), r * Math.cos(l)];
 }
+// north polar stereographic (global/north/layers.json): x = 2R tan((90 - lat)/2) sin(lon), y = -2R tan((90 - lat)/2) cos(lon);
+// longitude 0, the near side, is at the bottom of the picture
+export function mapXYNorth(lat, lon) {
+  const r = 2 * R_MOON * Math.tan((90 - lat) * Math.PI / 360), l = lon * Math.PI / 180;
+  return [r * Math.sin(l), -r * Math.cos(l)];
+}
+export function latLonNorth([x, y]) {
+  const r = Math.hypot(x, y), lat = 90 - 2 * Math.atan(r / (2 * R_MOON)) * 180 / Math.PI;
+  return [lat, r ? (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360 : 0];
+}
+// the whole Moon (global/layers_global.json): equirectangular, the left edge at longitude 0, the top at the north pole
+export function gridEq(layers) {
+  const [w, h] = layers.grid.size, d = layers.grid.pixel_deg;
+  return {
+    w, h, d,
+    toPixel: (lat, lon) => [((lon % 360) + 360) % 360 / d, (90 - lat) / d],   // fractional column and row
+    toLatLon: (col, row) => [90 - (row + 0.5) * d, (col + 0.5) * d],
+  };
+}
+// a point on the globe, in Moon radii: longitude 0 (the middle of the near side) towards +z, east towards +x, north +y
+export function onGlobe(lat, lon, r = 1) {
+  const a = lat * Math.PI / 180, b = lon * Math.PI / 180;
+  return [r * Math.cos(a) * Math.sin(b), r * Math.sin(a), r * Math.cos(a) * Math.cos(b)];
+}
+export function fromGlobe([x, y, z]) {
+  const r = Math.hypot(x, y, z);
+  return [Math.asin(y / r) * 180 / Math.PI, (Math.atan2(x, z) * 180 / Math.PI + 360) % 360];
+}
+
 // a point of the map on the sphere, in units of the Moon's radius, turned so the south pole is the top of a dome:
 // the pole at (0, 1, 0), map x to +x, map y (longitude 0, the Earth-facing side) to -z. A camera above the pole that
 // looks down with -z up sees the map as it is drawn. This is the real cap turned half round, not a mirror image.
@@ -127,5 +169,6 @@ export const RAMPS = {
   flat: ramp([[232, 112, 36], [240, 178, 96], [200, 208, 150], [86, 176, 104], [30, 140, 72]]),      // too steep: orange; flat: green
   sun: ramp([[22, 22, 34], [96, 62, 44], [200, 128, 48], [250, 204, 96], [255, 244, 200]]),            // dark to sunlit
   earth: ramp([[24, 24, 36], [44, 62, 104], [58, 110, 176], [110, 168, 226], [208, 232, 255]]),        // no view to a clear view
+  ice: ramp([[24, 24, 36], [30, 66, 84], [40, 124, 144], [116, 196, 206], [222, 248, 252]]),           // far from lasting shadow to near it
   score: ramp([[40, 28, 60], [120, 44, 96], [206, 84, 60], [246, 164, 64], [252, 236, 150]]),          // low to high
 };
