@@ -150,3 +150,29 @@ these replace it.
   figure NASA printed; Anderson et al.'s depth-to-diameter thresholds on an ideal bowl; the count of shelter and
   watch points that keep a radio link to the base.
 - H20 and H22 are unchanged.
+
+## 10. Definitions fixed on 4 December 2026 (late night), before any ejecta map or Moon Base run
+Drafting P4 showed ten things sections 2 to 9 left open. Fixed now; no bar changes.
+1. **Terrain.** The 5 m tile is PGDA product 78 (Barker et al. 2021), as the terrain pack's `meta.json` records.
+   Section 2's "PGDA product 90" was a wrong label for it (product 90 is the 2023 large-area maps, used here only at
+   80 m for far terrain). No data changes.
+2. **Where a path starts.** At ground level on the rim of the eroded area, taken as a circle of radius 5 m around
+   the touchdown point (swept 0 m and 20 m), in every direction; start height 0 m (swept 0.9 m, the value of
+   Anderson et al.). The touchdown point ranges over the landing circle.
+3. **Landing circle.** "50 m" and "100 m" are radii (assumed: NASA's text does not say radius or diameter).
+4. **Stand-off.** 8 m measured horizontally from the last terrain point a grazing path touches (the shielding
+   crest), on the side away from the pad: a place closer than that to the crest is not counted as having no direct
+   path. NASA's figure is from a berm face to a medium lander, from preliminary modelling; ours is an adoption of
+   the number, labelled assumed.
+5. **Asset heights.** 2 m and 4 m are ours (assumed); 6 m, 20 m and 30 m follow NASA records named in research
+   note 10 (a 6.1 m berm for extended arrays; solar masts "up to 20m"; 30 m towers). H17 uses up to 6 m.
+6. **Haul distance** is route distance on the road graph, as the engine drives it; the straight-line distance is
+   reported beside it.
+7. **Closure window.** The baseline is the engine's existing default (one symmetric time before and after
+   touchdown), read from the scenario, never typed; the sweep is 0.5, 1 and 2 times it. All closing times are
+   assumed: no source prints one.
+8. **Radio check.** Line of sight to the base mast with the existing radio routine and its antenna heights; a
+   shelter or watch point "keeps a link" if that routine says so. Reported, not tested.
+9. **Pads used up.** A lander left in place takes its pad out of the candidate set for later landings in E61's
+   siting table. Reported, not tested.
+10. **The bowl check** uses a 1 m object, as Anderson et al. do; 1 m is used for that check only.

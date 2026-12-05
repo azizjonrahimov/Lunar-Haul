@@ -1,0 +1,51 @@
+
+<h2 id="p4-sec-results">5. Results</h2>
+
+<!-- SKELETON. No experiment of this paper has been run (4 Dec 2026). Every sentence below that states a result is a {{P4-...}} placeholder that
+     build_p4.py will compose from results/E60_ejecta_shadow.json, results/E61_pad_siting.json and results/E62_closures.json once BACKEND has
+     written them and fixed their keys (PLACEHOLDERS.md). Until then each prints as a visible [[PENDING ...]] marker. The comments say what
+     each sentence and table will hold, so that the composing functions can be written against the files without changing the text around
+     them. Rules for those functions: direction words are chosen from the numbers; every figure from the engine is called simulated and
+     every figure from the map calculated; the state is "no direct path"; each launch band is reported on its own with the 0 to 3 degree
+     band first; the list of what is not modelled (Section 3.3) is pointed to wherever a share of ground or a verdict is printed; the
+     results interpret nothing (that is Section 6). -->
+
+<p>This section will report the three registered experiments in the order of Section 4. As this draft is written none of them has been run: the map has not been computed and no Moon Base scenario has been simulated. Each sentence that will state a result is marked as pending below, with the experiment it waits for, and each table is a marker for the table that the build script will write from the results files. Nothing here is a result, and no number in this section is typed by hand at any stage. Wherever a share of ground or a verdict appears, it will refer to direct paths under the stated launch conditions only; Section 3.3 lists what the map does not follow.</p>
+
+<h3>5.1 The checks</h3>
+
+<p>{{P4-E60-CHECK-PLANE}} <!-- build: the flat plane; the number of places within the range limit that were given the state, which must be none, per band. --> {{P4-E60-CHECK-WALL}} <!-- build: the wall; the largest difference between the map's shadow edge and equation (5), in metres and in grid cells, per band and asset height; pass or fail against one grid cell. --> {{P4-E60-CHECK-BOWL}} <!-- build: the ideal bowl at 0 to 20 degrees for a 1 m object: the smallest depth-to-diameter ratio at which the map gives a shielded zone beyond the rim, beside Anderson's 0.164 and 0.077; the one crater case of theirs named in the registration, with its tolerance as fixed before the comparison. --> {{P4-E60-CHECK-LUNEXT}} <!-- build: the published LUNEXT case, 1 km/s at 3 degrees from the Connecting Ridge: in words and extent, which directions the ridge blocks inside our tile and what share of paths leaves the tile; no number is compared with NASA's figure beyond what the figure prints. --></p>
+
+<!-- TABLE:E60_checks -->
+<!-- Table 4 (E60): one row per check: what is compared, the published or derived value, the map's value, the tolerance fixed in advance, pass or fail. -->
+
+<h3>5.2 The exposure map and the watch points (H23)</h3>
+
+<p>{{P4-E60-MAP-SENTENCE}} <!-- build: for each baseline pad, the share of the ground within 200 m, 1,000 m, 2,000 m and 3,000 m that has no direct path, for a 2 m asset, band by band from 0-3 to 0-20 degrees; then the same for the taller assets; the fixed assets that have a direct path from each baseline pad, by name, band and height. Calculated, not simulated. --> {{P4-E60-ERROR-SENTENCE}} <!-- build: how much of that share the 50 m and the 100 m landing circle, the 0.5 m terrain error and the 8 m stand-off each remove, against a map launched from the pad centre on the terrain as published; the sweep of the range limit from 1,000 to 5,000 m. --></p>
+
+<!-- TABLE:E60_area -->
+<!-- Table 5 (E60): rows = launch band x asset height; columns = distance from the pad (200, 1,000, 2,000, 3,000 m); cells = share of ground with no direct path, 50 m circle, terrain error and stand-off applied; a second block for the 100 m circle. -->
+
+<p>{{P4-H23-VERDICT-SENTENCE}} <!-- build: H23 from the registered rule: supported if a watch point exists within 1,000 m of both baseline pads, partly if of one; the number of watch points per pad, the nearest one's distance, and how many of them lie above the launch cone of Proposition 2. --> {{P4-E60-RADIO-SENTENCE}} <!-- build: of the shelter points the terrain rule uses and of the watch points, how many keep a line-of-sight radio link to the base, with the antenna heights used. --></p>
+
+<!-- TABLE:E60_watch -->
+<!-- Table 6 (E60): per baseline pad: watch points within 1,000 m (count, nearest distance, height above the pad), shelter points used by R5-T (count), and of each how many keep a radio link to the base. -->
+
+<h3>5.3 Pad siting (H17, H18)</h3>
+
+<p>{{P4-H17-VERDICT-SENTENCE}} <!-- build: H17 from the registered rule: supported if a candidate within 1,000 m haul leaves every fixed asset up to 6 m with no direct path in the 0-6 degree band; partly if only in the 0-3 band; not supported otherwise; with the pad's haul distance. Beside it, reported and not tested: the 0-12 and 0-20 bands and the 20 m and 30 m assets. If not supported: the berm height that would shield each fixed asset, as registered. --> {{P4-E61-SITING-SENTENCE}} <!-- build: the number of qualifying candidates by band of haul distance and by launch band; the nearest; the trade-off front between haul distance and the largest exposure index among the fixed assets. --></p>
+
+<!-- TABLE:E61_candidates -->
+<!-- Table 7 (E61): rows = haul distance band; columns = launch band (0-3, 0-6, 0-12, 0-20) for assets up to 6 m, then for 20 m and 30 m; cells = number of candidate pads under which every fixed asset has no direct path. -->
+
+<p>{{P4-H18-VERDICT-SENTENCE}} <!-- build: H18 from the registered rule, or "not testable" if H17 is not supported at 0-6 degrees: the simulated mean delay of urgent cargo in MB-2 with pads at the nearest qualifying sites against pads at 1,000 m, the paired relative difference with its 95 % interval, kilometres and energy. --> {{P4-E61-BERM-SENTENCE}} <!-- build: the second baseline as a description: the haul at the separation NASA's berm layout prints, and the simulated delay with pads there, labelled as not a test and as assuming a shield that is not modelled. --> {{P4-E61-USEDUP-SENTENCE}} <!-- build: the number of qualifying candidates beside the 21, 24 and 28 landings of the three phases; reported, not tested. --></p>
+
+<!-- TABLE:E61_engine -->
+<!-- Table 8 (E61, simulated): rows = pad layout (1,000 m; nearest qualifying sites; NASA's berm separation, description only); columns = haul distance, mean delay of urgent cargo, paired difference against 1,000 m with interval, kilometres driven, energy; n seeds. -->
+
+<h3>5.4 Closures (H19)</h3>
+
+<p>{{P4-H19-VERDICT-SENTENCE}} <!-- build: H19 clause by clause in MB-1: (a) the TOST on the mean delay of urgent cargo within 5 %; (b) the paired difference in road-hours closed with its interval; (c) vehicle-steps with a direct path under each rule, per seed; "supported" only if all three hold. --> {{P4-E62-COST-SENTENCE}} <!-- build: under each rule and in each phase: road-hours closed, vehicle-hours sheltering, the simulated mean delay of urgent cargo and deliveries. --> {{P4-E62-SWEEP-SENTENCE}} <!-- build: the radius rule at 200 m and 2,000 m; the sweep of the closing times T1 and T2, each labelled assumed; at which values, if any, a verdict changes. --></p>
+
+<!-- TABLE:E62_closures -->
+<!-- Table 9 (E62, simulated): rows = rule (none; radius 200, 1,000, 2,000 m; terrain 0-6 degrees) x phase (MB-1, MB-2, MB-3); columns = road-hours closed, vehicle-hours sheltering, vehicle-steps with a direct path, mean delay of urgent cargo, deliveries; paired differences against the radius rule at 1,000 m with intervals; n seeds. -->

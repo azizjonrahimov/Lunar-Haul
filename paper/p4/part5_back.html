@@ -1,0 +1,97 @@
+
+<h2 id="p4-sec-discussion">6. Discussion</h2>
+
+<!-- EMPTY until the results exist, except for what was registered in advance as counting against the method (PREREG7.md section 5). The
+     discussion proper (what the results say about the question; comparison with [8], [9], [11]; implications; future work) is written after
+     Section 5 is filled, in the order of P2 and P3. -->
+
+<p>The discussion will be written when Section 5 holds results. One part of it was fixed in advance, and is printed here before any result so that it cannot be adjusted to fit one: the outcomes that would count against the method. The registration lists three for this paper [57].</p>
+
+<ul>
+<li>&ldquo;No shadowed pad near the base: the method does not help at this site without a built berm. We then report the berm height that would shield each fixed asset, and say the site needs distance.&rdquo;</li>
+<li>&ldquo;Shadows that vanish when the launch band is widened within its published range: the method is not robust; said so.&rdquo;</li>
+<li>&ldquo;A terrain rule with any exposed vehicle-step where the radius rule has none: the rule is unsafe as written.&rdquo;</li>
+</ul>
+
+<p>The second of these is the one the reading makes most likely to matter. By Proposition 1 the shadow of a given rise shrinks as the launch band widens: a rise hides everything behind it only if it fills the launch cone as seen from the pad, and otherwise its shadow is short (Table 3); the result for each band is therefore reported on its own, with the measured band of 0 to 3 degrees first, and a pad that qualifies only in the narrow bands is reported as that and not as a pad that qualifies. The third is a condition, not a preference: a terrain rule that leaves a vehicle where a direct path reaches it during a window is withdrawn as written, whatever road-hours it saves. {{P4-AGAINST-SENTENCE}} <!-- build: which of the three registered outcomes occurred, in the registration's order, each with the result that shows it (H17 per band; the bands in which a qualifying pad is lost; vehicle-steps with a direct path under each rule). --></p>
+
+<h2 id="p4-sec-limits">7. Limitations</h2>
+
+<p>These limits hold whatever the experiments return. They are written before the results so that none of them reads as an excuse for one.</p>
+
+<ul>
+<li><b>It is geometry.</b> The map follows straight ballistic flight in vacuum from the landing circle and says whether a grain can reach a place directly. It has no particle sizes, no mass, no flux and no damage. A place with a direct path may receive almost nothing, and a place with none is not thereby protected. The measure NASA's policy analysis proposes for a stand-off, the energy flux at a distance, is not computed [2].</li>
+<li><b>No ejecta speed or launch angle has been measured on the Moon.</b> The launch bands come from the film of five Apollo landings, from models, and from one NASA design [24, 8, 11]. Flight imagery of one small lander exists, with speeds only for the slow grains a camera can see [33]; NASA lists the measurement as a first-tier data gap [21]; ground tests began in 2026 [35, 36]. Our results are conditional on the band they are reported for. When a measured angle and speed distribution exists, the map must be recomputed with it, and the 0 to 20 degree band may then prove too wide or too narrow.</li>
+<li><b>Bands instead of a distribution.</b> Inside a band every angle and speed counts the same, and a place is given the state only if no path of the band reaches it. This is the cautious reading of a band, and it has a price: a single path at the edge of the band removes the state from a place however rare that path would be. The exposure index is a share of computed paths, not a probability, and must not be read as a risk.</li>
+<li><b>The launch angle is treated as a property of the band.</b> It was observed to change with engine thrust and to rise on sloping ground, and one blow-out above 22 degrees is on record [24]. A pad on ground that slopes, or a lander heavy enough to dig a pit, may throw material above every band used here [31, 26].</li>
+<li><b>Five-metre terrain.</b> The terrain is a 5&nbsp;m grid with a height error of 0.30 to 0.50&nbsp;m and measured data in about a tenth of its pixels [41]. NASA's own layout study says of the same kind of data that its &ldquo;resolution is limited to 5 m per pixel which is of limited value when designing a site that spans only 115 m in diameter with sub- meter features&rdquo; [11], and NASA's data gaps ask for terrain &ldquo;gridded at &lt; 1 m/pixel with less than 0.1 m relative height error&rdquo; [21]. The map cannot see a boulder, a small crater rim or a berm, each of which can shield or expose. We lower the terrain between pad and asset by 0.5&nbsp;m, which is one way to apply the error against shielding; it is not a propagation of the error, which is spatially correlated in ways we do not model, and it does nothing about the slope error of 1.5 to 2.5 degrees. Shadows cast by rises of a metre or two are inside the noise and are not reported.</li>
+<li><b>Secondary ejecta, collisions, returning dust, gas, channelling and the approach path are not modelled</b> (Section 3.3). The first applies to a hill exactly as it applies to a berm: the ground that stops the direct spray is struck by it. Our 8&nbsp;m stand-off is NASA's preliminary figure for medium landers behind a built berm [11]; we have no evidence that it is enough behind natural ground or for a heavy lander. The fast dust that returns after long arcs ignores terrain altogether [30].</li>
+<li><b>Closing times are assumed.</b> No source gives one. The cost of a closure in the simulation scales with times that we chose and swept.</li>
+<li><b>One site, and not NASA's.</b> Everything is computed for one base on the Connecting Ridge, the site of our earlier papers. NASA has not named the Moon Base site in the documents we read [57, 58], and a different site has different relief. A ridge favours shielding; a plain would not.</li>
+<li><b>The traffic results are simulated.</b> The logistics model is that of our earlier papers with their limits [6, 7]: one fleet, a dispatcher that sees everything, travel times without uncertainty. The scenarios are built from NASA's published numbers, which disagree with one another in places, and where NASA gives no value ours is assumed and swept [57, 58].</li>
+<li><b>The literature was read unevenly, and one search engine was closed to us.</b> Of the {{P4-REF-N-OTHERS}} sources this paper cites that are not our own, {{P4-REF-N-THIN}} were read only as an abstract or a title, and the paper nearest to ours [9] is among them. Google Scholar could not be searched. The statements of Section 1 that begin &ldquo;we found no&rdquo; mean not found in the indexes named there.</li>
+<li><b>The mathematics has had one reader.</b> Propositions 1 and 2 were derived for this paper and checked numerically by the build script at one wall; they have not yet been checked by an independent reader or against the code of the map.</li>
+</ul>
+
+<h2 id="p4-sec-pta">8. Proved, tested, assumed</h2>
+
+<p>Table 10 sorts every claim of the methods by what stands behind it, as our companion papers do [7]. In this draft it has three kinds of rows. What is proved is derived in Section 3.1 under stated assumptions. What is assumed is a parameter with its source, or a modelling choice. Everything else is to be tested, and its row names the experiment; no row of that kind has a result yet. The last rows say what no experiment of this paper can test. {{P4-PTA-STATUS-SENTENCE}} <!-- build: once the experiments have run, the status of each hypothesis (supported, partly, not supported, not testable) and of each check (pass, fail), written from the results files; the rows marked "to be tested" are then rewritten by the build. --></p>
+
+<table class="wide" id="p4-tab-pta">
+<caption>Table 10. Proved, assumed, to be tested: every claim of Sections 3 and 4 with what stands behind it, as of this draft. &ldquo;Proved&rdquo; means derived in Section 3.1 under the assumptions named in the row. &ldquo;Assumed&rdquo; rows give the source of the value. &ldquo;To be tested&rdquo; rows have no result yet.</caption>
+<thead><tr><th>Claim</th><th>Status</th><th>What stands behind it</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Behind a wall of height H at distance d, with launch angles from 0 to &theta; and any speed, no path reaches below the bounding path; the shadow on the ground has length H d / (d tan &theta; &minus; H)</td><td>Proved</td><td>Proposition 1. Assumes a plane (or the local form on the sphere), vacuum, a launch point at ground level, no rebound, a wall wide enough to block the direction. Checked by the build script against a direct search over speeds and angles at one wall</td><td>3.1</td></tr>
+<tr><td>The shadow of a wall is shortest for the slowest grains that clear it at the steepest angle of the band, and tends to the line-of-sight shadow for fast grains</td><td>Proved</td><td>Equations (8) and (9); the same assumptions</td><td>3.1</td></tr>
+<tr><td>A place above the launch cone of a launch point is reached by no path from it, at any speed</td><td>Proved</td><td>Proposition 2. Assumes only that gravity points to the Moon's centre and that nothing else acts on the grain after launch</td><td>3.1</td></tr>
+<tr><td>A 0.5&nbsp;m height error moves the edge of a 3 degree shadow by about {{P4-CALC-EDGE-3DEG}}</td><td>Calculated</td><td>Arithmetic on the straight-ray limit of Proposition 1</td><td>3.2</td></tr>
+<tr><td>Grains fly ballistically from the landing circle and stop where they first meet ground</td><td>Assumed</td><td>The model of [10] and [8]. What it leaves out is named by sources as mattering (Section 3.3)</td><td>3.1, 3.3</td></tr>
+<tr><td>Launch bands 0&ndash;3, 0&ndash;6, 0&ndash;12, 0&ndash;20 degrees, measured from the horizontal</td><td>Assumed</td><td>Measured on five Apollo landings [24]; NASA's design angle and berm limit [11]; the range of [8]. Not measured for any lander of the Moon Base</td><td>3.2</td></tr>
+<tr><td>Speeds 10 to 2,380&nbsp;m/s; the named case 1&nbsp;km/s at 3 degrees</td><td>Assumed</td><td>The range of [8]; NASA's published run [11]. No speed measured on the Moon except 0.5 to 3&nbsp;m/s for visible grains under one small lander [33]</td><td>3.2</td></tr>
+<tr><td>Lunar gravity {{P4-G-MOON}}&nbsp;m/s<sup>2</sup>; radius {{P4-R-MOON-KM}}&nbsp;km</td><td>Assumed (Spec)</td><td>The value of [8]; the reference sphere of the terrain product, as in our terrain code</td><td>3.1</td></tr>
+<tr><td>Landing circle of 50&nbsp;m, and 100&nbsp;m, read as radii</td><td>Assumed (Spec)</td><td>NASA's landing accuracy target [20]; the figure for the first crewed landers [2, 8]</td><td>3.2</td></tr>
+<tr><td>Asset heights 2, 4, 6, 20, 30&nbsp;m</td><td>Assumed</td><td>20&nbsp;m and 30&nbsp;m from NASA project records [55, 54]; 6&nbsp;m from NASA's berm layout by our notes [11, 58]; 2&nbsp;m and 4&nbsp;m ours</td><td>3.2</td></tr>
+<tr><td>Terrain height error 0.5&nbsp;m, applied by lowering the terrain between pad and asset</td><td>Assumed</td><td>0.30 to 0.50&nbsp;m root mean square in [41]; the way of applying it is ours</td><td>3.2</td></tr>
+<tr><td>Stand-off of 8&nbsp;m behind a shielding crest</td><td>Assumed</td><td>NASA's preliminary figure for medium landers behind a berm [11]; adopted as a minimum</td><td>3.2</td></tr>
+<tr><td>Range limit 3,000&nbsp;m (1,000 to 5,000&nbsp;m swept)</td><td>Assumed</td><td>Our choice</td><td>3.2</td></tr>
+<tr><td>Closing times T<sub>1</sub>, T<sub>2</sub> and the radius rule's window</td><td>Assumed</td><td>No source prints one; swept</td><td>3.4</td></tr>
+<tr><td>Radius rule at 1,000&nbsp;m, with 200&nbsp;m and 2,000&nbsp;m</td><td>Assumed</td><td>NASA's printed figure [4, 5]; values in print (Table 2)</td><td>3.4</td></tr>
+<tr><td>Scenarios MB-1, MB-2, MB-3</td><td>Assumed</td><td>Built from NASA's published numbers; values NASA does not give are assumed and swept [57, 58]</td><td>4</td></tr>
+<tr><td>The map's code gives no shadow on a plane, the wall's shadow to within one grid cell, the bowl thresholds of [8], and the published LUNEXT case in words and extent</td><td>To be tested</td><td>The four checks of E60</td><td>4.4, 5.1</td></tr>
+<tr><td>A pad within 1,000&nbsp;m haul leaves every fixed asset up to 6&nbsp;m with no direct path (H17)</td><td>To be tested</td><td>E61, decided in the 0&ndash;6 degree band; other bands and taller assets reported beside it</td><td>4.2, 5.3</td></tr>
+<tr><td>Pads at the nearest qualifying sites cut the delay of urgent cargo by at least 15&#8239;% against pads at 1,000&nbsp;m (H18)</td><td>To be tested</td><td>E61 in MB-2, simulated, paired by seed; not testable if H17 fails</td><td>4.2, 5.3</td></tr>
+<tr><td>The terrain rule delays urgent cargo no more than the radius rule, closes fewer road-hours, and leaves no vehicle-step with a direct path (H19)</td><td>To be tested</td><td>E62 in MB-1, simulated, three clauses</td><td>4.3, 5.4</td></tr>
+<tr><td>A watch point exists within 1,000&nbsp;m of each baseline pad (H23)</td><td>To be tested</td><td>E60, decided by the map</td><td>4.1, 5.2</td></tr>
+<tr><td>Watch points lie only above the launch cone</td><td>To be tested</td><td>Expected from Proposition 2 and the near-straight flight of the fastest grains; counted in E60</td><td>3.6, 5.2</td></tr>
+<tr><td>Shelter and watch points keep a radio link to the base</td><td>To be tested</td><td>Counted in E60 by line of sight; no radio model</td><td>3.6, 5.2</td></tr>
+<tr><td>Enough qualifying pads exist for the landings of a phase</td><td>To be reported, not tested</td><td>A count from E61 beside NASA's 21, 24 and 28 landings [1]; not an outcome of the registration</td><td>3.5, 5.3</td></tr>
+<tr><td>A place with no direct path receives a tolerable flux</td><td>Not tested, and not testable here</td><td>The map has no mass or flux; no source states a tolerable flux</td><td>7</td></tr>
+<tr><td>Any agreement with a landing on the Moon</td><td>Not tested</td><td>No ejecta speed or angle has been measured there; the one observed case of terrain shielding, Surveyor&nbsp;III, was still pitted [32]</td><td>7</td></tr>
+</tbody>
+</table>
+
+<h2 id="p4-sec-conclusion">9. Conclusion</h2>
+
+<p>{{P4-CONCLUSION}} <!-- build: 150 to 250 words, composed after the results: the question; the method in one sentence; the four checks; H17, H18, H19 and H23 with direction words from the data and each figure called calculated or simulated; the sentence that "no direct path" is not a statement of safety; one base, published launch bands, nothing measured on the Moon. --></p>
+
+<h2 id="p4-sec-availability">Data and code availability</h2>
+
+<p>What exists as this draft is written is in the repository at <a href="https://github.com/azizjonrahimov/Lunar-Haul">github.com/azizjonrahimov/Lunar-Haul</a>: the terrain pack of the Connecting Ridge with its source and citation, the terrain routines (<code>lunarsim/terrain.py</code>: profiles, sight lines with the Moon's curvature, pad placement), the radius rule with its line-of-sight shelter (<code>lunarsim/phase3.py</code>), the rules of the road of the companion paper, the fitted law quoted in Section 1 (<code>results/E20_fit.json</code>), the pre-registration with its dated revision (<code>paper/atc/PREREG7.md</code>) [57], the research notes with every quotation, page and address and seven registers that give the reading status of every resource (<code>research_notes/Moon Base/</code>) [58], and the script that builds this paper (<code>paper/p4/build_p4.py</code>), which computes Table 3 and checks Proposition 1 numerically. What does not exist yet is the code of the map and its results: BACKEND's module for the ballistic map, and the files <code>results/E60_ejecta_shadow.json</code>, <code>results/E61_pad_siting.json</code> and <code>results/E62_closures.json</code>. They will be added to the same repository, and this section will then name them and the scenario files. The code and data of Anderson and colleagues are public at the addresses their paper gives [8]; we have not opened them.</p>
+
+<h2 id="p4-sec-contrib">Author contributions</h2>
+
+<p>A.R. set the question and the scope of the paper, asked that every source be read before the research continued, set the standards of evidence, reviewed the registered hypotheses and the text, and is responsible for the content.</p>
+
+<h2 id="p4-sec-ai">Use of AI tools</h2>
+
+<p>Large-language-model assistants (Anthropic's Claude, used through Claude Code) searched for and read the sources, wrote the research notes, drafted the pre-registration, derived and wrote Section 3.1, wrote the build script and drafted this text, all under the author's direction and review; they will also write the code of the map, run the experiments and write the analysis. This draft was written before any experiment was run, and it contains no result of this study: every place where one will stand is a marker written by the build script, which fills it only from a results file and stops if a file has landed and the function that reads it has not been written. No result will be typed from an assistant's output. The one figure quoted from our earlier work and the worked numbers of Sections 3.1 and 3.2 are computed by the build script from a results file and from stated constants. Numbers and quotations from the literature are typed with their citation, from research notes that record which sources were opened, how much of each was read, and which could not be obtained; {{P4-REF-N-THIN}} of the {{P4-REF-N-OTHERS}} cited sources that are not our own were read only as an abstract or a title, and the reference list says which. The two propositions were derived by an assistant and checked numerically by the build script; they have not yet been checked by a person or by an independent assistant. The author takes responsibility for the whole.</p>
+
+<h2 id="p4-sec-funding">Funding and competing interests</h2>
+
+<p>No external funding was received. <!-- OWNER: confirm. --> The author founded Roatify, which proposes a traffic and dispatch network for lunar vehicles of the kind studied here. The pre-registration, the reported assumptions and the build-script checks are the safeguards offered against that interest.</p>
+
+<h2 id="p4-sec-refs">References</h2>
+{{P4-REFERENCES}}
+
+</body>
+</html>

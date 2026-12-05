@@ -1,0 +1,20 @@
+{
+ "P4-E20-PCT-PER-KM": "+35.0&#8239;%",
+ "P4-E20-CI": "[+32.6&#8239;%, +37.6&#8239;%]",
+ "P4-E20-N-ROWS": "62,640",
+ "P4-G-MOON": "1.62",
+ "P4-R-MOON-KM": "1,737.4",
+ "P4-CALC-DROP-1KM": "0.29&nbsp;m",
+ "P4-CALC-DROP-3KM": "2.6&nbsp;m",
+ "P4-CALC-EDGE-3DEG": "9.5&nbsp;m",
+ "P4-CALC-EDGE-1DEG": "29&nbsp;m",
+ "P4-CALC-RANGE-100-3DEG": "645&nbsp;m",
+ "P4-CALC-RANGE-400-3DEG": "10.3&nbsp;km",
+ "P4-CALC-RANGE-1000-3DEG": "65&nbsp;km",
+ "P4-CALC-V-CIRCULAR": "1.68&nbsp;km/s",
+ "P4-CALC-CONE-6DEG-1KM": "105&nbsp;m",
+ "P4-WALL-H": "10&nbsp;m",
+ "P4-WALL-D": "200&nbsp;m",
+ "P4-REF-N-OTHERS": "54",
+ "P4-REF-N-THIN": "12"
+}
