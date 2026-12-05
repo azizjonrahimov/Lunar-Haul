@@ -1,0 +1,43 @@
+/* Blocks of tool pages (F-89), loaded by the pages that use them (the Base Site Finder; shown on /design/). Tokens only.
+   Pill stepper as page navigation · floating panels over a full-bleed scene · the hour-by-hour bar · the one-line
+   status strip. */
+
+/* ---- pill stepper: the steps of one page as a row of pills in a white card (Start, 1, 2, 3, Sources). Buttons with
+   aria-current="step" for the open one; it scrolls sideways on a phone ---- */
+.pillnav { display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 0 auto; padding: 4px; list-style: none; overflow-x: auto; scrollbar-width: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); box-shadow: var(--e-2); }
+.pillnav::-webkit-scrollbar { display: none; }
+.pillnav button, .pillnav a { display: inline-flex; align-items: center; gap: 0.5em; font: 600 0.9375rem/1 var(--font-sans); white-space: nowrap; color: var(--ink-2); background: none; border: 0;
+  padding: 0 1em; min-height: 2.5rem; border-radius: calc(var(--radius-panel) - 5px); cursor: pointer; text-decoration: none; }
+.pillnav button:hover, .pillnav a:hover { color: var(--ink); background: var(--accent-soft); }
+.pillnav .n { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.75rem; font-weight: 700; color: var(--ink-2); }
+.pillnav [aria-current] { background: var(--accent); color: var(--on-accent); }
+.pillnav [aria-current]:hover { background: var(--accent); color: var(--on-accent); }
+.pillnav [aria-current] .n { background: var(--on-accent); border-color: transparent; color: var(--accent); }
+
+/* ---- floating panels: white cards over a full-bleed scene (controls left, a ranking right, the selected item at the
+   foot). The scene is a .tool-stage; panels are placed by the page's own grid. On a phone they stack under the scene ---- */
+.tool-stage { position: relative; isolation: isolate; border-radius: var(--radius-lg); overflow: hidden; background: #070b14; box-shadow: var(--e-2); }
+.fpanel { background: var(--panel); color: var(--ink); border: 1px solid var(--panel-line); border-radius: var(--radius-panel); box-shadow: var(--e-2); padding: var(--s-3) var(--s-4); min-width: 0; }
+.fpanel > h2, .fpanel > h3 { font: 700 1rem/1.25 var(--font-display); letter-spacing: -0.01em; margin: 0 0 var(--s-2); }
+.fpanel .rule { height: 1px; margin: var(--s-3) 0; background: var(--hairline); border: 0; }
+
+/* ---- hour bar: one row of hours, each run coloured by what is above the skyline: both (accent), Sun only (pale
+   accent), Earth only (grey), neither (near-black). An SVG or a row of spans; the legend uses the same classes ---- */
+.hourbar { display: flex; width: 100%; height: 1.25rem; border-radius: 4px; overflow: hidden; background: var(--surface-2); }
+.hourbar > i { display: block; flex: 0 0 auto; height: 100%; }
+.hb-both { background: var(--accent); fill: var(--accent); }
+.hb-sun { background: #F2B48C; fill: #F2B48C; }
+.hb-earth { background: #8C877D; fill: #8C877D; }
+.hb-none { background: #17130D; fill: #17130D; }
+:root[data-theme="dark"] .hb-sun { background: #8f5a36; fill: #8f5a36; }
+:root[data-theme="dark"] .hb-earth { background: #7c88a0; fill: #7c88a0; }
+:root[data-theme="dark"] .hb-none { background: #000; fill: #000; outline: 1px solid rgba(255, 255, 255, 0.18); outline-offset: -1px; }
+.hb-key { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--ink-2); }
+.hb-key i { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 3px; margin-right: 0.4em; vertical-align: -0.05em; }
+
+/* ---- status strip: one line at the foot of a tool page saying where the data comes from ---- */
+.statusbar { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); align-items: center; margin: var(--s-3) 0 0; padding: var(--s-1) var(--s-3); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink-2); font-size: var(--fs-micro); line-height: 1.6; }
+.statusbar b { color: var(--ink); font-weight: 600; }
+.statusbar .sample { color: var(--warm); font-weight: 700; }

@@ -1,86 +1,123 @@
-/* Phase 7 components (F-82), part 2: the blocks a rebuilt page is made of. Loaded through src/blocks.js. Tokens only.
-   Hero · "what this means" line · fact card · finding card · stepper · expander ("Go deeper") · 3D stage frame with
-   hotspots · glossary list. */
+/* Page blocks (F-82, restyled in F-89): what a rebuilt page is made of. Loaded through src/blocks.js. Tokens only.
+   Hero (text left, one picture right) · kicker · "what this means" line · counts row · fact card coloured by meaning ·
+   finding card · numbered step cards · value chip · "what did not work" box · expander ("Go deeper") · the dark 3D
+   stage frame. The blocks of tool pages (pill stepper, floating panels, hour bar, status strip) are in tool.css. */
 
-/* ---- page frame, eyebrow, lead ---- */
-.eyebrow { font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin: 0 0 var(--s-2); }
+/* ---- kicker, lead, sections ---- */
+.eyebrow { font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 var(--s-2); }
 .lead { font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-2); max-width: 36rem; margin: 0 0 var(--s-5); }
 .sec { padding: var(--s-7) 0 0; }
 .sec > h2 { font-family: var(--font-display); margin: 0 0 var(--s-3); }
 .sec > p { max-width: var(--measure); }
-.means { max-width: var(--measure); margin: var(--s-5) 0 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
-.means b { color: var(--accent); font-weight: 600; }
+.means { max-width: var(--measure); margin: var(--s-5) 0 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--e-1); }
+.means b { color: var(--accent-ink); font-weight: 700; }
 
-/* ---- hero: the headline (a question or a plain statement), one line, one figure ---- */
+/* ---- hero: a bold headline with one phrase in the accent colour (<em>), one line under it, one picture ---- */
 .hero7 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6); align-items: center; padding: var(--s-6) 0 var(--s-5); }
 .hero7.stack { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-.hero7 h1 { font-family: var(--font-display); font-size: var(--fs-display); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 var(--s-4); }
+.hero7 h1 { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 750; line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 var(--s-4); }
+h1 em { font-style: normal; color: var(--accent); }
 .hero7 .actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 @media (max-width: 900px) { .hero7 { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding-top: var(--s-5); } }
 
-/* ---- fact card: one number, one line ---- */
+/* ---- counts row: three or four big plain numbers, each with a short label, under the hero text ---- */
+.counts { display: flex; flex-wrap: wrap; margin: var(--s-5) 0 0; padding: var(--s-4) 0 0; list-style: none; border-top: 1px solid var(--hairline); }
+.counts > li { flex: 1 1 6.5rem; padding: 0 var(--s-4); border-left: 1px solid var(--hairline); min-width: 0; }
+.counts > li:first-child { padding-left: 0; border-left: 0; }
+.counts .big { display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); }
+.counts .big .u { font-size: 0.6em; font-weight: 600; color: var(--ink-2); }
+.counts .label { display: block; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-2); }
+
+/* ---- fact card: one number, one line; data-tone colours the number by meaning (good, caution, bad) ---- */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
-.fact { padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
-.fact .big { display: block; font-family: var(--font-num); font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.75rem); font-weight: 700; line-height: 1.1; color: var(--ink); }
+.fact { padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--e-1); }
+.fact .big { display: block; font-family: var(--font-display); font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.75rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); }
 .fact .big .u { font-size: 0.5em; font-weight: 600; color: var(--ink-2); }
+.fact[data-tone="good"] .big .v { color: var(--pos); }
+.fact[data-tone="caution"] .big .v { color: var(--warm); }
+.fact[data-tone="bad"] .big .v { color: var(--neg); }
 .fact .label { display: block; margin-top: var(--s-2); color: var(--ink-2); line-height: 1.4; }
 
 /* ---- finding card ---- */
 .findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
-.finding { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface);
+.finding { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--e-1);
   transition: border-color var(--dur-fast), transform var(--dur) var(--ease); }
 .finding:hover { border-color: var(--accent); }
 .finding h3 { font-family: var(--font-display); margin: 0; font-size: 1.125rem; }
 .finding p { margin: 0; color: var(--ink-2); }
-.finding .big { font-family: var(--font-num); font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--accent); }
+.finding .big { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--accent); }
 .finding .more { margin-top: auto; padding-top: var(--s-2); font-weight: 600; }
 
-/* ---- stepper: four or five numbered steps ---- */
-.steps { counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
-.steps > li { counter-increment: step; position: relative; padding: var(--s-4) var(--s-4) var(--s-4); border-top: 2px solid var(--line); }
-.steps > li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; margin: calc(-1 * var(--s-4) - 1rem - 1px) 0 var(--s-3);
-  border-radius: 50%; background: var(--accent); color: var(--on-accent); font-family: var(--font-num); font-weight: 700; font-size: 0.9375rem; }
-.steps h3 { font-family: var(--font-display); font-size: 1.0625rem; margin: 0 0 var(--s-1); }
+/* ---- numbered step cards: a kicker ("Step 1", written by CSS), a short title, two lines, a ghost numeral in the corner;
+   an optional small line icon (<!--@icon:name--> as the card's first child) sits above the kicker ---- */
+.steps { counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.steps > li { counter-increment: step; position: relative; overflow: hidden; padding: var(--s-4) var(--s-4) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--e-1); }
+.steps > li::before { content: "Step " counter(step); display: block; margin: 0 0 var(--s-1); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); }
+.steps > li::after { content: counter(step); position: absolute; right: 0.9rem; top: -0.35rem; font: 800 4rem/1 var(--font-display); letter-spacing: -0.04em; color: var(--ink); opacity: 0.07; pointer-events: none; }
+.steps > li > .icon { display: block; width: 1.75rem; height: 1.75rem; margin: 0 0 var(--s-2); color: var(--ink); stroke-width: 1.5; }
+.steps > li:has(> .icon)::before { margin-top: 2.25rem; }
+.steps > li > .icon { position: absolute; left: var(--s-4); top: var(--s-4); }
+.steps h3 { font-family: var(--font-display); font-size: 1.0625rem; margin: 0 0 var(--s-1); padding-right: 2.5rem; }
 .steps p { margin: 0; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; }
-.steps { padding-top: 1rem; }
+.steps p + p { margin-top: var(--s-2); }
+
+/* ---- value chip: where a number comes from, in two words ("long-term", "this window", "5 m terrain") ---- */
+.vchip { display: inline-flex; align-items: center; padding: 0.1em 0.6em; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink-2);
+  font-size: var(--fs-micro); font-weight: 600; line-height: 1.5; white-space: nowrap; vertical-align: 0.1em; }
+.vchip[data-kind="window"] { border-style: dashed; }
+.vchip[data-kind="sample"] { border-color: var(--warm); color: var(--warm); }
+
+/* ---- "what did not work": one honest paragraph in a dark card, wherever a finding failed ---- */
+.didnt { max-width: var(--measure); margin: var(--s-4) 0 0; padding: var(--s-4) var(--s-5); border-radius: var(--radius-panel); background: #17130D; color: #F3F0E9; box-shadow: var(--e-2); }
+:root[data-theme="dark"] .didnt { background: #1c2740; color: #edf1f7; border: 1px solid rgba(255, 255, 255, 0.16); }
+.didnt h3 { margin: 0 0 var(--s-1); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FF9A57; }
+.didnt p { margin: 0; line-height: 1.5; }
+.didnt a { color: #FFB07A; }
 
 /* ---- expander: "Go deeper" (closed by default; its text is not part of the page's 350 words) ---- */
-details.deeper { border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); margin: var(--s-3) 0 0; }
+details.deeper { border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); margin: var(--s-3) 0 0; box-shadow: var(--e-1); }
 details.deeper > summary { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-4); cursor: pointer; font-weight: 600; list-style: none; min-height: 3rem; }
 details.deeper > summary::-webkit-details-marker { display: none; }
 details.deeper > summary::before { content: ''; flex: none; width: 0.55em; height: 0.55em; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
   transform: rotate(-45deg); transition: transform var(--dur-fast); margin-right: 0.3em; }
 details.deeper[open] > summary::before { transform: rotate(45deg); }
-details.deeper > summary:hover { color: var(--accent); }
+details.deeper > summary:hover { color: var(--accent-ink); }
 details.deeper > summary .hint { font-weight: 400; color: var(--ink-3); font-size: var(--fs-small); margin-left: auto; }
 details.deeper > .deeper-body { padding: 0 var(--s-4) var(--s-4); }
 details.deeper > .deeper-body > :last-child { margin-bottom: 0; }
 
-/* ---- 3D stage frame: the question above, a still image first, the canvas over it, controls on top ---- */
+/* ---- 3D stage frame: space is black, so a scene sits in a dark frame inside the light page (class "instrument" on the
+   .stage, or on its .stage-wrap when the controls belong to the frame). A still image first, the canvas over it. ---- */
 .stage-q { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; margin: 0 0 var(--s-2); }
-.stage { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 18rem; max-height: 32.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+.stage, .stage.instrument { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 18rem; max-height: 32.5rem; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-lg); overflow: hidden;
   background: radial-gradient(120% 90% at 50% 100%, #1a2740 0%, #070b14 60%); color: #edf1f7; box-shadow: var(--e-2); }
 .stage > img, .stage > canvas, .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
-@media (max-width: 40rem) { .stage { aspect-ratio: 6 / 5; min-height: 0; } }
+@media (max-width: 40rem) { .stage, .stage.instrument { aspect-ratio: 6 / 5; min-height: 0; } }
 /* the first screen holds the whole interaction: on a wide screen the controls lie over the foot of the stage (at most
-   520 px tall), on a phone they sit right under it */
+   520 px tall), on a phone they sit right under it, inside the same dark frame */
 .stage-wrap { position: relative; min-width: 0; }   /* min-width: a row of buttons that scrolls sideways must not widen the page */
-@media (max-width: 40rem) { .stage-wrap > .stage-ui { position: static; margin-top: var(--s-2); } }
+.stage-wrap.instrument { border-radius: var(--radius-lg); }
+@media (max-width: 40rem) {
+  .stage-wrap > .stage-ui { position: static; margin-top: var(--s-2); }
+  .stage-wrap.instrument { padding-bottom: var(--s-2); box-shadow: var(--e-2); }
+  .stage-wrap.instrument > .stage { box-shadow: none; }
+  .stage-wrap.instrument > .stage-ui, .stage-wrap.instrument > .stage-say { margin-left: var(--s-2); margin-right: var(--s-2); }
+}
 .stage > canvas { opacity: 0; transition: opacity var(--dur-slow); }
 .stage > canvas.on { opacity: 1; }
 .stage:has(canvas:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
 .stage-ui { position: absolute; left: var(--s-3); right: var(--s-3); bottom: var(--s-3); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
-.stage-ui .btn, .stage-ui label { background: rgba(7, 11, 20, 0.82); color: #edf1f7; border: 1px solid rgba(255, 255, 255, 0.22); }
-.stage-ui .btn[aria-pressed="true"], .stage-ui .btn.primary { background: #74d5f5; color: #04121b; border-color: transparent; }
+.stage-ui .btn, .stage-ui label { background: var(--panel); color: var(--ink); border: 1px solid var(--panel-line); }
+.stage-ui .btn[aria-pressed="true"], .stage-ui .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .stage-ui .btn:disabled { opacity: 0.55; }
 .stage-say { position: absolute; left: var(--s-3); top: var(--s-3); z-index: 2; max-width: min(24rem, calc(100% - 2 * var(--s-3))); margin: 0; padding: var(--s-2) var(--s-3);
   border-radius: var(--radius); background: rgba(7, 11, 20, 0.86); border: 1px solid rgba(255, 255, 255, 0.16); color: #edf1f7; font-size: 0.9375rem; line-height: 1.4; }
-.hotspot { position: absolute; z-index: 2; width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; border-radius: 50%; border: 2px solid #fff; background: rgba(116, 213, 245, 0.35);
+.hotspot { position: absolute; z-index: 2; width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; border-radius: 50%; border: 2px solid #fff; background: rgba(255, 139, 61, 0.35);
   cursor: pointer; padding: 0; }
 .hotspot::after { content: ''; position: absolute; inset: 0.45rem; border-radius: 50%; background: #fff; }
-.hotspot[aria-pressed="true"] { background: #74d5f5; }
+.hotspot[aria-pressed="true"] { background: #FF8B3D; }
 @media (prefers-reduced-motion: no-preference) { .hotspot { animation: hotspot 2.4s var(--ease) infinite; } }
-@keyframes hotspot { 0%, 100% { box-shadow: 0 0 0 0 rgba(116, 213, 245, 0.5); } 60% { box-shadow: 0 0 0 0.7rem rgba(116, 213, 245, 0); } }
+@keyframes hotspot { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 139, 61, 0.5); } 60% { box-shadow: 0 0 0 0.7rem rgba(255, 139, 61, 0); } }
 
 /* ---- glossary list (About) ---- */
 .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--s-2) var(--s-5); margin: 0; }

@@ -119,7 +119,7 @@
       "js_gzip_kb": 5,
       "css_gzip_kb": 10,
       "data": [
-        "hero/base-wide-1280.webp",
+        "hero/base-tall-800.webp",
         "catalog/catalog-v1.json",
         "terrain/hero/meta.json",
         "terrain/hero/height_20m.png",

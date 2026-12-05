@@ -31,7 +31,7 @@ export { NAV, FOOT };
 export const HONEST = 'LunarHaul is a research project. Its numbers come from computer simulations of a future Moon base, built on NASA terrain data. Nothing here has flown on the Moon yet.';
 
 // Inline head script: the stored theme and reading depth, before first paint (the <html> tag carries the defaults)
-export const boot = () => `<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('lunarsim.theme');if(t==='light'||t==='dark')d.dataset.theme=t;if(localStorage.getItem('lunarhaul.depth')==='details')d.dataset.depth='details'}catch(e){}})()</script>`;
+export const boot = () => `<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('lunarhaul.theme');if(t==='light'||t==='dark')d.dataset.theme=t;if(localStorage.getItem('lunarhaul.depth')==='details')d.dataset.depth='details'}catch(e){}})()</script>`;
 
 const MARK = '<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5a9.5 9.5 0 1 0 0 19a6.5 9.5 0 0 1 0-19z" fill="currentColor"/></svg>';
 
@@ -120,27 +120,29 @@ export function headlineItems() {
 // ---------- F-82: fact cards (one number, one line; at most three per page) ----------
 // <!--@facts:name-->. Each number goes through num(), so it carries its source for the popover; the ± half-width shows
 // at Details depth only.
-export function facts(name) {
+export function facts(name, as = 'cards') {
   let items;
   if (name === 'dispatch') {
     const h = headlineItems().items, own = h[0].inhouse, shared = h[0], day = h[1];
     items = [
-      { n: { value: own.mean, pm: own.ci, unit: 'h', flag: 'Modelled', digits: 1, source: own.source }, label: 'Wait for urgent cargo when each owner uses only its own rovers.' },
-      { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for the same cargo when all owners share their rovers.' },
-      { n: { value: day.value, pm: day.pm, unit: '%', flag: 'Modelled', digits: 0, source: day.source }, label: 'Share of urgent cargo that arrives within a day, with shared rovers.' },
+      { n: { value: own.mean, pm: own.ci, unit: 'h', flag: 'Modelled', digits: 1, source: own.source }, label: 'Wait for urgent cargo when each owner uses only its own rovers.', tone: 'bad' },
+      { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for the same cargo when all owners share their rovers.', tone: 'good' },
+      { n: { value: day.value, pm: day.pm, unit: '%', flag: 'Modelled', digits: 0, source: day.source }, label: 'Share of urgent cargo that arrives within a day, with shared rovers.', tone: 'good' },
     ];
   } else if (name === 'home') {
     const shared = headlineItems().items[0], fit = results3().fit;
     const yrs = JSON.parse(readFileSync(join(ROOT, 'data', 'stories', 'resolved', 'pads-distance.json'), 'utf8')).numbers.fit_years;
     if (!fit) throw new Error('facts home: the pad-distance fit (results/table_E20.csv) is missing');
     items = [
-      { n: { value: yrs.value, flag: yrs.flag, digits: 0, source: yrs.source }, label: 'Years of base life we played out in the computer.' },
-      { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for urgent cargo when all owners share their rovers.' },
-      { n: { value: fit.standoff.pct, unit: '%', flag: 'Modelled', digits: 0, source: fit.standoff.source }, label: 'Longer wait for each extra kilometre between the landing pad and the base.' },
+      { n: { value: yrs.value, flag: yrs.flag, digits: 0, source: yrs.source }, label: 'Years of base life we played out in the computer.', short: 'years of base life, played out in the computer' },
+      { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for urgent cargo when all owners share their rovers.', short: 'wait for urgent cargo with shared rovers', tone: 'good' },
+      { n: { value: fit.standoff.pct, unit: '%', flag: 'Modelled', digits: 0, source: fit.standoff.source }, label: 'Longer wait for each extra kilometre between the landing pad and the base.', short: 'longer wait for each extra kilometre to the pad', tone: 'caution' },
     ];
   } else throw new Error(`facts: no set named ${name}`);
   if (items.length > 3) throw new Error(`facts ${name}: at most three numbers on a page`);
-  return `<ul class="facts">${items.map(it => `<li class="fact"><span class="big">${num(it.n)}</span><span class="label">${esc(it.label)}</span></li>`).join('')}</ul>`;
+  // <!--@counts:name-->: the same numbers as a counts row under the hero text (big plain numbers, short labels)
+  if (as === 'counts') return `<ul class="counts">${items.map(it => `<li><span class="big">${num(it.n)}</span><span class="label">${esc(it.short || it.label)}</span></li>`).join('')}</ul>`;
+  return `<ul class="facts">${items.map(it => `<li class="fact"${it.tone ? ` data-tone="${it.tone}"` : ''}><span class="big">${num(it.n)}</span><span class="label">${esc(it.label)}</span></li>`).join('')}</ul>`;
 }
 
 // ---------- figures (static SVG at build time; site/src/components/figure.js adds the downloads) ----------

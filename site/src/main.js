@@ -5,11 +5,11 @@ import './styles/components.css';
 
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
 
-// theme: dark unless the visitor chose light (the <html> tag carries data-theme; the inline head script applies a stored choice)
-const root = document.documentElement, dark = () => root.dataset.theme !== 'light';
+// theme: light unless the visitor chose dark (the <html> tag carries data-theme; the inline head script applies a stored choice)
+const root = document.documentElement, dark = () => root.dataset.theme === 'dark';
 for (const b of document.querySelectorAll('[data-theme-toggle]')) {
   const sync = () => b.setAttribute('aria-pressed', String(dark()));
-  b.addEventListener('click', () => { const t = dark() ? 'light' : 'dark'; root.dataset.theme = t; store.set('lunarsim.theme', t); sync(); });
+  b.addEventListener('click', () => { const t = dark() ? 'light' : 'dark'; root.dataset.theme = t; store.set('lunarhaul.theme', t); sync(); });
   sync();
 }
 // reading depth: Simple (default) or Details; the same numbers in both. Pages that draw with JavaScript listen for 'depthchange'.

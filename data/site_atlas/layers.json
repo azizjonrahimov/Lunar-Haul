@@ -1,0 +1,111 @@
+{
+ "grid": {
+  "size": [
+   760,
+   760
+  ],
+  "pixel_m": 800.0,
+  "projection": "south polar stereographic on the 1737.4 km sphere, true at the pole; x = 2R tan((90 + lat)/2) sin(lon), y = 2R tan((90 + lat)/2) cos(lon), lon east; pixel (col, row) centre at x = -304000 + (col + 0.5) * pixel_m, y = 304000 - (row + 0.5) * pixel_m",
+  "extent_m": [
+   -304000.0,
+   -304000.0,
+   304000.0,
+   304000.0
+  ],
+  "covers": "the cap the LOLA 80 m model covers: to 80 S at the edge midpoints (303 km from the pole); the corners beyond 80 S have no data"
+ },
+ "encoding": "8-bit channels: 0 = no data, else value = (v - 1) / 254 * full_scale",
+ "files": {
+  "flat_5_8_10.png": {
+   "channels": [
+    "flat_5",
+    "flat_8",
+    "flat_10"
+   ],
+   "full_scale": 100,
+   "unit": "% of 80 m pixels within 1 km of the web pixel's centre with slope below 5 / 8 / 10 deg"
+  },
+  "flat15_sun_earth.png": {
+   "channels": [
+    "flat_15",
+    "sun",
+    "earth"
+   ],
+   "full_scale": 100,
+   "unit": "%; sun and earth: long-term average visibility (Mazarico et al. 2011), mean of 16 bilinear samples of the 120 m map inside the web pixel"
+  },
+  "slope_relief.png": {
+   "channels": [
+    "slope_mean_deg",
+    "hillshade",
+    "has_data"
+   ],
+   "full_scale": [
+    50.8,
+    1,
+    1
+   ],
+   "unit": "block-mean 80 m slope, deg (0.2 deg steps); hillshade of the block-mean heights (light from the upper left of the map, 45 deg high, heights x3); 255 where the pixel has data"
+  },
+  "height_u16.png": {
+   "encoding": "16-bit grey: 0 = no data, else height_m = -8000 + 0.25 * value",
+   "unit": "m above the 1737.4 km sphere, block mean of the 80 m model"
+  }
+ },
+ "bytes": {
+  "flat_5_8_10.png": {
+   "bytes": 1358433,
+   "sha256": "7ca9b5301bff6f50"
+  },
+  "flat15_sun_earth.png": {
+   "bytes": 1082989,
+   "sha256": "a5e92e2c256ac1cd"
+  },
+  "slope_relief.png": {
+   "bytes": 1017031,
+   "sha256": "cd019c6e041b9105"
+  },
+  "height_u16.png": {
+   "bytes": 863862,
+   "sha256": "6f59ff6c5a05e522"
+  }
+ },
+ "limits_deg": [
+  5.0,
+  8.0,
+  10.0,
+  15.0
+ ],
+ "default_limit_deg": 8.0,
+ "default_weights": [
+  4.0,
+  3.0,
+  3.0
+ ],
+ "score": "S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3), each in %",
+ "caution": "80 m slopes understate roughness at lander scale; the map is a reduced copy (800 m pixels) of the layers the site values are read from",
+ "sources": {
+  "dem": {
+   "file": "LDEM_80S_80MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_80MPP_ADJ.TIF",
+   "what": "LOLA elevation model, 80 m, south pole to 80 S, heights above the 1737.4 km sphere"
+  },
+  "slope": {
+   "file": "LDSM_80S_80MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDSM_80S_80MPP_ADJ.TIF",
+   "what": "slope of that model, degrees, 80 m"
+  },
+  "sun": {
+   "file": "AVGVISIB_75S_120M_201608.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608.IMG",
+   "what": "average visibility of the solar disc (any part), 120 m, to 75 S; Mazarico et al. 2011, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016"
+  },
+  "earth": {
+   "file": "AVGVISIB_75S_120M_201608_EARTH.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608_EARTH.IMG",
+   "what": "the same for the Earth disc"
+  }
+ },
+ "seconds": 26.7,
+ "peak_mb": 399.6
+}

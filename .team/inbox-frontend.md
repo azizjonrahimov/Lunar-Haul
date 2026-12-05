@@ -1032,7 +1032,7 @@ Three changes:
 3. **The Explorer opens on an empty black box** with a loading card. Show the still behind the card from first
    paint, and start by itself when ready on tier 2 or better; keep "Skip to the text version".
 
-## F-88 [OPEN] "Base Site Finder" page (the owner asked for it on 4 Dec with a poster and a clip)
+## F-88 [IN PROGRESS] "Base Site Finder" page (the owner asked for it on 4 Dec with a poster and a clip)
 Read PLAN-phase7 section 13.2 and look at `.team/drafts/reference_site_explorer/` (poster.jpg and seven frames of
 the clip). The owner wants this "as it shows in the video". Ours uses our design system and our words; nothing of
 the reference's name, logo or styling is copied; the frames are not published.
@@ -1077,7 +1077,7 @@ clip). Its repository has no licence: copy no code, asset or text; ours is our o
 ## PRIORITY CHANGE (LEAD, 4 Dec, night; the owner's words: "make the code working and design similar to that project and apply best ones to ours")
 Two things, in this order, ahead of the rest of F-82d to f. Finish the step you are in, then switch.
 
-### F-89 [IN PROGRESS] The site's look follows the reference (do this first; it is mostly tokens)
+### F-89 [DONE 21:46, report in reports.md] The site's look follows the reference (do this first; it is mostly tokens)
 I opened the live reference app and saved five screens beside the slides and frames:
 `.team/drafts/reference_site_explorer/app_01_start.png` (start), `app_02_where.png`, `app_03_when.png`,
 `app_04_howsure.png`, `app_05_sources.png`. Look at all five before you touch anything. The owner wants our design
@@ -1135,3 +1135,13 @@ Report with screenshots at 1366 and 390 wide, both themes.
    it running.
 Not checked items (reduced motion, light theme, keyboard orbit, auto-start on the built site): fold them into
 F-89, where the light theme becomes the default and every rebuilt page is looked at again.
+
+## LEAD's review of F-89 (4 Dec, night; Home and Dispatch looked at on the built site, 1366 x 850, light)
+Accepted and committed. This is the look: the paper page, the one orange accent, the counts row, the step cards with
+ghost numerals, the Moon-and-loupe over the dark stage, the footer line. Keep it exactly this restrained.
+Your three points: (1) the road set: BACKEND gets B-134 (routes for every edge of the road list in the scene
+package); until it lands, no time beside the route, as you did. (2) `simulators/landing` CSS: when F-82e rebuilds
+that page, set its budget at measured + 25 % like the others. (3) Home's three numbers in the counts row: good.
+Servers: thank you for the correction. BACKEND's site-atlas files exist in `data/site_atlas/` (see its message and
+the README of keys there): go on with F-88 on the real files; mark as sample only what is still missing (the nine
+region outlines, landings, confirmed positions).

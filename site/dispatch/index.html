@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cargo Dispatch · LunarHaul</title>
 <meta name="description" content="How a delivery job on the Moon finds its rover: every free rover answers with a time, and the fastest one that can carry the load gets the job.">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
 <!--@boot-->
 <script type="module" src="/src/main.js"></script>
@@ -18,12 +18,12 @@
   <section class="hero7 stack" aria-labelledby="h-title">
     <div>
       <p class="eyebrow">Systems · Cargo Dispatch</p>
-      <h1 id="h-title">Which rover takes the job?</h1>
+      <h1 id="h-title">Which rover <em>takes the job?</em></h1>
       <p class="lead">A lander has set cargo down at the landing pad. It has to reach the home base. Every free rover answers, and one of them gets the job.</p>
     </div>
     <div>
       <div class="stage-wrap">
-        <div class="stage dispatch-stage" id="dispatch" role="group" aria-label="Pick a load and see which rover can bring it to the home base first">
+        <div class="stage dispatch-stage instrument" id="dispatch" role="group" aria-label="Pick a load and see which rover can bring it to the home base first">
           <svg id="d-svg" viewBox="0 0 800 500" role="img" aria-label="A map of the base with the landing pad, the home base and three rovers. The rover that wins the job is lit."></svg>
           <canvas id="d-canvas" class="d-canvas" tabindex="-1" aria-label="The base in 3D: the landing pad, the home base and three rovers. Drag to look around."></canvas>
           <div class="d-labels" id="d-labels"></div>

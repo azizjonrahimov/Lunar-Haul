@@ -6,12 +6,13 @@
 <title>Design system · LunarHaul</title>
 <meta name="description" content="Development page: the Phase 4 instrument theme and UI components of LunarHaul, with a live contrast check.">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
 <!--@boot-->
 <script type="module" src="/src/main.js"></script>
 <script type="module" src="/src/blocks.js"></script>
 <script type="module" src="/src/design/main.js"></script>
+<script type="module" src="/src/tool.js"></script>
 </head>
 <body>
 <!--@header-->
@@ -27,8 +28,11 @@
 
   <section class="d-sec wrap" aria-labelledby="h-p7" id="phase7">
     <h2 id="h-p7">Phase 7: tokens</h2>
-    <p class="prose">One place for every value: <code>src/styles/tokens.css</code>. Dark is the default theme, light is kept
-      (the button in the header switches). One accent colour. A page uses tokens only, never a raw colour or size.</p>
+    <p class="prose">One place for every value: <code>src/styles/tokens.css</code>. The default is a warm light "paper"
+      theme: an off-white page, white cards with large corners and a soft shadow, near-black text. Dark is kept (the
+      button in the header switches). One accent colour, a warm orange, for the main button, the open step, a chosen
+      pin and one phrase in a headline. Green means good, red means bad, grey and black say nothing. A 3D scene sits in
+      a dark frame, because space is black. A page uses tokens only, never a raw colour or size.</p>
     <div class="d-grid">
       <div class="d-card"><h3>Colour</h3>
         <ul class="d7-sw">
@@ -39,20 +43,24 @@
           <li><i style="background:var(--ink)"></i><code>--ink</code> text</li>
           <li><i style="background:var(--ink-2)"></i><code>--ink-2</code> second-level text</li>
           <li><i style="background:var(--ink-3)"></i><code>--ink-3</code> labels</li>
-          <li><i style="background:var(--accent)"></i><code>--accent</code> the one accent</li>
+          <li><i style="background:var(--accent)"></i><code>--accent</code> the one accent: fills, large type</li>
+          <li><i style="background:var(--accent-ink)"></i><code>--accent-ink</code> the accent for small text</li>
           <li><i style="background:var(--accent-soft)"></i><code>--accent-soft</code> accent wash</li>
-          <li><i style="background:var(--warm)"></i><code>--warm</code> cargo, heat (in figures)</li>
+          <li><i style="background:var(--pos)"></i><code>--pos</code> good</li>
+          <li><i style="background:var(--warm)"></i><code>--warm</code> caution; cargo, heat (in figures)</li>
+          <li><i style="background:var(--neg)"></i><code>--neg</code> bad</li>
         </ul></div>
       <div class="d-card"><h3>Type</h3>
         <p class="d7-t" style="font:700 var(--fs-display)/1.05 var(--font-display)">Display</p>
         <p class="d7-t" style="font:700 var(--fs-h2)/1.15 var(--font-display)">Heading two</p>
         <p class="d7-t" style="font-size:var(--fs-lead);color:var(--ink-2)">Lead: the line under a headline.</p>
         <p class="d7-t">Body: sixteen pixels, line height 1.6.</p>
-        <p class="d7-t eyebrow">Eyebrow · micro</p>
-        <p class="d7-t" style="font:700 2rem/1.1 var(--font-num)">16.2 h</p></div>
+        <p class="d7-t eyebrow">Kicker · step 1 · where</p>
+        <p class="d7-t" style="font:700 2rem/1.1 var(--font-display)">16.2 h</p>
+        <p class="small">Sora carries the headlines (bold, tight) and the big numbers. No new font was added.</p></div>
       <div class="d-card"><h3>Space, corners, depth, motion</h3>
         <p class="d7-sp" aria-label="Spacing steps s-1 to s-9"><i style="width:var(--s-1)"></i><i style="width:var(--s-2)"></i><i style="width:var(--s-3)"></i><i style="width:var(--s-4)"></i><i style="width:var(--s-5)"></i><i style="width:var(--s-6)"></i><i style="width:var(--s-7)"></i><i style="width:var(--s-8)"></i><i style="width:var(--s-9)"></i></p>
-        <p class="d7-boxes"><span style="border-radius:var(--radius)">10</span><span style="border-radius:var(--radius-panel)">16</span><span style="border-radius:var(--radius-lg)">24</span><span style="border-radius:var(--radius-pill)">pill</span></p>
+        <p class="d7-boxes"><span style="border-radius:var(--radius)">10</span><span style="border-radius:var(--radius-panel)">18</span><span style="border-radius:var(--radius-lg)">24</span><span style="border-radius:var(--radius-pill)">pill</span></p>
         <p class="d7-boxes"><span style="box-shadow:var(--e-1)">e-1</span><span style="box-shadow:var(--e-2)">e-2</span><span style="box-shadow:var(--e-3)">e-3</span></p>
         <p class="small">Motion: 120, 220 and 420 ms on one easing curve; all three drop to zero when the visitor asks for reduced motion.</p></div>
     </div>
@@ -63,12 +71,24 @@
     <p class="prose no-terms">Every rebuilt page is made of these parts and nothing else. The header (three menus, the
       Simple and Details switch, the theme button) and the footer with the honest sentence are on this page already.</p>
 
-    <h3>Hero</h3>
+    <h3>Hero: text left, one picture right; the counts row</h3>
     <div class="hero7"><div class="stack">
       <p class="eyebrow">Section · Page name</p>
-      <h1 class="d7-h1">One question or one plain statement?</h1>
-      <p class="lead">One line that a twelve-year-old can read. The figure comes right after it.</p>
-    </div></div>
+      <h1 class="d7-h1">One question, with <em>one phrase lit?</em></h1>
+      <p class="lead">One line that a twelve-year-old can read. Two buttons at most, then the counts.</p>
+      <p class="actions"><a class="btn primary" href="#phase7">Main action</a> <a class="btn" href="#phase7">Second action</a></p>
+      <ul class="counts"><li><span class="big">5</span><span class="label">short label</span></li><li><span class="big">35</span><span class="label">three or four counts</span></li><li><span class="big">40,000</span><span class="label">big, plain numbers</span></li></ul>
+    </div>
+    <p class="small">The picture goes here: on Home, the Moon with a loupe on its south pole (the base in a dark frame).</p></div>
+
+    <h3>Pill stepper: the steps of one page</h3>
+    <ul class="pillnav" aria-label="Steps (example)">
+      <li><button type="button">Start</button></li>
+      <li><button type="button" aria-current="step"><span class="n">1</span>Where</button></li>
+      <li><button type="button"><span class="n">2</span>When</button></li>
+      <li><button type="button"><span class="n">3</span>How sure</button></li>
+      <li><button type="button">Sources</button></li>
+    </ul>
 
     <h3>3D stage frame</h3>
     <p class="stage-q">The question the figure answers</p>
@@ -79,7 +99,7 @@
     </div>
     <p class="means"><b>What this means:</b> one short line under the figure says what the visitor just saw.</p>
 
-    <h3>Fact cards (three at most) and where a number comes from</h3>
+    <h3>Fact cards on a page (three at most) and where a number comes from</h3>
     <p class="small no-terms">Point at a number, tab to it or tap it: a small note says where it comes from. The build stops on a number with no source.</p>
     <!--@facts:dispatch-->
 
@@ -89,12 +109,40 @@
       <li class="finding"><p class="eyebrow">Traffic</p><h3>A second example card</h3><p>Six of these make the Findings page. Three make Publications.</p><a class="more" href="<!--@base-->findings/">See how we know</a></li>
     </ul>
 
-    <h3>Stepper</h3>
+    <h3>Numbered step cards</h3>
     <ol class="steps">
-      <li><h3>First</h3><p>Four or five short steps.</p></li>
-      <li><h3>Then</h3><p>One idea in each.</p></li>
-      <li><h3>Last</h3><p>Two lines at most.</p></li>
+      <li><!--@icon:map--><h3>Where can we land?</h3><p>A kicker, a question as the title, two lines of text.</p></li>
+      <li><h3>When can we land?</h3><p>The ghost numeral in the corner counts the steps.</p></li>
+      <li><h3>How sure are we?</h3><p>A small line icon above the kicker is optional.</p></li>
     </ol>
+
+    <h3>Value chips: where a number comes from, in two words</h3>
+    <p><span class="num"><span class="v">70.9</span><span class="u">%</span></span> <span class="vchip">long-term</span> &nbsp; <span class="num"><span class="v">330</span><span class="u">h</span></span> <span class="vchip" data-kind="window">this window</span> &nbsp; <span class="num"><span class="v">45</span><span class="u">%</span></span> <span class="vchip">5 m terrain</span> &nbsp; <span class="vchip" data-kind="sample">sample data</span></p>
+
+    <h3>Fact cards coloured by meaning</h3>
+    <ul class="facts">
+      <li class="fact" data-tone="good"><span class="big"><span class="num"><span class="v">81</span></span></span><span class="label">Green: a good value.</span></li>
+      <li class="fact" data-tone="caution"><span class="big"><span class="num"><span class="v">57</span></span></span><span class="label">Orange: take care.</span></li>
+      <li class="fact" data-tone="bad"><span class="big"><span class="num"><span class="v">38</span></span></span><span class="label">Red: a bad value.</span></li>
+    </ul>
+
+    <h3>The hour bar</h3>
+    <p class="small">One row of hours. Orange: the Sun and Earth are both up. Pale orange: the Sun only. Grey: Earth only. Black: neither.</p>
+    <div class="hourbar" role="img" aria-label="Example: both up for 55 hours in 100, the Sun only for 5, Earth only for 15, neither for 25"><i class="hb-sun" style="width:5%"></i><i class="hb-both" style="width:55%"></i><i class="hb-earth" style="width:10%"></i><i class="hb-none" style="width:25%"></i><i class="hb-earth" style="width:5%"></i></div>
+    <ul class="hb-key"><li><i class="hb-both"></i>Sun and Earth up</li><li><i class="hb-sun"></i>Sun only</li><li><i class="hb-earth"></i>Earth only</li><li><i class="hb-none"></i>neither</li></ul>
+
+    <h3>Floating panels over a scene</h3>
+    <div class="tool-stage d7-tool">
+      <div class="fpanel"><h3>Controls</h3><p class="small">Layers and sliders, on the left.</p></div>
+      <div class="fpanel"><h3>Ranking</h3><p class="small">The list, on the right.</p></div>
+      <div class="fpanel d7-foot"><h3>The chosen item</h3><p class="small">Its card lies at the foot, with one button.</p></div>
+    </div>
+
+    <h3>"What did not work"</h3>
+    <div class="didnt"><h3>What did not work</h3><p>One honest paragraph, wherever a finding failed. It says what we tried, what came out, and that we show it as it is.</p></div>
+
+    <h3>Status strip</h3>
+    <p class="statusbar"><b>Data:</b> NASA LOLA terrain · JPL ephemeris · our own model <span class="sample">sample data</span></p>
 
     <h3>Expander, glossary term, buttons</h3>
     <details class="deeper"><summary>Go deeper: the rest of the story<span class="hint">a short read</span></summary>

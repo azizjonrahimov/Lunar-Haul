@@ -51,7 +51,7 @@ export function createPost(renderer, scene, camera, { reversed, ao = 'gtao' }) {
     if (t.outline) {
       const o = new OutlinePass(new THREE.Vector2(size.x, size.y), scene, camera);
       Object.assign(o, { edgeStrength: 3, edgeGlow: 0, edgeThickness: 1, pulsePeriod: 0 });
-      o.visibleEdgeColor.set('#8fe3ff'); o.hiddenEdgeColor.set('#2b6a80');
+      o.visibleEdgeColor.set('#FFB07A'); o.hiddenEdgeColor.set('#80451f');
       composer.addPass(passes.outline = o);
     }
     composer.addPass(passes.output = new OutputPass());

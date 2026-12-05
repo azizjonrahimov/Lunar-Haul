@@ -27,7 +27,7 @@ const ROVERS = [
   { id: 'HAUL', name: 'Heavy hauler', at: 'CONSTR', where: 'at the building site', colour: TRIO[2] },
 ];
 const LOADS = [['MICRO', 'Small box'], ['LTV', 'Fuel tank'], ['HAUL', 'Big machine']];   // each as heavy as that rover's limit
-const TOUCHED = new Set([JOB.from, JOB.to, ...ROVERS.map(r => r.at)]);   // every place a rover or the route touches gets its name
+const TOUCHED = new Set([JOB.from, JOB.to, 'DEPOT', ...ROVERS.map(r => r.at)]);   // every place a rover or the route touches gets its name (the road from the pad runs by the cargo depot)
 const SRC = "Worked out in this page: the road distance in data/site_graph.json divided by the rover's speed in lunarsim/catalog-v1.json";
 
 const say = $('d-say'), svg = $('d-svg'), list = $('d-bids'), busyBtn = $('d-busy'), sendBtn = $('d-send'), clock = $('d-clock'), stageEl = $('dispatch');
@@ -35,11 +35,12 @@ let graph, road, rovers, loadIdx = 0, answers = [], anim = 0, sent = false, view
 
 const tonnes = kg => `${fmt(kg / 1000, kg % 1000 ? 1 : 0)} t`;
 
-// site coordinates (km, y up) -> picture. A phone gets a square picture so the map stays readable.
+// site coordinates (km, y up) -> picture, fitted to the places the job touches (the roads to the rest of the base run
+// off the edge). A phone gets a square picture so the map stays readable.
 const PHONE = matchMedia('(max-width: 40rem)');
 let X, Y;
 function fit() {
-  const xs = graph.sites.map(s => s.x), ys = graph.sites.map(s => s.y), W = PHONE.matches ? 420 : 800, H = PHONE.matches ? 420 : 500, padX = PHONE.matches ? 50 : 70, padTop = PHONE.matches ? 96 : 80, padBot = 50;
+  const near = graph.sites.filter(s => TOUCHED.has(s.name)), xs = near.map(s => s.x), ys = near.map(s => s.y), W = PHONE.matches ? 420 : 800, H = PHONE.matches ? 420 : 500, padX = PHONE.matches ? 50 : 70, padTop = PHONE.matches ? 96 : 80, padBot = PHONE.matches ? 50 : 104;   // wide screens: the buttons lie over the foot of the stage
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const k = Math.min((W - 2 * padX) / (x1 - x0), (H - padTop - padBot) / (y1 - y0)), ox = (W - k * (x1 - x0)) / 2, oy = (H - padTop - padBot - k * (y1 - y0)) / 2;
@@ -137,16 +138,18 @@ function send() {
 const bidText = a => (a.why === 'away' ? 'busy' : a.why === 'heavy' ? 'too heavy' : duration(a.hours));
 async function film() {
   const win = answers.find(a => a.wins), name = id => rovers.find(r => r.id === id).name.toLowerCase();
-  sendBtn.textContent = 'Play it again'; clock.hidden = !win; clock.textContent = 'Moon clock: 0 min';
+  // The minutes come from the road list (pad, cargo depot, base); the 3D scene can only draw the terrain routes of its
+  // package, which has no road between the pad and the depot. Until both use one road set (asked of BACKEND), the film
+  // shows no time on or beside the lit route: the answers pop up before it lights, and the times stay in the list below.
+  sendBtn.textContent = 'Play it again'; clock.hidden = true;
   await view.play(rovers.map((r, i) => ({ id: r.id, text: bidText(answers[i]), wins: !!answers[i].wins, away: answers[i].why === 'away' })), {
     say(step) {
       say.textContent = step === 'bids' ? 'Each free rover says how soon it can bring the load.'
         : step === 'none' ? 'No free rover can carry this load. The job waits until one comes back.'
         : step === 'win' ? `The ${name(win.id)} is fastest, so it wins the job.`
         : step === 'drive' ? `The ${name(win.id)} drives to the pad and picks up the load.`
-        : `Delivered. On the Moon that drive takes ${duration(win.hours)}.`;
+        : 'Delivered. The list below shows how long each rover would take.';
     },
-    clock(f) { clock.textContent = `Moon clock: ${duration(win.hours * f)}`; },
   });
 }
 

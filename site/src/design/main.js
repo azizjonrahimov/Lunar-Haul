@@ -140,7 +140,7 @@ $('d-type').append(
 const TEXT = 4.5, LARGE = 3;
 const ROWS = [
   ['ink', 'Text', TEXT], ['ink-2', 'Muted text', TEXT], ['ink-3', 'Faint (24 px and larger only)', LARGE],
-  ['accent', 'Data, guidance (cool)', TEXT], ['warm', 'Thrust, heat (warm)', TEXT], ['pos', 'Positive score', TEXT], ['neg', 'Negative score', TEXT],
+  ['accent', 'Accent: fills, marks, type of 24 px and larger', LARGE], ['accent-ink', 'Accent as small text (kickers)', TEXT], ['warm', 'Caution; thrust, heat', TEXT], ['pos', 'Good', TEXT], ['neg', 'Bad', TEXT],
   ['link', 'Link', TEXT], ['flag-measured', 'Flag: Measured', TEXT], ['flag-spec', 'Flag: Spec', TEXT], ['flag-modelled', 'Flag: Modelled', TEXT],
   ['flag-assumed', 'Flag: Assumed', TEXT], ['focus', 'Focus ring', LARGE], ['accent', 'Selected pill against its track', LARGE, 'state'],
   ['on-accent', 'Text on a selected pill', TEXT, 'onAccent'],

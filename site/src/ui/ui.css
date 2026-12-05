@@ -60,7 +60,7 @@
 .ui-chip-value .flag { font-family: var(--font-display); font-size: 0.6875rem; vertical-align: 0.2em; }
 .ui-chip[data-tone="warm"] .ui-chip-value .v { color: var(--warm); }
 .ui-chip-value .ui-chip-text { font-family: var(--font-display); font-size: 0.8em; }
-.ui-chip[data-tone="cool"] .ui-chip-value .v { color: var(--accent); }
+.ui-chip[data-tone="cool"] .ui-chip-value .v { color: var(--accent-ink); }
 
 /* flags upgraded to buttons by upgradeFlags(): same pill, now focusable and tappable */
 button.flag { font-family: inherit; background: transparent; cursor: help; min-height: 0; position: relative; }

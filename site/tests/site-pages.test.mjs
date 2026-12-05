@@ -21,7 +21,7 @@ test('every built page carries the honest sentence, the new navigation and no fl
   for (const p of [...PAGES, ...UNLISTED]) {
     const h = html(p.path);
     assert.ok(h.includes(HONEST), `${p.path || '/'}: the honest sentence is missing from the footer`);
-    assert.match(h, /<html lang="en" data-theme="dark" data-depth="simple">/, `${p.path || '/'}: the theme and depth defaults`);
+    assert.match(h, /<html lang="en" data-theme="light" data-depth="simple">/, `${p.path || '/'}: the theme and depth defaults`);
     assert.match(h, /aria-controls="nav-systems"/, `${p.path || '/'}: the Systems menu`);
     assert.ok(!/<!--@/.test(h), `${p.path || '/'}: an unreplaced build marker: ${(h.match(/<!--@[^>]*-->/) || [])[0]}`);
   }

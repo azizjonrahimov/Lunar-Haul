@@ -50,7 +50,7 @@ async function build(root, tier, hooks) {
   const set = t => { time = Math.max(0, Math.min(idx.horizon_h - 0.01, t)); sc.setTime(time, chunks[pkg.chunkIndex(time)]); };
   // the scene opens on the still's own moment and view, so it fades in over the same picture
   const ctl = sc.stage.director.controls;
-  const view = (v = matchMedia('(min-width: 60rem)').matches ? STILL.wide : STILL.tall) => {
+  const view = (v = STILL.tall) => {   // F-89: the stage is 4:3 at every width, so one crop
     const tgt = sc.sitePos('BASE').lerp(sc.sitePos('PAD_A'), STILL.f); tgt.y += v.lift;
     const az = STILL.az * Math.PI / 180, el = STILL.el * Math.PI / 180;
     return ctl.setLookAt(tgt.x + Math.sin(az) * Math.cos(el) * v.dist, tgt.y + Math.sin(el) * v.dist, tgt.z + Math.cos(az) * Math.cos(el) * v.dist, tgt.x, tgt.y, tgt.z, false);

@@ -5,7 +5,7 @@
 .dispatch-stage.is-3d > svg { visibility: hidden; }
 .d-labels { position: absolute; inset: 0; pointer-events: none; }
 .d-labels .ui-callout-pill[data-tone="bid"] { border-style: solid; }
-.d-labels .ui-callout-pill[data-tone="win"] { background: #74d5f5; color: #04121b; border-color: transparent !important; font-weight: 600; }
+.d-labels .ui-callout-pill[data-tone="win"] { background: #FF8B3D; color: #1F0E02; border-color: transparent !important; font-weight: 600; }
 .d-clock { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius); background: rgba(7, 11, 20, 0.84); color: #edf1f7;
   border: 1px solid rgba(255, 255, 255, 0.22); font: 600 0.875rem/1.2 var(--font-num, var(--font-sans)); font-variant-numeric: tabular-nums; }
 .d-clock[hidden] { display: none; }
@@ -15,7 +15,7 @@
 @media (max-width: 40rem) { .dispatch-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); } .d-clock { top: auto; bottom: var(--s-3); } .d-3d { top: auto; bottom: var(--s-3); } }
 .dispatch-stage > svg { object-fit: contain; }
 .d-roads line { stroke: rgba(255, 255, 255, 0.2); stroke-width: 2; stroke-linecap: round; }
-.d-route { fill: none; stroke: #74d5f5; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 8; }
+.d-route { fill: none; stroke: #FF8B3D; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 8; }
 .d-site { fill: #6f7b91; }
 .d-site.main { fill: #0d1422; stroke: #edf1f7; stroke-width: 2; }
 .d-label { fill: #edf1f7; font: 600 15px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
@@ -25,10 +25,10 @@
 .d-rover .d-ring { fill: none; stroke: none; }
 .d-rover .d-bub { fill: rgba(7, 11, 20, 0.9); stroke: rgba(255, 255, 255, 0.3); }
 .d-rover .d-bid { fill: #edf1f7; font: 600 12.5px var(--font-sans); }
-.d-rover.win .d-body { fill: #74d5f5; }
-.d-rover.win .d-ring { stroke: #74d5f5; stroke-width: 2; }
-.d-rover.win .d-bub { fill: #74d5f5; stroke: none; }
-.d-rover.win .d-bid { fill: #04121b; }
+.d-rover.win .d-body { fill: #FF8B3D; }
+.d-rover.win .d-ring { stroke: #FF8B3D; stroke-width: 2; }
+.d-rover.win .d-bub { fill: #FF8B3D; stroke: none; }
+.d-rover.win .d-bid { fill: #1F0E02; }
 .d-rover.out { opacity: 0.55; }
 @media (prefers-reduced-motion: no-preference) {
   .d-rover.win .d-ring { animation: d-ring 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -46,4 +46,4 @@
 .d-bids .d-name { font-weight: 600; }
 .d-bids .d-where { color: var(--ink-2); font-size: var(--fs-small); }
 .d-bids .d-ans { display: block; }
-.d-bids .d-won { color: var(--accent); font-weight: 600; }
+.d-bids .d-won { color: var(--accent-ink); font-weight: 600; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LunarHaul · how cargo moves around a Moon base</title>
 <meta name="description" content="LunarHaul is a research project: a computer model of a future base near the Moon's south pole, built on NASA terrain data. See how landers and rovers share the work.">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
 <!--@boot-->
 <script type="module" src="/src/main.js"></script>
@@ -16,19 +16,34 @@
 <body>
 <!--@header-->
 <main id="main" data-glossary><div class="wrap">
-  <section class="hero7 stack" aria-labelledby="hero-title">
-    <div>
-      <h1 id="hero-title">How does cargo move around a Moon base?</h1>
+  <section class="hero7 home-hero" aria-labelledby="hero-title">
+    <div class="home-text">
+      <p class="eyebrow">A research project · Moon base logistics</p>
+      <h1 id="hero-title">How does cargo move around a <em>Moon base?</em></h1>
       <p class="lead">LunarHaul is a computer model of a future base near the Moon's south pole. It shows how landers and rovers can share the work.</p>
     </div>
-    <div class="stage-wrap" data-home>
-      <div class="stage home-stage" role="group" aria-label="The base. Pick a thing to learn what it does.">
-        <div class="home-still">
-          <div class="home-frame">
-            <picture>
-              <source media="(min-width: 60rem)" srcset="<!--@base-->hero/base-wide-800.webp 800w, <!--@base-->hero/base-wide-1280.webp 1280w" sizes="(min-width: 76rem) 72rem, 100vw" width="1280" height="582">
-              <img class="hero-still" src="<!--@base-->hero/base-tall-800.webp" srcset="<!--@base-->hero/base-tall-480.webp 480w, <!--@base-->hero/base-tall-800.webp 800w" sizes="100vw" width="800" height="600" fetchpriority="high" alt="The base on the Moon. A lander stands on the landing pad. Two rovers drive on the road to the home base, past the solar towers. The Sun is low and the shadows are long.">
-            </picture>
+    <div class="home-more">
+      <p class="actions"><a class="btn primary" href="<!--@base-->explore/">Fly around the base</a> <a class="btn" href="<!--@base-->findings/">See what we found</a></p>
+      <!--@counts:home-->
+    </div>
+    <div class="home-pic">
+      <svg class="home-moon" viewBox="0 0 320 104" aria-hidden="true" focusable="false">
+        <defs><clipPath id="moon-disc"><circle cx="160" cy="44" r="38"/></clipPath></defs>
+        <circle cx="160" cy="44" r="38" class="m-night"/>
+        <g clip-path="url(#moon-disc)">
+          <path class="m-day" d="M160 6a38 38 0 0 0 0 76a22 38 0 0 0 0-76z"/>
+          <g class="m-crater"><circle cx="138" cy="30" r="6"/><circle cx="148" cy="52" r="4"/><circle cx="132" cy="50" r="3"/><circle cx="152" cy="20" r="2.5"/><circle cx="141" cy="66" r="3.5"/><circle cx="154" cy="38" r="2"/></g>
+        </g>
+        <path class="m-zoom" d="M155 84L6 103M165 84L314 103"/>
+        <circle class="m-ring" cx="160" cy="79" r="5.5"/>
+        <text class="m-text" x="112" y="47" text-anchor="end">The Moon</text>
+        <text class="m-text" x="150" y="97" text-anchor="end">South pole</text>
+      </svg>
+      <div class="stage-wrap instrument" data-home>
+        <div class="stage home-stage" role="group" aria-label="The base. Pick a thing to learn what it does.">
+          <div class="home-still">
+            <div class="home-frame">
+              <img class="hero-still" src="<!--@base-->hero/base-tall-800.webp" srcset="<!--@base-->hero/base-tall-480.webp 480w, <!--@base-->hero/base-tall-800.webp 800w" sizes="(min-width: 60rem) 36rem, 100vw" width="800" height="600" fetchpriority="high" alt="The base on the Moon. A lander stands on the landing pad. Two rovers drive on the road to the home base, past the solar towers. The Sun is low and the shadows are long.">
             <div class="home-marks" aria-hidden="true">
             <span class="home-mark" data-spot="base" data-at="right" style="--x:50;--y:15;--xn:50;--yn:23;--r:7"><i></i><button type="button" tabindex="-1">Home base</button></span>
             <span class="home-mark" data-spot="lander" data-at="right" style="--x:49.7;--y:65;--xn:49.6;--yn:76;--r:3.6"><i></i><button type="button" tabindex="-1">Lander</button></span>
@@ -38,16 +53,17 @@
             <span class="home-mark" data-spot="power" data-at="right" style="--x:48.5;--y:42;--xn:47;--yn:53;--r:5.4"><i></i><button type="button" tabindex="-1">Power station</button></span>
             <span class="home-mark edge" data-spot="sun" data-at="right" style="--x:1.2;--y:40;--xn:6.5;--yn:40;--r:0"><i></i><button type="button" tabindex="-1">The low Sun</button></span>
             </div>
+            </div>
           </div>
+          <canvas class="hero-canvas" tabindex="-1" aria-label="The base in 3D. Drag to look around. The buttons below fly to each place."></canvas>
+          <div class="hero-labels"></div>
         </div>
-        <canvas class="hero-canvas" tabindex="-1" aria-label="The base in 3D. Drag to look around. The buttons below fly to each place."></canvas>
-        <div class="hero-labels"></div>
-      </div>
-      <p class="stage-say home-say" id="home-say" aria-live="polite">This is the base. Pick a thing to see what it does.</p>
-      <div class="stage-ui" data-controls>
-        <span class="home-spots" id="home-spots" role="group" aria-label="Things at the base"></span>
-        <button class="btn primary" type="button" id="home-3d" hidden>Try 3D anyway</button>
-        <button class="btn" type="button" id="home-pause" aria-pressed="false" hidden>Pause</button>
+        <p class="stage-say home-say" id="home-say" aria-live="polite">This is the base. Pick a thing to see what it does.</p>
+        <div class="stage-ui" data-controls>
+          <span class="home-spots" id="home-spots" role="group" aria-label="Things at the base"></span>
+          <button class="btn primary" type="button" id="home-3d" hidden>Try 3D anyway</button>
+          <button class="btn" type="button" id="home-pause" aria-pressed="false" hidden>Pause</button>
+        </div>
       </div>
     </div>
   </section>
@@ -64,15 +80,9 @@
     </ol>
   </section>
 
-  <section class="sec" aria-labelledby="h-numbers">
-    <h2 id="h-numbers">Three things we learned</h2>
-    <!--@facts:home-->
-    <p class="chips"><a class="btn" href="<!--@base-->findings/">See all findings</a></p>
-  </section>
-
   <section class="sec" aria-labelledby="h-try">
     <h2 id="h-try">Try it yourself</h2>
-    <p class="chips"><a class="btn primary" href="<!--@base-->explore/">Fly around the base</a> <a class="btn" href="<!--@base-->simulators/landing/">Land a lander</a> <a class="btn" href="<!--@base-->simulators/driving/">Drive a rover</a></p>
+    <p class="chips"><a class="btn" href="<!--@base-->simulators/landing/">Land a lander</a> <a class="btn" href="<!--@base-->simulators/driving/">Drive a rover</a> <a class="btn" href="<!--@base-->dispatch/">Send a rover to a job</a></p>
   </section>
 </div></main>
 <!--@footer-->

@@ -439,7 +439,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       actors.push(a); return a;
     },
     // a lit ribbon over the ground along points [[x, y], ...] (terrain metres): {setProgress(0..1), setColour(c), show(v)}
-    addPath(points, { colour = '#74d5f5', width = 9 } = {}) {
+    addPath(points, { colour = '#FF8B3D', width = 9 } = {}) {
       const P = points.map(([x, y]) => at(x, y, 1.8)), pos = [], cum = [0];
       for (let i = 0; i < P.length; i++) {
         const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, n = Math.hypot(dx, dz) || 1, ox = -dz / n * width / 2, oz = dx / n * width / 2;

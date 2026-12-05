@@ -1,0 +1,3513 @@
+{
+ "task": "B-133 / E67, cut 1",
+ "made": "2026-12-04",
+ "definitions": {
+  "flat": "share (%) of the 80 m slope pixels (LDSM_80S_80MPP_ADJ) whose centre lies within 1,000 m of the point with slope below the limit (5, 8, 10 or 15 deg; default 8). flat_2km: the same within 2,000 m.",
+  "sun": "long-term average visibility of the Sun (% of time steps with any part of the disc visible), AVGVISIB_75S_120M_201608, Mazarico et al. 2011, bilinear at the exact coordinate",
+  "earth": "the same for the Earth, AVGVISIB_75S_120M_201608_EARTH",
+  "score": "S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3); default weights 4 : 3 : 3; 0 to 100. Long-term averages only.",
+  "robustness": "10,000 weightings drawn uniformly on the simplex (Dirichlet(1, 1, 1), numpy default_rng(67)) x slope limits 5, 8, 10, 15 deg = 40,000 scenarios; rank_probability[k] = share of scenarios in which the point has rank k + 1 among the five published points (our own base is not ranked).",
+  "when": "hourly from start_utc for 12 mean synodic months. A body is up when its centre is above our skyline at its azimuth. Skyline: the LOLA 80 m model, every 0.5 deg, out to 250 km, seen from 2.5 m above the ground (ASSUMED height); north of 80 S the model ends and nothing blocks (this matters most for the points near 84 S). Sun and Earth: SPICE, DE440, MOON_ME, light time and aberration corrected, from the point. longest.*.cut_by_series_end marks a run that touches the start or end of the series (a lower bound).",
+  "regions": "NASA's nine candidate landing regions for Artemis III (announced 28 October 2024) as the USGS grids them: each region's value is taken over the extent of its USGS 1 km navigational grid (McClernan 2024, doi:10.5066/P1MEQ6UK), which is a rectangle of 17 to 31 km, not NASA's own outline. flat = share of all 80 m pixels in that extent below the limit; sun, earth = mean of the long-term maps at those pixels' centres; score as for a point. best_cell = the 1 km cell with the highest default score (flat within 1 km of the cell's centre). A region's mean hides its best ground: compare regions with regions and points with points, never a region's mean with a point. rank_probability is among the regions present (see regions_missing).",
+  "reference": "values are set beside A. Duyar, NEURON Lunar Navigator (NASA Space Apps 2026), which uses DE421, a 2 m height, 150 km reach and 1 deg azimuth steps; ours is an independent implementation from the same NASA products (research note 12). No code or data of that tool is used."
+ },
+ "default_limit_deg": 8.0,
+ "limits_deg": [
+  5.0,
+  8.0,
+  10.0,
+  15.0
+ ],
+ "default_weights": {
+  "flat": 4.0,
+  "sun": 3.0,
+  "earth": 3.0
+ },
+ "ranking_default": [
+  "mons_mouton",
+  "haworth",
+  "connecting_ridge",
+  "nobile_rim_1",
+  "nobile_rim_2"
+ ],
+ "points": [
+  {
+   "id": "mons_mouton",
+   "name": "Mons Mouton",
+   "what": "the measured landing position of IM-2 Athena (6 March 2025)",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "xy_m": [
+    77108.2,
+    137993.3
+   ],
+   "source": {
+    "cited": "LROC featured image 1408 (the IM-2 Athena landing site as LROC measured it)",
+    "url": null,
+    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false
+   },
+   "ranked": true,
+   "height_m": 5321.5,
+   "flat": {
+    "5": 89.8,
+    "8": 100.0,
+    "10": 100.0,
+    "15": 100.0
+   },
+   "flat_2km": {
+    "5": 53.6,
+    "8": 86.6,
+    "10": 96.2,
+    "15": 100.0
+   },
+   "mean_slope_deg": 3.24,
+   "median_slope_deg": 3.15,
+   "slope_pixels_1km": 489,
+   "sun": 46.5,
+   "earth": 91.8,
+   "score": {
+    "5": 77.4,
+    "8": 81.5,
+    "10": 81.5,
+    "15": 81.5
+   },
+   "rank_probability": [
+    0.8341,
+    0.0341,
+    0.1318,
+    0.0,
+    0.0
+   ],
+   "worst_rank": 3,
+   "when": {
+    "sun_pct": 45.19,
+    "earth_pct": 80.93,
+    "both_pct": 37.1,
+    "both_smooth_moon_pct": 36.72,
+    "longest_night_h": {
+     "hours": 458,
+     "start_hour": 3866,
+     "cut_by_series_end": false
+    },
+    "longest_earth_blackout_h": {
+     "hours": 138,
+     "start_hour": 1788,
+     "cut_by_series_end": false
+    },
+    "longest_both_up_h": {
+     "hours": 375,
+     "start_hour": 31,
+     "cut_by_series_end": false
+    },
+    "window": {
+     "sun_pct": 52.89,
+     "earth_pct": 82.37,
+     "both_pct": 52.89,
+     "both_smooth_moon_pct": 58.25,
+     "longest": {
+      "night": {
+       "hours": 303,
+       "start_hour": 406,
+       "cut_by_series_end": true
+      },
+      "earth_blackout": {
+       "hours": 125,
+       "start_hour": 489,
+       "cut_by_series_end": false
+      },
+      "both_up": {
+       "hours": 375,
+       "start_hour": 31,
+       "cut_by_series_end": false
+      }
+     }
+    },
+    "file": "when/mons_mouton.json"
+   }
+  },
+  {
+   "id": "haworth",
+   "name": "Haworth",
+   "what": "a candidate point by Haworth crater",
+   "lat": -86.80555,
+   "lon": 338.23425,
+   "xy_m": [
+    -35928.6,
+    89983.9
+   ],
+   "source": {
+    "cited": "ICES-2024-211",
+    "url": null,
+    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false
+   },
+   "ranked": true,
+   "height_m": 1810.7,
+   "flat": {
+    "5": 62.2,
+    "8": 75.6,
+    "10": 86.9,
+    "15": 100.0
+   },
+   "flat_2km": {
+    "5": 49.9,
+    "8": 66.8,
+    "10": 80.0,
+    "15": 98.9
+   },
+   "mean_slope_deg": 5.11,
+   "median_slope_deg": 3.75,
+   "slope_pixels_1km": 487,
+   "sun": 41.4,
+   "earth": 60.4,
+   "score": {
+    "5": 55.4,
+    "8": 60.8,
+    "10": 65.3,
+    "15": 70.6
+   },
+   "rank_probability": [
+    0.0,
+    0.5063,
+    0.0682,
+    0.4255,
+    0.0
+   ],
+   "worst_rank": 4,
+   "when": {
+    "sun_pct": 42.15,
+    "earth_pct": 58.91,
+    "both_pct": 27.25,
+    "both_smooth_moon_pct": 31.49,
+    "longest_night_h": {
+     "hours": 421,
+     "start_hour": 4048,
+     "cut_by_series_end": false
+    },
+    "longest_earth_blackout_h": {
+     "hours": 288,
+     "start_hour": 420,
+     "cut_by_series_end": false
+    },
+    "longest_both_up_h": {
+     "hours": 354,
+     "start_hour": 7266,
+     "cut_by_series_end": false
+    },
+    "window": {
+     "sun_pct": 59.24,
+     "earth_pct": 50.92,
+     "both_pct": 41.04,
+     "both_smooth_moon_pct": 52.19,
+     "longest": {
+      "night": {
+       "hours": 160,
+       "start_hour": 549,
+       "cut_by_series_end": true
+      },
+      "earth_blackout": {
+       "hours": 288,
+       "start_hour": 420,
+       "cut_by_series_end": false
+      },
+      "both_up": {
+       "hours": 244,
+       "start_hour": 176,
+       "cut_by_series_end": false
+      }
+     }
+    },
+    "file": "when/haworth.json"
+   }
+  },
+  {
+   "id": "connecting_ridge",
+   "name": "Connecting Ridge",
+   "what": "the ridge between Shackleton and de Gerlache; the site of all our other work",
+   "lat": -89.466667,
+   "lon": 223.333333,
+   "xy_m": [
+    -11098.3,
+    -11763.5
+   ],
+   "source": {
+    "cited": "Koebel et al. 2012",
+    "url": null,
+    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false
+   },
+   "ranked": true,
+   "height_m": 1944.4,
+   "flat": {
+    "5": 26.8,
+    "8": 44.5,
+    "10": 53.5,
+    "15": 84.6
+   },
+   "flat_2km": {
+    "5": 10.0,
+    "8": 27.2,
+    "10": 39.6,
+    "15": 62.6
+   },
+   "mean_slope_deg": 9.29,
+   "median_slope_deg": 9.18,
+   "slope_pixels_1km": 488,
+   "sun": 70.9,
+   "earth": 58.1,
+   "score": {
+    "5": 49.4,
+    "8": 56.5,
+    "10": 60.1,
+    "15": 72.5
+   },
+   "rank_probability": [
+    0.159,
+    0.2957,
+    0.3447,
+    0.1557,
+    0.0449
+   ],
+   "worst_rank": 5,
+   "when": {
+    "sun_pct": 69.81,
+    "earth_pct": 51.68,
+    "both_pct": 33.63,
+    "both_smooth_moon_pct": 23.96,
+    "longest_night_h": {
+     "hours": 429,
+     "start_hour": 4036,
+     "cut_by_series_end": false
+    },
+    "longest_earth_blackout_h": {
+     "hours": 322,
+     "start_hour": 391,
+     "cut_by_series_end": false
+    },
+    "longest_both_up_h": {
+     "hours": 347,
+     "start_hour": 7253,
+     "cut_by_series_end": false
+    },
+    "window": {
+     "sun_pct": 100.0,
+     "earth_pct": 46.54,
+     "both_pct": 46.54,
+     "both_smooth_moon_pct": 39.92,
+     "longest": {
+      "night": {
+       "hours": 0,
+       "start_hour": 0,
+       "cut_by_series_end": false
+      },
+      "earth_blackout": {
+       "hours": 318,
+       "start_hour": 391,
+       "cut_by_series_end": true
+      },
+      "both_up": {
+       "hours": 330,
+       "start_hour": 61,
+       "cut_by_series_end": false
+      }
+     }
+    },
+    "file": "when/connecting_ridge.json"
+   }
+  },
+  {
+   "id": "nobile_rim_1",
+   "name": "Nobile Rim 1",
+   "what": "a candidate point on the rim of Nobile crater",
+   "lat": -85.54419,
+   "lon": 37.6266,
+   "xy_m": [
+    82531.1,
+    107066.0
+   ],
+   "source": {
+    "cited": "ICES-2024-211",
+    "url": null,
+    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false
+   },
+   "ranked": true,
+   "height_m": 6119.0,
+   "flat": {
+    "5": 14.2,
+    "8": 34.6,
+    "10": 57.3,
+    "15": 89.6
+   },
+   "flat_2km": {
+    "5": 6.7,
+    "8": 15.0,
+    "10": 25.6,
+    "15": 58.1
+   },
+   "mean_slope_deg": 9.65,
+   "median_slope_deg": 9.35,
+   "slope_pixels_1km": 492,
+   "sun": 66.5,
+   "earth": 57.9,
+   "score": {
+    "5": 43.0,
+    "8": 51.2,
+    "10": 60.3,
+    "15": 73.2
+   },
+   "rank_probability": [
+    0.0069,
+    0.1639,
+    0.4284,
+    0.3811,
+    0.0198
+   ],
+   "worst_rank": 5,
+   "when": {
+    "sun_pct": 77.27,
+    "earth_pct": 60.08,
+    "both_pct": 45.7,
+    "both_smooth_moon_pct": 33.36,
+    "longest_night_h": {
+     "hours": 306,
+     "start_hour": 3861,
+     "cut_by_series_end": false
+    },
+    "longest_earth_blackout_h": {
+     "hours": 276,
+     "start_hour": 418,
+     "cut_by_series_end": false
+    },
+    "longest_both_up_h": {
+     "hours": 408,
+     "start_hour": 7217,
+     "cut_by_series_end": false
+    },
+    "window": {
+     "sun_pct": 100.0,
+     "earth_pct": 54.72,
+     "both_pct": 54.72,
+     "both_smooth_moon_pct": 55.85,
+     "longest": {
+      "night": {
+       "hours": 0,
+       "start_hour": 0,
+       "cut_by_series_end": false
+      },
+      "earth_blackout": {
+       "hours": 276,
+       "start_hour": 418,
+       "cut_by_series_end": false
+      },
+      "both_up": {
+       "hours": 373,
+       "start_hour": 45,
+       "cut_by_series_end": false
+      }
+     }
+    },
+    "file": "when/nobile_rim_1.json"
+   }
+  },
+  {
+   "id": "nobile_rim_2",
+   "name": "Nobile Rim 2",
+   "what": "a candidate point on the rim of Nobile crater",
+   "lat": -84.20156,
+   "lon": 60.69989,
+   "xy_m": [
+    153465.1,
+    86121.0
+   ],
+   "source": {
+    "cited": "Pena-Asensio et al. 2025",
+    "url": null,
+    "via": "transcribed in the reference tool's site list (note 12 section 2.1)",
+    "confirmed": false
+   },
+   "ranked": true,
+   "height_m": 1122.0,
+   "flat": {
+    "5": 19.7,
+    "8": 43.0,
+    "10": 64.9,
+    "15": 99.0
+   },
+   "flat_2km": {
+    "5": 5.6,
+    "8": 15.1,
+    "10": 26.4,
+    "15": 72.6
+   },
+   "mean_slope_deg": 8.38,
+   "median_slope_deg": 8.53,
+   "slope_pixels_1km": 493,
+   "sun": 34.6,
+   "earth": 32.9,
+   "score": {
+    "5": 28.1,
+    "8": 37.5,
+    "10": 46.2,
+    "15": 59.8
+   },
+   "rank_probability": [
+    0.0,
+    0.0,
+    0.027,
+    0.0377,
+    0.9353
+   ],
+   "worst_rank": 5,
+   "when": {
+    "sun_pct": 33.17,
+    "earth_pct": 25.02,
+    "both_pct": 7.42,
+    "both_smooth_moon_pct": 31.25,
+    "longest_night_h": {
+     "hours": 517,
+     "start_hour": 3728,
+     "cut_by_series_end": false
+    },
+    "longest_earth_blackout_h": {
+     "hours": 499,
+     "start_hour": 320,
+     "cut_by_series_end": false
+    },
+    "longest_both_up_h": {
+     "hours": 168,
+     "start_hour": 2121,
+     "cut_by_series_end": false
+    },
+    "window": {
+     "sun_pct": 38.79,
+     "earth_pct": 21.44,
+     "both_pct": 5.22,
+     "both_smooth_moon_pct": 43.58,
+     "longest": {
+      "night": {
+       "hours": 434,
+       "start_hour": 205,
+       "cut_by_series_end": false
+      },
+      "earth_blackout": {
+       "hours": 389,
+       "start_hour": 320,
+       "cut_by_series_end": true
+      },
+      "both_up": {
+       "hours": 37,
+       "start_hour": 168,
+       "cut_by_series_end": false
+      }
+     }
+    },
+    "file": "when/nobile_rim_2.json"
+   }
+  },
+  {
+   "id": "lunarhaul_base",
+   "name": "LunarHaul base (BASE of our terrain tile)",
+   "what": null,
+   "lat": -89.439,
+   "lon": 222.761,
+   "xy_m": [
+    -11549.8,
+    -12489.7
+   ],
+   "source": {
+    "cited": "tools/comms/earth_link.py HORIZONS_SITE; data/terrain/connecting_ridge (PGDA product 78 tile)",
+    "confirmed": true
+   },
+   "ranked": false,
+   "height_m": 1957.2,
+   "flat": {
+    "5": 24.2,
+    "8": 54.5,
+    "10": 68.1,
+    "15": 95.3
+   },
+   "flat_2km": {
+    "5": 10.6,
+    "8": 29.5,
+    "10": 44.5,
+    "15": 74.7
+   },
+   "mean_slope_deg": 8.09,
+   "median_slope_deg": 7.56,
+   "slope_pixels_1km": 492,
+   "sun": 73.4,
+   "earth": 53.3,
+   "score": {
+    "5": 47.7,
+    "8": 59.8,
+    "10": 65.2,
+    "15": 76.1
+   },
+   "rank_probability": null,
+   "worst_rank": null,
+   "when": {
+    "sun_pct": 88.77,
+    "earth_pct": 51.8,
+    "both_pct": 49.38,
+    "both_smooth_moon_pct": 23.9,
+    "longest_night_h": {
+     "hours": 229,
+     "start_hour": 4286,
+     "cut_by_series_end": false
+    },
+    "longest_earth_blackout_h": {
+     "hours": 321,
+     "start_hour": 391,
+     "cut_by_series_end": false
+    },
+    "longest_both_up_h": {
+     "hours": 347,
+     "start_hour": 7253,
+     "cut_by_series_end": false
+    },
+    "window": {
+     "sun_pct": 100.0,
+     "earth_pct": 46.54,
+     "both_pct": 46.54,
+     "both_smooth_moon_pct": 39.77,
+     "longest": {
+      "night": {
+       "hours": 0,
+       "start_hour": 0,
+       "cut_by_series_end": false
+      },
+      "earth_blackout": {
+       "hours": 318,
+       "start_hour": 391,
+       "cut_by_series_end": true
+      },
+      "both_up": {
+       "hours": 330,
+       "start_hour": 61,
+       "cut_by_series_end": false
+      }
+     }
+    },
+    "file": "when/lunarhaul_base.json"
+   }
+  }
+ ],
+ "regions": [
+  {
+   "id": "peak_near_cabeus_b",
+   "name": "Peak near Cabeus B",
+   "cells": 441,
+   "rect_xy_m": [
+    -190140.8,
+    59356.1,
+    -169014.1,
+    80482.9
+   ],
+   "rect_lps_m": [
+    311000.0,
+    559000.0,
+    332000.0,
+    580000.0
+   ],
+   "size_km": [
+    21.13,
+    21.13
+   ],
+   "centre": {
+    "lat": -83.6514,
+    "lon": 291.2737
+   },
+   "outline_xy_m": [
+    [
+     -190140.8,
+     80482.9
+    ],
+    [
+     -187500.0,
+     80482.9
+    ],
+    [
+     -184859.2,
+     80482.9
+    ],
+    [
+     -182218.3,
+     80482.9
+    ],
+    [
+     -179577.5,
+     80482.9
+    ],
+    [
+     -176936.6,
+     80482.9
+    ],
+    [
+     -174295.8,
+     80482.9
+    ],
+    [
+     -171654.9,
+     80482.9
+    ],
+    [
+     -169014.1,
+     80482.9
+    ],
+    [
+     -169014.1,
+     77842.1
+    ],
+    [
+     -169014.1,
+     75201.2
+    ],
+    [
+     -169014.1,
+     72560.4
+    ],
+    [
+     -169014.1,
+     69919.5
+    ],
+    [
+     -169014.1,
+     67278.7
+    ],
+    [
+     -169014.1,
+     64637.8
+    ],
+    [
+     -169014.1,
+     61997.0
+    ],
+    [
+     -169014.1,
+     59356.1
+    ],
+    [
+     -171654.9,
+     59356.1
+    ],
+    [
+     -174295.8,
+     59356.1
+    ],
+    [
+     -176936.6,
+     59356.1
+    ],
+    [
+     -179577.5,
+     59356.1
+    ],
+    [
+     -182218.3,
+     59356.1
+    ],
+    [
+     -184859.2,
+     59356.1
+    ],
+    [
+     -187500.0,
+     59356.1
+    ],
+    [
+     -190140.8,
+     59356.1
+    ],
+    [
+     -190140.8,
+     61997.0
+    ],
+    [
+     -190140.8,
+     64637.8
+    ],
+    [
+     -190140.8,
+     67278.7
+    ],
+    [
+     -190140.8,
+     69919.5
+    ],
+    [
+     -190140.8,
+     72560.4
+    ],
+    [
+     -190140.8,
+     75201.2
+    ],
+    [
+     -190140.8,
+     77842.1
+    ],
+    [
+     -190140.8,
+     80482.9
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -83.19896,
+     292.94199
+    ],
+    [
+     -83.2788,
+     293.23105
+    ],
+    [
+     -83.35846,
+     293.52706
+    ],
+    [
+     -83.43796,
+     293.83028
+    ],
+    [
+     -83.51727,
+     294.14093
+    ],
+    [
+     -83.59639,
+     294.45929
+    ],
+    [
+     -83.67532,
+     294.78563
+    ],
+    [
+     -83.75404,
+     295.12021
+    ],
+    [
+     -83.83255,
+     295.46335
+    ],
+    [
+     -83.86939,
+     294.72917
+    ],
+    [
+     -83.9052,
+     293.98622
+    ],
+    [
+     -83.93999,
+     293.2346
+    ],
+    [
+     -83.97372,
+     292.47441
+    ],
+    [
+     -84.00638,
+     291.70579
+    ],
+    [
+     -84.03795,
+     290.92888
+    ],
+    [
+     -84.06842,
+     290.14382
+    ],
+    [
+     -84.09777,
+     289.35079
+    ],
+    [
+     -84.01575,
+     289.07475
+    ],
+    [
+     -83.93361,
+     288.80619
+    ],
+    [
+     -83.85134,
+     288.54483
+    ],
+    [
+     -83.76895,
+     288.29038
+    ],
+    [
+     -83.68645,
+     288.0426
+    ],
+    [
+     -83.60384,
+     287.80122
+    ],
+    [
+     -83.52113,
+     287.56602
+    ],
+    [
+     -83.43831,
+     287.33676
+    ],
+    [
+     -83.41192,
+     288.05898
+    ],
+    [
+     -83.3845,
+     288.77532
+    ],
+    [
+     -83.35605,
+     289.48561
+    ],
+    [
+     -83.3266,
+     290.18973
+    ],
+    [
+     -83.29615,
+     290.88754
+    ],
+    [
+     -83.26472,
+     291.57893
+    ],
+    [
+     -83.23231,
+     292.26378
+    ],
+    [
+     -83.19896,
+     292.94199
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "Peak_Near_Cabeus_B.zip / Peak_Near_Cabeus_B_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__73%2Fd7%2Ff7%2F73d7f74a7e6723e93abfe1a2523d119683a098d1",
+    "sha256": "f6e63bb12125790d973293fa3cbaeb7cdf4aa73d4fc414ee0f3d0c97a2ce94af",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 1.3,
+    "8": 4.2,
+    "10": 7.3,
+    "15": 25.4
+   },
+   "sun": 31.5,
+   "earth": 40.9,
+   "score": {
+    "5": 22.2,
+    "8": 23.4,
+    "10": 24.6,
+    "15": 31.9
+   },
+   "mean_slope_deg": 18.53,
+   "median_slope_deg": 18.92,
+   "pixels_80m": 69696,
+   "cell_scores": {
+    "min": 0.6,
+    "median": 18.1,
+    "max": 67.2
+   },
+   "best_cell": {
+    "xy_m": [
+     -181589.5,
+     72937.6
+    ],
+    "lat": -83.55336,
+    "lon": 291.88345,
+    "flat": 55.3,
+    "sun": 53.9,
+    "earth": 96.4,
+    "score": 67.2
+   },
+   "rank_probability": [
+    0.0,
+    0.0,
+    0.0542,
+    0.2,
+    0.0414,
+    0.0908,
+    0.313,
+    0.3005
+   ],
+   "worst_rank": 8
+  },
+  {
+   "id": "haworth",
+   "name": "Haworth",
+   "cells": 930,
+   "rect_xy_m": [
+    -53319.9,
+    75452.7,
+    -22132.8,
+    105633.8
+   ],
+   "rect_lps_m": [
+    447000.0,
+    575000.0,
+    478000.0,
+    605000.0
+   ],
+   "size_km": [
+    31.19,
+    30.18
+   ],
+   "centre": {
+    "lat": -86.7661,
+    "lon": 337.3801
+   },
+   "outline_xy_m": [
+    [
+     -53319.9,
+     105633.8
+    ],
+    [
+     -49421.5,
+     105633.8
+    ],
+    [
+     -45523.1,
+     105633.8
+    ],
+    [
+     -41624.7,
+     105633.8
+    ],
+    [
+     -37726.4,
+     105633.8
+    ],
+    [
+     -33828.0,
+     105633.8
+    ],
+    [
+     -29929.6,
+     105633.8
+    ],
+    [
+     -26031.2,
+     105633.8
+    ],
+    [
+     -22132.8,
+     105633.8
+    ],
+    [
+     -22132.8,
+     101861.2
+    ],
+    [
+     -22132.8,
+     98088.5
+    ],
+    [
+     -22132.8,
+     94315.9
+    ],
+    [
+     -22132.8,
+     90543.3
+    ],
+    [
+     -22132.8,
+     86770.6
+    ],
+    [
+     -22132.8,
+     82998.0
+    ],
+    [
+     -22132.8,
+     79225.4
+    ],
+    [
+     -22132.8,
+     75452.7
+    ],
+    [
+     -26031.2,
+     75452.7
+    ],
+    [
+     -29929.6,
+     75452.7
+    ],
+    [
+     -33828.0,
+     75452.7
+    ],
+    [
+     -37726.4,
+     75452.7
+    ],
+    [
+     -41624.7,
+     75452.7
+    ],
+    [
+     -45523.1,
+     75452.7
+    ],
+    [
+     -49421.5,
+     75452.7
+    ],
+    [
+     -53319.9,
+     75452.7
+    ],
+    [
+     -53319.9,
+     79225.4
+    ],
+    [
+     -53319.9,
+     82998.0
+    ],
+    [
+     -53319.9,
+     86770.6
+    ],
+    [
+     -53319.9,
+     90543.3
+    ],
+    [
+     -53319.9,
+     94315.9
+    ],
+    [
+     -53319.9,
+     98088.5
+    ],
+    [
+     -53319.9,
+     101861.2
+    ],
+    [
+     -53319.9,
+     105633.8
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -86.0993,
+     333.2171
+    ],
+    [
+     -86.15545,
+     334.92712
+    ],
+    [
+     -86.20809,
+     336.68626
+    ],
+    [
+     -86.25705,
+     338.4932
+    ],
+    [
+     -86.3022,
+     340.34618
+    ],
+    [
+     -86.3434,
+     342.24295
+    ],
+    [
+     -86.3805,
+     344.18081
+    ],
+    [
+     -86.41338,
+     346.15651
+    ],
+    [
+     -86.44192,
+     348.16635
+    ],
+    [
+     -86.56348,
+     347.7411
+    ],
+    [
+     -86.68485,
+     347.28466
+    ],
+    [
+     -86.806,
+     346.79355
+    ],
+    [
+     -86.9269,
+     346.26373
+    ],
+    [
+     -87.04752,
+     345.69055
+    ],
+    [
+     -87.16783,
+     345.06858
+    ],
+    [
+     -87.28778,
+     344.39149
+    ],
+    [
+     -87.40733,
+     343.65183
+    ],
+    [
+     -87.36827,
+     340.96557
+    ],
+    [
+     -87.32361,
+     338.36342
+    ],
+    [
+     -87.27361,
+     335.85172
+    ],
+    [
+     -87.21857,
+     333.43495
+    ],
+    [
+     -87.15879,
+     331.11594
+    ],
+    [
+     -87.09455,
+     328.89602
+    ],
+    [
+     -87.02614,
+     326.7752
+    ],
+    [
+     -86.95385,
+     324.75242
+    ],
+    [
+     -86.8515,
+     326.05882
+    ],
+    [
+     -86.74763,
+     327.28233
+    ],
+    [
+     -86.64237,
+     328.42958
+    ],
+    [
+     -86.53585,
+     329.50664
+    ],
+    [
+     -86.42819,
+     330.51908
+    ],
+    [
+     -86.31948,
+     331.47195
+    ],
+    [
+     -86.20983,
+     332.36989
+    ],
+    [
+     -86.0993,
+     333.2171
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "Haworth.zip / Haworth_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__7a%2Fa3%2F43%2F7aa343dd62d839c501a1659790901df18736d7ae",
+    "sha256": "ebd740b33db7c690d028af1081a465ac8df4fb3e696576c2b6c0e8a1b1ec84aa",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 15.3,
+    "8": 35.7,
+    "10": 50.8,
+    "15": 79.2
+   },
+   "sun": 24.3,
+   "earth": 37.9,
+   "score": {
+    "5": 24.8,
+    "8": 32.9,
+    "10": 39.0,
+    "15": 50.3
+   },
+   "mean_slope_deg": 10.37,
+   "median_slope_deg": 9.88,
+   "pixels_80m": 146653,
+   "cell_scores": {
+    "min": 0.7,
+    "median": 33.2,
+    "max": 71.2
+   },
+   "best_cell": {
+    "xy_m": [
+     -35714.3,
+     89034.2
+    ],
+    "lat": -86.83723,
+    "lon": 338.14279,
+    "flat": 100.0,
+    "sun": 43.3,
+    "earth": 60.8,
+    "score": 71.2
+   },
+   "rank_probability": [
+    0.0334,
+    0.2492,
+    0.1464,
+    0.1811,
+    0.1721,
+    0.1577,
+    0.0383,
+    0.0218
+   ],
+   "worst_rank": 8
+  },
+  {
+   "id": "malapert_massif",
+   "name": "Malapert Massif",
+   "cells": 462,
+   "rect_xy_m": [
+    -11066.4,
+    110664.0,
+    10060.4,
+    132796.8
+   ],
+   "rect_lps_m": [
+    489000.0,
+    610000.0,
+    510000.0,
+    632000.0
+   ],
+   "size_km": [
+    21.13,
+    22.13
+   ],
+   "centre": {
+    "lat": -85.9872,
+    "lon": 359.7632
+   },
+   "outline_xy_m": [
+    [
+     -11066.4,
+     132796.8
+    ],
+    [
+     -8425.6,
+     132796.8
+    ],
+    [
+     -5784.7,
+     132796.8
+    ],
+    [
+     -3143.9,
+     132796.8
+    ],
+    [
+     -503.0,
+     132796.8
+    ],
+    [
+     2137.8,
+     132796.8
+    ],
+    [
+     4778.7,
+     132796.8
+    ],
+    [
+     7419.5,
+     132796.8
+    ],
+    [
+     10060.4,
+     132796.8
+    ],
+    [
+     10060.4,
+     130030.2
+    ],
+    [
+     10060.4,
+     127263.6
+    ],
+    [
+     10060.4,
+     124497.0
+    ],
+    [
+     10060.4,
+     121730.4
+    ],
+    [
+     10060.4,
+     118963.8
+    ],
+    [
+     10060.4,
+     116197.2
+    ],
+    [
+     10060.4,
+     113430.6
+    ],
+    [
+     10060.4,
+     110664.0
+    ],
+    [
+     7419.5,
+     110664.0
+    ],
+    [
+     4778.7,
+     110664.0
+    ],
+    [
+     2137.8,
+     110664.0
+    ],
+    [
+     -503.0,
+     110664.0
+    ],
+    [
+     -3143.9,
+     110664.0
+    ],
+    [
+     -5784.7,
+     110664.0
+    ],
+    [
+     -8425.6,
+     110664.0
+    ],
+    [
+     -11066.4,
+     110664.0
+    ],
+    [
+     -11066.4,
+     113430.6
+    ],
+    [
+     -11066.4,
+     116197.2
+    ],
+    [
+     -11066.4,
+     118963.8
+    ],
+    [
+     -11066.4,
+     121730.4
+    ],
+    [
+     -11066.4,
+     124497.0
+    ],
+    [
+     -11066.4,
+     127263.6
+    ],
+    [
+     -11066.4,
+     130030.2
+    ],
+    [
+     -11066.4,
+     132796.8
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -85.60762,
+     355.23636
+    ],
+    [
+     -85.61398,
+     356.36962
+    ],
+    [
+     -85.61863,
+     357.50574
+    ],
+    [
+     -85.62155,
+     358.64382
+    ],
+    [
+     -85.62274,
+     359.78297
+    ],
+    [
+     -85.62221,
+     0.9223
+    ],
+    [
+     -85.61994,
+     2.06089
+    ],
+    [
+     -85.61595,
+     3.19786
+    ],
+    [
+     -85.61024,
+     4.33231
+    ],
+    [
+     -85.70108,
+     4.42413
+    ],
+    [
+     -85.79192,
+     4.51991
+    ],
+    [
+     -85.88274,
+     4.61992
+    ],
+    [
+     -85.97356,
+     4.72445
+    ],
+    [
+     -86.06437,
+     4.83381
+    ],
+    [
+     -86.15517,
+     4.94833
+    ],
+    [
+     -86.24596,
+     5.0684
+    ],
+    [
+     -86.33673,
+     5.19443
+    ],
+    [
+     -86.34358,
+     3.83568
+    ],
+    [
+     -86.34837,
+     2.4726
+    ],
+    [
+     -86.35109,
+     1.10671
+    ],
+    [
+     -86.35173,
+     359.73957
+    ],
+    [
+     -86.3503,
+     358.37272
+    ],
+    [
+     -86.34679,
+     357.00772
+    ],
+    [
+     -86.34122,
+     355.64611
+    ],
+    [
+     -86.33359,
+     354.28941
+    ],
+    [
+     -86.24289,
+     354.4278
+    ],
+    [
+     -86.15217,
+     354.55967
+    ],
+    [
+     -86.06144,
+     354.68545
+    ],
+    [
+     -85.9707,
+     354.80557
+    ],
+    [
+     -85.87994,
+     354.92039
+    ],
+    [
+     -85.78918,
+     355.03026
+    ],
+    [
+     -85.6984,
+     355.13549
+    ],
+    [
+     -85.60762,
+     355.23636
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "Malapert_Massif.zip / Malapert_Massif_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__d0%2Fc8%2Fe4%2Fd0c8e45fe2b5980de80757572a89093e74805a8d",
+    "sha256": "17d731e8f7c2890bc2ed877a14d71dd31d5a9596c7e67c4a00062d34cfd7a297",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 4.8,
+    "8": 11.2,
+    "10": 17.3,
+    "15": 36.9
+   },
+   "sun": 35.2,
+   "earth": 50.1,
+   "score": {
+    "5": 27.5,
+    "8": 30.1,
+    "10": 32.5,
+    "15": 40.3
+   },
+   "mean_slope_deg": 17.03,
+   "median_slope_deg": 17.69,
+   "pixels_80m": 73128,
+   "cell_scores": {
+    "min": 4.5,
+    "median": 37.6,
+    "max": 75.1
+   },
+   "best_cell": {
+    "xy_m": [
+     6539.2,
+     121227.4
+    ],
+    "lat": -85.99799,
+    "lon": 3.08763,
+    "flat": 78.5,
+    "sun": 48.4,
+    "earth": 97.2,
+    "score": 75.1
+   },
+   "rank_probability": [
+    0.4009,
+    0.094,
+    0.034,
+    0.0302,
+    0.0172,
+    0.3871,
+    0.0366,
+    0.0
+   ],
+   "worst_rank": 7
+  },
+  {
+   "id": "mons_mouton",
+   "name": "Mons Mouton",
+   "cells": 289,
+   "rect_xy_m": [
+    64386.3,
+    109657.9,
+    81488.9,
+    126760.6
+   ],
+   "rect_lps_m": [
+    564000.0,
+    609000.0,
+    581000.0,
+    626000.0
+   ],
+   "size_km": [
+    17.1,
+    17.1
+   ],
+   "centre": {
+    "lat": -85.4218,
+    "lon": 31.6755
+   },
+   "outline_xy_m": [
+    [
+     64386.3,
+     126760.6
+    ],
+    [
+     66524.1,
+     126760.6
+    ],
+    [
+     68662.0,
+     126760.6
+    ],
+    [
+     70799.8,
+     126760.6
+    ],
+    [
+     72937.6,
+     126760.6
+    ],
+    [
+     75075.5,
+     126760.6
+    ],
+    [
+     77213.3,
+     126760.6
+    ],
+    [
+     79351.1,
+     126760.6
+    ],
+    [
+     81488.9,
+     126760.6
+    ],
+    [
+     81488.9,
+     124622.7
+    ],
+    [
+     81488.9,
+     122484.9
+    ],
+    [
+     81488.9,
+     120347.1
+    ],
+    [
+     81488.9,
+     118209.3
+    ],
+    [
+     81488.9,
+     116071.4
+    ],
+    [
+     81488.9,
+     113933.6
+    ],
+    [
+     81488.9,
+     111795.8
+    ],
+    [
+     81488.9,
+     109657.9
+    ],
+    [
+     79351.1,
+     109657.9
+    ],
+    [
+     77213.3,
+     109657.9
+    ],
+    [
+     75075.5,
+     109657.9
+    ],
+    [
+     72937.6,
+     109657.9
+    ],
+    [
+     70799.8,
+     109657.9
+    ],
+    [
+     68662.0,
+     109657.9
+    ],
+    [
+     66524.1,
+     109657.9
+    ],
+    [
+     64386.3,
+     109657.9
+    ],
+    [
+     64386.3,
+     111795.8
+    ],
+    [
+     64386.3,
+     113933.6
+    ],
+    [
+     64386.3,
+     116071.4
+    ],
+    [
+     64386.3,
+     118209.3
+    ],
+    [
+     64386.3,
+     120347.1
+    ],
+    [
+     64386.3,
+     122484.9
+    ],
+    [
+     64386.3,
+     124622.7
+    ],
+    [
+     64386.3,
+     126760.6
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -85.31397,
+     26.92768
+    ],
+    [
+     -85.28168,
+     27.69056
+    ],
+    [
+     -85.24856,
+     28.44293
+    ],
+    [
+     -85.21464,
+     29.18474
+    ],
+    [
+     -85.17993,
+     29.91599
+    ],
+    [
+     -85.14445,
+     30.63664
+    ],
+    [
+     -85.10821,
+     31.34672
+    ],
+    [
+     -85.07124,
+     32.04624
+    ],
+    [
+     -85.03354,
+     32.73523
+    ],
+    [
+     -85.09259,
+     33.18007
+    ],
+    [
+     -85.15133,
+     33.63573
+    ],
+    [
+     -85.20977,
+     34.10256
+    ],
+    [
+     -85.26788,
+     34.58089
+    ],
+    [
+     -85.32566,
+     35.0711
+    ],
+    [
+     -85.38309,
+     35.57355
+    ],
+    [
+     -85.44015,
+     36.08864
+    ],
+    [
+     -85.49685,
+     36.61675
+    ],
+    [
+     -85.53847,
+     35.8904
+    ],
+    [
+     -85.57937,
+     35.15047
+    ],
+    [
+     -85.61953,
+     34.39683
+    ],
+    [
+     -85.65891,
+     33.62937
+    ],
+    [
+     -85.6975,
+     32.84799
+    ],
+    [
+     -85.73527,
+     32.05261
+    ],
+    [
+     -85.77221,
+     31.24315
+    ],
+    [
+     -85.8083,
+     30.41958
+    ],
+    [
+     -85.74744,
+     29.93885
+    ],
+    [
+     -85.68628,
+     29.47172
+    ],
+    [
+     -85.62486,
+     29.0177
+    ],
+    [
+     -85.56317,
+     28.57628
+    ],
+    [
+     -85.50122,
+     28.14701
+    ],
+    [
+     -85.43903,
+     27.72944
+    ],
+    [
+     -85.37661,
+     27.32313
+    ],
+    [
+     -85.31397,
+     26.92768
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "Mons_Mouton.zip / Mons_Mouton_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__d5%2Ffb%2Fa8%2Fd5fba8aa1285f6255df0c5bc5fdb8a7fc6d841d1",
+    "sha256": "e3748729354f0bcc564354288822d4cce2401a9396f896954b8214abbf1ff415",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 11.4,
+    "8": 29.6,
+    "10": 43.4,
+    "15": 66.7
+   },
+   "sun": 28.0,
+   "earth": 46.3,
+   "score": {
+    "5": 26.8,
+    "8": 34.1,
+    "10": 39.6,
+    "15": 48.9
+   },
+   "mean_slope_deg": 12.41,
+   "median_slope_deg": 11.09,
+   "pixels_80m": 45796,
+   "cell_scores": {
+    "min": 1.0,
+    "median": 36.0,
+    "max": 73.4
+   },
+   "best_cell": {
+    "xy_m": [
+     72937.6,
+     124245.5
+    ],
+    "lat": -85.25152,
+    "lon": 30.41482,
+    "flat": 81.8,
+    "sun": 46.5,
+    "earth": 89.3,
+    "score": 73.4
+   },
+   "rank_probability": [
+    0.182,
+    0.2852,
+    0.2424,
+    0.2233,
+    0.0666,
+    0.0004,
+    0.0,
+    0.0
+   ],
+   "worst_rank": 6
+  },
+  {
+   "id": "nobile_rim_1",
+   "name": "Nobile Rim 1",
+   "cells": 441,
+   "rect_xy_m": [
+    73440.6,
+    99597.6,
+    94567.4,
+    120724.3
+   ],
+   "rect_lps_m": [
+    573000.0,
+    599000.0,
+    594000.0,
+    620000.0
+   ],
+   "size_km": [
+    21.13,
+    21.13
+   ],
+   "centre": {
+    "lat": -85.4338,
+    "lon": 37.3276
+   },
+   "outline_xy_m": [
+    [
+     73440.6,
+     120724.3
+    ],
+    [
+     76081.5,
+     120724.3
+    ],
+    [
+     78722.3,
+     120724.3
+    ],
+    [
+     81363.2,
+     120724.3
+    ],
+    [
+     84004.0,
+     120724.3
+    ],
+    [
+     86644.9,
+     120724.3
+    ],
+    [
+     89285.7,
+     120724.3
+    ],
+    [
+     91926.6,
+     120724.3
+    ],
+    [
+     94567.4,
+     120724.3
+    ],
+    [
+     94567.4,
+     118083.5
+    ],
+    [
+     94567.4,
+     115442.7
+    ],
+    [
+     94567.4,
+     112801.8
+    ],
+    [
+     94567.4,
+     110161.0
+    ],
+    [
+     94567.4,
+     107520.1
+    ],
+    [
+     94567.4,
+     104879.3
+    ],
+    [
+     94567.4,
+     102238.4
+    ],
+    [
+     94567.4,
+     99597.6
+    ],
+    [
+     91926.6,
+     99597.6
+    ],
+    [
+     89285.7,
+     99597.6
+    ],
+    [
+     86644.9,
+     99597.6
+    ],
+    [
+     84004.0,
+     99597.6
+    ],
+    [
+     81363.2,
+     99597.6
+    ],
+    [
+     78722.3,
+     99597.6
+    ],
+    [
+     76081.5,
+     99597.6
+    ],
+    [
+     73440.6,
+     99597.6
+    ],
+    [
+     73440.6,
+     102238.4
+    ],
+    [
+     73440.6,
+     104879.3
+    ],
+    [
+     73440.6,
+     107520.1
+    ],
+    [
+     73440.6,
+     110161.0
+    ],
+    [
+     73440.6,
+     112801.8
+    ],
+    [
+     73440.6,
+     115442.7
+    ],
+    [
+     73440.6,
+     118083.5
+    ],
+    [
+     73440.6,
+     120724.3
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -85.34253,
+     31.31354
+    ],
+    [
+     -85.29676,
+     32.21947
+    ],
+    [
+     -85.24984,
+     33.1077
+    ],
+    [
+     -85.2018,
+     33.97833
+    ],
+    [
+     -85.15267,
+     34.83148
+    ],
+    [
+     -85.1025,
+     35.66732
+    ],
+    [
+     -85.05131,
+     36.48601
+    ],
+    [
+     -84.99913,
+     37.28776
+    ],
+    [
+     -84.946,
+     38.07278
+    ],
+    [
+     -85.01414,
+     38.68956
+    ],
+    [
+     -85.08169,
+     39.32338
+    ],
+    [
+     -85.14862,
+     39.97479
+    ],
+    [
+     -85.21492,
+     40.64436
+    ],
+    [
+     -85.28054,
+     41.33267
+    ],
+    [
+     -85.34547,
+     42.04031
+    ],
+    [
+     -85.40968,
+     42.76788
+    ],
+    [
+     -85.47313,
+     43.51599
+    ],
+    [
+     -85.53255,
+     42.70639
+    ],
+    [
+     -85.59107,
+     41.8751
+    ],
+    [
+     -85.64864,
+     41.02162
+    ],
+    [
+     -85.70521,
+     40.14543
+    ],
+    [
+     -85.76076,
+     39.24605
+    ],
+    [
+     -85.81524,
+     38.32299
+    ],
+    [
+     -85.86861,
+     37.37581
+    ],
+    [
+     -85.92082,
+     36.40409
+    ],
+    [
+     -85.8505,
+     35.69071
+    ],
+    [
+     -85.77956,
+     35.00124
+    ],
+    [
+     -85.70803,
+     34.33468
+    ],
+    [
+     -85.63594,
+     33.69007
+    ],
+    [
+     -85.56332,
+     33.06651
+    ],
+    [
+     -85.4902,
+     32.46311
+    ],
+    [
+     -85.41659,
+     31.87906
+    ],
+    [
+     -85.34253,
+     31.31354
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "Nobile_Rim_1.zip / Nobile_Rim_1_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__e7%2F0c%2F31%2Fe70c317a0b609c1afbd7e10f2079bbf1afe0dbe7",
+    "sha256": "ac0cb77357e4ee91fb3e2b9fc3dd26d004b4bc536fa41d724f81ad8a42922358",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 7.6,
+    "8": 15.4,
+    "10": 21.1,
+    "15": 39.0
+   },
+   "sun": 28.9,
+   "earth": 22.7,
+   "score": {
+    "5": 18.5,
+    "8": 21.6,
+    "10": 23.9,
+    "15": 31.1
+   },
+   "mean_slope_deg": 16.7,
+   "median_slope_deg": 17.42,
+   "pixels_80m": 69696,
+   "cell_scores": {
+    "min": 3.2,
+    "median": 12.7,
+    "max": 77.1
+   },
+   "best_cell": {
+    "xy_m": [
+     91046.3,
+     120221.3
+    ],
+    "lat": -85.02984,
+    "lon": 37.13747,
+    "flat": 83.1,
+    "sun": 47.1,
+    "earth": 99.3,
+    "score": 77.1
+   },
+   "rank_probability": [
+    0.0,
+    0.0,
+    0.0,
+    0.0029,
+    0.0132,
+    0.0601,
+    0.3094,
+    0.6144
+   ],
+   "worst_rank": 8
+  },
+  {
+   "id": "nobile_rim_2",
+   "name": "Nobile Rim 2",
+   "cells": 420,
+   "rect_xy_m": [
+    146881.3,
+    84507.0,
+    167002.0,
+    105633.8
+   ],
+   "rect_lps_m": [
+    646000.0,
+    584000.0,
+    666000.0,
+    605000.0
+   ],
+   "size_km": [
+    20.12,
+    21.13
+   ],
+   "centre": {
+    "lat": -83.9545,
+    "lon": 58.7938
+   },
+   "outline_xy_m": [
+    [
+     146881.3,
+     105633.8
+    ],
+    [
+     149396.4,
+     105633.8
+    ],
+    [
+     151911.5,
+     105633.8
+    ],
+    [
+     154426.6,
+     105633.8
+    ],
+    [
+     156941.6,
+     105633.8
+    ],
+    [
+     159456.7,
+     105633.8
+    ],
+    [
+     161971.8,
+     105633.8
+    ],
+    [
+     164486.9,
+     105633.8
+    ],
+    [
+     167002.0,
+     105633.8
+    ],
+    [
+     167002.0,
+     102993.0
+    ],
+    [
+     167002.0,
+     100352.1
+    ],
+    [
+     167002.0,
+     97711.3
+    ],
+    [
+     167002.0,
+     95070.4
+    ],
+    [
+     167002.0,
+     92429.6
+    ],
+    [
+     167002.0,
+     89788.7
+    ],
+    [
+     167002.0,
+     87147.9
+    ],
+    [
+     167002.0,
+     84507.0
+    ],
+    [
+     164486.9,
+     84507.0
+    ],
+    [
+     161971.8,
+     84507.0
+    ],
+    [
+     159456.7,
+     84507.0
+    ],
+    [
+     156941.6,
+     84507.0
+    ],
+    [
+     154426.6,
+     84507.0
+    ],
+    [
+     151911.5,
+     84507.0
+    ],
+    [
+     149396.4,
+     84507.0
+    ],
+    [
+     146881.3,
+     84507.0
+    ],
+    [
+     146881.3,
+     87147.9
+    ],
+    [
+     146881.3,
+     89788.7
+    ],
+    [
+     146881.3,
+     92429.6
+    ],
+    [
+     146881.3,
+     95070.4
+    ],
+    [
+     146881.3,
+     97711.3
+    ],
+    [
+     146881.3,
+     100352.1
+    ],
+    [
+     146881.3,
+     102993.0
+    ],
+    [
+     146881.3,
+     105633.8
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -84.03897,
+     54.27714
+    ],
+    [
+     -83.97163,
+     54.73699
+    ],
+    [
+     -83.9039,
+     55.18663
+    ],
+    [
+     -83.83582,
+     55.62635
+    ],
+    [
+     -83.76739,
+     56.05641
+    ],
+    [
+     -83.69862,
+     56.4771
+    ],
+    [
+     -83.62952,
+     56.88866
+    ],
+    [
+     -83.5601,
+     57.29135
+    ],
+    [
+     -83.49038,
+     57.68541
+    ],
+    [
+     -83.53637,
+     58.33717
+    ],
+    [
+     -83.58151,
+     58.99819
+    ],
+    [
+     -83.62579,
+     59.66851
+    ],
+    [
+     -83.6692,
+     60.34813
+    ],
+    [
+     -83.7117,
+     61.03706
+    ],
+    [
+     -83.75328,
+     61.73528
+    ],
+    [
+     -83.79393,
+     62.44277
+    ],
+    [
+     -83.83362,
+     63.15949
+    ],
+    [
+     -83.9073,
+     62.80765
+    ],
+    [
+     -83.98075,
+     62.44719
+    ],
+    [
+     -84.05396,
+     62.07782
+    ],
+    [
+     -84.12693,
+     61.69924
+    ],
+    [
+     -84.19963,
+     61.31114
+    ],
+    [
+     -84.27207,
+     60.91319
+    ],
+    [
+     -84.34423,
+     60.50504
+    ],
+    [
+     -84.4161,
+     60.08635
+    ],
+    [
+     -84.37227,
+     59.31842
+    ],
+    [
+     -84.32745,
+     58.5625
+    ],
+    [
+     -84.28165,
+     57.81858
+    ],
+    [
+     -84.23492,
+     57.08662
+    ],
+    [
+     -84.18726,
+     56.36657
+    ],
+    [
+     -84.1387,
+     55.65836
+    ],
+    [
+     -84.08926,
+     54.96191
+    ],
+    [
+     -84.03897,
+     54.27714
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "Nobile_Rim_2.zip / Nobile_Rim_2_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__07%2Fc3%2F43%2F07c343dcca010ad6e53fdf757872cabc87208074",
+    "sha256": "bd7ee9bff06acd8daaeb4ec507bbae442efa1292c9d278479070ee18a460230a",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 17.1,
+    "8": 34.9,
+    "10": 46.1,
+    "15": 71.1
+   },
+   "sun": 26.6,
+   "earth": 35.5,
+   "score": {
+    "5": 25.5,
+    "8": 32.6,
+    "10": 37.1,
+    "15": 47.1
+   },
+   "mean_slope_deg": 11.61,
+   "median_slope_deg": 10.73,
+   "pixels_80m": 66528,
+   "cell_scores": {
+    "min": 0.0,
+    "median": 32.1,
+    "max": 77.5
+   },
+   "best_cell": {
+    "xy_m": [
+     166499.0,
+     102112.7
+    ],
+    "lat": -83.56561,
+    "lon": 58.47949,
+    "flat": 99.6,
+    "sun": 47.1,
+    "earth": 78.5,
+    "score": 77.5
+   },
+   "rank_probability": [
+    0.0,
+    0.0783,
+    0.1378,
+    0.2416,
+    0.3715,
+    0.1709,
+    0.0,
+    0.0
+   ],
+   "worst_rank": 6
+  },
+  {
+   "id": "de_gerlache_rim_2",
+   "name": "de Gerlache Rim 2",
+   "cells": 441,
+   "rect_xy_m": [
+    -59356.1,
+    12072.4,
+    -38229.4,
+    33199.2
+   ],
+   "rect_lps_m": [
+    441000.0,
+    512000.0,
+    462000.0,
+    533000.0
+   ],
+   "size_km": [
+    21.13,
+    21.13
+   ],
+   "centre": {
+    "lat": -88.2263,
+    "lon": 294.8874
+   },
+   "outline_xy_m": [
+    [
+     -59356.1,
+     33199.2
+    ],
+    [
+     -56715.3,
+     33199.2
+    ],
+    [
+     -54074.4,
+     33199.2
+    ],
+    [
+     -51433.6,
+     33199.2
+    ],
+    [
+     -48792.8,
+     33199.2
+    ],
+    [
+     -46151.9,
+     33199.2
+    ],
+    [
+     -43511.1,
+     33199.2
+    ],
+    [
+     -40870.2,
+     33199.2
+    ],
+    [
+     -38229.4,
+     33199.2
+    ],
+    [
+     -38229.4,
+     30558.4
+    ],
+    [
+     -38229.4,
+     27917.5
+    ],
+    [
+     -38229.4,
+     25276.7
+    ],
+    [
+     -38229.4,
+     22635.8
+    ],
+    [
+     -38229.4,
+     19995.0
+    ],
+    [
+     -38229.4,
+     17354.1
+    ],
+    [
+     -38229.4,
+     14713.3
+    ],
+    [
+     -38229.4,
+     12072.4
+    ],
+    [
+     -40870.2,
+     12072.4
+    ],
+    [
+     -43511.1,
+     12072.4
+    ],
+    [
+     -46151.9,
+     12072.4
+    ],
+    [
+     -48792.8,
+     12072.4
+    ],
+    [
+     -51433.6,
+     12072.4
+    ],
+    [
+     -54074.4,
+     12072.4
+    ],
+    [
+     -56715.3,
+     12072.4
+    ],
+    [
+     -59356.1,
+     12072.4
+    ],
+    [
+     -59356.1,
+     14713.3
+    ],
+    [
+     -59356.1,
+     17354.1
+    ],
+    [
+     -59356.1,
+     19995.0
+    ],
+    [
+     -59356.1,
+     22635.8
+    ],
+    [
+     -59356.1,
+     25276.7
+    ],
+    [
+     -59356.1,
+     27917.5
+    ],
+    [
+     -59356.1,
+     30558.4
+    ],
+    [
+     -59356.1,
+     33199.2
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -87.75747,
+     299.21925
+    ],
+    [
+     -87.83303,
+     300.34325
+    ],
+    [
+     -87.9077,
+     301.54799
+    ],
+    [
+     -87.98138,
+     302.8413
+    ],
+    [
+     -88.05396,
+     304.23186
+    ],
+    [
+     -88.1253,
+     305.7292
+    ],
+    [
+     -88.19526,
+     307.34384
+    ],
+    [
+     -88.26368,
+     309.08722
+    ],
+    [
+     -88.33036,
+     310.97174
+    ],
+    [
+     -88.38611,
+     308.63682
+    ],
+    [
+     -88.43899,
+     306.13928
+    ],
+    [
+     -88.48871,
+     303.47205
+    ],
+    [
+     -88.53493,
+     300.63
+    ],
+    [
+     -88.57732,
+     297.61075
+    ],
+    [
+     -88.61553,
+     294.41555
+    ],
+    [
+     -88.64919,
+     291.05014
+    ],
+    [
+     -88.67797,
+     287.52557
+    ],
+    [
+     -88.59469,
+     286.45633
+    ],
+    [
+     -88.51097,
+     285.50703
+    ],
+    [
+     -88.4269,
+     284.659
+    ],
+    [
+     -88.34251,
+     283.89718
+    ],
+    [
+     -88.25787,
+     283.20928
+    ],
+    [
+     -88.17299,
+     282.58523
+    ],
+    [
+     -88.08792,
+     282.01665
+    ],
+    [
+     -88.00269,
+     281.49656
+    ],
+    [
+     -87.98353,
+     283.92194
+    ],
+    [
+     -87.96083,
+     286.29749
+    ],
+    [
+     -87.9347,
+     288.61684
+    ],
+    [
+     -87.90529,
+     290.87465
+    ],
+    [
+     -87.87271,
+     293.06661
+    ],
+    [
+     -87.83711,
+     295.18943
+    ],
+    [
+     -87.79865,
+     297.24079
+    ],
+    [
+     -87.75747,
+     299.21925
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "de_Gerlache_Rim_2.zip / de_Gerlache_Rim_2_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__93%2Fc6%2Fea%2F93c6eaa0b0697514eda80bca42e48cc373d5527b",
+    "sha256": "9ec55befa0b608e26e4c18604f0582c053897a21fea6932bd416b5983d7c18d2",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 10.6,
+    "8": 22.9,
+    "10": 32.8,
+    "15": 66.1
+   },
+   "sun": 32.3,
+   "earth": 42.5,
+   "score": {
+    "5": 26.7,
+    "8": 31.6,
+    "10": 35.6,
+    "15": 48.9
+   },
+   "mean_slope_deg": 12.51,
+   "median_slope_deg": 12.53,
+   "pixels_80m": 69696,
+   "cell_scores": {
+    "min": 1.3,
+    "median": 30.3,
+    "max": 65.8
+   },
+   "best_cell": {
+    "xy_m": [
+     -52816.9,
+     24647.9
+    ],
+    "lat": -88.07806,
+    "lon": 295.01691,
+    "flat": 96.7,
+    "sun": 38.4,
+    "earth": 51.9,
+    "score": 65.8
+   },
+   "rank_probability": [
+    0.0518,
+    0.2414,
+    0.3434,
+    0.0809,
+    0.2822,
+    0.0004,
+    0.0,
+    0.0
+   ],
+   "worst_rank": 6
+  },
+  {
+   "id": "slater_plain",
+   "name": "Slater Plain",
+   "cells": 441,
+   "rect_xy_m": [
+    59356.1,
+    -60362.2,
+    80482.9,
+    -39235.4
+   ],
+   "rect_lps_m": [
+    559000.0,
+    440000.0,
+    580000.0,
+    461000.0
+   ],
+   "size_km": [
+    21.13,
+    21.13
+   ],
+   "centre": {
+    "lat": -87.1697,
+    "lon": 125.4596
+   },
+   "outline_xy_m": [
+    [
+     59356.1,
+     -39235.4
+    ],
+    [
+     61997.0,
+     -39235.4
+    ],
+    [
+     64637.8,
+     -39235.4
+    ],
+    [
+     67278.7,
+     -39235.4
+    ],
+    [
+     69919.5,
+     -39235.4
+    ],
+    [
+     72560.4,
+     -39235.4
+    ],
+    [
+     75201.2,
+     -39235.4
+    ],
+    [
+     77842.1,
+     -39235.4
+    ],
+    [
+     80482.9,
+     -39235.4
+    ],
+    [
+     80482.9,
+     -41876.3
+    ],
+    [
+     80482.9,
+     -44517.1
+    ],
+    [
+     80482.9,
+     -47157.9
+    ],
+    [
+     80482.9,
+     -49798.8
+    ],
+    [
+     80482.9,
+     -52439.6
+    ],
+    [
+     80482.9,
+     -55080.5
+    ],
+    [
+     80482.9,
+     -57721.3
+    ],
+    [
+     80482.9,
+     -60362.2
+    ],
+    [
+     77842.1,
+     -60362.2
+    ],
+    [
+     75201.2,
+     -60362.2
+    ],
+    [
+     72560.4,
+     -60362.2
+    ],
+    [
+     69919.5,
+     -60362.2
+    ],
+    [
+     67278.7,
+     -60362.2
+    ],
+    [
+     64637.8,
+     -60362.2
+    ],
+    [
+     61997.0,
+     -60362.2
+    ],
+    [
+     59356.1,
+     -60362.2
+    ],
+    [
+     59356.1,
+     -57721.3
+    ],
+    [
+     59356.1,
+     -55080.5
+    ],
+    [
+     59356.1,
+     -52439.6
+    ],
+    [
+     59356.1,
+     -49798.8
+    ],
+    [
+     59356.1,
+     -47157.9
+    ],
+    [
+     59356.1,
+     -44517.1
+    ],
+    [
+     59356.1,
+     -41876.3
+    ],
+    [
+     59356.1,
+     -39235.4
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -87.65389,
+     123.46538
+    ],
+    [
+     -87.5808,
+     122.32808
+    ],
+    [
+     -87.50681,
+     121.25791
+    ],
+    [
+     -87.432,
+     120.24978
+    ],
+    [
+     -87.35644,
+     119.29901
+    ],
+    [
+     -87.2802,
+     118.40133
+    ],
+    [
+     -87.20333,
+     117.55281
+    ],
+    [
+     -87.12588,
+     116.74988
+    ],
+    [
+     -87.0479,
+     115.98923
+    ],
+    [
+     -87.00874,
+     117.48852
+    ],
+    [
+     -86.96759,
+     118.94808
+    ],
+    [
+     -86.92452,
+     120.36764
+    ],
+    [
+     -86.87962,
+     121.74715
+    ],
+    [
+     -86.83297,
+     123.08676
+    ],
+    [
+     -86.78464,
+     124.38676
+    ],
+    [
+     -86.7347,
+     125.64762
+    ],
+    [
+     -86.68323,
+     126.8699
+    ],
+    [
+     -86.75243,
+     127.79158
+    ],
+    [
+     -86.82075,
+     128.75316
+    ],
+    [
+     -86.88814,
+     129.7567
+    ],
+    [
+     -86.95453,
+     130.80435
+    ],
+    [
+     -87.01986,
+     131.89834
+    ],
+    [
+     -87.08406,
+     133.04095
+    ],
+    [
+     -87.14706,
+     134.23453
+    ],
+    [
+     -87.20876,
+     135.48147
+    ],
+    [
+     -87.27013,
+     134.2
+    ],
+    [
+     -87.33009,
+     132.86027
+    ],
+    [
+     -87.38851,
+     131.45978
+    ],
+    [
+     -87.44531,
+     129.99608
+    ],
+    [
+     -87.50037,
+     128.46684
+    ],
+    [
+     -87.55357,
+     126.8699
+    ],
+    [
+     -87.60479,
+     125.20329
+    ],
+    [
+     -87.65389,
+     123.46538
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "Slater_Plain.zip / Slater_Plain_PolarLGRS_ACC_1km_S_Grid",
+    "url": "https://www.sciencebase.gov/catalog/file/get/671a6fa8d34efed5620f89f8?f=__disk__0f%2F79%2F65%2F0f796551f55cc23011cdffb19496d4409794e019",
+    "sha256": "34376982167df6394fdceb65433f0d77fb80ac703cb63b64e3b6069a76c9d08c",
+    "confirmed": true
+   },
+   "flat": {
+    "5": 23.9,
+    "8": 47.7,
+    "10": 62.7,
+    "15": 85.5
+   },
+   "sun": 24.3,
+   "earth": 25.9,
+   "score": {
+    "5": 24.6,
+    "8": 34.2,
+    "10": 40.1,
+    "15": 49.3
+   },
+   "mean_slope_deg": 9.05,
+   "median_slope_deg": 8.28,
+   "pixels_80m": 69960,
+   "cell_scores": {
+    "min": 0.0,
+    "median": 35.2,
+    "max": 67.9
+   },
+   "best_cell": {
+    "xy_m": [
+     72937.6,
+     -53822.9
+    ],
+    "lat": -87.01135,
+    "lon": 126.42476,
+    "flat": 98.6,
+    "sun": 50.6,
+    "earth": 44.4,
+    "score": 67.9
+   },
+   "rank_probability": [
+    0.3318,
+    0.052,
+    0.0418,
+    0.0399,
+    0.0358,
+    0.1326,
+    0.3027,
+    0.0633
+   ],
+   "worst_rank": 8
+  }
+ ],
+ "regions_missing": [
+  {
+   "id": "mons_mouton_plateau",
+   "name": "Mons Mouton Plateau",
+   "why": "USGS serves this archive only behind a captcha (an automated client is not meant to pass it); to add it, download Mons_Mouton_Plateau.zip or A3_9regions-lonlat-simplified.zip by hand from the record"
+  }
+ ],
+ "regions_source": {
+  "citation": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+  "record": "https://www.sciencebase.gov/catalog/item/671a6fa8d34efed5620f89f8",
+  "projection": "Lunar Polar Stereographic, south (the files' .prj): stereographic at the south pole on the 1737.4 km sphere, central meridian 0, scale factor 0.994, false easting and northing 500,000 m; so map x = (E - 500000) / 0.994, y = (N - 500000) / 0.994 in our true-at-the-pole metres",
+  "false_m": 500000.0,
+  "k0": 0.994
+ },
+ "landings": [],
+ "robustness": {
+  "points": {
+   "scenarios": 40000,
+   "weightings": 10000,
+   "limits_deg": [
+    5.0,
+    8.0,
+    10.0,
+    15.0
+   ],
+   "seed": 67,
+   "first_by_limit": {
+    "5": {
+     "mons_mouton": 0.8813,
+     "haworth": 0.0,
+     "connecting_ridge": 0.1187,
+     "nobile_rim_1": 0.0,
+     "nobile_rim_2": 0.0
+    },
+    "8": {
+     "mons_mouton": 0.8708,
+     "haworth": 0.0,
+     "connecting_ridge": 0.1292,
+     "nobile_rim_1": 0.0,
+     "nobile_rim_2": 0.0
+    },
+    "10": {
+     "mons_mouton": 0.8521,
+     "haworth": 0.0,
+     "connecting_ridge": 0.1479,
+     "nobile_rim_1": 0.0,
+     "nobile_rim_2": 0.0
+    },
+    "15": {
+     "mons_mouton": 0.7322,
+     "haworth": 0.0,
+     "connecting_ridge": 0.2403,
+     "nobile_rim_1": 0.0275,
+     "nobile_rim_2": 0.0
+    }
+   }
+  },
+  "regions": {
+   "scenarios": 40000,
+   "weightings": 10000,
+   "limits_deg": [
+    5.0,
+    8.0,
+    10.0,
+    15.0
+   ],
+   "seed": 67,
+   "first_by_limit": {
+    "5": {
+     "peak_near_cabeus_b": 0.0,
+     "haworth": 0.0,
+     "malapert_massif": 0.6534,
+     "mons_mouton": 0.074,
+     "nobile_rim_1": 0.0,
+     "nobile_rim_2": 0.0,
+     "de_gerlache_rim_2": 0.0147,
+     "slater_plain": 0.2579
+    },
+    "8": {
+     "peak_near_cabeus_b": 0.0,
+     "haworth": 0.0,
+     "malapert_massif": 0.3957,
+     "mons_mouton": 0.2132,
+     "nobile_rim_1": 0.0,
+     "nobile_rim_2": 0.0,
+     "de_gerlache_rim_2": 0.0127,
+     "slater_plain": 0.3784
+    },
+    "10": {
+     "peak_near_cabeus_b": 0.0,
+     "haworth": 0.0,
+     "malapert_massif": 0.3102,
+     "mons_mouton": 0.2734,
+     "nobile_rim_1": 0.0,
+     "nobile_rim_2": 0.0,
+     "de_gerlache_rim_2": 0.0156,
+     "slater_plain": 0.4008
+    },
+    "15": {
+     "peak_near_cabeus_b": 0.0,
+     "haworth": 0.1337,
+     "malapert_massif": 0.2444,
+     "mons_mouton": 0.1675,
+     "nobile_rim_1": 0.0,
+     "nobile_rim_2": 0.0,
+     "de_gerlache_rim_2": 0.1642,
+     "slater_plain": 0.2902
+    }
+   }
+  }
+ },
+ "when": {
+  "start_utc": "2026-11-14 00:00",
+  "hours": 8505,
+  "months": 12,
+  "synodic_month_h": 708.734132472,
+  "window_hours": 709
+ },
+ "status": {
+  "regions": "present",
+  "landings": "not yet in this build",
+  "positions": "see each point's source.confirmed"
+ },
+ "sources": {
+  "dem": {
+   "file": "LDEM_80S_80MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_80MPP_ADJ.TIF",
+   "what": "LOLA elevation model, 80 m, south pole to 80 S, heights above the 1737.4 km sphere"
+  },
+  "slope": {
+   "file": "LDSM_80S_80MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDSM_80S_80MPP_ADJ.TIF",
+   "what": "slope of that model, degrees, 80 m"
+  },
+  "sun": {
+   "file": "AVGVISIB_75S_120M_201608.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608.IMG",
+   "what": "average visibility of the solar disc (any part), 120 m, to 75 S; Mazarico et al. 2011, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016"
+  },
+  "earth": {
+   "file": "AVGVISIB_75S_120M_201608_EARTH.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608_EARTH.IMG",
+   "what": "the same for the Earth disc"
+  }
+ },
+ "source_note": "Positions of the points, regions and landings of the site atlas (B-133, E67). Every entry names the document its position comes from; 'confirmed' says whether BACKEND opened that document and found the position there, and when. An entry with confirmed false is shown with that label; an entry with no source is not in this file."
+}

@@ -1,9 +1,9 @@
-/* LunarHaul design tokens. Phase 7 (F-82): the dark "space" theme is the default, the light theme is kept behind the
-   switch (data-theme="light"), one accent colour, and scales for type, space, radius, elevation and motion; written down
-   on /design/. Earlier notes: (PLAN 5.7). Measures follow Distill's d-article.css; colour sets are
-   Paul Tol "bright" (categorical) and Fabio Crameri "batlow" (elevation, 9 stops from cmcrameri 1.10).
-   Phase 4 (F-30): display + number faces, component tokens for both reading themes, and the dark
-   "instrument" scope (class .instrument on <body> or on any block) used by the 3D pages. */
+/* LunarHaul design tokens. F-89: the default is a warm light "paper" theme (off-white page, white cards with large
+   corners and a soft shadow, near-black ink, ONE accent: a warm orange); the dark "space" theme stays behind the switch
+   (data-theme="dark" on <html>), and the same dark values serve every .instrument block (the 3D stage frames: space is
+   black, whatever the page's theme). Scales for type, space, radius, elevation and motion; written down on /design/.
+   Measures follow Distill's d-article.css; colour sets are Paul Tol "bright" (categorical) and Fabio Crameri "batlow"
+   (elevation, 9 stops from cmcrameri 1.10). Contrast of every pair: the live table on /design/. */
 
 /* Sora (display) and JetBrains Mono (numbers): Fontsource builds of the Google Fonts files, OFL 1.1, unmodified;
    neither OFL file declares a Reserved Font Name. A face is only downloaded on pages that use it. */
@@ -17,7 +17,7 @@
 @import '@fontsource-variable/source-sans-3/wght-italic.css';
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   /* type: Sora for titles, Source Sans 3 for reading, JetBrains Mono for numbers */
   --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
@@ -31,7 +31,7 @@
   --fs-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.3rem);     /* the line under a headline */
   --fs-body: 1rem;             /* 16 px; 1.06rem from 1024 px (base.css) */
   --fs-small: 0.875rem;
-  --fs-micro: 0.75rem;         /* eyebrows, labels (upper case, tracked) */
+  --fs-micro: 0.75rem;         /* kickers, labels (upper case, tracked) */
   --fs-code: 0.875rem;
   --lh-body: 1.6;
   --measure: 42rem;            /* text column */
@@ -42,70 +42,58 @@
   --gutter: 16px;              /* phone side gutter */
   /* radii */
   --radius: 10px;              /* controls */
-  --radius-panel: 16px;        /* cards, panels */
+  --radius-panel: 18px;        /* cards, panels */
   --radius-lg: 24px;           /* the 3D stage frame, the hero */
   --radius-pill: 999px;
   --target: 24px;              /* WCAG 2.5.8 minimum target size */
   /* motion */
   --dur-fast: 120ms; --dur: 220ms; --dur-slow: 420ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  /* dark "space" theme (default): surfaces, ink, one accent */
-  --bg: #070b14; --bg-2: #0d1422;
-  --surface: #111a2b; --surface-2: #17223a; --line: rgba(255, 255, 255, 0.12);
-  --ink: #edf1f7; --ink-2: #aab5c7; --ink-3: #7c88a0;      /* 15.9, 8.7 and 5.0:1 on --bg; ink-3 for labels only */
-  --hairline: rgba(255, 255, 255, 0.12);
-  --accent: #74d5f5; --on-accent: #04121b; --accent-soft: rgba(116, 213, 245, 0.14);
-  --link: #8fd7f2; --focus: #8fe3ff;
-  --e-1: 0 1px 2px rgba(0, 0, 0, 0.4); --e-2: 0 8px 24px rgba(0, 0, 0, 0.45); --e-3: 0 20px 60px rgba(0, 0, 0, 0.55);
+  /* light "paper" theme (default): warm off-white page, white cards, near-black ink, one orange accent */
+  --bg: #F3F0E9; --bg-2: #E9E5DB;
+  --surface: #ffffff; --surface-2: #F8F6F1; --line: rgba(45, 32, 12, 0.15);
+  --ink: #17130D; --ink-2: #514A3F; --ink-3: #6A6255;       /* 16.3, 7.7 and 5.3:1 on --bg */
+  --hairline: rgba(45, 32, 12, 0.15);
+  /* --accent fills (white text on it: 4.8:1) and colours large type; --accent-ink is the same orange for small text (5.7:1 on --bg) */
+  --accent: #C8480A; --on-accent: #ffffff; --accent-ink: #A63B06; --accent-soft: rgba(200, 72, 10, 0.1);
+  --link: var(--accent-ink); --focus: var(--accent-ink);
+  --e-1: 0 1px 2px rgba(60, 40, 10, 0.06); --e-2: 0 8px 24px rgba(60, 40, 10, 0.08); --e-3: 0 20px 60px rgba(60, 40, 10, 0.16);
 
-  /* Paul Tol bright: categorical series; pair with shape or direct labels (lifted on dark to keep 3:1 for marks) */
-  --tol-blue: #6b9bd1; --tol-red: #EE6677; --tol-green: #34a447; --tol-yellow: #CCBB44;
-  --tol-cyan: #66CCEE; --tol-purple: #cc5c9a; --tol-grey: #BBBBBB;
+  /* Paul Tol bright: categorical series; pair with shape or direct labels. On a light page yellow, cyan and grey are
+     below 3:1 for marks, and red is on the paper page: the same hues darkened (F-40, F-89) */
+  --tol-blue: #4477AA; --tol-red: #D94D5F; --tol-green: #228833; --tol-yellow: #998822;
+  --tol-cyan: #2B8CB5; --tol-purple: #AA3377; --tol-grey: #888888;
   /* Crameri batlow, 9 even stops (elevation, slope) */
   --batlow-0: #011959; --batlow-1: #114360; --batlow-2: #226061; --batlow-3: #4D734D; --batlow-4: #828231;
   --batlow-5: #BE9035; --batlow-6: #F19D6B; --batlow-7: #FDB4B4; --batlow-8: #FACCFA;
   /* kept for pages not yet rebuilt (the flag chip is no longer drawn) */
-  --flag-measured: #4fbf5c; --flag-spec: #7aa6d6; --flag-modelled: #d47aac; --flag-assumed: #d8c75a;
-  /* components (src/ui): panel surface, warm second colour for thrust and heat in the 3D views, signs */
-  --panel: #111a2b; --panel-line: rgba(255, 255, 255, 0.14); --panel-shadow: none;
-  --warm: #ffb054; --pos: #62d394; --neg: #ff8088;
+  --flag-measured: #1B7438; --flag-spec: #35628C; --flag-modelled: #AA3377; --flag-assumed: #6B5E10;
+  /* components (src/ui): panel surface; meaning colours: good, caution (also thrust and heat in the 3D views), bad */
+  --panel: #ffffff; --panel-line: var(--line); --panel-shadow: var(--e-1);
+  --pos: #1B7438; --warm: #9a5200; --neg: #b3261e;
 }
 
-/* light theme: the visitor's choice (the switch in the header), stored in localStorage */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #ffffff; --bg-2: #f4f6f9;
-  --surface: #ffffff; --surface-2: #f4f6f9; --line: rgba(10, 20, 40, 0.14);
-  --ink: #131a26; --ink-2: #4a5568; --ink-3: #6b7588;       /* 17.3, 7.6 and 4.7:1 on white */
-  --hairline: rgba(10, 20, 40, 0.12);
-  --accent: #0b6b93; --on-accent: #ffffff; --accent-soft: rgba(11, 107, 147, 0.1);   /* 6.0:1 on white */
-  --link: #0b6b93; --focus: #0b6b93;
-  --e-1: 0 1px 2px rgba(10, 20, 40, 0.08); --e-2: 0 8px 24px rgba(10, 20, 40, 0.1); --e-3: 0 20px 60px rgba(10, 20, 40, 0.16);
-  /* F-40: on white, Tol bright yellow, cyan and grey are below 3:1 for marks; the same hues darkened */
-  --tol-blue: #4477AA; --tol-green: #228833; --tol-purple: #AA3377; --tol-yellow: #998822; --tol-cyan: #2B8CB5; --tol-grey: #888888;
-  --flag-measured: #1F7D2F; --flag-spec: #41729F; --flag-modelled: #AA3377; --flag-assumed: #807118;
-  --panel: #ffffff; --panel-line: rgba(10, 20, 40, 0.14); --panel-shadow: 0 1px 3px rgba(10, 20, 40, 0.08);
-  --warm: #9a5200; --pos: #1f7a3f; --neg: #b3261e;
-}
-
-/* Instrument theme (Phase 4 3D pages): always dark, whatever the reading theme. Glass panels stay >= 0.88 opaque
-   so small text passes 4.5:1 even with a white scene behind them (research §3.3; live table on /design/).
-   ink-3 ("faint") is for text >= 24 px or decoration only. Tol blue, purple and green are lifted (same hue) to
-   keep 3:1 for marks on dark glass; the other Tol bright colours pass as they are. */
-.instrument {
+/* dark "space" theme: the visitor's choice (the switch in the header, stored in localStorage), and every .instrument
+   block. Glass panels stay >= 0.88 opaque so small text passes 4.5:1 even with a white scene behind them. Tol blue,
+   purple and green are lifted (same hue) to keep 3:1 for marks on dark. */
+:root[data-theme="dark"], .instrument {
   color-scheme: dark;
-  --bg: #070b14; --bg-2: #0d1422; --tol-yellow: #CCBB44; --tol-cyan: #66CCEE; --tol-grey: #BBBBBB;
-  --ink: #edf1f7; --ink-2: #aab5c7; --ink-3: #6f7b91;
-  --hairline: rgba(255, 255, 255, 0.12);
-  --link: #8fd7f2; --focus: #8fe3ff;
-  --font-mono: var(--font-num);
-  --panel: rgba(11, 17, 30, 0.88); --panel-line: rgba(255, 255, 255, 0.14);
-  --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-  --accent: #74d5f5; --on-accent: #04121b; --accent-soft: rgba(116, 213, 245, 0.14); --warm: #ffb054; --pos: #62d394; --neg: #ff8088;
+  --bg: #070b14; --bg-2: #0d1422;
   --surface: #111a2b; --surface-2: #17223a; --line: rgba(255, 255, 255, 0.12);
+  --ink: #edf1f7; --ink-2: #aab5c7; --ink-3: #7c88a0;      /* 15.9, 8.7 and 5.0:1 on --bg; ink-3 for labels only */
+  --hairline: var(--line);
+  --accent: #FF8B3D; --on-accent: #1F0E02; --accent-ink: #FF9A57; --accent-soft: rgba(255, 139, 61, 0.16);   /* 8.5:1 on --bg */
+  --link: var(--accent-ink); --focus: var(--accent-ink);
   --e-1: 0 1px 2px rgba(0, 0, 0, 0.4); --e-2: 0 8px 24px rgba(0, 0, 0, 0.45); --e-3: 0 20px 60px rgba(0, 0, 0, 0.55);
-  --tol-blue: #6b9bd1; --tol-purple: #cc5c9a; --tol-green: #34a447;
+  --tol-blue: #6b9bd1; --tol-red: #EE6677; --tol-green: #34a447; --tol-yellow: #CCBB44; --tol-cyan: #66CCEE; --tol-purple: #cc5c9a; --tol-grey: #BBBBBB;
   --flag-measured: #4fbf5c; --flag-spec: #7aa6d6; --flag-modelled: #d47aac; --flag-assumed: #d8c75a;
+  --panel: #111a2b; --panel-line: rgba(255, 255, 255, 0.14); --panel-shadow: none;
+  --pos: #62d394; --warm: #ffb054; --neg: #ff8088;
+}
+/* ink-3 ("faint") inside an instrument block is for text >= 24 px or decoration only */
+.instrument {
+  --ink-3: #6f7b91; --font-mono: var(--font-num);
+  --panel: rgba(11, 17, 30, 0.88); --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
   background: var(--bg); color: var(--ink);
 }
 @media (prefers-reduced-transparency: reduce) {

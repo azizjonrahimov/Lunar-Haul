@@ -32,10 +32,11 @@ function lunarsimPages() {
       order: 'pre',
       handler(html, ctx) {
         return html
-          .replace('<html lang="en">', '<html lang="en" data-theme="dark" data-depth="simple">')   // F-82: the defaults; the boot script applies a stored choice
+          .replace('<html lang="en">', '<html lang="en" data-theme="light" data-depth="simple">')   // the defaults (F-89: the light paper theme); the boot script applies a stored choice
           .replace('<!--@boot-->', () => boot())
           .replace('<!--@honest-->', () => `<p class="means honest-line">${HONEST}</p>`)
           .replace(/<!--@facts:([\w-]+)-->/g, (_, n) => facts(n))
+          .replace(/<!--@counts:([\w-]+)-->/g, (_, n) => facts(n, 'counts'))
           .replace('<!--@header-->', () => header(base, ctx.path))
           .replace('<!--@footer-->', () => footer(base))
           .replace('<!--@headline-->', () => headline())

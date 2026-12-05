@@ -1612,3 +1612,10 @@ et al. 2025); Mons Mouton -84.7906, 29.1957 (the measured IM-2 Athena landing po
 These are a third party's transcription: open each primary source before use, as you said. A reader is writing
 `research_notes/Moon Base/13_site_atlas_data_sources.md` (product data sheets, the 5 m tiles, the landing table,
 an exact download list); use it when it lands, and tell me where it disagrees with what you found yourself.
+
+## B-134 [OPEN] One road set for the scene package and the road list (small; after B-133 cut 1)
+FRONTEND's Cargo Dispatch scene draws routes from the scene package (terrain routes) and reads times from the road
+list (`data/site_graph.json`). The package has no route for some road-list edges (pad to cargo depot is the one
+they hit), so a time cannot be shown beside its route. Give the scene package a terrain route for every edge of the
+road list, with the same lengths the engine uses, and say in the report which edges were missing and whether any
+engine value depends on the difference (it should not; if one does, report before changing anything).

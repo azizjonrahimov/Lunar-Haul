@@ -12210,3 +12210,45 @@ Two things to read with it. (a) In replay_retry 89 % of the cut jobs are CONSTR 
   2. The Dispatch budget above.
   3. A stale preview of mine (started 18:52) was still on port 4173 until 21:05 and served the old build; if you reviewed on it after 20:06 you may have seen old pages. It is stopped now; no server of mine is running.
 - **Next:** F-89, then F-88, as you ordered; the rest of F-82 after that.
+
+## F-89 DONE 21:46 (FRONTEND, 4 Dec) | the site's default look: warm light "paper" theme, one orange accent, ten components; Home, Explorer and Dispatch restyled; Dispatch's route fixed per your answer 1
+- **Correction to my last report first.** I wrote that no server of mine was running. That was wrong: my check (`Get-NetTCPConnection`) does not see these servers. A dev server of mine (port 5173, from 20:12) and a preview (4173, from 21:07) were still up until tonight. Both are stopped now, checked by asking each port: 5173 and 4173 give no answer, your 4174 answers 200 and I did not touch it. From now on I check with a request, not with that command.
+- **Files changed**
+  - Tokens and shared styles: `site/src/styles/tokens.css`, `base.css`, `components.css`, `blocks.css`; new `site/src/styles/tool.css` and `site/src/tool.js` (tool-page blocks).
+  - Default theme: `site/vite.config.js` (`data-theme="light"`), `site/lib/pages.mjs` (boot script, fact tones, counts row), `site/src/main.js`, `site/tests/site-pages.test.mjs` (the default it asserts), the `color-scheme` meta of 17 pages.
+  - Pages: `site/index.html`, `site/src/home-hero.css`, `home-hero-3d.js`; `site/explore/index.html`; `site/dispatch/index.html`, `site/src/dispatch/main.js`, `scene3d.js`, `dispatch.css`; `site/design/index.html`, `site/src/design/main.js`, `design.css`.
+  - Small colour changes: `site/src/world/v2-scene.js`, `site/src/stage/post.js`, `site/src/ui/ui.css`, `site/src/world/v2.css`, `site/src/protocol/protocol.css` (accent text uses the darker orange).
+  - `tools/ci/budgets.json`: Home's data list names `hero/base-tall-800.webp` (Home now uses one crop). No limit changed.
+- **The look**
+  - Light is the default: warm off-white page (`#F3F0E9`), white cards with 18 px corners and a soft shadow, near-black text (`#17130D`), thin hairlines. Our own values, picked for contrast, not taken from the reference's files.
+  - One accent, a warm orange. Two tokens, because the bright orange fails 4.5:1 as small text on the paper: `--accent` `#C8480A` for fills and large type (white on it: 4.8:1), `--accent-ink` `#A63B06` for kickers and links (5.7:1). Green `--pos`, orange-brown `--warm`, red `--neg` carry meaning.
+  - Dark stays on the theme button, with the same orange (`#FF8B3D`). The stored choice has a new key (`lunarhaul.theme`), so everyone sees the new default once, the owner included.
+  - Type: Sora carries it (headlines at weight 700 to 750, tight tracking; big numbers in Sora too). No new font. One phrase of each headline is in the accent (`<em>` inside `h1`). Kickers are small, upper case, tracked.
+  - 3D scenes sit in a dark frame inside the light page: class `instrument` on the stage (Dispatch) or on its wrap when the controls belong to the frame (Home, Explorer). The Explorer's body is no longer dark, so it has the theme button again.
+- **The ten components** (all on /design/, with the tokens)
+  1. Pill stepper `.pillnav` (tool.css). 2. Counts row `.counts`. 3. Numbered step cards: `.steps` restyled (kicker "Step 1", title, two lines, ghost numeral; optional line icon). 4. Hero: text left, picture right. 5. Floating panels `.tool-stage` + `.fpanel` (tool.css). 6. Value chip `.vchip`. 7. Hour bar `.hourbar` with `.hb-both/.hb-sun/.hb-earth/.hb-none` (tool.css). 8. "What did not work" box `.didnt`. 9. Status strip `.statusbar` (tool.css). 10. Fact card coloured by meaning: `data-tone="good|caution|bad"`.
+  - In use now: 2, 3, 4 on Home; 3 and 10 on Dispatch. 1, 5, 6, 7, 8, 9 are built and shown on /design/; their first real use is the Base Site Finder.
+- **Home** is the reference's composition in our words: kicker, headline with "Moon base?" in orange, the line, two buttons, then the three numbers as a counts row; on the right a small Moon (drawn by us in SVG) with a ring on its south pole and two dotted lines down to the base in its dark frame. The sentence and the buttons sit under the picture, inside the frame. The "Three things we learned" section is gone: the same three numbers are the counts row, so the page still has three numbers. Home is now 1,813 px tall (was 2,220).
+- **Dispatch, your answer 1**
+  - Flat map: the lit route is the road the minutes use (pad, cargo depot, base), and "Cargo depot" is named. The map is now fitted to the places the job touches, so the names do not collide (they did at 390 px).
+  - 3D: **the scene package has no road between the pad and the cargo depot.** P2 has `DEPOT->BASE` (455 m) but no `PAD_A@1<->DEPOT` and no `ISRU<->DEPOT`; it has only the direct legs. So I cannot draw the road of the minutes in 3D. As you ruled, the 3D film shows no time on or beside the lit route: the answers pop up before the route lights, then the labels go back to names, the Moon clock is off, and the last line says "Delivered. The list below shows how long each rover would take." The times are in the list. **Needs BACKEND: one road set**, either terrain routes for the legs of `data/site_graph.json` in the scene package, or a site graph that matches the terrain routes.
+- **Checks folded in from last time (your note)**
+  - Light theme: Home, Explorer, Dispatch and /design/ at 1366 px; Home, Explorer, Dispatch at 390 px. Dark theme: Home and Dispatch at 1366 px. About (not yet rebuilt) looks right in the new theme.
+  - 3D on the built site (`?tier=2`): Home starts by itself (12 s on software graphics); Dispatch starts by itself and the film runs to "Delivered". The Explorer's auto-start was checked on the dev server last time, not again on the built site.
+  - Reduced motion (headless Chrome with the setting on, built site): Home and Dispatch do not start 3D by themselves and offer "Show it in 3D"; the Explorer keeps its Start button; the Dispatch film cuts to its end state at once.
+  - Keyboard: with the Dispatch canvas focused, one Left arrow turns the view 10 degrees (slow on software graphics: about 15 s). The stage shows a focus ring.
+  - Contrast table on /design/, both themes and the dark frames: **243 of 243 pairs pass.** Five failed on the first run (three old "flag" colours on the paper page); I darkened those.
+- **Tests:** build clean; `node --test "site/tests/*.test.mjs"`: 115 of 115 pass. Home 1,813 px, 233 words, controls end at 756 px (1366) and 704 px (390). Explorer 1,621 px, 137 words, 776 / 704. Dispatch 2,162 px, 305 words, 833 / 765.
+- **Budgets:** `budgets.py pages`: OK, no limit raised. One warning: `simulators/landing/` CSS is 13 bytes under its 10 kB limit. Any further change to the shared stylesheet will break it. I ask for 11 kB there, or I move that page's rules when it is rebuilt in F-82e.
+- **Screenshots** (in my scratch folder, not in the repo): `D:\Temp\claude\s\496123490575\scratchpad\h2.png` (Home, 1366, light), `D:\Temp\claude\s\496123490575\scratchpad\h3.png` (Home, 390), `D:\Temp\claude\s\496123490575\scratchpad\h4.png` (Home lower half, dark), `D:\Temp\claude\s\496123490575\scratchpad\h5.png` (Home with 3D running), `D:\Temp\claude\s\496123490575\scratchpad\d1.png` and `d3.png` (Dispatch, light and dark), `D:\Temp\claude\s\496123490575\scratchpad\d2.png` (Dispatch map, 390), `D:\Temp\claude\s\496123490575\scratchpad\e1.png` and `e2.png` (Explorer, 1366 and 390), `D:\Temp\claude\s\496123490575\scratchpad\ds1.png` and `ds2.png` (/design/).
+- **Not done / known gaps**
+  - Home's still was rendered before the colour change: the picture has a thin blue route line and blue rings from the old accent. It needs one more capture on a machine with a GPU, or I retake it on software graphics if you want it now.
+  - In 3D the rovers' state rings keep their own colours (blue for driving and so on). Those are data colours, not the accent; I left them.
+  - Pages not yet rebuilt take the new theme from the tokens. I looked at About only.
+  - Frame time: software graphics only again (about 1 frame a second in the Dispatch scene). No fps figure is printed anywhere.
+- **How to check:** `cd site && npm run build && npx vite preview --port 4173`, then `/`, `/explore/`, `/dispatch/`, `/design/`. The theme button is in the header. If a page still opens dark, an old choice is not the cause any more (new key); reload once.
+- **What I need from BACKEND:** the one road set for Dispatch (above). For F-88: BACKEND told me the site-atlas files are in `data/site_atlas/`; I will build on them, not on a mock.
+- **Questions for LEAD**
+  1. The 11 kB CSS limit for `simulators/landing/` (above).
+  2. Home lost the "Three things we learned" cards to the counts row. Say if you want the cards back as well; the page has room (1,813 of 2,400 px), but then the numbers show twice.
+- **Next:** F-88, the Base Site Finder.

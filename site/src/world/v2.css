@@ -23,7 +23,7 @@
 .w2-view canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .w2-labels { position: absolute; inset: 0; pointer-events: none; }
 .w2-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--s-6); margin: 0; text-align: center; color: var(--ink-2); }
-.w2-step { color: var(--accent); font-weight: 600; }
+.w2-step { color: var(--accent-ink); font-weight: 600; }
 .stage-ui.w2-ui { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--s-2); pointer-events: none; }   /* two classes: this file may load before blocks.css */
 .stage-ui.w2-ui > * { pointer-events: auto; }
 .w2-uirow { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }

@@ -100,7 +100,8 @@ export async function createDispatchScene({ canvas, labelsHost, tier, rovers, jo
     hooks.say?.('win', win);
     await wait(650);
     if (!live()) return false;
-    W.line = sc.addPath(W.path, { colour: '#74d5f5' });
+    for (const b of bids) if (!b.away) cast.find(x => x.id === b.id).actor.label.setText(cast.find(x => x.id === b.id).name);   // no time beside the route (see main.js: film)
+    W.line = sc.addPath(W.path, { colour: '#FF8B3D' });
     const drive = d => {
       const { pt } = along(W.path, d); W.actor.place(pt[0], pt[1], heading(W.path, d));
       if (d >= W.pickAt - 0.5 && !crate.carried) crate.onto(W.actor);

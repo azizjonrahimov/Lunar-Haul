@@ -94,7 +94,7 @@ body.instrument [data-theme-toggle] { display: none; }   /* 3D pages are always 
   font: 400 0.875rem/1.45 var(--font-sans); white-space: normal; text-align: left; letter-spacing: 0; text-transform: none; cursor: auto; }
 .pop > span { display: block; margin: 0 0 var(--s-1); }
 .pop > span:last-child { margin-bottom: 0; }
-.pop .pop-title { font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.pop .pop-title { font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
 .pop .pop-more { color: var(--ink-2); font-size: 0.8125rem; }
 .pop a { word-break: break-all; }
 
