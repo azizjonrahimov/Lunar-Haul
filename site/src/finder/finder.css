@@ -211,3 +211,33 @@
   .sf-first .bar { grid-column: 1 / -1; grid-row: 2; }
   .sf-first .low { grid-column: 1 / -1; }
 }
+
+/* F-94: a spot picked on the south-pole map, its hours in the card, and "Go deeper" on the skyline network */
+.sf-spot { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; pointer-events: none; will-change: transform; }
+.sf-spot[hidden] { display: none; }
+.sf-spot::before { content: ""; position: absolute; left: -0.6rem; top: -0.6rem; width: 1.2rem; height: 1.2rem; box-sizing: border-box; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #17130D, inset 0 0 0 2px #17130D; }
+.sf-card-bar { flex: 1 1 100%; min-width: 0; }
+.sf-card-bar > .small { margin: 0 0 4px; }
+.sf-card-bar .hourbar { display: flex; width: 100%; }
+.sf-card-bar .hb-key { margin: 6px 0 0; font-size: var(--fs-micro); }
+.sf-net-figure { margin: var(--s-3) 0; }
+.sf-net-fig { display: block; width: 100%; max-width: 36rem; height: auto; font: 500 11px/1 var(--font-sans); }
+.sf-net-fig .grid { stroke: var(--line); stroke-width: 1; }
+.sf-net-fig .tick { fill: var(--ink-3); }
+.sf-net-fig polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.sf-net-fig .fold { stroke: var(--ink-3); stroke-width: 1.25; opacity: 0.7; }
+.sf-net-fig .final { stroke: var(--accent); stroke-width: 2.5; }
+.sf-net-figure figcaption { margin-top: var(--s-1); color: var(--ink-2); }
+.sf-net-wrap { overflow-x: auto; margin: var(--s-3) 0; }
+.sf-net-t { width: 100%; border-collapse: collapse; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.sf-net-t caption { caption-side: top; text-align: left; margin-bottom: var(--s-2); color: var(--ink-2); }
+.sf-net-t th, .sf-net-t td { padding: 0.35rem 0.4rem; border: 0; border-bottom: 1px solid var(--line); text-align: right; background: none; }
+.sf-net-t thead th { font-size: var(--fs-micro); font-weight: 700; color: var(--ink-3); vertical-align: bottom; line-height: 1.2; }
+.sf-net-t tbody th { text-align: left; font-weight: 600; white-space: nowrap; }
+.sf-net-t td:nth-child(2), .sf-net-t thead th:nth-child(2) { color: var(--accent-ink); font-weight: 700; }
+.sf-net-t tr.mean th, .sf-net-t tr.mean td { font-weight: 700; border-bottom: 0; }
+@media (max-width: 30em) {
+  .sf-net-t { font-size: var(--fs-micro); }
+  .sf-net-t th, .sf-net-t td { padding: 0.35rem 0.15rem; }
+  .sf-net-t thead th { font-size: 0.6875rem; }
+}

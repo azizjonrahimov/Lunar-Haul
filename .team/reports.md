@@ -13192,3 +13192,30 @@ Screenshots (in my scratchpad): D:\Temp\claude\s\496123490575\scratchpad\f93-fin
 - ls3d-move-1366-l.png, ls3d-day-1366-l.png, ls3d-watch-1366-l.png and ls3d-390-d.png. Taken before the last tweaks: the drape is now a little lighter, and in 3D the hint says "Click or tap".
 - home-390-l.png.
 - Not committed. Next: F-94.
+
+## FRONTEND, 05 Dec 2026 12:09: F-94, the skyline network in the Site Finder (done)
+
+- Port: site/src/finder/skyline.js. It has ref_sample, ref_features and ref_forward, line for line in plain JS, plus the coarse-file decoder, the map projection and the up-rule (grid bearing = azimuth + longitude, linear between bearings). The network runs from skyline_net_weights.json.
+- Test: site/tests/skyline.test.mjs, checked against skyline_test_vectors.json.
+  - All 20 vectors: inputs within 3.3e-14 (limit 1e-9); skyline within 1.2e-6 deg (limit 1e-4).
+  - Full 360-bearing skyline: within 5.3e-5 deg at 2 m and 2.5 m.
+  - It also checks the projection both ways, the up-rule, and how the page turns the Sun and Earth directions from one named place to another, against that place's own series. Elevation agrees within 0.012 deg and azimuth within 0.11 deg, up to 120 km apart; the series are rounded to 0.01 and 0.1 deg.
+- Page, south-pole view: a click on any spot (flat map, or the 3D cap: a click without a drag) shows that spot's hour bars for the first month.
+  - The skyline comes from the network at 2.5 m.
+  - The Sun and Earth directions come from the nearest named place's window series (the series the page already loads), turned to the spot.
+  - A click within 1.2 km of a named place opens that place instead. North of 83.5 S the card says the network never saw that ground and shows no hours.
+  - The terrain file (781 kB) and the weights load only on the first click.
+- Card text, as asked: "This skyline is a small network's best guess from a coarse map. On average it is off by about a third of a degree."
+  - Named places add: "Its skyline and hours are the exact ones, from the fine map. Click anywhere else on the map for the hours of that spot."
+  - The head line on the south view now ends "...or any other spot near the south pole for its hours."
+- Dark box, new heading "What the skyline network gets wrong", with the two limits.
+  - The ridge-top limit, in your words.
+  - "At Nobile Rim 1 its guess of sunlit hours was off by 28 points." The 28 is read from skyline_card.json (77.84 against 49.52).
+- "Go deeper: the skyline at any spot" (How sure step) holds three things.
+  - The training chart from skyline_histories.json: the error on held-back ground per round, five thin lines plus the final model.
+  - A table of the five tries plus the average: Network, Coarse map alone, Straight-line fit, Tree method, Flat horizon (mean error in degrees, from errors_per_fold_deg_2.5m).
+  - The gain line, split in two to stay within 20 words: "Most of the gain comes from what the network is fed, not from the network. It beats a plain tree method by 3 %." The 3 is worked out from the file's average row.
+- Speed, measured in headless Chrome on this machine (8 threads), one full skyline (360 bearings, both heights): first skyline 23 ms, then a median of 12.5 ms over 10 spots (11.8 to 19.9 ms). Earlier runs under more load gave 18 to 41 ms. The first click took 122 ms in all, with the terrain loading from the local server. Node gives 26 to 30 ms. There is no speed claim on the page. The card carries the last time as data-skyline-ms (not shown) so it can be read again.
+- Checked at 1366 and 390, light and dark, flat map and 3D cap. The ring lands within 1 px of the click. No sideways scroll; the table fits at 390. No console errors, only WebGL driver warnings. The Where step is 1,671 px tall at 1366.
+- Tests: 166/166; budgets.py pages OK. No budget changed: the network code loads only on the first click.
+- Files: site/src/finder/skyline.js (new), site/tests/skyline.test.mjs (new), plus edits to site/src/finder/main.js, cap3d.js, core.js (fromSphere), finder.css and site/site-finder/index.html.

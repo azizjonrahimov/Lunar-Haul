@@ -167,6 +167,7 @@ function renderCard() {
       el('p', { class: 'small', text: `${cut.join(', ')}${names.length > cut.length ? ` and ${names.length - cut.length} more` : ''}. The order inside a tie means nothing.` })));
     return;
   }
+  if (S.pick?.south) { renderSouthPick(card); return; }
   if (S.pick) {   // a spot on the globe, from the layers
     const { lat, lon, v } = S.pick;
     card.replaceChildren(el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: 'This spot' }),
@@ -189,7 +190,8 @@ function renderCard() {
     el('h3', { text: ours(p) ? 'LunarHaul base' : label(p) }),
     text ? el('p', { class: 'small', text }) : null,
     p.full_name && p.full_name !== p.name ? el('p', { class: 'small details-only', text: `Full name: ${p.full_name}` }) : null,
-    p.source?.confirmed === false ? el('p', { class: 'small sf-warn', text: 'Position not yet checked by us.' }) : null),
+    p.source?.confirmed === false ? el('p', { class: 'small sf-warn', text: 'Position not yet checked by us.' }) : null,
+    south && p.when ? el('p', { class: 'small', text: 'Its skyline and hours are the exact ones, from the fine map. Click anywhere else on the map for the hours of that spot.' }) : null),
   marks(p)];
   if (named(p) && !(landing && south)) kids.push(el('button', { class: 'btn primary', type: 'button', id: 'sf-open', text: 'Open dossier', onclick: openDossier }));
   card.replaceChildren(...kids);
@@ -201,6 +203,51 @@ function select(id, { look = false } = {}) {
   const p = point(id);
   if (look && p && S.view === 'moon') MOON.gl?.lookAt(p.lat, p.lon);
   placePins();
+}
+// F-94: a click on the south-pole map away from the named places: the skyline from BACKEND's small network (E69), fed
+// the 800 m map; the Sun and Earth directions from the nearest named place's hourly series, turned to the spot. The
+// terrain (781 kB) and the weights load on the first click only.
+let NET = null;
+const skyNet = () => NET || (NET = (async () => {
+  const [mod, buf, w] = await Promise.all([import('./skyline.js'), fetch(DATA + 'skyline/coarse_terrain_800m.bin').then(r => { if (!r.ok) throw new Error('terrain: ' + r.status); return r.arrayBuffer(); }), json('skyline/skyline_net_weights.json')]);
+  let bytes = new Uint8Array(buf);
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return { ...mod, z: mod.decodeCoarse(bytes), w };
+})().catch(e => { NET = null; throw e; }));
+const TRAINED_M = Math.hypot(...mapXY(-83.5, 0));   // the network learned on ground from 83.5 S to the pole
+const SNAP_M = 1200;   // a click this close to a named place opens that place, with its exact skyline
+async function pickSouth(xy) {
+  const near = sites.points.filter(p => p.when && p.xy_m).map(p => [p, Math.hypot(p.xy_m[0] - xy[0], p.xy_m[1] - xy[1])]).sort((a, b) => a[1] - b[1]);
+  if (near.length && near[0][1] < SNAP_M) { select(near[0][0].id); return; }
+  const [lat, lon] = latLon(xy), P = { south: true, xy, lat, lon, loading: true };
+  S.pick = P; S.sel = null; S.tie = null;
+  for (const b of document.querySelectorAll('#sf-rank .sf-row, #sf-pins .sf-pin')) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('tied'); }
+  if (Math.hypot(xy[0], xy[1]) > TRAINED_M || !near.length) { P.loading = false; P.out = true; renderCard(); placePins(); return; }
+  renderCard(); placePins();
+  try {
+    const net = await skyNet(), t0 = performance.now(), sky = net.skyline(net.z, net.w, xy[0], xy[1]), ms = performance.now() - t0;
+    const src = near[0][0], w = (await when(src.id)).window, n = w.sun_el.length, st = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const [sa, se] = net.moveDirection(src.lat, src.lon, w.sun_az[i], w.sun_el[i], lat, lon), [ea, ee] = net.moveDirection(src.lat, src.lon, w.earth_az[i], w.earth_el[i], lat, lon);
+      st[i] = (net.above(sky.at25, lon, sa, se) ? 2 : 0) + (net.above(sky.at25, lon, ea, ee) ? 1 : 0);
+    }
+    Object.assign(P, { loading: false, st, ms, ground: net.sample(net.z, net.N, net.PX, xy[0], xy[1]) });
+  } catch (e) { console.error(e); Object.assign(P, { loading: false, err: true }); }
+  if (S.pick === P) { renderCard(); placePins(); }
+}
+function renderSouthPick(card) {
+  const P = S.pick, kids = [el('p', { class: 'eyebrow', text: 'This spot' }), el('h3', { text: `${Math.abs(P.lat).toFixed(2)}° S, ${lonText(P.lon)}` })];
+  let bar = null;
+  if (P.out) kids.push(el('p', { class: 'small', text: 'We give hours only nearer the pole than 83.5° south. The network never saw ground farther out.' }));
+  else if (P.loading) kids.push(el('p', { class: 'small', text: 'Working out the skyline here.' }));
+  else if (P.err) kids.push(el('p', { class: 'small', text: 'The skyline did not load. The map and the list still work.' }));
+  else {
+    kids.push(el('p', { class: 'small', text: "This skyline is a small network's best guess from a coarse map. On average it is off by about a third of a degree." }));
+    const key = document.querySelector('#sf-when .hb-key');
+    bar = el('div', { class: 'sf-card-bar' }, el('p', { class: 'small', text: 'The first month here:' }), hourbar(P.st, 0, P.st.length, 'The first month at this spot'), key ? key.cloneNode(true) : null);
+  }
+  card.replaceChildren(...[el('div', { class: 'sf-card-main' }, ...kids), bar].filter(Boolean));
+  if (P.ms != null) card.dataset.skylineMs = P.ms.toFixed(1); else delete card.dataset.skylineMs;
 }
 function selectTie(i) {
   S.tie = i; S.sel = null; S.pick = null;
@@ -366,6 +413,7 @@ function placePins() {
     b.hidden = !show || x < 0 || y < 0 || x > view.width || y > view.height;
     if (!b.hidden) { b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; spots.push({ b, x, y }); }
   }
+  placeSpot(v, view, flat);
   // on a phone only the picked pin and the two nearest it carry names (F-88b), each only where it fits
   const phone = matchMedia('(max-width: 56.25em)').matches, picked = spots.find(s => s.b.getAttribute('aria-pressed') === 'true');
   for (const s of spots) s.b.classList.remove('near');
@@ -384,6 +432,15 @@ function placePins() {
     s.b.dataset.side = side; if (at[side]) taken.push(at[side]);
   });
 }
+let spotEl = null;
+function placeSpot(v, view, flat) {   // the ring on a spot picked on the south-pole map (F-94)
+  if (!spotEl) { spotEl = el('span', { class: 'sf-spot', 'aria-hidden': 'true' }); $('sf-view').append(spotEl); }
+  const P = S.pick; let x, y, show = !!(P?.south && S.view === 'south');
+  if (show && v.gl) ({ x, y, show } = v.gl.project(P.xy, P.ground || 0));
+  else if (show && v.G) { const [c, r] = v.G.toPixel(P.xy); x = flat.left - view.left + c / v.G.w * flat.width; y = flat.top - view.top + r / v.G.h * flat.height; }
+  spotEl.hidden = !show || !(x >= 0 && y >= 0 && x <= view.width && y <= view.height);
+  if (!spotEl.hidden) spotEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+}
 addEventListener('resize', () => { if (S.step === 'where' && sites) placePins(); });
 document.documentElement.addEventListener('depthchange', () => { if (S.step === 'where' && sites && places()) { renderRank(); renderPins(); renderCard(); if (S.tie != null) selectTie(S.tie); placePins(); } else if (S.step === 'sure' && sites) renderSure(); });
 
@@ -396,16 +453,16 @@ function pickAt(lat, lon) {
   for (const b of document.querySelectorAll('#sf-rank .sf-row, #sf-pins .sf-pin')) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('tied'); }
   renderCard();
 }
-$('sf-map').addEventListener('click', e => {   // the flat whole-Moon map (no 3D) answers a click too
-  if (S.view !== 'moon' || MOON.gl || !MOON.G) return;
-  const r = e.currentTarget.getBoundingClientRect(), [lat, lon] = MOON.G.toLatLon((e.clientX - r.left) / r.width * MOON.G.w - 0.5, (e.clientY - r.top) / r.height * MOON.G.h - 0.5);
-  pickAt(lat, lon);
+$('sf-map').addEventListener('click', e => {   // the flat maps (no 3D) answer a click too: the whole Moon and the south pole
+  const v = V(); if (v.gl || !v.G || (S.view !== 'moon' && S.view !== 'south')) return;
+  const r = e.currentTarget.getBoundingClientRect(), c = (e.clientX - r.left) / r.width * v.G.w - 0.5, row = (e.clientY - r.top) / r.height * v.G.h - 0.5;
+  if (S.view === 'moon') pickAt(...v.G.toLatLon(c, row)); else pickSouth(v.G.toMetres(c, row));
 });
 
 async function openView(id) {
   S.view = id; S.tie = null; S.pick = null;
   const v = V(), note = $('sf-load');
-  renderViews();
+  renderViews(); $('sf-say-spot').hidden = id !== 'south';
   for (const w of Object.values(VIEWS)) { const c = $(w.canvas); if (c) c.hidden = w !== v || !w.gl; }
   $('sf-map').classList.toggle('off', !!v.gl); $('sf-zoom').hidden = !v.gl; $('sf-3d').hidden = true;
   if (v.kind === 'globe' && v.gl && v.gl.view.dist < 1.6) v.gl.zoom(2.5);   // back from a pole: step out again
@@ -441,7 +498,7 @@ async function start3d(v = V()) {
     } else {
       const [{ createCap }, buf] = await Promise.all([import('./cap3d.js'), fetch(DATA + v.dir + 'height_u16.png').then(r => { if (!r.ok) throw new Error('heights: ' + r.status); return r.arrayBuffer(); })]);
       const height = await png16(buf, inflate), grey = el('canvas', { width: v.G.w, height: v.G.h }); paint(v, grey.getContext('2d'), false);
-      v.gl = createCap({ canvas, grid: v.G, height, colour: v.colour, grey, intro: !reduced(), onFrame: placePins });
+      v.gl = createCap({ canvas, grid: v.G, height, colour: v.colour, grey, intro: !reduced(), onFrame: placePins, onPick: v.id === 'south' ? xy => pickSouth(xy) : null });
     }
     if (S.view === v.id) { canvas.hidden = false; $('sf-map').classList.add('off'); $('sf-zoom').hidden = false; }
     canvas.tabIndex = 0; note.hidden = true; compose();
@@ -598,6 +655,38 @@ const nth = n => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][n - 1]
 const firstList = rows => el('ul', { class: 'sf-first' }, ...rows.map(([name, p, low]) => el('li', {}, el('span', { class: 'name', text: name }),
   el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${(p * 100).toFixed(1)}%` })),
   el('span', { class: 'v', text: p ? `first ${inHundred(p)}` : 'never first' }), low ? el('span', { class: 'low', text: low }) : null)));
+let skyCardP = null;
+const skyCard = () => skyCardP || (skyCardP = json('skyline/skyline_card.json').catch(e => { skyCardP = null; throw e; }));
+// "Go deeper" on the network: how its error fell while it learned (skyline_histories.json) and its five tries on ground
+// it never saw, against four simpler ways (skyline_card.json errors_per_fold_deg_2.5m)
+async function renderNetDeep() {
+  const box = $('sf-net'); if (box.dataset.done) return; box.dataset.done = '1';
+  try {
+    const [c, h] = await Promise.all([skyCard(), json('skyline/skyline_histories.json')]);
+    const lines = [...h.folds.map(f => ({ e: f.epochs, cls: 'fold' })), { e: h.final.epochs, cls: 'final' }];
+    const all = lines.flatMap(l => l.e.map(e => e['val_mae_2.5m'])), ne = Math.max(...lines.map(l => l.e.length));
+    const lo = Math.floor(Math.min(...all) * 20) / 20, hi = Math.ceil(Math.max(...all) * 20) / 20, W = Math.round(Math.min(560, Math.max(300, box.clientWidth || 560))), H = W < 420 ? 190 : 210, L = 44, R = 12, T = 10, B = 34;
+    const X = i => L + (i - 1) / (ne - 1) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const ticks = []; for (let v = lo; v <= hi + 1e-9; v += 0.05) ticks.push(+v.toFixed(2));
+    const svg = `<svg class="sf-net-fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="The network's average error on ground it did not learn from, after each round of learning: it falls from about ${all[0].toFixed(2)} to ${Math.min(...all).toFixed(2)} degrees and then levels off.">`
+      + ticks.map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v.toFixed(2)}°</text>`).join('')
+      + [1, 10, 20, 30].filter(i => i <= ne).map(i => `<text class="tick" x="${X(i).toFixed(1)}" y="${H - B + 16}" text-anchor="middle">${i}</text>`).join('')
+      + `<text class="tick" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">round of learning</text>`
+      + lines.map(l => `<polyline class="${l.cls}" points="${l.e.map(e => `${X(e.epoch).toFixed(1)},${Y(e['val_mae_2.5m']).toFixed(1)}`).join(' ')}"/>`).join('') + '</svg>';
+    const fig = el('figure', { class: 'sf-net-figure' }); fig.innerHTML = svg;
+    fig.append(el('figcaption', { class: 'small', text: 'Average error of the skyline after each round of learning, on ground held back from it. Thin lines: the five tries. Thick line: the network on this page.' }));
+    const folds = c['errors_per_fold_deg_2.5m'], cols = [['network', 'Network'], ['coarse', 'Coarse map alone'], ['linear', 'Straight-line fit'], ['boosting', 'Tree method'], ['none', 'Flat horizon']];
+    const table = el('table', { class: 'sf-net-t' }, el('caption', { class: 'small', text: 'Average error of the skyline, in degrees, on ground each try never saw.' }),
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: '' }), ...cols.map(([, n]) => el('th', { scope: 'col', text: n })))),
+      el('tbody', {}, ...folds.map((f, i) => el('tr', { class: typeof f.fold === 'number' ? null : 'mean' }, el('th', { scope: 'row', text: typeof f.fold === 'number' ? `Try ${f.fold + 1}` : 'Average' }), ...cols.map(([k]) => el('td', { text: f[k].mean.toFixed(2) }))))));
+    const m = folds.find(f => typeof f.fold !== 'number') || folds[folds.length - 1], gain = Math.round((m.boosting.mean - m.network.mean) / m.boosting.mean * 100);
+    box.replaceChildren(
+      el('p', { text: "Away from our named places, a click asks a small network for the skyline. It learned from NASA's 80 m map but sees only the 800 m one. We tried it five times, each time on ground it never saw." }),
+      fig, el('div', { class: 'sf-net-wrap' }, table),
+      el('p', { text: `Most of the gain comes from what the network is fed, not from the network. It beats a plain tree method by ${gain} %.` }));
+  } catch (e) { console.error(e); box.dataset.done = ''; box.textContent = 'This part did not load.'; }
+}
+$('sf-net-deep')?.addEventListener('toggle', e => { if (e.currentTarget.open) renderNetDeep(); });
 async function renderSure() {
   const r = [...sites.points.filter(p => p.ranked)].sort((a, b) => b.rank_probability[0] - a.rank_probability[0]), rob = sites.robustness.points, [a, b] = r;
   $('sf-sure-chart').replaceChildren(firstList(r.map(p => [p.name, p.rank_probability[0], `never lower than ${nth(p.worst_rank)}`])));
@@ -606,6 +695,12 @@ async function renderSure() {
   $('sf-didnt').replaceChildren(el('h3', { text: 'What our map cannot see' }),
     el('p', { text: tipped.length ? `${tipped.map(l => l.name).join(' and ')} came down in this region and ended on ${tipped.length > 1 ? 'their sides' : 'its side'}. Our map has one slope for every 80 metres, so it calls that ground gentle. A good score here is a first step, not a safe landing.` : 'Our map has one slope for every 80 metres. It cannot show a rock or a small crater.' }),
     ...$('sf-e67-failed').content.cloneNode(true).children, ...$('sf-e68-failed').content.cloneNode(true).children);
+  const netList = el('ul', {}, el('li', { text: "At the named ridge-top places the network was no better than the coarse map, so we don't use it there." }));
+  $('sf-didnt').append(el('h3', { text: 'What the skyline network gets wrong' }), netList);
+  skyCard().then(c => {
+    const p = c.hours_of_light.named_places.find(x => x.id === 'nobile_rim_1');
+    if (p) netList.append(el('li', { text: `At Nobile Rim 1 its guess of sunlit hours was off by ${Math.round(Math.abs(p.network.sun - p.exact.sun))} points.` }));
+  }).catch(() => { /* the first limit stands without the file */ });
   // F-88b: the twelve checks as they are; the technical line of each at Details depth
   $('sf-checks').replaceChildren(...sites.checks.map(c => el('li', {}, el('span', { class: c.pass ? 'ok' : 'no', text: c.pass ? 'As hoped' : 'Not as hoped' }), el('span', { text: c.plain }),
     el('span', { class: 'details-only', text: `${c.title}. Line we drew: ${c.tolerance}.` }))));

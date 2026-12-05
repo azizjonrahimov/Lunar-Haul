@@ -4,12 +4,12 @@
 // canvas has focus, two fingers pinch; arrow keys turn, plus and minus zoom. Up close the colours give way to the
 // plain grey ground.
 import * as THREE from 'three';
-import { onSphere } from './core.js';
+import { onSphere, fromSphere } from './core.js';
 
 const EXAG = 5, STEP = 4, CLOSE = 0.3, NEAR = 0.09, FAR = 1.4, HOME = 0.7, LIFT = 0.07;   // LIFT: the picture sits this share of its height above the middle, clear of the card at the foot
 const rad = d => d * Math.PI / 180;
 
-export function createCap({ canvas, grid, height, colour, grey, intro = true, onFrame = () => {} }) {
+export function createCap({ canvas, grid, height, colour, grey, intro = true, onFrame = () => {}, onPick = null }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(0x070b14, 1);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 0.01, 10);
@@ -33,7 +33,7 @@ export function createCap({ canvas, grid, height, colour, grey, intro = true, on
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(index);
   const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; };
   const maps = { colour: tex(colour), grey: tex(grey) }, mat = new THREE.MeshBasicMaterial({ map: maps.colour, side: THREE.DoubleSide });
-  scene.add(new THREE.Mesh(geo, mat));
+  const cap = new THREE.Mesh(geo, mat); scene.add(cap);
   // the rest of the Moon: a dark ball just under the lowest ground
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(1 - 8000 * EXAG / 1737400 - 0.002, 96, 48), new THREE.MeshBasicMaterial({ color: 0x1a1d24 })));
 
@@ -69,17 +69,23 @@ export function createCap({ canvas, grid, height, colour, grey, intro = true, on
   let anim = null;
   const glide = (to, ms) => { anim = { from: { ...view }, to, ms, t0: performance.now() }; kick(); };
 
-  // pointer: one finger or the mouse turns and tilts; two fingers pinch
-  const down = new Map(); let pinch = 0;
-  canvas.addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); anim = null; if (down.size === 2) { const [a, b] = [...down.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  // pointer: one finger or the mouse turns and tilts; two fingers pinch; a click without a drag picks a spot (F-94)
+  const down = new Map(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let pinch = 0, moved = 0, many = false;
+  canvas.addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ } anim = null; if (down.size === 1) { moved = 0; many = false; } if (down.size === 2) { many = true; const [a, b] = [...down.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   canvas.addEventListener('pointermove', e => {
     const p = down.get(e.pointerId); if (!p) return;
-    const dx = e.clientX - p[0], dy = e.clientY - p[1]; down.set(e.pointerId, [e.clientX, e.clientY]);
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; down.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
     if (down.size === 2) { const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch && d) view.dist *= pinch / d; pinch = d; }
     else { view.az -= dx * 0.006; view.tilt -= dy * 0.005; }
     change();
   });
-  const up = e => { down.delete(e.pointerId); pinch = 0; };
+  const up = e => {
+    const was = down.has(e.pointerId); down.delete(e.pointerId); pinch = 0;
+    if (e.type !== 'pointerup' || !was || !onPick || many || moved > 6 || down.size) return;
+    const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    place(); ray.setFromCamera(ndc, camera); const hit = ray.intersectObject(cap, false)[0];
+    if (hit) onPick(fromSphere([hit.point.x, hit.point.y, hit.point.z]));
+  };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => { if (document.activeElement !== canvas) return; e.preventDefault(); view.dist *= Math.exp(e.deltaY * 0.0012); change(); }, { passive: false });
   canvas.addEventListener('keydown', e => {

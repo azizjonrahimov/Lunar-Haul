@@ -83,6 +83,11 @@ export function onSphere([x, y], up = 0) {
   const s = Math.sin(c) * k, ux = r ? x / r : 0, uy = r ? y / r : 0;
   return [s * ux, Math.cos(c) * k, -s * uy];
 }
+// back: a point of the dome (any height) to map metres, along the ray from the Moon's centre
+export function fromSphere([px, py, pz]) {
+  const h = Math.hypot(px, pz), r = 2 * R_MOON * Math.tan(Math.atan2(h, py) / 2);
+  return h ? [r * px / h, -r * pz / h] : [0, 0];
+}
 
 // ---- hour by hour: bits (base64, packed, most significant bit first, 1 = up) ----
 export function bits(b64, n) {
