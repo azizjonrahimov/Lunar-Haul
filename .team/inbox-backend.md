@@ -1400,3 +1400,109 @@ B-107 noted that stored type-10 fuzzer parts differ from the current code on the
 rows. Find the cause (which commit changed the flag, or a nondeterminism), say whether any published value
 (the ring-deadlock rates in P2, E44/E45 tables) was computed from the stale parts, regenerate if so, and report
 every value that moves. If none moves, record the reason in the results file's notes.
+
+## ===== PHASE 7 (4 Dec 2026, LEAD). The plan is `.team/PLAN-phase7.md` (being written; tasks below do not wait for it) =====
+## Rules as before: opt-in code paths only, engine results byte-identical with every new option off, single process,
+## chunks under 9 min, at least 0.8 GB free before each chunk, every new number in a results file with its definition.
+## Branch: phase7-moon-base (stacked on b117-rest; PR #5 is open and green, the owner merges it). LEAD commits.
+
+## B-75 [CLOSED 4 Dec] Paper P-A experiments. Superseded: E40-E42 landed in Phase 5 and are in P1. Nothing to do.
+
+## B-123 [IN PROGRESS] Finish PR #6: the lost dispatcher wake-up, the lost-link return in the engine (e2), one re-stamp
+Your drafts of 15 Nov are in `.team/drafts/` (design note, ladder draft, the learned.py patch, its test, the re-stamp
+tool). LEAD's answer to the design question: **both readings**. Reading 1 ("unplanned loss only") is the policy;
+reading 2 ("replay-faithful with one authorised retry") is the sensitivity run that matches E54's return count.
+Reading 3 is not built.
+1. `lunarsim/atc/learned.py`: apply `pr6_learned_wake_pending.patch`; move `pr6_test_learned_collect_fixpoint.py`
+   into `tests/` under a proper name. Show that a collecting run now equals a plain run on the fixed point (the
+   test), and rerun the agreement figures of the learned-bid evaluation if and only if the recording run is what
+   produced them; report every value that moves.
+2. e2, opt-in `Scenario.p5["roads"]["lost_link"] = {"t_hold_s": 600, "return_speed_factor": 0.5, "lease_h": 1.0,
+   "mode": "unplanned" | "replay_retry"}`, default None with no code-path change. It needs the mid-job abort
+   (items back to the pool at the lease, vehicle free at its return point). Counters `road_ll_returns`,
+   `road_ll_return_h`, `road_ll_reauctioned_items`. Tests: default off is byte-identical; a hand-built case for each
+   mode; conservation (no item lost or duplicated by an abort).
+3. Runs: E54's scenario (E50 1x, July 2028 window, C_AUCTION, loss 0.10, roads atc), 30 seeds, paired with the same
+   seeds without the opt-in, both modes. New file `results/E54_lost_link_engine.json` (urgent wait, delay,
+   deliveries, returns a seed, hours lost to returns, each with a paired 95 % interval). No existing file changes.
+4. One re-stamp of the E50 and E54 families with `pr6_restamp.py` after the reproduction checks; a stored value that
+   moves stops the re-stamp and is reported instead.
+5. Report: the sentences in P2 and P3 this changes (P3 4.2 / 6.6 "its 82 returns a seed would enter the delay").
+If the compute for step 3 is above 2 h, report the estimate first and continue with steps 1, 2 and 4.
+
+## ===== The Phase 7 research queue (4 Dec, LEAD). Read `.team/PLAN-phase7.md` (sections 3 to 7) and =====
+## `paper/atc/PREREG7.md` first, then `research_notes/Moon Base/` notes 01, 02 and 04 (03 is arriving).
+## Order: B-123 (in progress), B-124, B-125, B-126, B-127, B-128, B-129, B-130. B-131 and B-132 are stretch.
+## The pre-registration is written; before your first run add the dated "Definitions" block it allows
+## (counter names, file keys, the launch bands with their sources). No bar in it changes.
+
+## B-124 [OPEN] The Moon Base scenario pack (MB-1, MB-2, MB-3)
+`data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json` and the generator that writes them (`tools/moonbase/`), per
+PLAN-phase7 section 6. Every value has an entry in a `sources` block: the note and section, the NASA document and
+page, the exact quote; a value NASA does not give is marked assumed with its sweep range. The year-by-year lander
+counts come from note 01 section 2.3 (read by eye from picture slides: say so in the file). The P1/P2/P3-default
+scenarios do not change. Done when: the schema and `python -m lunarsim validate` pass; one seed of each runs; a
+table in your report shows, per phase, landings, cargo kg, lander classes, vehicles (class, payload, speed, slope
+limit, shadow limit), sites, link coverage, position error, and beside each our old default.
+Questions the notes leave open are yours to raise (job sizes inside a lander, owners' shares): propose, I answer.
+
+## B-125 [OPEN] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
+PLAN-phase7 section 3 part 1. Read Anderson, Saxena and Metzger (2026, npj Space Exploration,
+doi:10.1038/s44453-026-00045-w, open access) in full and Metzger (2024, part 2, arXiv:2403.18584) for the launch
+angle and speed bands; open the trajectory papers they cite if the bands come from there. Write the parameter
+table (value, source, page or equation) into the module's docstring and the results file.
+- Ballistic paths in vacuum, lunar gravity, with the Moon's curvature, from the pad over the 5 m terrain, over the
+  band of launch elevations (measured from the local horizontal at the pad) and speeds, in every direction (at
+  least 720 azimuths), to the range limit. Exposure index of a place = the share of sampled paths that pass through
+  the height of an asset standing there before meeting the ground. Output on the 20 m grid, plus per-site and
+  per-road-sample values. Deterministic, numpy only, one pad in well under a minute, memory reported.
+- Checks, as tests: a flat plane gives no shadow inside the reach; a straight wall of height H at distance d gives
+  the closed-form shadow length (derive it in the docstring; agree within one grid cell); one crater case of
+  Anderson et al. set up with their geometry and band gives a shielded zone beyond the rim (compare with their
+  figure and say how close; if their inputs cannot be reproduced from the paper, say exactly what is missing).
+- E60: the two baseline pads and the candidate grid (every 100 m within 3,000 m of the base, the slope and
+  roughness limits of `place_pads`). `results/E60_ejecta_shadow.json`: shares of shadowed area within 200 m, 1 km,
+  2 km, 3 km; per fixed asset the exposure from each baseline pad; the sweep (angle band, speed band, asset height,
+  range limit). Map arrays for the site go to a cache with a build step (B-129).
+No engine code path changes in this task.
+
+## B-126 [OPEN] Pad siting, E61 (H17, H18)
+For every candidate pad: haul distance to the base (route distance on the road graph, not straight line) and the
+largest exposure index among fixed assets; the Pareto front; the count of zero-exposure candidates by distance
+band; the nearest zero-exposure pads. H17 is read from this table, at the default and at every swept set.
+Then the engine on MB-2: pads at the radius-rule distance (1,000 m standoff, the existing `pad_standoff_km`
+path) against pads at the nearest zero-exposure sites, 30 seeds paired: mean delay of urgent cargo, kilometres,
+energy. If H17 fails, compute for each fixed asset the berm height at the pad edge that would give index 0, and
+report that instead of H18. `results/E61_pad_siting.json`.
+
+## B-127 [OPEN] The terrain closure rule R5-T, E62 (H19)
+Opt-in `Scenario.plume["mode"] = "terrain"` (default: the radius rule, unchanged). A site or road sample closes
+during a landing or ascent window only if its exposure index from that pad is above 0 and it is inside the range
+limit; a vehicle caught in an exposed stretch drives to the nearest shadowed sample on its route (generalise
+`PlumeModel.shelter`); ascents (crew landers leave) close the same way. Counters: road-hours closed, vehicle-hours
+sheltering, exposed vehicle-steps. Tests: default off byte-identical; a hand-built two-site case; no vehicle inside
+an exposed place during a window. E62 on MB-1, MB-2, MB-3: terrain rule against radius rule at R = 200 m, 1,000 m,
+2,000 m and the window sweep, 30 seeds paired. `results/E62_closures.json`.
+
+## B-128 [OPEN] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
+E63: six dispatch rules on MB-1, MB-2, MB-3, 30 seeds: in-house fleets, random allocation (new, cheap: a free
+vehicle picks a waiting job uniformly at random; this is the baseline of Baima et al. 2024), pooled greedy,
+batched assignment, the marketplace, the unlimited-fleet bound. Outcomes as in PREREG7 section 3.
+E64: fleet size 1 to 8 x payload class 800 / 1,500 / 3,000 kg x phase, 30 seeds: backlog at the landers in
+kilogram-days and its fitted slope over the last nine months, mean delay of urgent cargo. One table that answers
+"how many haulers does each phase need". `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
+Estimate the compute first; above 2 h, report and wait for my word on the cell list.
+
+## B-129 [OPEN] Site data for Phase 7
+`site/data` (through `site/scripts/prepare-data.mjs`'s existing path) gets: (1) `moon_base_plan.json`: the table of
+PLAN-phase7 section 2.1, each value with its NASA source URL, document, page and quote (from note 01); (2) per
+baseline pad and for a movable pad on a coarse grid, the exposure texture (8-bit, the 20 m grid) and the fixed
+assets' indices, small enough for the page budget; (3) the Pareto points of E61; (4) E63 and E64 as card data
+(value, interval, one plain sentence each, written by you, corrected by me). Say what FRONTEND must read.
+
+## B-130 [OPEN] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
+The three ejecta checks, default-off regression for R5-T and the lost-link opt-in, the scenario pack's source
+coverage (no value without a source or an assumed mark), E61's table reproducible from E60's arrays.
+
+## B-131 [LATER, stretch] The safe-return rule, E65 (H22)   ## B-132 [LATER, stretch] Custody messages in LRIP, E66
+Do not start these without my word.

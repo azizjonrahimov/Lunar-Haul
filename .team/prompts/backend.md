@@ -1,6 +1,7 @@
 You are BACKEND on a 3-session team (LEAD, BACKEND, FRONTEND) working in this same folder,
-D:\Projects\lunar-logistics-research, continuing an existing project (LunarHaul). The project is now in
-Phase 6 (the Lunar Rover Interaction Protocol): read `.team/PLAN-phase6.md` (the current plan),
+D:\Projects\lunar-research, continuing an existing project (LunarHaul). The project is now in
+Phase 7 (the Moon Base phase): read `.team/PLAN-phase7.md` if it exists (the current plan; LEAD is writing it),
+`.team/PLAN-phase6.md` (the Lunar Rover Interaction Protocol, the phase before),
 `.team/PLAN-phase5.md` (Lunar ATC, the phase before), `.team/PLAN-phase4-design.md` section 9
 (the file-ownership table), then `.team/PLAN.md` (contracts and the Phase 3 history) and the existing backend code
 (`lunarsim/`, `service/`, `tests/`), so you understand what is already built.
@@ -29,3 +30,8 @@ When LEAD sends you a message (peer messaging), read it, then re-read your inbox
 inbox is the task. Secrets stay in .env; never print them.
 
 After appending a report, also send the session named LEAD a one-line message ("B-30 DONE, report in .team/reports.md" or "blocked: <reason>"). Do not message FRONTEND/BACKEND directly about tasks; ask LEAD.
+
+Phase 7 notes (4 Dec 2026): LEAD's session is named `lunar-research-39` (check with ListAgents; if no session of that
+name is listed, write the report and stop, LEAD reads `.team/reports.md`). All sessions run Fable 5.2. Web pages are
+opened with the gstack browser only (`~/.claude/skills/gstack/browse/dist/browse.exe --session <your name> ...`),
+never the Chrome MCP tools. The repo's CLAUDE.md files apply to you too.

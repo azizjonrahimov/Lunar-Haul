@@ -1,0 +1,89 @@
+# Pre-registration: Phase 7 experiments (the Moon Base scenarios; terrain-aware landing closures and pad siting)
+
+Written 4 December 2026 by LEAD, before any Phase 7 result exists (git history dates this file). No ejecta shadow
+map had been computed and no Moon Base scenario had been run when this was written. Changes made after the first
+result row exists are listed at the end with the date and the reason; the original text stays. The general rules of
+`PREREG.md` (common random numbers, percentile bootstrap 95 % CI with 20,000 resamples, TOST for "no practical
+difference") apply unless stated. Before the first run BACKEND may add a dated "Definitions" block that fixes names
+of counters and file keys; it may not change a bar below.
+
+## 1. Questions
+- **Q-E (terrain as a shield).** On the real terrain of the Connecting Ridge, how much of the ground near a landing
+  pad is out of reach of the stones and sand a landing throws, and can a pad be placed where every fixed part of the
+  base is out of reach?
+- **Q-S (siting).** How much haul distance, and how much delay of urgent cargo, does a terrain-sited pad save
+  against the distance rule NASA prints (">1,000 m")?
+- **Q-C (closures).** What does closing roads and sites around each landing and ascent cost traffic at NASA's 2026
+  cadence, under a radius rule and under a terrain rule?
+- **Q-N (NASA's numbers).** Do our earlier headline results on sharing vehicles hold when the base is NASA's Moon
+  Base of March 2026 (landings, cargo, vehicles, sites, links)?
+- **Q-F (fleet).** How many cargo haulers does each phase need to keep cargo from piling up at the landers?
+
+## 2. Conditions and data
+- Terrain: the 5 m Connecting Ridge pack already in the repository (LOLA, PGDA product 90).
+- Scenarios: MB-1 (year 2028), MB-2 (2031), MB-3 (2035), built from `research_notes/Moon Base/` notes 01 and 02;
+  every value carries its source; a value NASA does not give is ASSUMED and swept. 30 seeds per cell, paired across
+  conditions by seed. If run time forces fewer, the number is stated.
+- Ejecta launch conditions: launch elevation band and speed band from the published work (Anderson, Saxena and
+  Metzger 2026; Metzger 2024; earlier Lane and Metzger trajectory work as cited there). The default band and at
+  least four swept bands (narrower and wider in angle; slower and faster in speed) are fixed in the Definitions
+  block before the first map is computed. Asset height default 2 m, swept 0.5 m to 10 m. Range limit default
+  3,000 m, swept 1,000 m to 5,000 m.
+- Fixed base assets: the non-pad sites of the scenario (habitat, power, storage, ISRU and so on).
+- Candidate pads: grid posts every 100 m within 3,000 m of the base that meet the slope and roughness limits of
+  `place_pads`.
+- Radius rule baseline: R = 1,000 m (NASA's printed figure), with R = 200 m and 2,000 m as the sensitivity; closure
+  window T before and after touchdown at the engine's existing default, swept.
+
+## 3. Outcomes
+- E60: exposure index per grid cell and per fixed asset, per pad; share of the area within 200 m, 1,000 m, 2,000 m
+  and 3,000 m of a pad that has exposure index 0; the three checks (flat plane: no shadow; a wall: the closed-form
+  shadow length within one grid cell; one crater case of Anderson et al.: a shielded zone beyond the rim, compared
+  with their figure).
+- E61: for each candidate pad, haul distance to the base and the largest exposure index among fixed assets; the
+  count of candidates with every fixed asset at index 0, by distance band; in the engine (MB-2), mean delay of
+  urgent cargo, kilometres and energy for radius-rule pads against the nearest zero-exposure pads.
+- E62: road-hours closed, vehicle-hours sheltering, exposed vehicle-steps (a vehicle inside a place with exposure
+  index above 0 during a window), mean delay of urgent cargo, deliveries, under each rule and phase.
+- E63: mean delay of urgent cargo, share delivered within 24 h, cost per kilogram moved, for six dispatch rules
+  (in-house fleets, random allocation, pooled greedy, batched assignment, marketplace, the unlimited-fleet bound).
+- E64: backlog at the landers (kilogram-days, and its slope over the year), mean delay of urgent cargo, by fleet
+  size, payload class and phase.
+
+## 4. Hypotheses and decision rules
+- **H17 terrain shields.** At least one candidate pad within 1,000 m haul distance of the base leaves every fixed
+  base asset with exposure index 0 at the default parameters AND at every swept parameter set.
+  Supported: such a pad exists. Partly: it exists at the default but not at every swept set (reported with the sets
+  that fail). Not supported: none at the default.
+- **H18 closer pads pay.** In MB-2, pads at the nearest zero-exposure sites give a mean delay of urgent cargo at
+  least 15 % below pads at the radius-rule distance (1,000 m), paired by seed, 95 % CI of the relative difference
+  below 0 with the point estimate at or beyond -15 %. If H17 is not supported, H18 is not testable and is reported so.
+- **H19 closures cost little either way.** In MB-1: (a) the mean delay of urgent cargo under the terrain rule equals
+  that under the radius rule (R = 1,000 m) within ±5 % (TOST); (b) road-hours closed are lower under the terrain
+  rule (paired CI excludes 0); (c) exposed vehicle-steps are 0 under both rules in every seed. All three for
+  "supported"; each clause reported separately.
+- **H20 sharing under NASA's numbers.** (a) In MB-2 and in MB-3 the marketplace's mean delay of urgent cargo is
+  below that of in-house fleets (paired CI excludes 0). (b) In MB-1 the two are equal within ±10 % (TOST).
+  Secondary, reported not tested: the marketplace against random allocation.
+- **H21 NASA's rover count.** In MB-3 with four haulers of 1,500 kg, the backlog at the landers does not grow over
+  the simulated year: the 95 % CI of the fitted backlog slope over the last nine months includes 0 or lies below it.
+- **H22 (stretch) no rover left in the dark.** If E65 is run: the safe-return rule gives 0 strandings in every seed
+  where the baseline has at least one, at a cost in mean delay of urgent cargo below 5 % (upper CI bound).
+
+## 5. What would count against us
+- No shadowed pad near the base: the method does not help at this site without a built berm. We then report the
+  berm height that would shield each fixed asset, and say the site needs distance.
+- Shadows that vanish when the launch band is widened within its published range: the method is not robust; said so.
+- A terrain rule with any exposed vehicle-step where the radius rule has none: the rule is unsafe as written.
+- The marketplace no better than in-house fleets at NASA's cadence: the sharing result does not carry to the Moon
+  Base as planned; said so, with the fleet load at which it returns.
+- Four haulers not enough (or one enough): reported as found.
+
+## 6. Limits known in advance
+Ballistic paths in vacuum from a point at the pad: no gas flow, no collisions between particles, no change of the
+launch band with lander mass beyond the stated classes, no secondary ejecta. No lunar plume measurement exists to
+check against; NASA calls its own predictions "largely qualitative and uncertain". The map answers "can a thrown
+particle reach this place"; it does not say how much damage it would do.
+
+## 7. Changes after first results
+(none yet)

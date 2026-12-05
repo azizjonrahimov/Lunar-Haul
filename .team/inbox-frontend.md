@@ -837,3 +837,156 @@ Numbers still come from files. Node tests for each changed reader; browser check
 
 ## F-65 [DONE 11 Nov, uncommitted] Paper pages and results
 /paper/ shows the revised P1-P3 with the proved / tested / assumed tables; /results/ gains the Phase 6 numbers.
+
+## ===== PHASE 7 (4 Dec 2026, LEAD). The plan is `.team/PLAN-phase7.md` (being written; F-82 does not wait for it) =====
+## The owner's brief, verbatim: "update the webpage and its design into professional one get rid off all testes,
+## modeled, verified and other words like it, use way more professional UI/UX design, make it more interactive and
+## illustrative, apply 3d visuals and illustrations as well, change the evey page/window of the website to
+## professional name according to what it does and shorten the webpages (don't make it overcomplicated) make it very
+## clear and simple that even 12-year old student could understand about it even if he has no idea about the Moon."
+## Branch: phase7-moon-base. LEAD commits. One dev server at a time; check free RAM before a build.
+
+## F-82 [IN PROGRESS] The site, rebuilt for a 12-year-old reader and a professional eye
+**The test of success.** A 12-year-old who knows nothing about the Moon opens any page and, within one minute, can
+say what the page is about and has moved something with a finger or a mouse. An engineer finds the page clean and
+can still reach every number's source in two clicks.
+
+### 1. What the live site measures today (LEAD, 4 Dec, 1366 px wide)
+| page | height px | words | provenance tags shown |
+|---|---|---|---|
+| / | 3,127 | 1,193 | 15 |
+| /atc/ | 9,230 | 3,461 | 193 |
+| /protocol/ | 14,237 | 4,378 | 169 |
+| /network/ | 4,254 | 1,032 | 43 |
+| /results/ | 16,160 | 6,995 | 477 |
+| /verification/ | 49,099 | 20,218 | 19 |
+| /paper/ | 27,455 | 10,039 | 188 |
+| /method/ | 5,174 | 1,875 | 14 |
+| /lab/lander/ | 5,420 | 1,652 | 22 |
+The others are under 3,200 px. The home page opens with "A discrete-event simulator of how landed cargo...".
+
+### 2. Pages and names (each page is named for what it does; old addresses must keep working as redirects)
+Top navigation, six items: **Explore · Systems ▾ · Fleet · Simulators ▾ · Findings · About ▾**
+| new name | new address | replaces | the one job of the page |
+|---|---|---|---|
+| Home | / | / | what LunarHaul is, in one sentence, one 3D scene, three numbers, four steps |
+| Moon Base Explorer | /explore/ | /world/, /world/trace/, /stories/ | fly around the base in 3D; guided tours replace "Stories" |
+| Cargo Dispatch | /dispatch/ | the market parts of /, /atc/, /results/ | how a delivery job finds a rover |
+| Traffic Control | /traffic/ | /atc/ | how rovers and landers share roads and pads without crashing |
+| Rover Communication | /communication/ | /protocol/ | how rovers of different makers talk and stay in step |
+| Fault Detection | /fault-detection/ | /network/ | how the base spots a rover that reports the wrong position |
+| Fleet | /fleet/ | /vehicles/ | the vehicles, each on a 3D turntable with three facts |
+| Landing Simulator | /simulators/landing/ | /lab/lander/ | land a cargo lander yourself |
+| Driving Simulator | /simulators/driving/ | /lab/rover/ | drive a rover yourself |
+| Mission Planner | /simulators/mission/ | /simulator/ | set up a base and run a year |
+| Findings | /findings/ | /results/ | six things we learned, one card each |
+| Publications | /publications/ | /paper/ | the three papers: title, two-sentence summary, PDF |
+| Our Approach | /approach/ | /method/, /verification/, /verify/, /data/ | how the research is done, in five steps; data downloads |
+| About | /about/ | /about/, /changelog/ | who, why, credits, what changed |
+/account/ stays as it is, linked from the footer only. /lab/ and /research/earth-sky/ fold into the pages above
+(the Earth-sky view becomes a tour stop or a "go deeper" block on Rover Communication). Development pages stay
+unlisted. Every old address serves a small redirect page to its new one (GitHub Pages has no server redirects),
+anchors included where a paper or the README links to them (grep the repo for site links first).
+After LEAD's research notes land there will be one or two more pages (the NASA Moon Base in plain words; the new
+method): leave room in "Systems" for one more item.
+
+### 3. Words
+- Remove from everything a visitor reads by default: Modelled, Modeled, Measured, Spec, Assumed, Tested, Verified,
+  Verification, Validated, Calculated, Proved, pre-registered, hypothesis codes (H1...), experiment codes (E20, B-117),
+  "seeds", "95 % interval", "bootstrap", "discrete-event", "provenance" and the like. The `num()` flag chip
+  (`src/components/num.js`) is no longer drawn; the number keeps its source in a small "where this comes from"
+  popover on click/hover/focus (text: the file and what it is, in plain words) and the build still refuses a number
+  with no source.
+- One honest sentence stays, in the footer of every page and on About, in plain words:
+  "LunarHaul is a research project. Its numbers come from computer simulations of a future Moon base, built on NASA
+  terrain data. Nothing here has flown on the Moon yet." This sentence is not optional and is not softened.
+  Do not write any sentence that says or suggests a result was obtained on real hardware.
+- Reading level: default text at US grade 7 or below (Flesch-Kincaid), sentences of 20 words or fewer, no
+  undefined term. A node test measures it per page from the built HTML and fails the build above grade 8.
+- A glossary: about 25 terms (lander, rover, regolith, south pole, lunar night, payload, relay, mesh, ...), each one
+  sentence, shown as a tooltip on first use per page and listed on About.
+- Two reading depths on every page: the default ("Simple") and "Details" (a toggle in the header, remembered in
+  localStorage, guarded with try/catch). Details reveals the technical caption, the interval and the link to the
+  paper section. The numbers are the same in both.
+
+### 4. Length (measured at 1366 px, default depth, by a node test on the built pages)
+- Every page: at most 2,800 px tall and at most 350 words of body text. Home: at most 2,400 px.
+- One headline that is a question or a plain statement; one interactive figure above the fold; at most three
+  numbers; a "what this means" line; then at most three short sections; "Go deeper" expanders hold the rest.
+- Findings: six cards at most (LEAD will name the six after the research notes; start with the current headline
+  results). Publications: three cards. Our Approach: five steps with one picture each; the long check tables are
+  not on the page: they load on demand inside one "All checks" expander and stay downloadable as JSON/CSV.
+
+### 5. Design
+- A real design system first (`site/src/styles/`): colour tokens (dark "space" theme by default, light theme kept),
+  a type scale, spacing scale, radii, elevation, motion tokens, one accent colour, focus styles; components: header
+  with the two menus, footer, hero, fact card, finding card, glossary term, source popover, depth toggle, stepper,
+  expander, 3D stage frame with a still-image fallback. Write the tokens and components down on /design/.
+  Look at how NASA's own Moon Base pages and good science museums' sites explain things to children before you
+  draw (gstack browser, your own `--session frontend`); borrow the clarity, not the branding. No NASA insignia.
+- 3D on every "Systems" page and on Home, built on the three.js stack already in the repo, lazy-loaded, with the
+  GPU-tier fallback to a still image and `prefers-reduced-motion` respected:
+  - Home: the base as a small living diorama (pads, a lander coming down, rovers hauling, habitat, mast, the low
+    Sun). Hotspots: click one, get one sentence.
+  - Cargo Dispatch: a job appears, rovers answer with a price and a time, the best one lights up and drives.
+    The visitor can add a second job or take a rover away and watch the choice change.
+  - Traffic Control: two rovers reach a narrow road from both ends; the visitor picks who arrives first and sees
+    who waits and why; a second scene shows the ring around a landing pad closing before a lander arrives.
+  - Rover Communication: rovers behind a hill pass a message hand to hand; a switch turns the Earth link off and
+    the base keeps working.
+  - Fault Detection: one rover's reported dot drifts away from its true place; the monitor raises a flag; the
+    visitor drags the drift speed. The loss-landscape view moves into "Go deeper".
+  - Fleet: one turntable per vehicle with three facts and a person for scale.
+  Numbers that drive the motion come from the data files, as now.
+- Illustrations: isometric cutaways with the `anatomy` skill in one consistent style; one per section at most.
+- Every figure answers one question written above it. No figure needs its caption to be understood.
+- Quality bars: WCAG AA contrast in both themes, full keyboard use, 390 px phone layout, no console errors, the
+  page budgets of `tools/ci/budgets.py pages` (raise a budget only with LEAD's word), 60 fps on the RTX 3050 for
+  each 3D scene with the frame time reported.
+
+### 6. Order of work (report after each)
+F-82a the map of the work: list every page's current sections and say where each goes (kept, moved to "Go deeper",
+      moved to a download, dropped), the redirects table, and the component list. One screen of text. LEAD answers
+      fast; do not wait for the answer to start F-82b.
+F-82b the design system, header/footer/nav with the new names, the depth toggle, the source popover (flag chips
+      gone), the glossary, the honest footer line, redirects, the length and reading-level tests.
+F-82c Home and Moon Base Explorer.
+F-82d the four Systems pages with their 3D scenes.
+F-82e Fleet, the three simulators (rename, tidy, short intro; engines untouched).
+F-82f Findings, Publications, Our Approach, About.
+F-82g quality pass: both themes, 390 px, keyboard, budgets, frame times, every old link.
+
+## LEAD's answers to F-82a's five questions (4 Dec; the map of the work is accepted as written)
+1. Keep the trace viewer as the unlisted `/explore/replay/`.
+2. Three menus (Systems, Simulators, About): yes.
+3. Counting rule accepted. Banned words apply at Simple depth and inside "Go deeper". At Details depth a technical
+   word may appear where a sentence needs it (interval, simulation run), but no tag chips and no experiment codes
+   in running text; a code may appear only inside the source popover.
+4. "Traffic Control" in headings, "Lunar ATC" named once as the papers' name: yes.
+5. New page budgets at measured + 25 %: yes, with the list in your report.
+
+## ===== After F-82: the Phase 7 research pages (4 Dec, LEAD). Read `.team/PLAN-phase7.md` sections 2, 3 and 9 =====
+## These wait for BACKEND's data (B-129); until then build against a clearly marked mock with the same keys.
+
+## F-83 [OPEN] "The Moon Base" page (`/moon-base/`)
+NASA's plan in plain words, first item under Systems (or its own nav item if the header has room; your call, say
+which). One scene the visitor scrubs through: three phases, and with each step the landings, the cargo, the
+vehicles, the sites and the radio coverage grow (numbers: `site/data/moon_base_plan.json`, PLAN-phase7 section
+2.1). Five sentences a 12-year-old can follow open the page (note 01 section 1 has a draft). Each number's
+popover names the NASA document and page. One closing block: "what NASA has not decided yet" (who hauls what, how
+vehicles share a road, what happens on landing day, what rovers say to each other) with a link from each line to
+our page that works on it. No NASA insignia; NASA images only where the licence allows, credited. The page says
+plainly that this is NASA's published plan as of December 2026 and that dates differ between NASA documents.
+
+## F-84 [OPEN] "Landing Safety" page (`/landing-safety/`, in Systems)
+The new method (PLAN-phase7 section 3), shown as light and shadow. Scene 1: the pad is a lamp on the real terrain;
+where its light falls the landing's spray reaches; shadows are safe. The visitor drags the pad; the lit and
+shadowed ground, the base assets' status and the haul distance update (precomputed textures from B-129, no physics
+in the browser). Scene 2: a landing day: the countdown, vehicles on exposed roads move into shadow, the lander
+comes down, the roads reopen; a switch compares "keep a kilometre away" with "hide behind the hill". Three
+numbers at most. A "Go deeper" block states the limits in plain words (geometry on terrain with published launch
+conditions; no measured lunar plume data exists; it does not predict damage).
+
+## F-85 [OPEN] Findings: the six cards of PLAN-phase7 section 9, each with one figure behind "Go deeper"
+## F-86 [OPEN] Publications gains P4; About gains "How we do research" (the eight steps of note 04 section 1, as a stepper)
+## F-87 [OPEN] Quality pass on the new pages and the deploy check (after LEAD's word)
