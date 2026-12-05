@@ -205,8 +205,9 @@ function select(id, { look = false } = {}) {
   placePins();
 }
 // F-94: a click on the south-pole map away from the named places: the skyline from BACKEND's small network (E69), fed
-// the 800 m map; the Sun and Earth directions from the nearest named place's hourly series, turned to the spot. The
-// terrain (781 kB) and the weights load on the first click only.
+// the 800 m map. F-97: the Sun's and Earth's directions at the spot itself, for every hour of the twelve months, from
+// BACKEND's ephemeris (B-137, ephemeris_12mo.json; src/finder/ephemeris.js), so the card shows the whole year. The
+// terrain (781 kB), the weights and the ephemeris (180 kB) load on the first click only.
 let NET = null;
 const skyNet = () => NET || (NET = (async () => {
   const [mod, buf, w] = await Promise.all([import('./skyline.js'), fetch(DATA + 'skyline/coarse_terrain_800m.bin').then(r => { if (!r.ok) throw new Error('terrain: ' + r.status); return r.arrayBuffer(); }), json('skyline/skyline_net_weights.json')]);
@@ -214,6 +215,8 @@ const skyNet = () => NET || (NET = (async () => {
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   return { ...mod, z: mod.decodeCoarse(bytes), w };
 })().catch(e => { NET = null; throw e; }));
+let EPH = null;
+const ephem = () => EPH || (EPH = Promise.all([import('./ephemeris.js'), json('ephemeris_12mo.json')]).then(([m, d]) => ({ ...m, E: m.decodeEphemeris(d) })).catch(e => { EPH = null; throw e; }));
 const TRAINED_M = Math.hypot(...mapXY(-83.5, 0));   // the network learned on ground from 83.5 S to the pole
 const SNAP_M = 1200;   // a click this close to a named place opens that place, with its exact skyline
 async function pickSouth(xy) {
@@ -225,13 +228,11 @@ async function pickSouth(xy) {
   if (Math.hypot(xy[0], xy[1]) > TRAINED_M || !near.length) { P.loading = false; P.out = true; renderCard(); placePins(); showCard(); return; }
   renderCard(); placePins(); showCard();
   try {
-    const net = await skyNet(), t0 = performance.now(), sky = net.skyline(net.z, net.w, xy[0], xy[1]), ms = performance.now() - t0;
-    const src = near[0][0], w = (await when(src.id)).window, n = w.sun_el.length, st = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      const [sa, se] = net.moveDirection(src.lat, src.lon, w.sun_az[i], w.sun_el[i], lat, lon), [ea, ee] = net.moveDirection(src.lat, src.lon, w.earth_az[i], w.earth_el[i], lat, lon);
-      st[i] = (net.above(sky.at25, lon, sa, se) ? 2 : 0) + (net.above(sky.at25, lon, ea, ee) ? 1 : 0);
-    }
-    Object.assign(P, { loading: false, st, ms, ground: net.sample(net.z, net.N, net.PX, xy[0], xy[1]) });
+    const [net, eph] = await Promise.all([skyNet(), ephem()]), t0 = performance.now(), sky = net.skyline(net.z, net.w, xy[0], xy[1]), ms = performance.now() - t0;
+    const ground = net.sample(net.z, net.N, net.PX, xy[0], xy[1]), t1 = performance.now();
+    // E67's rule at the spot: a body is up when its centre clears the skyline 2.5 m above the ground
+    const st = eph.yearStates(eph.E, lat, lon, ground + eph.E.hObs, (az, el) => net.above(sky.at25, lon, az, el)), Y = eph.yearSummary(eph.E, st);
+    Object.assign(P, { loading: false, st, Y, start: eph.E.startUtc, ms, yearMs: performance.now() - t1, ground });
   } catch (e) { console.error(e); Object.assign(P, { loading: false, err: true }); }
   if (S.pick === P) { renderCard(); placePins(); }
 }
@@ -247,12 +248,18 @@ function renderSouthPick(card) {
   else if (P.loading) kids.push(el('p', { class: 'small', text: 'Working out the skyline here.' }));
   else if (P.err) kids.push(el('p', { class: 'small', text: 'The skyline did not load. The map and the list still work.' }));
   else {
-    kids.push(el('p', { class: 'small', text: "This skyline is a small network's best guess from a coarse map. On average it is off by about a third of a degree." }));
+    const Y = P.Y;
+    kids.push(el('p', { class: 'small', text: "This skyline is a small network's best guess from a coarse map. On average it is off by about a third of a degree." }),
+      el('ul', { class: 'sf-year-say' }, el('li', {}, el('b', { text: `Sun up ${pct(Y.sun_pct)}` }), ` of the year; longest dark spell ${days(Y.night_h)}.`),
+        el('li', {}, el('b', { text: `Earth in view ${pct(Y.earth_pct)}` }), ` of the year; longest time without it ${days(Y.no_earth_h)}.`)));
     const key = document.querySelector('#sf-when .hb-key');
-    bar = el('div', { class: 'sf-card-bar' }, el('p', { class: 'small', text: 'The first month here:' }), hourbar(P.st, 0, P.st.length, 'The first month at this spot'), key ? key.cloneNode(true) : null);
+    let a = 0;
+    const rows = Y.months.map((m, k) => { const b = a + m.hours, label = dateAt(P.start, a), row = el('li', {}, el('span', { class: 'sf-year-m', text: label.replace(/ \d{4}$/, '') }), hourbar(P.st, a, b, `The month from ${label}`)); a = b; return row; });
+    bar = el('div', { class: 'sf-card-bar' }, el('p', { class: 'small', text: 'Month by month, hour by hour:' }), el('ol', { class: 'sf-year', 'aria-label': 'The twelve months at this spot' }, ...rows), key ? key.cloneNode(true) : null,
+      el('p', { class: 'small details-only', text: `The Sun's and Earth's directions here come from NASA's tables of where they are, worked out for this spot for every hour from ${dateAt(P.start)}.` }));
   }
   card.replaceChildren(...[el('div', { class: 'sf-card-main' }, ...kids), bar].filter(Boolean));
-  if (P.ms != null) card.dataset.skylineMs = P.ms.toFixed(1); else delete card.dataset.skylineMs;
+  if (P.ms != null) { card.dataset.skylineMs = P.ms.toFixed(1); card.dataset.yearMs = P.yearMs.toFixed(1); } else { delete card.dataset.skylineMs; delete card.dataset.yearMs; }
 }
 function selectTie(i) {
   S.tie = i; S.sel = null; S.pick = null;

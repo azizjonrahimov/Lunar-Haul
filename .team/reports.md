@@ -13468,3 +13468,28 @@ scroll. The browser is stopped.
 site/moon-base/index.html, site/findings/index.html, site/dispatch/index.html, site/publications/index.html,
 site/src/moonbase/moonbase.css, site/src/dispatch/dispatch.css, site/content/paper-figures.json,
 site/tests/moon-base-runs.test.mjs (new), site/tests/papers.test.mjs, site/tests/publications.test.mjs.
+
+## F-97 DONE 15:54 (a full year of hours at a picked spot in the Site Finder)
+- **Port**: site/src/finder/ephemeris.js, a line-for-line JS of decode, _vector_km, direction_at and radius_at in
+  tools/site_atlas/ephemeris.py, plus yearStates (E67's rule: a body's centre above the skyline 2.5 m up) and
+  yearSummary (Sun and Earth shares, longest run without each, the twelve months as when/<id>.json counts them).
+  tests/ephemeris.test.mjs: the 20 vectors and the 4 extra within the file's 1e-5 deg (worst 5.0e-7 deg, azimuth,
+  elevation and radius); at the six named places, through their own published skylines, the whole year against E67:
+  23 of 51,030 place-hours differ, each within 0.009 deg of the skyline (the README's own 23); month lengths, shares
+  (within 0.1 point) and longest night and Earth blackout (within 2 h) equal E67's.
+- **The page**: a click on the south-pole map now takes the Sun's and Earth's directions at the spot itself for all
+  8,505 hours (no borrowing from the nearest named place; moveDirection is no longer used by the page). The card says
+  "Sun up 18% of the year; longest dark spell 117 days." and "Earth in view 39% of the year; longest time without it
+  17 days.", then twelve thin hour bars, one per lunar month, labelled by start day, with the usual key; at Details
+  depth one line on where the directions come from. The ephemeris (185 kB) and its 2.7 kB chunk load on the first click
+  only, beside the terrain and the weights. In the browser: the skyline 34.5 ms, the year 13.5 ms (data-skyline-ms and
+  data-year-ms on the card); no speed claim on the page.
+- **A check of the chain** (node, not a test): the network's year at the named places themselves comes within 1 to 5
+  points of the exact Sun share at Haworth, Mons Mouton, Nobile Rim 2 and the base, and is far off on the ridge tops
+  (Connecting Ridge -16, Nobile Rim 1 -28 points), which is the limit the dark box already states.
+- **Checked**: site tests 176/176; budgets.py pages OK (site-finder CSS 12.3 of 15 kB). Browser at 1366 and 390, light
+  and dark, a spot clicked: no console error, no sideways scroll; in dark the month bars got a thin outline so the dark
+  hours stay visible on the dark card. The browser is stopped.
+- **Not done**: the When step does not yet take a picked spot (LEAD's earlier note said it could, F-97 does not ask).
+**For LEAD to commit** (mine): site/src/finder/ephemeris.js (new), site/tests/ephemeris.test.mjs (new),
+site/src/finder/main.js, site/src/finder/finder.css. (tools/moonbase/run_e61.py in the tree is not mine.)
