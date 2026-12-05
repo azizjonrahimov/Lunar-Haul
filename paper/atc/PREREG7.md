@@ -208,3 +208,32 @@ The owner asked for the Base Site Finder to cover the whole surface. E68 is desc
   Earth is ever visible, against the published figure; sunlight near one half away from the poles; the global
   flat-ground layer against the 80 m polar layer along the seam; the pins of well-known landings against their
   published coordinates; the polar maps against our own skyline counts where both exist.
+
+## 12. Addition of 5 December 2026, before any training: E69, a small skyline network of our own
+**Question.** Can a small network give the terrain skyline (the elevation angle of the horizon in every direction)
+at any point near the south pole from a coarse terrain file small enough for a web page, well enough that the
+hours of Sun and Earth it implies can be shown for a place the visitor picks?
+**Data.** Exact skylines from the LOLA 80 m model (2 m and 2.5 m above the ground, every 1 degree of azimuth, out to
+150 km, the Moon's curvature included, the method of `tools/illumination`), at 20,000 random points between 83.5 S
+and 90 S. Inputs: a block-mean version of the same model coarse enough to ship (state its size) and nothing else
+(no coordinates).
+**Split by what we generalise to.** Five folds of 30 km blocks: no test point lies in a block that holds a training
+point. One held-out set kept apart from all tuning: the named places (the five published points, our base, the
+landings) and 500 random points drawn with a different seed.
+**Baselines first.** (a) no terrain (skyline at 0), (b) the coarse terrain alone, (c) a linear model on the same
+inputs, (d) gradient boosting on the same inputs. The network must beat (b) to be used at all.
+**Outcomes.** Mean and 95th-percentile absolute skyline error in degrees per fold; the error at the named places
+reported separately; the error in the share of hours with Sun up, Earth up and both up over the 12 lunar months of
+E67 (percentage points) at the held-out points, which is what the page shows; file size; time for one full skyline
+in the browser.
+**Hypotheses.** H24: on held-out blocks the network's mean absolute skyline error is below the coarse terrain's by
+at least 20 % (fold-wise paired, all five folds in the same direction). H25: at the held-out points the share of
+hours with both Sun and Earth up from the network's skyline is within 5 points of the exact one at 90 % of points.
+H26 (expected to fail, registered because the reference tool reports it): at the named crest points the network is
+no better than the coarse terrain; if so, named places always use the exact skyline and the page says so.
+**What would count against us.** The network no better than the coarse terrain; errors in hours of light too large
+to show (then the page offers hour-by-hour answers at named places only); an advantage that vanishes on the
+held-out seed.
+**Reporting.** Where it helps and where it does not, in the same table. The reference tool's published figures
+(0.94 degrees against 1.47 for coarse terrain, on its own data and split) are quoted beside ours, not as a target.
+The code lives outside `lunarsim/` (`tools/site_atlas/`, `experiments/phase7/nn/`); the browser file is ONNX.
