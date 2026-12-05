@@ -1,25 +1,32 @@
-/* /vehicles/: picker chips under the stage (F-66), HUD over it on desktops (story left, chips right, camera bottom right),
-   controls below, then the parts tree and properties side by side; everything stacks on phones. */
-.v-head { padding-bottom: var(--s-3); }
-.v-pick { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-4); }   /* F-66: under the view now */
-.v-stage { position: relative; height: clamp(520px, 72vh, 760px); border-radius: var(--radius-panel); overflow: hidden; background: #06090f; }
-.v-view { position: absolute; inset: 0; }
-.v-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+/* Fleet (F-82e): the vehicle on a turntable in a dark stage on the paper page. Over the stage: the vehicle's story (top
+   left) and the controls (foot): two lists to pick the vehicle, the four views, Compare sizes, Pause. Under it: three
+   facts as cards. At Details depth: the finer controls, the part list and the properties. On a phone the controls and
+   the story sit under the stage, inside the same dark frame. */
+.v-view { position: absolute; inset: 0; isolation: isolate; }   /* the loading door stays under the story and the controls */
+.v-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+@media (min-width: 40.01rem) { .v-view canvas { touch-action: none; } }
 .v-view canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .v-labels { position: absolute; inset: 0; pointer-events: none; }
 .v-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: var(--s-6); text-align: center; color: var(--ink-2); }
-.v-rep { position: absolute; left: 16px; bottom: 16px; z-index: 2; font: 600 0.75rem/1 var(--font-display); letter-spacing: 0.04em; padding: 0.45rem 0.8rem; min-height: var(--target);
+.v-rep { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; font: 600 0.75rem/1 var(--font-display); letter-spacing: 0.04em; padding: 0.45rem 0.8rem; min-height: var(--target);
   border-radius: 999px; border: 1px dashed var(--warm); background: var(--panel); color: var(--warm); cursor: help; }
 .v-rep[hidden] { display: none; }
-.v-hud { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.v-hud > * { pointer-events: auto; }
-.v-story { position: absolute; left: 16px; top: 16px; width: min(23rem, 36%); }
-.v-chips { position: absolute; right: 16px; top: 16px; max-width: 45%; justify-content: flex-end; }
-.v-cam { position: absolute; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: var(--s-1); padding: var(--s-2); align-items: center; }
-.v-controls { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }
+.v-story { position: absolute; left: var(--s-3); top: var(--s-3); width: min(22rem, 36%); z-index: 2; }
+.v-story .ui-story { max-width: none; }
+.v-ctl { row-gap: var(--s-2); }
+.v-sel { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--target); padding: 0 var(--s-2) 0 var(--s-3); border-radius: var(--radius); font-size: var(--fs-small); font-weight: 600; }
+.v-sel select { font: inherit; font-weight: 500; color: inherit; background: transparent; border: 0; min-height: 2.25rem; max-width: 13rem; color-scheme: dark; cursor: pointer; }
+.v-sel select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.v-ctl .v-end { margin-left: auto; }
+.v-ctl #v-compare { margin-left: auto; }
+.v-ctl #v-compare + .v-end { margin-left: 0; }
+.v-facts { margin-top: var(--s-3); }
+.v-facts:empty { display: none; }
+.v-controls { margin-top: var(--s-3); padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }
 .v-row { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: flex-end; }
 .v-buttons { align-items: center; gap: var(--s-2); }
-.v-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--s-4); margin-top: var(--s-4); }
+.v-cam { display: flex; flex-wrap: wrap; gap: var(--s-1); align-items: center; margin-left: auto; }
+.v-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-2); border-radius: var(--radius-lg); }
 .v-panels .ui-title { font-size: 1.05rem; margin: 0; display: inline; }
 .v-tree summary { cursor: pointer; padding: var(--s-1) 0; }
 .v-tree ul { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -44,21 +51,26 @@
 .v-meta a { color: var(--link); }
 .v-tag.pub { color: var(--ink-2); border-style: solid; }
 .v-tag.ours { color: #3cc4b0; border-style: solid; }   /* our design (Lunar ATC): the layer's teal */
-@media (max-width: 900px) {
-  .v-stage { height: auto; overflow: visible; background: none; }
-  .v-view { position: relative; height: 380px; border-radius: var(--radius-panel); overflow: hidden; background: #06090f; }
-  .v-hud { position: static; display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); }
-  .v-story, .v-chips, .v-cam { position: static; width: auto; max-width: none; }
-  .v-chips { justify-content: flex-start; }
-  .v-hud .ui-story { max-width: none; }
-  /* F-57: the story and the chips are written by the script after load; until then hold about the default vehicle's
-     height (MK1 at 412 px: 265 and 130 px) so the controls below do not jump (Lighthouse mobile CLS 0.22). Only while
-     the story's text is empty (the card itself is attached at once), so a vehicle without chips leaves no gap. */
-  .v-story:has(.ui-story-text:empty) { min-height: 16.5rem; }
-  .v-story:has(.ui-story-text:empty) + .v-chips { min-height: 8rem; }
+@media (max-width: 40rem) {
+  .v-story { position: static; width: auto; margin: var(--s-2) var(--s-2) 0; }
+  /* the story is written by the script after load: hold about its height until then, so nothing below jumps */
+  .v-story:has(.ui-story-text:empty) { min-height: 11rem; }
+  /* one row for the two lists (their words are read out, not shown), one for the four views, one for the two buttons */
+  .v-sel { flex: 1 1 8rem; padding: 0 var(--s-1) 0 var(--s-2); }
+  .v-sel > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .v-modes { flex: 1 1 100%; }
+  .v-modes .ui-seg-track { display: flex; flex-wrap: nowrap; }
+  .v-modes .ui-seg label { flex: 1 1 auto; }
+  .v-modes .ui-seg span { width: 100%; justify-content: center; padding-inline: 0.35rem; font-size: 0.8125rem; white-space: nowrap; }
+  .v-ctl .ui-btn { flex: 1 1 8rem; }
+  .v-sel select { flex: 1 1 auto; min-width: 0; max-width: none; }
+  .v-ctl .v-end, .v-ctl #v-compare { margin-left: 0; }
   .v-panels { grid-template-columns: minmax(0, 1fr); }
+  .v-cam { margin-left: 0; }
 }
-/* F-51 part 4: the look-inside panel (?embed=1): only the vehicle, its views and its part list */
-.v-embed .site-header, .v-embed .site-footer, .v-embed .skip, .v-embed .v-head, .v-embed .v-pick { display: none; }
+#inside { scroll-margin-top: 5rem; }
+/* the look-inside panel (?embed=1) of the Moon Base Explorer: only the vehicle, its views, its facts and its part list */
+.v-embed .site-header, .v-embed .site-footer, .v-embed .skip, .v-embed .v-page { display: none; }
 .v-embed main { padding-top: var(--s-3); }
-.v-embed .v-stage { height: clamp(360px, 62vh, 620px); }
+.v-embed .v-stage { aspect-ratio: auto; height: clamp(360px, 62vh, 620px); max-height: none; }
+:root.v-embed .v-panels.details-only.instrument { display: grid !important; }

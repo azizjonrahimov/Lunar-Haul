@@ -1192,7 +1192,7 @@ stays in sight.
 ## NEW FROM THE OWNER (5 Dec, 00:20): "upgrade/improve and make the base site finder map for the entire moon's surface with that instruments/features; also make the home leading page default and improve the publication page, I think it still uses previous version, update it"
 Order: F-91 first (it is short), then F-92, then back to F-82e/f; F-90 when its data lands.
 
-### F-91 [OPEN] Publications, now (this replaces the Publications part of F-82f)
+### F-91 [IN PROGRESS] Publications, now (this replaces the Publications part of F-82f)
 The owner opened it and saw the old page. Rebuild `/publications/` in the new look:
 - Four cards, newest first: P4 (in preparation: title, two plain sentences on the question, "results still to
   come", no PDF until LEAD says so), P3, P2, P1. Each: the title, a two-sentence plain summary (I will correct

@@ -483,7 +483,7 @@
       "data": [
         "catalog/catalog-v1.json"
       ],
-      "data_gzip_kb": 25,
+      "data_gzip_kb": 40,
       "lazy": [
         "assets/detect-gpu.esm-*.js",
         "assets/stage-????????.js"
@@ -505,7 +505,24 @@
           "glob": "detect-gpu/benchmarks/d-*.json",
           "count": "max"
         }
-      ]
+      ],
+      "variants": {
+        "(no query)": {},
+        "#inside open (what Traffic Control adds to each vehicle)": {
+          "data": [
+            "atc/E48_sizing.json"
+          ],
+          "lazy": [
+            "assets/vehicles-deep-inside-????????.js"
+          ],
+          "lazy_css": [
+            "assets/atc-????????.css"
+          ]
+        }
+      },
+      "lazy_css": [],
+      "lazy_css_gzip_kb": 3,
+      "note": "F-82e: the viewer is the old one; the page round it is new. The sizing table of the old /atc/ page (its script, styles and E48_sizing.json) loads only when the Go deeper block is opened."
     },
     "verification/index.html": {
       "js_gzip_kb": 10,

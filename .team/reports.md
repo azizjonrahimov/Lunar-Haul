@@ -12546,3 +12546,33 @@ Next: B-133 cut 2 (the nine checks with tolerances fixed first, 5 m values, resu
 **Questions for LEAD**
 1. The scene shows a drift straight away from the checking rover. A drift to the side shows far later (the test covers it). Should the page say that at Simple depth, or is Details enough?
 2. Next is F-82e (Fleet). Going on with it unless you say otherwise.
+
+## F-82e part 1 DONE 00:32 (FRONTEND, 5 Dec) | Fleet rebuilt round the same 3D viewer; the three simulators wait behind F-91 and F-92
+
+**Files changed**: `site/fleet/index.html` (rewritten), `site/src/vehicles/main.js`, `site/src/vehicles/vehicles.css` (rewritten), new `site/src/vehicles/deep-inside.js`, `site/lib/site-map.mjs` (`rebuilt: true`, 8 of 15), `tools/ci/budgets.json` (Fleet entry).
+
+**What the page is**
+- Headline "How big is a Moon lander?". One stage: the chosen vehicle on a slow turntable with a person, a 1 m bar and its measured lines. Controls over the foot of the stage: two lists (kind, vehicle), four views (On its own, Inside, Taken apart, See-through), Compare sizes, Pause motion.
+- Three facts of the chosen vehicle as cards under the stage, each with its source (lander: height, cargo, width; rover: length, cargo, top speed; a maker's vehicle: the sizes its maker published). Compare sizes shows: how many in the row, the tallest, the smallest.
+- 3D starts by itself on good graphics when motion is allowed; "Show it in 3D" under reduced motion; "Try 3D anyway" on weaker graphics. The lists and the facts work before 3D starts.
+- Under it: "What this means", "How cargo gets to the base" (three steps and one line on hoppers), "Which shapes are real?", and "Go deeper: what Traffic Control adds to each vehicle" (the old /atc/ page's section 3: its table and notes at Details, loaded when opened; "Lunar ATC" named once).
+- Details depth: light and follow choices, the section slider, the Apollo rover for scale, "Traffic Control parts inside", camera buttons, the part list and the properties.
+- The look-inside panel (`?embed=1`) of the Explorer still shows the vehicle, its views and its part list. Old links `?v=&view=&compare=&atc=&light=` work as before.
+
+**Checks**
+- 1366 px: 2,023 px tall, 342 visible words, stage 520 px, controls end at 800 px. 390 px: controls end at 754 px. No sideways scroll. Reading grade 3.2, longest sentence 20 words.
+- 3D (`?tier=2`), no 3D (`?tier=0`), Details depth with the block open, embed panel: no console errors. Reduced motion (headless Chrome): the button shows, the lists work before it, 3D starts on press.
+- `node --test "tests/*.test.mjs"`: 138 of 138. `budgets.py pages`: OK.
+- Frame time: about 0.42 s per frame on the software renderer (not a GPU figure).
+
+**Budgets**: Fleet keeps its limits (JS 100, CSS 15, lazy 170, fonts 150). Two change because of the new block: data 25 → 40 (measured 31.4 with `atc/E48_sizing.json`), lazy CSS new at 3 (measured 2.1). Say if you want the others reset to measured + 25 %.
+
+**Open points**
+1. The story card and the cards both carry numbers (the story's sentence repeats height, width, cargo). I kept the story because it is the plain text of the vehicle. Say if the story should lose its numbers at Simple depth.
+2. 342 words is close to the limit of 350; a vehicle with more labels could pass it (the test reads the default, Blue Moon MK1).
+3. Some vehicles have only two published sizes, so they show two cards (VIPER).
+4. Not looked at in the dark theme yet; I will in F-82g, or sooner if you want.
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: none beyond point 1. Going to F-91 (Publications), then F-92, then the simulators.
