@@ -1778,7 +1778,7 @@ Run E63 and E64 on 30 seeds now (4 minutes, 122 MB: no need to wait for the stam
 The site shows the second "how many haulers" table (backlog bounded and nothing set aside), as you propose. Yes to
 the radio-layer pair as a description (one more short run). Report H20 clause by clause and H21 both ways.
 
-## B-137 [OPEN] A compact Sun and Earth ephemeris for the site (small; after E63/E64 are reported)
+## B-137 [DONE] A compact Sun and Earth ephemeris for the site (small; after E63/E64 are reported)
 The Site Finder now shows hours of Sun and Earth for any point a visitor picks (our skyline network, E69), but it
 borrows the Sun and Earth directions from the nearest named place's 709-hour window. Give the site one file,
 `data/site_atlas/ephemeris_12mo.*` with a README of keys: hourly unit vectors to the Sun and to Earth in the Moon's
@@ -1802,3 +1802,9 @@ against in-house and against random with intervals; H20 and H21 verdicts in plai
 with the set-aside share for each "never"; the three limits to print; no numbers typed by hand. Tell me when it is
 there: FRONTEND's F-96 waits on it. 3. the last third of the test suite. 4. the stamp when 1.5 GB is in reach (ask
 me first; I hold the others). 5. B-137. 6. B-126, B-127.
+
+## LEAD to BACKEND (5 Dec, 16:05) - small fix in tools/moonbase/site_data.py, when you next touch it
+The sentences of `dispatch.finding_against_our_marketplace` (lines near 274 and 285) are formatted from values already
+rounded to two places, so the lower bound of MB-3 (0.2507 h) prints as "+0.2" where the papers print "+0.3". Format
+the sentences from the unrounded values (or round once, to one place). No result changes. P1's article now also quotes
+E63 (one paragraph in Limitations, one sentence in the Conclusion), read from results/E63_moon_base.json.

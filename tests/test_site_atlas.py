@@ -190,3 +190,39 @@ def test_light_map_files_hold_the_same_pixels_as_the_first_set():
     assert np.array_equal(l1[..., 0], a[..., 1]) and np.array_equal(l1[..., 1], b[..., 1]) and np.array_equal(l1[..., 2], b[..., 2])
     assert np.array_equal(l2[..., 0], c[..., 1]) and np.array_equal(l2[..., 1], c[..., 2])
     assert np.array_equal(l3[..., 0], a[..., 0]) and np.array_equal(l3[..., 1], a[..., 2]) and np.array_equal(l3[..., 2], b[..., 0])
+
+
+def test_the_ephemeris_file_decodes_to_the_reference_and_equals_the_published_series():
+    """B-137: data/site_atlas/ephemeris_12mo.json through direction_at against its test vectors and E67's series."""
+    import json
+    import ephemeris as EP
+    assert os.path.getsize(EP.OUT) < 250 * 1024
+    eph = EP.load()
+    head = eph["head"]
+    n = head["hours"]
+    assert n == math.ceil(12 * A.SYNODIC_H) and head["start_utc"] == A.START_UTC and len(head["arrays"]) == 8
+    for b in EP.BODIES:
+        assert eph[b].shape == (n, 3) and np.allclose(np.linalg.norm(eph[b], axis=1), 1.0)
+    assert 356_000 < eph["earth_km"].min() < eph["earth_km"].max() < 407_000         # perigee and apogee
+    assert 146.6e6 < eph["sun_km"].min() < eph["sun_km"].max() < 152.6e6             # the Earth's orbit -+ the Moon's
+    x = np.linspace(-0.3, 0.7, 1001)                                                 # the 16-bit packing
+    a = EP._pack(x)
+    q = np.frombuffer(base64.b64decode(a["data"]), dtype="<u2")
+    assert np.abs(a["offset"] + a["scale"] * q - x).max() <= 0.5 * a["scale"] + 1e-12
+    with open(EP.VECTORS, encoding="utf-8") as f:
+        tv = json.load(f)
+    assert len(tv["vectors"]) == 20 and {v["place"] for v in tv["vectors"]} == set(tv["places"]["by_id"])
+    assert {(v["place"], v["body"]) for v in tv["vectors"]} >= {(p, b) for p in tv["places"]["by_id"] for b in EP.BODIES}
+    for v in tv["vectors"]:
+        az, el = EP.direction_at(v["lat"], v["lon"], v["hour"], v["body"], v["height_m"])
+        assert abs(el - v["elevation_deg"]) < 1e-5 and abs(az - v["azimuth_deg"]) < 1e-5
+        assert abs(el - v["e67_elevation_deg"]) <= 0.01 and abs((az - v["e67_azimuth_deg"] + 180) % 360 - 180) <= 0.1
+        assert EP.radius_at(v["lat"], v["lon"], v["hour"], v["body"], v["height_m"]) == pytest.approx(v["radius_deg"], abs=1e-5)
+    # a fraction of an hour lies between its two hours; the Earth's parallax is what the height and the place change
+    v = tv["vectors"][1]
+    e0, e1 = (EP.direction_at(v["lat"], v["lon"], h, "earth", v["height_m"])[1] for h in (10.0, 11.0))
+    mid = EP.direction_at(v["lat"], v["lon"], 10.5, "earth", v["height_m"])[1]
+    assert min(e0, e1) - 1e-4 <= mid <= max(e0, e1) + 1e-4
+    with pytest.raises(ValueError):
+        EP.direction_at(-89.0, 0.0, float(n), "sun")
+    assert EP.check(log=lambda *a: None)["ok"]

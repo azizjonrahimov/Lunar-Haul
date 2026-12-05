@@ -13389,3 +13389,43 @@ changed (the definitions text used to carry the tool's usage lines; it is now th
 **How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase.py tests/test_moonbase_rules.py -q -p no:cacheprovider`
 (26 passed); `python tools/moonbase/site_data.py check`; `python -m lunarsim validate data/scenarios/MB-*.json`;
 `python tools/ci/budgets.py schemas`.
+
+## B-137 DONE 15:36 (a compact 12-month Sun and Earth ephemeris for the site)
+**Files (new, mine):** `tools/site_atlas/ephemeris.py` (`write`, `check`; the reference `direction_at` and
+`radius_at`); one test added to `tests/test_site_atlas.py` (15 pass).
+**For LEAD to commit:** `data/site_atlas/ephemeris_12mo.json` (180.5 kB, under the 250 kB asked),
+`data/site_atlas/ephemeris_12mo_test_vectors.json` (7 kB), `data/site_atlas/README_ephemeris.md` (the keys).
+**What the file is.** For each of the 8,505 hours from 14 Nov 2026 00:00 UTC (E67's window): the apparent unit
+vectors to the Sun and to the Earth from the Moon's centre in the mean-Earth frame, and both distances. Eight arrays
+of unsigned 16-bit integers (little-endian, base64), each with its own `offset` and `scale`: value = offset +
+scale * q. A range per component, not a fixed +-1, keeps the north-south component, which sets the elevation at
+the pole, far finer than the 16 bits would otherwise give. Also in the file: `radii_km` (Moon, Sun, Earth),
+`observer_height_m` 2.5, the arithmetic at a surface point in one line (`at_a_surface_point`), E67's rule (centre
+above the skyline; any part = elevation + radius), the kernels with SHA-256. Sources: JPL DE440 and the lunar frame
+kernels from NAIF, as E67 (tools/comms/earth_link.py); solar radius 695,700 km (IAU 2015 B3).
+**API for FRONTEND.** `direction_at(lat, lon, hour, body="sun"|"earth", height_m=0.0) -> (azimuth, elevation)`:
+P = (1737.4 + h/1000) * up; V = km * unit - P; azimuth = atan2(V.east, V.north), elevation = asin(V.up/|V|); a
+fraction of an hour reads linearly between two hours; `height_m` is above the 1,737.4 km sphere and may be left 0
+(under 0.001 deg per 5 km, Earth only). `radius_at` gives the disc's angular radius. The test-vector file has 20
+vectors at the six named places in the first month (all six places, both bodies), each with the reference values to
+6 decimals and the two values E67's series prints, four more that E67 does not print (fraction of an hour, last
+hour, 75 S, below the sphere), and `places.by_id` (lat, lon, observer height). A port passes at 0.00001 deg.
+**How close (printed by `check`, also in the README):** against SPICE asked at the surface points themselves, 720
+samples over the year: elevation within 0.00013 deg, azimuth within 0.0012 deg of arc. Against E67's first-month
+series, every hour, both bodies, six places: elevation within 0.0051 deg and azimuth within 0.050 deg, that is
+E67's own rounding (0.005 and 0.05). Against E67's up/down hours over the 12 months through the published skyline:
+23 of 102,060 place-hours differ, none where the body is more than 0.02 deg from the skyline (the published skyline
+is rounded to 0.01 deg).
+**How to test:** `python tools/site_atlas/ephemeris.py check` (no SPICE needed; 3 s);
+`.venv/Scripts/python -m pytest tests/test_site_atlas.py -q -p no:cacheprovider`. `write` needs the kernels in
+`.cache/comms/kernels` and E67's `.cache/site_atlas/when.json` (for the six places' heights); 1 s, light.
+**Questions for LEAD:** none. Note: I did not touch `data/site_atlas/README.md` (atlas.py writes it); the
+ephemeris has its own README beside it.
+
+**B-123 status (same hour):** fifteen of the sixteen reproduction checks are "equal True" at the final code
+384a2d03 / da4448fc (e50_ovl 88.7 s, b117gj1 147.4 s, b117c 44.7 s, bid_fixpoint 53.4 s, e50_m1 64.3 s, e50b 47.8 s,
+e54 111.8 s, e54_retry 11.9 s, e50_near 79.0 s, b117h 253.4 s, b117a 409.6 s, b117b 473.9 s, e46_vot 497.8 s,
+e51_m4 135.6 s with the highest peak, 700 MB, e50_m4 488.4 s in two resumed chunks; the others peak at 300 to
+530 MB). The 8x cell (e50_m8) waits for 1.5 GB; free memory was 0.57 to 1.14 GB all afternoon. Nothing is stamped.
+The full suite passes at this code: 73 files (347 + 240 + 205 + 71 by parts, the Moon Base files 26 after today's
+additions).
