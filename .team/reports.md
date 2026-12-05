@@ -13172,3 +13172,23 @@ Screenshots (in my scratchpad): D:\Temp\claude\s\496123490575\scratchpad\f93-fin
 - **Checks**: build OK; site tests 160/160; `budgets.py pages` OK. Landing Safety is 1,824 px tall at 1366 with 305 visible words, the lowest control ends at 723 px (1366) and 467 px (390), grade 2.7, longest sentence 19 words. No console errors. Live numbers read from the page: 59.0 / 36.7 / 0.3 % at PAD_A at 0–6; at PAD_B at 0–3, 29.0 / 12.4 / 15 % with 8 watch eyes.
 - Screenshots: D:\Temp\claude\s\496123490575\scratchpad\ls2-1366-l.png, ls2-390-d.png, ls2-watch.png (all viewed).
 - Next: the 3D version (the lit and dark ground draped on the terrain), then capturing Home's moving lights. Both need a dev server, so one at a time within the memory gate. Not committed.
+
+## 2026-12-05 11:51 FRONTEND: Landing Safety in 3D, and Home's moving lights (steps 2 and 3 of your 10:45 note)
+**Landing Safety 3D** (site/src/landing/scene3d.js, a lazy chunk; the same pattern as Rover Communication):
+- What it shows: the base on the real terrain at the scenes' daylight moment. The page's lit and dark map is laid over the ground as one mesh, following it on the terrain's own 20 m grid, so the spray's reach sits on the hills. Also shown: the chosen pad, with the Fleet's `pad` and `MK1` lander models; the pads a visitor can pick, as rings; the closed roads, as ribbons along the ground; the kilometre ring; up to three LTVs on landing day; the watch places, as eyes with a sight line to the lander (or as rings for the low throw only). The six places carry their names, and places in reach turn orange.
+- How it stays in step: the page owns every state and sends it to the view on each change. The map, the 3D view and the numbers always agree.
+- Picking a pad: a click or tap on the ground (not a drag) picks the nearest pad. Tested: the first pad's 59.0 km became 45.6 km and the words followed. In 3D the hint says "Click or tap near a ring to move the pad"; the flat map keeps "Drag the pad".
+- When it opens: by itself on good graphics when motion is allowed; otherwise behind "Try 3D anyway", as on the other Systems pages. The flat map is the first paint and the fallback.
+- Two traps, fixed: the drape's faces pointed down and were culled. A polygon offset also flips under the stage's reversed depth buffer, so the drape is lifted 3.5 m instead of offset.
+- On phones one finger scrolls the page (no orbit), a tap still picks, and the camera frames the base above the words box.
+**Home's moving lights**:
+- Captured `public/hero/lights.json` (5 kB) on the dev server with `__hero.lights()`. Before capturing, I changed it to set the stage to the still's own 800×600 size, as `still()` does.
+- Four rovers over 6 hours (LTV0, LTV1, HAUL3, MICRO4). Their starting points land on the still's "Rover" marks.
+- The build inlines the file (no fetch). Tested on the built site at 390: the stage turns alive, all four lights move, the 40 s pan runs, no sideways scroll, no console errors (WebGL warnings only). By code, both stop under reduced motion; I did not test that in the browser.
+**Checks**:
+- Build OK; site tests 160/160; `budgets.py pages` OK after raising landing-safety's js_gzip_kb to 10.5 (measured 8.4 + 25 %).
+- Landing Safety: 1,824 px at 1366 px, 308 words, lowest control at 723 px (1366) and 467 px (390).
+**Screenshots** in D:\Temp\claude\s\496123490575\scratchpad\ (all viewed):
+- ls3d-move-1366-l.png, ls3d-day-1366-l.png, ls3d-watch-1366-l.png and ls3d-390-d.png. Taken before the last tweaks: the drape is now a little lighter, and in 3D the hint says "Click or tap".
+- home-390-l.png.
+- Not committed. Next: F-94.

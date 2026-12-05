@@ -487,7 +487,7 @@
       "note": "F-82d: the figure is a 3D scene on the terrain pack (LEAD's scene rules): the terrain, the P2 scene index and routes, and the one month of P2 that holds the scene's moment. All of it loads after first paint, and not at all with Save-Data or without 3D graphics. ?view=pair opens the month with and without the rover network (it came here from the Explorer). The encounter table and player (atc-sandbox, encounter) load when their block is opened."
     },
     "landing-safety/index.html": {
-      "js_gzip_kb": 8.3,
+      "js_gzip_kb": 10.5,
       "css_gzip_kb": 10.9,
       "data": [
         "terrain/hero/hillshade_20m.png"

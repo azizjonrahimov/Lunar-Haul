@@ -101,7 +101,11 @@ async function build(root, tier, hooks) {
     // frame, null when out of view), for the phone's moving lights (public/hero/lights.json)
     async lights(hours = 6, n = 120) {
       const raf = () => new Promise(r => requestAnimationFrame(r));
-      sc.stage.pause(true); sc.stage.director.autoRotate(0); set(STILL.t); await view(); sc.stage.invalidate(); await raf();
+      // the stage at the still's own size, so the lights' per cent places land on the picture (as still() does)
+      const v = STILL.tall, st = root.querySelector('.home-stage');
+      sc.stage.pause(true); sc.stage.director.autoRotate(0);
+      Object.assign(st.style, { width: v.w + 'px', height: v.h + 'px', maxHeight: 'none', aspectRatio: 'auto' });
+      for (let i = 0; i < 5; i++) { set(STILL.t); await view(v); sc.stage.invalidate(); await raf(); }
       const [W, H] = sc.stage.size, paths = {};
       for (let i = 0; i < n; i++) {
         set(STILL.t + hours * i / n);

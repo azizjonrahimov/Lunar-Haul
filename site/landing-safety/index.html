@@ -22,6 +22,9 @@
     <div class="stage-wrap instrument ls-fig">
       <div class="stage instrument ls-stage" id="ls-stage" role="group" aria-label="A map of the base from above. Light shows where a landing on the pad can throw stones in a straight line.">
         <svg id="ls-svg" viewBox="0 0 600 600" role="img" aria-label="The ground around the base from above, lit where the pad's throw reaches."></svg>
+        <canvas id="ls-canvas" class="ls-canvas" tabindex="-1" aria-label="The base in 3D, with the same light laid over the real ground. Click or tap near a pad to move the lander there."></canvas>
+        <div class="ls-labels" id="ls-labels"></div>
+        <button class="btn ls-3d" type="button" id="ls-3d" hidden>Try 3D anyway</button>
         <p class="stage-say" id="ls-say" aria-live="polite">Loading the map.</p>
         <dl class="ls-strip" id="ls-strip"></dl>
         <p class="ls-key" aria-hidden="true"><span><span class="ls-sw lit"></span>the spray can reach</span><span><span class="ls-sw dark"></span>no straight throw</span><span><span class="ls-sw road"></span>road closed</span><b class="ls-tag" id="ls-tag" hidden>A sketch: the full map is still being made.</b></p>

@@ -18,6 +18,7 @@ const S = { pad: D.pads.find(p => p.id === 'PAD_A'), mode: 'move', rule: 'hill',
 const grids = new Map();
 const gridOf = (p, band, h) => { const k = `${p.id}|${band}|${h}`; if (!grids.has(k)) { const bin = atob(p.grids[band][h]); grids.set(k, (i, j) => { const n = j * W.n + i; return i >= 0 && j >= 0 && i < W.n && j < W.n && !!(bin.charCodeAt(n >> 3) & (128 >> (n & 7))); }); } return grids.get(k); };
 const LOW = D.bands[0];
+let view = null, closedSegs = [];   // the 3D view once it is up (scene3d.js), and the stretches closed under the rule now
 const M = ([x, y]) => [(x - W.x0) / U, (W.y0 + W.size - y) / U];   // terrain metres -> map units, north up
 
 const node = (tag, attrs = {}, parent = svg) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); parent.append(e); return e; };
@@ -51,27 +52,32 @@ const padG = node('g', { class: 'ls-pad', tabindex: '0', role: 'button', 'aria-l
 node('circle', { r: 30, class: 'glow' }, padG); node('circle', { r: 13, class: 'ring' }, padG);
 const lander = node('path', { d: 'M-7 -14h14l3 10h-20z M-10 -4l-5 6 M10 -4l5 6', class: 'ls-lander' }, padG);
 
-function paintLight() {
-  // lit ground a warm tint, the rest darkened; drawn small, then scaled up with a blur so the 50 m cells read as light
+// lit ground a warm tint, the rest darkened; drawn small, then scaled up with a blur so the 60 m cells read as light.
+// The 3D view gets its own copy: lighter on the dark side, so the sunlit relief still shows through it.
+function lightCanvas(on, off) {
   const n = W.n, c = document.createElement('canvas'); c.width = c.height = n;
   const g = c.getContext('2d'), img = g.createImageData(n, n);
   const lit = gridOf(S.pad, S.band, S.h);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) img.data.set(lit(i, j) ? [255, 170, 80, 105] : [4, 7, 14, 165], (j * n + i) * 4);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) img.data.set(lit(i, j) ? on : off, (j * n + i) * 4);
   g.putImageData(img, 0, 0);
   const big = document.createElement('canvas'); big.width = big.height = n * 8;
   const b = big.getContext('2d'); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high'; b.filter = 'blur(6px)';
   b.drawImage(c, 0, 0, big.width, big.height);
-  light.setAttribute('href', big.toDataURL());
+  return big;
+}
+function paintLight() {
+  light.setAttribute('href', lightCanvas([255, 170, 80, 105], [4, 7, 14, 165]).toDataURL());
+  view?.setLight(lightCanvas([255, 150, 60, 58], [6, 10, 24, 125]));
 }
 // roads close for a 2 m rover (the file's road numbers are for one), whatever stands at the sites
 const thrown = ([x, y]) => gridOf(S.pad, S.band, D.heights[0])(Math.floor((x - W.x0) / W.size * W.n), Math.floor((W.y0 + W.size - y) / W.size * W.n));
 
 function closedRoads(rule) {
   closedG.replaceChildren();
-  let d = '';
+  let d = ''; closedSegs = [];
   for (const [a, b] of SEGS) {
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (rule === 'hill' ? thrown(mid) : Math.hypot(mid[0] - S.pad.xy_m[0], mid[1] - S.pad.xy_m[1]) < 1000) d += `M${M(a).join(' ')}L${M(b).join(' ')}`;
+    if (rule === 'hill' ? thrown(mid) : Math.hypot(mid[0] - S.pad.xy_m[0], mid[1] - S.pad.xy_m[1]) < 1000) { d += `M${M(a).join(' ')}L${M(b).join(' ')}`; closedSegs.push([a, b]); }
   }
   node('path', { d }, closedG);
 }
@@ -89,8 +95,9 @@ function strip() {
 function words() {
   if (S.mode === 'move') {
     const hit = ASSETS.filter(a => S.pad.assets[S.band][a]).map(a => PLACE[a].toLowerCase());
-    say.innerHTML = hit.length ? `<b>From this pad,</b> a straight throw reaches the ${esc(listWords(hit))}. Drag the pad to try another place.`
-      : `<b>From this pad,</b> no straight throw reaches a building. Drag the pad to try another place.`;
+    const how = view ? 'Click or tap near a ring to move the pad.' : 'Drag the pad to try another place.';   // the 3D view picks, the map drags
+    say.innerHTML = hit.length ? `<b>From this pad,</b> a straight throw reaches the ${esc(listWords(hit))}. ${how}`
+      : `<b>From this pad,</b> no straight throw reaches a building. ${how}`;
   } else if (S.mode === 'day') {
     const none = S.pad.shelters[S.band] === 0, stuck = S.pad.rovers[S.band].some(r => !r.hill);
     const how = none ? 'At this throw no road near the pad is out of reach.' : stuck ? 'Near this pad there is hardly any dark road, so some rovers drive away by distance.' : 'Rovers drive to the nearest dark spot.';
@@ -103,14 +110,17 @@ function words() {
 }
 
 // ---------- the three things to do ----------
-function rovers(k = S.mode === 'day' ? S.t : 0) {
+// where the rovers are now: [x, y, heading] in terrain metres (none outside landing day)
+function roverAt(k = S.mode === 'day' ? S.t : 0) {
+  if (S.mode !== 'day') return [];
+  return S.pad.rovers[S.band].map(r => {
+    const path = r[S.rule] || r.km || [r.at], f = Math.min(1, k / 0.35), a = along(path, f), b = along(path, Math.min(1, f + 0.02));
+    return [a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI];
+  });
+}
+function rovers() {
   roversG.replaceChildren();
-  if (S.mode !== 'day') return;
-  for (const r of S.pad.rovers[S.band]) {
-    const path = r[S.rule] || r.km || [r.at], at = along(path, Math.min(1, k / 0.35));
-    const [x, y] = M(at), g = node('g', { transform: `translate(${x} ${y})` }, roversG);
-    node('rect', { x: -6, y: -4, width: 12, height: 8, rx: 2 }, g);
-  }
+  for (const r of roverAt()) { const [x, y] = M(r), g = node('g', { transform: `translate(${x} ${y})` }, roversG); node('rect', { x: -6, y: -4, width: 12, height: 8, rx: 2 }, g); }
 }
 function along(path, f) {
   if (path.length < 2) return path[0];
@@ -144,6 +154,13 @@ function draw() {
   closedG.style.display = roadsShut || (S.mode === 'day' && S.t === 0) ? '' : 'none';
   ghosts.style.display = S.mode === 'move' ? '' : 'none';
   rovers(); watch(); strip(); words();
+  if (view) {   // the 3D view draws the same state
+    const here = S.pad.watch[S.band], low = S.band !== LOW ? S.pad.watch[LOW] : [], w = S.mode === 'watch' ? (here.length ? here : low) : [];
+    const k = S.mode === 'day' && S.t > 0 && S.t < 0.55 ? 1 - Math.min(1, Math.max(0, (S.t - 0.35) / 0.2)) : 0;
+    view.draw({ pad: S.pad.xy_m, lift: 260 * k, rovers: roverAt(), closed: closedG.style.display === 'none' ? null : closedSegs, km: S.mode === 'day' && S.rule === 'km',
+      ghosts: S.mode === 'move', watch: w, ringsOnly: S.mode === 'watch' && !here.length, sight: S.mode === 'watch' && here.length ? here[0] : null,
+      hit: Object.fromEntries(ASSETS.map(a => [a, !!S.pad.assets[S.band][a]])) });
+  }
 }
 function setPad(p) { if (p === S.pad) return; stop(); S.pad = p; paintLight(); closedRoads(S.rule); draw(); }
 
@@ -203,4 +220,31 @@ padG.addEventListener('keydown', e => {
   if (next) setPad(next.p);
 });
 paintLight(); closedRoads(S.rule); draw();
+
+// 3D where the graphics can take it (LEAD's scene rules): by itself on good graphics when motion is allowed, behind a
+// button otherwise. The flat map stays underneath and comes back if the 3D view fails.
+const stageEl = $('ls-stage');
+async function offer3d() {
+  const { detectTier } = await import('../stage/tier.js'), info = await detectTier();
+  if (info.tier < 1) return;
+  const go = $('ls-3d');
+  const start = async () => {
+    go.disabled = true; go.textContent = 'Loading the ground';
+    try {
+      const { createLandingScene } = await import('./scene3d.js');
+      view = await createLandingScene({ canvas: $('ls-canvas'), labelsHost: $('ls-labels'), tier: Math.min(2, info.tier), D,
+        onPick: xy => { if (S.mode === 'move') setPad(nearest(xy)); } });
+      stageEl.classList.add('is-3d'); $('ls-canvas').classList.add('on');
+      paintLight(); draw();
+      new IntersectionObserver(([e]) => view.pause(!e.isIntersecting || document.hidden), { threshold: 0.05 }).observe(stageEl);
+      document.addEventListener('visibilitychange', () => view.pause(document.hidden));
+      if (import.meta.env.DEV) window.__ls = { view, S };
+    } catch (e) { console.error(e); view = null; stageEl.classList.remove('is-3d'); }
+    go.hidden = true;
+  };
+  if (info.tier >= 2 && !reduced()) { start(); return; }
+  go.textContent = info.tier >= 2 ? 'Show it in 3D' : 'Try 3D anyway';
+  go.hidden = false; go.addEventListener('click', start, { once: true });
+}
+if (!navigator.connection?.saveData) (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => offer3d().catch(e => console.error(e)), { timeout: 2500 });
 hill.addEventListener('error', () => console.error('Landing Safety: the hill shading did not load'));
