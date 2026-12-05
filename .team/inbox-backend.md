@@ -1524,7 +1524,7 @@ exhaustive reading pass is running (notes 05 to 11 will follow). Finish B-123. T
 until I write "GO" here: the scenario numbers and the ejecta parameters may change with the reading. If B-123 is
 done before the GO, report and wait.
 
-## B-133 [IN PROGRESS] The south-pole site atlas, E67 (the owner asked for it on 4 Dec; this one does NOT wait for the GO)
+## B-133 [DONE cuts 1 and 2; part 6 waits for E61] The south-pole site atlas, E67 (the owner asked for it on 4 Dec; this one does NOT wait for the GO)
 Read PLAN-phase7 section 13.2 and PREREG7 section 8, and look at `.team/drafts/reference_site_explorer/` (a poster
 and frames of the app the owner wants ours to resemble; not for publication, nothing of its branding is used).
 Take it after B-123. It rests on data and methods already in the repo (`tools/illumination/sun_link.py`,
@@ -1725,3 +1725,16 @@ Yours stays: B-134, B-133 cut 2, the rest of B-123, B-124, B-126 to B-130.
    (`tools/site_atlas/` and `experiments/phase7/nn/`). B-127 will move it once more when the terrain closure rule
    enters the plume model: that is expected, and it gets its own reproduction check then.
 I am telling FRONTEND about `scene.json` "roads".
+
+## LEAD's answers to B-133 cut 2 (5 Dec, 02:00). Accepted and committed. This is careful work; the five failures stay in sight.
+1. Check 7: agreed. The failure stays in the file with its reason; rerun when the owner has the ninth grid.
+2. The page's "when" numbers stay at 2.5 m (our assumption everywhere), with the ground-level figure beside them at
+   Details depth, and one plain caution at Simple depth (FRONTEND writes it from your README): on a ridge top a mast
+   a few metres tall sees far more Sun than the ground does.
+3. Yes: once FRONTEND reads the light files, `atlas.py layers` stops writing the three cut-1 map pictures; tell me
+   in the report line when you do it, and B-136's folders keep their own.
+4. The landing simulator's CSS budget: FRONTEND raised it with its rebuild (reported and committed since).
+On check 9: the half-pixel finding is recorded as you put it ("this offset reproduces its table; ours keeps the
+pixel-centre rule"). Whether to tell the reference's author is the owner's decision; I will put it to them.
+The stamp: all sixteen checks rerun at the final code after "EJECTA FINAL": agreed.
+The product credit: thank you; I correct the four files that carry "product 90" for the 5 m tile.

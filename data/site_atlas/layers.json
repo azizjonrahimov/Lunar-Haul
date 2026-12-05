@@ -107,5 +107,45 @@
   }
  },
  "seconds": 26.7,
- "peak_mb": 399.6
+ "peak_mb": 399.6,
+ "light": {
+  "note": "the same pixels and encoding as the files above, regrouped so the page can load less: the five channels it draws are in the first two files (the third holds the other slope limits)",
+  "files": {
+   "light_flat8_sun_earth.png": {
+    "channels": [
+     "flat_8",
+     "sun",
+     "earth"
+    ],
+    "full_scale": 100,
+    "unit": "%: flat ground below 8 deg within 1 km; long-term Sun; long-term Earth",
+    "bytes": 1210783,
+    "sha256": "6f398e1af93566cf"
+   },
+   "light_relief_mask.png": {
+    "channels": [
+     "hillshade",
+     "has_data"
+    ],
+    "full_scale": [
+     1,
+     1
+    ],
+    "unit": "grey = hillshade (0 = no data, else (v - 1) / 254); alpha = 255 where the pixel has data",
+    "bytes": 542198,
+    "sha256": "3c4f7ef1abca9a3a"
+   },
+   "light_flat_5_10_15.png": {
+    "channels": [
+     "flat_5",
+     "flat_10",
+     "flat_15"
+    ],
+    "full_scale": 100,
+    "unit": "%: flat ground below 5 / 10 / 15 deg within 1 km",
+    "bytes": 1266527,
+    "sha256": "4ae23f3000b90b03"
+   }
+  }
+ }
 }

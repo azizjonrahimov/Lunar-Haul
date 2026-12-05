@@ -12737,3 +12737,142 @@ seed-1 check (e50_m1) at that code and stamp once. Until then nothing is stamped
 **Budget**: `simulators/landing` CSS goes from 10 to 16.3 kB (measured 13.0 + 25 %), as you asked in your F-89 review. JS stays at 130 (measured 123.8).
 **Servers**: none of mine. Tab parked at about:blank.
 **What I need from BACKEND**: nothing. **Questions for LEAD**: none. The Simulators hub already has no page of its own; its old addresses go to the Landing Simulator.
+
+## B-133 CUT 2 DONE 01:44 (E67: twelve checks, the 5 m values, the disc sweep, both tables, the results file)
+**Files changed (mine):** `tools/site_atlas/checks.py` (new: fix, fine, sweep, trace, sample, horizons, published, inout,
+results), `tools/site_atlas/published_points.json` (new: the values the checks compare with, each with its source),
+`tools/site_atlas/atlas.py` (far-field model, ground-level and 2 m variants, hours to sunset, the two tables, the lighter
+map files, page-ready lists), `tools/site_atlas/sites_src.json` (`what` in plain words, `what_detail`, the IM-2 point's
+name), `tests/test_site_atlas.py` (7 more tests, 14 in all).
+**Generated for LEAD to commit:** `results/E67_site_atlas.json` (new, 127 kB), `data/site_atlas/`: `sites.json`,
+`layers.json`, `README.md`, `when/*.json` rebuilt; new `points_detail.json`, `light_flat8_sun_earth.png`,
+`light_relief_mask.png`, `light_flat_5_10_15.png`. My part of the folder is 7.6 MB (4.6 MB before; the other 9.6 MB in
+`data/site_atlas/global/` is B-136's).
+**Downloaded once** into `.cache/site_atlas/pgda/` (whole files, one at a time, 6 s apart; checksums in the code):
+`LDEM_60S_240MPP_ADJ.TIF` (219 MB), nine 5 m slope tiles `<tile>_final_adj_5mpp_slp.tif` (Site01, Haworth, Site06, DM2,
+Site04, Site07, DM1, LM7, SL2; 41 to 142 MB each), `AVGVISIB_65S_240M_201608_EARTH.TIF` (23 MB).
+
+**How to test:** `.venv/Scripts/python -m pytest tests/test_site_atlas.py tests/test_global_atlas.py -q -p no:cacheprovider`
+(34 passed). The full suite (`pytest tests`) takes over ten minutes on this machine and was still
+running when this was written; its result follows below as an addendum. A first partial run stopped at one failure
+that is not in my files (question 4).
+To rebuild, in this order (each a few seconds unless noted): `python tools/site_atlas/checks.py fix` (writes the
+tolerances into the results file; never rewrites them), `atlas.py when` (27 s, peak 574 MB), `atlas.py robust`,
+`checks.py fine`, `sweep`, `trace`, `sample` (191 s, peak 573 MB), `horizons` (two web requests to JPL, cached),
+`published`, `inout`, `results`, then `atlas.py pack`. `results` refuses to run if a tolerance in the code differs
+from the one fixed in the file.
+
+**The twelve checks** (nine asked for; 1b, 2b and 10 added). Tolerances were written into the results file at 01:16
+on 5 Dec, before the steps marked "blind" ran. Four were not blind and say so in the file: 5, 8 and 9 (values seen in
+cut 1) and 1 / 2 (I printed the six values in the rebuild before writing the tolerance down; 1b / 2b are the fair
+versions and were fixed before any random point was computed).
+| # | What | Tolerance | Result | |
+|---|---|---|---|---|
+| 1 | Sun: our skyline count (ground level, any part of the disc) against the map, six named points | each within 5 points, mean within 3 | mean 6.3, worst 15.4 (Connecting Ridge 55.4 against 70.9) | **fails** |
+| 2 | Earth: the same | the same | mean 3.9, worst 10.5 (Haworth 49.9 against 60.4) | **fails** |
+| 1b | Sun at 500 random points, 83.5 S to the pole | r >= 0.97, bias within 3, mean difference within 4 | r 0.9959, bias -0.28, mean 0.65 (reference tool: 0.9965, +0.72, 0.80) | passes |
+| 2b | Earth at the same 500 points | the same | r 0.9851, bias -1.59, mean 2.49 (reference: 0.9965, +0.99, 1.20) | passes |
+| 3 | Sun and Earth direction against JPL Horizons, 4 epochs, Connecting Ridge point | 0.001 deg | 0.0000007 deg | passes |
+| 4 | 5 m slope at the 20 best points of Peña-Asensio et al. (six tiles), which the paper chose as under 5 deg | 18 of 20 under 5 deg | 20 of 20 (largest 4.72 deg) | passes |
+| 5 | Height at the IM-1 position against the published 2,579 m | 20 m | 2,592 m (+13 m) | passes |
+| 6 | The IM-1 pin: round trip, web pixel, and the height test failing at mirrored positions | see file | round trip exact; 344 m from its pixel centre; the four wrong positions are 589 to 6,479 m off in height | passes |
+| 7 | Score inside NASA's regions against outside (equal weights, 8 deg) | AUC >= 0.55 | **AUC 0.46**: inside scores lower (median 31.5 against 34.6) | **fails** |
+| 8 | 80 m slope at the IM-1 position against the published 12 deg | 2.5 deg | 11.2 deg (mean within 100 m: 12.0) | passes |
+| 9 | Our five points against the reference's Table 4 | flat within 2, Sun and Earth within 0.5, score within 1 | Sun and Earth equal to 0.1 at all five; flat within 0.7 at four; Haworth flat 75.6 against 78.9 | **fails** (Haworth) |
+| 10 | Earth map against the numbers printed by Peña-Asensio et al. at 20 points | (a) 240 m pixel equal at 17 of 20; (b) our 120 m reading within 2.5 points at 18 of 20 | (a) equal at 3 (the zeros); (b) 20 of 20, mean 0.61, worst 1.93, r 0.999 | **fails** on (a) |
+Seven pass, five fail. Nothing was tuned. What each failure means:
+- **1 and 2 (named points).** The named points sit on crests and rims, where the answer depends on the height above
+  the ground more than on anything else. Our base: 64.9 % of hours with Sun at ground level, 90.7 % at 2 m, 92.0 % at
+  2.5 m; the map says 73.4 %. Connecting Ridge: 55.4 / 72.7 / 74.3 against 70.9. Haworth: 34.9 / 43.9 / 45.7 against
+  41.4. Our ground-level skyline is on the 80 m model, the map's on a coarser one, so on a crest the two "ground
+  levels" are not the same surface. At random points the same method agrees with the map (1b, 2b). So: the maps and
+  our counts agree in general, and at a crest no single number is right without saying the height. This goes on the
+  page as a caution (README).
+- **7.** NASA's regions are rough ground: median flat share 9.5 % inside against 49.4 % outside, while Sun and Earth
+  are higher inside (30 against 24, 39 against 24). With eight regions the score is lower inside. The ninth, Mons
+  Mouton Plateau, is more than half of the nine regions' area by the figures in note 13 and has the highest Earth
+  share of the nine there; it counts as
+  "outside" here because its grid is the one behind the captcha. The check cannot be settled until that file is in
+  hand. I did not look for a way round it.
+- **9 (Haworth flat 75.6 against 78.9): traced, as you asked.** Not the disc edge rule, not the slope product (it is
+  the 3 x 3 Horn slope of the 80 m heights to 0.0004 deg), not the centre's interpolation. The reference publishes
+  two values per point: one from a 40 m lattice with bilinear slope, one from "all pixels". Ours on its lattice rule
+  gives its lattice values at all five points (75.27 against 75.3, 44.16 / 44.2, 35.49 / 35.5, 42.68 / 42.7, 100 /
+  100): the data and the map coordinates agree. Its "all pixels" values, flat share and mean slope alike, come out
+  to rounding at all five points if the 80 m grid is read half a pixel off in both axes (a pixel's coordinates
+  taken at its upper-left corner instead of its centre): 78.86 against 78.9, 45.23 / 45.2, 35.04 / 35.0, 43.51 /
+  43.5, 100 / 100; mean slope 4.812 / 4.81, 9.115 / 9.11, 9.777 / 9.78, 8.337 / 8.34, 3.313 / 3.31. I cannot see
+  its code, so I say only that this offset reproduces its table; ours keeps the pixel-centre rule. At Haworth the
+  flat share changes by up to 4 points for a 40 m move of the centre, which is why this point shows it.
+- **10 (a).** The paper's digital numbers are not the nearest pixels of `AVGVISIB_65S_240M_201608_EARTH`: no
+  non-zero printed value occurs within four pixels of its point. The paper used another edition or a resampled
+  copy; I did not look for it. Our 120 m reading agrees with the printed values to 0.61 points on average.
+
+**Other results.**
+- **Far field (your point 3).** Cut 1 stopped a sight line at the 80 m grid's edge. Now the 240 m model carries on
+  to 250 km. It raises no skyline bearing at any of the six points (Nobile Rim 2, 150.5 km from the edge, included):
+  at 150 km the Moon's curve has already dropped 6.5 km. Every hourly share is unchanged to 0.001 points.
+- **5 m against 80 m flat ground** (below 8 deg, within 1 km; `flat_5m` per point): Haworth 72.8 against 75.6;
+  Connecting Ridge 39.2 / 44.5; Nobile Rim 1 35.0 / 34.5; Nobile Rim 2 41.2 / 43.0; our base 46.6 / 54.5; IM-2
+  point: no 5 m tile ("80 m only"). Below 5 deg at 5 m: 51.7, 22.4, 14.5, 17.7, 22.9 %. The 5 m map shows a little
+  less flat ground; it is itself about 90 % interpolated (Barker et al. 2021).
+- **Disc sweep, 1 to 5 km**: the order of the five points is the same at every radius. Scores at 1 / 2 / 5 km:
+  IM-2 point 81.5 / 76.1 / 75.0; Haworth 60.8 / 57.3 / 56.9; Connecting Ridge 56.5 / 49.6 / 53.7; Nobile Rim 1 51.1 /
+  43.3 / 41.6; Nobile Rim 2 37.5 / 26.3 / 26.1; our base 59.8 / 49.8 / 52.4. Histograms within 1 and 2 km are in
+  `points_detail.json`.
+- **Both tables.** All five: IM-2 point 81.5 (first in 83.4 % of scenarios), Haworth 60.8 (0.0 %), Connecting Ridge
+  56.5 (15.9 %), Nobile Rim 1 51.2 (0.7 %), Nobile Rim 2 37.5 (0.0 %). Confirmed only (two points: the IM-2 point
+  and Nobile Rim 2): 81.5 against 37.5, the first in 100 %. Our base (59.8) is a separate row in neither table.
+- **Hours to sunset / Earthset from 14 Nov 2026 00:00 UTC** (`when.at_start`): e.g. Connecting Ridge: Sun up, sets
+  in 1,955 h; Earth down, rises in 61 h.
+- **Product numbers (your point 1).** The note is right: the 5 m tiles are product 78 (Barker et al. 2021), the 80 m
+  and 240 m models and the 80 m slope are product 90 (Barker et al. 2023), the long-term maps product 69. Our terrain
+  pack already credits 78 (`data/terrain/connecting_ridge/meta.json`, `lunarsim/terrain.py`,
+  `experiments/phase3/build_terrain.py`, `site/verify/refs.json`, paper v3). Wrong for the 5 m tile: `paper/atc/PREREG7.md`
+  line 23 (already corrected by its section 10.1), `paper/p1/SOURCE_AUDIT.md` line 33 (quotes it),
+  `site/.terrain-dev/meta.json` and `site/scripts/make_dev_terrain.py` (url `products/90` for the Site01 tile:
+  FRONTEND's). My own `atlas.py` docstring said "product 81" for the 80 m model: corrected to 90. I found no "product
+  90" in `README.md`, `site/src` or `tools/illumination`.
+- **The IM-2 point (your point 4).** Renamed "IM-2 landing position (Mons Mouton Plateau region)"; the id stays
+  `mons_mouton`; `reference_name` keeps "Mons Mouton" for the comparison table. I could check only half of the
+  statement: the point is outside the USGS grid of the region called Mons Mouton (`in_regions` is empty). That it is
+  inside Mons Mouton Plateau rests on the reference tool's outline; the file says so.
+
+**Where note 13 and what I found differ:** (a) "the 240 m map's nearest pixel should return the printed number
+exactly": it does not (check 10); (b) "about 491 pixels" within 1 km: 487 to 493 by point; (c) the 250 km reach
+running off the grid is true and changes nothing; (d) the wrong product credit is in four files, not in the README or
+the site's credits. The rest I checked agrees: the tile table (the four tiles whose headers I printed have the extents listed),
+Table 3 of Peña-Asensio et al. (read by me in the arXiv full text), the reference's lattice values.
+
+**API / format changes FRONTEND must know** (all additions; nothing removed; details in `data/site_atlas/README.md`):
+- `sites.json` points: `what` is now one plain sentence, `what_detail` the exact wording; `short_name`,
+  `reference_name`, `confirmed`, `in_regions[]`, `flat_5m`, `flat_by_radius_km`, `when.at_start`. The point
+  `mons_mouton` has a new `name`.
+- `sites.json`: `tables {all_five, confirmed_only, not_confirmed}`, `regions_table[]` (ordered, with `first_pct`,
+  `top3_pct`, `median_rank`, `worst_rank`), `checks[]` (`id, title, plain, tolerance, set, run, pass`),
+  `checks_summary`. Five checks fail: please show them as they are.
+- `layers.json` `light.files`: `light_flat8_sun_earth.png` (1.18 MB) + `light_relief_mask.png` (0.53 MB) are the
+  five channels the page draws (1.7 MB against 3.4 MB); `light_flat_5_10_15.png` (1.24 MB) holds the other slope
+  limits. Same pixels and encoding as the cut-1 files (tested). `site/scripts/prepare-data.mjs` copies the whole
+  folder: once the page reads the light files, filter out the three cut-1 map PNGs (keep `height_u16.png`), or the
+  page data grows by 2.9 MB.
+- `when/<id>.json`: `share_pct` has more rules (`*_0m`, `*_any_part_2m`, `*_80m_grid_only`), plus `at_start`,
+  `far_field`. `points_detail.json` is new (disc sweep, histograms, 5 m values).
+**For B-136 (the whole-Moon files):** only additions to `sites.json` and `when/*.json`; one point's `name` changed.
+`tests/test_global_atlas.py` still passes.
+
+**Not done, and why:** the ninth region and NASA's own outlines (the two files behind the captcha; names and page
+sent earlier); the three unconfirmed positions (sources refused the browser); the 5 m near field in the hourly
+skylines (80 m only; at our base the earlier 5 m tool gave 89.3 % for 2028 to 2031 against 88.8 % here for 2026 to
+2027); 5 m values for whole regions; the 2022 list of 13 regions (no primary source for outlines found); part 6
+(logistics terms: after E60 / E61). The scene packages have no README file: the undriven ISRU - PSR edge is stated in
+each package's own `roads.note` and `engine_path`, so I changed no code for your B-134 answer 2 (it would move the
+stamp).
+
+**Questions for LEAD:** (1) Check 7 fails with eight regions; rerun when the owner has the ninth grid, and leave the
+failure in the file until then: agreed? (2) The page caution about height on a crest (checks 1 and 2): do you want
+the page's "when" numbers to stay at 2.5 m (our assumption everywhere else) with the ground-level figure beside
+them? Both are in the files. (3) After FRONTEND moves to the light files, shall `atlas.py layers` stop writing the
+three cut-1 map PNGs (2.9 MB of duplicate pixels in the repo)? B-136 writes files of the same names for its own
+folders, so it would be told. (4) Not mine: `tests/test_ci_budgets.py` fails on `simulators/landing/index.html`
+(css 13.0 kB gzip against a budget of 10): FRONTEND's stylesheet in progress.

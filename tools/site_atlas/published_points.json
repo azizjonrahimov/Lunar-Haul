@@ -1,0 +1,60 @@
+{
+ "note": "Published values the E67 checks compare against. Each block names its source and how it was read. Nothing here comes from another tool's data files except the block 'reference_tool', which quotes a few of its published figures for comparison only.",
+ "pena_asensio_table3": {
+  "cited": "Peña-Asensio, E., Neira-Acosta, A.-S., Sánchez-Lozano, J. M., 2025, Evaluating potential landing sites for the Artemis III mission using a multi-criteria decision making approach, Acta Astronautica 226, 469-478; arXiv:2406.19863v2, Table 3 ('Ranking of the 20 best locations according to the TOPSIS methodology')",
+  "url": "https://arxiv.org/html/2406.19863v2",
+  "read": "full text (HTML, version 2) opened by BACKEND with the gstack browser on 5 Dec 2026; the 20 rows below are the table as shown there",
+  "columns": "id, region (the paper's tile name), latitude S (deg, min, sec), longitude (deg, min, sec, E or W; the paper prints 'O' for west on row 726), C4 = Earth visibility as the digital number of the 240 m map (percent = DN x 0.004)",
+  "slope_rule": "the paper keeps only ground whose 5 m slope is under 5 deg with 'a safety margin of at least 100 m up to a pixel with a slope greater than 5 deg' (5 m LOLA site models, PGDA product 78); points were then taken on a 50 m grid",
+  "tile_of_region": {"DM2": "DM2", "DM1": "DM1", "Site04": "Site04", "Site07": "Site07", "LM7": "LM7", "SL2": "SL2"},
+  "rows": [
+   [358, "DM2", [84, 12, 5.61], [60, 41, 59.61, "E"], 8315],
+   [356, "DM2", [84, 12, 2.71], [60, 41, 8.51, "E"], 7746],
+   [357, "DM2", [84, 11, 57.55], [60, 41, 37.19, "E"], 7746],
+   [354, "DM2", [84, 11, 59.82], [60, 40, 17.42, "E"], 7746],
+   [350, "DM2", [84, 11, 56.91], [60, 39, 26.35, "E"], 7016],
+   [355, "DM2", [84, 11, 54.65], [60, 40, 46.11, "E"], 7746],
+   [352, "DM2", [84, 11, 46.59], [60, 40, 23.74, "E"], 6935],
+   [351, "DM2", [84, 11, 51.75], [60, 39, 55.05, "E"], 7016],
+   [353, "DM2", [84, 11, 41.43], [60, 40, 52.41, "E"], 6935],
+   [1121, "DM1", [84, 11, 30.63], [67, 13, 44.55, "E"], 13506],
+   [1122, "DM1", [84, 11, 30.78], [67, 13, 10.37, "E"], 13506],
+   [995, "DM2", [84, 5, 2.79], [55, 33, 15.48, "E"], 0],
+   [661, "Site04", [89, 57, 33.08], [135, 49, 6.44, "E"], 0],
+   [998, "DM2", [84, 2, 16.50], [56, 50, 50.63, "E"], 13587],
+   [1223, "Site07", [89, 0, 18.22], [125, 18, 33.49, "E"], 12997],
+   [744, "LM7", [88, 5, 13.01], [98, 21, 19.76, "E"], 9121],
+   [1043, "DM2", [83, 46, 3.73], [56, 39, 32.63, "E"], 12981],
+   [657, "Site04", [89, 55, 18.86], [78, 44, 15.06, "E"], 0],
+   [726, "SL2", [88, 30, 56.38], [61, 10, 2.35, "W"], 14271],
+   [1005, "Site07", [89, 0, 42.35], [131, 16, 44.46, "E"], 10233]
+  ]
+ },
+ "im1": {
+  "cited": "LROC featured image 1360, 'Intuitive Machines IM-1 On The Moon!' (M. Robinson, 26 February 2024)",
+  "url": "https://lroc.im-ldi.com/images/1360",
+  "quote": "Odysseus came to rest at 80.13°S, 1.44°E, 2579 m elevation, within a degraded one-kilometer diameter crater where the local terrain is sloped at a sporty 12°",
+  "read": "page opened by BACKEND with the gstack browser on 4 Dec 2026",
+  "lat": -80.13, "lon": 1.44, "elevation_m": 2579, "slope_deg": 12
+ },
+ "reference_tool": {
+  "cited": "A. Duyar, NEURON Lunar Navigator (NASA Space Apps Challenge 2026): its paper's Table 4 and its published result files, as read by LEAD's readers into research notes 12 (section 2.1) and 13 (section 4.1). Quoted for comparison only; no file of that tool is used by any calculation here.",
+  "table4": {
+   "mons_mouton": {"flat": 100.0, "sun": 46.5, "earth": 91.8, "score": 81},
+   "haworth": {"flat": 78.9, "sun": 41.4, "earth": 60.4, "score": 62},
+   "connecting_ridge": {"flat": 45.2, "sun": 70.9, "earth": 58.1, "score": 57},
+   "nobile_rim_1": {"flat": 35.0, "sun": 66.5, "earth": 57.9, "score": 51},
+   "nobile_rim_2": {"flat": 43.5, "sun": 34.6, "earth": 32.9, "score": 38}
+  },
+  "other_values": {
+   "what": "per point: slope at the point (deg, bilinear), mean slope within 1 km by its 40 m lattice and by all pixels (deg), flat below 8 deg by lattice and by all pixels (%), ground height (m); and its own skyline counts for 2026 to 2030 (% of hours): Sun centre, Sun any part, Earth centre, Earth any part",
+   "connecting_ridge": {"slope_at_point": 2.94, "mean_slope": [9.33, 9.11], "flat8": [44.2, 45.2], "height_m": 1944.4, "counts": [69.61, 74.44, 54.22, 58.79]},
+   "haworth": {"slope_at_point": 2.42, "mean_slope": [5.09, 4.81], "flat8": [75.3, 78.9], "height_m": 1810.7, "counts": [41.51, 44.61, 58.86, 63.64]},
+   "nobile_rim_1": {"slope_at_point": 3.68, "mean_slope": [9.65, 9.78], "flat8": [35.5, 35.0], "height_m": 6119.0, "counts": [77.27, 80.58, 60.83, 65.71]},
+   "nobile_rim_2": {"slope_at_point": 2.79, "mean_slope": [8.38, 8.34], "flat8": [42.7, 43.5], "height_m": 1122.0, "counts": [32.89, 34.20, 27.59, 33.29]},
+   "mons_mouton": {"slope_at_point": 2.21, "mean_slope": [3.24, 3.31], "flat8": [100.0, 100.0], "height_m": 5321.5, "counts": [45.19, 46.90, 81.75, 94.23]}
+  },
+  "check7": {"what": "its check 7: hours with any part of the disc above its own skyline, 2026 to 2030, against the long-term maps at 1,500 random points, 83.5 to 90 S, 2 m height", "sun": {"r": 0.9965, "mean_abs_diff": 0.80, "bias": 0.72}, "earth": {"r": 0.9965, "mean_abs_diff": 1.20, "bias": 0.99}},
+  "check5": {"what": "its check 5: equal-weight score of 1.5 km cells inside NASA's nine regions against outside, 82.86 to 88.66 S", "auc": 0.60, "median_inside": 41.7, "median_outside": 34.4}
+ }
+}

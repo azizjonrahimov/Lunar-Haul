@@ -1,14 +1,426 @@
 {
- "task": "B-133 / E67, cut 1",
- "made": "2026-12-04",
+ "task": "B-133 / E67, cut 2",
+ "made": "2026-12-05",
+ "tables": {
+  "all_five": {
+   "what": "the five published points, whether or not we could confirm each position at its primary source",
+   "points": [
+    "mons_mouton",
+    "haworth",
+    "connecting_ridge",
+    "nobile_rim_1",
+    "nobile_rim_2"
+   ],
+   "ranking_default": [
+    "mons_mouton",
+    "haworth",
+    "connecting_ridge",
+    "nobile_rim_1",
+    "nobile_rim_2"
+   ],
+   "score_default": {
+    "mons_mouton": 81.5,
+    "haworth": 60.8,
+    "connecting_ridge": 56.5,
+    "nobile_rim_1": 51.2,
+    "nobile_rim_2": 37.5
+   },
+   "robustness": {
+    "scenarios": 40000,
+    "weightings": 10000,
+    "limits_deg": [
+     5.0,
+     8.0,
+     10.0,
+     15.0
+    ],
+    "seed": 67,
+    "rank_probability": {
+     "mons_mouton": [
+      0.8341,
+      0.0341,
+      0.1318,
+      0.0,
+      0.0
+     ],
+     "haworth": [
+      0.0,
+      0.5063,
+      0.0682,
+      0.4255,
+      0.0
+     ],
+     "connecting_ridge": [
+      0.159,
+      0.2957,
+      0.3447,
+      0.1557,
+      0.0449
+     ],
+     "nobile_rim_1": [
+      0.0069,
+      0.1639,
+      0.4284,
+      0.3811,
+      0.0198
+     ],
+     "nobile_rim_2": [
+      0.0,
+      0.0,
+      0.027,
+      0.0377,
+      0.9353
+     ]
+    },
+    "first_by_limit": {
+     "5": {
+      "mons_mouton": 0.8813,
+      "haworth": 0.0,
+      "connecting_ridge": 0.1187,
+      "nobile_rim_1": 0.0,
+      "nobile_rim_2": 0.0
+     },
+     "8": {
+      "mons_mouton": 0.8708,
+      "haworth": 0.0,
+      "connecting_ridge": 0.1292,
+      "nobile_rim_1": 0.0,
+      "nobile_rim_2": 0.0
+     },
+     "10": {
+      "mons_mouton": 0.8521,
+      "haworth": 0.0,
+      "connecting_ridge": 0.1479,
+      "nobile_rim_1": 0.0,
+      "nobile_rim_2": 0.0
+     },
+     "15": {
+      "mons_mouton": 0.7322,
+      "haworth": 0.0,
+      "connecting_ridge": 0.2403,
+      "nobile_rim_1": 0.0275,
+      "nobile_rim_2": 0.0
+     }
+    },
+    "worst_rank": {
+     "mons_mouton": 3,
+     "haworth": 4,
+     "connecting_ridge": 5,
+     "nobile_rim_1": 5,
+     "nobile_rim_2": 5
+    }
+   }
+  },
+  "confirmed_only": {
+   "what": "only the points whose position we read ourselves in its primary source",
+   "points": [
+    "mons_mouton",
+    "nobile_rim_2"
+   ],
+   "ranking_default": [
+    "mons_mouton",
+    "nobile_rim_2"
+   ],
+   "score_default": {
+    "mons_mouton": 81.5,
+    "nobile_rim_2": 37.5
+   },
+   "robustness": {
+    "scenarios": 40000,
+    "weightings": 10000,
+    "limits_deg": [
+     5.0,
+     8.0,
+     10.0,
+     15.0
+    ],
+    "seed": 67,
+    "rank_probability": {
+     "mons_mouton": [
+      1.0,
+      0.0
+     ],
+     "nobile_rim_2": [
+      0.0,
+      1.0
+     ]
+    },
+    "first_by_limit": {
+     "5": {
+      "mons_mouton": 1.0,
+      "nobile_rim_2": 0.0
+     },
+     "8": {
+      "mons_mouton": 1.0,
+      "nobile_rim_2": 0.0
+     },
+     "10": {
+      "mons_mouton": 1.0,
+      "nobile_rim_2": 0.0
+     },
+     "15": {
+      "mons_mouton": 1.0,
+      "nobile_rim_2": 0.0
+     }
+    },
+    "worst_rank": {
+     "mons_mouton": 1,
+     "nobile_rim_2": 2
+    }
+   }
+  },
+  "not_confirmed": [
+   "haworth",
+   "connecting_ridge",
+   "nobile_rim_1"
+  ],
+  "note": "Our own base is not ranked in either table; it is a separate row."
+ },
+ "regions_table": [
+  {
+   "id": "slater_plain",
+   "name": "Slater Plain",
+   "score": 34.2,
+   "flat": 47.7,
+   "sun": 24.3,
+   "earth": 25.9,
+   "best_cell_score": 67.9,
+   "first_pct": 33.2,
+   "top3_pct": 42.6,
+   "median_rank": 5,
+   "worst_rank": 8
+  },
+  {
+   "id": "mons_mouton",
+   "name": "Mons Mouton",
+   "score": 34.1,
+   "flat": 29.6,
+   "sun": 28.0,
+   "earth": 46.3,
+   "best_cell_score": 73.4,
+   "first_pct": 18.2,
+   "top3_pct": 71.0,
+   "median_rank": 3,
+   "worst_rank": 6
+  },
+  {
+   "id": "haworth",
+   "name": "Haworth",
+   "score": 32.9,
+   "flat": 35.7,
+   "sun": 24.3,
+   "earth": 37.9,
+   "best_cell_score": 71.2,
+   "first_pct": 3.3,
+   "top3_pct": 42.9,
+   "median_rank": 4,
+   "worst_rank": 8
+  },
+  {
+   "id": "nobile_rim_2",
+   "name": "Nobile Rim 2",
+   "score": 32.6,
+   "flat": 34.9,
+   "sun": 26.6,
+   "earth": 35.5,
+   "best_cell_score": 77.5,
+   "first_pct": 0.0,
+   "top3_pct": 21.6,
+   "median_rank": 5,
+   "worst_rank": 6
+  },
+  {
+   "id": "de_gerlache_rim_2",
+   "name": "de Gerlache Rim 2",
+   "score": 31.6,
+   "flat": 22.9,
+   "sun": 32.3,
+   "earth": 42.5,
+   "best_cell_score": 65.8,
+   "first_pct": 5.2,
+   "top3_pct": 63.7,
+   "median_rank": 3,
+   "worst_rank": 6
+  },
+  {
+   "id": "malapert_massif",
+   "name": "Malapert Massif",
+   "score": 30.1,
+   "flat": 11.2,
+   "sun": 35.2,
+   "earth": 50.1,
+   "best_cell_score": 75.1,
+   "first_pct": 40.1,
+   "top3_pct": 52.9,
+   "median_rank": 3,
+   "worst_rank": 7
+  },
+  {
+   "id": "peak_near_cabeus_b",
+   "name": "Peak near Cabeus B",
+   "score": 23.4,
+   "flat": 4.2,
+   "sun": 31.5,
+   "earth": 40.9,
+   "best_cell_score": 67.2,
+   "first_pct": 0.0,
+   "top3_pct": 5.4,
+   "median_rank": 7,
+   "worst_rank": 8
+  },
+  {
+   "id": "nobile_rim_1",
+   "name": "Nobile Rim 1",
+   "score": 21.6,
+   "flat": 15.4,
+   "sun": 28.9,
+   "earth": 22.7,
+   "best_cell_score": 77.1,
+   "first_pct": 0.0,
+   "top3_pct": 0.0,
+   "median_rank": 8,
+   "worst_rank": 8
+  }
+ ],
+ "checks": [
+  {
+   "id": "1_sun_named",
+   "title": "Sunlight at the named points: our skylines against the long-term map",
+   "plain": "At the six named points we counted the hours of sunlight ourselves, from ground level, and compared with NASA's long-term map.",
+   "tolerance": "each point within 5 percentage points; mean absolute difference at most 3",
+   "set": "written after the six values were printed in the rebuild of the hourly series (5 Dec); not a blind tolerance. The fair test is check 1b.",
+   "run": true,
+   "pass": false
+  },
+  {
+   "id": "2_earth_named",
+   "title": "Earth in view at the named points: our skylines against the long-term map",
+   "plain": "The same for hours with the Earth in view.",
+   "tolerance": "each point within 5 percentage points; mean absolute difference at most 3",
+   "set": "as check 1: seen first; the fair test is check 2b",
+   "run": true,
+   "pass": false
+  },
+  {
+   "id": "1b_sun_sample",
+   "title": "Sunlight at 500 random points: our skylines against the long-term map",
+   "plain": "The same sunlight comparison at 500 points picked at random round the pole.",
+   "tolerance": "Pearson r at least 0.97, absolute bias at most 3 points, mean absolute difference at most 4 points",
+   "set": "written before the comparison was run (after the six named points had been seen; no random point had been computed)",
+   "run": true,
+   "pass": true
+  },
+  {
+   "id": "2b_earth_sample",
+   "title": "Earth in view at 500 random points: our skylines against the long-term map",
+   "plain": "The same Earth-in-view comparison at the 500 random points.",
+   "tolerance": "Pearson r at least 0.97, absolute bias at most 3 points, mean absolute difference at most 4 points",
+   "set": "written before the comparison was run (as 1b)",
+   "run": true,
+   "pass": true
+  },
+  {
+   "id": "3_horizons",
+   "title": "Where the Sun and the Earth stand in the sky: ours against JPL Horizons",
+   "plain": "Where the Sun and the Earth stand in the sky, ours against NASA JPL's Horizons service.",
+   "tolerance": "every difference in elevation and in azimuth x cos(elevation) at most 0.001 deg",
+   "set": "written before the comparison was run (an earlier check of Earth alone at our base, January 2028, agreed to 0.000001 deg)",
+   "run": true,
+   "pass": true
+  },
+  {
+   "id": "4_published_slope",
+   "title": "Published slopes: the 20 best points of Pe\u00f1a-Asensio et al. lie on ground under 5 degrees",
+   "plain": "Twenty spots a published study chose as gentle ground: is the ground gentle there on the 5 m maps we read?",
+   "tolerance": "the slope at the point is under 5.0 deg at no fewer than 18 of the 20 points (two may fail: the paper took its points on a 50 m grid and prints coordinates to 0.01 arc second)",
+   "set": "written before the comparison was run",
+   "run": true,
+   "pass": true
+  },
+  {
+   "id": "5_height",
+   "title": "A published height: the IM-1 landing position",
+   "plain": "The height of the ground where the IM-1 lander stands, ours against the published figure.",
+   "tolerance": "within 20 m (one 80 m pixel on a 12 deg slope is 17 m of height)",
+   "set": "written after the value was seen in cut 1 (4 Dec); not a blind tolerance: 2,592 m, 13 m high",
+   "run": true,
+   "pass": true
+  },
+  {
+   "id": "6_pin",
+   "title": "A pin on the map: the IM-1 landing position",
+   "plain": "Does the IM-1 pin sit in the right place on our map?",
+   "tolerance": "(a) under 0.000001 deg; (b) at most 566 m (half the diagonal of an 800 m pixel); (c) each of the four wrong positions more than 100 m off the published height",
+   "set": "written before the comparison was run for (b) and (c); (a) is arithmetic",
+   "run": true,
+   "pass": true
+  },
+  {
+   "id": "7_inside_outside",
+   "title": "The score inside NASA's regions against outside",
+   "plain": "Does ground inside NASA's candidate regions score higher than ground outside them?",
+   "tolerance": "area under the curve at least 0.55 (the reference tool reports 0.60 with all nine regions)",
+   "set": "written before the comparison was run",
+   "run": true,
+   "pass": false
+  },
+  {
+   "id": "8_landing_slope",
+   "title": "Slope where IM-1 and IM-2 came down",
+   "plain": "The slope of the ground where the IM-1 lander stands, ours against the published figure.",
+   "tolerance": "within 2.5 deg (the upper end of the slope error Barker et al. 2021 give for the 5 m maps)",
+   "set": "written after the value was seen in cut 1 (4 Dec); not a blind tolerance: 11.2 deg",
+   "run": true,
+   "pass": true
+  },
+  {
+   "id": "9_table4",
+   "title": "Our five points beside the reference tool's table",
+   "plain": "Our numbers for the five points beside those of the published tool that inspired this page.",
+   "tolerance": "reported, each difference listed; called 'agrees' where flat is within 2 points, Sun and Earth within 0.5 and the score within 1",
+   "set": "written after the value was seen in cut 1 (4 Dec); not a blind tolerance",
+   "run": true,
+   "pass": false
+  },
+  {
+   "id": "10_earth_map_published",
+   "title": "The Earth map against the numbers printed by Pe\u00f1a-Asensio et al.",
+   "plain": "The Earth-in-view map against the numbers a published study printed for twenty spots.",
+   "tolerance": "(a) the nearest pixel equals the printed number at no fewer than 17 of 20 points; (b) within 2.5 points at no fewer than 18 of 20",
+   "set": "written before the comparison was run",
+   "run": true,
+   "pass": false
+  }
+ ],
+ "checks_file": "results/E67_site_atlas.json",
+ "checks_summary": {
+  "passed": [
+   "1b_sun_sample",
+   "2b_earth_sample",
+   "3_horizons",
+   "4_published_slope",
+   "5_height",
+   "6_pin",
+   "8_landing_slope"
+  ],
+  "failed": [
+   "1_sun_named",
+   "2_earth_named",
+   "7_inside_outside",
+   "9_table4",
+   "10_earth_map_published"
+  ]
+ },
  "definitions": {
   "flat": "share (%) of the 80 m slope pixels (LDSM_80S_80MPP_ADJ) whose centre lies within 1,000 m of the point with slope below the limit (5, 8, 10 or 15 deg; default 8). flat_2km: the same within 2,000 m.",
   "sun": "long-term average visibility of the Sun (% of time steps with any part of the disc visible), AVGVISIB_75S_120M_201608, Mazarico et al. 2011, bilinear at the exact coordinate",
   "earth": "the same for the Earth, AVGVISIB_75S_120M_201608_EARTH",
   "score": "S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3); default weights 4 : 3 : 3; 0 to 100. Long-term averages only.",
   "robustness": "10,000 weightings drawn uniformly on the simplex (Dirichlet(1, 1, 1), numpy default_rng(67)) x slope limits 5, 8, 10, 15 deg = 40,000 scenarios; rank_probability[k] = share of scenarios in which the point has rank k + 1 among the five published points (our own base is not ranked).",
-  "when": "hourly from start_utc for 12 mean synodic months. A body is up when its centre is above our skyline at its azimuth. Skyline: the LOLA 80 m model, every 0.5 deg, out to 250 km, seen from 2.5 m above the ground (ASSUMED height); north of 80 S the model ends and nothing blocks (this matters most for the points near 84 S). Sun and Earth: SPICE, DE440, MOON_ME, light time and aberration corrected, from the point. longest.*.cut_by_series_end marks a run that touches the start or end of the series (a lower bound).",
+  "when": "hourly from start_utc for 12 mean synodic months. A body is up when its centre is above our skyline at its azimuth. Skyline: the LOLA 80 m model, every 0.5 deg, out to 250 km, seen from 2.5 m above the ground (ASSUMED height); where a sight line leaves the 80 m grid the 240 m model carries on (it raised no bearing at any of the six points). Sun and Earth: SPICE, DE440, MOON_ME, light time and aberration corrected, from the point. longest.*.cut_by_series_end marks a run that touches the start or end of the series (a lower bound).",
   "regions": "NASA's nine candidate landing regions for Artemis III (announced 28 October 2024) as the USGS grids them: each region's value is taken over the extent of its USGS 1 km navigational grid (McClernan 2024, doi:10.5066/P1MEQ6UK), which is a rectangle of 17 to 31 km, not NASA's own outline. flat = share of all 80 m pixels in that extent below the limit; sun, earth = mean of the long-term maps at those pixels' centres; score as for a point. best_cell = the 1 km cell with the highest default score (flat within 1 km of the cell's centre). A region's mean hides its best ground: compare regions with regions and points with points, never a region's mean with a point. rank_probability is among the regions present (see regions_missing).",
+  "flat_5m": "the same share from the 5 m slope map of the LOLA site tile that covers the point (PGDA product 78, Barker et al. 2021): every 5 m pixel whose centre is within 1,000 m. About 90 % of 5 m pixels are interpolated.",
+  "at_start": "hours from start_utc until the Sun (or the Earth) sets if it is up at the start, or rises if it is not",
   "reference": "values are set beside A. Duyar, NEURON Lunar Navigator (NASA Space Apps 2026), which uses DE421, a 2 m height, 150 km reach and 1 deg azimuth steps; ours is an independent implementation from the same NASA products (research note 12). No code or data of that tool is used."
  },
  "default_limit_deg": 8.0,
@@ -33,14 +445,55 @@
  "points": [
   {
    "id": "mons_mouton",
-   "name": "Mons Mouton",
-   "what": "the measured landing position of IM-2 Athena (6 March 2025)",
+   "name": "IM-2 landing position (Mons Mouton Plateau region)",
+   "short_name": "IM-2 landing position",
+   "reference_name": "Mons Mouton",
+   "what": "Where the IM-2 Athena lander came down on 6 March 2025. It ended on its side in a small crater.",
+   "what_detail": "the landing position of IM-2 Athena (6 March 2025) as LROC measured it from orbit. The reference tool lists it as 'Mons Mouton'. It lies outside the USGS grid of the region NASA calls Mons Mouton (see in_regions); research note 13 places it in the region called Mons Mouton Plateau, whose grid we could not download, so we could not check that ourselves.",
    "lat": -84.7906,
    "lon": 29.1957,
    "xy_m": [
     77108.2,
     137993.3
    ],
+   "in_regions": [],
+   "confirmed": true,
+   "flat_5m": {
+    "tile": null,
+    "note": "80 m only: no 5 m site tile covers this point"
+   },
+   "flat_by_radius_km": {
+    "1": {
+     "5": 89.8,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "2": {
+     "5": 53.5,
+     "8": 86.6,
+     "10": 96.2,
+     "15": 100.0
+    },
+    "3": {
+     "5": 47.6,
+     "8": 84.8,
+     "10": 94.1,
+     "15": 98.2
+    },
+    "4": {
+     "5": 50.0,
+     "8": 83.7,
+     "10": 93.1,
+     "15": 98.8
+    },
+    "5": {
+     "5": 52.1,
+     "8": 83.8,
+     "10": 93.2,
+     "15": 99.1
+    }
+   },
    "source": {
     "cited": "LROC featured image 1408, 'IM-2 Athena Seen Obliquely' (NASA/GSFC/Arizona State University)",
     "url": "https://lroc.im-ldi.com/images/1408",
@@ -103,6 +556,16 @@
      "start_hour": 31,
      "cut_by_series_end": false
     },
+    "at_start": {
+     "sun": {
+      "up_at_start": false,
+      "hours_to_change": 31
+     },
+     "earth": {
+      "up_at_start": true,
+      "hours_to_change": 489
+     }
+    },
     "window": {
      "sun_pct": 52.89,
      "earth_pct": 82.37,
@@ -132,13 +595,61 @@
   {
    "id": "haworth",
    "name": "Haworth",
-   "what": "a candidate point by Haworth crater",
+   "short_name": "Haworth",
+   "reference_name": null,
+   "what": "A candidate landing spot beside Haworth crater, put forward in a 2024 conference paper.",
+   "what_detail": "a candidate point by Haworth crater (ICES-2024-211); position as transcribed by a third party, not yet read by us in the paper itself",
    "lat": -86.80555,
    "lon": 338.23425,
    "xy_m": [
     -35928.6,
     89983.9
    ],
+   "in_regions": [
+    "Haworth"
+   ],
+   "confirmed": false,
+   "flat_5m": {
+    "tile": "Haworth",
+    "5": 51.7,
+    "8": 72.8,
+    "10": 83.2,
+    "15": 97.9,
+    "mean_slope_deg": 5.92,
+    "median_slope_deg": 4.84
+   },
+   "flat_by_radius_km": {
+    "1": {
+     "5": 62.2,
+     "8": 75.6,
+     "10": 86.9,
+     "15": 100.0
+    },
+    "2": {
+     "5": 49.9,
+     "8": 66.8,
+     "10": 80.0,
+     "15": 98.9
+    },
+    "3": {
+     "5": 52.5,
+     "8": 72.7,
+     "10": 83.8,
+     "15": 99.4
+    },
+    "4": {
+     "5": 40.6,
+     "8": 69.9,
+     "10": 83.8,
+     "15": 99.6
+    },
+    "5": {
+     "5": 33.4,
+     "8": 66.0,
+     "10": 84.8,
+     "15": 99.7
+    }
+   },
    "source": {
     "cited": "ICES-2024-211 (53rd International Conference on Environmental Systems, 2024)",
     "url": "https://ttu-ir.tdl.org/server/api/core/bitstreams/1602811b-0ad5-4fff-b607-c9c77c99ba2f/content",
@@ -200,6 +711,16 @@
      "start_hour": 7266,
      "cut_by_series_end": false
     },
+    "at_start": {
+     "sun": {
+      "up_at_start": false,
+      "hours_to_change": 90
+     },
+     "earth": {
+      "up_at_start": false,
+      "hours_to_change": 60
+     }
+    },
     "window": {
      "sun_pct": 59.24,
      "earth_pct": 50.92,
@@ -229,13 +750,59 @@
   {
    "id": "connecting_ridge",
    "name": "Connecting Ridge",
-   "what": "the ridge between Shackleton and de Gerlache; the site of all our other work",
+   "short_name": "Connecting Ridge",
+   "reference_name": null,
+   "what": "A spot on the ridge between Shackleton and de Gerlache craters. All our other work is set on this ridge.",
+   "what_detail": "the ridge between Shackleton and de Gerlache; the site of all our other work (Koebel et al. 2012); position as transcribed by a third party, not yet read by us in the paper itself",
    "lat": -89.466667,
    "lon": 223.333333,
    "xy_m": [
     -11098.3,
     -11763.5
    ],
+   "in_regions": [],
+   "confirmed": false,
+   "flat_5m": {
+    "tile": "Site01",
+    "5": 22.4,
+    "8": 39.2,
+    "10": 49.9,
+    "15": 78.3,
+    "mean_slope_deg": 10.13,
+    "median_slope_deg": 10.01
+   },
+   "flat_by_radius_km": {
+    "1": {
+     "5": 26.8,
+     "8": 44.5,
+     "10": 53.5,
+     "15": 84.6
+    },
+    "2": {
+     "5": 10.0,
+     "8": 27.2,
+     "10": 39.6,
+     "15": 62.6
+    },
+    "3": {
+     "5": 7.8,
+     "8": 21.9,
+     "10": 33.9,
+     "15": 62.2
+    },
+    "4": {
+     "5": 13.4,
+     "8": 34.5,
+     "10": 48.9,
+     "15": 71.8
+    },
+    "5": {
+     "5": 14.2,
+     "8": 37.4,
+     "10": 51.9,
+     "15": 76.8
+    }
+   },
    "source": {
     "cited": "Koebel, D., Bonerba, M., Behrenwaldt, D., Wieser, M., Borowy, C., Analysis of landing site attributes for future missions targeting the rim of the lunar South Pole Aitken basin, Acta Astronautica 80 (2012) 197-215, doi:10.1016/j.actaastro.2012.03.007",
     "url": "https://doi.org/10.1016/j.actaastro.2012.03.007",
@@ -297,6 +864,16 @@
      "start_hour": 7253,
      "cut_by_series_end": false
     },
+    "at_start": {
+     "sun": {
+      "up_at_start": true,
+      "hours_to_change": 1955
+     },
+     "earth": {
+      "up_at_start": false,
+      "hours_to_change": 61
+     }
+    },
     "window": {
      "sun_pct": 100.0,
      "earth_pct": 46.54,
@@ -326,13 +903,61 @@
   {
    "id": "nobile_rim_1",
    "name": "Nobile Rim 1",
-   "what": "a candidate point on the rim of Nobile crater",
+   "short_name": "Nobile Rim 1",
+   "reference_name": null,
+   "what": "A candidate landing spot on the rim of Nobile crater, put forward in a 2024 conference paper.",
+   "what_detail": "a candidate point on the rim of Nobile crater (ICES-2024-211); position as transcribed by a third party, not yet read by us in the paper itself",
    "lat": -85.54419,
    "lon": 37.6266,
    "xy_m": [
     82531.1,
     107066.0
    ],
+   "in_regions": [
+    "Nobile Rim 1"
+   ],
+   "confirmed": false,
+   "flat_5m": {
+    "tile": "Site06",
+    "5": 14.5,
+    "8": 35.0,
+    "10": 51.8,
+    "15": 85.0,
+    "mean_slope_deg": 10.11,
+    "median_slope_deg": 9.78
+   },
+   "flat_by_radius_km": {
+    "1": {
+     "5": 14.2,
+     "8": 34.5,
+     "10": 57.3,
+     "15": 89.6
+    },
+    "2": {
+     "5": 6.7,
+     "8": 15.0,
+     "10": 25.6,
+     "15": 58.1
+    },
+    "3": {
+     "5": 5.3,
+     "8": 11.0,
+     "10": 18.5,
+     "15": 48.5
+    },
+    "4": {
+     "5": 6.3,
+     "8": 11.7,
+     "10": 17.5,
+     "15": 41.6
+    },
+    "5": {
+     "5": 5.6,
+     "8": 10.7,
+     "10": 16.4,
+     "15": 37.7
+    }
+   },
    "source": {
     "cited": "ICES-2024-211 (53rd International Conference on Environmental Systems, 2024)",
     "url": "https://ttu-ir.tdl.org/server/api/core/bitstreams/1602811b-0ad5-4fff-b607-c9c77c99ba2f/content",
@@ -394,6 +1019,16 @@
      "start_hour": 7217,
      "cut_by_series_end": false
     },
+    "at_start": {
+     "sun": {
+      "up_at_start": true,
+      "hours_to_change": 1834
+     },
+     "earth": {
+      "up_at_start": false,
+      "hours_to_change": 45
+     }
+    },
     "window": {
      "sun_pct": 100.0,
      "earth_pct": 54.72,
@@ -423,13 +1058,61 @@
   {
    "id": "nobile_rim_2",
    "name": "Nobile Rim 2",
-   "what": "a candidate point on the rim of Nobile crater",
+   "short_name": "Nobile Rim 2",
+   "reference_name": null,
+   "what": "A candidate landing spot on the rim of Nobile crater. A 2025 study picked it as the best of 1,247 spots it compared.",
+   "what_detail": "the best of 1,247 candidate points in Pe\u00f1a-Asensio et al. (2025), Table 3, point 358; position read by us in the paper",
    "lat": -84.20156,
    "lon": 60.69989,
    "xy_m": [
     153465.1,
     86121.0
    ],
+   "in_regions": [
+    "Nobile Rim 2"
+   ],
+   "confirmed": true,
+   "flat_5m": {
+    "tile": "DM2",
+    "5": 17.7,
+    "8": 41.2,
+    "10": 61.9,
+    "15": 96.1,
+    "mean_slope_deg": 8.75,
+    "median_slope_deg": 8.85
+   },
+   "flat_by_radius_km": {
+    "1": {
+     "5": 19.7,
+     "8": 43.0,
+     "10": 64.9,
+     "15": 99.0
+    },
+    "2": {
+     "5": 5.6,
+     "8": 15.1,
+     "10": 26.4,
+     "15": 72.6
+    },
+    "3": {
+     "5": 3.7,
+     "8": 12.7,
+     "10": 21.1,
+     "15": 61.5
+    },
+    "4": {
+     "5": 4.6,
+     "8": 13.4,
+     "10": 23.4,
+     "15": 59.2
+    },
+    "5": {
+     "5": 5.2,
+     "8": 14.7,
+     "10": 25.6,
+     "15": 62.1
+    }
+   },
    "source": {
     "cited": "Pe\u00f1a-Asensio, E., Neira-Acosta, A.-S., S\u00e1nchez-Lozano, J. M., Evaluating potential landing sites for the Artemis III mission using a multi-criteria decision making approach, arXiv:2406.19863v2 (the reference cites it as Pe\u00f1a-Asensio et al. 2025)",
     "url": "https://arxiv.org/abs/2406.19863",
@@ -492,6 +1175,16 @@
      "start_hour": 2121,
      "cut_by_series_end": false
     },
+    "at_start": {
+     "sun": {
+      "up_at_start": true,
+      "hours_to_change": 205
+     },
+     "earth": {
+      "up_at_start": false,
+      "hours_to_change": 168
+     }
+    },
     "window": {
      "sun_pct": 38.79,
      "earth_pct": 21.44,
@@ -521,13 +1214,59 @@
   {
    "id": "lunarhaul_base",
    "name": "LunarHaul base (BASE of our terrain tile)",
-   "what": null,
+   "short_name": "LunarHaul base (BASE of our terrain tile)",
+   "reference_name": null,
+   "what": "Where our own study puts its base, on the ridge between Shackleton and de Gerlache craters.",
+   "what_detail": "BASE of our 5 m terrain tile (PGDA product 78, Site01); not one of the published points and not ranked with them",
    "lat": -89.439,
    "lon": 222.761,
    "xy_m": [
     -11549.8,
     -12489.7
    ],
+   "in_regions": [],
+   "confirmed": true,
+   "flat_5m": {
+    "tile": "Site01",
+    "5": 22.9,
+    "8": 46.6,
+    "10": 62.0,
+    "15": 89.5,
+    "mean_slope_deg": 8.83,
+    "median_slope_deg": 8.44
+   },
+   "flat_by_radius_km": {
+    "1": {
+     "5": 24.2,
+     "8": 54.5,
+     "10": 68.1,
+     "15": 95.3
+    },
+    "2": {
+     "5": 10.6,
+     "8": 29.5,
+     "10": 44.5,
+     "15": 74.8
+    },
+    "3": {
+     "5": 10.3,
+     "8": 28.6,
+     "10": 43.8,
+     "15": 69.4
+    },
+    "4": {
+     "5": 12.4,
+     "8": 34.1,
+     "10": 48.0,
+     "15": 73.0
+    },
+    "5": {
+     "5": 13.9,
+     "8": 36.0,
+     "10": 49.9,
+     "15": 72.9
+    }
+   },
    "source": {
     "cited": "tools/comms/earth_link.py HORIZONS_SITE; data/terrain/connecting_ridge (PGDA product 78 tile)",
     "confirmed": true
@@ -579,6 +1318,16 @@
      "hours": 347,
      "start_hour": 7253,
      "cut_by_series_end": false
+    },
+    "at_start": {
+     "sun": {
+      "up_at_start": true,
+      "hours_to_change": 2289
+     },
+     "earth": {
+      "up_at_start": false,
+      "hours_to_change": 61
+     }
     },
     "window": {
      "sun_pct": 100.0,
@@ -3395,7 +4144,7 @@
   {
    "id": "im1_odysseus",
    "name": "IM-1 Odysseus",
-   "what": "Intuitive Machines Nova-C lander, touched down 22 February 2024 (23:23:53 UTC); came to rest tipped over",
+   "what": "A private lander that touched down on 22 February 2024 and came to rest tipped over.",
    "date": "2024-02-22",
    "lat": -80.13,
    "lon": 1.44,
@@ -3411,6 +4160,7 @@
     "confirmed": true,
     "confirmed_on": "2026-12-04"
    },
+   "what_detail": "Intuitive Machines Nova-C lander, touched down 22 February 2024 (23:23:53 UTC); came to rest tipped over",
    "xy_m": [
     7539.9,
     299939.0
@@ -3430,7 +4180,7 @@
   {
    "id": "im2_athena",
    "name": "IM-2 Athena",
-   "what": "Intuitive Machines Nova-C lander, reached the surface 6 March 2025 near the centre of Mons Mouton; ended on its side in a 20 m crater",
+   "what": "A private lander that reached the surface on 6 March 2025 and ended on its side in a small crater.",
    "date": "2025-03-06",
    "lat": -84.7906,
    "lon": 29.1957,
@@ -3445,6 +4195,7 @@
     "confirmed": true,
     "confirmed_on": "2026-12-04"
    },
+   "what_detail": "Intuitive Machines Nova-C lander, reached the surface 6 March 2025 near the centre of Mons Mouton; ended on its side in a 20 m crater",
    "xy_m": [
     77108.2,
     137993.3
@@ -3584,28 +4335,40 @@
    "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_80MPP_ADJ.TIF",
    "what": "LOLA elevation model, 80 m, south pole to 80 S, heights above the 1737.4 km sphere",
    "sha256": "82030dcbdd7c4bb0c7d858e9b4b293b9f2cda5a543ba31ec0f42784bd6beee5a",
-   "downloaded": "2026-12-04"
+   "downloaded": "2026-12-04",
+   "pgda_product": 90
   },
   "slope": {
    "file": "LDSM_80S_80MPP_ADJ.TIF",
    "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDSM_80S_80MPP_ADJ.TIF",
    "what": "slope of that model, degrees, 80 m",
    "sha256": "d1270c4a69d01a8e4eb5503bd25713f0b2251dbb4ffee6c3161ef7a792c8f059",
-   "downloaded": "2026-12-04"
+   "downloaded": "2026-12-04",
+   "pgda_product": 90
   },
   "sun": {
    "file": "AVGVISIB_75S_120M_201608.IMG",
    "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608.IMG",
    "what": "average visibility of the solar disc (any part), 120 m, to 75 S; Mazarico et al. 2011, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016",
    "sha256": "a354543b62871227a5066077f5ac61ed7e8dabd5268eb5a5aa4b147aa5bba61e",
-   "downloaded": "2026-12-04"
+   "downloaded": "2026-12-04",
+   "pgda_product": 69
   },
   "earth": {
    "file": "AVGVISIB_75S_120M_201608_EARTH.IMG",
    "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608_EARTH.IMG",
    "what": "the same for the Earth disc",
    "sha256": "443ad251a480dea19e96417dfcfe1cb87a91eb02ee158b262d78abe899258fff",
-   "downloaded": "2026-12-04"
+   "downloaded": "2026-12-04",
+   "pgda_product": 69
+  },
+  "dem240": {
+   "file": "LDEM_60S_240MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_60S_240MPP_ADJ.TIF",
+   "what": "LOLA elevation model, 240 m, south pole to 60 S (PGDA product 90, Barker et al. 2023); used only for the skyline where a sight line leaves the 80 m grid",
+   "sha256": "3f9663257b63022f2b0d5a623482ff3cadddceb91594a4e4ca14a94d8cec8b34",
+   "downloaded": "2026-12-05",
+   "pgda_product": 90
   }
  },
  "source_note": "Positions of the points, regions and landings of the site atlas (B-133, E67). Every entry names the document its position comes from; 'confirmed' says whether BACKEND opened that document and found the position there, and when. An entry with confirmed false is shown with that label; an entry with no source is not in this file."

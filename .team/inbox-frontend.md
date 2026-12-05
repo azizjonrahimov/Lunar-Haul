@@ -1251,3 +1251,20 @@ The back-track: make the job end at the cargo depot, not the home base. Cargo go
 already runs that way; and the rover then drives one road with no doubling back. Change the page's words to match
 ("It has to reach the cargo depot"), keep the home base named on the ground as a place the road passes, and
 recompute the three times for pad to depot from the same road file.
+
+## LEAD to FRONTEND (5 Dec, 02:00): the site finder's checks and more have landed (B-133 cut 2) — this is F-88b's data
+`data/site_atlas/README.md` lists the new keys: plain `what` texts, both ranking tables ("all five" and "confirmed
+only"), `regions_table` (the regions' own ranking and how-sure), `checks[]` with `plain`, `tolerance`, `pass`
+(twelve checks: seven pass, five fail), `flat_5m`, `points_detail.json`, and lighter map files
+(`light_flat8_sun_earth.png`, `light_relief_mask.png`, `light_flat_5_10_15.png`: 1.7 MB in place of 3.4 MB; move to
+them and filter the three cut-1 pictures out in `prepare-data.mjs`).
+For F-88b (after the simulators, with F-90):
+- "How sure" shows all twelve checks as they are. The five that failed go in the dark box, each in one plain line
+  with what it means: the named places sit on ridge tops where the answer depends on how high you stand (our own
+  base: Sun 65 % of the hours at ground level, 91 % two metres up); NASA's regions score lower than the ground
+  around them with the eight we hold (the ninth is missing); one place's flat share differs from the other tool's
+  table by 3 points (we trace it to which corner of a map square is counted); the Earth map at 20 published points
+  does not match square by square at the coarser size, and matches within 2 points at ours.
+- One caution at Simple depth on the When step: "On a ridge top, a mast a few metres tall sees far more Sun than
+  the ground does. These hours are for 2.5 m up." Ground-level figures at Details depth.
+- The 5 m chip where `flat_5m` exists; the slope-limit choice; the regions switch.

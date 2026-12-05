@@ -8,8 +8,10 @@
 
 Data (all public NASA products, downloaded once into .cache; nothing is taken from another tool's files):
   DEM      LOLA LDEM_80S_80MPP_ADJ.TIF, 80 m, south polar stereographic on the 1737.4 km sphere, to 80 S
-           (PGDA product 81, https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/; Barker et al. 2023, doi:10.3847/PSJ/acf3e1 ...
-           cited as the product page gives it; heights in m above the sphere).
+           (PGDA product 90, https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/; Barker et al. 2023, PSJ 4:183,
+           doi:10.3847/PSJ/acf3e1; heights in m above the sphere). The 5 m site tiles are another product, 78
+           (Barker et al. 2021, PSS 203:105119); tools/site_atlas/checks.py reads their slope maps.
+  far DEM  LOLA LDEM_60S_240MPP_ADJ.TIF, 240 m, to 60 S (same product 90): the skyline beyond the 80 m grid's edge.
   slope    LOLA LDSM_80S_80MPP_ADJ.TIF, the slope of that model, degrees, same grid (same product).
   Sun      AVGVISIB_75S_120M_201608.IMG: share of time steps in which any part of the solar disc is visible, 120 m,
            to 75 S, from LDEM_75S_120M (LOLA PDS node, http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/; Mazarico et al.
@@ -26,7 +28,8 @@ Definitions (PREREG7 section 8 and its change of 4 Dec 2026; set beside Duyar's 
   The score uses long-term averages only ("where"). The hour-by-hour series ("when") never rank a site.
   when     a body is UP when its centre is above our skyline at its azimuth. Skyline: tools/comms/earth_link.py
            horizon_wedge on the 80 m model, every 0.5 deg of grid bearing, out to 250 km, from 2.5 m above the
-           ground (ASSUMED height, as all our link work); beyond 80 S the model ends and nothing blocks. Sun and
+           ground (ASSUMED height, as all our link work); where a sight line leaves the 80 m grid (a square of
+           +-304 km: 80 S on the axes) the 240 m model carries on (cut 2; cut 1 stopped at the edge). Sun and
            Earth: SPICE spkcpo from the point, LT+S, DE440, MOON_ME, hourly. Also given: the Sun by visible disc
            fraction (any part; at least half), and the 2 m variant, for comparison with the reference (DE421, 2 m,
            150 km, 1 deg azimuth steps, centre of disc).
@@ -62,6 +65,8 @@ DEM = os.path.join(ROOT, ".cache", "comms", "LDEM_80S_80MPP_ADJ.TIF")
 SLOPE = os.path.join(CACHE, "LDSM_80S_80MPP_ADJ.TIF")
 SUN = os.path.join(CACHE, "AVGVISIB_75S_120M_201608.IMG")
 EARTH = os.path.join(CACHE, "AVGVISIB_75S_120M_201608_EARTH.IMG")
+DEM240 = os.path.join(CACHE, "pgda", "LDEM_60S_240MPP_ADJ.TIF")
+HALF240, PX240 = 931200.0, 240.0     # the 240 m grid: 7760 x 7760, +-931.2 km (file header)
 SITES_SRC = os.path.join(HERE, "sites_src.json")
 AVG = {"lines": 7624, "samples": 7624, "scale": 0.00004, "px_m": 120.0, "offset_px": 3811.5}     # the two .LBL files
 SOURCES = {
@@ -76,16 +81,22 @@ SOURCES = {
     "earth": {"file": "AVGVISIB_75S_120M_201608_EARTH.IMG",
               "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608_EARTH.IMG",
               "what": "the same for the Earth disc"},
+    "dem240": {"file": "LDEM_60S_240MPP_ADJ.TIF", "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_60S_240MPP_ADJ.TIF",
+               "what": "LOLA elevation model, 240 m, south pole to 60 S (PGDA product 90, Barker et al. 2023); used only "
+                       "for the skyline where a sight line leaves the 80 m grid"},
 }
+PRODUCTS = {"dem": 90, "slope": 90, "dem240": 90, "sun": 69, "earth": 69}       # PGDA product numbers (product pages)
 SHA256 = {  # of the files as downloaded on 4 Dec 2026
     "dem": "82030dcbdd7c4bb0c7d858e9b4b293b9f2cda5a543ba31ec0f42784bd6beee5a",
     "slope": "d1270c4a69d01a8e4eb5503bd25713f0b2251dbb4ffee6c3161ef7a792c8f059",
     "sun": "a354543b62871227a5066077f5ac61ed7e8dabd5268eb5a5aa4b147aa5bba61e",
     "earth": "443ad251a480dea19e96417dfcfe1cb87a91eb02ee158b262d78abe899258fff",
+    "dem240": "3f9663257b63022f2b0d5a623482ff3cadddceb91594a4e4ca14a94d8cec8b34",
 }
 for _k, _v in SHA256.items():
     SOURCES[_k]["sha256"] = _v
-    SOURCES[_k]["downloaded"] = "2026-12-04"
+    SOURCES[_k]["downloaded"] = "2026-12-05" if _k == "dem240" else "2026-12-04"
+    SOURCES[_k]["pgda_product"] = PRODUCTS[_k]
 PX = 80.0
 N80 = 7600
 HALF = 304000.0                      # the 80 m grid spans -304 km .. +304 km in X (east at lon 90 E) and Y (lon 0)
@@ -99,6 +110,7 @@ SYNODIC_H = 29.530588853 * 24.0      # mean synodic month (Meeus, Astronomical A
 N_MONTHS = 12
 H_OBS = 2.5                          # ASSUMED observer height, m (as tools/comms and tools/illumination)
 H_REF = 2.0                          # the reference tool's height, for the comparison variant
+H_MAP = 0.0                          # the long-term maps are at surface level: the variant the checks compare with them
 BEARING_STEP = 0.5
 FAR_MAX_M = 250_000.0
 
@@ -577,12 +589,41 @@ def step_robust(log=print) -> Dict:
                                     [V["regions"][i]["sun"] for i in rids], [V["regions"][i]["earth"] for i in rids])
     for grp, t in out.items():
         log(grp + ": first in " + ", ".join(f"{k} {100 * v[0]:.1f} %" for k, v in t["rank_probability"].items()))
+    # PREREG7 section 7: every ranking and robustness table in two versions, "all five" and "confirmed only"
+    def table(sel, what):
+        t = rank_table(sel, {k: [V["points"][i]["flat"][k] for i in sel] for k in V["points"][sel[0]]["flat"]},
+                       [V["points"][i]["sun"] for i in sel], [V["points"][i]["earth"] for i in sel]) if len(sel) > 1 else None
+        key = f"{DEFAULT_LIMIT:g}"
+        return {"what": what, "points": sel, "ranking_default": sorted(sel, key=lambda i: -V["points"][i]["score"][key]),
+                "score_default": {i: round(V["points"][i]["score"][key], 1) for i in sel}, "robustness": t}
+    conf = [p["id"] for p in src["points"] if str(p["source"].get("confirmed")).lower() == "true"]
+    out["tables"] = {
+        "all_five": table(ids, "the five published points, whether or not we could confirm each position at its primary source"),
+        "confirmed_only": table(conf, "only the points whose position we read ourselves in its primary source"),
+        "not_confirmed": [i for i in ids if i not in conf],
+        "note": "Our own base is not ranked in either table; it is a separate row."}
+    log("confirmed only: " + ", ".join(conf) + (": first in " + ", ".join(
+        f"{k} {100 * v[0]:.1f} %" for k, v in out["tables"]["confirmed_only"]["robustness"]["rank_probability"].items())
+        if out["tables"]["confirmed_only"]["robustness"] else ""))
     with open(os.path.join(CACHE, "robust.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
     return out
 
 
 # ------------------------------------------------------------------------------------------------ when
+WIDE_HALF = 600000.0                 # the part of the 240 m model read: +-600 km covers 250 km beyond the 80 m grid
+
+
+def wide_sampler(E):
+    """Sampler of the 240 m model over +-600 km (a window of 5000 x 5000 pixels, 100 MB), and the array."""
+    import rasterio
+    off = int(round((HALF240 - WIDE_HALF) / PX240))
+    n = int(round(2 * WIDE_HALF / PX240))
+    with rasterio.open(DEM240) as ds:
+        z240 = ds.read(1, window=rasterio.windows.Window(off, off, n, n))
+    return E.GridSampler(z240, -WIDE_HALF, WIDE_HALF, PX240), z240
+
+
 def ray_steps() -> np.ndarray:
     """40 m steps to 4 km, then the larger of 80 m and 0.5 % to 250 km (the 80 m model is the only terrain here)."""
     d, out = 40.0, []
@@ -622,15 +663,20 @@ def step_when(log=print) -> Dict:
     with rasterio.open(DEM) as ds:
         z = ds.read(1)
     far = E.GridSampler(z, -HALF, HALF, PX)
+    wide, z240 = wide_sampler(E)
     brg = np.arange(0.0, 360.0, BEARING_STEP)
     XY = np.array([xy_of(p["lat"], p["lon"]) for p in pts])
     zs = far(XY[:, 0], XY[:, 1]).astype(float)
     steps = ray_steps()
     sky = {}
-    for h in (H_OBS, H_REF):
-        sky[h] = E.horizon_wedge(XY[:, 0], XY[:, 1], zs, np.full(len(pts), h), brg, far, None, steps, near_max=FAR_MAX_M)
-    log(f"skylines: {len(pts)} points x {len(brg)} bearings x {len(steps)} steps x 2 heights, {time.time() - t0:.0f} s")
-    del far, z
+    for h in (H_OBS, H_REF, H_MAP):
+        sky[h] = E.horizon_wedge(XY[:, 0], XY[:, 1], zs, np.full(len(pts), h), brg, far, wide, steps, near_max=FAR_MAX_M)
+    # the same skyline stopped at the 80 m grid's edge (cut 1's rule), to report what the far field changes
+    sky_cut = E.horizon_wedge(XY[:, 0], XY[:, 1], zs, np.full(len(pts), H_OBS), brg, far, None, steps, near_max=FAR_MAX_M)
+    edge_km = [float(min(HALF - abs(x), HALF - abs(y))) / 1000.0 for x, y in XY]
+    log(f"skylines: {len(pts)} points x {len(brg)} bearings x {len(steps)} steps x 3 heights (+1 cut at the grid edge), "
+        f"{time.time() - t0:.0f} s")
+    del far, z, wide, z240
     E.fetch_kernels()
     sp = E.furnsh_all()
     n = int(math.ceil(N_MONTHS * SYNODIC_H))
@@ -640,7 +686,8 @@ def step_when(log=print) -> Dict:
     n_win = int(math.ceil(SYNODIC_H))
     out = {"start_utc": START_UTC, "hours": n, "step_h": 1, "months": N_MONTHS, "synodic_month_h": SYNODIC_H,
            "window_hours": n_win, "bearing_step_deg": BEARING_STEP, "reach_km": FAR_MAX_M / 1000.0,
-           "height_m": H_OBS, "reference_height_m": H_REF, "points": {}}
+           "height_m": H_OBS, "reference_height_m": H_REF, "map_height_m": H_MAP,
+           "far_field": "LDEM_60S_240MPP_ADJ where a sight line leaves the 80 m grid", "points": {}}
     for k, p in enumerate(pts):
         lat, lon = p["lat"], p["lon"]
         P = E.stereo_unit(XY[k, 0], XY[k, 1]) * (E.R_MOON_M + zs[k] + H_OBS) / 1000.0
@@ -664,10 +711,24 @@ def step_when(log=print) -> Dict:
         hs, he = horizon(H_OBS, sgb), horizon(H_OBS, egb)
         sun_c, earth_c = sel > hs, eel > he
         f = SL.disc_fraction(sel, hs, srad)
+        hs0, he0 = horizon(H_MAP, sgb), horizon(H_MAP, egb)
+        row_cut = np.where(np.isnan(sky_cut[k]), -90.0, sky_cut[k])
+        hs_cut = np.interp(sgb, np.append(brg, 360.0), np.append(row_cut, row_cut[0]))
+        he_cut = np.interp(egb, np.append(brg, 360.0), np.append(row_cut, row_cut[0]))
         var = {"sun_centre_2.5m": sun_c, "earth_centre_2.5m": earth_c, "sun_any_part_2.5m": f > 0.0,
                "sun_half_disc_2.5m": f >= 0.5, "earth_any_part_2.5m": eel + erad > he,
                "sun_centre_2m": sel > horizon(H_REF, sgb), "earth_centre_2m": eel > horizon(H_REF, egb),
+               "sun_any_part_2m": sel + srad > horizon(H_REF, sgb), "earth_any_part_2m": eel + erad > horizon(H_REF, egb),
+               "sun_centre_0m": sel > hs0, "earth_centre_0m": eel > he0,
+               "sun_any_part_0m": sel + srad > hs0, "earth_any_part_0m": eel + erad > he0,
+               "sun_centre_2.5m_80m_grid_only": sel > hs_cut, "earth_centre_2.5m_80m_grid_only": eel > he_cut,
                "sun_smooth_moon": sel > 0.0, "earth_smooth_moon": eel > 0.0}
+
+        def until(mask):                            # hours from hour 0 until the state changes (None: never in the series)
+            ch = np.nonzero(mask != mask[0])[0]
+            return {"up_at_start": bool(mask[0]), "hours_to_change": int(ch[0]) if len(ch) else None}
+        sky_row, cut_row = sky[H_OBS][k], sky_cut[k]
+        dsk = np.where(np.isnan(sky_row) | np.isnan(cut_row), 0.0, sky_row - np.where(np.isnan(cut_row), sky_row, cut_row))
         both = sun_c & earth_c
         months = []
         for m in range(N_MONTHS):
@@ -681,6 +742,12 @@ def step_when(log=print) -> Dict:
                "both_smooth_moon_pct": round(100.0 * float((var["sun_smooth_moon"] & var["earth_smooth_moon"]).mean()), 2),
                "longest": {"night": longest_run(~sun_c), "earth_blackout": longest_run(~earth_c), "both_up": longest_run(both),
                            "sun_up": longest_run(sun_c)},
+               "at_start": {"sun": until(sun_c), "earth": until(earth_c)},
+               "far_field": {"grid_edge_km": round(edge_km[k], 1),
+                             "bearings_raised": int((dsk > 1e-9).sum()), "largest_rise_deg": round(float(dsk.max()), 3),
+                             "bearings_without_terrain_on_80m_grid": int(np.isnan(cut_row).sum()),
+                             "sun_pct_change": round(100.0 * float(sun_c.mean() - var["sun_centre_2.5m_80m_grid_only"].mean()), 3),
+                             "earth_pct_change": round(100.0 * float(earth_c.mean() - var["earth_centre_2.5m_80m_grid_only"].mean()), 3)},
                "window": {"sun_pct": round(100.0 * float(sun_c[w].mean()), 2), "earth_pct": round(100.0 * float(earth_c[w].mean()), 2),
                           "both_pct": round(100.0 * float(both[w].mean()), 2),
                           "both_smooth_moon_pct": round(100.0 * float((var["sun_smooth_moon"][w] & var["earth_smooth_moon"][w]).mean()), 2),
@@ -716,8 +783,8 @@ def step_when(log=print) -> Dict:
 # ------------------------------------------------------------------------------------------------ pack
 README = """# data/site_atlas: the south-pole site atlas (B-133, E67)
 
-Made by `tools/site_atlas/atlas.py` (layers, values, robust, when, pack). Cut 1 of B-133: the layers, the points, the
-score, the 40,000-scenario table and the hour-by-hour series. Not yet here (cut 2): the nine checks, the 5 m values,
+Made by `tools/site_atlas/atlas.py` (layers, regions, values, robust, when, pack) and `tools/site_atlas/checks.py`
+(the checks, the 5 m values, the disc sweep). The full record, with every definition, source and check, is
 `results/E67_site_atlas.json`. FRONTEND: stage this folder with one line in `site/scripts/prepare-data.mjs`.
 
 ## Files
@@ -725,13 +792,31 @@ score, the 40,000-scenario table and the hour-by-hour series. Not yet here (cut 
   LOLA 80 m model covers (to 80 S). `layers.json` has the grid (how a pixel maps to metres and to lat / lon), the
   channel list and scale of every PNG, the sources and the caution. 8-bit channels: 0 = no data, else
   value = (v - 1) / 254 * full_scale. `height_u16.png`: 0 = no data, else height_m = -8000 + 0.25 * value.
+  `layers.json` `light.files`: three more PNGs with the same pixels regrouped, so the page can load less:
+  `light_flat8_sun_earth.png` (RGB: flat below 8 deg, Sun, Earth), `light_relief_mask.png` (grey + alpha: hillshade,
+  has-data) and `light_flat_5_10_15.png` (RGB: the other three slope limits). Load the first two, and the third only
+  when the reader changes the slope limit. The four cut-1 files stay as they were.
 - `sites.json`: `points[]` (the five published points and our own base), `regions[]`, `landings[]`, `score`,
-  `robustness`, `sources`, `definitions`. Per point:
-  `id, name, what, lat, lon` (lon east), `xy_m` (map metres), `source {cited, url, via, confirmed}`,
+  `robustness`, `sources`, `definitions`, and since cut 2 `tables`, `regions_table`, `checks`. Per point:
+  `id, name, short_name, reference_name, what, what_detail, lat, lon` (lon east), `xy_m` (map metres),
+  `source {cited, url, via, confirmed}`, `confirmed` (true / false), `in_regions[]` (the USGS grids that hold it),
+  `flat_5m` (the 5 m slope inside the same 1 km disc: `tile`, `"5","8","10","15"`, mean and median slope; or
+  `tile: null` and a note where no 5 m tile exists), `flat_by_radius_km {"1".."5": {...}}`,
   `height_m`, `flat {"5","8","10","15"}` (% within 1 km), `flat_2km {...}`, `mean_slope_deg`, `median_slope_deg`,
   `sun`, `earth` (%, long-term, Mazarico et al. 2011), `score {"5","8","10","15"}` at the default weights,
   `rank_probability[]` (index 0 = rank 1) and `worst_rank` over the 40,000 scenarios,
-  `when` (summary: shares, longest night / blackout / both-up window in hours, the first window's shares).
+  `when` (summary: shares, longest night / blackout / both-up window in hours, the first window's shares,
+  `at_start {sun, earth: {up_at_start, hours_to_change}}`: hours from the start until the body sets, or rises).
+  `what` is one plain sentence for the page; `what_detail` keeps the exact wording. The point with id `mons_mouton`
+  is now named "IM-2 landing position (Mons Mouton Plateau region)" (`short_name` "IM-2 landing position");
+  `reference_name` keeps the reference tool's name for the comparison table. The id did not change.
+  `tables {all_five, confirmed_only}`: each `points[]`, `ranking_default[]`, `score_default {}`, `robustness`
+  (`rank_probability {id: [..]}`, `first_by_limit`, `worst_rank`); `not_confirmed[]`. Show both tables, or the
+  first with the unconfirmed points marked. Our own base is in neither.
+  `regions_table[]`: the regions in order of default score: `id, name, score, flat, sun, earth, best_cell_score,
+  first_pct, top3_pct, median_rank, worst_rank` (the last four from the 40,000 scenarios among the regions).
+  `checks[]`: `id, title, plain` (one plain sentence), `tolerance`, `set` (when the tolerance was written), `run`,
+  `pass` (true / false). Checks that fail are part of the result: show them.
   The page recomputes the score from `flat`, `sun`, `earth` when a slider moves:
   S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3).
   Per region (`regions[]`): `id, name, centre {lat, lon}, size_km, outline_latlon[]` (closed ring, 33 points, lat and
@@ -745,13 +830,17 @@ score, the 40,000-scenario table and the hour-by-hour series. Not yet here (cut 
   gentle: the plain example of what an 80 m slope cannot see.
 - `regions_cells.json`: for each region, the 1 km cells: `xy_m[]` (centres), `flat[]`, `sun[]`, `earth[]`; for
   colouring a region cell by cell at the current weights (flat here is at the 8 degree limit only).
+- `points_detail.json`: per point `discs {"1000".."5000"}` (flat shares, mean, median, 90th percentile slope, pixel
+  count), `score_by_radius`, `histogram {"1000","2000"}` (41 counts of 80 m pixels: bin k = slope in [k, k + 1) deg,
+  the last = 40 deg or more), `fine_5m` (`m5` and `m80` for the 1 km and 2 km discs, the tile, how far inside it).
 - `when/<id>.json`: the hour-by-hour series of one point, hourly from `start_utc` for 12 lunar months (`hours`):
   `bits.sun`, `bits.earth`: base64 of packed bits, most significant bit first, one bit an hour (1 = the centre of
   the body is above our skyline); `months[]`: hours with Sun, Earth, both, per lunar month of `synodic_month_h`;
   `window`: the first lunar month hour by hour: `sun_el`, `sun_az`, `sun_skyline`, `earth_el`, `earth_az`,
   `earth_skyline` (degrees; the body is up when el > skyline); `skyline_deg[]`: our skyline every 0.5 deg of azimuth
   from north, eastward; `share_pct`: the same shares under other rules (any part of the disc, half the disc, the
-  2 m height, a smooth Moon), for the "how sure" view.
+  2 m height, ground level, a smooth Moon), for the "how sure" view; `at_start`; `far_field` (what the 240 m model
+  beyond the 80 m grid changed: nothing at any of the six points).
 
 ## Where and when are kept apart
 The score uses long-term averages only. The hourly series never rank a point.
@@ -759,8 +848,12 @@ The score uses long-term averages only. The hourly series never rank a point.
 ## What to say on the page
 - 80 m slopes understate roughness at lander scale: one pixel cannot show a boulder or a small crater.
 - This is not NASA's site selection. NASA has not named the Moon Base site in the documents we read.
-- A point whose `source.confirmed` is false carries a position transcribed by a third party and not yet checked by
-  us at its primary source; label it so, or wait for the next build.
+- A point whose `confirmed` is false carries a position transcribed by a third party and not yet checked by us at
+  its primary source; label it so.
+- The long-term maps are for ground level. On a crest, a mast of 2 m changes the hours of sunlight by tens of
+  points (our base: 65 % at ground level, 91 % at 2 m, any part of the disc). Say which height a number is for.
+- The 5 m slope is the slope of a surface that is about 90 % interpolated between laser tracks (Barker et al.
+  2021); it shows more roughness than the 80 m slope, not all of it.
 """
 
 DEFS = {
@@ -776,8 +869,8 @@ DEFS = {
                   "which the point has rank k + 1 among the five published points (our own base is not ranked).",
     "when": "hourly from start_utc for 12 mean synodic months. A body is up when its centre is above our skyline at "
             "its azimuth. Skyline: the LOLA 80 m model, every 0.5 deg, out to 250 km, seen from 2.5 m above the "
-            "ground (ASSUMED height); north of 80 S the model ends and nothing blocks (this matters most for the "
-            "points near 84 S). Sun and Earth: SPICE, DE440, MOON_ME, light time and aberration corrected, from the "
+            "ground (ASSUMED height); where a sight line leaves the 80 m grid the 240 m model carries on (it raised "
+            "no bearing at any of the six points). Sun and Earth: SPICE, DE440, MOON_ME, light time and aberration corrected, from the "
             "point. longest.*.cut_by_series_end marks a run that touches the start or end of the series (a lower "
             "bound).",
     "regions": "NASA's nine candidate landing regions for Artemis III (announced 28 October 2024) as the USGS grids "
@@ -788,9 +881,62 @@ DEFS = {
                "(flat within 1 km of the cell's centre). A region's mean hides its best ground: compare regions with "
                "regions and points with points, never a region's mean with a point. rank_probability is among the "
                "regions present (see regions_missing).",
+    "flat_5m": "the same share from the 5 m slope map of the LOLA site tile that covers the point (PGDA product 78, Barker "
+               "et al. 2021): every 5 m pixel whose centre is within 1,000 m. About 90 % of 5 m pixels are interpolated.",
+    "at_start": "hours from start_utc until the Sun (or the Earth) sets if it is up at the start, or rises if it is not",
     "reference": "values are set beside A. Duyar, NEURON Lunar Navigator (NASA Space Apps 2026), which uses DE421, "
                  "a 2 m height, 150 km reach and 1 deg azimuth steps; ours is an independent implementation from "
                  "the same NASA products (research note 12). No code or data of that tool is used.",
+}
+
+
+def light_pack(log=print) -> Dict:
+    """A lighter set of map pictures cut from the ones `layers` wrote (same pixels, same encoding, regrouped): the five
+    channels the page draws in two files, and the three other slope limits in a third."""
+    from PIL import Image
+    a = np.asarray(Image.open(os.path.join(OUT, "flat_5_8_10.png")))
+    b = np.asarray(Image.open(os.path.join(OUT, "flat15_sun_earth.png")))
+    c = np.asarray(Image.open(os.path.join(OUT, "slope_relief.png")))
+    files = {}
+
+    def save(name, arr, mode, channels, unit):
+        p = os.path.join(OUT, name)
+        Image.fromarray(np.ascontiguousarray(arr), mode).save(p, optimize=True)
+        files[name] = {"channels": channels, "full_scale": 100 if "relief" not in name else [1, 1], "unit": unit,
+                       "bytes": os.path.getsize(p), "sha256": sha256(p)[:16]}
+    save("light_flat8_sun_earth.png", np.dstack([a[..., 1], b[..., 1], b[..., 2]]), "RGB", ["flat_8", "sun", "earth"],
+         "%: flat ground below 8 deg within 1 km; long-term Sun; long-term Earth")
+    save("light_relief_mask.png", np.dstack([c[..., 1], c[..., 2]]), "LA", ["hillshade", "has_data"],
+         "grey = hillshade (0 = no data, else (v - 1) / 254); alpha = 255 where the pixel has data")
+    save("light_flat_5_10_15.png", np.dstack([a[..., 0], a[..., 2], b[..., 0]]), "RGB", ["flat_5", "flat_10", "flat_15"],
+         "%: flat ground below 5 / 10 / 15 deg within 1 km")
+    log("light pack: " + ", ".join(f"{k} {v['bytes'] / 1024:.0f} kB" for k, v in files.items()))
+    return files
+
+
+def regions_holding(src: Dict, x: float, y: float) -> List[str]:
+    return [r["name"] for r in src.get("regions", []) if r["rect_xy_m"][0] <= x <= r["rect_xy_m"][2]
+            and r["rect_xy_m"][1] <= y <= r["rect_xy_m"][3]]
+
+
+def _cached(name: str):
+    p = os.path.join(CACHE, "checks", name + ".json")
+    return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else None
+
+
+PLAIN_CHECK = {  # one plain sentence per check for the page (the tolerance and numbers are in the same entry)
+    "1_sun_named": "At the six named points we counted the hours of sunlight ourselves, from ground level, and compared with NASA's long-term map.",
+    "2_earth_named": "The same for hours with the Earth in view.",
+    "1b_sun_sample": "The same sunlight comparison at 500 points picked at random round the pole.",
+    "2b_earth_sample": "The same Earth-in-view comparison at the 500 random points.",
+    "3_horizons": "Where the Sun and the Earth stand in the sky, ours against NASA JPL's Horizons service.",
+    "4_published_slope": "Twenty spots a published study chose as gentle ground: is the ground gentle there on the 5 m maps we read?",
+    "5_height": "The height of the ground where the IM-1 lander stands, ours against the published figure.",
+    "6_pin": "Does the IM-1 pin sit in the right place on our map?",
+    "7_inside_outside": "Does ground inside NASA's candidate regions score higher than ground outside them?",
+    "8_landing_slope": "The slope of the ground where the IM-1 lander stands, ours against the published figure.",
+    "9_table4": "Our numbers for the five points beside those of the published tool that inspired this page.",
+    "10_earth_map_published": "The Earth-in-view map against the numbers a published study printed for twenty spots.",
 }
 
 
@@ -800,12 +946,34 @@ def step_pack(log=print) -> Dict:
     Rb = json.load(open(os.path.join(CACHE, "robust.json"), encoding="utf-8"))
     W = json.load(open(os.path.join(CACHE, "when.json"), encoding="utf-8"))
     os.makedirs(os.path.join(OUT, "when"), exist_ok=True)
+    fine, sweep = _cached("fine"), _cached("sweep")
+    res_path = os.path.join(ROOT, "results", "E67_site_atlas.json")
+    res = json.load(open(res_path, encoding="utf-8")) if os.path.isfile(res_path) else {}
+    light = light_pack(log)
+    detail = {"note": "per point: flat ground and score for discs of 1 to 5 km (80 m slope), the slope histogram within 1 and "
+                      "2 km (counts of 80 m pixels in 1 deg bins, last bin = 40 deg or more), and the 5 m slope inside the "
+                      "same discs where a LOLA 5 m site tile exists", "points": {}}
     pts = []
     for p in all_points(src):
         v, w = V["points"][p["id"]], W["points"][p["id"]]
         ranked = p["id"] in Rb["points"]["rank_probability"]
+        f5 = ((fine or {}).get("points") or {}).get(p["id"])
+        sw = ((sweep or {}).get("points") or {}).get(p["id"])
+        if f5 or sw:
+            detail["points"][p["id"]] = {"discs": sw and sw["discs"], "score_by_radius": sw and sw["score_by_radius"],
+                                         "histogram": sw and sw["histogram"], "fine_5m": f5}
+        m5 = f5 and f5.get("m5") and f5["m5"]["1000"]
         pts.append({
-            "id": p["id"], "name": p["name"], "what": p.get("what"), "lat": p["lat"], "lon": p["lon"], "xy_m": v["xy_m"],
+            "id": p["id"], "name": p["name"], "short_name": p.get("short_name", p["name"]),
+            "reference_name": p.get("reference_name"), "what": p.get("what"), "what_detail": p.get("what_detail"),
+            "lat": p["lat"], "lon": p["lon"], "xy_m": v["xy_m"],
+            "in_regions": regions_holding(src, v["xy_m"][0], v["xy_m"][1]),
+            "confirmed": str(p["source"].get("confirmed")).lower() == "true",
+            "flat_5m": ({"tile": f5["tile"], **{f"{L:g}": round(m5[f"flat_{L:g}"], 1) for L in LIMITS},
+                         "mean_slope_deg": round(m5["mean_slope_deg"], 2), "median_slope_deg": round(m5["median_slope_deg"], 2)}
+                        if m5 else ({"tile": None, "note": "80 m only: no 5 m site tile covers this point"} if f5 else None)),
+            "flat_by_radius_km": ({str(int(float(k) / 1000)): {f"{L:g}": round(d[f"flat_{L:g}"], 1) for L in LIMITS}
+                                   for k, d in sw["discs"].items()} if sw else None),
             "source": p["source"], "ranked": ranked, "height_m": round(v["height_m"], 1),
             "slope_at_point_deg": round(v["slope_at_point_deg"], 1),
             "flat": {k: round(x, 1) for k, x in v["flat"].items()},
@@ -821,13 +989,15 @@ def step_pack(log=print) -> Dict:
                      "both_pct": w["both_pct"], "both_smooth_moon_pct": w["both_smooth_moon_pct"],
                      "longest_night_h": w["longest"]["night"], "longest_earth_blackout_h": w["longest"]["earth_blackout"],
                      "longest_both_up_h": w["longest"]["both_up"],
+                     "at_start": w.get("at_start"),
                      "window": {k: w["window"][k] for k in ("sun_pct", "earth_pct", "both_pct", "both_smooth_moon_pct", "longest")},
                      "file": f"when/{p['id']}.json"}})
         one = {"id": p["id"], "name": p["name"], "start_utc": W["start_utc"], "hours": W["hours"], "step_h": 1,
                "months_n": W["months"], "synodic_month_h": W["synodic_month_h"], "window_hours": W["window_hours"],
                "height_m_above_ground": W["height_m"], "bit_order": "most significant bit first; bit i = hour i",
-               **{k: w[k] for k in ("share_pct", "both_pct", "both_smooth_moon_pct", "longest", "months", "bits", "window",
-                                    "skyline_deg", "skyline_no_data_bearings", "sun_el_range_deg", "earth_el_range_deg")}}
+               **{k: w[k] for k in ("share_pct", "both_pct", "both_smooth_moon_pct", "longest", "at_start", "far_field", "months",
+                                    "bits", "window", "skyline_deg", "skyline_no_data_bearings", "sun_el_range_deg",
+                                    "earth_el_range_deg")}}
         with open(os.path.join(OUT, "when", f"{p['id']}.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(one, f, separators=(",", ":"))
     regs, cells = [], {}
@@ -849,8 +1019,33 @@ def step_pack(log=print) -> Dict:
         json.dump({"note": "per 1 km cell of each region's USGS grid: centre (map metres), flat = % of 80 m pixels within "
                            "1 km of the centre below 8 deg, sun and earth = the long-term maps at the centre (%)",
                    "cell_size_m": 1000.0 / USGS["k0"], "regions": cells}, f, separators=(",", ":"))
+    with open(os.path.join(OUT, "points_detail.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(detail, f, separators=(",", ":"), allow_nan=False)
+    key = f"{DEFAULT_LIMIT:g}"
+    rp = rr.get("rank_probability", {})
+    regions_table = []
+    for r in sorted(regs, key=lambda r: -r["score"][key]):
+        pr = rp.get(r["id"]) or []
+        cum = np.cumsum(pr) if pr else []
+        regions_table.append({"id": r["id"], "name": r["name"], "score": r["score"][key], "flat": r["flat"][key], "sun": r["sun"],
+                              "earth": r["earth"], "best_cell_score": r["best_cell"]["score"],
+                              "first_pct": round(100.0 * pr[0], 1) if pr else None,
+                              "top3_pct": round(100.0 * float(sum(pr[:3])), 1) if pr else None,
+                              "median_rank": (int(np.argmax(cum >= 0.5)) + 1) if pr else None,
+                              "worst_rank": r["worst_rank"]})
+    checks = [{"id": c["id"], "title": c["title"], "plain": PLAIN_CHECK.get(c["id"]), "tolerance": c["tolerance"], "set": c["set"],
+               "run": c["run"], "pass": c.get("pass")} for c in res.get("checks", [])]
+    lj = json.load(open(os.path.join(OUT, "layers.json"), encoding="utf-8"))
+    lj["light"] = {"note": "the same pixels and encoding as the files above, regrouped so the page can load less: the five "
+                           "channels it draws are in the first two files (the third holds the other slope limits)",
+                   "files": light}
+    with open(os.path.join(OUT, "layers.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(lj, f, indent=1)
     order = sorted([p for p in pts if p["ranked"]], key=lambda p: -p["score"][f"{DEFAULT_LIMIT:g}"])
-    doc = {"task": "B-133 / E67, cut 1", "made": time.strftime("%Y-%m-%d"),
+    doc = {"task": "B-133 / E67, cut 2", "made": time.strftime("%Y-%m-%d"),
+           "tables": Rb.get("tables"), "regions_table": regions_table,
+           "checks": checks, "checks_file": "results/E67_site_atlas.json",
+           "checks_summary": {"passed": res.get("checks_passed"), "failed": res.get("checks_failed")},
            "definitions": DEFS, "default_limit_deg": DEFAULT_LIMIT, "limits_deg": list(LIMITS),
            "default_weights": {"flat": WEIGHTS[0], "sun": WEIGHTS[1], "earth": WEIGHTS[2]},
            "ranking_default": [p["id"] for p in order],
@@ -877,7 +1072,8 @@ def step_pack(log=print) -> Dict:
         json.dump(doc, f, indent=1, allow_nan=False)
     with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(README)
-    tot = sum(os.path.getsize(os.path.join(dp, x)) for dp, _, fs in os.walk(OUT) for x in fs)
+    tot = sum(os.path.getsize(os.path.join(dp, x)) for dp, _, fs in os.walk(OUT) for x in fs
+              if os.path.relpath(dp, OUT).split(os.sep)[0] in (".", "when"))        # not the whole-Moon folder (B-136)
     log(f"pack: {len(pts)} points, {len(doc['regions'])} regions, {len(doc['landings'])} landings; folder {tot / 1024:.0f} kB; "
         f"ranking {doc['ranking_default']}")
     return doc

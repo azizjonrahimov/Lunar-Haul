@@ -3,8 +3,8 @@
  "points": [
   {
    "id": "mons_mouton",
-   "name": "Mons Mouton",
-   "what": "the measured landing position of IM-2 Athena (6 March 2025)",
+   "name": "IM-2 landing position (Mons Mouton Plateau region)",
+   "what": "Where the IM-2 Athena lander came down on 6 March 2025. It ended on its side in a small crater.",
    "lat": -84.7906,
    "lon": 29.1957,
    "source": {
@@ -14,12 +14,15 @@
     "confirmed": true,
     "confirmed_on": "2026-12-04",
     "how": "page opened by BACKEND with the gstack browser; the position is in the second caption"
-   }
+   },
+   "what_detail": "the landing position of IM-2 Athena (6 March 2025) as LROC measured it from orbit. The reference tool lists it as 'Mons Mouton'. It lies outside the USGS grid of the region NASA calls Mons Mouton (see in_regions); research note 13 places it in the region called Mons Mouton Plateau, whose grid we could not download, so we could not check that ourselves.",
+   "reference_name": "Mons Mouton",
+   "short_name": "IM-2 landing position"
   },
   {
    "id": "haworth",
    "name": "Haworth",
-   "what": "a candidate point by Haworth crater",
+   "what": "A candidate landing spot beside Haworth crater, put forward in a 2024 conference paper.",
    "lat": -86.80555,
    "lon": 338.23425,
    "source": {
@@ -28,12 +31,13 @@
     "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
     "confirmed": false,
     "why_not": "the university repository answered 403 to curl and to the gstack browser on 4 Dec 2026; the paper has not been read by us"
-   }
+   },
+   "what_detail": "a candidate point by Haworth crater (ICES-2024-211); position as transcribed by a third party, not yet read by us in the paper itself"
   },
   {
    "id": "connecting_ridge",
    "name": "Connecting Ridge",
-   "what": "the ridge between Shackleton and de Gerlache; the site of all our other work",
+   "what": "A spot on the ridge between Shackleton and de Gerlache craters. All our other work is set on this ridge.",
    "lat": -89.466667,
    "lon": 223.333333,
    "source": {
@@ -42,12 +46,13 @@
     "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
     "confirmed": false,
     "why_not": "the publisher's page and the ADS record refused the automated browser on 4 Dec 2026; a library record of the abstract, seen only through a search result, gives 89°28' S, 136°40' W and 1,947 m altitude (the position is the same; our 80 m model gives 1,944 m there)"
-   }
+   },
+   "what_detail": "the ridge between Shackleton and de Gerlache; the site of all our other work (Koebel et al. 2012); position as transcribed by a third party, not yet read by us in the paper itself"
   },
   {
    "id": "nobile_rim_1",
    "name": "Nobile Rim 1",
-   "what": "a candidate point on the rim of Nobile crater",
+   "what": "A candidate landing spot on the rim of Nobile crater, put forward in a 2024 conference paper.",
    "lat": -85.54419,
    "lon": 37.6266,
    "source": {
@@ -56,12 +61,13 @@
     "via": "position as transcribed in the reference tool's site list (note 12 section 2.1)",
     "confirmed": false,
     "why_not": "the university repository answered 403 to curl and to the gstack browser on 4 Dec 2026; the paper has not been read by us"
-   }
+   },
+   "what_detail": "a candidate point on the rim of Nobile crater (ICES-2024-211); position as transcribed by a third party, not yet read by us in the paper itself"
   },
   {
    "id": "nobile_rim_2",
    "name": "Nobile Rim 2",
-   "what": "a candidate point on the rim of Nobile crater",
+   "what": "A candidate landing spot on the rim of Nobile crater. A 2025 study picked it as the best of 1,247 spots it compared.",
    "lat": -84.20156,
    "lon": 60.69989,
    "source": {
@@ -71,7 +77,8 @@
     "confirmed": true,
     "confirmed_on": "2026-12-04",
     "how": "full text (HTML, version 2) opened by BACKEND with the gstack browser; the sentence is in the abstract and the conclusions"
-   }
+   },
+   "what_detail": "the best of 1,247 candidate points in Peña-Asensio et al. (2025), Table 3, point 358; position read by us in the paper"
   }
  ],
  "our_base": {
@@ -82,13 +89,15 @@
   "source": {
    "cited": "tools/comms/earth_link.py HORIZONS_SITE; data/terrain/connecting_ridge (PGDA product 78 tile)",
    "confirmed": true
-  }
+  },
+  "what": "Where our own study puts its base, on the ridge between Shackleton and de Gerlache craters.",
+  "what_detail": "BASE of our 5 m terrain tile (PGDA product 78, Site01); not one of the published points and not ranked with them"
  },
  "landings": [
   {
    "id": "im1_odysseus",
    "name": "IM-1 Odysseus",
-   "what": "Intuitive Machines Nova-C lander, touched down 22 February 2024 (23:23:53 UTC); came to rest tipped over",
+   "what": "A private lander that touched down on 22 February 2024 and came to rest tipped over.",
    "date": "2024-02-22",
    "lat": -80.13,
    "lon": 1.44,
@@ -103,12 +112,13 @@
     "quote": "Odysseus came to rest at 80.13°S, 1.44°E, 2579 m elevation, within a degraded one-kilometer diameter crater where the local terrain is sloped at a sporty 12°",
     "confirmed": true,
     "confirmed_on": "2026-12-04"
-   }
+   },
+   "what_detail": "Intuitive Machines Nova-C lander, touched down 22 February 2024 (23:23:53 UTC); came to rest tipped over"
   },
   {
    "id": "im2_athena",
    "name": "IM-2 Athena",
-   "what": "Intuitive Machines Nova-C lander, reached the surface 6 March 2025 near the centre of Mons Mouton; ended on its side in a 20 m crater",
+   "what": "A private lander that reached the surface on 6 March 2025 and ended on its side in a small crater.",
    "date": "2025-03-06",
    "lat": -84.7906,
    "lon": 29.1957,
@@ -122,7 +132,8 @@
     "quote": "ended up on its side within a 20-meter diameter crater (84.7906° S, 29.1957° E)",
     "confirmed": true,
     "confirmed_on": "2026-12-04"
-   }
+   },
+   "what_detail": "Intuitive Machines Nova-C lander, reached the surface 6 March 2025 near the centre of Mons Mouton; ended on its side in a 20 m crater"
   }
  ],
  "landings_note": "Only landings whose measured position we read at a primary source are listed. The NSSDCA coordinate table (nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html) was opened on 4 Dec 2026: it was last updated on 6 March 2017 and has no polar landing. Planned missions have no measured position and are left out until a primary source gives one.",
