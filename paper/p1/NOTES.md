@@ -99,6 +99,15 @@ research note's (High / Medium / Low). Numbers in brackets are the ones used in 
 [93] *NASA's Moon Base*, research notes 01 (NASA's Moon Base programme), 02 (the Moon to Mars architecture white papers) and 04 (literature and the Moon Base Challenge rules), 4 December 2026: `research_notes/Moon Base/` in the repository, https://github.com/azizjonrahimov/Lunar-Haul ; each note gives what was read with quotations, pages and addresses, the search terms used and what could not be opened.
 [94] Pre-registration of the Phase 7 experiments (the Moon Base scenarios; terrain-aware landing closures and pad siting): `paper/atc/PREREG7.md` in the repository, written 4 December 2026 before any of its results existed; experiments E63 and E64 and hypotheses H20 and H21 apply to this paper.
 [95] NASA. *NASA's Lunar Communications and Navigation Architecture*. Moon to Mars Architecture white paper, 2023 Architecture Concept Review; file dated 17 January 2024. https://www.nasa.gov/wp-content/uploads/2024/01/lunar-communications-and-navigation-architecture.pdf
+[96] B. O'Hagan. *Lunar Command and Control Interoperability (LuCCI) Project Overview*. NASA Johnson Space Center, slides dated 29 February 2024, presented to the Pressurized Rover Control Board on 20 March 2024. NTRS 20240003016. All ten slides read as text. https://ntrs.nasa.gov/citations/20240003016
+[97] J. Cavender. *Turbocharging Systems Engineering: Speeding Up ConOps, Requirements and Simulation Through Systems Modeling*. Slides on the LuCCI project for the Gateway Digital Architecture Working Group, NASA Johnson Space Center, 27 February 2025. NTRS 20250002036. All 32 slides read as text; the LuCCI concept of operations and requirements specification that it describes are not public. https://ntrs.nasa.gov/citations/20250002036
+[98] R. D. Lambert, M. L. Visinsky, T. J. Jerome, R. Z. Amick, N. B. Dunkelberger, M. D. Wright. *Robotic Interface Best Practices and Lessons Learned for Surface Operations*. NASA/SP-20260001900, M2M-40084, March 2026. NTRS 20260001900. Read for its list of documents, which cites M2M-43025, *Lunar Surface Command and Control Interoperability (LuCCI) Project Interoperability Requirements*, Baseline; M2M-43025 itself was not obtained. https://ntrs.nasa.gov/citations/20260001900
+[99] NASA. *International Communication System Interoperability Standards (ICSIS)*, Revision B, M2M-30202, NASA/TP-20240016079, April 2024. NTRS 20240016079. Sections 1.1, 3.2.2.5, 3.2.2.7 to 3.2.2.9 and 4 read; the rest searched by keyword. https://ntrs.nasa.gov/citations/20240016079
+[100] C. A. Adams, T. Smith, A. Woodard, B. C. Kempa, J. D. Frank, E. Van Kints. *Multi-Agent Swarm State of the Art Report*. NASA/TP-20260005089, NASA Ames Research Center, June 2026. NTRS 20260005089. Read in part: pages 7, 14 to 19, 34, 39 and 40 of the file; the rest searched by keyword. https://ntrs.nasa.gov/citations/20260005089
+[101] NASA TechPort. "Capability-Aware Planning and Control of Multi-Robot Teams for Resilient Lunar Cargo Transport." Project 186795, University of Southern California with the Jet Propulsion Laboratory, September 2026 to August 2030, technology readiness level 2 at the start and 3 planned at the end. Project page read 4 December 2026. https://techport.nasa.gov/projects/186795
+[102] NASA TechPort. "Heterogeneous Autonomy for Robotic Multi-agent Operations through learNed adaptivitY (HARMONY)." Project 186786, University of Southern California with the Jet Propulsion Laboratory, September 2026 to August 2030, technology readiness level 2 at the start and 3 planned at the end. Project page read 4 December 2026. https://techport.nasa.gov/projects/186786
+[103] *NASA's Moon Base*, research notes 03 (the NASA Technical Reports Server and TechPort) and 05 (LuCCI, LunaNet and ICSIS against the Lunar Rover Interaction Protocol), research_notes/Moon Base/ in the repository, 4 December 2026: what was read with quotations and pages, the searches made and what could not be obtained.
+[104] C. W. Thrasher. *Overview of the M2M Communications Architecture*. CCSDS Fall Technical Meeting, Hamburg, 15 September 2025. NTRS 20250009069. All 11 slides read. https://ntrs.nasa.gov/citations/20250009069
 
 Missing from the research notes and needed:
 - The Hungarian method (Kuhn 1955) is named in 2.1 and 3.11 and is cited only through [1].
@@ -154,3 +163,28 @@ DOI from the Crossref record; the paper was not read). 27 and 28 gained the arXi
 The differences listed in Section 7.1 follow MB01 section 8.1 (items 2, 5, 7, 8, 10 and 12). "Eight landings a year
 in three lander classes" is the scenario's input (`lunarsim/atc/p5.py` builds on `PHASES["P2"]`: CLPS 4, MK1 3,
 LARGE 1), typed with the flag Assumed. Total 95 entries; own work 40 to 45, 54, 93 and 94.
+
+## Phase 7 additions, second pass (4 Dec 2026): notes 03 and 05, entries 96 to 104
+
+Sources: `research_notes/Moon Base/03_ntrs_and_techport.md` (MB03) and `05_lucci_lunanet_and_lrip.md` (MB05), both
+of 4 December 2026. MB05 section 4 is the verdict the text follows: the protocol is not called new; "no standard
+says" became "no published standard that we could read says", and LuCCI's unpublished requirements are named.
+Only facts and quotations that MB03 or MB05 give with a source are used. The entries carry no trailing tag.
+
+- 96 LuCCI overview: MB05 1.1 and 1.2 (slides 2 and 5; read in full), MB03 2.4h.
+- 97 LuCCI systems-modelling deck: MB05 1.2 and 1.3 (slides 6 and 16; read in full; images not read).
+- 98 Robotic Interface Best Practices: MB05 1.3, MB03 2.1g (page 11 of the file, the citation of M2M-43025).
+- 99 ICSIS Revision B: MB05 2.4 (section 3.2.2.8, the distress message; pages 113, 117 and 120 of the PDF copy).
+- 100 Multi-Agent Swarm State of the Art Report: MB03 2.2d (pages 34, 39 and 40 of the file), MB05 2.6.
+- 101 TechPort 186795 and 102 TechPort 186786: MB03 section 3 (the table; values as the TechPort API returned them
+  on 4 December 2026) and 5.3 item 7; MB05 section 6 (both records re-opened through the API, the full title of
+  186786 and the three quotations checked against the API text).
+- 103 The two notes themselves. Entry 93 stays as the citation of notes 01, 02 and 04.
+- 104 Overview of the M2M Communications Architecture: MB05 2.1 (page 5).
+
+Changed: Section 1 (one sentence), 2.6 (one paragraph added on the TechPort grants and the swarm report; the
+paragraph on the open layer now treats LuCCI and ICSIS), 2.7 (the search statement names NASA's two databases),
+6.3 (one clause), 7 (one paragraph added), Table A1 (two cells). Entry 39's description of LunaNet's messages is
+corrected from "from a provider to a user" to "between a provider and a user or between two providers" (MB05
+2.2, page 31 of the specification). Not obtained, and said so in the text: M2M-43025 and the LuCCI concept of
+operations. No result value was changed. Total 104 entries; own work 40 to 45, 54, 93, 94 and 103.

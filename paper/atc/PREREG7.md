@@ -103,3 +103,10 @@ E67 is descriptive. It has no hypothesis and decides nothing in sections 4 and 5
 - Checks (at least six, each against a published value or an independent tool, named in the results file with the
   tolerance set before the comparison is made).
 - What it is not: NASA's site selection. NASA has not named the Moon Base site in the documents we read.
+
+Change of 4 December 2026 (late evening), still before any Phase 7 run: E67's robustness draws use the slope
+limits 5, 8, 10 and 15 degrees with 10,000 weightings each (40,000 scenarios), in place of a limit drawn uniformly
+from 5 to 15, and flat ground is taken within 1 km (2 km as a second value). Reason: the published reference tool
+(Duyar, NASA Space Apps 2026; research note 12) uses these, and E67 is to be set beside it. Three checks are added:
+the score inside against outside NASA's nine regions; slope at the measured IM-1 and IM-2 positions; our values for
+the reference's five points against its Table 4.

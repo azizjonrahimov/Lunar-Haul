@@ -111,6 +111,9 @@ Low). Entries marked "to check" are to be checked against the publisher's record
 [105] Q. Miao, G. Wei. "A dynamic illumination-constrained spatio-temporal A∗ algorithm for path planning in lunar south pole exploration." *Remote Sensing* 18(2):310, 2026. doi:10.3390/rs18020310. Abstract only.
 [106] D. Saha. "Optimal scheduling of rover EVA periods in lunar power systems." *IEEE Transactions on Aerospace and Electronic Systems* 62:15048-15059, 2026. doi:10.1109/TAES.2026.3716213. Abstract only.
 [107] NASA. *Mars Communications Disruption and Delay*. Moon to Mars Architecture white paper, 2023 Architecture Concept Review; file dated 17 January 2024. https://www.nasa.gov/wp-content/uploads/2024/01/mars-communications-disruption-and-delay.pdf
+[108] NASA. *Moon to Mars (M2M) Lunar Surface Data Book*, M2M-30044, Baseline, NASA/TP-20250002845, 18 March 2025. NTRS 20250002845. Pages 40 to 46 and 49 to 51 of 93 read. https://ntrs.nasa.gov/citations/20250002845
+[109] NASA. *Extravehicular Activity and Human Surface Mobility Program (EHP): Integrated Concept of Operations (ConOps)*, EHP-10033 Revision D, NASA/TM-20260000972, March 2026. NTRS 20260000972. A Word file without page numbers, searched by keyword and cited by section; not read end to end. https://ntrs.nasa.gov/citations/20260000972
+[110] *NASA's Moon Base*, research notes 03 (the NASA Technical Reports Server and TechPort) and 05 (LuCCI, LunaNet and ICSIS against the Lunar Rover Interaction Protocol), research_notes/Moon Base/ in the repository, 4 December 2026: what was read with quotations and pages, the searches made and what could not be obtained.
 
 ## Reference statistics (draft 0)
 
@@ -197,3 +200,27 @@ is replaced by what MB04 reports from the full text), 79 (MB04 4.4: the journal 
 
 The differences listed in Section 7.1 follow MB01 section 8.1 (items 2, 5, 6, 7, 10, 12 and 13). Total 107 entries;
 own work 40 to 45, 59, 80, 88 and 89.
+
+## Phase 7 additions, second pass (4 Dec 2026): notes 03 and 05, entries 108 to 110
+
+Sources: `research_notes/Moon Base/03_ntrs_and_techport.md` (MB03) and `05_lucci_lunanet_and_lrip.md` (MB05), both
+of 4 December 2026. Only facts and quotations that MB03 or MB05 give with a source are used, with the page
+references of the notes (the page index of each file). The entries carry no trailing tag.
+
+- 108 Lunar Surface Data Book, NTRS 20250002845: MB03 2.3a (pages 41, 42 and 44 of 93: the plume statements, the
+  2 to 26 t range, the deferred discussion of repeated use, TBD-30044-003, and the 10 % slip of Apollo 15) and
+  MB05 2.6 (pages 40 to 46 read in full; the sentence on a path changing with repeated use, page 44).
+- 109 EHP Integrated Concept of Operations, NTRS 20260000972: MB03 2.1b (the offloading statements, section
+  "DRM 6 Logistics Transfer Operations (LTO)" and nearby) and 2.2b (separation by flight rules, section on LTV-PR
+  cooperative operations). A Word file of about 330,000 characters with no page numbers; searched, not read end
+  to end.
+- 110 The two notes themselves. Entry 88 stays as the citation of notes 01, 02 and 04.
+- 78 (already in the list), the Lunar Terrain Vehicle teleoperation study, NTRS 20240001217: the speeds under delay
+  now printed in Section 2.5 are MB03 2.2a (pages 10 and 54, Table 20; the simulated top speed, page 17; the
+  assumptions, page 13).
+
+Changed: Section 2.5 (three additions: remote-driving speeds and the flight-rules sentence; the data book on
+plume and on landing again at the same place; the data book on a path under repeated use) and Section 7.1 (a
+sixth difference, who moves the cargo off the lander; "five ways" became "six ways"). The description of our
+own engine in that item (a fixed loading and unloading time per item and class) is read from
+`lunarsim/engine.py`. No result value was changed. Total 110 entries; own work 40 to 45, 59, 80, 88, 89 and 110.

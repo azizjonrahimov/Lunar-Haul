@@ -1054,3 +1054,22 @@ Finder, The Moon Base; say if you prefer another place). Headline: "Where should
   is not NASA's choice of site; NASA has not named one).
 Data: `site/data/site_atlas/` from BACKEND's B-133; build against a marked mock with the same keys until it lands.
 The length, reading and first-screen rules of F-82 apply. Order: after F-82d (the Systems scenes), before F-83.
+
+## F-88 addition (LEAD, 4 Dec, late): ten more slides and the reference's paper are in; shape the page on them
+`.team/drafts/reference_site_explorer/slide_01.jpg` to `slide_10.jpg` (the owner's "better version") and
+`research_notes/Moon Base/12_site_navigator_reference.md` section 4 (its interface, read from the paper and the
+clip). Its repository has no licence: copy no code, asset or text; ours is our own design and words. What to take:
+- Three steps on one page, as tabs or a stepper: **Where** (the cap, layers, sliders, ranking), **When** (hour by
+  hour: when the Sun and Earth are above the real skyline, for a start date the visitor moves by one lunar month;
+  all sites side by side, or one site over twelve months), **How sure** (in how many of 40,000 ways of weighting
+  each site comes first; the checks, with the ones that came out badly shown as they are).
+- The site dossier: "one point, four layers" (relief, flat ground, light, slope) around the site with a 1 km
+  circle, a 2 km scale bar and an arrow to the pole; a slope bar chart coloured below and above the limit; the
+  three shares; the longest night and the longest time without Earth; then the when-to-land strips.
+- The opening picture of slide 02 as our first illustration: a low Sun, a lit rim with the lander on it, a crater
+  floor in permanent shadow, Earth low over the far rim. Draw it ourselves (isometric or 3D), with the three needs
+  in one sentence: sunlight for power, Earth in view for radio, flat ground to stand on.
+- Three fact cards like slide 02: the highest the Sun gets at the pole, how many candidate regions NASA has, and
+  that a few kilometres decide between months of light and permanent shadow (numbers from BACKEND's file).
+- Credit on the page ("Go deeper", sources): the idea of this page follows A. Duyar's NEURON Lunar Navigator
+  (NASA Space Apps 2026), cited with its paper; ours is an independent build on the same NASA data.

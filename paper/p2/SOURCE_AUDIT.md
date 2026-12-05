@@ -78,3 +78,19 @@ NASA sources that are 2021 or later but older than the Moon Base plan of 24 Marc
 - Checklist steps covered: 02, 03, 04 currency, 05, 07 for Sections 1 and 2 only, the old name of the base. Not
   covered: step 01, step 06, step 07 for Sections 3 to 9, and one citation style across all 107 entries.
 - The "Use of AI tools" section and the table of Section 8 were not touched.
+
+## E. Second pass of 4 December 2026: NASA documents from notes 03 and 05
+
+Sources: `research_notes/Moon Base/03_ntrs_and_techport.md` and `05_lucci_lunanet_and_lrip.md`. No result value
+was changed; `values.json` is equal to the file before the pass.
+
+| Where | Added | Source and pages |
+|---|---|---|
+| 2.5, paragraph 1 | remote-driving speeds of the Lunar Terrain Vehicle under delay: 3.24, 2.56, 2.03 and 1.76 km/h at 0, 4, 6 and 8 s; the study's assumptions | [78], NTRS 20240001217, pages 10, 13, 17 and 54 (Table 20), as note 03 section 2.2a gives them |
+| 2.5, paragraph 1 | separation between two cooperating crew rovers left to flight rules, no value | [109], NTRS 20260000972, section on LTV-PR cooperative operations (no page numbers), note 03 section 2.2b |
+| 2.5, paragraph 2 | plume: analyses per vehicle, mission and site; particle speeds; the 2 to 26 t range; relocation of mobile assets; landing again at the same place deferred to a later revision | [108], NTRS 20250002845, pages 41, 42 and 44, note 03 section 2.3a |
+| 2.5, paragraph 3 | a path changes under repeated use; 10 % slip on Apollo 15 | [108], page 44, note 05 section 2.6 and note 03 section 2.3a |
+| 7.1 | a sixth difference: who moves the cargo off the lander | [109], section on logistics transfer operations, note 03 section 2.1b; the phase statements from note 03 section 2.1c, cited as [110] |
+
+Not changed: the statement of Section 2.5 that no separation in print is stated as a time window or tied to
+traffic. The data book gives no distance, and note 03 found none in NASA's report server.

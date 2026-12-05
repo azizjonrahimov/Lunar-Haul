@@ -69,3 +69,22 @@ them (plan rule: read as the earlier plan and labelled so):
   (one testable question with units in the first paragraph), step 06 (a reference manager), step 07 for Sections 3
   to 8, and one citation style across all 95 entries (older entries still lack initials or DOIs; NOTES.md lists them).
 - The "Use of AI tools" section and Table 12 were not touched.
+
+## E. Second pass of 4 December 2026: the protocol's novelty, and NASA's concurrent work (notes 03 and 05)
+
+Sources: `research_notes/Moon Base/03_ntrs_and_techport.md` and `05_lucci_lunanet_and_lrip.md` (section 4, the
+verdict). No result value was changed; `values.json` is the file as it was before the pass.
+
+| Where | Statement before | Problem | Now |
+|---|---|---|---|
+| 1 | "no standard says what two vehicles of different owners tell each other" | NASA's LuCCI project has baselined requirements on this layer that are not public | "no published standard that we could read says"; the unpublished requirements named with [96, 98] |
+| 2.6 | "the layer these documents leave open" with LunaNet only | LuCCI and ICSIS not treated | LuCCI's aim, scope and status quoted [96, 97, 98]; the ICSIS distress message [99]; surface standards as "Forward Work" [104]; what we could not obtain said in the text |
+| 2.6 | LunaNet's messages "go from a service provider to a user" | the specification also has provider-to-provider messages | "between a service provider and a user or between two providers, never between two users" |
+| 2.6 | no NASA-funded work on multi-robot lunar cargo transport cited | two TechPort grants of September 2026 and NASA's swarm survey absent | paragraph added with [100], [101], [102] |
+| 2.7 | search statement names OpenAlex, arXiv and Crossref | NASA's own databases not named | "nor in NASA's report server and technology database [103]" |
+| 6.3 | "which no current specification standardises" | as row 1 | "no published specification that we could read"; LuCCI named |
+| 7 | no limitation on unread NASA work | the main risk to the protocol's standing | paragraph "The protocol may repeat work we could not read" |
+| Table A1 | "None between vehicles of different owners"; "None for the lunar surface" | as row 1 | "None published ... that we could read"; the distress message [99] and M2M-43025 [96, 98] named |
+
+Still open: M2M-43025 and the LuCCI concept of operations are not public. The abstract and the conclusion make no
+claim that the message set is new and were not changed (300 and 250 words, at their limits).

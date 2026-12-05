@@ -76,3 +76,23 @@ NASA sources that are 2021 or later but older than the Moon Base plan of 24 Marc
 - Checklist steps covered: 02, 03, 04 currency, 05, 07 for Sections 1 and 2 only, the old name of the base. Not
   covered: step 01, step 06, step 07 for Sections 3 to 9, and one citation style across all 142 entries.
 - The "Use of AI tools" section and Table 18 were not touched.
+
+## E. Second pass of 4 December 2026: the novelty of the message set (notes 03 and 05)
+
+Source: `research_notes/Moon Base/05_lucci_lunanet_and_lrip.md`, section 4 (the verdict), and note 03. No result
+value was changed; `values.json` is equal to the file before the pass.
+
+| Where | Statement before | Problem | Now |
+|---|---|---|---|
+| 1, two sentences | "is in no space standard"; "no space standard says what two rovers of different owners say to each other" | NASA's LuCCI project has baselined requirements on this layer that are not public | "no published space standard that we could read"; LuCCI named with [143, 145] |
+| 2.3 | "We did not check LunaNet's alerts against the hazard message" | now checked in the specification's text | the detection alert is reserved, provider to users, outside LunaNet 1.0 [15, 149] |
+| 2.3 | no NASA interoperability work cited beyond the standards site's home page | LuCCI, the LunaNet message list and ICSIS not treated | two paragraphs added with [143] to [149], each quotation as note 05 gives it |
+| 3.8 | "What no space standard defines"; LRIP "fills" the gap | reads as a claim to be first | "no published space standard that we could read"; "one proposal for that layer"; three neighbours named (distress message, map message, reference time) |
+| 3.8 | LunaNet "carries messages from a provider to a user only" | the specification also has provider-to-provider messages | "between a provider and a user or between two providers, never between two users" |
+| Table 5, last row | "None in space standards" | as above | "None published that we could read", with LuCCI's M2M-43025 and the ICSIS distress message |
+| 6.5 | no row for LuCCI | the body that holds the nearest requirements was absent | one row added |
+| 7 | no limitation on unread NASA work | the main risk to the message set's standing | paragraph "The message set may repeat work we could not read" |
+
+Still open: M2M-43025 and the LuCCI concept of operations are not public; LunaNet's message, time and security
+documents are not published. The abstract and the conclusion make no claim about the message set and were not
+changed (298 and 249 words, at their limits).

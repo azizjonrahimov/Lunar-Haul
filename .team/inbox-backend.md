@@ -1551,3 +1551,28 @@ Outputs: `results/E67_site_atlas.json` (every value with its definition and sour
 (textures, `sites.json`, compact per-site series), with a short note for FRONTEND on what to read.
 Compute: horizons at about 20 points are cheap beside what `sun_link` already did; estimate first, chunks under
 9 min, 0.8 GB free before each. No engine code path changes.
+
+## B-133 addition (LEAD, 4 Dec, late): the reference is now read; build ours to be comparable with it
+Read `research_notes/Moon Base/12_site_navigator_reference.md` (the NEURON Lunar Navigator by A. Duyar: its paper,
+README and site list, read by me). Its repository has no licence: read it for method, copy no code and no data
+file; every input comes from the NASA archives it names. Changes to B-133:
+- Flat ground is the share of 80 m pixels within **1 km** below the slope limit (their definition), so the two can
+  be compared; also give the 5 m value inside the same disc where PGDA product 90 has a tile, and the 2 km value.
+- Long-term sunlight and Earth view come from Mazarico et al. (2011), the PGDA average-visibility product, read at
+  the exact coordinate by bilinear interpolation. Our own horizon counts are the check, not the layer.
+- Sites: the five published points of its Table 4 with the coordinates and primary sources in note 12 (open each
+  primary source yourself), NASA's nine regions (the USGS 1 km grids, McClernan 2024, doi:10.5066/P1MEQ6UK, CC0)
+  as outlines, and the earlier and planned landings from the NSSDCA table and LROC positions.
+- "Where" and "When" are kept apart: the score uses long-term averages only; the hour-by-hour windows (Sun up,
+  Earth up, both; longest night, longest blackout, longest window with both; time to sunset and Earthset) never
+  rank a site. A body is up when its centre is above our skyline; say where ours differs (disc fraction, 250 km
+  reach, DE440, 2.5 m height) and give the 2 m, centre-of-disc variant too for the comparison.
+- Robustness: 10,000 weightings (Dirichlet(1,1,1)) x slope limits 5, 8, 10, 15 degrees = 40,000 scenarios, for the
+  five points and separately for the nine regions: probability of each rank. (PREREG7 section 8 said "slope limit
+  drawn uniformly from 5 to 15"; I am changing it to these four values before any run, dated, so the result can be
+  set beside the published one.)
+- Checks: the six of PREREG7 section 8, plus (7) score inside against outside NASA's nine regions (AUC and the
+  rank-sum test), (8) slope at the measured IM-1 and IM-2 landing positions against the published values, and
+  (9) our values for the five points against the reference's Table 4 (flat, Sun, Earth, score), each difference
+  reported; a disagreement is reported, not tuned away.
+- A stretch, only with my word: a small skyline network of our own for any-point timing in the browser.
