@@ -14,6 +14,7 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 ### Papers
 - P1, P2 and P3: the Moon Base framing, the prior work found in the reading with each source's reading status, a section on where our scenarios differ from NASA's 2026 plan, and a source audit. No value changed. PDFs rebuilt on 5 December.
 - P4 (terrain-aware landing closures, pad siting and watch points) exists as a first draft written before its experiments: results are named placeholders.
+- **Each paper gets an article edition** of 25 to 30 pages, with 10 to 14 figures drawn from the results files, at most 8 tables and 40 to 60 references (`paper/ARTICLE_FORMAT.md`); the long text stays as the extended technical report. Done: P1 (28 pages, 13 figures, 53 references) and P2 (29 pages, 13 figures, 56 references). P3 is being written; P4 waits for its experiments. No value changed; the build refuses a number that does not come from a results file.
 - The pre-registration for this phase (`paper/atc/PREREG7.md`) was written before any run and revised, with dates, before any hypothesis test: launch-angle bands, speeds, asset heights, the landing circle, the terrain's own error and a stand-off are fixed; a place behind terrain is described as having "no direct path", not as safe.
 
 ### New results
@@ -21,6 +22,8 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - **South-pole site atlas (E67, descriptive)**: flat ground, long-term sunlight and Earth view for five published points and NASA's regions, with 40,000 weighting scenarios and twelve checks. Seven checks pass and five fail; the failures are kept. Our values equal the published reference tool's (Duyar 2026) for sunlight and Earth view to 0.1 point. At ridge-top points the hours of sunlight depend on the height above ground (our base: 65 % at ground level, 91 % at 2 m).
 - **Whole-Moon site atlas (E68, descriptive)**: with flat ground, sunlight and Earth view alone, flat near-side plains score highest (44 landings tie), not the poles; with permanently shadowed regions nearby as a fourth criterion the south-pole points lead. Slopes come from 474 m pixels and are understated. Eight of eleven checks pass.
 - **Moon Base scenario pack** (2028, 2031, 2035) built from NASA's numbers, every value flagged as NASA's, inferred or assumed. No comparison between dispatch rules has been run on it yet.
+- **Landing ejecta on the terrain (E60)**: the registered rules give "partly" for H17 (a pad that leaves every base asset without a direct path exists only in the 0 to 3 degree band) and "not supported" for H23 (no place within 1 km sees the pad and has no direct path). Within 1 km of the two baseline pads, 1.0 % and 15.1 % of the ground has no direct path at 0 to 3 degrees, and 0.3 % and 0.2 % at 0 to 6 degrees. At one baseline pad a closure drawn from the spray (0 to 6 degree band) closes 59.0 km of road against 36.7 km for the 1 km circle; this is the site's data file, and the registered closure comparison (E62) is not run. A place behind terrain is "no direct path", not "safe".
+- **Skyline network (E69)**: a small network that corrects the skyline of 800 m terrain cuts the mean skyline error by 36.6 % against the coarse terrain alone (lower in all five folds; H24 supported), and reproduces the share of time with Sun and Earth both up within 5 points at 98 % of held-out points (H25 supported). At the seven named places it is no better than the coarse terrain (0.71 against 0.66 degrees; H26, which predicted this, supported).
 
 ### Site
 - Rebuilt for a reader of twelve: 17 pages named for what they do, each at most about three screens, a Simple and a Details depth, a glossary, one plain sentence on every page saying the numbers come from simulation. The provenance chips are gone; each number keeps its source in a note.
@@ -28,7 +31,7 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - The default look is light; 3D scenes on Home and the Systems pages. Frame rates were measured only on software graphics.
 
 ### Known gaps
-- The ejecta map (E60), pad siting (E61), closures (E62), the dispatch comparison and fleet sizing on NASA's numbers (E63, E64) and the skyline network (E69) are not finished; no hypothesis of this phase has been tested.
+- Pad siting (E61) and closures (E62) are not run. The dispatch comparison and fleet sizing on NASA's numbers (E63, E64) are run on 30 seeds and await their report; they are in no paper and on no page yet.
 - The stored E50 and E54 results have not been re-stamped for the code that now holds the lost-link return and the scenario hook; all sixteen reproduction checks are rerun at the final code before the one stamp.
 - NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
 - The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
