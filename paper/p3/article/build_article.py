@@ -528,6 +528,7 @@ def article_values(r, V):
           "the same ledger bundles expire in every seed with a 14-day lifetime, and none with a lifetime longer than the outage")
     A["P3A-LEDGER-LOST"] = f"{cnt(l14['lost'] / seeds54)} of {cnt(l14['bundles'] / seeds54)}"
     A["P3A-LEDGER-GAP-D"] = unit(led["longest_earth_down_d"], "days", 1)
+    A["P3A-LEDGER-LIFE-D"] = unit(l14["lifetime_d"], "days", 0)
     A["P3A-LEDGER-LONG-D"] = unit(longl[0]["lifetime_d"], "days", 1)
     check(led["longest_earth_down_d"] > 14.0, "the longest stretch without Earth is longer than the bundle's lifetime")
 

@@ -117,7 +117,8 @@ these two files were left out; the report of the runs was entered at 14:14 and L
   crater-matching work; the remedies for the two conditional layers; the sentence that the companion paper prices
   the position gap.
 
-Of these, the two that carry a caveat and would be worth restoring if words allow: the whole-fleet dispatch call at
+Of these, the two that carry a caveat were restored by LEAD on 5 December (one sentence each, three redundant
+phrases cut to make room): the whole-fleet dispatch call at
 1.12 s and the ledger bundles that expire during the Earth outage.
 
 ## 4. References: reading status

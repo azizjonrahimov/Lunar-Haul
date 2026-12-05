@@ -1,5 +1,5 @@
 {
- "words_body": 11969,
+ "words_body": 11995,
  "words_captions": 1951,
  "words_abstract": 249,
  "keywords": 6,
@@ -82,7 +82,7 @@
  "equations": 4,
  "appendices": [],
  "pending": [],
- "placeholders_used": 286,
+ "placeholders_used": 290,
  "figure_files": {
   "fig-inside": "fig/fig01_inside.svg",
   "fig-setting": "fig/fig02_setting.svg",
