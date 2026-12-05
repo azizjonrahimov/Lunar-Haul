@@ -138,15 +138,31 @@ export function facts(name, as = 'cards') {
       { n: { value: shared.value, pm: shared.pm, unit: 'h', flag: 'Modelled', digits: 1, source: shared.source }, label: 'Wait for urgent cargo when all owners share their rovers.', short: 'wait for urgent cargo with shared rovers', tone: 'good' },
       { n: { value: fit.standoff.pct, unit: '%', flag: 'Modelled', digits: 0, source: fit.standoff.source }, label: 'Longer wait for each extra kilometre between the landing pad and the base.', short: 'longer wait for each extra kilometre to the pad', tone: 'caution' },
     ];
-  } else if (name === 'traffic') {
-    // F-82d: the encounter runs of the traffic rules (results/E44_bounds.json; Python writes NaN where a mean is empty)
+  } else if (name === 'traffic' || name === 'traffic-didnt') {
+    // F-82d: the encounter runs of the traffic rules (results/E44_bounds.json; Python writes NaN where a mean is empty).
+    // LEAD's answer: how many meetings were played out, one thing that went right, the larger thing that went wrong;
+    // both things that went wrong go, in plain words, into the dark box (<!--@facts:traffic-didnt-->).
     const SRC = 'results/E44_bounds.json', T = Object.values(JSON.parse(readFileSync(join(ROOT, SRC), 'utf8').replace(/\bNaN\b/g, 'null')).types);
-    const sum = f => T.reduce((n, t) => n + f(t), 0), broke = T.filter(t => t.violations > 0);
-    if (T.length !== 12 || broke.length !== 1 || !/nonconforming vehicle/.test(broke[0].title)) throw new Error(`facts traffic: ${SRC} no longer has its rule breaks in the broken-rover encounters alone; rewrite the card`);
+    const sum = f => T.reduce((n, t) => n + f(t), 0), broke = T.filter(t => t.violations > 0), headOn = T.find(t => /^head-on on a single-lane segment/.test(t.title));
+    if (T.length !== 12 || broke.length !== 1 || !/nonconforming vehicle/.test(broke[0].title)) throw new Error(`facts traffic: ${SRC} no longer has its rule breaks in the broken-rover encounters alone; rewrite the text`);
+    if (!headOn || headOn.violations !== 0) throw new Error(`facts traffic: ${SRC} no longer shows the head-on encounters without a rule break; rewrite the card`);
+    const stuck = { value: sum(t => t.outcomes.deadlock), flag: 'Modelled', digits: 0, source: `${SRC}: outcomes.deadlock, summed over the types` };
+    const close = { value: sum(t => t.violations), flag: 'Modelled', digits: 0, source: `${SRC}: violations, summed over the types (all in "${broke[0].title}")` };
+    if (stuck.value < close.value) throw new Error('facts traffic: the card shows the larger of the two things that went wrong; the order has changed, rewrite the text');
+    if (name === 'traffic-didnt') return `<p>In ${num(stuck)} meetings the rovers got stuck, each waiting for another. In ${num(close)} meetings a rover came too close to one that had broken down ahead.</p><p>The rules stop crashes between working rovers. They do not yet stop every jam.</p>`;
     items = [
       { n: { value: sum(t => t.n), flag: 'Modelled', digits: 0, source: `${SRC}: n, summed over the ${T.length} encounter types` }, label: 'Meetings between rovers that we played out in the computer.' },
-      { n: { value: sum(t => t.violations), flag: 'Modelled', digits: 0, source: `${SRC}: violations, summed over the types (all in "${broke[0].title}")` }, label: 'Times a rover came too close to the one ahead. Each time, the rover ahead had broken down.', tone: 'caution' },
-      { n: { value: sum(t => t.outcomes.deadlock), flag: 'Modelled', digits: 0, source: `${SRC}: outcomes.deadlock, summed over the types` }, label: 'Times the rovers got stuck, each waiting for another.', tone: 'bad' },
+      { n: { value: headOn.n, flag: 'Modelled', digits: 0, source: `${SRC}: "${headOn.title}": n (violations: ${headOn.violations})` }, label: 'Head-on meetings on a narrow road. No rule was broken in any of them.', tone: 'good' },
+      { n: stuck, label: 'Times the rovers got stuck, each waiting for another.', tone: 'bad' },
+    ];
+  } else if (name === 'communication') {
+    // F-82d: the Earth-link study's year (data/stories/resolved/earth-horizon.json carries each number with its source)
+    const N = JSON.parse(readFileSync(join(ROOT, 'data', 'stories', 'resolved', 'earth-horizon.json'), 'utf8')).numbers;
+    const n = k => { if (!N[k]) throw new Error(`facts communication: no number ${k} in the earth-horizon story`); return { value: N[k].value, unit: '%', flag: N[k].flag, digits: 0, source: N[k].source }; };
+    items = [
+      { n: n('base_link'), label: 'Share of the time Earth is in view from the home base.' },
+      { n: n('done_dte'), label: 'Urgent cargo delivered that year, when rovers wait for Earth.', tone: 'bad' },
+      { n: n('done_always'), label: 'The same if Earth were always in view.', tone: 'good' },
     ];
   } else throw new Error(`facts: no set named ${name}`);
   if (items.length > 3) throw new Error(`facts ${name}: at most three numbers on a page`);

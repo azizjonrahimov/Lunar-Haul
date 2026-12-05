@@ -443,8 +443,13 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       actors.push(a); return a;
     },
     // a lit ribbon over the ground along points [[x, y], ...] (terrain metres): {setProgress(0..1), setColour(c), show(v)}
-    addPath(points, { colour = '#FF8B3D', width = 9 } = {}) {
-      const P = points.map(([x, y]) => at(x, y, 1.8)), pos = [], cum = [0];
+    addPath(points, opts) { return this.addRibbon(points.map(([x, y]) => at(x, y, 1.8)), opts); },
+    // the scene position of a point of the map, `lift` metres above the ground (for a line through the air)
+    pos: (x, y, lift = 0) => at(x, y, lift),
+    // the same ribbon along scene positions (THREE.Vector3): a radio link is a straight line through the air, and the
+    // ground hides the part of it that runs into a hill
+    addRibbon(P, { colour = '#FF8B3D', width = 9 } = {}) {
+      const pos = [], cum = [0];
       for (let i = 0; i < P.length; i++) {
         const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, n = Math.hypot(dx, dz) || 1, ox = -dz / n * width / 2, oz = dx / n * width / 2;
         pos.push(P[i].x + ox, P[i].y, P[i].z + oz, P[i].x - ox, P[i].y, P[i].z - oz);

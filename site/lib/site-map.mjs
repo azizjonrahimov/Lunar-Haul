@@ -10,7 +10,7 @@ export const PAGES = [
   { path: 'site-finder/', name: 'Base Site Finder', job: 'Compare places for a base near the south pole: where, when, how sure', rebuilt: true },
   { path: 'dispatch/', name: 'Cargo Dispatch', job: 'How a delivery job finds a rover', rebuilt: true },
   { path: 'traffic/', name: 'Traffic Control', job: 'How rovers and landers share roads and pads without crashing', rebuilt: true },
-  { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: false },
+  { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: true },
   { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: false },
   { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: false },
   { path: 'simulators/landing/', name: 'Landing Simulator', job: 'Land a cargo lander yourself', rebuilt: false },
@@ -28,7 +28,6 @@ export const UNLISTED = [
   { path: 'explore/replay/', name: 'Replay a run' },            // opened by Mission Planner's "Watch this year in 3D"
   { path: 'design/', name: 'Design system' }, { path: 'design/stage/', name: '3D stage' },   // development pages (noindex)
   { path: 'verification/', name: 'Checks', until: 'F-82f' },
-  { path: 'research/earth-sky/', name: "Earth's sky, year by year", until: 'F-82d' },
 ];
 
 // Top navigation: six items, four of them menus (F-88: Explore became a menu; The Moon Base joins it in F-83). A fourth "Systems" entry has room (LEAD: one more page may come).
@@ -64,7 +63,7 @@ export const REDIRECTS = [
   { from: 'verification/', to: 'approach/#checks', pending: 'F-82f' },
   { from: 'verify/', to: 'approach/#checks' },
   { from: 'changelog/', to: 'about/#changes' },
-  { from: 'research/earth-sky/', to: 'communication/#earth-sky', pending: 'F-82d' },
+  { from: 'research/earth-sky/', to: 'communication/#earth-sky' },
 ];
 
 const escAttr = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

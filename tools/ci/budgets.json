@@ -27,37 +27,94 @@
       "fonts_kb": 60
     },
     "communication/index.html": {
-      "js_gzip_kb": 20,
-      "css_gzip_kb": 12,
-      "fonts": [
-        "assets/source-sans-3-latin-wght-italic-*.woff2"
-      ],
-      "fonts_kb": 60,
+      "js_gzip_kb": 14,
+      "css_gzip_kb": 11,
       "data": [
-        "protocol/anatomy/nav.html",
-        "protocol/anatomy/clock.html",
-        "protocol/anatomy/radio.html",
-        "protocol/b99/e50_layers.json",
-        "protocol/e53-v02.json",
-        "protocol/b99/e54_timeline.json",
-        "protocol/b99/e55_detectors.json",
-        "protocol/e51.json",
-        "protocol/lrip-position.json",
-        "protocol/e52.json",
-        "protocol/e54.json",
-        "protocol/e55.json",
-        "protocol/who.json"
+        "catalog/catalog-v1.json",
+        "terrain/hero/meta.json",
+        "terrain/hero/height_20m.png",
+        "terrain/hero/v2/manifest.json",
+        "terrain/hero/v2/normal_20m.png",
+        "terrain/hero/v2/normal_5m_BASE.png",
+        "terrain/hero/v2/height_5m_BASE.png",
+        "scenes/P2/scene.json",
+        "scenes/P2/routes.bin",
+        "scenes/P2/chunk_007.bin"
       ],
-      "data_gzip_kb": 90,
+      "data_gzip_kb": 3867,
+      "fonts": [
+        "assets/sora-latin-wght-normal-*.woff2",
+        "assets/jetbrains-mono-latin-wght-normal-*.woff2"
+      ],
+      "fonts_kb": 126,
       "lazy": [
-        "assets/protocol-figures-????????.js",
-        "assets/protocol-anatomy-live-????????.js"
+        "assets/stage-tier-*.js",
+        "assets/detect-gpu.esm-*.js",
+        "assets/comm-scene3d-*.js",
+        "assets/world-v2-scene-*.js",
+        "assets/world-scene-data-*.js",
+        "assets/research-earth-sky-????????.js",
+        "assets/comm-deep-protocol-????????.js"
       ],
-      "lazy_gzip_kb": 25,
+      "lazy_gzip_kb": 368,
+      "computed": [
+        {
+          "glob": "terrain/hero/v2/horizon_20m_*.png",
+          "count": "max",
+          "n": 1
+        },
+        {
+          "glob": "detect-gpu/benchmarks/d-*.json",
+          "count": "max"
+        }
+      ],
       "lazy_css": [
-        "protocol/anatomy/anatomy.css"
+        "assets/ui-*.css",
+        "assets/earth-sky-????????.css",
+        "assets/deep-protocol-????????.css"
       ],
-      "lazy_css_gzip_kb": 5
+      "lazy_css_gzip_kb": 15,
+      "variants": {
+        "(no query)": {},
+        "#earth-sky": {
+          "data": [
+            "comms/earth_track-v1.json.gz",
+            "research/earth-sky/strategic-years.json",
+            "research/earth-sky/deliveries-by-year.json",
+            "comms/horizons_dark_sample.json",
+            "research/earth-sky/rescue.json",
+            "research/earth-sky/years.json"
+          ],
+          "lazy": [
+            "assets/research-earth-sky-helper-*.js"
+          ]
+        },
+        "#protocol-deep at Details depth": {
+          "data": [
+            "protocol/anatomy/nav.html",
+            "protocol/anatomy/clock.html",
+            "protocol/anatomy/radio.html",
+            "protocol/b99/e50_layers.json",
+            "protocol/e53-v02.json",
+            "protocol/b99/e54_timeline.json",
+            "protocol/b99/e55_detectors.json",
+            "protocol/e51.json",
+            "protocol/lrip-position.json",
+            "protocol/e52.json",
+            "protocol/e54.json",
+            "protocol/e55.json",
+            "protocol/who.json"
+          ],
+          "lazy": [
+            "assets/protocol-figures-????????.js",
+            "assets/protocol-anatomy-live-????????.js"
+          ],
+          "lazy_css": [
+            "protocol/anatomy/anatomy.css"
+          ]
+        }
+      },
+      "note": "F-82d: the figure is a 3D scene on the terrain pack (LEAD's scene rules), as on Traffic Control: the terrain, the P2 scene index and routes, and the one month of P2 that holds the scene's moment; the 20 m height map is also what the page works its lines of sight out from. The Earth-sky figures (the old /research/earth-sky/ page) and the eight questions of the protocol (the old page's own content) load only when their Go deeper block is opened."
     },
     "fault-detection/index.html": {
       "js_gzip_kb": 10,
@@ -552,28 +609,6 @@
           "count": "max"
         }
       ]
-    },
-    "research/earth-sky/index.html": {
-      "js_gzip_kb": 15,
-      "css_gzip_kb": 15,
-      "data": [
-        "comms/earth_track-v1.json.gz",
-        "research/earth-sky/strategic-years.json",
-        "research/earth-sky/deliveries-by-year.json",
-        "comms/horizons_dark_sample.json",
-        "research/earth-sky/rescue.json",
-        "research/earth-sky/years.json"
-      ],
-      "data_gzip_kb": 100,
-      "lazy": [
-        "assets/research-earth-sky-helper-*.js"
-      ],
-      "lazy_gzip_kb": 6,
-      "fonts": [
-        "assets/sora-latin-wght-normal-*.woff2",
-        "assets/jetbrains-mono-latin-wght-normal-*.woff2"
-      ],
-      "fonts_kb": 110
     },
     "dispatch/index.html": {
       "js_gzip_kb": 9,

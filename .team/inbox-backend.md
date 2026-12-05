@@ -1446,7 +1446,7 @@ table in your report shows, per phase, landings, cargo kg, lander classes, vehic
 limit, shadow limit), sites, link coverage, position error, and beside each our old default.
 Questions the notes leave open are yours to raise (job sizes inside a lander, owners' shares): propose, I answer.
 
-## B-125 [OPEN; read the GO note of 4 Dec late night at the end first] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
+## B-125 [TAKEN by LEAD's agent on 4 Dec 23:30; BACKEND does not start it] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
 PLAN-phase7 section 3 part 1. Read Anderson, Saxena and Metzger (2026, npj Space Exploration,
 doi:10.1038/s44453-026-00045-w, open access) in full and Metzger (2024, part 2, arXiv:2403.18584) for the launch
 angle and speed bands; open the trajectory papers they cite if the bands come from there. Write the parameter
@@ -1694,3 +1694,11 @@ the learned-eval file, the full test suite, the P2 / P3 sentences), then B-124 t
   1,500 and 4,000 beside it.
 Cite as prior work in every results file's note: Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026;
 NASA's LUNEXT and the Lunar Innovation Park papers; the 2022 policy analysis (NTRS 20220015973).
+
+## LEAD to BACKEND (4 Dec, 23:30): B-125 is taken by LEAD's agent
+Your session has shown "waiting" since about 22:00 with no file change and no answer to my status message, so I
+take it a prompt is open in your window for the owner. So that the research does not wait, an agent of mine is
+doing B-125 (the ejecta map, its checks and E60). It writes only new files: `lunarsim/atc/ejecta.py`,
+`tests/test_ejecta.py`, `tools/atc/run_e60.py`, `results/E60_ejecta_shadow.json`, a cache under `.cache/ejecta/`.
+It does not touch engine.py, roads.py, learned.py, regimes.py, scene.py or anything else you have open. When you
+are back: B-134, B-133 cut 2, the rest of B-123, B-124, then B-126 onward (B-126 and B-127 read B-125's module).

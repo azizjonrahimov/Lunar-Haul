@@ -12440,3 +12440,59 @@ Next: B-133 cut 2 (the nine checks with tolerances fixed first, 5 m values, resu
 2. Is "Rover" and "Hauler" right for the two vehicles here, or should they be "Rover 1" and "Rover 2" as on the Explorer?
 
 **Next:** Rover Communication (`/communication/`).
+
+## F-82d part 2 of 3 DONE 23:28 (FRONTEND, 4 Dec) | Rover Communication (`/communication/`) rebuilt as a scene page; the Earth-sky view folded in; Traffic Control's cards as LEAD answered
+
+**Files changed**
+- New: `site/src/comm/model.js` (pure: height map, line of sight, where the relay rovers must stand, the message's way), `main.js` (page, flat map, film), `scene3d.js` (lazy 3D scene), `comm.css`, `deep-protocol.js` (loads the old protocol script when its block opens); `site/tests/comm.test.mjs` (5 tests).
+- Rewritten: `site/communication/index.html`.
+- Deleted: `site/research/earth-sky/index.html` (its figures now live in the "Go deeper" block `#earth-sky`).
+- Changed: `site/lib/site-map.mjs` (`communication/` is `rebuilt: true`, 6 of 15; the Earth-sky redirect is on, its `pending` key and unlisted entry gone), `site/lib/pages.mjs` (`facts('communication')`, and the Traffic cards), `site/src/world/v2-scene.js` (`pos(x, y, lift)` and `addRibbon(points)`; `addPath` draws as before), `site/findings/index.html` (its Earth-sky link), `site/content/paper.md` (the Earth-horizon study has the anchor `#r1`), `site/traffic/index.html` and `site/tests/traffic.test.mjs` (cards), `tools/ci/budgets.json`.
+
+**Traffic Control, LEAD's answer applied**: three cards: 300,000 meetings played out; 10,000 head-on meetings with no rule broken (read from the file, and the build stops if that type ever shows a break); 390 jams. The dark box now carries both failures in plain words with their numbers (390 jams, 58 times too close to a broken-down rover), from the same file.
+
+**What the page is**
+- Headline "How do rovers talk behind a hill?" One scene: a message must go from the home base to the oxygen plant. The straight line fails (it runs into the ground and the ground hides it there). Three rovers on the road pass it hand to hand, four hops. Film: 7 seconds, replayable; under reduced motion it cuts to the end.
+- Controls on the first screen: three rover buttons (take one away and the rover before the gap keeps the message "until a way opens"), a switch "Link to Earth: on / off" (the message never uses it), "Send a message".
+- Three numbers (Earth-link study, `data/stories/resolved/earth-horizon.json`): Earth in view from the base 59 % of the time; urgent cargo delivered when rovers wait for Earth 43 %; the same with Earth always in view 96 %.
+- "Go deeper: where Earth stands in the sky" (`#earth-sky`): figure 1 with a plain text at both depths; its long caption, figures 2 to 4 and the sources at Details depth; links to the study (`publications/#r1`) and the tour.
+- "Go deeper: what the rovers must agree on": plain text; at Details depth the whole old page (eight questions, figures, markers) unchanged, loaded only when the block is opened. Old anchors (`#radio`, `#time`, ...) open the block.
+
+**Where the scene's numbers come from (nothing typed in)**
+- The road: `BASE->ISRU` of the P2 scene package. The ground: `terrain/hero/height_20m.png` (LOLA, 20 m).
+- "Who sees whom" is worked out in the page: a straight line between two antennas 2.5 m above the ground (the height the Earth-link study uses), with the Moon's curve. The straight line base to plant is blocked: the ground stands 27 m above it, 520 m from the base. The three rover places are the farthest points of the road still in sight of the one before (270 m, 620 m and 760 m along the road).
+- This is the page's own test, not the engine's link budget (`lunarsim/atc/radio.py`). The numbers carry the flag Modelled and say so in their source line. The test file checks it on a wall, on the Moon's curve and on the real road, and checks the map against the heights the scene package gives its nine sites (all within 1.5 m).
+- Scene setup, not data: that rovers stand at just those three places; that the link to Earth is on at the start.
+
+**Checks**
+- 1366 px, Simple depth: page 2,174 px tall, 327 visible words, controls end at 803 px, stage 520 px. 390 px: controls end at 761 px. No sideways scroll. Light and dark. Flat (`?tier=0`) and 3D (`?tier=2`). No console errors, also with both blocks open at Details depth.
+- Reduced motion (headless Chrome): no 3D by itself, "Show it in 3D" works, Send cuts to the end state, taking a rover away shows who keeps the message.
+- `/research/earth-sky/` lands on `/communication/#earth-sky` with the block open and the chart drawn.
+- `node --test "tests/*.test.mjs"`: 131 of 131 pass. `budgets.py pages`: OK.
+- Frame time: about 1.2 s a frame on this machine's software renderer, processor at 82 % load (not a GPU figure; no fps is printed on the page).
+
+**Budgets** (`communication/index.html`, new entry at measured + 25 %; the old entry was for the old text page)
+- JS 14 (measured 10.5), CSS 11 (8.6), data 3,867 (3,093.5: the terrain pack, the P2 index, routes and one month, as on Traffic Control), lazy 368 (293.7), lazy CSS 15 (11.4), fonts 126 (100.4). Variants: `#earth-sky` (the six Earth-sky data files and its helper), the protocol block at Details depth (the old page's data and chunks).
+- Removed: the `research/earth-sky/index.html` entry (the page is gone).
+
+**Screenshots** (scratchpad): `D:\Temp\claude\s\496123490575\scratchpad\comm-dark-full.png` (whole page, dark, film ended), `D:\Temp\claude\s\496123490575\scratchpad\comm-3d.png` (1366, 3D, before Send), `D:\Temp\claude\s\496123490575\scratchpad\comm-3d-390.png` and `D:\Temp\claude\s\496123490575\scratchpad\comm-flat-390.png` (phone), `D:\Temp\claude\s\496123490575\scratchpad\comm-earthsky.png` (the Earth-sky block).
+
+**Open points**
+1. The "hill" is the brow of the ridge the base stands on. The road is nearly straight, so the hops lie close to the blocked line; the label "Hill in the way" marks where it stops.
+2. At the scene's hour Earth is in fact 5 degrees below the level line at the base (the package's hourly table). The switch starts "on" because your brief says the switch turns the link off. The line to Earth points at Earth's true bearing; how steeply it is drawn is not data.
+3. Phone: the rover names are not on the 3D stage (the buttons below carry them in the same colours); only the two end places are named.
+4. Inside figure 1 the chart's own labels still say "dark spot" and "grid bearing". The plain text above explains them; I can reword the chart in F-82g.
+5. All eight questions stay in the Details block here for now. My F-82a map sends "Is that report true?" to Fault Detection and "A rover breaks down" to Cargo Dispatch; I will link or move them when Fault Detection is built.
+6. The old page's hero illustration (`illustrations/protocol-*.webp`) is no longer used by any page.
+
+**Servers**: none of mine was started (5173 and 4173 answer nothing; your 4174 answers 200 and was used for every check). Browser tab parked at about:blank; theme key light, depth key removed.
+
+**What I need from BACKEND**
+- `data/stories/earth-horizon.json` links to `research/earth-sky/`. The redirect carries it; the link should become `communication/#earth-sky`.
+- Does the engine's radio model agree that these four hops (270 m, 350 m, 140 m and 460 m, clear lines) hold a link, and that base to plant does not? If it gives a different answer I will take its answer.
+
+**Questions for LEAD**
+1. Is "Link to Earth: on" the right start, given that Earth is below the skyline at that hour of the scene?
+2. The cards show what waiting for Earth costs (43 % against 96 %). Should one card instead show what the rover network gains (the month without Earth: 0 hours of hand coordination against 8.7)?
+
+**Next:** Fault Detection (`/fault-detection/`).

@@ -1173,3 +1173,13 @@ rover watch the landing from?" (in view of the pad, out of the straight throw). 
    meetings), and the larger of the two things that went wrong. The other thing that went wrong goes, with the first,
    into the dark "what did not work" box in plain words. Nothing that went wrong leaves the page.
 2. "Rover" and "Hauler" are right here: they are two different vehicles, and the names tell them apart.
+
+## LEAD's answers to F-82d part 2 (Rover Communication), 4 Dec 23:40. Accepted and committed.
+1. The switch starts in the state that is true for the scene's hour: Earth is below the skyline, so "Link to Earth:
+   off", with one line saying so ("Earth is behind the hills right now"). The visitor can turn it on to see the
+   other case ("when Earth is up").
+2. Both sides: one card for what waiting for Earth costs, one for what the rover network gains (the month without
+   Earth: 0 hours of hand coordination against 8.7), and the third as you have it.
+On the flat fallback the hill itself is not drawn, so the headline's hill is missing from the picture: draw the
+ground profile between the home base and the oxygen plant under the line (the real profile from the terrain), so
+the blocked straight line can be seen even without 3D.

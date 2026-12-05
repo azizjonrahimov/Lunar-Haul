@@ -66,10 +66,15 @@ test('times in words', () => {
 });
 
 const DIST = join(ROOT, 'site', 'dist', 'traffic', 'index.html');
-test('the built page: three numbers from the encounter runs; the month pair is here, not on the Explorer', { skip: !existsSync(DIST) && 'site/dist is not built' }, () => {
+test('the built page: three cards and the dark box from the encounter runs; the month pair is here, not on the Explorer', { skip: !existsSync(DIST) && 'site/dist is not built' }, () => {
   const html = readFileSync(DIST, 'utf8'), T = Object.values(JSON.parse(readFileSync(join(ROOT, 'results/E44_bounds.json'), 'utf8').replace(/\bNaN\b/g, 'null')).types);
   const sum = f => T.reduce((n, t) => n + f(t), 0), facts = /<ul class="facts">([\s\S]*?)<\/ul>/.exec(html)[1], vals = [...facts.matchAll(/<span class="v">([^<]*)<\/span>/g)].map(m => +m[1].replace(/[^\d.]/g, ''));
-  assert.deepEqual(vals, [sum(t => t.n), sum(t => t.violations), sum(t => t.outcomes.deadlock)]);
+  const headOn = T.find(t => /^head-on on a single-lane segment/.test(t.title));
+  assert.equal(headOn.violations, 0);
+  assert.deepEqual(vals, [sum(t => t.n), headOn.n, sum(t => t.outcomes.deadlock)]);
+  // nothing that went wrong leaves the page: both counts stand in the dark box
+  const box = /<div class="didnt">([\s\S]*?)<\/div>/.exec(html)[1], inBox = [...box.matchAll(/<span class="v">([^<]*)<\/span>/g)].map(m => +m[1].replace(/[^\d.]/g, ''));
+  assert.deepEqual(inBox, [sum(t => t.outcomes.deadlock), sum(t => t.violations)]);
   assert.equal((html.match(/Lunar ATC/g) || []).length - (/<title>[^<]*Lunar ATC/.test(html) ? 1 : 0) >= 1, true);
   assert.match(html, /id="atc-pair-go"/);
   assert.doesNotMatch(readFileSync(join(ROOT, 'site', 'dist', 'explore', 'index.html'), 'utf8'), /atc-pair/);

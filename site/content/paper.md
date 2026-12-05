@@ -72,7 +72,7 @@ The market it tests is walked through, with its payments, on the [Lunar ATC page
 
 ## Earlier papers
 
-### <!--@paper:r1:title-->
+<h3 id="r1"><!--@paper:r1:title--></h3>
 
 Azizjon Rahimov, Roatify Research · preprint, October 2026 ·
 [PDF](https://github.com/azizjonrahimov/Lunar-Haul/blob/main/paper/r1/what_earths_horizon_costs_r1.pdf) ·
