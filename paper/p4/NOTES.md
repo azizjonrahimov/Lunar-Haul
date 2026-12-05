@@ -250,3 +250,29 @@ note 11 "read in part"), [11] (note 10 "read_full", note 09 "P: p1-2, p4-9 of 15
   100 m as registered and names the 5 m beside the Park.
 - Mass per Apollo landing: "2 to 26 mT" (Data Book), 11 to 26 t (Metzger 2024), about 2,600 kg (Lane and Metzger 2015).
 - PREREG7 section 2 against the terrain pack on the PGDA product number (point 7 above).
+
+## Reframe after E60 (LEAD, 5 December 2026; binding for the next draft and for the article)
+
+E60 came out mostly against the draft's premise. The registered rules give "partly" for H17 (0 to 3 degree band only)
+and "not supported" for H23; H18 is not testable as registered. The title "Hide Behind the Hill" promises what the
+terrain at this site does not deliver, so it goes.
+
+- **Working title**: "How Much Does Terrain Shield a Moon Base from Landing Ejecta? Direct-Path Maps, Pad Siting and
+  Road Closures on South-Pole Terrain". The final title is fixed after E61 and E62.
+- **The one question**: at a real south-pole site, how much of a base can terrain take out of the direct path of
+  landing ejecta, and what does a closure rule drawn from the terrain cost against the 1 km circle?
+- **The answer the results support so far** (every number through the build, from `results/E60_ejecta_shadow.json`):
+  little. Within 1 km of the two baseline pads the ground with no direct path is about 1 % and 15 % at 0 to 3 degrees,
+  under 0.4 % at 0 to 6 degrees and none in the wider bands; the landing circle removes most of what a single
+  touchdown point suggests; no watch point with sight of the pad and no direct path exists within 1 km.
+- **Order of findings**: (1) the map and how small the sheltered share is; (2) what the landing circle, the terrain
+  error and the stand-off each take away; (3) pad siting (E61): whether any candidate pad does better, with haul
+  distance; (4) the closure rule (E62): expected to close more road than the 1 km circle, which says the circle is
+  not a shield at low angles, not that terrain helps; (5) what would be needed instead: berm heights (the descriptive
+  comparison that replaces H18). If E61 or E62 come out otherwise, the order follows the results, not this list.
+- **Wording**: a place behind terrain is "no direct path", never "safe" or "shielded from ejecta"; slow lofted dust
+  and returning fast particles are not modelled and the text says so wherever a share is given.
+- **Prior work** stays as in the plan's section 14: Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026;
+  NASA Kennedy's tool and the Lunar Innovation Park studies. Our claim is the registered test with a landing circle
+  and terrain error at a named base layout, and a negative result; phrase novelty as "we found no ... in ...".
+- **The article** (`paper/p4/article/`) follows `paper/ARTICLE_FORMAT.md` and is written when E61 and E62 are in.
