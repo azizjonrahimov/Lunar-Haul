@@ -30,6 +30,7 @@
 .nav-menu.open > .nav-sub { display: block; }
 .nav-sub a { display: flex; white-space: nowrap; border-radius: var(--radius); box-shadow: none !important; }
 .nav-group { display: none; }
+.nav-home { display: none; }   /* F-92: Home leads the phone menu; on a wide screen the logo is the way home */
 .bar-tools { display: flex; align-items: center; gap: var(--s-2); }
 .depth { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--bg-2); }
 .depth button { font: inherit; font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); background: none; border: 0; cursor: pointer;
@@ -50,6 +51,7 @@ body.instrument [data-theme-toggle] { display: none; }   /* 3D pages are always 
   .site-header nav { order: 4; flex: 1 0 100%; margin: 0; }
   .nav { display: none; flex-direction: column; align-items: stretch; margin: 0 0 var(--s-3); }
   .nav.open { display: flex; }
+  .nav-home { display: block; }
   .nav a { padding: 0.6em 0.7em; border-radius: var(--radius); box-shadow: none !important; }
   .nav a[aria-current="page"] { background: var(--accent-soft); box-shadow: none; border-radius: var(--radius); }
   .nav-menu-btn { display: none; }                         /* the menus fold open as labelled groups */

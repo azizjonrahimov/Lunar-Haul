@@ -35,6 +35,8 @@ export const boot = () => `<script>(function(){var d=document.documentElement;tr
 
 const MARK = '<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5a9.5 9.5 0 1 0 0 19a6.5 9.5 0 0 1 0-19z" fill="currentColor"/></svg>';
 
+// F-92: Home is the page everything leads to: the logo on every page, and the first item of the phone menu (hidden on a
+// wide screen, where the logo does that job).
 export function header(base, path) {
   const here = path.replace(/^\//, '').replace(/index\.html$/, '');
   const link = ([href, label]) => `<li><a href="${base}${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a></li>`;
@@ -46,7 +48,7 @@ export function header(base, path) {
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${base}"${here === '' ? ' aria-current="page"' : ''}>${MARK}LunarHaul</a>
   <button class="theme-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>${icon('menu')}<span class="visually-hidden">Menu</span></button>
-  <nav aria-label="Main"><ul class="nav" id="site-nav">${items}</ul></nav>
+  <nav aria-label="Main"><ul class="nav" id="site-nav"><li class="nav-home"><a href="${base}"${here === '' ? ' aria-current="page"' : ''}>Home</a></li>${items}</ul></nav>
   <div class="bar-tools">
     <div class="depth" role="group" aria-label="How much detail to show"><button type="button" data-depth-set="simple" aria-pressed="true">Simple</button><button type="button" data-depth-set="details" aria-pressed="false">Details</button></div>
     <button class="theme-btn" type="button" data-theme-toggle title="Switch light or dark theme">${icon('sun', 'icon i-light')}${icon('moon', 'icon i-dark')}<span class="visually-hidden">Switch light or dark theme</span></button>

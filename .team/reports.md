@@ -12674,3 +12674,33 @@ seed-1 check (e50_m1) at that code and stamp once. Until then nothing is stamped
 **Servers**: none of mine running. Tab parked at about:blank.
 **What I need from BACKEND**: nothing.
 **Questions for LEAD**: none. Going to F-92 (Home as the leading page), then the Cargo Dispatch route note, then the simulators.
+
+## F-92 DONE 00:58 (FRONTEND, 5 Dec) | Home is the leading page: checked everywhere, three gaps fixed; your two F-91 wordings applied
+
+**What I checked, and what I found**
+| Check | Before | Now |
+|---|---|---|
+| The root address opens Home | yes, no redirect or first-visit script | unchanged |
+| The logo goes Home on every page | yes on all 22 built pages with a header | unchanged; a test holds it |
+| "Home" in the footer | yes, first link | unchanged; a test holds it |
+| Tool pages and the site finder | header is sticky, so the logo stays in view when scrolled (checked on the site finder at 390 px, 1,400 px down) | unchanged |
+| The phone menu lists Home first | **no: Home was not in the menu at all** | Home is its first item (hidden on a wide screen, where the logo does it) |
+| The 404 page offers Home first | yes, as a plain link; its list was old | a "Go to Home" button first, then today's pages |
+| Redirects with no better target | all 19 old addresses have a real target; none is left over | unchanged; a test holds each target to a page that exists |
+| Home's browser title | "LunarHaul · how cargo moves around a Moon base" | kept: it leads with the site's name. Say if you want the bare name |
+| The old simulator page (/simulator/v2/) | **no way back to the site** | a "Home" link in its top bar |
+
+**Other reading of "leading page"**: I found no page that opens somewhere else on first visit, no start-page setting and no stored "last page". Nothing more to report there.
+
+**F-91 follow-up**: P4's second sentence and the third sentence of the dark box are in. To keep room I took the two small hints off the expander titles: 345 of 350 words.
+
+**Files changed**: `site/lib/pages.mjs` (header), `site/src/styles/components.css`, `site/404.html`, `web/index.html` (one link), `site/publications/index.html` (wording), new `site/tests/home-leading.test.mjs`.
+
+**Checks**: `node --test "tests/*.test.mjs"`: 148 of 148. `budgets.py pages`: OK. Looked at: phone menu open on the site finder, the 404 page, the old simulator page. No console errors.
+
+**For F-82e part 2**: when the Simulators hub page goes, its address needs a target; I will send it to the Landing Simulator unless you want Home.
+**One thing seen, not changed**: in my test browser the open phone menu lets the page text show through faintly (the header's see-through background). It may be the software renderer. I will look on F-82g.
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: none. Next: the Cargo Dispatch route (B-134), then the simulators.
