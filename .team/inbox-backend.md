@@ -1635,3 +1635,32 @@ engine value depends on the difference (it should not; if one does, report befor
 Also for cut 2: trace the flat-ground difference at Haworth (75.6 against 78.9): pixel-centre rule, the disc's edge
 rule, the slope product against slope from the DEM, interpolation of the centre. Report what it is; change nothing
 to close it.
+
+## LEAD to BACKEND (4 Dec, late night): note 13 has landed; read it before cut 2 (`research_notes/Moon Base/13_site_atlas_data_sources.md`)
+It has a data sheet per product, the 5 m tile covering each point, the landing table and an exact download list.
+Points that change cut 2, each to be checked by you against the files, not taken on trust:
+1. **Product numbers.** The reader says, from the PGDA pages: the 5 m site tiles are **product 78** (Barker et al.
+   2021, PSS 203, 105119: 27 named tiles; Connecting Ridge is in Site01); **product 90** is Barker et al. 2023 (PSJ
+   4, 183), large-area maps at 240 to 10 m with no 5 m files; product 81 is one 5 m mosaic of 87 to 90 S, not
+   horizon masks. Our README, site credits, `tools/illumination` docstring and papers say "LOLA 5 m, PGDA product 90
+   (Barker et al. 2021)". Find out which is right for the tile we actually use (the download URL and metadata in
+   `data/terrain/connecting_ridge/meta.json` and the terrain tool) and report: if our credit is wrong, list every
+   file that carries it (I correct the papers; FRONTEND the site).
+2. **"Any part of the disc" against "centre".** Both PGDA long-term maps count a body as visible if any part of its
+   disc is. Over 1,500 points the reference's bias against the maps is Sun -0.77 (centre) and +0.72 (any part),
+   Earth -3.47 and +0.99. Our window series must say which rule each number uses, and check 1 and 2 (ours against
+   the maps) use the any-part rule.
+3. **Our 250 km horizon reach runs off the 80 m grid** at four of the five points (the grid is a square: 80.0 S on
+   the axes; nearest edge 150 to 214 km from four of the points). Say what our tool does past the edge today
+   (`sun_link` reads LDEM_80S out to 250 km "around the tile": for Connecting Ridge that stays inside), and for the
+   other points either stop at the edge and say so, or add `LDEM_60S_240MPP_ADJ.TIF` for the far field. Report the
+   difference it makes at Nobile Rim 2 (the nearest to the edge).
+4. **The IM-2 point (84.79 S) lies in the region NASA calls "Mons Mouton Plateau"**, not "Mons Mouton" (85.03 to
+   85.81 S). Label the point "IM-2 landing position (Mons Mouton Plateau region)" and keep the reference's name only
+   in the comparison table.
+5. **Mons Mouton / IM-2 has no 5 m tile**; the 10 m map covers it (5.1 GB: do not download; say "80 m only").
+6. **PGDA rate-limits**: one whole file at a time, 5 s apart; no ranged reads.
+7. More anchors for the checks: Peña-Asensio et al. Table 3 (20 points with exact Earth-visibility values), IM-1
+   slope 12 degrees and height 2,579 m (LROC image 1360), Barker 2021 Table 2 (seven regions on Connecting Ridge at
+   1 m and 5 m), Gläser's 92.27 % at 2 m and 95.65 % at 10 m. Use those you can open.
+The memory is yours again when the last reader finishes; I will write "MEMORY FREE" then.
