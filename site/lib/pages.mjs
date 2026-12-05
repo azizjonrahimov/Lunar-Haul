@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { marked } from 'marked';
 import { num, esc, srcAttrs } from '../src/components/num.js';
 import { NAV, FOOT } from './site-map.mjs';
+import { read as readChecks, COMPONENTS, COMPONENTS_6 } from '../src/verify/phase5.js';
 
 export const SITE = join(import.meta.dirname, '..');
 export const ROOT = join(SITE, '..');
@@ -349,4 +350,66 @@ export function heroCounters() {
     item(years, '', 'simulated years behind the law of pad distance', pads.flag, pads.source) +
     item(`$${Math.round(cost).toLocaleString('en-US')}`, '', `surface cost per landed kg, shared rovers (95 % interval $${Math.round(lo).toLocaleString('en-US')}–$${Math.round(hi).toLocaleString('en-US')}, ${n} seeds)`, 'Modelled', `${COST}, row P2 / 4 vehicles / marketplace, column cost_per_landed_kg_usd (ci_lo, ci_hi); ${n} seeds, exact cost ratio`) +
     item(earth.text.replace(/\s*%$/, ''), /%$/.test(earth.text) ? '%' : '', earthLabel(hk, earth), earth.flag, earth.source) + `</ul>`;
+}
+
+// ---------- F-82f: Findings ----------
+// The six findings of PLAN-phase7 section 9, one card each, in plain words. Three cards carry a number (the page's three);
+// a card whose study has not come out yet says so, and will say what came out, fail or pass. Every number goes
+// through num(), so its file and column stay one click away; the guards below stop the build when the data no longer
+// fits the sentence.
+const story = f => JSON.parse(readFileSync(join(ROOT, 'data', 'stories', 'resolved', `${f}.json`), 'utf8')).numbers;
+export function findings(base) {
+  const S = story('sharing-rovers'), P = story('pads-distance'), M = story('month-without-earth');
+  const cut = S.market_cut, km = P.standoff_pct;
+  if (!(cut.value > 30)) throw new Error('findings: sharing no longer cuts the wait by much; rewrite card 1');
+  if (!(km.value > 25 && km.value < 45)) throw new Error('findings: the wait per km is no longer "about a third"; rewrite card 2');
+  if (M.with_hand.value !== 0) throw new Error('findings: the darkest month now needs help through Earth even with the rover network; rewrite card 5');
+  const SRC = 'results/E44_bounds.json', T = Object.values(JSON.parse(readFileSync(join(ROOT, SRC), 'utf8').replace(/\bNaN\b/g, 'null')).types);
+  const headOn = T.find(t => /^head-on on a single-lane segment/.test(t.title)), stuck = T.reduce((n, t) => n + t.outcomes.deadlock, 0);
+  if (!headOn || headOn.violations !== 0) throw new Error('findings: the head-on meetings no longer pass without a rule break; rewrite card 4');
+  if (!(stuck > 0)) throw new Error('findings: the rovers no longer get stuck at all; card 4 says they sometimes do');
+  const n = (x, unit, digits) => num({ value: x.value, unit, flag: x.flag, digits, source: x.source });
+  const card = ({ eyebrow, title, big, label, text, href, link, open }) => `<li class="finding${open ? ' open' : ''}"><p class="eyebrow">${eyebrow}</p><h3>${title}</h3>${big ? `<p><span class="big">${big}</span> <span class="label">${label}</span></p>` : ''}<p>${text}</p>${href ? `<a class="more" href="${base}${href}">${link}</a>` : ''}</li>`;
+  const later = 'We are running this study now. We will show what comes out, even if it fails.';
+  return `<ul class="findings">${[
+    card({ eyebrow: '1 · Sharing', title: 'Sharing rovers gets urgent cargo there sooner', big: n(cut, '%', 0), label: 'less waiting', text: "When any free rover can take any owner's job, urgent cargo waits far less.", href: 'dispatch/', link: 'Cargo Dispatch' }),
+    card({ eyebrow: '2 · Distance', title: 'Each kilometre to the landing pad costs time', big: n(km, '%', 0), label: 'longer wait per kilometre', text: 'Each extra kilometre adds about a third to the wait. But a pad too close sprays the base.', href: 'traffic/', link: 'Traffic Control' }),
+    card({ eyebrow: '3 · Hills', title: 'A hill can do the work of a kilometre', text: `A pad behind a rise could sit closer and still keep the spray off the base. ${later}`, open: true }),
+    card({ eyebrow: '4 · Road rules', title: 'Simple road rules stop rovers from crashing', big: num({ value: headOn.n, flag: 'Modelled', digits: 0, source: `${SRC}: "${headOn.title}": n (violations: ${headOn.violations})` }), label: 'head-on meetings, no rule broken', text: 'A few rules decide who goes first on a narrow road. Sometimes two rovers still wait for each other.', href: 'traffic/', link: 'Traffic Control' }),
+    card({ eyebrow: '5 · Without Earth', title: 'Rovers keep working when Earth is out of sight', text: 'Rovers pass messages hand to hand. Then the base needs no help through Earth, even in the darkest month.', href: 'communication/', link: 'Rover Communication' }),
+    card({ eyebrow: '6 · Fleet', title: 'How many cargo rovers the Moon Base needs', text: `Year by year, as the base grows. ${later}`, open: true }),
+  ].join('')}</ul>`;
+}
+// the pad-distance figure: the studied distances, the urgent wait against the nearest one (the fit's % per km) and the
+// spray on the base per landing (results/E20_fit.json siting), each with its source, for src/findings/main.js
+export function findingsFigure() {
+  const P = story('pads-distance'), F = JSON.parse(readFileSync(join(ROOT, 'results', 'E20_fit.json'), 'utf8')).siting, I = F.impacts_per_landing_at_standoffs;
+  const km = Object.keys(I).map(Number).sort((a, b) => a - b), k = 1 + P.standoff_pct.value / 100;
+  if (km[0] !== 0.5 || km[km.length - 1] !== 5) throw new Error('findingsFigure: the studied pad distances are no longer 0.5 to 5 km; rewrite the figure text');
+  if (!km.every((d, i) => !i || I[d] < I[km[i - 1]])) throw new Error('findingsFigure: the spray no longer falls with distance; rewrite the figure text');
+  const data = { km, wait: km.map(d => k ** (d - km[0])), spray: km.map(d => I[d]),
+    sources: { wait: `${P.standoff_pct.source}; the wait at each distance is (1 + ${P.standoff_pct.value.toFixed(1)} %)^(km − 0.5), against the 0.5 km pad`, spray: 'results/E20_fit.json: siting.impacts_per_landing_at_standoffs; ejecta impacts on the base per landing, from the Wittal et al. (2022) anchors' } };
+  return `<script type="application/json" id="f-data">${JSON.stringify(data).replace(/</g, '\u003c')}</script>`;
+}
+
+// ---------- F-82f: Our Approach ----------
+// <!--@approach:didnt-->: the checks that did not pass, counted from the recorded check files at build time (the same
+// files the "All checks" expander loads on demand). A count, never softened; the groups named in plain words.
+const CHECK_FILES = { v1: 'data/verification/verification-v1.json', p5: 'results/vv_phase5.json', p6: 'results/vv_phase6.json' };
+export function approachText(key) {
+  const J = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
+  const v1 = J(CHECK_FILES.v1), p5 = readChecks(J(CHECK_FILES.p5), COMPONENTS), p6 = readChecks(J(CHECK_FILES.p6), COMPONENTS_6);
+  if (!p5.ok || !p6.ok) throw new Error(`approach: a check file no longer reads (${p5.error || p6.error})`);
+  const old = [...v1.checks, ...v1.phase4], total = old.length + p5.totals.rows + p6.totals.rows;
+  const fail = old.filter(c => c.passed === false).length + p5.totals.fail + p6.totals.fail, notRun = p5.totals.notRun + p6.totals.notRun;
+  // the parts in plain words (the expander's tables keep the files' own names)
+  const PLAIN = { D: 'job sharing', A: "the rovers' bids", R: 'radio links', S: 'safety rules', T: 'road rules', E: 'batteries', L: 'rovers that learned to bid', V: 'the 3D scenes', X: 'the whole engine', P: 'finding position and time', M: 'maps', C: 'messages between rovers', G: 'simple cases' };
+  const groups = [...p5.groups, ...p6.groups].filter(g => g.fail).map(g => PLAIN[g.id] || g.label.toLowerCase());
+  const src = `${CHECK_FILES.v1} (checks, phase4), ${CHECK_FILES.p5} and ${CHECK_FILES.p6}: rows`;
+  if (key === 'didnt') {
+    if (!fail) return '<p>Every check we ran passed. The list below shows each one.</p>';
+    const list = groups.length > 1 ? `${groups.slice(0, -1).join(', ')} and ${groups[groups.length - 1]}` : groups[0];
+    return `<p>${num({ value: fail, flag: 'Modelled', digits: 0, source: `${src} whose result is "passed: false" (not counting the ${notRun} not run)` })} of ${num({ value: total, flag: 'Modelled', digits: 0, source: `${src}, all of them` })} checks did not pass. They are in these parts: ${esc(list)}.</p><p>We show them as they came out, in the list below.</p>`;
+  }
+  throw new Error(`approachText: no key ${key}`);
 }

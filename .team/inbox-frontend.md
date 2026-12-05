@@ -1294,3 +1294,11 @@ and North pole are one press away, and a line under the switch says the pole vie
 visitor chose (localStorage, guarded).
 Next: F-82f (Findings, Our Approach, About), then F-83 (The Moon Base), then F-84 (Landing Safety; its data comes
 from the ejecta map, which is still computing: build the page frame and words now against a marked mock).
+
+## LEAD's answers to F-82f (Findings, Our Approach, About), 5 Dec 03:40. Accepted and committed. F-82 a to f are done.
+1. Findings card 2 (distance costs) points to Landing Safety (F-84) once that page exists; Traffic Control until then.
+2. Recorded results only on Our Approach: yes. Drop the two parity fixtures from `prepare-data` if no page reads
+   them; the tests that use them in CI stay.
+3. About keeps the name and organisation exactly as the old About had them.
+Next: F-83 (The Moon Base), F-84's frame, then F-82g (the quality pass over every page: both themes, 390 px,
+keyboard, every old link, the budgets).

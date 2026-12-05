@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { join, extname } from 'node:path';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { header, footer, boot, facts, HONEST, markdown, headline, figure, icon, resultText, heroCounters, SITE, ROOT } from './lib/pages.mjs';
+import { header, footer, boot, facts, findings, findingsFigure, approachText, REPO, HONEST, markdown, headline, figure, icon, resultText, heroCounters, SITE, ROOT } from './lib/pages.mjs';
 import { results } from './lib/results.mjs';
 import { pipeline } from './lib/pipeline.mjs';
 import { tex } from './lib/tex.mjs';
@@ -36,6 +36,10 @@ function lunarsimPages() {
           .replace('<!--@boot-->', () => boot())
           .replace('<!--@honest-->', () => `<p class="means honest-line">${HONEST}</p>`)
           .replace(/<!--@facts:([\w-]+)-->/g, (_, n) => facts(n))
+          .replace('<!--@findings-->', () => findings(base))   // F-82f: the six finding cards
+          .replace('<!--@findings-figure-->', () => findingsFigure())
+          .replace(/<!--@approach:(\w+)-->/g, (_, k) => approachText(k))
+          .replace(/<!--@repo-->/g, REPO)   // F-82f: the checks that did not pass
           .replace(/<!--@counts:([\w-]+)-->/g, (_, n) => facts(n, 'counts'))
           .replace('<!--@header-->', () => header(base, ctx.path))
           .replace('<!--@footer-->', () => footer(base))

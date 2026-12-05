@@ -4,23 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Findings · LunarHaul</title>
-<meta name="description" content="The Phase-3 figures and summary tables of LunarHaul (learned landing, real terrain, plume keep-out, rover autonomy) with their captions, sample sizes and flags, plus the version-2 figures.">
+<meta name="description" content="Six things LunarHaul's computer runs of a Moon base taught us: sharing rovers, the distance to the landing pad, hills, road rules, working without Earth and the size of the fleet.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
 <!--@boot-->
 <script type="module" src="/src/main.js"></script>
-<script type="module" src="/src/results/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/findings/main.js"></script>
 </head>
 <body>
 <!--@header-->
-<main id="main"><div class="wrap">
-  <header class="page-head">
-    <h1>Results</h1>
-    <p>Every figure and table here is read from the repository's <code>figures/</code> and <code>results/</code> folders when the site is built, with its caption, sample size and provenance flag. A figure that the latest run could not make says why. The numbers are whatever the last run produced; nothing on this page is typed in by hand.</p>
-    <p class="small">Explainer: <a href="<!--@base-->communication/#earth-sky">Why 2028? Earth's sky, year by year</a>, where Earth stands when it is high, the stretch of route it leaves dark in 2028 and again in later years, and one helper rover that keeps the fleet moving.</p>
-  </header>
-<!--@results-atc-->
-<!--@results-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">Findings</p>
+      <h1 id="h-title">What did we <em>learn?</em></h1>
+      <p class="lead">Six things our computer runs of a Moon base taught us. Try one here: where should the landing pad go?</p>
+    </div>
+    <div>
+      <div class="stage-wrap">
+        <div class="stage f-stage instrument" id="f-stage" role="group" aria-label="Move the landing pad away from the base and see the wait and the spray change">
+          <svg id="f-svg" viewBox="0 40 800 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The base on the left, the landing pad to its right. A landing throws dust and stones toward the base. The farther the pad, the fewer reach it."></svg>
+          <p class="stage-say" id="f-say" aria-live="polite">Drag the pad away from the base.</p>
+          <dl class="f-strip" id="f-strip"></dl>
+        </div>
+        <div class="stage-ui f-ctl" data-controls>
+          <label class="f-range" for="f-km"><span>Pad distance</span> <input type="range" id="f-km" min="0" max="4" step="1" value="1" aria-valuetext="1 km"> <output id="f-km-o" for="f-km">1 km</output></label>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!--@findings-figure-->
+
+  <p class="means"><b>What this means:</b> a far pad keeps the base clean, but every delivery takes longer.</p>
+
+  <section class="sec" aria-labelledby="h-six">
+    <h2 id="h-six">Six things we learned</h2>
+    <!--@findings-->
+  </section>
+
+  <div class="didnt">
+    <h3>What did not work</h3>
+    <p>The road rules stop crashes, but not every jam. The pilot that learned by practice lands safely less often than the classic autopilot.</p>
+  </div>
+
+  <details class="deeper">
+    <summary>Go deeper: where these numbers come from <span class="hint">a short read</span></summary>
+    <div class="deeper-body">
+      <p>Each number comes from many years of base life, played out in the computer. Press a number to see the file it comes from.</p>
+      <p>How far a landing throws dust and stones comes from a published study of rocket plumes. Which pad distance is cheapest depends on what power and repairs cost. Those prices are our own guesses, so we tried several.</p>
+      <p class="details-only">The wait per kilometre is one fit over every fleet size, job rule and landing accuracy of the study. The spray counts follow Wittal and others (2022).</p>
+      <p><a href="<!--@base-->publications/">Read the papers</a> · <a href="<!--@base-->approach/">How we did the research</a></p>
+    </div>
+  </details>
 </div></main>
 <!--@footer-->
 </body>

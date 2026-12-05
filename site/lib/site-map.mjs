@@ -16,10 +16,10 @@ export const PAGES = [
   { path: 'simulators/landing/', name: 'Landing Simulator', job: 'Watch a pilot land a cargo lander', rebuilt: true },
   { path: 'simulators/driving/', name: 'Driving Simulator', job: 'Drive a rover yourself', rebuilt: true },
   { path: 'simulators/mission/', name: 'Mission Planner', job: 'Set up a base and run a year', rebuilt: true },
-  { path: 'findings/', name: 'Findings', job: 'Six things we learned, one card each', rebuilt: false },
+  { path: 'findings/', name: 'Findings', job: 'Six things we learned, one card each', rebuilt: true },
   { path: 'publications/', name: 'Publications', job: 'The four papers, newest first: what each asks, found and could not show; PDF and citation', rebuilt: true },
-  { path: 'approach/', name: 'Our Approach', job: 'How the research is done, in five steps; data downloads', rebuilt: false },
-  { path: 'about/', name: 'About', job: 'Who, why, credits, what changed', rebuilt: false },
+  { path: 'approach/', name: 'Our Approach', job: 'How the research is done, in five steps; data downloads', rebuilt: true },
+  { path: 'about/', name: 'About', job: 'Who, why, credits, what changed', rebuilt: true },
 ];
 
 // unlisted pages: built, not in the navigation. `until` names the step that folds the page into a listed one.
@@ -27,7 +27,6 @@ export const UNLISTED = [
   { path: 'account/', name: 'Account' },                        // linked from the footer only
   { path: 'explore/replay/', name: 'Replay a run' },            // opened by Mission Planner's "Watch this year in 3D"
   { path: 'design/', name: 'Design system' }, { path: 'design/stage/', name: '3D stage' },   // development pages (noindex)
-  { path: 'verification/', name: 'Checks', until: 'F-82f' },
 ];
 
 // Top navigation: six items, four of them menus (F-88: Explore became a menu; The Moon Base joins it in F-83). A fourth "Systems" entry has room (LEAD: one more page may come).
@@ -60,7 +59,7 @@ export const REDIRECTS = [
   { from: 'paper/', to: 'publications/' },
   { from: 'method/', to: 'approach/' },
   { from: 'data/', to: 'approach/#data' },
-  { from: 'verification/', to: 'approach/#checks', pending: 'F-82f' },
+  { from: 'verification/', to: 'approach/#checks' },
   { from: 'verify/', to: 'approach/#checks' },
   { from: 'changelog/', to: 'about/#changes' },
   { from: 'research/earth-sky/', to: 'communication/#earth-sky' },

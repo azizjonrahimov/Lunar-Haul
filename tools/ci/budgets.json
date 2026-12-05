@@ -360,14 +360,23 @@
       "lazy_css_gzip_kb": 5
     },
     "approach/index.html": {
-      "js_gzip_kb": 5,
+      "js_gzip_kb": 8.3,
       "css_gzip_kb": 10,
+      "data": [
+        "terrain/hero/hillshade_20m.png",
+        "hero/base-wide-800.webp",
+        "verify/verification-v1.json",
+        "verify/vv_phase5.json",
+        "verify/vv_phase6.json"
+      ],
+      "data_gzip_kb": 252,
       "fonts": [
         "assets/sora-latin-wght-normal-*.woff2",
         "assets/jetbrains-mono-latin-wght-normal-*.woff2",
         "assets/source-sans-3-latin-wght-italic-*.woff2"
       ],
-      "fonts_kb": 135
+      "fonts_kb": 135,
+      "note": "F-82f: the five steps and the checks. The three check files load only when All checks is opened (counted here as if it always is); JS and data at measured + 25 %."
     },
     "publications/index.html": {
       "js_gzip_kb": 5,
@@ -523,21 +532,6 @@
       "lazy_css": [],
       "lazy_css_gzip_kb": 3,
       "note": "F-82e: the viewer is the old one; the page round it is new. The sizing table of the old /atc/ page (its script, styles and E48_sizing.json) loads only when the Go deeper block is opened."
-    },
-    "verification/index.html": {
-      "js_gzip_kb": 10,
-      "css_gzip_kb": 10,
-      "data": [
-        "verify/*.json"
-      ],
-      "data_gzip_kb": 670,
-      "fonts": [
-        "assets/sora-latin-wght-normal-*.woff2",
-        "assets/jetbrains-mono-latin-wght-normal-*.woff2",
-        "assets/source-sans-3-greek-wght-normal-*.woff2",
-        "assets/source-sans-3-latin-wght-italic-*.woff2"
-      ],
-      "fonts_kb": 150
     },
     "explore/index.html": {
       "js_gzip_kb": 25,
