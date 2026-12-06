@@ -63,16 +63,16 @@ export function mount3d(api) {
   const light = textChip('Light'), link = textChip('Earth from here'), race = textChip('Race');
   $('r3-story').append(story.el); $('r3-chips').append(speed.el, slip.el, light.el, link.el, race.el);
   link.set(null); race.set(null);
-  story.set({ eyebrow: 'The drive in 3D', title: 'The same drive on the real ground', html: '<p>Open the 3D view to load the ground, the rover and where Earth can be seen (about 3.7 MB). It is the same drive as the view at the top of the page.</p>' });
+  story.set({ eyebrow: 'The drive in 3D', title: 'The same drive on the real ground', html: '<p>About 3.7 MB to load.</p>' });   // F-101: the page keeps its 350 words once this section has drawn (the section's own lead says the rest)
 
   (async () => {
     const tierInfo = await detectTier(), tier = tierInfo.tier;
     if (tier === 0 && !tierInfo.forced) {
       const fb = $('r3-fallback'); fb.hidden = false;
-      fb.textContent = 'This device cannot show the 3D view. The view at the top of the page shows the same drive.'; fb.title = tierInfo.gpu;
+      fb.textContent = 'This device cannot show 3D. The view at the top shows the same drive.'; fb.title = tierInfo.gpu;
       $('r3-controls').hidden = true; return;
     }
-    const gate = door({ title: 'The drive in 3D', subtitle: 'The rover on the real ground at true size: the delay from Earth, the low Sun and where Earth drops out of sight.',
+    const gate = door({ title: 'The drive in 3D', subtitle: 'The delay from Earth, the low Sun, and where Earth drops out of sight.',
       skip: { href: '#drive-data', label: 'Skip to the drive in numbers' }, enterLabel: 'Open the 3D view', beforeOpen: () => start(gate, tier) });
     $('r3-view').append(gate.el);
     gate.ready();

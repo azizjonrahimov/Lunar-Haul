@@ -6,7 +6,7 @@ import { picture } from './pictures.mjs';
 import { marked } from 'marked';
 import { num, esc, srcAttrs, fmt } from '../src/components/num.js';
 import { NAV, FOOT } from './site-map.mjs';
-import { read as readChecks, COMPONENTS, COMPONENTS_6 } from '../src/verify/phase5.js';
+import { read as readChecks, COMPONENTS, COMPONENTS_6, COMPONENTS_7 } from '../src/verify/phase5.js';
 
 export const SITE = join(import.meta.dirname, '..');
 export const ROOT = join(SITE, '..');
@@ -396,17 +396,17 @@ export function findingsFigure() {
 // ---------- F-82f: Our Approach ----------
 // <!--@approach:didnt-->: the checks that did not pass, counted from the recorded check files at build time (the same
 // files the "All checks" expander loads on demand). A count, never softened; the groups named in plain words.
-const CHECK_FILES = { v1: 'data/verification/verification-v1.json', p5: 'results/vv_phase5.json', p6: 'results/vv_phase6.json' };
+const CHECK_FILES = { v1: 'data/verification/verification-v1.json', p5: 'results/vv_phase5.json', p6: 'results/vv_phase6.json', p7: 'results/vv_phase7.json' };
 export function approachText(key) {
   const J = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
-  const v1 = J(CHECK_FILES.v1), p5 = readChecks(J(CHECK_FILES.p5), COMPONENTS), p6 = readChecks(J(CHECK_FILES.p6), COMPONENTS_6);
-  if (!p5.ok || !p6.ok) throw new Error(`approach: a check file no longer reads (${p5.error || p6.error})`);
-  const old = [...v1.checks, ...v1.phase4], total = old.length + p5.totals.rows + p6.totals.rows;
-  const fail = old.filter(c => c.passed === false).length + p5.totals.fail + p6.totals.fail, notRun = p5.totals.notRun + p6.totals.notRun;
+  const v1 = J(CHECK_FILES.v1), p5 = readChecks(J(CHECK_FILES.p5), COMPONENTS), p6 = readChecks(J(CHECK_FILES.p6), COMPONENTS_6), p7 = readChecks(J(CHECK_FILES.p7), COMPONENTS_7);
+  if (!p5.ok || !p6.ok || !p7.ok) throw new Error(`approach: a check file no longer reads (${p5.error || p6.error || p7.error})`);
+  const old = [...v1.checks, ...v1.phase4], total = old.length + p5.totals.rows + p6.totals.rows + p7.totals.rows;
+  const fail = old.filter(c => c.passed === false).length + p5.totals.fail + p6.totals.fail + p7.totals.fail, notRun = p5.totals.notRun + p6.totals.notRun + p7.totals.notRun;
   // the parts in plain words (the expander's tables keep the files' own names)
   const PLAIN = { D: 'job sharing', A: "the rovers' bids", R: 'radio links', S: 'safety rules', T: 'road rules', E: 'batteries', L: 'rovers that learned to bid', V: 'the 3D scenes', X: 'the whole engine', P: 'finding position and time', M: 'maps', C: 'messages between rovers', G: 'simple cases' };
-  const groups = [...p5.groups, ...p6.groups].filter(g => g.fail).map(g => PLAIN[g.id] || g.label.toLowerCase());
-  const src = `${CHECK_FILES.v1} (checks, phase4), ${CHECK_FILES.p5} and ${CHECK_FILES.p6}: rows`;
+  const groups = [...p5.groups, ...p6.groups].filter(g => g.fail).map(g => PLAIN[g.id] || g.label.toLowerCase()).concat(p7.groups.filter(g => g.fail).map(g => g.label.toLowerCase()));   // Phase 7's letters mean other things: its own labels
+  const src = `${CHECK_FILES.v1} (checks, phase4), ${CHECK_FILES.p5}, ${CHECK_FILES.p6} and ${CHECK_FILES.p7}: rows`;
   if (key === 'didnt') {
     if (!fail) return '<p>Every check we ran passed. The list below shows each one.</p>';
     const list = groups.length > 1 ? `${groups.slice(0, -1).join(', ')} and ${groups[groups.length - 1]}` : groups[0];
@@ -612,11 +612,19 @@ export function landingRuns(given = null) {   // given: the file's object, for t
   if (!clause('a').supported || pair('MB-1', 'radius_1000').urgent_delay_h.reading !== 'no difference shown') bad('Phase 1 cargo no longer waits the same under both rules: rewrite "no wait in Phase 1"');
   for (const p of PACKS3) { const k = row(p, 'terrain').road_km_h_closed.mean / row(p, 'radius_1000').road_km_h_closed.mean; if (k < 1.75 || k > 2.25) bad(`${p}: the map rule closes ${k.toFixed(2)} times the road of the 1 km ring, not about twice`); }
   if (clause('c').supported) bad('H19 (c) now holds: rewrite "Both left rovers in a straight throw"');
-  const t1 = row('MB-1', 'terrain'), k1 = row('MB-1', 'radius_1000');
-  if (!(t1.vehicle_steps.mean > 0 && t1.vehicle_steps.mean < k1.vehicle_steps.mean)) bad('the map rule no longer leaves fewer rovers in a straight throw than the 1 km ring');
+  // F-103: the honest count (closures.vehicle_steps_sites_by_e60, B-139) leads: it also counts the rovers the map rule
+  // parks at its shelter for PAD_A, a site just past the map's edge that the map itself gives a direct path. The
+  // registered count (closures.rows), which leaves them out, is said under Go deeper.
+  const V = C.vehicle_steps_sites_by_e60 || bad(`${LSR_REL} has no closures.vehicle_steps_sites_by_e60 (the second count)`);
+  const hon = (pack, rule) => find(V.rows, `second count ${pack} ${rule}`, r => r.pack === pack && r.rule === rule);
+  for (const p of PACKS3) for (const rule of ['terrain', 'radius_1000']) if (hon(p, rule).registered_count !== row(p, rule).vehicle_steps.mean) bad(`${p} ${rule}: the second count's registered_count is not closures.rows' vehicle_steps`);
+  const t1 = hon('MB-1', 'terrain'), k1 = hon('MB-1', 'radius_1000'), t1r = row('MB-1', 'terrain');
+  if (!(t1.vehicle_steps.mean > t1.registered_count)) bad('the second count no longer adds rovers to the registered one: rewrite "the count we registered left out"');
+  if (!(t1.added_standing_at_the_shelter > t1.added / 2)) bad('most added rovers no longer stand at the shelter: rewrite "parks just past the map’s edge"');
+  for (const p of PACKS3) if (!(hon(p, 'terrain').vehicle_steps.mean < hon(p, 'radius_1000').vehicle_steps.mean)) bad(`${p}: the map rule no longer leaves fewer rovers in a straight throw than the 1 km ring`);
   const pnt = C.procedure_not_terrain.rows;
   for (const p of PACKS3) {
-    const r = find(pnt, `procedure_not_terrain ${p}`, x => x.pack === p), t = row(p, 'terrain').vehicle_steps.mean;
+    const r = find(pnt, `procedure_not_terrain ${p}`, x => x.pack === p), t = hon(p, 'terrain').vehicle_steps.mean;
     const fromLeaving = (r.vehicle_steps.b_mean - r.vehicle_steps.a_mean) / (r.vehicle_steps.b_mean - t);
     if (fromLeaving <= 0.5 || Math.abs(r.road_km_h_closed.diff) / r.road_km_h_closed.b_mean > 0.05) bad(`${p}: leaving before the landing no longer explains most of the gap (${(100 * fromLeaving).toFixed(0)} %): rewrite "Most of that gap"`);
   }
@@ -628,7 +636,7 @@ export function landingRuns(given = null) {   // given: the file's object, for t
   const NM = D.not_modelled.join(' ');
   if (!/secondary ejecta/.test(NM) || !/collisions between grains/.test(NM) || !/from any direction/.test(NM)) bad(`${LSR_REL} not_modelled no longer leaves out bouncing stones, grains knocked upward and dust from any direction`);
   if (!/^assumed/.test(C.values.closing_time_is)) bad('the closing time is no longer assumed: rewrite "The closing time is our guess"');
-  return { D, S, C, low, design, nearest, wall, nasaTop, row, pair, p2, t1, k1, watch: WP.sentence };
+  return { D, S, C, low, design, nearest, wall, nasaTop, row, pair, p2, t1, k1, t1r, hon, V, watch: WP.sentence };
 }
 const E61 = 'from results/E61_pad_siting.json', E62 = 'from results/E62_closures.json';
 // <!--@lsruns:landing-->: Landing Safety, the section of what the runs found
@@ -639,7 +647,8 @@ export function lsRuns(key, base = '/') {
   const km = num({ value: R.nearest.route_m / 1000, unit: 'km', flag: 'Modelled', digits: 1, source: `${LSR_REL}: siting.no_direct_path_at_any_site.by_band, 0-6: nearest[0], ${R.nearest.id}, route_m ${R.nearest.route_m} (${E61})` });
   const wallNum = (i, c) => m(Math.round(R.wall[i][c ? 1 : 0] * (c ? 4 : 1)) / (c ? 4 : 1), `siting.berm.scans, ${['PAD_A', 'PAD_B'][i]}, landing circle ${c ? 0 : 50} m: wall_m_every_site_own_height, 0-6 = ${R.wall[i][c ? 1 : 0]} m (${E61})`, c ? 2 : 0);
   const nasa = m(R.nasaTop, `siting.berm.nasa_berm_heights_m: ${S.berm.nasa_berm_heights_m[String(R.nasaTop)]}`, 1, 'Spec');
-  const steps = r => m(r.vehicle_steps.mean, `closures.rows, MB-1, ${r.rule}: vehicle_steps.mean (95 % interval ${r.vehicle_steps.lo} to ${r.vehicle_steps.hi}; ${E62})`, 0, 'Modelled', '');
+  const steps = r => m(r.vehicle_steps.mean, `closures.vehicle_steps_sites_by_e60.rows, MB-1, ${r.rule}: vehicle_steps.mean, every site judged by the landing map (95 % interval ${r.vehicle_steps.lo} to ${r.vehicle_steps.hi}; ${E62})`, 0, 'Modelled', '');
+  const reg = r => m(r.vehicle_steps.mean, `closures.rows, MB-1, ${r.rule}: vehicle_steps.mean, the registered count (95 % interval ${r.vehicle_steps.lo} to ${r.vehicle_steps.hi}; ${E62})`, 0, 'Modelled', '');
   // Go deeper: the wall table (0-6 band, by pad and landing circle) and the closures table (by phase and rule)
   const circles = [0, 50, 100];
   const wallRows = ['PAD_A', 'PAD_B'].map(p => `<tr><th scope="row">${p === 'PAD_A' ? 'Pad A' : 'Pad B'}</th>${circles.map(c => { const s = W.find(x => x.pad === p && x.pad_set_km === '1' && x.landing_circle_m === c), v = s?.wall_m_every_site_own_height['0-6'];
@@ -647,9 +656,10 @@ export function lsRuns(key, base = '/') {
   const RULES = [['terrain', 'Close what the spray can reach'], ['radius_1000', 'Close everything within 1 km']], P = ['MB-1', 'MB-2', 'MB-3'];
   const MEAS = [['urgent_delay_h', 'Urgent cargo waits, hours', 1, 'h'], ['road_km_h_closed', 'Road closed, km × hours a year', 0, ''], ['vehicle_steps', 'Times a rover stood in a straight throw', 1, '']];
   const cRows = MEAS.map(([k, label, dg, u]) => RULES.map(([rule, rl], j) => `<tr>${j ? '' : `<th scope="rowgroup" rowspan="2">${label}</th>`}<th scope="row">${rl}</th>${P.map(p => { const v = R.row(p, rule)[k];
+    if (k === 'vehicle_steps') { const w = R.hon(p, rule).vehicle_steps; return `<td>${num({ value: w.mean, unit: u, flag: 'Modelled', digits: dg, source: `${LSR_REL}: closures.vehicle_steps_sites_by_e60.rows, ${p}, ${rule}: vehicle_steps.mean (95 % interval ${w.lo} to ${w.hi}; ${E62})` })}<span class="details-only ls-ci"> ${fmt(w.lo, dg)}–${fmt(w.hi, dg)}</span></td>`; }   // F-103: the honest count
     return `<td>${num({ value: v.mean, unit: u, flag: 'Modelled', digits: dg, source: `${LSR_REL}: closures.rows, ${p}, ${rule}: ${k}.mean (95 % interval ${v.lo} to ${v.hi}; ${E62})` })}<span class="details-only ls-ci"> ${fmt(v.lo, dg)}–${fmt(v.hi, dg)}</span></td>`; }).join('')}</tr>`).join('')).join('');
   const p2 = num({ value: R.p2.diff, unit: 'h', flag: 'Modelled', digits: 1, source: `${LSR_REL}: closures.pairs, MB-2, terrain - radius_1000: urgent_delay_h.diff (95 % interval ${R.p2.lo} to ${R.p2.hi}; ${E62})` });
-  const detail = [S.h17.plain, R.watch, S.h18.plain, S.berm.plain, C.h19.plain, C.procedure_not_terrain.plain, D.state_wording];
+  const detail = [S.h17.plain, R.watch, S.h18.plain, S.berm.plain, C.h19.plain, R.V.plain, C.procedure_not_terrain.plain, D.state_wording];
   return `<section class="sec stack ls-runs" aria-labelledby="h-runs">
     <h2 id="h-runs">What our runs found</h2>
     <p>We had three ideas about hills. Two did not hold, and one held only for the flattest spray.</p>
@@ -666,6 +676,7 @@ export function lsRuns(key, base = '/') {
         <p>A lander never comes down on one exact spot. A shadow that works for one spot misses the next one. So how precisely a lander lands decides how high a wall must be.</p>
         <div class="ls-tablewrap"><table class="ls-t"><caption>The lowest wall at the pad's edge that hides the whole base, for NASA's design spray</caption><thead><tr><th scope="col">Pad</th><th scope="col">Lands on the centre</th><th scope="col">Within 50 m</th><th scope="col">Within 100 m</th></tr></thead><tbody>${wallRows}</tbody></table></div>
         <p>The map rule closes more road because, from Pad A, a straight throw reaches almost every road. Shut only within a kilometre, it closes the same road as the ring. Still, far fewer rovers stand in the throw. Its rovers leave before the landing and no job drives through. In Phase 2 it made urgent cargo wait ${p2} longer.</p>
+        <p>The count we registered gave ${reg(R.t1r)} against ${reg(R.row('MB-1', 'radius_1000'))}. It left out rovers the map rule parks just past the map's edge, where a straight throw does reach.</p>
         <div class="ls-tablewrap"><table class="ls-t ls-t-c"><caption>The two rules for landing day, in each phase</caption><thead><tr><th scope="col" colspan="2">One year</th>${P.map((p, i) => `<th scope="col">Phase ${i + 1}</th>`).join('')}</tr></thead><tbody>${cRows}</tbody></table></div>
         <p>The closing time, ${Math.round(60 * C.values.closing_h_before_and_after)} minutes before and after each landing and lift-off, is our guess: no source gives one.</p>
         <div class="details-only">${detail.map(s => `<p>${esc(s)}</p>`).join('')}<ul>${C.limits.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Left out of the map:</p><ul>${D.not_modelled.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Source: ${LSR_REL} (${Object.values(D.sources).map(s => s.file).join(', ')}).</p></div>

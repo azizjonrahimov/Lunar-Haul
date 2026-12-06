@@ -133,6 +133,8 @@ if (existsSync(vv5)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copy
 // F-69: B-98's Phase 6 checks, the same format
 const vv6 = join(ROOT, 'results', 'vv_phase6.json');
 if (existsSync(vv6)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(vv6, join(PUB, 'verify', 'vv_phase6.json')); console.log('prepare-data: phase-6 checks staged'); }
+const vv7 = join(ROOT, 'results', 'vv_phase7.json');   // F-102
+if (existsSync(vv7)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(vv7, join(PUB, 'verify', 'vv_phase7.json')); console.log('prepare-data: phase-7 checks staged'); }
 
 // Python's json writes NaN / Infinity bare (e.g. a mean delay with nothing finished); they are not JSON
 const pyJson = p => JSON.parse(readFileSync(p, 'utf8').replace(/([:[,]\s*)-?(NaN|Infinity)\b/g, '$1null'));

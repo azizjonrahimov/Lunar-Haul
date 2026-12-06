@@ -1,7 +1,7 @@
 // Our Approach (F-82f): the five steps as a stepper (one picture each; without JavaScript they stay a plain list), and
 // the "All checks" expander, which loads the recorded check files only when it is opened and offers them as CSV.
 import './approach.css';
-import { read, COMPONENTS, COMPONENTS_6, fmtNum, tolText } from '../verify/phase5.js';
+import { read, COMPONENTS, COMPONENTS_6, COMPONENTS_7, fmtNum, tolText } from '../verify/phase5.js';
 import { esc } from '../components/num.js';
 
 const $ = id => document.getElementById(id), BASE = import.meta.env.BASE_URL;
@@ -37,7 +37,7 @@ list.querySelector('img[loading=lazy]')?.removeAttribute('loading');   // the ne
 show(0);
 
 // ---------- All checks: loaded on first open ----------
-const FILES = { v1: 'verify/verification-v1.json', p5: 'verify/vv_phase5.json', p6: 'verify/vv_phase6.json' };
+const FILES = { v1: 'verify/verification-v1.json', p5: 'verify/vv_phase5.json', p6: 'verify/vv_phase6.json', p7: 'verify/vv_phase7.json' };
 const STATUS = { pass: 'passed', fail: 'did not pass', not_run: 'not run', error: 'unreadable' };
 let rows = null;
 async function loadChecks() {
@@ -45,11 +45,11 @@ async function loadChecks() {
   rows = [];
   try {
     const get = f => fetch(BASE + f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
-    const [v1, d5, d6] = await Promise.all([get(FILES.v1), get(FILES.p5), get(FILES.p6)]);
+    const [v1, d5, d6, d7] = await Promise.all([get(FILES.v1), get(FILES.p5), get(FILES.p6), get(FILES.p7)]);
     const groups = [];
     const oldRow = c => ({ name: c.name, reference: fmtNum(c.reference, c.unit), ours: fmtNum(c.simulated, c.unit), tolerance: tolText({ ...c, mode: c.mode || 'rel' }), status: c.skipped ? 'not_run' : c.passed ? 'pass' : 'fail', file: FILES.v1 });
     groups.push({ label: 'Simulation engine', rows: v1.checks.map(oldRow) }, { label: 'Vehicle and site catalogue', rows: v1.phase4.map(oldRow) });
-    for (const [doc, comps, file] of [[d5, COMPONENTS, FILES.p5], [d6, COMPONENTS_6, FILES.p6]]) {
+    for (const [doc, comps, file] of [[d5, COMPONENTS, FILES.p5], [d6, COMPONENTS_6, FILES.p6], [d7, COMPONENTS_7, FILES.p7]]) {
       const r = read(doc, comps); if (!r.ok) throw new Error(`${file}: ${r.error}`);
       for (const g of r.groups) groups.push({ label: g.label, rows: g.rows.map(x => ({ name: x.name + (x.sub ? ` (${x.sub})` : ''), reference: x.reference, ours: x.measured, tolerance: x.tolerance, status: x.status, file })) });
     }

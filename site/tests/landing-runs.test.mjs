@@ -16,6 +16,7 @@ const cells = h => [...h.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m => text(m
 const clone = () => JSON.parse(JSON.stringify(D));
 const scan = (d, pad, c) => d.siting.berm.scans.find(s => s.pad === pad && s.pad_set_km === '1' && s.landing_circle_m === c);
 const row = (d, pack, rule) => d.closures.rows.find(r => r.pack === pack && r.rule === rule);
+const hon = (d, pack, rule) => d.closures.vehicle_steps_sites_by_e60.rows.find(r => r.pack === pack && r.rule === rule);   // F-103: the honest count
 
 test('the Simple text says the three findings and the limit in plain words, numbers from the file', () => {
   const t = simpleText(`<main>${lsRuns('landing')}</main>`), plain = t.plain;
@@ -29,7 +30,9 @@ test('the Simple text says the three findings and the limit in plain words, numb
   assert.deepEqual(w, [17, 12], 'LEAD\'s brief: 17 m and 12 m');
   assert.match(shown, /NASA's tallest wall is 6\.1 m\. If every lander hit the centre, under 2 m would do\./);
   assert.match(shown, /Closing roads by the map cost no wait in Phase 1, but twice the road\./);
-  assert.ok(shown.includes(`${Math.round(row(D, 'MB-1', 'terrain').vehicle_steps.mean)} times a year against ${Math.round(row(D, 'MB-1', 'radius_1000').vehicle_steps.mean)}`), shown);
+  assert.ok(shown.includes(`${Math.round(hon(D, 'MB-1', 'terrain').vehicle_steps.mean)} times a year against ${Math.round(hon(D, 'MB-1', 'radius_1000').vehicle_steps.mean)}`), shown);
+  assert.ok(shown.includes('17 times a year against 173'), 'LEAD (F-103): the honest count, 17 against 173');
+  assert.doesNotMatch(shown, /\b8 times a year\b/, 'the registered 8 is under Go deeper only');
   assert.match(shown, /Most of that gap comes from leaving before the landing, not from the hills\./);
   assert.match(shown, /No straight throw does not mean safe; bouncing stones and returning dust are left out\./);
   assert.doesNotMatch(shown, /\bsafe(ly|ty)?\b(?! *[.;])/i, '"safe" only in "does not mean safe"');
@@ -41,9 +44,10 @@ test('under Go deeper: the wall table and the closures table are the file\'s, ce
   const f = v => (Number.isInteger(v) ? String(v) : v.toFixed(Number.isInteger(2 * v) ? 1 : 2));
   assert.deepEqual(cells(wt), ['PAD_A', 'PAD_B'].flatMap(p => [0, 50, 100].map(c => `${f(scan(D, p, c).wall_m_every_site_own_height['0-6'])} m`)));
   const want = [['urgent_delay_h', 1, ' h'], ['road_km_h_closed', 0, ''], ['vehicle_steps', 1, '']].flatMap(([k, dg, u]) => ['terrain', 'radius_1000'].flatMap(r => ['MB-1', 'MB-2', 'MB-3'].map(p => {
-    const v = row(D, p, r)[k].mean; return `${v.toLocaleString('en-US', { minimumFractionDigits: dg, maximumFractionDigits: dg })}${u}`; })));
+    const v = (k === 'vehicle_steps' ? hon(D, p, r) : row(D, p, r))[k].mean; return `${v.toLocaleString('en-US', { minimumFractionDigits: dg, maximumFractionDigits: dg })}${u}`; })));
   assert.deepEqual(cells(ct), want);
   assert.ok(h.includes(`${Math.round(60 * D.closures.values.closing_h_before_and_after)} minutes before and after`));
+  assert.ok(text(h).includes(`The count we registered gave ${Math.round(row(D, 'MB-1', 'terrain').vehicle_steps.mean)} against ${Math.round(row(D, 'MB-1', 'radius_1000').vehicle_steps.mean)}. It left out rovers the map rule parks just past the map's edge, where a straight throw does reach.`), 'the registered count, under Go deeper');
   for (const s of [...D.closures.limits, ...D.not_modelled, D.siting.h17.plain, D.closures.h19.plain]) assert.ok(h.includes(s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')) || h.includes(s), s.slice(0, 60));
   assert.equal((h.match(/data-src="/g) || []).length >= 25, true, 'every number opens its source');
 });
@@ -66,6 +70,11 @@ test('every sentence has a guard: a file that no longer fits it stops the build'
     ['Phase 2 waits the same', d => { d.closures.pairs.find(p => p.pack === 'MB-2' && p.b === 'radius_1000').urgent_delay_h.reading = 'no difference shown'; }, /Go deeper sentence/],
     ['the throw reaches little road', d => { d.closures.roads.per_pad.PAD_A.road_km_with_a_direct_path_2m['0-6'] = 30; }, /almost every road/],
     ['the limits change', d => { d.not_modelled = d.not_modelled.filter(s => !/from any direction/.test(s)); }, /not_modelled/],
+    ['no second count', d => { delete d.closures.vehicle_steps_sites_by_e60; }, /second count/],
+    ['the second count adds nothing', d => { const r = hon(d, 'MB-1', 'terrain'); r.vehicle_steps.mean = r.registered_count; }, /count we registered/],
+    ['the added rovers are not at the shelter', d => { hon(d, 'MB-1', 'terrain').added_standing_at_the_shelter = 1; }, /edge/],
+    ['the counts disagree', d => { hon(d, 'MB-2', 'radius_1000').registered_count = 1; }, /registered_count/],
+    ['the map rule leaves more rovers', d => { hon(d, 'MB-3', 'terrain').vehicle_steps.mean = 500; }, /fewer rovers/],
     ['the closing time is printed', d => { d.closures.values.closing_time_is = 'from NASA'; }, /our guess/],
   ];
   assert.doesNotThrow(() => landingRuns(clone()));

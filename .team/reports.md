@@ -13702,3 +13702,42 @@ How to test: `.venv/Scripts/python -m pytest tests/test_moonbase.py tests/test_m
  Not changed: the row key `equation_5_m` (57 times; paper/p4/article/build_article.py and figures.py read it). The site files do not quote this check (data/site/landing_safety.json and landing_safety_runs.json: no change from it).
 4. THE SITE FILE. data/site/landing_safety_runs.json gains `closures.vehicle_steps_sites_by_e60` {what, rows[] per phase and rule (vehicle_steps {mean, lo, hi}, registered_count, added, added_standing_at_the_shelter, added_sent_there_by_the_rule), plain}: "Counting the vehicles parked at the shelter as well, the terrain rule has 17.4 vehicle-steps a year in Phase 1 against 173.0 under the 1,000 m radius rule (95 % interval of the difference -179.0 to -132.2), about 10 times fewer; the registered count, which leaves them out, gives 7.8 against 173.0. Of the 9.7 steps added, 9.5 are vehicles standing at the rule's own shelter." FRONTEND: wherever Landing Safety prints "8 against 173", print this sentence or the row beside it. I also corrected `closures.limits[2]`, which said the map "assessed nothing" at the shelter: it now says the rule counts PSR as open because places beyond the limit are not assessed, that the landing map evaluated the site and gives it a direct path, and that the second count includes the vehicles parked there. `closures.rows`, `pairs` and `h19` are unchanged.
 Questions for LEAD: (1) tools/atc/run_e60.py (your agent's file, which I did not touch) would write the old flag, note and "equation (5)" again on a rerun of the checks stage: lines 420 and 434-437. The change is: the text; the note built from the rows; `"pass": bool(all(r.get("within_one_cell", True) for r in maprows))`. Say if I should make it. (2) The verification row vv7 D2 and C2 are unaffected; results/vv_phase7.json was rebuilt only because C4's basis counts the numbers compared (87 now). (3) 8x cell: three stages done, the fourth waits for 1.5 GB (1.19 now).
+
+## B-139 FOLLOW-UP DONE 18:30 (E60's tool writes the corrected wall check) | tools/atc/run_e60.py (text and one flag rule; no model code, no rerun, results untouched)
+`wall_map_verdict(rows)` builds the note and the flag of `checks.wall.map` from the rows (pass = never beyond the closed form and at most one cell short in every row whose shadow ends inside the test map; the old rule let a row more than one cell short pass if its shadow was shorter than two cells); `WALL_EQUATION` holds "equation (4) of the article (with h = 0 for an asset of 0 m)"; `wall_as_written_now` applies both when the table is built from the cached checks (.cache/ejecta/checks.json was made before the change and is not touched), so `run_e60.py table` and a rerun of the checks stage both give the text now in the file.
+How to test: the tool's verdict on the stored rows equals the stored note and flag, and the block of the file before B-139 passed through `wall_as_written_now` equals the block now in the file (both checked, True); `.venv/Scripts/python -m pytest tests/test_ejecta.py -q -p no:cacheprovider` 29 pass. The model stamp is unchanged (code.stamp equals run_e60.code_stamp()), so tools/atc/e60_site_data.py still accepts the file.
+Said as asked: `code.tool` in results/E60_ejecta_shadow.json is e27652e0a5bb, "sha256 prefix of tools/atc/run_e60.py when this table was written"; the tool on disk is now 08a4481df61d. The file was not rewritten, so the recorded hash is still true to its wording; the next `table` run records the new one.
+
+## F-101, F-102 and F-103 DONE 18:40 (one build)
+**F-101, the driving page counted 364 words in CI**: a timing race in the length test, not text only the runner shows.
+The test counted each page 1.5 s after load. The driving page's 3D section (its story line, five chips, the door or the
+no-WebGL line, the route line) is written only after 2.9 MB of ground loads in a worker: done within 1.5 s on the CI
+runner, not on this busy machine. So visitors did see those words.
+- The test now waits until a page's word count is the same three times 0.5 s apart (up to 8 s more); its timeout is
+  480 s; the limit is still 350. On a page over the limit, the assert message now prints the text counted, so a CI log
+  shows which words.
+- lab3d.js: the 3D story line, the door subtitle and the no-WebGL line are shorter.
+- Settled at 1366 (counted every second for 10-16 s): 299 words with WebGL (the door), 283 with WebGL taken away
+  before load (the fallback line, as a runner with no GPU), 299 with ?tier=0. Settled within 2 s in all three.
+- One thing I could not explain from here: CI's old 364 is about 30 words more than the old text gives by my count.
+  If CI fails again, the new message will show the text.
+**F-102, Phase 7 checks**: results/vv_phase7.json is staged (prepare-data), read with its own seven groups (COMPONENTS_7
+in src/verify/phase5.js: J landing spray map, D every Phase 7 option off, S Moon Base sources, T pad siting table,
+C road closures on landing day, M later Moon Base runs, N skyline network; its D, S, T, C and M mean other things than
+in Phases 5 and 6, so each file keeps its own list), listed in "All checks" and the CSV, offered as a download
+("Moon Base"), and counted in the "did not pass" line: now 10 of 308 (was of 264). All 44 Phase 7 rows pass.
+**F-103, Landing Safety**: Simple depth leads with the honest count from closures.vehicle_steps_sites_by_e60: "Both left
+rovers in a straight throw: 17 times a year against 173." "Most of that gap comes from leaving before the landing" is
+kept (its guard now measures the gap with the honest count; still true in all three phases). Under Go deeper: "The
+count we registered gave 8 against 173. It left out rovers the map rule parks just past the map's edge, where a
+straight throw does reach." The closures table's third row is the honest count; at Details depth the file's own
+sentence is added. Five new guards (the second count missing, adding nothing, the added rovers not at the shelter, its
+registered_count not matching closures.rows, the map rule leaving more rovers). The Findings card and the paper 4 card
+give no such count, and the paper 4 article already has both.
+- Checked: one build; site tests 188/188; budgets.py pages OK. Driving 299 words, 2,789 px; Landing Safety 347 words,
+  1,966 px; Our Approach 175 words. Browser at 1366 and 390 on Rover Driving, Landing Safety and the checks list
+  (opened): no console error, no sideways scroll. Everything is closed: browser stopped, the preview server stopped,
+  5173 and 4173 answer nothing, your 4174 answers 200.
+**For LEAD to commit** (mine): site/tests/site-length.test.mjs, site/src/rover/lab3d.js, site/lib/pages.mjs,
+site/tests/landing-runs.test.mjs, site/src/verify/phase5.js, site/scripts/prepare-data.mjs, site/src/approach/main.js,
+site/approach/index.html, site/tests/phase7-checks.test.mjs (new).

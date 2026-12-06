@@ -16,6 +16,12 @@ export const COMPONENTS_6 = [
   ['P', 'Positioning and time'], ['M', 'Map and coordinates'], ['C', 'Communication, protocol and security'],
   ['G', 'Degenerate cases: every Phase 6 option off, or trivial'],
 ];
+// Phase 7 (F-102): results/vv_phase7.json, written by lunarsim/vv7.py (B-130) in the same format; its id letters, in
+// plain words (D, S, T, C and M mean something else here than in Phases 5 and 6: each file is read with its own list)
+export const COMPONENTS_7 = [
+  ['J', 'Landing spray map'], ['D', 'Every Phase 7 option off'], ['S', 'Moon Base sources'], ['T', 'Pad siting table'],
+  ['C', 'Road closures on landing day'], ['M', 'Later Moon Base runs'], ['N', 'Skyline network'],
+];
 const KINDS = { V: 'verification', Val: 'validation', Cal: 'reproduces calibration data' };
 const MODES = ['rel', 'abs'];
 

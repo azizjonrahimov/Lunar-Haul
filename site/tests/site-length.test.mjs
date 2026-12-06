@@ -71,6 +71,12 @@ async function browser() {
       await s('Page.navigate', { url });
       for (let i = 0; i < 200 && !events.some(e => e.method === 'Page.loadEventFired'); i++) await sleep(100);
       await sleep(settle);   // the page's own scripts draw after load
+      // F-101: and some draw only after their data (the driving page's 3D section waits for 2.9 MB of ground in a
+      // worker): wait until the number of words in <main> stops changing (three equal reads 0.5 s apart, at most 8 s
+      // more), so the count is the page a visitor ends up reading, on a fast runner and a busy machine alike. Counting
+      // words, not characters, lets a live readout tick without holding the wait open.
+      const count = async () => { const r = await s('Runtime.evaluate', { expression: `(document.querySelector('main')?.innerText.match(/[A-Za-z0-9][A-Za-z0-9'’.,%-]*/g) || []).length`, returnByValue: true }); return r.result.value; };
+      for (let last = await count(), same = 0, t = 0; same < 2 && t < 8000; t += 500) { await sleep(500); const n = await count(); same = n === last ? same + 1 : 0; last = n; }
       const errors = events.filter(e => (e.method === 'Runtime.exceptionThrown') || (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error') || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error'))
         .map(e => e.method === 'Runtime.exceptionThrown' ? e.params.exceptionDetails.exception?.description || e.params.exceptionDetails.text : e.method === 'Log.entryAdded' ? `${e.params.entry.text} ${e.params.entry.url || ''}` : e.params.args.map(a => a.value ?? a.description).join(' '));
       return errors;
@@ -80,7 +86,7 @@ async function browser() {
   };
 }
 
-test('rebuilt pages: height at 1366 px, visible words, plain words, no console error, the first screen; one old address redirects', { skip, timeout: 240000 }, async () => {
+test('rebuilt pages: height at 1366 px, visible words, plain words, no console error, the first screen; one old address redirects', { skip, timeout: 480000 }, async () => {   // F-101: each page waits until its text settles
   assert.ok(chrome, 'CI has no Chrome: the length test cannot run');
   const { server, origin, base } = await serve(), b = await browser();
   try {
@@ -92,7 +98,7 @@ test('rebuilt pages: height at 1366 px, visible words, plain words, no console e
       assert.equal(m.w, WIDTH); assert.equal(m.depth, 'simple');
       assert.deepEqual(errors, [], `${where}: console errors`);
       assert.ok(m.h <= MAX_H(p), `${where}: ${m.h} px tall (at most ${MAX_H(p)})`);
-      assert.ok(n <= MAX_WORDS, `${where}: ${n} visible words (at most ${MAX_WORDS})`);
+      assert.ok(n <= MAX_WORDS, `${where}: ${n} visible words (at most ${MAX_WORDS}). The text counted:\n${m.text}`);   // F-101: a CI log then shows which words
       assert.deepEqual(banned(m.text), [], `${where}: words a visitor must not meet`);
       assert.ok(m.overflow <= 0, `${where}: the page is ${m.overflow} px wider than the window`);
       // the first screen: the main figure's controls, at both widths
