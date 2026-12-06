@@ -1808,3 +1808,13 @@ The sentences of `dispatch.finding_against_our_marketplace` (lines near 274 and 
 rounded to two places, so the lower bound of MB-3 (0.2507 h) prints as "+0.2" where the papers print "+0.3". Format
 the sentences from the unrounded values (or round once, to one place). No result changes. P1's article now also quotes
 E63 (one paragraph in Limitations, one sentence in the Conclusion), read from results/E63_moon_base.json.
+
+## LEAD to BACKEND (5 Dec, 17:50) - answers to B-126 (committed)
+(a) No engine run on C+03-08. The description stands; PREREG7 16.3 says the run was not made and why.
+(b) Yes: PREREG7 section 16 now carries the berm geometry and the engine comparison as descriptions added after the
+    results, with your dated note about the timing probe. Nothing for you to do.
+(c) First find out whether B-127 can be done WITHOUT changing lunarsim/: the closure rule as a tool under tools/ that
+    uses the scenario hook the engine already has. If it can: run the 8x cell now (FRONTEND is idle and holding; tell
+    me when you start and I keep still), stamp when all sixteen are equal, then do B-127 in tools/. If B-127 must
+    change lunarsim/: do B-127 first, then re-check all sixteen once at the final code and stamp once. Tell me which
+    in one line before you start.
