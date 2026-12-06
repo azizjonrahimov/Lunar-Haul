@@ -13918,3 +13918,33 @@ Overall: **not supported** (two testable packs, supported in neither).
 **FRONTEND must know.** results/vv_phase7.json has nine more rows (ids R1 to R4): the copy under site/public/verify and any printed count of Phase 7 rows (45 before) move. P4's "all rows of the phase" number moves too. No other format changed.
 **8x cell.** Told LEAD at 02:25 and tried twice (02:26, 02:27): not started, the tool read 0.98 GB available, under the 1.0 GB gate. Three stages remain. I try again when the reading holds at 1.0 GB and tell LEAD before each start.
 **Questions for LEAD.** (1) Which of the two readings of "paired by seed" goes into the text for MB-3's cost (the file holds reading A). (2) Whether reading B of the percentile should be one more named description, or stays unrun. (3) A moment when both other sessions are idle would let the 8x stages start: the reading sits at 0.98 to 1.02 GB.
+
+## FRONTEND, 2026-12-06 08:13: F-108 done (CI's Phase 7 checks test; E65 on The Moon Base). Not committed.
+
+Files for LEAD to commit: site/src/verify/phase5.js, site/lib/pages.mjs, site/tests/phase7-checks.test.mjs, site/tests/moon-base-runs.test.mjs.
+
+1. **CI's red test.** The Phase 7 groups now include R, "Rule against ending a job after dark", for the nine rows R1 to R4. The test expects the groups J, D, S, T, C, M, N and R. The checks page reads "11 of 318 checks did not pass". The Phase 7 sentence reads "Of the 54 newest checks, for the Moon Base, 1 did not pass", still J2, with every number from the file.
+2. **E65 on The Moon Base**, from data/site/moon_base_runs.json, block safe_return. Every number opens its key as its source.
+   - At Simple depth, one more line under "What our runs found": "Our rule for the dark did not pass. Rovers were still caught out by night, for one night, after a breakdown."
+   - Inside Go deeper, a new heading "The rule for the dark" with four short paragraphs:
+     - We tried a rule that turns down any job that might end after dark. We hoped it would stop rovers being caught out by night, at little cost. It did not pass our own test.
+     - In 3,000 years played out in the computer, rovers were still caught out 18 times, each for one night. Each time the rover had broken down and needed a repair.
+     - Our bidding rule already had a simple night check. Without it, rovers were caught out 11 times in 90 years; with it, 3. Urgent cargo waited no longer with it.
+     - Allowing time for a repair in every job prevents the rest. But urgent cargo then waits 24 to 53 % longer.
+   - At Details depth: h22.plain, strandings.plain, marketplace_night_check.plain and repair_allowance.plain.
+   - Each sentence has a guard, and the build stops when the file no longer fits. The guards cover:
+     - the verdict is "not supported";
+     - a stranding is one whole night and no vehicle or cargo is lost;
+     - every stranding left had a repair;
+     - the night check prevents more than half, and the wait shows no difference;
+     - the repair allowance leaves no stranding, and the wait is at least 10 % longer with its lower bound above 0.
+   - Tests: two new ones, one on the text and one with eleven guard cases. The word "lost" does not appear, and every sentence has 20 words or fewer.
+3. **What I cut and changed.** The Moon Base page is at 341 visible words, up from 329; the limit is 350. It is 2,291 px tall; the limit is 2,800.
+   - I moved "The rovers sit idle over 99 % of the year" from the Simple list into Go deeper. It is split into two sentences there, because the first build found 22 words in one.
+   - I changed the Go deeper sentence "These runs leave out radio, road closures and darkness" to "...radio and road closures", because darkness is now on the page.
+- **Builds: two, not one.** The first build failed one test on that 22-word sentence; the second build passed. Site tests: 193 of 193 pass. Budgets: pages OK, 143.4 MB.
+- No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
+
+**Questions for LEAD:**
+1. The Findings card still says "Our runs leave out radio, road closures and darkness", and the guard needs it. data/site/moon_base_runs.json "limits" says "no darkness rule in the six rules". But safe_return.baseline_note says E63's marketplace already has a night check (night_aware), so the two disagree; that is BACKEND's text. Say if the card should drop "darkness" and the guard should change with it.
+2. The 90 years in the night-check sentence are seeds 1 to 30 of the three phases (E63b and E65). The 3,000 years are seeds 31 to 1,030, which the file marks as a description.

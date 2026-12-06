@@ -21,6 +21,7 @@ export const COMPONENTS_6 = [
 export const COMPONENTS_7 = [
   ['J', 'Landing spray map'], ['D', 'Every Phase 7 option off'], ['S', 'Moon Base sources'], ['T', 'Pad siting table'],
   ['C', 'Road closures on landing day'], ['M', 'Later Moon Base runs'], ['N', 'Skyline network'],
+  ['R', 'Rule against ending a job after dark'],   // F-108: E65, the safe-return rule (B-141)
 ];
 const KINDS = { V: 'verification', Val: 'validation', Cal: 'reproduces calibration data' };
 const MODES = ['rel', 'abs'];

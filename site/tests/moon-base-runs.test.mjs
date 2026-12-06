@@ -28,7 +28,7 @@ test('the table of rovers needed is the file\'s, row by row; "never" exactly whe
 test('the finding against our own marketplace is said plainly at Simple depth, with the reason and "we do not know why yet"', () => {
   const page = `<main>${mbRuns('moonbase')}</main>`, { shown, all, plain } = simpleText(page);
   assert.match(shown, /Our bidding rule did not\. A random free rover was as fast, or a little faster\./);
-  assert.match(shown, /sit idle over 99 ?% of the year/);
+  assert.match(all, /sit idle over 99 ?% of the year/);   // F-108: inside Go deeper now, to make room for the night rule
   assert.match(all, /almost never a queue for a clever rule to sort/);
   // the phase tiles, at Simple depth: the fewest rovers of each size that needs that many
   const tiles = [...page.matchAll(/<li><b>(\d{4})<\/b> <span>([\s\S]*?)<\/span><\/li>/g)].map(m => `${m[1]}: ${text(m[2])}`);
@@ -37,7 +37,7 @@ test('the finding against our own marketplace is said plainly at Simple depth, w
   assert.doesNotMatch(all, /\bwins?\b/i, 'no word like "wins" for the marketplace');
   assert.deepEqual(banned(plain), []);
   // the limits: in plain words inside Go deeper, all three sentences of the file at Details depth
-  assert.match(all, /leave out radio, road closures and darkness/);
+  assert.match(all, /leave out radio and road closures\./);   // F-108: darkness is in the runs (strandings) and the night rule is on the page
   for (const s of D.limits) assert.ok(page.includes(s.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;')), `limit at Details depth: ${s.slice(0, 40)}`);
   // the waits: the file's means for in-house, random and the marketplace in every phase
   const wait = cells(/<table class="mb-wait"[\s\S]*?<\/table>/.exec(page)[0]);
@@ -70,6 +70,41 @@ test('the guards: a file that no longer fits the words stops the build', () => {
   bad(d => { d.fleet.how_many_haulers.rows.find(r => r.pack === 'MB-2' && r.payload_kg === 800).set_aside_share = null; }, /set-aside share/);
   bad(d => { d.limits = ['nothing here']; }, /limits/);
   bad(d => { d.version = 2; }, /version 1/);
+});
+
+// F-108: E65, the rule against ending a job after dark (safe_return): said at Simple depth in one line, the four points
+// inside Go deeper, each number the file's, no "lost", short sentences, no banned word; each sentence has a guard
+const SR = D.safe_return, sum = (list, f) => list.reduce((n, r) => n + f(r), 0);
+test('the night rule: one line at Simple depth, four points inside Go deeper, every number from safe_return', () => {
+  const page = `<main>${mbRuns('moonbase')}</main>`, T = simpleText(page), [shown, all, plain] = [T.shown, T.all, T.plain].map(x => x.replace(/\s+/g, ' '));
+  assert.match(shown, /Our rule for the dark did not pass\. Rovers were still caught out by night, for one night, after a breakdown\./);
+  const more = SR.strandings.seeds_31_to_1030.rows, chk = SR.marketplace_night_check.rows, cost = SR.repair_allowance.rows.map(r => Math.round(r.cost_pct.mean));
+  const n = v => v.toLocaleString('en-US');
+  assert.ok(all.includes('It did not pass our own test.'));
+  assert.ok(all.includes(`In ${n(sum(more, r => r.seeds))} years played out in the computer, rovers were still caught out ${sum(more, r => r.with_the_rule.strandings)} times, each for one night.`), all);
+  assert.ok(all.includes('Each time the rover had broken down and needed a repair.'));
+  assert.ok(all.includes(`Without it, rovers were caught out ${sum(chk, r => r.without_the_check.strandings)} times in ${sum(chk, r => r.without_minus_with_h.seeds)} years; with it, ${sum(chk, r => r.with_the_check.strandings)}.`), all);
+  assert.ok(all.replace(/ ?% /g, ' % ').includes(`But urgent cargo then waits ${Math.min(...cost)} to ${Math.max(...cost)} % longer.`), all);
+  assert.doesNotMatch(all, /\blost\b/i, 'caught out by night for one night, not lost');
+  assert.deepEqual(banned(plain), []);
+  const night = all.slice(all.indexOf('The rule for the dark') + 'The rule for the dark'.length, all.indexOf('These runs leave out')).trim();
+  for (const s of night.split(/(?<=[.?!])\s+/)) assert.ok(s.split(/\s+/).length <= 20, `over 20 words: ${s}`);
+  for (const s of [SR.h22.plain, SR.strandings.plain]) assert.ok(page.includes(s.replace(/'/g, '&#39;')), `at Details depth: ${s.slice(0, 40)}`);
+});
+
+test('the night rule guards: a file that no longer fits the words stops the build', () => {
+  const bad = (f, re) => { const d = clone(); f(d.safe_return); assert.throws(() => moonBaseRuns(d), re); };
+  bad(S => { S.h22.verdict = 'supported'; }, /verdict/);
+  bad(S => { S.stranding = S.stranding.replace('No vehicle and no cargo is lost', 'Cargo is lost'); }, /one night with nothing lost/);
+  bad(S => { S.strandings.every_stranding_left_had_a_repair = false; }, /had a repair/);
+  bad(S => { const r = S.strandings.seeds_31_to_1030.rows[1].with_the_rule; r.with_a_repair--; r.without_a_repair++; }, /had a repair/);
+  bad(S => { for (const r of S.marketplace_night_check.rows) r.with_the_check.strandings = r.without_the_check.strandings; }, /prevents most/);
+  bad(S => { S.marketplace_night_check.rows[2].without_minus_with_h.reading = 'higher'; }, /difference in the wait/);
+  bad(S => { S.repair_allowance.rows[0].with_the_allowance.strandings = 1; }, /prevents the rest/);
+  bad(S => { S.repair_allowance.rows[0].cost_pct = { mean: 2, lo: -1, hi: 5 }; }, /much slower/);
+  bad(S => { S.repair_allowance.rows.pop(); }, /no row MB-3/);
+  bad(S => { delete S.marketplace_night_check; }, /./);
+  const d = clone(); delete d.safe_return; assert.throws(() => moonBaseRuns(d), /no block safe_return/);
 });
 
 test('the build: the three pages carry it', { skip: !existsSync(join(DIST, 'moon-base', 'index.html')) && 'site not built' }, () => {

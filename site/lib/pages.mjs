@@ -490,7 +490,32 @@ export function moonBaseRuns(given = null) {   // given: the file's object, for 
   const need = haul('MB-3', 2000), big = haul('MB-3', 4000), nasa = packs[2].vehicles;
   if (!need.haulers || !big.haulers || Math.abs(nasa / need.haulers - 2) > 0.25) throw new Error('moonBaseRuns: NASA\'s Phase 3 fleet is no longer about twice what the cargo needs; rewrite');
   for (const r of rows) if ((r.haulers === null) !== (typeof r.set_aside_share === 'number')) throw new Error(`moonBaseRuns: ${r.pack} ${r.payload_kg} kg: a "never" needs its set-aside share, and only a "never"`);
-  return { D, packs, pair, cell, rows, haul, idle: +idle[1], urgent: [+urgent[1], +urgent[2]], need, big, nasa };
+  return { D, packs, pair, cell, rows, haul, idle: +idle[1], urgent: [+urgent[1], +urgent[2]], need, big, nasa, safe: safeReturn(D) };
+}
+// F-108: E65, the rule that refuses any job that might end after dark (block safe_return, B-141). Each sentence of the
+// finding has a guard: the verdict, "for one night" and nothing lost, every stranding left after a repair, the
+// marketplace's own night check preventing most of it with no difference in the wait, a repair allowance preventing
+// the rest at a much longer wait
+function safeReturn(D) {
+  const bad = m => { throw new Error(`moonBaseRuns (F-108): rewrite the night rule finding: ${m}`); }, S = D.safe_return;
+  if (!S) bad(`${MBR_REL} has no block safe_return`);
+  const ids = D.packs.map(p => p.id), by = (list, what) => ids.map(id => list.find(r => r.pack === id) || bad(`${what} has no row ${id}`));
+  const sum = (list, f) => list.reduce((n, r) => n + f(r), 0);
+  if (S.h22?.verdict !== 'not supported') bad(`the verdict is "${S.h22?.verdict}", not "not supported"`);
+  if (!/holds the vehicle for the\s+whole night/.test(S.stranding) || !/No vehicle and no cargo is lost/.test(S.stranding)) bad('a stranding is no longer one night with nothing lost');
+  const more = by(S.strandings.seeds_31_to_1030.rows, 'strandings.seeds_31_to_1030');
+  const years = sum(more, r => r.seeds), left = sum(more, r => r.with_the_rule.strandings);
+  if (S.strandings.every_stranding_left_had_a_repair !== true || left < 1 || sum(more, r => r.with_the_rule.with_a_repair) !== left
+    || by(S.strandings.seeds_1_to_30, 'strandings.seeds_1_to_30').some(r => r.with_the_rule.without_a_repair !== 0)) bad('not every rover still caught by night had a repair');
+  const chk = by(S.marketplace_night_check.rows, 'marketplace_night_check'), off = sum(chk, r => r.without_the_check.strandings), on = sum(chk, r => r.with_the_check.strandings);
+  if (!(on > 0 && on * 2 < off)) bad(`the night check no longer prevents most of it (${off} without, ${on} with)`);
+  if (!chk.every(r => r.without_minus_with_h.reading === 'no difference shown')) bad('the night check now shows a difference in the wait');
+  const chkYears = sum(chk, r => r.without_minus_with_h.seeds);
+  const rep = by(S.repair_allowance.rows, 'repair_allowance');
+  if (!rep.every(r => r.with_the_allowance.strandings === 0)) bad('a repair allowance no longer prevents the rest');
+  const cost = rep.map(r => r.cost_pct.mean), lo = Math.round(Math.min(...cost)), hi = Math.round(Math.max(...cost));
+  if (!(lo >= 10 && rep.every(r => r.cost_pct.lo > 0))) bad(`with the allowance urgent cargo is no longer much slower (${lo} to ${hi} %)`);
+  return { S, years, left, off, on, chkYears, lo, hi };
 }
 const E64 = 'from results/E64_fleet_sizing.json', E63 = 'from results/E63_moon_base.json';
 const count = (n, source, flag = 'Modelled') => { if (!(n in COUNT)) throw new Error(`count: no word for ${n}`); return `<span class="num"${srcAttrs(flag, source)}>${COUNT[n]}</span>`; };
@@ -525,6 +550,16 @@ export function mbRuns(key, base = '/') {
   }).join('')}</tr>`).join('');
   const parts = D.descriptions_not_tests.marketplace_parts;
   const detail = [D.dispatch.finding_against_our_marketplace, D.dispatch.h20.plain, D.fleet.h21.plain, D.fleet.notes[0], D.fleet.notes[2], parts.what];
+  // F-108: the night rule (E65), every number from safe_return
+  const { S, ...N } = R.safe, SR = `${MBR_REL}: safe_return`, E65 = 'from results/E65_safe_return.json';
+  const sN = (value, key, unit) => num({ value, unit, flag: 'Modelled', digits: 0, source: `${SR}.${key} (${E65})` });
+  const night = [
+    'We tried a rule that turns down any job that might end after dark. We hoped it would stop rovers being caught out by night, at little cost. It did not pass our own test.',
+    `In ${sN(N.years, 'strandings.seeds_31_to_1030.rows: seeds, summed over the three phases')} years played out in the computer, rovers were still caught out ${sN(N.left, 'strandings.seeds_31_to_1030.rows: with_the_rule.strandings, summed')} times, each for one night. Each time the rover had broken down and needed a repair.`,
+    `Our bidding rule already had a simple night check. Without it, rovers were caught out ${sN(N.off, 'marketplace_night_check.rows: without_the_check.strandings, summed')} times in ${sN(N.chkYears, 'marketplace_night_check.rows: without_minus_with_h.seeds, summed')} years; with it, ${sN(N.on, 'marketplace_night_check.rows: with_the_check.strandings, summed')}. Urgent cargo waited no longer with it.`,
+    `Allowing time for a repair in every job prevents the rest. But urgent cargo then waits ${sN(N.lo, 'repair_allowance.rows: cost_pct.mean, the lowest of the three phases')} to ${sN(N.hi, 'repair_allowance.rows: cost_pct.mean, the highest', '%')} longer.`,
+  ];
+  const nightDetail = [S.h22.plain, S.strandings.plain, S.marketplace_night_check.plain, S.repair_allowance.plain];
   // the phase tiles: for each phase the fewest rovers of each size that is the smallest to need that many (2035: two of
   // 2,000 kg or one of 4,000 kg); a phase that one rover of any size serves says so
   const tile = p => {
@@ -538,7 +573,8 @@ export function mbRuns(key, base = '/') {
     <h2 id="h-runs">What our runs found</h2>
     <ul class="mb-found">
       <li><b>Sharing helps.</b> Shared rovers got urgent cargo there sooner in every phase.</li>
-      <li><b>Our bidding rule did not.</b> A random free rover was as fast, or a little faster. The rovers sit idle over ${idle} of the year.</li>
+      <li><b>Our bidding rule did not.</b> A random free rover was as fast, or a little faster.</li>
+      <li><b>Our rule for the dark did not pass.</b> Rovers were still caught out by night, for one night, after a breakdown.</li>
     </ul>
     <h3 id="h-need">Rovers needed, with nothing left behind</h3>
     <ul class="mb-tiles">${packs.map(p => `<li><b>${p.year}</b> <span>${tile(p)}</span></li>`).join('')}</ul>
@@ -549,8 +585,11 @@ export function mbRuns(key, base = '/') {
         <p class="small mb-need-say" id="h-need-say">A fleet counts only if it moves every item. Never: some loads are too heavy even for two of these rovers together.</p>
         <p>NASA plans ${nasaNum(R)} rovers in Phase 3, about twice what this cargo needs. More rovers shorten the wait; they do not move more cargo.</p>
         <div class="mb-need-wrap"><table class="mb-wait"><caption>Hours urgent cargo waits, on average</caption><thead><tr><th scope="col">Who moves it</th>${packs.map(p => `<th scope="col">Phase ${p.phase}</th>`).join('')}</tr></thead><tbody>${wait}</tbody></table></div>
-        <p>The rovers are idle almost all year, so there is almost never a queue for a clever rule to sort. We switched off one part of our bidding rule at a time. No single part explains the hours it loses to the random pick. We do not know why yet.</p>
-        <p>These runs leave out radio, road closures and darkness. A year has only ${urgent[0]} to ${urgent[1]} urgent loads, so the numbers are rough. The cargo is the most we read in NASA's plan.</p>
+        <p>The rovers sit idle over ${idle} of the year. So there is almost never a queue for a clever rule to sort. We switched off one part of our bidding rule at a time. No single part explains the hours it loses to the random pick. We do not know why yet.</p>
+        <h3 id="h-night">The rule for the dark</h3>
+        ${night.map(s => `<p>${s}</p>`).join('\n        ')}
+        <div class="details-only">${nightDetail.map(s => `<p>${esc(s)}</p>`).join('')}</div>
+        <p>These runs leave out radio and road closures. A year has only ${urgent[0]} to ${urgent[1]} urgent loads, so the numbers are rough. The cargo is the most we read in NASA's plan.</p>
         <div class="details-only">${detail.map(s => `<p>${esc(s)}</p>`).join('')}<ul>${D.limits.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Source: ${MBR_REL} (${Object.values(D.sources).map(s => s.file).join(', ')}).</p></div>
         <p><a href="${base}dispatch/">Cargo Dispatch</a> · <a href="${base}findings/">See all findings</a></p>
       </div>
