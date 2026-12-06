@@ -36,7 +36,7 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - A data file of the Sun's and the Earth's directions for every hour of twelve lunar months (180 kB), so the Site Finder can show a full year at a picked spot.
 
 ### Known gaps
-- The closure rule (E62) is not run; P4's article is being drafted with that part marked as pending.
+- The closure rule (E62) is not run. P4's article is drafted (11,592 words, 14 figures, 28 pages in a trial render) with that one part marked as pending; its PDF is not in the repository until E62 is in.
 - The stored E50 and E54 results have not been re-stamped for the code that now holds the lost-link return and the scenario hook. Fifteen of the sixteen reproduction checks are equal at the final code; the sixteenth (the fleet at eight times) needs more free memory than the machine had, and nothing is stamped until it has run.
 - NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
 - The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
