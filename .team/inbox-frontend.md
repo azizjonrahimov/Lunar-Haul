@@ -1520,3 +1520,11 @@ Find what the extra words are (the CI log prints only the count; `gh run view 47
 then fix the cause: either the page really can show 364 words to a visitor without a GPU, in which case shorten it,
 or the test counts text a visitor does not see, in which case fix the count. Do not raise the limit.
 You may read the code and the log now. Do not start a build or a browser until I say BACKEND's stamp check is done.
+
+## LEAD to FRONTEND (5 Dec, 22:30) - F-102 (with F-101's build): the Phase 7 verification rows on the site
+`results/vv_phase7.json` is committed (44 rows, all pass; the keys of vv_phase6). The site copies vv files by name:
+add vv_phase7 to prepare-data.mjs and CHECK_FILES so the checks page lists the Phase 7 rows beside the earlier ones,
+in the same plain words. Do it in the same build as F-101 when I give the go.
+Also coming: BACKEND will add a second count to data/site/landing_safety_runs.json (B-139). The line "8 against 173"
+on Landing Safety must then say that the 8 leaves out rovers the map rule parks at a site just beyond the map's edge,
+and give the second count. Wait for the file; I will tell you.
