@@ -13992,3 +13992,28 @@ Files for LEAD to commit: site/lib/pages.mjs and site/tests/moon-base-runs.test.
 - One build at about 08:4x. Free memory was 0.43 GB, and there was no hold note. Site tests: 193 of 193 pass. Budgets: pages OK, 143.4 MB.
 - No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
 - Correction to the line above: I did not record the build time. "about 08:4x" is wrong; the build finished before this report at 09:17.
+
+## FRONTEND, 2026-12-06 09:22: F-110 done (one rebuild for the P1 and P3 PDFs). No file changed; nothing to commit.
+
+- One build at 09:19. Free memory was 0.77 GB. BACKEND had not announced an agreement run, and there was no hold note.
+- Site tests: 193 of 193 pass. Budgets: pages OK, 143.4 MB.
+- The four PDFs in site/dist are byte-identical to the ones in paper/p1 and paper/p3. Publications reads these page counts from the files:
+  - P1 report: 62 pages; P1 article: 28.
+  - P3 report: 84 pages; P3 article: 30.
+- git status shows no change under site/, web/ or tools/ci. No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
+
+## B-132 step 1 DONE 09:38 (6 Dec) | definitions for E66 (custody messages) proposed; no run; I advise a description, not a test
+
+**Files changed.** New: .team/patches/b132_definitions.md (four parts, in the form of b131_definitions.md: what is known; the proposed PREREG7 section 23; six choices that are LEAD's; what was looked at). Nothing under lunarsim/, nothing in tools/, no results file.
+
+**The finding before any run.** The protocol already reports a pick-up and a delivery from one side: TASK_STATE has the states "loaded" and "delivered" and goes to "task owner, base, ledger" (protocol note 03, C2 and C5), and E54 already replays it at the end of every job (results/E54_dtn.json, 6,022 messages in 30 seeds: lost within its hour 32 % under drop and retry, 1.4 % under store and forward, 0 with the lost-link rule; delay to the base 1.1 to 6.8 s with the rule, about 540 s without). A proof of delivery would leave the same vehicle at the same moment over the same contact plan, so on the site leg it cannot arrive sooner. On the Earth leg the stored ledger rows show that the blackout and the lifetime decide (14 days: 35.5 % of daily bundles expire; 30 days: none, 10.8 days on average). What a receipt adds is content (the receiver's signature, the item's identity, its condition), and a replay does not measure that.
+
+**Three things missing in the E54 tool, all answerable in tools/ (I stopped to tell you, as the task says).** (1) The contact plans are not stored: each seed needs run_e54.prepare again (one engine run; 43.8 s a seed in E54 with its replays; peak memory unknown). (2) E54's recorder keeps jobs, not items, owners or hand-off times, and run_e54.py's producing functions are inside E54's stamp, so they cannot be edited; proposed is a noting subclass of Simulation in a new tools/atc/run_e66.py (the pattern of E65's SafeSim), held to E54's stored cells by a pin. (3) The engine's t_picked is the time of the award, not of the pick-up; the pick-up time has to be read from the job's segments.
+
+**Also for your decision.** The pads, the plant and the construction site are not radio nodes in E54's plans, so "the receipt reaches the other party" would be 100 % by construction; I propose to print no such share and to measure the base and Earth. The two messages are defined for the replay only (not added to the schema or the codec): one 19 B body, CUSTODY_RECEIPT 103 B signed by the taker (modelled on the custody signal of RFC 5050, section 6.1.2), PROOF_OF_DELIVERY 167 B with two signatures (modelled on the "delivered" assertion of a status report, RFC 9171, section 6.1.1); sizes are ours. Lifetime 14 days with one hour as a variant. No hypothesis: a bar fixed today would be fixed knowing the answer.
+
+**How to check.** Read .team/patches/b132_definitions.md; every stored number in its Part 1 is from results/E54_dtn.json, results/E54_ledger.json, results/E53_bitrate.json and .cache/atc/e54/s*.json.
+
+**Sources read today.** RFC 5050 (5.10.2, 6.1.2) and RFC 9171 (6.1.1, changes from RFC 5050), as text from rfc-editor.org; protocol note 03 (B, C2, C5, D); Moon Base notes 02 (question 7), 05, 06 (SRD 3.0520, 3.0530), 08 (item 10), 10 (REALM). Not read: the CCSDS custody extension for BPv7 and the bundle-in-bundle draft.
+
+**Questions for LEAD.** The six choices of Part 3; the first to settle is choice 4, whether E66 is run at all (about 25 minutes in three or four chunks, after a one-seed memory probe) or whether one sentence from E54's stored rows is enough. I wait for your GO before any run.

@@ -531,3 +531,180 @@ after the fact:
    That is the rule as run. The other reading (the 99.9th percentile of the job's total time) would refuse fewer
    jobs and cost less; it is not run, and the text says that the rule tested is the stricter of the two readings.
    Neither reading reaches a repair of 24 h, so neither would change the first clause.
+
+## 23. Definitions for E66 (custody messages in LRIP, a replay), fixed on 6 December 2026 before any run of E66
+LEAD's note, written with the definitions and before any run. E66 is a description: no hypothesis was registered for
+it and none is added. BACKEND found, before any run, that the protocol already reports a pick-up and a delivery
+(TASK_STATE, states "loaded" and "delivered", replayed by E54 at every job's end), so a proof of delivery leaves the
+same vehicle at the same moment over the same contact plan and cannot settle anything sooner at the site. That
+forecast is item 7 below and it is what the run is expected to show. It is run all the same, as the smallest of the
+experiments, for four numbers that no stored file holds: how many hand-offs there are and how many are between
+parties of different owners, what a receipt at the pick-up adds (E54 replays nothing at a pick-up), how long custody
+stays unsettled over the blackout and the night, and the Earth leg item by item. My choices on BACKEND's six: (1) the
+levels measured are the base and Earth; no share is printed for "the other party" at a fixed place, which would be
+100 % by construction; (2) the load is given both ways, one message an item and one a stop; (3) lifetime 14 days,
+with one hour as a labelled variant; (4) it is run, after the agreement rerun of the learned bid, with one seed as a
+memory probe first; (5) a recording subclass in `tools/atc/run_e66.py`, held to E54's stored cells by a pin, and no
+edit inside E54's code stamp; (6) a description. If the result is what item 7 forecasts, the papers say that the
+existing message already does the job. The definitions follow as BACKEND proposed them
+(`.team/patches/b132_definitions.md`, Part 2), unchanged.
+
+E66 is in the plan as a stretch experiment with no hypothesis. This section fixes what is run and what is reported
+before any number exists. **E66 is a description: it has no hypothesis and no verdict** (the reason is in item 7).
+
+**1. What custody is here.** A cargo item is in the custody of whoever physically holds it and answers for it. Custody
+changes at a hand-off. The scenarios have three kinds:
+
+| Hand-off | Who hands over | Who takes | Where the engine has it |
+|---|---|---|---|
+| Pick-up of landed cargo | the lander (its provider) at the pad | the carrying vehicle | the vehicle leaves the item's origin pad with the item |
+| Pick-up of a regolith lot or of a return load | the site's equipment (its operator) | the carrying vehicle | the same, at the construction site or at the last stop |
+| Delivery | the carrying vehicle | the receiver at the destination (base, ISRU plant, pad for a return load) | the engine's `t_delivered` |
+
+A team lift is not a hand-off: two vehicles hold one item jointly from pick-up to delivery, and each of them is a
+taker at the pick-up and a giver at the delivery. The engine has no hand-off from one hauler to another on the way (no
+transshipment), so every chain here has exactly two links. This is a limit of E66 and is stated wherever E66 is
+reported.
+
+The parties differ in owner whenever the vehicle's owner is not the cargo's owner, or the two vehicles of a team have
+different owners. That is the case in which a receipt can matter, because one organisation's liability ends and
+another's begins. The share of hand-offs with parties of different owners is reported (item 6).
+
+**2. The two messages.** Both are LRIP messages with the common framing of LRIP v0.2 and a signature, sent as bundles.
+They are defined here for the replay only: they are **not** added to `lunarsim/schemas/lrip-v0.2.json` or to the codec,
+and their sizes are computed in the runner from the codec's fixed overhead for a signed message (84 B: 6 B packet
+header, 8 B LRIP header, 6 B security header, 64 B signature; `codec.size_table()`, signed less payload).
+
+| Field | Bits | Meaning | Modelled on |
+|---|---|---|---|
+| `task_id` | 16 | the task the hand-off belongs to | TASK_AWARD and TASK_STATE (note 03, C2) |
+| `cargo_id` | 24 | the item's number in the site's cargo register | ours (NASA describes no cargo identity; Moon Base note 02, question 7) |
+| `from_id` | 16 | the party handing over (a vehicle number, or the number of a lander or site in the same register) | the "source" copied into a custody signal (RFC 5050, 6.1.2); the number space is LRIP's `sender_id` |
+| `place` | 16 | the pad or site | the `resource_id` of RESERVE_REQ (note 03, C2) |
+| `kind` | 3 | lander to vehicle, site to vehicle, vehicle to receiver, vehicle to vehicle, joint | ours |
+| `result` | 4 | accepted, accepted with a remark, refused | the "custody transfer succeeded" flag and its reason code (RFC 5050, 6.1.2) |
+| `condition` | 4 | intact, seal broken, damaged, short | ours |
+| `mass` | 12 | kg as the taker measures it, 0 to 4,095 | STATUS `cargo_mass` (11 bits, to 2,047 kg; note 03, C2), one bit more for 2,000 kg loads and team lifts |
+| `co_id` | 16 | the second vehicle of a team lift, 0 if none | ours |
+| `prev` | 32 | a truncated hash of the item's previous receipt, 0 at the first | ours (it makes the two links one chain) |
+| `seq`, spare | 4, 5 | replaces an earlier receipt with a lower number | `award_seq` of TASK_AWARD |
+
+The time of the hand-off is the header's `t_valid`; the taker is the header's `sender_id`.
+
+- **CUSTODY_RECEIPT** is sent at a pick-up. Payload 152 bits = 19 B. It is signed by the taker (the vehicle), as a
+  custody signal comes from the node that takes custody. On the air: 19 + 84 = **103 B**.
+- **PROOF_OF_DELIVERY** is sent at a delivery. The same 19 B, signed by the receiver and countersigned by the carrying
+  vehicle (a second signature of 64 B), because it closes the chain and is what a payment would rest on. On the air:
+  19 + 84 + 64 = **167 B**. It is modelled on the "delivered" assertion of a bundle status report (RFC 9171, 6.1.1).
+
+Both sizes are ours. With the 48 B of bundle overhead that note 03 (section D) gives, they are 151 B and 215 B; E54
+counts LRIP packet bytes without that overhead, and E66 does the same so that its bytes can stand beside E54's, and
+gives the figure with the overhead once.
+
+Priority class: the class of TASK_STATE (a bundle, below alerts, awards and grants). The store-and-forward model of
+`lunarsim/atc/dtn.py` has no priorities, so the class has no effect in the replay; this is said in the result.
+
+Lifetime: **14 days** (note 03, section D, "logs 14 d"), not the one hour of TASK_STATE, because a receipt that expires
+leaves custody unsettled for good. A variant with one hour is reported as a description, to separate the effect of the
+lifetime from the effect of the message.
+
+Who must hear them, and what "settled" means. Three levels, each with its own number:
+- *Between the two parties.* They are within metres of each other at the hand-off, and a place is not a node of the
+  contact plan. The exchange between them is taken as made at the hand-off. It is **not measured**, and no share is
+  printed for it.
+- *At the site.* Custody is settled at the site when the base holds the message. This is the level at which the base
+  can release the earlier holder, and in the papers' market pay the carrier.
+- *For the owners.* Custody is settled for the owners when Earth holds the message. The cargo's owner and the
+  vehicle's owner are organisations on Earth and are reached through the base's direct link to Earth, as E54's ledger.
+
+No acknowledgement from the base back to the vehicle is replayed: under store and forward the hop's own custody does
+that job, and under drop and retry the vehicle does not know whether the message arrived, which is said in the result.
+
+**3. The hand-off events.** One engine run a seed, E54's: `run_e54.prepare(seed)` unchanged, seeds 1 to 30, the same
+window. The items are read with a recorder in `tools/atc/run_e66.py` that changes nothing in the run: a subclass of the
+engine's `Simulation` that only notes, for every job the engine starts, its vehicles, its items (number, owner, mass,
+origin, destination, priority), its return load and each vehicle's segments. `prepare` is called with that subclass in
+place of `Simulation`.
+- Pick-up time of an item: the time its carrying vehicle leaves the item's origin with it, read from the job's
+  segments (the arrival at the origin plus the engine's loading time). The engine's `t_picked` is the time of the
+  award and is not used.
+- Delivery time: the engine's `t_delivered`.
+- One message for each item at each hand-off, from each vehicle that carries it (two in a team lift). Hand-offs whose
+  time lies in the window are replayed; the others are counted and left out.
+
+**4. Two pins, before any custody message is replayed.**
+- Pin 1: for every seed, the jobs, the reservations and the three contact plans made with the noting subclass give,
+  replayed with E54's own messages and E54's random streams, the cells stored for that seed in
+  `.cache/atc/e54/s<seed>.json`, value for value. If one value differs, E66 stops and the difference is reported.
+- Pin 2: for every seed, every item delivered in the window has exactly one pick-up before its delivery, at its
+  origin, by the vehicle that delivers it. If not, E66 stops.
+
+**5. The replay.** `lunarsim.atc.dtn.simulate`, unchanged, on E54's three transports: drop and retry on the plain
+contact plan, store and forward on the plain plan, store and forward on the plan with the lost-link rule (rule
+"papers"). Per-hop loss 0.10, 0.25 and 0.40. E54's 14-day Earth blackout over days 8 to 22. Random streams of E66's
+own (`[seed, 132, loss in percent, transport]`), apart from E54's.
+- Site leg: each message from its vehicle, at the hand-off time, to the base.
+- Earth leg, two ways. *Own bundle*: a bundle from the base to Earth created when the message reaches the base.
+  *Daily ledger*: the message leaves with the next daily ledger bundle (E54's, one at each 24 h mark of the window).
+  The Earth leg is simulated over 61 days from the window's start, as `run_e54.ledger` does, with lifetimes of 14 and
+  30 days, so that a bundle created in the window arrives or truly expires.
+- Beside it, from the same seeds: E54's stored TASK_STATE and ledger numbers of the same cell. They are the record
+  that exists already.
+
+Nothing under `lunarsim/` is changed; `run_e54.py` is imported and not edited, so E54's stamp does not move. The
+result carries E54's code stamp and the hash of `run_e66.py`.
+
+**6. What is reported** (every number is named here; each for the nine cells of transport and loss, mean over seeds
+with a 95 % percentile bootstrap interval over seeds, 20,000 resamples, seed 20261206):
+
+*Counts, per seed.* Hand-offs in the window by kind (pick-up from a lander, pick-up at a site, delivery); items per
+job; team lifts; the share of hand-offs whose two parties have different owners, and the same for the two vehicles of
+a team.
+
+*Site leg.* The share of messages that the base holds within 60 s, within 600 s, within 1 h and within their
+lifetime; the share lost (expired) and the share censored at the window's end, with E54's definitions; the time from
+the hand-off to the base, mean, median, 95th percentile and largest, with censored messages counted up to the
+window's end in a second, censored mean. All of it separately for pick-ups and deliveries.
+
+*Custody unsettled.* For an item, the hours in the window during which someone holds it and the base does not yet
+hold the message that says so (from each hand-off to the base holding its message; an expired message counts to the
+window's end). Per seed: the sum over items, and the largest for one item.
+
+*Earth leg.* The share of messages that Earth holds within 1 h, 24 h and 14 days of the hand-off, and the time from
+hand-off to Earth, for the own bundle and for the daily ledger, at both lifetimes; the difference between the two
+ways, paired by message.
+
+*Over the blackout and at night.* The site-leg and Earth-leg numbers again for hand-offs whose time falls inside the
+Earth blackout and outside it, and inside the engine's night (hours 4,854.7 to 4,961.0) and outside it; and the
+number of hand-offs in each, which may be small or zero at night.
+
+*Load.* Bytes of custody messages per seed and month (103 B and 167 B a message); the same with the 48 B bundle
+overhead; as a multiple of the bytes of E54's task messages of the same seed (awards, grants and task states: 44 kB a
+seed) and of its daily ledgers (310 kB a seed); and as a mean bit rate beside one rover's beacons in E53 (0.39 kbit/s
+at one position report a second, `results/E53_bitrate.json`).
+
+*The record that exists.* In the same table rows: E54's TASK_STATE (loss within its hour, delay to the base) and E54's
+daily ledger (loss and delay to Earth), from the stored files.
+
+*The lifetime variant.* The site-leg loss and delay with a lifetime of one hour in place of 14 days.
+
+**7. What would count against the idea, and why there is no test.** Written before any run:
+- (a) *Nothing sooner at the site.* A proof of delivery leaves the same vehicle at the same moment over the same plan
+  as the TASK_STATE that E54 replays. If its time to the base is the same as TASK_STATE's in the same cell (within the
+  interval over seeds), a receipt settles nothing sooner at the site than the report the protocol has. We expect this
+  to be so, from the table of Part 1 and from how the replay is built.
+- (b) *Nobody to settle with.* If the two parties of a hand-off have the same owner in most hand-offs, few receipts
+  mark a change of liability.
+- (c) *Nothing sooner on Earth.* If the own bundle reaches Earth less than one hour sooner than the daily ledger at
+  the median outside the blackout, or if inside the blackout neither arrives sooner, the gain on the Earth leg is a
+  matter of when the ledger is cut, not of the message.
+- (d) *The existing record already does the job.* If (a) and (c) hold, then on transport the TASK_STATE and the
+  ledger already carry the fact of a delivery as fast as a receipt could. What a receipt would still add is content:
+  the receiver's signature, the item's identity and its condition. E66 does not measure the worth of that content,
+  and its result is then stated as the price of it: so many bytes a month, nothing settled sooner at the site.
+
+No hypothesis is registered. A bar fixed today would be fixed knowing the answer: for the site leg the answer is
+implied by E54's stored rows, and for the Earth leg it is the arithmetic of a daily bundle against a bundle sent at
+once. The one number that is open today, the share of hand-offs between different owners, is a property of the
+auction and not of the messages. NASA's "95% (TBR)" delivery (SRD 3.0530) could serve as a bar, but under store and
+forward with a 14-day lifetime the stored rows already put delivery above it.
