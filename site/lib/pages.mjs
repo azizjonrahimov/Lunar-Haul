@@ -375,7 +375,7 @@ export function findings(base) {
     card({ pic: 'sharing', eyebrow: '1 · Sharing', title: 'Sharing rovers gets urgent cargo there sooner', big: n(cut, '%', 0), label: 'less waiting', text: "When any free rover can take any owner's job, urgent cargo waits far less.", href: 'dispatch/', link: 'Cargo Dispatch' }),
     card({ pic: 'distance', eyebrow: '2 · Distance', title: 'Each kilometre to the landing pad costs time', big: n(km, '%', 0), label: 'longer wait per kilometre', text: 'Each extra kilometre adds about a third to the wait. But a pad too close sprays the base.', href: 'landing-safety/', link: 'Landing Safety' }),   // F-84 exists now (LEAD, 5 Dec)
     // E60 (LEAD, 5 Dec 10:40): once the landing error is counted, hills hide very little near a pad
-    card({ pic: 'hill', eyebrow: '3 · Hills', title: 'Can a hill do the work of a kilometre?', text: 'We asked if a hill could do the work of a kilometre. On this ground, mostly not. Near a pad, hills hide very little from the spray.', href: 'landing-safety/', link: 'Landing Safety' }),
+    card({ pic: 'hill', eyebrow: '3 · Hills', title: 'Can a hill do the work of a kilometre?', text: `We asked if a hill could do the work of a kilometre. On this ground, mostly not. Near a pad, hills hide very little from the spray. <a href="${base}publications/#p4">Paper 4</a>`, href: 'landing-safety/', link: 'Landing Safety' }),
     card({ pic: 'road', eyebrow: '4 · Road rules', title: 'Simple road rules stop rovers from crashing', big: num({ value: headOn.n, flag: 'Modelled', digits: 0, source: `${SRC}: "${headOn.title}": n (violations: ${headOn.violations})` }), label: 'head-on meetings, no rule broken', text: 'A few rules decide who goes first on a narrow road. Sometimes two rovers still wait for each other.', href: 'traffic/', link: 'Traffic Control' }),
     card({ pic: 'noearth', eyebrow: '5 · Without Earth', title: 'Rovers keep working when Earth is out of sight', text: 'Rovers pass messages hand to hand. Then the base needs no help through Earth, even in the darkest month.', href: 'communication/', link: 'Rover Communication' }),
     card({ pic: 'fleet', eyebrow: '6 · Fleet', title: 'How many cargo rovers the Moon Base needs', text: fleetCard(), href: 'moon-base/', link: 'The Moon Base' }),   // F-96: E64, data/site/moon_base_runs.json
@@ -576,3 +576,101 @@ export function landingSafety({ allowMock = !process.argv.includes('build') } = 
 export const landingData = () => `<script type="application/json" id="ls-data">${JSON.stringify(landingSafety()).replace(/</g, '\u003c')}</script>`;
 // the file's own list of what the map leaves out, at Details depth wherever the map's result is shown (README: words.not_modelled)
 export const landingNotModelled = () => { const L = landingSafety().notModelled; return L.length ? `<ul class="details-only ls-notmod">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
+
+// ---------- F-99: what the pad-siting and closure runs found (E61, E62; BACKEND's data/site/landing_safety_runs.json) ----------
+// In the manner of F-96: every number is read from the site file and leaves with its key as its source; the guards stop
+// the build when a sentence on the page stops being true of the file. "No direct path" is never "safe" on this page.
+const dig = v => (Number.isInteger(v) ? 0 : Number.isInteger(2 * v) ? 1 : 2);
+const LSR_REL = 'data/site/landing_safety_runs.json', LSR = join(ROOT, ...LSR_REL.split('/'));
+const PACKS3 = ['MB-1', 'MB-2', 'MB-3'];
+export function landingRuns(given = null) {   // given: the file's object, for the tests of the guards
+  if (!given && !existsSync(LSR)) throw new Error(`landingRuns: ${LSR_REL} is missing (BACKEND: tools/moonbase/site_data.py write --only safety)`);
+  const D = given || JSON.parse(readFileSync(LSR, 'utf8')), S = D.siting, C = D.closures, bad = m => { throw new Error(`landingRuns: ${m}`); };
+  if (D.format !== 'lunarhaul-landing-safety-runs' || D.version !== 1) bad(`${LSR_REL} is not version 1 of the runs format`);
+  const find = (list, what, f) => list.find(f) || bad(`${LSR_REL} has no ${what}`);
+  // 1. a hill rarely hides the base: exactly one candidate within 1,000 m by road, in the flattest band only
+  const nd = S.no_direct_path_at_any_site.by_band, low = nd['0-3'], design = nd['0-6'];
+  if (!low || !design) bad('no_direct_path_at_any_site lacks the 0-3 or 0-6 band');
+  if (low.within_1000m_by_route.length !== 1) bad(`${low.within_1000m_by_route.length} pads within 1,000 m by road hide the whole base in the 0-3 band, not one: rewrite "Only one pad"`);
+  if (Object.entries(nd).some(([b, v]) => b !== '0-3' && v.within_1000m_by_route.length)) bad('a pad within 1,000 m by road now hides the whole base in a higher band: rewrite "only from the flattest spray"');
+  if (S.h17.verdict !== 'partly') bad(`H17 reads ${S.h17.verdict}: rewrite "one held only for the flattest spray"`);
+  // the watch points (E60, data/site/landing_safety.json): no place near a pad sees the landing with no direct path at 0-6
+  const WP = (given ? given._watch : null) || JSON.parse(readFileSync(LS_REAL, 'utf8')).words.watch_points;
+  if (WP.registered_band !== '0-6' || WP.count_0_6 !== 0) bad(`${WP.count_0_6} watch points near a pad in the 0-6 band: rewrite "Nor a rover watching" and "two did not hold"`);
+  const nearest = design.nearest[0] || bad('no pad hides the whole base in the 0-6 band: rewrite "the nearest is ... away"');
+  // 2. a wall: the lowest wall at each baseline pad, 0-6 band, landing circle 50 m and 0 m; NASA's tallest berm
+  const scan = (pad, c) => find(S.berm.scans, `berm scan ${pad} circle ${c}`, s => s.pad === pad && s.pad_set_km === '1' && s.landing_circle_m === c);
+  const wall = ['PAD_A', 'PAD_B'].map(p => [scan(p, 50), scan(p, 0)].map(s => s.wall_m_every_site_own_height['0-6']));
+  const nasaTop = Math.max(...Object.keys(S.berm.nasa_berm_heights_m).map(Number));
+  if (wall.some(([w]) => w === null || w <= nasaTop)) bad(`a wall at a baseline pad is no longer taller than NASA's tallest berm (${nasaTop} m): rewrite "would have to be tall"`);
+  if (wall.some(([, w0]) => w0 === null || w0 >= 2)) bad('with landings on the pad centre a wall of 2 m or more is needed: rewrite "under 2 m would do"');
+  // 3. closures: the map rule against the 1,000 m ring
+  const row = (pack, rule) => find(C.rows, `closure row ${pack} ${rule}`, r => r.pack === pack && r.rule === rule);
+  const pair = (pack, b) => find(C.pairs, `pair ${pack} terrain - ${b}`, p => p.pack === pack && p.a === 'terrain' && p.b === b);
+  const h19 = C.h19, clause = k => find(h19.clauses, `H19 clause ${k}`, c => c.clause === k);
+  if (h19.verdict !== 'not supported') bad(`H19 reads ${h19.verdict}: rewrite "two did not hold"`);
+  if (!clause('a').supported || pair('MB-1', 'radius_1000').urgent_delay_h.reading !== 'no difference shown') bad('Phase 1 cargo no longer waits the same under both rules: rewrite "no wait in Phase 1"');
+  for (const p of PACKS3) { const k = row(p, 'terrain').road_km_h_closed.mean / row(p, 'radius_1000').road_km_h_closed.mean; if (k < 1.75 || k > 2.25) bad(`${p}: the map rule closes ${k.toFixed(2)} times the road of the 1 km ring, not about twice`); }
+  if (clause('c').supported) bad('H19 (c) now holds: rewrite "Both left rovers in a straight throw"');
+  const t1 = row('MB-1', 'terrain'), k1 = row('MB-1', 'radius_1000');
+  if (!(t1.vehicle_steps.mean > 0 && t1.vehicle_steps.mean < k1.vehicle_steps.mean)) bad('the map rule no longer leaves fewer rovers in a straight throw than the 1 km ring');
+  const pnt = C.procedure_not_terrain.rows;
+  for (const p of PACKS3) {
+    const r = find(pnt, `procedure_not_terrain ${p}`, x => x.pack === p), t = row(p, 'terrain').vehicle_steps.mean;
+    const fromLeaving = (r.vehicle_steps.b_mean - r.vehicle_steps.a_mean) / (r.vehicle_steps.b_mean - t);
+    if (fromLeaving <= 0.5 || Math.abs(r.road_km_h_closed.diff) / r.road_km_h_closed.b_mean > 0.05) bad(`${p}: leaving before the landing no longer explains most of the gap (${(100 * fromLeaving).toFixed(0)} %): rewrite "Most of that gap"`);
+  }
+  const rd = C.roads.per_pad.PAD_A.road_km_with_a_direct_path_2m['0-6'] / C.roads.road_km;   // "from Pad A, a straight throw reaches almost every road"
+  if (!(rd > 0.9)) bad(`from PAD_A a direct path reaches ${(100 * rd).toFixed(0)} % of the road: rewrite "almost every road"`);
+  const p2 = pair('MB-2', 'radius_1000').urgent_delay_h;   // said under Go deeper: in Phase 2 the map rule made cargo wait longer
+  if (p2.reading !== 'higher') bad('Phase 2 cargo no longer waits longer under the map rule: rewrite the Go deeper sentence');
+  // 4. the limits in plain words
+  const NM = D.not_modelled.join(' ');
+  if (!/secondary ejecta/.test(NM) || !/collisions between grains/.test(NM) || !/from any direction/.test(NM)) bad(`${LSR_REL} not_modelled no longer leaves out bouncing stones, grains knocked upward and dust from any direction`);
+  if (!/^assumed/.test(C.values.closing_time_is)) bad('the closing time is no longer assumed: rewrite "The closing time is our guess"');
+  return { D, S, C, low, design, nearest, wall, nasaTop, row, pair, p2, t1, k1, watch: WP.sentence };
+}
+const E61 = 'from results/E61_pad_siting.json', E62 = 'from results/E62_closures.json';
+// <!--@lsruns:landing-->: Landing Safety, the section of what the runs found
+export function lsRuns(key, base = '/') {
+  if (key !== 'landing') throw new Error(`lsRuns: no key ${key}`);
+  const R = landingRuns(), { D, S, C } = R, W = S.berm.scans;
+  const m = (v, src, digits = 0, flag = 'Modelled', unit = 'm') => num({ value: v, unit, flag, digits, source: `${LSR_REL}: ${src}` });
+  const km = num({ value: R.nearest.route_m / 1000, unit: 'km', flag: 'Modelled', digits: 1, source: `${LSR_REL}: siting.no_direct_path_at_any_site.by_band, 0-6: nearest[0], ${R.nearest.id}, route_m ${R.nearest.route_m} (${E61})` });
+  const wallNum = (i, c) => m(Math.round(R.wall[i][c ? 1 : 0] * (c ? 4 : 1)) / (c ? 4 : 1), `siting.berm.scans, ${['PAD_A', 'PAD_B'][i]}, landing circle ${c ? 0 : 50} m: wall_m_every_site_own_height, 0-6 = ${R.wall[i][c ? 1 : 0]} m (${E61})`, c ? 2 : 0);
+  const nasa = m(R.nasaTop, `siting.berm.nasa_berm_heights_m: ${S.berm.nasa_berm_heights_m[String(R.nasaTop)]}`, 1, 'Spec');
+  const steps = r => m(r.vehicle_steps.mean, `closures.rows, MB-1, ${r.rule}: vehicle_steps.mean (95 % interval ${r.vehicle_steps.lo} to ${r.vehicle_steps.hi}; ${E62})`, 0, 'Modelled', '');
+  // Go deeper: the wall table (0-6 band, by pad and landing circle) and the closures table (by phase and rule)
+  const circles = [0, 50, 100];
+  const wallRows = ['PAD_A', 'PAD_B'].map(p => `<tr><th scope="row">${p === 'PAD_A' ? 'Pad A' : 'Pad B'}</th>${circles.map(c => { const s = W.find(x => x.pad === p && x.pad_set_km === '1' && x.landing_circle_m === c), v = s?.wall_m_every_site_own_height['0-6'];
+    return `<td>${v === null || v === undefined ? 'more than tried' : m(v, `siting.berm.scans, ${p}, landing circle ${c} m: wall_m_every_site_own_height, 0-6 (${E61})`, dig(v))}</td>`; }).join('')}</tr>`).join('');
+  const RULES = [['terrain', 'Close what the spray can reach'], ['radius_1000', 'Close everything within 1 km']], P = ['MB-1', 'MB-2', 'MB-3'];
+  const MEAS = [['urgent_delay_h', 'Urgent cargo waits, hours', 1, 'h'], ['road_km_h_closed', 'Road closed, km × hours a year', 0, ''], ['vehicle_steps', 'Times a rover stood in a straight throw', 1, '']];
+  const cRows = MEAS.map(([k, label, dg, u]) => RULES.map(([rule, rl], j) => `<tr>${j ? '' : `<th scope="rowgroup" rowspan="2">${label}</th>`}<th scope="row">${rl}</th>${P.map(p => { const v = R.row(p, rule)[k];
+    return `<td>${num({ value: v.mean, unit: u, flag: 'Modelled', digits: dg, source: `${LSR_REL}: closures.rows, ${p}, ${rule}: ${k}.mean (95 % interval ${v.lo} to ${v.hi}; ${E62})` })}<span class="details-only ls-ci"> ${fmt(v.lo, dg)}–${fmt(v.hi, dg)}</span></td>`; }).join('')}</tr>`).join('')).join('');
+  const p2 = num({ value: R.p2.diff, unit: 'h', flag: 'Modelled', digits: 1, source: `${LSR_REL}: closures.pairs, MB-2, terrain - radius_1000: urgent_delay_h.diff (95 % interval ${R.p2.lo} to ${R.p2.hi}; ${E62})` });
+  const detail = [S.h17.plain, R.watch, S.h18.plain, S.berm.plain, C.h19.plain, C.procedure_not_terrain.plain, D.state_wording];
+  return `<section class="sec stack ls-runs" aria-labelledby="h-runs">
+    <h2 id="h-runs">What our runs found</h2>
+    <p>We had three ideas about hills. Two did not hold, and one held only for the flattest spray.</p>
+    <ul class="ls-found">
+      <li><b>A hill rarely hides the base.</b> One pad within a kilometre by road does, for the flattest spray. For NASA's design spray, the nearest is ${km} away.</li>
+      <li><b>Nor a rover watching.</b> No spot near a pad sees the landing and stays out of the spray.</li>
+      <li><b>A wall would have to be tall.</b> It would need ${wallNum(0)} and ${wallNum(1)} at our two pads, as landers come down anywhere within 50 m. NASA's tallest wall is ${nasa}. If every lander hit the centre, under 2 m would do.</li>
+      <li><b>Closing roads by the map cost no wait in Phase 1, but twice the road.</b> Both left rovers in a straight throw: ${steps(R.t1)} times a year against ${steps(R.k1)}. Most of that gap comes from leaving before the landing, not from the hills.</li>
+    </ul>
+    <p class="small">No straight throw does not mean safe; bouncing stones and returning dust are left out.</p>
+    <details class="deeper">
+      <summary>Go deeper: the wall, the roads, what the runs leave out <span class="hint">two tables</span></summary>
+      <div class="deeper-body stack">
+        <p>A lander never comes down on one exact spot. A shadow that works for one spot misses the next one. So how precisely a lander lands decides how high a wall must be.</p>
+        <div class="ls-tablewrap"><table class="ls-t"><caption>The lowest wall at the pad's edge that hides the whole base, for NASA's design spray</caption><thead><tr><th scope="col">Pad</th><th scope="col">Lands on the centre</th><th scope="col">Within 50 m</th><th scope="col">Within 100 m</th></tr></thead><tbody>${wallRows}</tbody></table></div>
+        <p>The map rule closes more road because, from Pad A, a straight throw reaches almost every road. Shut only within a kilometre, it closes the same road as the ring. Still, far fewer rovers stand in the throw. Its rovers leave before the landing and no job drives through. In Phase 2 it made urgent cargo wait ${p2} longer.</p>
+        <div class="ls-tablewrap"><table class="ls-t ls-t-c"><caption>The two rules for landing day, in each phase</caption><thead><tr><th scope="col" colspan="2">One year</th>${P.map((p, i) => `<th scope="col">Phase ${i + 1}</th>`).join('')}</tr></thead><tbody>${cRows}</tbody></table></div>
+        <p>The closing time, ${Math.round(60 * C.values.closing_h_before_and_after)} minutes before and after each landing and lift-off, is our guess: no source gives one.</p>
+        <div class="details-only">${detail.map(s => `<p>${esc(s)}</p>`).join('')}<ul>${C.limits.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Left out of the map:</p><ul>${D.not_modelled.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Source: ${LSR_REL} (${Object.values(D.sources).map(s => s.file).join(', ')}).</p></div>
+        <p><a href="${base}publications/#p4">Paper 4, the full study</a> · <a href="${base}findings/">See all findings</a></p>
+      </div>
+    </details>
+  </section>`;
+}

@@ -1,5 +1,5 @@
-// F-91: the Publications page. Four cards, newest first; the PDFs are the site's own copies; the fourth paper has no
-// PDF yet; every number on a card is in that paper's abstract; the papers' three words (proved, tested, assumed) are
+// F-91: the Publications page. Four cards, newest first; the PDFs are the site's own copies; the fourth paper is an
+// article only (F-100); every number on cards 1 to 3 is in that paper's abstract; the papers' three words (proved, tested, assumed) are
 // explained in one expander and appear nowhere else at Simple depth.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,13 +27,26 @@ test('four cards, newest first; papers 1 to 3 carry three facts, the PDF, its da
   }
 });
 
-test('paper 4 is in preparation: its title, two sentences on the question, no PDF and no citation', () => {
+// F-100: paper 4 is done as an article only (its long text is the draft written before the experiments): three facts,
+// the article and its date, its figures; no extended report and no citation; the title is the article's
+test('paper 4 is done: three facts, the article only, its title from the article, no extended report and no citation', () => {
   const c = card('p4');
-  assert.match(c, /in preparation/); assert.match(c, /Results still to come\./);
-  assert.ok(c.includes('<!--@paper:p4:main-->'));
+  assert.match(page, /<p class="lead">Four papers are done\.<\/p>/);
+  assert.doesNotMatch(c, /in preparation|still to come|pub-soon/);
+  assert.deepEqual([...c.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]), ['Asks', 'Found', 'Could not show']);
+  for (const f of ['main', 'sub', 'readline', 'figs']) assert.ok(c.includes(`<!--@paper:p4:${f}-->`), `p4: ${f}`);   // no date line: the page keeps its 350 words
   assert.doesNotMatch(c, /@paper:p4:pdf|popovertarget|\.pdf/);
+  assert.doesNotMatch(page, /cite-p4|@paper:p4:bibtex/);
+  assert.throws(() => paperField('p4', 'pdf'), /links the article only/);
   assert.doesNotMatch(c, /\bsafe\b/i, 'a place behind a hill is never called safe');
-  assert.equal(pdfFile('p4'), null, 'paper/p4 has a PDF now: ask LEAD whether the card may link it');
+  assert.equal(pdfFile('p4'), null, 'paper/p4 has a long PDF now: ask LEAD whether the card may link it');
+  const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(readFileSync(join(ROOT, 'paper', 'p4', 'article', 'article.html'), 'utf8'))[1].trim();
+  assert.equal(`${paperField('p4', 'main')} ${paperField('p4', 'sub')}`, h1, 'the card\'s title is the article\'s, split after its question mark');
+  assert.match(paperField('p4', 'main'), /\?$/);
+  // "a wall would need 12 to 17 m": the walls at the two pads for landings within 50 m, NASA's design spray (E61)
+  const S = JSON.parse(readFileSync(join(ROOT, 'data', 'site', 'landing_safety_runs.json'), 'utf8')).siting;
+  const w = ['PAD_B', 'PAD_A'].map(p => Math.round(S.berm.scans.find(s => s.pad === p && s.pad_set_km === '1' && s.landing_circle_m === 50).wall_m_every_site_own_height['0-6']));
+  assert.ok(text(c).includes(`A wall would need ${w[0]} to ${w[1]} m, unless landers hit the pad centre.`), `${w}`);
 });
 
 test('every number on a card is in that paper\'s abstract', { skip: !existsSync(join(ROOT, 'paper', 'p1', 'paper.html')) && 'papers not built' }, () => {

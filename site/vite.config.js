@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { join, extname } from 'node:path';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { header, footer, boot, facts, findings, findingsFigure, approachText, REPO, moonBaseData, mbRuns, landingData, landingNotModelled, HONEST, markdown, headline, figure, icon, resultText, heroCounters, SITE, ROOT } from './lib/pages.mjs';
+import { header, footer, boot, facts, findings, findingsFigure, approachText, REPO, moonBaseData, mbRuns, lsRuns, landingData, landingNotModelled, HONEST, markdown, headline, figure, icon, resultText, heroCounters, SITE, ROOT } from './lib/pages.mjs';
 import { results } from './lib/results.mjs';
 import { pipeline } from './lib/pipeline.mjs';
 import { tex } from './lib/tex.mjs';
@@ -43,6 +43,7 @@ function lunarsimPages() {
           .replace(/<!--@repo-->/g, REPO)
           .replace('<!--@moonbase-data-->', () => moonBaseData())   // F-83: NASA's plan by phase, with sources
           .replace(/<!--@mbruns:([\w-]+)-->/g, (_, k) => mbRuns(k, base))   // F-96: what the Moon Base runs found (data/site/moon_base_runs.json)
+          .replace(/<!--@lsruns:([\w-]+)-->/g, (_, k) => lsRuns(k, base))   // F-99: what the pad-siting and closure runs found (data/site/landing_safety_runs.json)
           .replace('<!--@landing-data-->', () => landingData())
           .replace('<!--@landing-notmodelled-->', () => landingNotModelled())   // F-84: where a landing's low throw reaches, per pad   // F-82f: the checks that did not pass
           .replace(/<!--@counts:([\w-]+)-->/g, (_, n) => facts(n, 'counts'))

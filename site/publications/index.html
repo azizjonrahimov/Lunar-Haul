@@ -19,7 +19,7 @@
     <div>
       <p class="eyebrow">Publications</p>
       <h1 id="h-title">The research, <em>paper by paper</em></h1>
-      <p class="lead">Three papers are done. A fourth is coming.</p>
+      <p class="lead">Four papers are done.</p>
       <nav class="pub-jump" data-controls aria-label="Jump to a paper">
         <a class="btn" href="#p4">Paper 4</a>
         <a class="btn" href="#p3">Paper 3</a>
@@ -30,14 +30,18 @@
   </section>
 
   <section class="pubs" aria-label="The papers, newest first">
-    <article class="pub pub-soon" id="p4" aria-labelledby="p4-h">
+    <article class="pub" id="p4" aria-labelledby="p4-h">
       <div class="pub-pic"><!--@pic:hill--></div>
-      <p class="pub-tag">Paper 4 <span class="pub-state">in preparation</span></p>
+      <p class="pub-tag">Paper 4</p>
       <h2 id="p4-h"><!--@paper:p4:main--></h2>
       <p class="pub-sub details-only"><!--@paper:p4:sub--></p>
-      <p class="pub-sum">Every landing throws Moon soil outward, low and fast. Which places does a hill hide, and where should rovers wait?</p>
-      <p class="pub-wait">Results still to come.</p>
-      <!--@paper:p4:figs--><!--@paper:p4:readline-->
+      <dl class="pub-facts">
+        <div><dt>Asks</dt><dd>Can hills near the base keep landing spray off?</dd></div>
+        <div data-tone="found"><dt>Found</dt><dd>Mostly not. A wall would need 12 to 17 m, unless landers hit the pad centre. Leaving before a landing matters most.</dd></div>
+        <div data-tone="not"><dt>Could not show</dt><dd>A near pad that hides every building, or a watch spot out of the spray.</dd></div>
+      </dl>
+      <!--@paper:p4:figs-->
+      <!--@paper:p4:readline-->
     </article>
 
     <article class="pub" id="p3" aria-labelledby="p3-h">
@@ -60,7 +64,7 @@
       <p class="pub-tag">Paper 2</p>
       <h2 id="p2-h"><!--@paper:p2:main--></h2>
       <p class="pub-sub details-only"><!--@paper:p2:sub--></p>
-      <p class="pub-sum">Rovers of several companies will share the roads, with no traffic rules yet. This paper writes ten and checks them.</p>
+      <p class="pub-sum">Rovers of several companies will share roads with no traffic rules yet. This paper writes and checks ten.</p>
       <dl class="pub-facts">
         <div><dt>Asks</dt><dd>Do the rules keep rovers apart, and what do they cost?</dd></div>
         <div data-tone="found"><dt>Found</dt><dd>Ten of twelve kinds of meeting broke no rule. Delay rose 1.4 % at most.</dd></div>
@@ -75,7 +79,7 @@
       <p class="pub-tag">Paper 1</p>
       <h2 id="p1-h"><!--@paper:p1:main--></h2>
       <p class="pub-sub details-only"><!--@paper:p1:sub--></p>
-      <p class="pub-sum">Earth can direct rovers only while it is in view. This paper lets the robots share out jobs themselves.</p>
+      <p class="pub-sum">Earth can direct rovers only while in view. Here the robots share out jobs themselves.</p>
       <dl class="pub-facts">
         <div><dt>Asks</dt><dd>Does sharing still help when robots decide, not Earth?</dd></div>
         <div data-tone="found"><dt>Found</dt><dd>Yes. Waiting for Earth kept urgent cargo 89.9 hours longer. The robots' auction did not.</dd></div>
@@ -88,7 +92,7 @@
 
   <div class="didnt pub-changed">
     <h3>What changed</h3>
-    <p>Our papers said no standard covers what two rovers tell each other. NASA has a project for this, called LuCCI. We could not read NASA's own rules for it; they are not public. Papers 1 and 3 now say so.</p>
+    <p>Papers 1 and 3 now cite NASA's LuCCI rover-radio project; its rules are not public.</p>
   </div>
 
   <details class="deeper" id="earlier">

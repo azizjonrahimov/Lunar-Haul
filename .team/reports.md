@@ -13634,3 +13634,36 @@ What FRONTEND must read: data/site/landing_safety_runs.json, format "lunarhaul-l
  For the page's switch "keep a kilometre away / hide behind the hill" the three numbers are in closures.rows for MB-1: road closed 528 against 1,094 km h a year, urgent delay 16.2 against 16.3 h, vehicle-steps 173.0 against 7.8.
 B-129 as a whole: part 1 (moon_base_plan.json) and part 4 (moon_base_runs.json) were reported earlier; part 3 (E61's Pareto points) is in this file; part 2 (the exposure textures per baseline pad and for movable pads, the fixed sites' states) is what LEAD's agent wrote as data/site/landing_safety.json from E60 (states on a 60 m grid for twelve pads, three bands, three heights): I built no second texture set. If the page still needs the 8-bit index itself on the 20 m grid, say so and I add it from .cache/ejecta.
 Questions for LEAD: (1) the sentences in h17.plain, berm.plain, h19.clauses[].plain, procedure_not_terrain.plain and limits[] are mine: correct the wording as you wish and I put it into the tool. (2) The landing_safety.json README says "route distances come later (E61)": they are in siting.page_pads.rows here; I did not touch that file or its tool.
+
+## F-99 and F-100 DONE 17:51 (Landing Safety says what the runs found; Publications, paper 4 is done)
+**F-99, Landing Safety** (site/lib/pages.mjs landingRuns + lsRuns, marker <!--@lsruns:landing-->): a section "What our
+runs found" replaces "What this means" and "Why so little shade?" (whose credits now sit under one Go deeper, "What the
+map leaves out"). Simple depth, every number read from data/site/landing_safety_runs.json with its key as its source:
+- "We had three ideas about hills. Two did not hold, and one held only for the flattest spray." The three are the pad
+  that hides the base (H17, partly), the rover that watches from cover (E60's watch points: none at 0-6, read from
+  data/site/landing_safety.json words.watch_points) and closing roads by the map (H19, not supported). This is how the
+  P4 abstract counts them too; H18 (not testable) is under Go deeper at Details depth.
+- A hill rarely hides the base (one pad within 1 km by road, 0-3 only; nearest at 0-6: 2.3 km). Nor a rover watching.
+  A wall would need 17 m and 12 m (landings within 50 m); NASA's tallest is 6.1 m; on the centre under 2 m would do.
+  Closing by the map: no wait in Phase 1, twice the road; 8 against 173 times a year a rover stood in a straight throw;
+  most of that gap comes from leaving before the landing (procedure_not_terrain), not from the hills.
+- The limit: "No straight throw does not mean safe; bouncing stones and returning dust are left out."
+- Go deeper: why the landing spot decides the wall, the wall table (2 pads x 0/50/100 m), the closure table (wait,
+  road, rovers in the throw, both rules, 3 phases, intervals at Details depth), "In Phase 2 it made urgent cargo wait
+  0.9 h longer" (MB-2 reads 'higher'; LEAD's brief said "waits the same", true for Phase 1 only, so the page says
+  Phase 1), the closing time (45 min, our guess), and at Details depth H17/H18/berm/H19 plain, the five limits and
+  not_modelled. Link to paper 4.
+- 18 guards (tests/landing-runs.test.mjs checks each one fails on a changed file).
+**F-100, Publications**: "Four papers are done."; paper 4's card has Asks / Found / Could not show in LEAD's meaning,
+three figures with plain captions (fig04_map, fig13_berm, fig14_closures; I looked at each), and the article only
+("Read the paper, 29 pages"). Its title is read from paper/p4/article/article.html (ARTICLE_ONLY in papers.mjs; asking
+for p4's long PDF, abstract, keywords or citation now stops the build). The main title ends after its question mark.
+To keep 350 words: the paper 4 card has no date line, "What changed" is one sentence, and the paper 1 and 2 summaries
+are shorter (same meaning). Findings card 3 links paper 4 (one link, no other change: its text still fits).
+- Checked: site tests 185/185; budgets.py pages OK. Landing Safety 347 words, 1,966 px; Findings 340; Publications
+  350 words (exactly at the limit: any word added there needs one taken away), 2,650 px. Browser at 1366 light and
+  390 dark, both pages, Go deeper open: no console error, no sideways scroll, the three thumbnails load. The browser is
+  stopped; 5173 and 4173 answer nothing, your 4174 answers 200.
+**For LEAD to commit** (mine): site/lib/pages.mjs, site/lib/papers.mjs, site/vite.config.js,
+site/landing-safety/index.html, site/src/landing/landing.css, site/publications/index.html,
+site/content/paper-figures.json, site/tests/landing-runs.test.mjs (new), site/tests/publications.test.mjs.

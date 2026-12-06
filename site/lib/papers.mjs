@@ -54,6 +54,13 @@ export function pdfFile(id) {
 // the card links it first ("Read the paper") and the long PDF second ("Extended report"); until then the long PDF is
 // the paper's only one. Papers 2 to 4 pick theirs up the day the file appears; nothing here names a file.
 export const ARTICLE_IDS = ['p1', 'p2', 'p3', 'p4'];
+// F-100: papers whose long text is not finished (paper 4: paper/p4/paper.html is the draft written before the
+// experiments, with the old title). Their card links the article only and takes its title from the article's <h1>.
+export const ARTICLE_ONLY = ['p4'];
+function articleTitle(id) {
+  const html = join(ROOT, 'paper', id, 'article', 'article.html');
+  return existsSync(html) ? one(/<h1\b[^>]*>([\s\S]*?)<\/h1>/, readFileSync(html, 'utf8')) : null;
+}
 export function articleFile(id) {
   const dir = join(ROOT, 'paper', id, 'article'), pdfs = existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('_article.pdf')) : [];
   if (pdfs.length > 1) throw new Error(`paper/${id}/article: more than one article PDF (${pdfs.join(', ')})`);
@@ -133,20 +140,23 @@ function paperFigs(id) {
 
 // <!--@paper:<id>:title|main|sub|abstract|keywords|bibtex|pdf|version-->
 export function paperField(id, field) {
+  if (ARTICLE_ONLY.includes(id) && ['pdf', 'bibtex', 'abstract', 'keywords', 'proved'].includes(field)) throw new Error(`paper ${id}: its long text is not finished; the card links the article only (F-100)`);
   if (field === 'pdf') return paperPdf(id);
   if (field === 'read') return paperRead(id);
   if (field === 'readline') { const r = paperRead(id); return r ? `<p class="pub-actions">${r.trim()}</p>` : ''; }   // a card with no other buttons (paper 4)
   if (field === 'figs') return paperFigs(id);
   if (field === 'version') { const rel = articleFile(id) || pdfFile(id); return rel ? `version of ${pdfDate(join(ROOT, rel))}` : PENDING; }
   const { html } = load(id);
-  if (!html) return PENDING;
-  const title = one(new RegExp(`<h1 id="${id}-title">([\\s\\S]*?)</h1>`), html);
+  const title = ARTICLE_ONLY.includes(id) ? articleTitle(id) : html && one(new RegExp(`<h1 id="${id}-title">([\\s\\S]*?)</h1>`), html);
+  if (!html && !title) return PENDING;
   if (field === 'title') return title ? finished(id, 'title', title) : PENDING;
-  // F-91: a card shows the title up to its colon (main); the rest (sub) is shown at Details depth and in the citation
+  // F-91: a card shows the title up to its colon (main); the rest (sub) is shown at Details depth and in the citation.
+  // F-100: or up to and with its question mark (paper 4: "How Much Does Terrain Shield ...? Direct-Path Maps, ...")
   if (field === 'main' || field === 'sub') {
     if (!title) return PENDING;
-    const t = finished(id, 'title', title), k = t.indexOf(': ');
-    return field === 'main' ? (k < 0 ? t : t.slice(0, k)) : (k < 0 ? '' : t.slice(k + 2));
+    const t = finished(id, 'title', title), c = t.indexOf(': '), q = t.indexOf('? '), k = c >= 0 && (q < 0 || c < q) ? c : q;
+    if (k < 0) return field === 'main' ? t : '';
+    return field === 'main' ? t.slice(0, t[k] === '?' ? k + 1 : k) : t.slice(k + 2);
   }
   if (field === 'abstract') {
     const box = one(new RegExp(`<div class="abstract" id="${id}-abstract">([\\s\\S]*?)</div>`), html);
