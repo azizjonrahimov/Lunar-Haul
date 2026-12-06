@@ -1475,7 +1475,7 @@ path) against pads at the nearest zero-exposure sites, 30 seeds paired: mean del
 energy. If H17 fails, compute for each fixed asset the berm height at the pad edge that would give index 0, and
 report that instead of H18. `results/E61_pad_siting.json`.
 
-## B-127 [OPEN; read the GO note of 4 Dec late night at the end first] The terrain closure rule R5-T, E62 (H19)
+## B-127 [DONE; read the GO note of 4 Dec late night at the end first] The terrain closure rule R5-T, E62 (H19)
 Opt-in `Scenario.plume["mode"] = "terrain"` (default: the radius rule, unchanged). A site or road sample closes
 during a landing or ascent window only if its exposure index from that pad is above 0 and it is inside the range
 limit; a vehicle caught in an exposed stretch drives to the nearest shadowed sample on its route (generalise
