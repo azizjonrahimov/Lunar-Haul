@@ -15,6 +15,9 @@ Ids:
   M  E63 and E64: a stored row of each computed again
   N  E69: the skyline march against closed forms, the shipped network against its test vectors and its file hashes
 
+One row does not pass and is reported so (B-139): J2 "wall, the cases beyond 2,000 m", the three wall cases with a
+region several kilometres long, where the largest gap to the plane closed form is 5.49 m against one 5 m station.
+
 Rows J, D1 and N1 call the code with synthetic input; rows T, C1, C4, M and N2, N3 read results files and the data
 files beside them and say so in `basis`. Nothing here is a measurement: every reference is a closed form, a printed
 value with its page, a stored value, or zero.
@@ -111,7 +114,7 @@ def check_j() -> List[Dict]:
                   f"pad_map on level ground, range limit 600 m, {pm.n_touchdown} touchdown points, 720 azimuths: cells "
                   f"with no direct path summed over 4 bands, {len(p.heights_m)} asset heights and 3 map variants, plus "
                   f"cells no ray covers ({pm.uncovered})", src,
-                  f"{PRE} section 2 (E60, 'flat plane: no shadow'); exact count", t0=t0))
+                  f"{PRE} section 3 (E60, 'flat plane: no shadow'); exact count", t0=t0))
     t0 = time.time()
     x = 5.0 * np.arange(1, 601)
     T, z0 = np.zeros((1, 600)), np.zeros(1)
@@ -148,12 +151,17 @@ def check_j() -> List[Dict]:
         Tw[0, int(round(d / 5.0)) - 1] = H
         return xs, Tw, np.zeros(1)
 
-    worst, beyond, cases, named_edge = 0.0, 0, 0, None
+    # The cases are split at WALL_NEAR_M: a region that ends within it is in the row "wall, worst case", a longer one
+    # in the row "wall, the cases beyond 2,000 m" (B-139: the first row used to leave the long cases out while its
+    # name said "every band"). The limit has no reason fixed before the comparison: see the basis of the first row.
+    WALL_NEAR_M = 2000.0
+    worst, beyond, cases, named_edge, filled, far = 0.0, 0, 0, None, 0, []
     for H, d in ((10.0, 200.0), (30.0, 500.0), (5.0, 300.0)):
         xs, Tw, zw = wall(H, d)
         for deg in BANDS:
             L = E.wall_shadow_length(H, d, deg)
-            if not d + L < 2000.0:           # longer shadows leave the plane form by decimetres (tools/atc/run_e60.py)
+            if not math.isfinite(L):         # the wall fills the band: the row "wall that fills the band" tests that
+                filled += sum(1 for asset in (0.0, 2.0, 4.0) if asset < H)
                 continue
             h = E.envelope(xs, Tw, zw, (deg,), 10.0, 2380.0)["hcrit"][0, 0]
             behind = xs > d
@@ -163,22 +171,43 @@ def check_j() -> List[Dict]:
                 shadow = behind & (h > asset)
                 edge = float(xs[shadow][-1]) if shadow.any() else d
                 exact = E.wall_shadow_edge(H, d, deg, asset)
-                cases += 1
-                worst = max(worst, exact - edge)
                 beyond += int(exact - edge < 0.0) + int(not shadow[behind][: int(shadow.sum())].all())
+                if d + L < WALL_NEAR_M:
+                    cases += 1
+                    worst = max(worst, exact - edge)
+                else:
+                    far.append((H, d, deg, asset, exact, edge))
                 if (H, d, deg, asset) == (10.0, 200.0, 12.0, 2.0):
                     named_edge = (exact, edge)
     exact, edge = named_edge
     rows.append(R("J2", "wall 10 m at 200 m", "A 10 m wall 200 m from the launch point, 0 to 12 degrees, a 2 m asset: "
-                  "the far edge of the ground with no direct path against equation (5)", exact, edge, 5.0, "m",
+                  "the far edge of the ground with no direct path against the closed form for a wall (equation (4) of "
+                  "the P4 article)", exact, edge, 5.0, "m",
                   "envelope on a plane with one raised station, speeds 10 to 2,380 m/s", src,
-                  f"{PRE} section 2 (E60, 'a wall: the closed-form shadow'); one station (5 m)", t0=t0))
-    rows.append(R("J2", "wall, worst case", "Three walls (10 m at 200 m, 30 m at 500 m, 5 m at 300 m), every band the "
-                  "wall does not fill, assets of 0, 2 and 4 m: the largest gap to the closed form", 0.0, worst, 5.0, "m",
-                  f"{cases} cases with a shadow that ends within 2,000 m", src, "one station (5 m)", t0=t0))
-    rows.append(R("J2", "wall, never beyond", "In no case does the ground with no direct path reach beyond the closed "
-                  "form, and it is one stretch that starts at the wall", 0.0, float(beyond), 0.0, "cases",
-                  f"the {cases} cases above", src, "exact count", t0=t0))
+                  f"{PRE} section 3 (E60, 'a wall: the closed-form shadow'); one station (5 m)", t0=t0))
+    rows.append(R("J2", "wall, worst case", "Three walls (10 m at 200 m, 30 m at 500 m, 5 m at 300 m), assets of 0, 2 "
+                  f"and 4 m, the {cases} cases whose region with no direct path ends within 2,000 m of the launch "
+                  "point: the largest gap to the closed form", 0.0, worst, 5.0, "m",
+                  f"{cases} of the {cases + len(far)} cases in which the wall does not fill the band (it fills it in "
+                  f"{filled} more). The {len(far)} cases with a longer region are the next row. The 2,000 m limit has "
+                  "no reason fixed before the comparison: it was written into this file after E60's own wall check "
+                  "(results/E60_ejecta_shadow.json, checks.wall.rays) had shown the longer cases, one of them above "
+                  "the tolerance", src, "one station (5 m)", t0=t0))
+    far_gap = max((ex - ed for _, _, _, _, ex, ed in far), default=0.0)
+    far_txt = "; ".join(f"{H:g} m wall at {d:g} m, 0 to {deg:g} degrees, asset of {a:g} m: {ex - ed:.2f} m (closed form "
+                        f"{ex:.2f} m, last station {ed:g} m)" for H, d, deg, a, ex, ed in far)
+    rows.append(R("J2", "wall, the cases beyond 2,000 m", f"The {len(far)} cases the row above leaves out, whose region "
+                  "with no direct path ends more than 2,000 m from the launch point: the largest gap to the closed "
+                  "form", 0.0, far_gap, 5.0, "m",
+                  f"{far_txt}. In each the gap is below the 20 m cell of the map. E60's file reports the same cases and "
+                  "puts what is above one station down to the curvature of the Moon, which the plane closed form "
+                  "leaves out; this row does not test that explanation", src,
+                  "one station (5 m), the tolerance of the row above, not changed for these cases", t0=t0))
+    rows.append(R("J2", "wall, never beyond", f"In none of the {cases + len(far)} cases, the {len(far)} beyond 2,000 m "
+                  "among them, does the ground with no direct path reach beyond the closed form, and it is one stretch "
+                  "that starts at the wall", 0.0, float(beyond), 0.0, "cases",
+                  f"the {cases} cases of the row 'wall, worst case' and the {len(far)} of the row 'wall, the cases beyond "
+                  "2,000 m'", src, "exact count", t0=t0))
     xs, Tw, zw = wall(30.0, 200.0, n=400)
     h = E.envelope(xs, Tw, zw, (3.0, 6.0), 10.0, 1600.0)["hcrit"]
     rows.append(R("J2", "wall that fills the band", "A 30 m wall at 200 m fills the 0 to 6 degree band (200 tan 6 deg "

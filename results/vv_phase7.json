@@ -1,11 +1,11 @@
 {
  "version": 1,
- "generated": "2026-12-05T18:25:36-0800",
- "commit": "24a14dfae330799c3a2fd59c419bb01317563218",
+ "generated": "2026-12-05T22:22:12-0800",
+ "commit": "98d4570a97ef6b9f93b28d4be6565c6d886a0d82",
  "summary": {
-  "rows": 44,
+  "rows": 45,
   "passed": 44,
-  "failed": 0,
+  "failed": 1,
   "skipped": 0,
   "bias_flags": 0
  },
@@ -36,7 +36,7 @@
    "bias_flag": null,
    "exposure": null,
    "runtime_s": 0.3,
-   "tolerance_source": "paper/atc/PREREG7.md section 2 (E60, 'flat plane: no shadow'); exact count"
+   "tolerance_source": "paper/atc/PREREG7.md section 3 (E60, 'flat plane: no shadow'); exact count"
   },
   {
    "name": "Speeds capped at 40 m/s, 0 to 6 degrees: the farthest station with a direct path against the closed-form reach on a sphere",
@@ -63,7 +63,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.0,
    "tolerance_source": "one station (5 m): the station spacing of the terrain"
   },
   {
@@ -91,7 +91,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.0,
    "tolerance_source": "one station (5 m): the station spacing of the terrain"
   },
   {
@@ -119,7 +119,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.0,
    "tolerance_source": "one station (5 m)"
   },
   {
@@ -147,11 +147,11 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.0,
    "tolerance_source": "exact count"
   },
   {
-   "name": "A 10 m wall 200 m from the launch point, 0 to 12 degrees, a 2 m asset: the far edge of the ground with no direct path against equation (5)",
+   "name": "A 10 m wall 200 m from the launch point, 0 to 12 degrees, a 2 m asset: the far edge of the ground with no direct path against the closed form for a wall (equation (4) of the P4 article)",
    "reference": 251.742448263083,
    "simulated": 250.0,
    "tolerance": 5.0,
@@ -175,16 +175,16 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
-   "tolerance_source": "paper/atc/PREREG7.md section 2 (E60, 'a wall: the closed-form shadow'); one station (5 m)"
+   "runtime_s": 0.0,
+   "tolerance_source": "paper/atc/PREREG7.md section 3 (E60, 'a wall: the closed-form shadow'); one station (5 m)"
   },
   {
-   "name": "Three walls (10 m at 200 m, 30 m at 500 m, 5 m at 300 m), every band the wall does not fill, assets of 0, 2 and 4 m: the largest gap to the closed form",
+   "name": "Three walls (10 m at 200 m, 30 m at 500 m, 5 m at 300 m), assets of 0, 2 and 4 m, the 30 cases whose region with no direct path ends within 2,000 m of the launch point: the largest gap to the closed form",
    "reference": 0.0,
    "simulated": 4.894917476891408,
    "tolerance": 5.0,
    "unit": "m",
-   "basis": "30 cases with a shadow that ends within 2,000 m",
+   "basis": "30 of the 33 cases in which the wall does not fill the band (it fills it in 3 more). The 3 cases with a longer region are the next row. The 2,000 m limit has no reason fixed before the comparison: it was written into this file after E60's own wall check (results/E60_ejecta_shadow.json, checks.wall.rays) had shown the longer cases, one of them above the tolerance",
    "passed": true,
    "rel_error": 4894917476891.408,
    "source": "lunarsim/atc/ejecta.py",
@@ -203,16 +203,44 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "one station (5 m)"
   },
   {
-   "name": "In no case does the ground with no direct path reach beyond the closed form, and it is one stretch that starts at the wall",
+   "name": "The 3 cases the row above leaves out, whose region with no direct path ends more than 2,000 m from the launch point: the largest gap to the closed form",
+   "reference": 0.0,
+   "simulated": 5.492772279559176,
+   "tolerance": 5.0,
+   "unit": "m",
+   "basis": "10 m wall at 200 m, 0 to 3 degrees, asset of 0 m: 3.20 m (closed form 4353.20 m, last station 4350 m); 10 m wall at 200 m, 0 to 3 degrees, asset of 2 m: 4.70 m (closed form 4314.70 m, last station 4310 m); 10 m wall at 200 m, 0 to 3 degrees, asset of 4 m: 5.49 m (closed form 4275.49 m, last station 4270 m). In each the gap is below the 20 m cell of the map. E60's file reports the same cases and puts what is above one station down to the curvature of the Moon, which the plane closed form leaves out; this row does not test that explanation",
+   "passed": false,
+   "rel_error": 5492772279559.177,
+   "source": "lunarsim/atc/ejecta.py",
+   "mode": "abs",
+   "error": 5.492772279559176,
+   "skipped": "",
+   "id": "J2",
+   "sub": "wall, the cases beyond 2,000 m",
+   "technique": "analytic",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P4"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.0,
+   "tolerance_source": "one station (5 m), the tolerance of the row above, not changed for these cases"
+  },
+  {
+   "name": "In none of the 33 cases, the 3 beyond 2,000 m among them, does the ground with no direct path reach beyond the closed form, and it is one stretch that starts at the wall",
    "reference": 0.0,
    "simulated": 0.0,
    "tolerance": 0.0,
    "unit": "cases",
-   "basis": "the 30 cases above",
+   "basis": "the 30 cases of the row 'wall, worst case' and the 3 of the row 'wall, the cases beyond 2,000 m'",
    "passed": true,
    "rel_error": 0.0,
    "source": "lunarsim/atc/ejecta.py",
@@ -231,7 +259,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "exact count"
   },
   {
@@ -259,7 +287,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "exact count"
   },
   {
@@ -287,7 +315,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2 (0.077 and 0.164); half the width of the bracket"
   },
   {
@@ -315,7 +343,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2; exact"
   },
   {
@@ -343,7 +371,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.03,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -371,7 +399,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.03,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -399,7 +427,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.01,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2 (0.077 and 0.164); half the width of the bracket"
   },
   {
@@ -427,7 +455,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.01,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2; exact"
   },
   {
@@ -455,7 +483,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.01,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -514,7 +542,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 3.54,
+   "runtime_s": 3.49,
    "tolerance_source": ".team/PLAN-phase7.md (Phase 7: opt-in code paths only); exact"
   },
   {
@@ -543,7 +571,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 3.54,
+   "runtime_s": 3.49,
    "tolerance_source": "B-123 (opt-in); exact"
   },
   {
@@ -601,7 +629,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.9,
+   "runtime_s": 0.92,
    "tolerance_source": "paper/atc/PREREG7.md section 17 (the terrain rule is an option of the tool; the engine is not changed); exact"
   },
   {
@@ -629,7 +657,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.1,
+   "runtime_s": 0.08,
    "tolerance_source": "the row above must be able to fail; exact"
   },
   {
@@ -741,7 +769,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "paper/atc/PREREG7.md section 2 (assumed values are swept); exact count"
   },
   {
@@ -1050,7 +1078,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.12,
+   "runtime_s": 0.11,
    "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
   },
   {
@@ -1107,7 +1135,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.13,
+   "runtime_s": 0.14,
    "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
   },
   {

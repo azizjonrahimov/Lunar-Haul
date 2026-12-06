@@ -1872,7 +1872,7 @@ The referee report is `reports/referee_phase7_p4.md` (findings 1, 3, 16, 23 conc
 Then update data/site/landing_safety_runs.json with the second count (one key and one plain sentence), since Landing
 Safety prints "8 against 173".
 
-## B-139 (LEAD, 5 Dec, night): one verification row passes by an exclusion its name does not state
+## B-139 [DONE] (LEAD, 5 Dec, night): one verification row passes by an exclusion its name does not state
 
 A referee read of the P4 report (`reports/referee_phase7_p4_report.md`, finding M3) found this in `results/vv_phase7.json`:
 row J2 "wall, worst case" is named "Three walls (...), every band the wall does not fill, assets of 0, 2 and 4 m: the largest gap to the closed form", reads 4.89 m against a tolerance of 5 m and passes. Its `basis` is "30 cases with a shadow that ends within 2,000 m". `E60.checks.wall.rays` has the 10 m wall at 200 m, 0-3 degrees, 4 m asset at 5.49 m (`within_one_station` false; `rays_pass_one_station` false). So the row passes because the three longest cases are left out, and its name says "every band".

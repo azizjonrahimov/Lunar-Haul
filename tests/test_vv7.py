@@ -1,4 +1,5 @@
-"""B-130: every Phase 7 verification row passes, and the results file has the format the verification page reads."""
+"""B-130, B-139: every Phase 7 verification row passes but the one the file itself names (the three long wall cases),
+and the results file has the format the verification page reads."""
 import json
 import os
 
@@ -15,9 +16,12 @@ def rows():
     return vv7.run_phase7_checks()
 
 
-def test_all_phase7_rows_pass(rows):
-    failed = [(r["id"], r["sub"], r["reference"], r["simulated"], r["basis"]) for r in rows if not r["passed"]]
-    assert not failed
+FAILS = [("J2", "wall, the cases beyond 2,000 m")]       # B-139: reported as it is, no tolerance moved
+
+
+def test_all_phase7_rows_pass_but_the_long_wall_cases(rows):
+    failed = [(r["id"], r["sub"]) for r in rows if not r["passed"]]
+    assert failed == FAILS, [(r["id"], r["sub"], r["reference"], r["simulated"], r["basis"]) for r in rows if not r["passed"]]
     keys = [(r["id"], r["sub"]) for r in rows]
     assert len(keys) == len(set(keys))
     assert {r["id"][0] for r in rows} == set("JDSTCMN")
@@ -33,6 +37,28 @@ def test_every_exact_row_has_a_row_that_shows_it_can_fail(rows):
     by = {(r["id"], r["sub"]): r for r in rows}
     assert by[("J1", "plane, reach, worst of eight")]["simulated"] > 0.0      # a real gap, inside one station
     assert by[("J2", "wall, worst case")]["simulated"] > 0.0
+
+
+def test_the_wall_rows_state_what_they_cover(rows):
+    """B-139: the row that passes names its 30 cases and the limit, the three cases it leaves out have a row of their
+    own with the same tolerance, and 'never beyond' covers all 33."""
+    by = {(r["id"], r["sub"]): r for r in rows}
+    near, far, never = (by[("J2", s)] for s in ("wall, worst case", "wall, the cases beyond 2,000 m", "wall, never beyond"))
+    assert "the 30 cases" in near["name"] and "within 2,000 m" in near["name"] and "every band" not in near["name"]
+    assert "30 of the 33 cases" in near["basis"] and "no reason fixed before the comparison" in near["basis"]
+    assert near["passed"] and near["tolerance"] == far["tolerance"] == 5.0 and near["unit"] == far["unit"] == "m"
+    assert "The 3 cases" in far["name"] and far["basis"].count("10 m wall at 200 m, 0 to 3 degrees") == 3
+    assert not far["passed"] and 5.0 < far["simulated"] < 6.0 and round(far["simulated"], 2) == 5.49
+    assert "In none of the 33 cases" in never["name"] and never["simulated"] == 0.0 and never["passed"]
+    e60 = os.path.join(ROOT, "results", "E60_ejecta_shadow.json")
+    if os.path.isfile(e60):                          # the same three cases in E60's own check, to the stored 2 decimals
+        with open(e60, encoding="utf-8") as f:
+            w = json.load(f)["checks"]["wall"]
+        assert w["rays_largest_difference_m"] == round(far["simulated"], 2) and w["rays_pass_one_station"] is False
+        long_rows = [r for r in w["rays"] if r.get("envelope_edge_m", 0.0) > 2000.0 and r["asset_m"] <= 4.0
+                     and (r["wall_height_m"], r["wall_distance_m"]) in ((10.0, 200.0), (30.0, 500.0), (5.0, 300.0))]
+        assert [r["difference_m"] for r in long_rows] == [3.2, 4.7, 5.49]
+        assert all(f"{r['difference_m']:.2f} m" in far["basis"] for r in long_rows)
 
 
 def test_the_pack_counter_counts_what_is_missing():
@@ -57,7 +83,9 @@ def test_results_file():
         pytest.skip("not built")
     with open(OUT, encoding="utf-8") as f:
         d = json.load(f)
-    assert d["version"] == 1 and d["summary"]["rows"] == len(d["rows"]) and d["summary"]["failed"] == 0
+    assert d["version"] == 1 and d["summary"]["rows"] == len(d["rows"]) == 45
+    assert d["summary"]["failed"] == len(FAILS) and d["summary"]["passed"] == 44
+    assert [(r["id"], r["sub"]) for r in d["rows"] if not r["passed"]] == FAILS
     assert d["summary"]["skipped"] == 0
     with open(os.path.join(ROOT, "results", "vv_phase6.json"), encoding="utf-8") as f:
         six = json.load(f)
