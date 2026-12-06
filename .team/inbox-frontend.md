@@ -1462,3 +1462,11 @@ year" with only the sentence about a third of a degree beside it, and ridge tops
    ridge tops beyond it), so the build fails if the sentence stops being true. No number on the page without it.
 3. Print the shares as whole per cent only (they are), and keep "best guess" in the first sentence.
 Then: the When step for a picked spot stays undone, as you say; leave it.
+
+## LEAD to FRONTEND (5 Dec, 17:20) - F-98: the When step takes a picked spot
+F-97b is committed (97c1021). Next, the item you listed as not done: the When step of the Site Finder should work for
+a picked spot as it does for a named place (pick a month or a date, see the hours of Sun and Earth, the next sunrise
+and the next time Earth comes into view), using the same year you now compute, with the same "best guess" and
+ridge-top sentence beside it. A named place keeps its exact series. Tests in node as before; the browser only for one
+look at 1366 and 390 at the end, then closed. Keep the page inside its budgets and at Simple depth by default.
+After that, wait: the P4 article is being written and its Publications card will need one rebuild and plain captions.
