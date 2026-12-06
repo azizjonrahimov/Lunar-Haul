@@ -63,6 +63,20 @@ LEAD_FACTOR = 1.25           # ASSUMED: idle vehicles leave this many planned dr
 SLACK_H = 24.0               # a plan is checked when a window lies within this time of it
 EPS = 1e-9
 PLACES_FORMAT = "lunarhaul-closure-places"
+# B-139, PREREG7 section 19 (a description added after the results; it decides nothing). Kept out of the module text
+# above, whose paragraphs are copied into the results file as they are.
+S2 = "direct_path_steps_sites_by_E60"
+SECOND_COUNT = (
+    "The second count of vehicle-steps (PREREG7 section 19). The registered count (Counters, c) reads the state of "
+    "every place from the places file, where a place beyond the 3,000 m range limit is not assessed and counts as "
+    "having no direct path. The second count is the same count with every fixed site judged by E60's own state for "
+    "that site and pad (results/E60_ejecta_shadow.json, baseline.<pad>.fixed_sites: a direct path for a 2 m asset "
+    "in the 0 to 6 degree band if the critical height is at most 2 m or unknown), whatever the range limit; road "
+    "samples and pads keep the state of the places file, so road samples beyond the limit stay not assessed. "
+    "'Added' steps are those the second count has and the registered count has not; 'at the shelter' are the added "
+    "steps at the site the run's own rule uses as the shelter of the window's pad; 'sent there by the rule' are those "
+    "of them made by a vehicle the terrain rule moved to the shelter before that window (its evacuation record; the "
+    "radius rule keeps no such record, so the number is 0 there).")
 
 
 class Places:
@@ -438,8 +452,22 @@ def whereabouts(sim) -> Dict[int, List[tuple]]:
     return full
 
 
-def measure(sim) -> Dict[str, Any]:
-    """The three counters of E62 for one finished run (module text, Counters)."""
+def sites_by_e60(e60: Dict[str, Any], band: str = BAND, height_m: float = HEIGHT_M) -> Dict[str, Dict[str, bool]]:
+    """{pad: {site: True if E60 gives an asset of this height a direct path there in this band}} for every fixed site
+    E60 evaluated, whatever the range limit (unknown counts as a direct path, as in Places.closed_set)."""
+    out: Dict[str, Dict[str, bool]] = {}
+    for pad, b in e60["baseline"].items():
+        for sid, rec in b.get("fixed_sites", {}).items():
+            ch = rec.get("critical_height_m")
+            if isinstance(ch, dict) and band in ch:
+                c = ch[band]
+                out.setdefault(pad, {})[sid] = bool(c == "unknown" or (c is not None and c <= height_m))
+    return out
+
+
+def measure(sim, sites_e60: Optional[Dict[str, Dict[str, bool]]] = None) -> Dict[str, Any]:
+    """The three counters of E62 for one finished run (module text, Counters); with `sites_e60` (sites_by_e60) also the
+    second count of vehicle-steps (SECOND_COUNT)."""
     P: Places = sim.places
     wins = windows_of(sim)
     where = whereabouts(sim)
@@ -451,17 +479,46 @@ def measure(sim) -> Dict[str, Any]:
     state = {(round(t, 6), pad): st for t, pad, st in sim.window_log}      # the vehicles as the window opened
     steps_road = at_instant = 0
     hours = 0.0
-    for w0, w1, pad, _ in wins:
+    # the second count (B-139)
+    why2 = dict.fromkeys(why, 0)
+    two = {"steps": 0, "added": 0, "added_at_the_shelter": 0, "added_sent_there_by_the_rule": 0, "removed": 0}
+    hours2 = 0.0
+    sent: Dict[int, set] = {}
+    for t, pad_, vid, _loc, what_ in getattr(sim, "evac_log", []):
+        if what_ == "left":                                               # the first window of that pad from then on
+            k = next((i for i, w in enumerate(wins) if w[2] == pad_ and w[0] >= t - 1e-6), None)
+            if k is not None:
+                sent.setdefault(k, set()).add(vid)
+    for wi, (w0, w1, pad, _) in enumerate(wins):
         st = state.get((round(w0, 6), pad), {})
         closed_now = sim.closed_for(pad) if sim.rule == "terrain" else P.within(pad, R_m)
         road_h += P.road_km(closed_now) * (w1 - w0)
         truth = P.closed_set(pad, BAND, HEIGHT_M)
+        if sites_e60 is not None:
+            e = sites_e60.get(pad, {})
+            truth2 = (set(truth) - {s for s, v in e.items() if not v}) | {s for s, v in e.items() if v}
+            shelter = sim.plume.shelter(pad)
         mid = 0.5 * (w0 + w1)
         for vid, els in where.items():
             prev = None
             for p, a, b, what in els:
                 if b < w0 or a >= w1 or (b == w0 and a < b):
                     continue
+                if sites_e60 is not None:
+                    if p in truth2:
+                        hours2 += max(0.0, min(b, w1) - max(a, w0))
+                        if p != prev:
+                            two["steps"] += 1
+                            busy, dark = st.get(vid, (False, False))
+                            why2["driving" if p in P.road else "dark" if dark else
+                                 ("held" if what == "idle" else "at_work") if busy else "free"] += 1
+                            if p not in truth:
+                                two["added"] += 1
+                                if p == shelter:
+                                    two["added_at_the_shelter"] += 1
+                                    two["added_sent_there_by_the_rule"] += vid in sent.get(wi, ())
+                    elif p in truth and p != prev:
+                        two["removed"] += 1
                 if p in truth:
                     hours += max(0.0, min(b, w1) - max(a, w0))
                     if p != prev:
@@ -476,6 +533,12 @@ def measure(sim) -> Dict[str, Any]:
                 prev = p
     waits = sum(w[3] - w[2] for w in sim.road_waits)
     m = sim.metrics
+    second = {} if sites_e60 is None else {
+        S2: two["steps"], S2 + "_driving": why2["driving"], S2 + "_stood_in_the_dark": why2["dark"],
+        S2 + "_stood_at_work": why2["at_work"], S2 + "_stood_held": why2["held"], S2 + "_stood_free": why2["free"],
+        S2 + "_added": two["added"], S2 + "_added_at_the_shelter": two["added_at_the_shelter"],
+        S2 + "_added_sent_there_by_the_rule": two["added_sent_there_by_the_rule"], S2 + "_removed": two["removed"],
+        "direct_path_vehicle_h_sites_by_E60": hours2}
     return {"windows": len(wins), "liftoffs": sum(1 for w in wins if w[3] == "liftoff"),
             "window_h": sum(w[1] - w[0] for w in wins), "road_km_h_closed": road_h,
             "sheltering_vehicle_h": float(m.standdown_vehicle_h) + waits, "road_wait_h": waits,
@@ -491,4 +554,4 @@ def measure(sim) -> Dict[str, Any]:
             "refused_jobs": getattr(sim, "refused_jobs", 0),
             "plan_mismatches": sim.plan_mismatches, "evacuations": int(m.plume_standdowns),
             **{"not_evacuated_" + k: sum(1 for e in getattr(sim, "evac_log", []) if e[4] == w)
-               for k, w in (("dark", "dark"), ("too_late", "too late or refused"))}}
+               for k, w in (("dark", "dark"), ("too_late", "too late or refused"))}, **second}

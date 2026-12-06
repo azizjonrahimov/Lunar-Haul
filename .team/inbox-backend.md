@@ -1832,7 +1832,7 @@ E63 (one paragraph in Limitations, one sentence in the Conclusion), read from re
 Next for you after that: B-129 rest (the site file for E61 and E62: candidates by route distance, the berm table,
 the closure comparison in plain keys for a Landing Safety section) and B-130 (verification rows for E60 to E64, E69).
 
-## B-138 [OPEN, after B-130] The extended reports of P2 and P3 follow their articles (text through the builds, then the PDFs)
+## B-138 [IN PROGRESS, after B-130] The extended reports of P2 and P3 follow their articles (text through the builds, then the PDFs)
 The articles of P1 to P3 gained results today that their extended reports do not carry, and P2's report still says
 something that is no longer true. Change the reports through `paper/p2/build_p2.py` and `paper/p3/build_p3.py` (values
 from the results files, a check for every direction), then rebuild each PDF once when memory allows.
@@ -1852,7 +1852,7 @@ from the results files, a check for every direction), then rebuild each PDF once
 Do not change any existing value. List the changed sentences in the report. The articles must still build afterwards
 (`build_article.py --no-pdf --no-figures` for each, one at a time).
 
-## B-139 [IN PROGRESS, before B-138; small] E62: a second count of vehicle-steps, and one flag in E60 (from the referee of P4)
+## B-139 [DONE, before B-138; small] E62: a second count of vehicle-steps, and one flag in E60 (from the referee of P4)
 The referee report is `reports/referee_phase7_p4.md` (findings 1, 3, 16, 23 concern your files).
 1. **The second count (PREREG7 section 19, committed before you compute it).** Under the terrain rule the shelter of
    PAD_A is PSR, open only because it is beyond the 3 km range limit; E60 gives PSR a direct path from PAD_A in every

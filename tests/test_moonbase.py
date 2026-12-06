@@ -272,4 +272,16 @@ def test_the_site_file_of_pad_siting_and_closures_is_what_its_generator_writes()
     assert [x["supported"] for x in c["h19"]["clauses"]] == [h[k]["supported"] for k in "abc"] == [True, False, False]
     assert c["h19"]["plain"].startswith("Not supported: all three parts had to hold and one does.")
     assert len(c["closing_time_sweep"]) == 36 and len(c["pairs"]) == 9 and len(c["limits"]) == 5
+    # B-139: the second count stands beside the registered one, which stays what it was
+    s2, e2 = c["vehicle_steps_sites_by_e60"], e62["direct_path_steps_sites_by_E60"]
+    reg = {(r["pack"], r["rule"]): r["vehicle_steps"]["mean"] for r in c["rows"]}
+    assert len(s2["rows"]) == 12 and "section 19" in s2["what"] and "PSR" in s2["what"]
+    for r in s2["rows"]:
+        assert r["registered_count"] == reg[(r["pack"], r["rule"])]
+        assert r["vehicle_steps"]["mean"] == pytest.approx(r["registered_count"] + r["added"], abs=0.11)
+        assert r["added"] >= r["added_standing_at_the_shelter"] >= r["added_sent_there_by_the_rule"]
+    m = e2["MB-1_terrain_against_radius_1000m"]
+    assert f"{m['terrain']:.1f}" in s2["plain"] and f"{m['registered_count']['terrain']:.1f}" in s2["plain"]
+    assert reg[("MB-1", "terrain")] == round(m["registered_count"]["terrain"], 1) < round(m["terrain"], 1)
+    assert "the second count includes them" in c["limits"][2] and "PSR" in c["limits"][2]
     assert c["values"]["closing_h_before_and_after"] == 0.75 and c["roads"]["per_pad"]["PAD_A"]["shelter_site"] == "PSR"

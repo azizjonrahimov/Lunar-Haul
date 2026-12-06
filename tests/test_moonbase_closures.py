@@ -229,3 +229,67 @@ def test_the_results_file_says_what_its_rows_say():
     for m in ("urgent_delay_cens_h", "delivered_kg", "km_total", "road_km_h_closed", "sheltering_vehicle_h",
               "direct_path_steps", "direct_path_vehicle_h", "windows", "evacuations"):
         assert got[m] == pytest.approx(row[m], rel=1e-12, abs=1e-12), m
+
+
+# ------------------------------------------------------------------------------------------------ B-139: the second count
+def test_e60s_state_of_a_site_is_read_as_the_places_file_reads_a_place():
+    e60 = {"baseline": {"PAD_A": {"fixed_sites": {
+        "S_PATH": {"critical_height_m": {"0-6": 0.0}, "beyond_range_limit": True},
+        "S_EDGE": {"critical_height_m": {"0-6": 2.0}}, "S_ABOVE": {"critical_height_m": {"0-6": 2.001}},
+        "S_NEVER": {"critical_height_m": {"0-6": None}}, "S_UNKNOWN": {"critical_height_m": {"0-6": "unknown"}},
+        "S_OTHER_BAND": {"critical_height_m": {"0-3": 0.0}}}}}}
+    assert C.sites_by_e60(e60) == {"PAD_A": {"S_PATH": True, "S_EDGE": True, "S_ABOVE": False, "S_NEVER": False,
+                                             "S_UNKNOWN": True}}
+
+
+def test_the_second_count_adds_only_the_sites_e60_judges_otherwise():
+    import rules as R
+    cell = _cell("MB-1;rule=terrain;band=0-6;T=x1")
+    sim = C.ClosureSim(E.scenario(cell), R.RULES["marketplace"], rule="terrain", places=E.places(), ascents=True,
+                       stay_h=E.stay_h(), seed=1)
+    _run(sim)
+    P = E.places()
+    first = C.measure(sim)
+    assert C.S2 not in first                                               # without E60's states: the registered count only
+    # E60's states as the places file has them (every site within the range limit): nothing is added
+    as_file = {pad: {s: P.closed(pad, s) for s in d} for pad, d in E.sites_e60().items()}
+    same = C.measure(sim, as_file)
+    assert same[C.S2] == first["direct_path_steps"] and same[C.S2 + "_added"] == 0 == same[C.S2 + "_removed"]
+    assert all(same[f"{C.S2}_{k}"] == first[f"direct_path_steps_{k}"]
+               for k in ("driving", "stood_in_the_dark", "stood_at_work", "stood_held", "stood_free"))
+    assert same["direct_path_vehicle_h_sites_by_E60"] == first["direct_path_vehicle_h"]
+    # E60's own states: the shelter of PAD_A (beyond the range limit) has a direct path, and its vehicles are counted
+    assert sim.plume.shelter("PAD_A") == "PSR" and not P.closed("PAD_A", "PSR") and E.sites_e60()["PAD_A"]["PSR"]
+    got = C.measure(sim, E.sites_e60())
+    assert {k: v for k, v in got.items() if "sites_by_E60" not in k} == first      # the registered counters stay
+    assert got[C.S2] == first["direct_path_steps"] + got[C.S2 + "_added"] and got[C.S2 + "_removed"] == 0
+    assert got[C.S2 + "_added"] >= got[C.S2 + "_added_at_the_shelter"] >= got[C.S2 + "_added_sent_there_by_the_rule"] > 0
+    assert got[C.S2 + "_driving"] == 0
+    assert sum(got[f"{C.S2}_{k}"] for k in ("driving", "stood_in_the_dark", "stood_at_work", "stood_held", "stood_free")) == got[C.S2]
+    # the vehicles counted as sent are in the rule's own evacuation record
+    assert got[C.S2 + "_added_sent_there_by_the_rule"] <= sum(1 for e in sim.evac_log if e[4] == "left")
+
+
+@pytest.mark.skipif(not os.path.isfile(E.OUT), reason="results/E62_closures.json is not built")
+def test_the_second_count_in_the_results_file_is_a_description_beside_the_registered_one():
+    with open(E.OUT, encoding="utf-8") as f:
+        d = json.load(f)
+    s = d[C.S2]
+    assert "section 19" in s["registered_in"] and "decides no hypothesis" in s["plain"] and s["what"] == C.SECOND_COUNT
+    assert s["state_of_the_fixed_sites_by_E60"]["PAD_A"]["no_direct_path"] == []
+    cells = {c["key"]: c for c in d["cells"]}
+    assert len(s["cells"]) == len(cells) == 48 and len([p for p in s["pairs"] if not p.get("description")]) == 27
+    for c in s["cells"]:
+        reg = cells[c["key"]]["direct_path_steps"]["mean"]
+        assert c["registered_count_mean"] == pytest.approx(reg, rel=1e-12)
+        assert c["steps"]["mean"] == pytest.approx(reg + c["added"]["mean"], rel=1e-9) and c["removed_mean"] == 0.0
+        assert sum(c["by_what_the_vehicle_was_doing"].values()) == pytest.approx(c["steps"]["mean"], rel=1e-9)
+        assert c["added"]["mean"] >= c["added_at_the_shelter"]["mean"] >= c["added_sent_there_by_the_rule_mean"]
+        if c["rule"] == "terrain" and c["registered"]:      # the 0-3 band and the 1,000 m cut close less road than the count reads
+            assert c["by_what_the_vehicle_was_doing"]["driving"] == 0.0
+    m = s["MB-1_terrain_against_radius_1000m"]
+    h = d["hypotheses"]["H19"]
+    assert m["registered_count"] == {"terrain": h["c"]["mean_steps_terrain"], "radius": h["c"]["mean_steps_radius"]}
+    assert m["terrain"] > m["registered_count"]["terrain"] and m["radius"] == m["registered_count"]["radius"]
+    assert m["ci95"][1] < 0 and f"{m['terrain']:.1f}" in s["plain"] and f"{m['radius']:.1f}" in s["plain"]
+    assert h["registered_rule_gives"] == "not supported" and h["clauses_supported"] == ["a"]

@@ -589,6 +589,31 @@ def _closures(e62: dict) -> dict:
                           "vehicle_steps": {k: round(q["direct_path_steps"][k], 1) for k in ("a_mean", "b_mean", "diff")},
                           "urgent_delay_h": _pair(q["urgent_delay_cens_h"])} for p, q in lift.items()]}
     v = e62["definitions"]["values"]
+    # B-139 (PREREG7 section 19): the second count of vehicle-steps, a description beside the registered count
+    sc = e62.get("direct_path_steps_sites_by_E60") or {}
+    sc_cells = {x["key"]: x for x in sc.get("cells", [])}
+    second = None
+    if sc_cells:
+        m = sc["MB-1_terrain_against_radius_1000m"]
+        second = {
+            "what": "a description added after the results (PREREG7 section 19): the same vehicle-steps with every fixed "
+                    "site judged by the landing map's own state for that site and pad, whatever the 3 km range limit. "
+                    "The registered count leaves out the vehicles the terrain rule parks at its shelter for PAD_A "
+                    f"({pa['shelter_0_6']}, {pa['shelter_straight_m']:,.0f} m away), which the map gives a direct path; "
+                    "the registered count is a lower bound and the verdict on H19 does not depend on either",
+            "rows": [{"pack": p_, "rule": r, "vehicle_steps": _mlh(sc_cells[key(p_, r)]["steps"], 1),
+                      "registered_count": round(sc_cells[key(p_, r)]["registered_count_mean"], 1),
+                      "added": round(sc_cells[key(p_, r)]["added"]["mean"], 1),
+                      "added_standing_at_the_shelter": round(sc_cells[key(p_, r)]["added_at_the_shelter"]["mean"], 1),
+                      "added_sent_there_by_the_rule": round(sc_cells[key(p_, r)]["added_sent_there_by_the_rule_mean"], 1)}
+                     for p_ in packs for r in rules],
+            "plain": f"Counting the vehicles parked at the shelter as well, the terrain rule has {m['terrain']:.1f} "
+                     f"vehicle-steps a year in {ph['MB-1']} against {m['radius']:.1f} under the 1,000 m radius rule "
+                     f"(95 % interval of the difference {m['ci95'][0]:+.1f} to {m['ci95'][1]:+.1f}), about "
+                     f"{m['times_fewer']:.0f} times fewer; the registered count, which leaves them out, gives "
+                     f"{m['registered_count']['terrain']:.1f} against {m['registered_count']['radius']:.1f}. Of the "
+                     f"{m['terrain_added']:.1f} steps added, {m['terrain_added_at_the_shelter']:.1f} are vehicles "
+                     "standing at the rule's own shelter."}
     return {
         "experiment": "E62",
         "rules": [{"id": i, "label": lab, "plain": plain} for i, lab, plain in CLOSURE_RULES],
@@ -608,13 +633,16 @@ def _closures(e62: dict) -> dict:
                           + {0: "none does. ", 1: "one does. ", 2: "two do. ", 3: "all do. "}[
                               len(h.get("clauses_supported", []))]}.get(verdict, verdict + ". ")
                          + " ".join(x["plain"] for x in clauses)},
+        "vehicle_steps_sites_by_e60": second,
         "procedure_not_terrain": procedure, "liftoffs": liftoffs,
         "limits": [
             "The terrain rule exists only in a research tool built on the simulation; the simulation itself and the "
             "scenarios on this site use the radius rule.",
             f"The closing time ({v['closing_h']:g} h before and after a touchdown or lift-off) is assumed; no source prints one.",
-            "Under the terrain rule the shelter for landings at PAD_A is the site beyond the 3 km range limit, where "
-            "the map assessed nothing; 'not assessed' is counted as open.",
+            "Under the terrain rule the shelter for landings at PAD_A is the site beyond the 3 km range limit "
+            f"({pa['shelter_0_6']}): the rule counts it as open because places beyond the limit are not assessed, but "
+            "the landing map evaluated that site and gives it a direct path. The vehicle-steps of the registered count "
+            "leave out the vehicles parked there; the second count includes them.",
             "A vehicle the simulation holds in place (a block of other duty, the dark, a repair) is moved by neither "
             "rule; such a vehicle can stand on a pad during a landing.",
             "A direct path is geometry: it says a thrown stone can fly straight there, not what arrives or what it does."],
@@ -668,6 +696,7 @@ is shown.
 | `closing_time_sweep[]` | per pack, rule and closing time (half, baseline, double): the three means |
 | `roads` | km of road in the network; per pad the km with a direct path per band, the km within 200, 1,000 and 2,000 m, the sites with a direct path, and the terrain rule's shelter site with its distance |
 | `h19` | `verdict`, the registered `rule`, `clauses[]` (`clause`, `supported`, `plain`) and `plain` (all of it in one paragraph) |
+| `vehicle_steps_sites_by_e60` | a description added after the results (PREREG7 section 19): the vehicle-steps counted again with every fixed site judged by the landing map's own state whatever the range limit, so that the vehicles parked at the terrain rule's shelter count: `rows[]` per pack and rule (`vehicle_steps {mean, lo, hi}`, `registered_count`, `added`, `added_standing_at_the_shelter`, `added_sent_there_by_the_rule`) and `plain`. Print it wherever the registered count ("8 against 173") is printed |
 | `procedure_not_terrain` | a description: the terrain rule cut at 1,000 m against the 1,000 m radius rule (same road, far fewer vehicle-steps), with `plain` |
 | `liftoffs` | a description: what the lift-off windows add under the radius rule |
 | `limits[]` | five sentences to print with any of the above |

@@ -235,6 +235,17 @@ def simulate(cell: Dict[str, Any], seed: int):
     return sim, s
 
 
+_E60_SITES: Dict[str, Any] = {}
+
+
+def sites_e60() -> Dict[str, Dict[str, bool]]:
+    """E60's own state of every fixed site per pad, for the second count (closures.SECOND_COUNT)."""
+    if not _E60_SITES:
+        with open(os.path.join(RESULTS, "E60_ejecta_shadow.json"), encoding="utf-8") as f:
+            _E60_SITES.update(C.sites_by_e60(json.load(f)))
+    return _E60_SITES
+
+
 def run_one(cell: Dict[str, Any], seed: int) -> Dict[str, Any]:
     import run_e63 as E3
     t0 = time.time()
@@ -245,7 +256,7 @@ def run_one(cell: Dict[str, Any], seed: int) -> Dict[str, Any]:
            "closing_h": float(sim.plume.T), "vehicles": len(sim.vehicles), "landings": len(sim.landing_schedule)}
     row.update({k: s[k] for k in E3.KEEP if k in s and np.isscalar(s[k])})
     row.update(E3.outcomes(sim, s))
-    row.update(C.measure(sim))
+    row.update(C.measure(sim, sites_e60()))
     row["run_s"] = round(time.time() - t0, 2)
     return row
 
@@ -296,6 +307,95 @@ def _para(a: str, b: Optional[str], doc: str) -> str:
     return (a + (rest.split("\n" + b, 1)[0] if b else rest)).strip()
 
 
+SECOND_SEED_OFFSET = 19                     # the second count has its own generator, so no earlier interval moves
+
+
+def second_count(by, cs, both, key) -> Dict[str, Any]:
+    """B-139, PREREG7 section 19: the second count of vehicle-steps for every cell, a description. Computed after
+    everything else and with its own bootstrap generator, so that every number the file had before stays as it was."""
+    import run_e63 as E3
+    S2 = C.S2
+    out: Dict[str, Any] = {
+        "what": C.SECOND_COUNT,
+        "registered_in": "PREREG7 section 19 (committed 4a68631 on 5 December 2026, after the E62 results and before "
+                         "this count was computed); a description: the registered count (c) and H19 stay as they are",
+        "state_of_the_fixed_sites_by_E60": {pad: {"direct_path": sorted(s for s, v in d.items() if v),
+                                                   "no_direct_path": sorted(s for s, v in d.items() if not v)}
+                                            for pad, d in sites_e60().items()},
+        "statistics": f"as the rest of the file, with a generator of its own (seed {E3.BOOT_SEED} + {SECOND_SEED_OFFSET})"}
+    if not by or any(S2 not in g.columns for g in by.values()):
+        out["status"] = "not computed: the stored runs do not carry the second count"
+        return out
+    gen = np.random.default_rng(E3.BOOT_SEED + SECOND_SEED_OFFSET)
+    kinds = ("driving", "stood_in_the_dark", "stood_at_work", "stood_held", "stood_free")
+    cells_out = []
+    for c in cs:
+        g = by.get(c["key"])
+        if g is None:
+            continue
+        cells_out.append({
+            "key": c["key"], "pack": c["pack"], "rule": c["rule"], "registered": c["registered"], "n": int(len(g)),
+            "steps": E3.boot_mean(g[S2].to_numpy(float), gen),
+            "by_what_the_vehicle_was_doing": {k: float(g[f"{S2}_{k}"].mean()) for k in kinds},
+            "registered_count_mean": float(g["direct_path_steps"].mean()),
+            "added": E3.boot_mean(g[S2 + "_added"].to_numpy(float), gen),
+            "added_at_the_shelter": E3.boot_mean(g[S2 + "_added_at_the_shelter"].to_numpy(float), gen),
+            "added_sent_there_by_the_rule_mean": float(g[S2 + "_added_sent_there_by_the_rule"].mean()),
+            "removed_mean": float(g[S2 + "_removed"].mean()),
+            "vehicle_h": E3.boot_mean(g["direct_path_vehicle_h_sites_by_E60"].to_numpy(float), gen),
+            "seeds_with_a_step": int((g[S2] > 0).sum())})
+    pairs = []
+    M = (S2, "direct_path_vehicle_h_sites_by_E60")
+    for pack in PACKS:
+        for mult in WINDOW_MULT:
+            a = by.get(key(pack, "terrain", mult))
+            for r in RADII_M:
+                b = by.get(key(pack, "radius", mult, r=r))
+                if a is not None and b is not None:
+                    pairs.append({"pack": pack, "window_mult": mult, "radius_m": r,
+                                  "what": f"terrain rule (0-6) minus radius rule at {r:,} m", **both(a, b, M, gen)})
+        rad = by.get(key(pack, "radius", 1.0, r=1000))
+        base = by.get(key(pack, "terrain", 1.0))
+        for band in ("0-3", "0-12"):
+            g = by.get(key(pack, "terrain", 1.0, band=band))
+            if g is not None and rad is not None:
+                pairs.append({"pack": pack, "window_mult": 1.0, "radius_m": 1000, "description": True,
+                              "what": f"terrain rule at {band} degrees minus radius rule at 1,000 m", **both(g, rad, M, gen)})
+        g = by.get(key(pack, "terrain", 1.0, limit=1000))
+        if g is not None and rad is not None:
+            pairs.append({"pack": pack, "window_mult": 1.0, "radius_m": 1000, "description": True,
+                          "what": "terrain rule (0-6) cut at 1,000 m minus radius rule at 1,000 m", **both(g, rad, M, gen)})
+        g = by.get(key(pack, "radius", 1.0, r=1000, asc=False))
+        if g is not None and base is not None:
+            pairs.append({"pack": pack, "window_mult": 1.0, "radius_m": 1000, "description": True,
+                          "what": "terrain rule (0-6) minus radius rule at 1,000 m without lift-off windows (the engine as it is)",
+                          **both(base, g, M, gen)})
+    out.update({"cells": cells_out, "pairs": pairs})
+    a, b = by.get(key("MB-1", "terrain", 1.0)), by.get(key("MB-1", "radius", 1.0, r=1000))
+    if a is not None and b is not None:
+        pr = next(x for x in pairs if x["pack"] == "MB-1" and x["window_mult"] == 1.0 and x["radius_m"] == 1000
+                  and not x.get("description"))[S2]
+        ta, tb = float(a[S2].mean()), float(b[S2].mean())
+        ra, rb = float(a["direct_path_steps"].mean()), float(b["direct_path_steps"].mean())
+        add, shel = float(a[S2 + "_added"].mean()), float(a[S2 + "_added_at_the_shelter"].mean())
+        sent = float(a[S2 + "_added_sent_there_by_the_rule"].mean())
+        out["MB-1_terrain_against_radius_1000m"] = {
+            "terrain": ta, "radius": tb, "diff": pr["diff"], "ci95": [pr["lo"], pr["hi"]],
+            "registered_count": {"terrain": ra, "radius": rb},
+            "terrain_added": add, "terrain_added_at_the_shelter": shel, "terrain_added_sent_there_by_the_rule": sent,
+            "radius_added": float(b[S2 + "_added"].mean()),
+            "times_fewer": (tb / ta) if ta > 0 else None, "times_fewer_registered_count": (rb / ra) if ra > 0 else None}
+        out["plain"] = (
+            f"With every fixed site judged by E60's own state, whatever the range limit, the terrain rule has {ta:.1f} "
+            f"vehicle-steps with a direct path a run in the first-phase scenario against {tb:.1f} under the 1,000 m "
+            f"radius rule (difference {pr['diff']:+.1f}, 95 % interval {pr['lo']:.1f} to {pr['hi']:.1f}); the registered "
+            f"count gives {ra:.1f} against {rb:.1f}. Of the {add:.1f} steps a run that the second count adds under the "
+            f"terrain rule, {shel:.1f} are vehicles standing at the rule's own shelter for that pad, {sent:.1f} of them "
+            "sent there by the rule before the window. The registered count is a lower bound; this one is a description "
+            "and decides no hypothesis.")
+    return out
+
+
 def table() -> Dict[str, Any]:
     import run_e63 as E3
     P = places()
@@ -319,15 +419,16 @@ def table() -> Dict[str, Any]:
                           "plan_mismatches": int(g["plan_mismatches"].sum())})
     key = lambda pack, rule, mult, band=C.BAND, r=None, asc=True, limit=None: cell_key(pack, rule, mult, band, r, asc, limit)  # noqa: E731
 
-    def both(a, b, metrics):
+    def both(a, b, metrics, gen=None):
         """Paired differences a minus b on all seeds, and on the seeds where the two cells had the same landings."""
+        gen = rng if gen is None else gen
         a, b = (x[x["seed"].isin(SEEDS)].sort_values("seed") for x in (a, b))
         same = (a["failed_landings"].to_numpy() == b["failed_landings"].to_numpy()) & \
                np.isclose(a["landed_kg"].to_numpy(float), b["landed_kg"].to_numpy(float))
-        out = {m: E3.paired(a, b, m, rng) for m in metrics}
+        out = {m: E3.paired(a, b, m, gen) for m in metrics}
         out["seeds_with_the_same_landings"] = int(same.sum())
         if 2 <= same.sum() < len(same):
-            out["on_seeds_with_the_same_landings"] = {m: E3.paired(a[same], b[same], m, rng) for m in metrics}
+            out["on_seeds_with_the_same_landings"] = {m: E3.paired(a[same], b[same], m, gen) for m in metrics}
         return out
     pairs = []
     for pack in PACKS:
@@ -407,6 +508,7 @@ def table() -> Dict[str, Any]:
             "shelter_0_6": near, "shelter_straight_m": round(math.hypot(P.xy[near][0] - px, P.xy[near][1] - py), 1) if near else None,
             "road_km_closed_terrain": {b: round(P.road_km(P.closed_set(pad, b)), 1) for b in P.doc["bands"]},
             "road_km_closed_radius": {f"{int(r)}": round(P.road_km(P.within(pad, r)), 1) for r in R_m}}
+    second = second_count(by, cs, both, key)
     return {
         "experiment": "E62", "task": "B-127", "title": "Landing and lift-off closures: the terrain rule against the radius rule",
         "made": time.strftime("%Y-%m-%d %H:%M:%S"), "complete": not missing, "missing": missing,
@@ -432,6 +534,7 @@ def table() -> Dict[str, Any]:
             "statistics": f"paired by seed; percentile bootstrap, {E3.N_BOOT} resamples, generator seed {E3.BOOT_SEED}; 95 % "
                           "intervals, 90 % for the TOST"},
         "hypotheses": {"H19": h19}, "places": pl, "cells": out_cells, "pairs": pairs, "descriptions_not_tests": descr,
+        C.S2: second,
     }
 
 

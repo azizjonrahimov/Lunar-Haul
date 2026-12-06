@@ -565,7 +565,7 @@
    "reach_note": "with speeds capped at v the farthest ground with a direct path is the closed form 2 R atan(u / (g R (1 + u^2) / v^2 - 1)), u = tan(theta), which is v^2 sin(2 theta) / g times (1 + v^2 cos^2(theta) / (g R)) to first order; tolerance one station (5 m)"
   },
   "wall": {
-   "what": "a thin wall of height H at distance d on a plane; the far edge of the places behind it where an asset has no direct path, against equation (5) of the paper (equation (6) for asset 0 m)",
+   "what": "a thin wall of height H at distance d on a plane; the far edge of the places behind it where an asset has no direct path, against equation (4) of the article (with h = 0 for an asset of 0 m)",
    "tolerance": "one grid cell: reported against the 5 m station spacing of the terrain and against the 20 m cell of the map",
    "rays": [
     {
@@ -1320,8 +1320,8 @@
       "shadow_shorter_than_two_cells": true
      }
     ],
-    "note": "a cell has the state only if every sample in it has: the map's edge is never beyond the closed form and at most one cell short of it; a shadow shorter than two cells may not show",
-    "pass": true
+    "note": "a cell has the state only if every sample in it has: the map's edge is never beyond the closed form; it is at most one cell short of it in 6 of the 9 rows whose shadow ends inside the test map and 1.01 to 1.46 cells short in 3 (0-12 degrees at 6 m; 0-20 degrees at 2 m; 0-20 degrees at 4 m), each a shadow shorter than two cells, which does not show on the map",
+    "pass": false
    }
   },
   "bowl": {

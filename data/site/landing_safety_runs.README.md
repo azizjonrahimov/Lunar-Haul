@@ -45,6 +45,7 @@ is shown.
 | `closing_time_sweep[]` | per pack, rule and closing time (half, baseline, double): the three means |
 | `roads` | km of road in the network; per pad the km with a direct path per band, the km within 200, 1,000 and 2,000 m, the sites with a direct path, and the terrain rule's shelter site with its distance |
 | `h19` | `verdict`, the registered `rule`, `clauses[]` (`clause`, `supported`, `plain`) and `plain` (all of it in one paragraph) |
+| `vehicle_steps_sites_by_e60` | a description added after the results (PREREG7 section 19): the vehicle-steps counted again with every fixed site judged by the landing map's own state whatever the range limit, so that the vehicles parked at the terrain rule's shelter count: `rows[]` per pack and rule (`vehicle_steps {mean, lo, hi}`, `registered_count`, `added`, `added_standing_at_the_shelter`, `added_sent_there_by_the_rule`) and `plain`. Print it wherever the registered count ("8 against 173") is printed |
 | `procedure_not_terrain` | a description: the terrain rule cut at 1,000 m against the 1,000 m radius rule (same road, far fewer vehicle-steps), with `plain` |
 | `liftoffs` | a description: what the lift-off windows add under the radius rule |
 | `limits[]` | five sentences to print with any of the above |

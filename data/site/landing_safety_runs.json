@@ -16,14 +16,14 @@
   },
   "E62": {
    "file": "results/E62_closures.json",
-   "made": "2026-12-05 17:17:54",
+   "made": "2026-12-05 18:22:24",
    "code": {
     "run_e63.py": "4be63f16d68d",
     "rules.py": "9697fa1d61f6",
     "build_pack.py": "ec134a34481d",
     "lunarsim": "384a2d0330957134",
-    "run_e62.py": "a0ba2d1ccda6",
-    "closures.py": "08b80b7b06c1"
+    "run_e62.py": "0de1407bab3e",
+    "closures.py": "07016784bcca"
    }
   }
  },
@@ -2418,6 +2418,168 @@
    ],
    "plain": "Not supported: all three parts had to hold and one does. Phase 1: urgent cargo waits the same under both rules, 16.3 h against 16.2 h (+0.6 %, 90 % interval -0.9 % to +2.6 %; the bar was 5 %). The terrain rule closes more road, not less: 1,094 kilometre-hours a year against 528 (95 % interval of the difference +551 to +581). From PAD_A a direct path reaches 58.2 of the 58.3 km of road; a 1,000 m circle holds 36.2 km. Neither rule keeps every vehicle out of every direct path: 7.8 vehicle-steps a year under the terrain rule against 173.0 under the radius rule, in 30 and 30 of 30 seeds. Under the terrain rule none of them is a vehicle driving: they are vehicles the simulation holds in place (other duties, the dark) or that became free too late to leave."
   },
+  "vehicle_steps_sites_by_e60": {
+   "what": "a description added after the results (PREREG7 section 19): the same vehicle-steps with every fixed site judged by the landing map's own state for that site and pad, whatever the 3 km range limit. The registered count leaves out the vehicles the terrain rule parks at its shelter for PAD_A (PSR, 3,111 m away), which the map gives a direct path; the registered count is a lower bound and the verdict on H19 does not depend on either",
+   "rows": [
+    {
+     "pack": "MB-1",
+     "rule": "terrain",
+     "vehicle_steps": {
+      "mean": 17.4,
+      "lo": 15.8,
+      "hi": 19.0
+     },
+     "registered_count": 7.8,
+     "added": 9.7,
+     "added_standing_at_the_shelter": 9.5,
+     "added_sent_there_by_the_rule": 9.1
+    },
+    {
+     "pack": "MB-1",
+     "rule": "radius_200",
+     "vehicle_steps": {
+      "mean": 44.2,
+      "lo": 37.7,
+      "hi": 50.9
+     },
+     "registered_count": 44.2,
+     "added": 0.0,
+     "added_standing_at_the_shelter": 0.0,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-1",
+     "rule": "radius_1000",
+     "vehicle_steps": {
+      "mean": 173.0,
+      "lo": 148.6,
+      "hi": 197.4
+     },
+     "registered_count": 173.0,
+     "added": 0.0,
+     "added_standing_at_the_shelter": 0.0,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-1",
+     "rule": "radius_2000",
+     "vehicle_steps": {
+      "mean": 389.8,
+      "lo": 358.3,
+      "hi": 420.8
+     },
+     "registered_count": 382.5,
+     "added": 7.3,
+     "added_standing_at_the_shelter": 5.4,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-2",
+     "rule": "terrain",
+     "vehicle_steps": {
+      "mean": 40.5,
+      "lo": 37.1,
+      "hi": 43.7
+     },
+     "registered_count": 17.6,
+     "added": 22.9,
+     "added_standing_at_the_shelter": 21.1,
+     "added_sent_there_by_the_rule": 18.0
+    },
+    {
+     "pack": "MB-2",
+     "rule": "radius_200",
+     "vehicle_steps": {
+      "mean": 82.0,
+      "lo": 73.5,
+      "hi": 90.7
+     },
+     "registered_count": 82.0,
+     "added": 0.0,
+     "added_standing_at_the_shelter": 0.0,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-2",
+     "rule": "radius_1000",
+     "vehicle_steps": {
+      "mean": 253.3,
+      "lo": 225.1,
+      "hi": 283.3
+     },
+     "registered_count": 253.3,
+     "added": 0.0,
+     "added_standing_at_the_shelter": 0.0,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-2",
+     "rule": "radius_2000",
+     "vehicle_steps": {
+      "mean": 604.2,
+      "lo": 562.8,
+      "hi": 647.7
+     },
+     "registered_count": 577.2,
+     "added": 27.0,
+     "added_standing_at_the_shelter": 18.5,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-3",
+     "rule": "terrain",
+     "vehicle_steps": {
+      "mean": 26.1,
+      "lo": 23.8,
+      "hi": 28.1
+     },
+     "registered_count": 12.7,
+     "added": 13.4,
+     "added_standing_at_the_shelter": 13.0,
+     "added_sent_there_by_the_rule": 12.0
+    },
+    {
+     "pack": "MB-3",
+     "rule": "radius_200",
+     "vehicle_steps": {
+      "mean": 61.6,
+      "lo": 54.5,
+      "hi": 69.0
+     },
+     "registered_count": 61.6,
+     "added": 0.0,
+     "added_standing_at_the_shelter": 0.0,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-3",
+     "rule": "radius_1000",
+     "vehicle_steps": {
+      "mean": 224.0,
+      "lo": 192.2,
+      "hi": 256.0
+     },
+     "registered_count": 224.0,
+     "added": 0.0,
+     "added_standing_at_the_shelter": 0.0,
+     "added_sent_there_by_the_rule": 0.0
+    },
+    {
+     "pack": "MB-3",
+     "rule": "radius_2000",
+     "vehicle_steps": {
+      "mean": 511.6,
+      "lo": 467.9,
+      "hi": 555.8
+     },
+     "registered_count": 498.3,
+     "added": 13.2,
+     "added_standing_at_the_shelter": 10.7,
+     "added_sent_there_by_the_rule": 0.0
+    }
+   ],
+   "plain": "Counting the vehicles parked at the shelter as well, the terrain rule has 17.4 vehicle-steps a year in Phase 1 against 173.0 under the 1,000 m radius rule (95 % interval of the difference -179.0 to -132.2), about 10 times fewer; the registered count, which leaves them out, gives 7.8 against 173.0. Of the 9.7 steps added, 9.5 are vehicles standing at the rule's own shelter."
+  },
   "procedure_not_terrain": {
    "what": "a description, not a test: the terrain rule cut at 1,000 m from the pad (closed iff a direct path and within 1,000 m) minus the 1,000 m radius rule",
    "rows": [
@@ -2573,6 +2735,6 @@
     }
    ]
   },
-  "limits": ["The terrain rule exists only in a research tool built on the simulation; the simulation itself and the scenarios on this site use the radius rule.", "The closing time (0.75 h before and after a touchdown or lift-off) is assumed; no source prints one.", "Under the terrain rule the shelter for landings at PAD_A is the site beyond the 3 km range limit, where the map assessed nothing; 'not assessed' is counted as open.", "A vehicle the simulation holds in place (a block of other duty, the dark, a repair) is moved by neither rule; such a vehicle can stand on a pad during a landing.", "A direct path is geometry: it says a thrown stone can fly straight there, not what arrives or what it does."]
+  "limits": ["The terrain rule exists only in a research tool built on the simulation; the simulation itself and the scenarios on this site use the radius rule.", "The closing time (0.75 h before and after a touchdown or lift-off) is assumed; no source prints one.", "Under the terrain rule the shelter for landings at PAD_A is the site beyond the 3 km range limit (PSR): the rule counts it as open because places beyond the limit are not assessed, but the landing map evaluated that site and gives it a direct path. The vehicle-steps of the registered count leave out the vehicles parked there; the second count includes them.", "A vehicle the simulation holds in place (a block of other duty, the dark, a repair) is moved by neither rule; such a vehicle can stand on a pad during a landing.", "A direct path is geometry: it says a thrown stone can fly straight there, not what arrives or what it does."]
  }
 }
