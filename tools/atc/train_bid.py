@@ -666,6 +666,17 @@ def cmd_table_fixpoint() -> Optional[Dict[str, Any]]:
                        "stored value on all 90 cells (tools/atc/b123_agreement.py); these are the figures from before. "
                        "No outcome value (urgent wait, guards, OOD) changed.")
         out["heldout_agreement_before_2026-12-04_b123"] = blk
+        # B-123 (6 Dec 2026): a count the papers can check, from the one outcome the collecting run stores
+        chk: Dict[str, Any] = {"what": "evaluation seeds at 30 % load on which the collecting run's urgent wait "
+                               "(agreement_run_urgent_h) equals the outcome run's, to the last digit; 'before' is "
+                               "the collecting run of before the learned.py fix"}
+        for lab in ("hand", "mlp", "linear"):
+            e = [runs["eval"][f"{lab}|30|{s}"] for s in EVAL_SEEDS]
+            chk[lab] = {"seeds": len(e),
+                        "equal_now": sum(x["agreement_run_urgent_h"] == x["atc_urgent_wait_mean_cens_h"] for x in e),
+                        "equal_before": sum(x[oldk]["agreement_run_urgent_h"] == x["atc_urgent_wait_mean_cens_h"]
+                                            for x in e)}
+        out["collecting_run_equals_outcome_run"] = chk
     text = json.dumps(out, indent=1, allow_nan=False) + "\n"
     with open(FIX_RESULT + ".tmp", "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
