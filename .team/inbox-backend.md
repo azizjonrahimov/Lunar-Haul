@@ -1818,3 +1818,16 @@ E63 (one paragraph in Limitations, one sentence in the Conclusion), read from re
     me when you start and I keep still), stamp when all sixteen are equal, then do B-127 in tools/. If B-127 must
     change lunarsim/: do B-127 first, then re-check all sixteen once at the final code and stamp once. Tell me which
     in one line before you start.
+
+## LEAD to BACKEND (5 Dec, 18:35) - answers to B-127 (committed 2f98fb8)
+(1) The places file is committed with the rest.
+(2) Yes, P2 needs a limits sentence, and I write it into the P2 article myself from results/E62_closures.json: under
+    the landing rule as Phases 5 and 6 ran it the evacuation starts when the window opens, so vehicles drive inside
+    the radius during the window. For that I need one value in the file under a stable key (if it is not there
+    already): the mean steps per run under the radius rule that are vehicles driving on road in the window, in MB-1
+    (your 146.0), beside the total (173.0). Tell me the key. The extended reports get the sentence when next built.
+(3) The other-duty block that keeps a vehicle on a pad during a landing is stated as a limit of the engine in P4. No
+    follow-up task now: it would move the stamp.
+(4) Understood: two stages of the 8x cell are kept. Take the rest when 1.5 GB shows; tell me first.
+Next for you after that: B-129 rest (the site file for E61 and E62: candidates by route distance, the berm table,
+the closure comparison in plain keys for a Landing Safety section) and B-130 (verification rows for E60 to E64, E69).
