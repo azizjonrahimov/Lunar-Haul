@@ -11,14 +11,14 @@ numbers. `article_values` computes the values the article needs, as {{P2A-...}},
 the report's number formats (build_p2.num, h_, pc, ci, sci); each is checked against the direction the article's
 wording asserts, and the build stops if a check fails.
 
-One result is not in the extended report: the lost-link return driven in the engine (results/E54_lost_link_engine.json,
-a control run added after the results were known). Its values are {{P2A-LLE-...}}; the article labels the run as a
-control and states its limit.
+The lost-link return driven in the engine (results/E54_lost_link_engine.json, a control run added after the results
+were known) is in the extended report since B-138 (sections 5.12, 6.1, 7 and 8, from the same file with the same
+checks). The article's values of it are {{P2A-LLE-...}}; the article labels the run as a control and states its limit.
 
 References: the entries of paper/p2/NOTES.md (the extended report's list), cited by their number there, e.g.
-[[cite:2,7]]; article_build renumbers them in order of first citation. One entry is not in the report's list (key
-mbnotes2, the research notes 09 and 11 that hold the quotations taken from NASA's documents for this article); it is
-typed below, and NOTES.md beside this file says what was read of it and of every other entry.
+[[cite:2,7]]; article_build renumbers them in order of first citation. The research notes 09 and 11 that hold the
+quotations taken from NASA's documents for this article are entry 111 of that list; NOTES.md beside this file says
+what was read of it and of every other entry.
 """
 import html
 import json
@@ -38,13 +38,7 @@ import build_p2 as B  # noqa: E402  (the extended report's build: R, values, the
 
 TITLE = ("Rules of the Road on the Moon and Mars: Traffic Rules for Surface Robots of Different Owners, Checked and "
          "Priced")
-EXTRA_REFS = {
-    # not in the extended report's list; reading status in NOTES.md beside this file
-    "mbnotes2": ("<i>NASA's Moon Base</i>, research notes 09 (the NASA Technical Reports Server, completed: the rules "
-                 "NASA has written down) and 11 (the literature in depth), 4 December 2026: "
-                 "<code>research_notes/Moon Base/</code> in the repository at github.com/azizjonrahimov/Lunar-Haul; "
-                 "each note gives what was read with quotations and pages, and what could not be obtained."),
-}
+EXTRA_REFS = {}   # entries typed here and not in the extended report's list: none (the research notes are entry 111)
 # an entry that names another entry by the report's number: reworded, because the article renumbers its references
 INTERNAL = {}
 
@@ -416,8 +410,8 @@ def article_values(r, V):
     A["P2A-LL-JOBS-SEED"] = cnt(e54["jobs_per_seed"])
     A["P2A-LL-BLACKOUT-D"] = cnt(e54["blackout_days"][1] - e54["blackout_days"][0])
 
-    # ---- the lost-link return driven in the engine (a control run added after the results were known; not in the
-    #      extended report)
+    # ---- the lost-link return driven in the engine (a control run added after the results were known; the extended
+    #      report carries it too, paper/p2/phase6.py lle())
     lle = jl("E54_lost_link_engine.json")
     check(bool(lle["plain_arm_equals_e50_cache_all_seeds"]), "the plain arm of the engine control equals the stored runs")
     un, rr = lle["arms"]["unplanned"], lle["arms"]["replay_retry"]

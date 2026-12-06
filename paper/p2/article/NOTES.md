@@ -71,9 +71,9 @@ Section numbers below are those of the extended report (`paper/p2/paper.html`).
    time as a control run added after the results were known, with both stated limits: the near-zero count of the
    "unplanned" reading is partly a property of the engine (only road waits are placed on a route), and the "every
    loss" reading counts only the direct view of the mast, so its cost is an upper bound on the replay's rule. The
-   values are `{{P2A-LLE-...}}`. The extended report still says "No logistics run of this paper contains the ladder";
-   the article says instead that entry at caution speed into an unconfirmed segment is not priced. LEAD: the report's
-   sentences in 5.12, 6.1 and 7 need the same result when it is next revised.
+   values are `{{P2A-LLE-...}}`. Since B-138 (5 December 2026) the extended report carries the same result in its
+   sections 5.12, 6.1, 7 and 8, from the same file with the same checks (`paper/p2/phase6.py`, `lle()`); what remains
+   only in the article is the figure.
 2. **Three quotations from NASA documents taken from research notes 09 and 11**, which the report's notes (88, 110) do
    not cover: the lost-communication requirement of the EHP concept of operations ("execute all critical functions
    without communication with Earth", order of operations to be determined; note 09 section 4.1), the policy
@@ -81,8 +81,8 @@ Section numbers below are those of the extended report (`paper/p2/paper.html`).
    corridors" (note 09 sections 3.4 and 4.3, pages 30, 31 and 61 of the report), and the content of the abstract of
    Kim, Li and Wang (2025) as policy only: priority of passage, direction of mutual bypass, signals (note 11 section
    3). They are cited to the documents themselves (report entries 109, 2 and 3) together with a new entry,
-   `mbnotes2`, for the two notes; the entry is typed in `build_article.py` (EXTRA_REFS). If LEAD prefers, add it to
-   `paper/p2/NOTES.md` as entry 111 and cite it by number.
+   111 of `paper/p2/NOTES.md`, for the two notes (B-138; until then the entry was typed in `build_article.py` under
+   the key `mbnotes2`).
 3. **Figures.** The report has three; the article has thirteen, all drawn from results files by `figures.py`. Two
    show things the report gives only in words: the map of where the one-lane road and the conflicts are (Figure 2,
    from `ATC_roads_corridor.json`, `B117h_conflict_trace.json` and the road layer's own segment builder) and the
@@ -115,7 +115,7 @@ from the research notes it names; nothing was read anew for the article.
 | 5 | 85 | NASA. Lunar Mobility Drivers and Needs. Moon to Mars Architecture white paper, 2024 Architec ... | Moon Base note 02; read in full (the figure of more than 1,000 m is on page 1) |
 | 6 | 86 | NASA. Safe and Precise Landing at Lunar Sites. Moon to Mars Architecture white paper, 2023 A ... | Moon Base note 02; read (pages 2 and 4) |
 | 7 | 109 | NASA. Extravehicular Activity and Human Surface Mobility Program (EHP): Integrated Concept o ... | Moon Base note 03: a Word file without page numbers, searched by keyword and cited by section. The two statements on lost communication used in the article are from Moon Base note 09 (section 4.1), whose reader read the document end to end and re-checked 17 quotations by exact search |
-| 8 | mbnotes2 | NASA's Moon Base, research notes 09 and 11 (4 December 2026) | the research notes themselves (notes 09 and 11). NOT in the extended report's list: added for the article |
+| 8 | 111 | NASA's Moon Base, research notes 09 and 11 (4 December 2026) | the research notes themselves (notes 09 and 11). Entry 111 of the extended report's list since B-138 |
 | 9 | 88 | NASA's Moon Base, research notes 01 (NASA's Moon Base programme), 02 (the Moon to Mars archi ... | the research notes themselves (notes 01, 02 and 04) |
 | 10 | 1 | The Artemis Accords: Principles for Cooperation in the Civil Exploration and Use of the Moon ... | research note on traffic and safety (TAS), High |
 | 11 | 2 | G. Swiney, A. Hernandez. Lunar Landing and Operations Policy Analysis. NASA Office of Techno ... | research note on traffic and safety (TAS), High; for the article the quotations on safety zones, the blanket distance and transit corridors are from Moon Base note 09 (sections 3.4 and 4.3), whose reader read the report end to end and re-checked 22 quotations by exact search |

@@ -866,6 +866,34 @@ def b117_controls(r, V, check, h3, m3):
 # ---------------------------------------------------------------------------------------------------------
 # values
 # ---------------------------------------------------------------------------------------------------------
+def values_mb(V, check):
+    """Section 7.1 (B-138): the re-run on scenarios built from NASA's Moon Base numbers (E63, registered in
+    paper/atc/PREREG7.md [94] and reported in the companion paper [44]), quoted in one paragraph as the article of this
+    paper quotes it in its Limitations (paper/p1/article/build_article.py, the P1A-MB values; the same files and the
+    same checks). results/E63_moon_base.json, results/E63_runs.csv and, for this paper's own load, results/E40_runs.csv."""
+    path = os.path.join(RES, "E63_moon_base.json")
+    if not os.path.exists(path):
+        raise SystemExit("results/E63_moon_base.json (B-128) is missing: Section 7.1 quotes it")
+    e63 = json.load(open(path, encoding="utf-8"))
+    check(e63.get("complete") is True and not e63["missing_cells"], "the Moon Base results file is complete")
+    for i, pk in enumerate(("MB-1", "MB-2", "MB-3"), 1):
+        mi, mr = e63["pairs"][pk]["marketplace_minus_inhouse"], e63["pairs"][pk]["marketplace_minus_random"]
+        check(mi["hi"] < 0, f"on NASA's numbers the marketplace waits less than in-house fleets ({pk})")
+        check(mr["hi"] > 0, f"on NASA's numbers the marketplace is not faster than random allocation ({pk})")
+        V[f"P1-MB{i}-MR"] = (f"{h_(mr['diff'], 1, sign=True)} (95{NB}% interval {num(mr['lo'], 1, sign=True)} to "
+                             f"{num(mr['hi'], 1, sign=True)}{NB}h)")
+    seeds = {x["n"] for x in e63["cells"] if x["rule"] in ("marketplace", "random", "inhouse")}
+    check(len(seeds) == 1, "the Moon Base cells of the three rules have the same number of seeds")
+    V["P1-MB-SEEDS"] = num(max(seeds))
+    mbr = pd.read_csv(os.path.join(RES, "E63_runs.csv"), usecols=["pack", "rule", "utilisation"])
+    mbu = mbr[mbr["rule"].isin(["inhouse", "random", "pooled_greedy", "batched", "marketplace"])].groupby(["pack", "rule"])["utilisation"].mean()
+    check(float(mbu.max()) < 0.01, "the Moon Base fleets are idle more than 99 % of the year under every rule")
+    e40u = pd.read_csv(os.path.join(RES, "E40_runs.csv"), usecols=["load", "utilisation"]).groupby("load")["utilisation"].mean()
+    main_u = float(e40u.loc[LOAD_MAIN])
+    check(main_u > 10 * float(mbu.max()), "the vehicles of this paper's main load are busy over ten times as much of the year as on NASA's numbers")
+    V["P1-MB-UTIL-MAIN"] = sh(main_u, 0)
+
+
 def values(r: R, allow_pending: bool):
     V: Dict[str, str] = {}
     pending: List[str] = []
@@ -2065,6 +2093,7 @@ def values(r: R, allow_pending: bool):
     V["P1-FIG-H2-YEARS"] = fig_h2_years(r, yrs, vis, margin)
     V["P1-REFERENCES"] = references()
     T = {"pairs": table_pairs(r, holm), "e42": table_e42(r)}
+    values_mb(V, check)                      # Section 7.1: the re-run on NASA's numbers, quoted from the companion paper
     # --- Phase 6: the protocol, E53, E54, the propositions and the proved / tested / assumed table -----------
     p6, st6 = phase6_values(r, V, fill, check)
     e53 = phase6_e53(p6, st6, V, check)
@@ -2766,6 +2795,7 @@ def phase6_e53(p, st, V, check):
     v1_01 = p.e53_v01["h13"]["at_1hz_kbps_p95"]
     check(abs(dn["kbps_20_at_1hz"] - v1_01) < 0.1, "the design note's figure at 1 Hz is E53's with the v0.1 sizes, to the note's precision")
     check(v1 > v1_01, "the declaration in the heartbeat raises the load from v0.1 to v0.2")
+    V["P1-E53-V01-1HZ"] = kbps(v1_01)        # the load the companion paper quotes (version 0.1), Section 5.8
     side = ("on the predicted side of the threshold in both clauses" if sup else
             "above the threshold in its first clause: the earlier budget was too small" if v1 > nb else
             "on the predicted side in its first clause and not in its second")

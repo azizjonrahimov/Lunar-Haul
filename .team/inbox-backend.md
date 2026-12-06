@@ -1832,7 +1832,7 @@ E63 (one paragraph in Limitations, one sentence in the Conclusion), read from re
 Next for you after that: B-129 rest (the site file for E61 and E62: candidates by route distance, the berm table,
 the closure comparison in plain keys for a Landing Safety section) and B-130 (verification rows for E60 to E64, E69).
 
-## B-138 [IN PROGRESS, after B-130] The extended reports of P2 and P3 follow their articles (text through the builds, then the PDFs)
+## B-138 [DONE, after B-130] The extended reports of P2 and P3 follow their articles (text through the builds, then the PDFs)
 The articles of P1 to P3 gained results today that their extended reports do not carry, and P2's report still says
 something that is no longer true. Change the reports through `paper/p2/build_p2.py` and `paper/p3/build_p3.py` (values
 from the results files, a check for every direction), then rebuild each PDF once when memory allows.

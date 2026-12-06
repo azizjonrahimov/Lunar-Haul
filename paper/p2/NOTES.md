@@ -114,6 +114,7 @@ Low). Entries marked "to check" are to be checked against the publisher's record
 [108] NASA. *Moon to Mars (M2M) Lunar Surface Data Book*, M2M-30044, Baseline, NASA/TP-20250002845, 18 March 2025. NTRS 20250002845. Pages 40 to 46 and 49 to 51 of 93 read. https://ntrs.nasa.gov/citations/20250002845
 [109] NASA. *Extravehicular Activity and Human Surface Mobility Program (EHP): Integrated Concept of Operations (ConOps)*, EHP-10033 Revision D, NASA/TM-20260000972, March 2026. NTRS 20260000972. A Word file without page numbers, searched by keyword and cited by section; not read end to end. https://ntrs.nasa.gov/citations/20260000972
 [110] *NASA's Moon Base*, research notes 03 (the NASA Technical Reports Server and TechPort) and 05 (LuCCI, LunaNet and ICSIS against the Lunar Rover Interaction Protocol), research_notes/Moon Base/ in the repository, 4 December 2026: what was read with quotations and pages, the searches made and what could not be obtained.
+[111] *NASA's Moon Base*, research notes 09 (the NASA Technical Reports Server, completed: the rules NASA has written down) and 11 (the literature in depth), 4 December 2026: `research_notes/Moon Base/` in the repository at github.com/azizjonrahimov/Lunar-Haul; each note gives what was read with quotations and pages, and what could not be obtained.
 
 ## Reference statistics (draft 0)
 

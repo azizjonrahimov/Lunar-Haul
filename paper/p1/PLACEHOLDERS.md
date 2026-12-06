@@ -193,6 +193,8 @@ types.
 | P1-E53-PER-ROVER-1HZ, P1-E53-PER-ROVER-1HZ-BPS, P1-E53-PER-ROVER-01HZ, P1-E53-PER-ROVER-10HZ | load per rover, auth on | E53 `per_rover_kbps` | kbit/s; B/s 1 dp |
 | P1-E53-H13-SENTENCE | H13 as pre-registered, with the verdict | E53 `h13` and the fleet rows | composed |
 | P1-E53-AUTH-SENTENCE | the same link without authentication | E53 fleet rows, auth off | composed |
+| P1-E53-V01-1HZ | the busiest link of 20 rovers at 1 Hz with the sizes of protocol version 0.1, the figure the companion paper quotes (B-138) | E53 `h13.at_1hz_kbps_p95` (the v0.1 block of `results/E53_bitrate.json`) | kbit/s 2 dp; checked: the v0.2 load is above it |
+| P1-MB-SEEDS, P1-MB1-MR, P1-MB2-MR, P1-MB3-MR, P1-MB-UTIL-MAIN | Section 7.1 (B-138): the re-run on NASA's Moon Base numbers, quoted from the companion paper as in the article's Limitations | `results/E63_moon_base.json` `pairs.{pack}.marketplace_minus_random` (`diff`, `lo`, `hi`) and `cells[].n`; `results/E63_runs.csv` `utilisation`; `results/E40_runs.csv` `utilisation` at the main load | hours 1 dp with the 95 % interval; integer; share 0 dp; checked: the file is complete, the marketplace is below in-house fleets on every pack (interval below zero), the interval against random allocation reaches above zero on every pack, the Moon Base fleets are idle more than 99 % of the year, this paper's main load is busy over ten times as much |
 | P1-E53-AIRTIME-SENTENCE | load as airtime, scheduled, random access, relayed once | E53 `h13`, `eta` | composed |
 | P1-E53-NMAX-SENTENCE | fleet at which the scheduled 16 kbit/s channel is full | floor(eta x channel / per-rover load); fleet rows | composed |
 | P1-E53-10HZ-SENTENCE | five rovers at 10 Hz; the broadband channel at 80 | E53 fleet rows | composed |

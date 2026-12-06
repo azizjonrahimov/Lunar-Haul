@@ -2603,6 +2603,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
             ["Range and direction of the Moon or Earth from one image of its limb, against the kernels of the Artemis&nbsp;II flyby; the Earth-link azimuth and elevation "
              "against the SPICE toolkit", T + " on real data",
              b97_basis() + "; a crewed flyby's navigation camera, not rover data, and not a test of a rover's terrain fix or of the terrain mask", "Section 5.13"],
+            values_mb(V, check),     # the re-run on NASA's numbers (Section 5.15), tested
             # assumed
             ["The factor from the laptop to the flight processor", A, "Reported with its range; a flight implementation could differ by more", "Sections 5.1, 7"],
             ["The radio: 2.4&nbsp;GHz, transmit powers, antenna heights and gains, noise figure, margin, 5&nbsp;km range, hop latency, message loss", A,
@@ -2905,6 +2906,182 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
 # ---------------------------------------------------------------------------------------------------------
 # values
 # ---------------------------------------------------------------------------------------------------------
+def values_mb(V, check):
+    """Section 5.15, On NASA's numbers (B-138): the re-run registered in paper/atc/PREREG7.md, sections 13 to 15, as the
+    article of this paper reports it (paper/p3/article/build_article.py, the P3A-MB values; the same files and the same
+    checks). results/E63_moon_base.json and E63_runs.csv (six allocation rules on three scenarios built from NASA's 2026
+    numbers), results/E64_fleet_sizing.json (number and payload of the haulers) and
+    results/E63b_marketplace_ablations.json (the marketplace with one part switched off: a description made after the
+    results). Every sentence of the section that asserts a direction has a check here."""
+    def path(name):
+        p = os.path.join(RES, name)
+        _need(p, f"results/{name} (B-128)")
+        return p
+
+    def jl(name):
+        return json.load(open(path(name), encoding="utf-8"))
+
+    e63, e64 = jl("E63_moon_base.json"), jl("E64_fleet_sizing.json")
+    check(e63.get("complete") is True and e64.get("complete") is True and not e63["missing_cells"] and not e64["missing_cells"],
+          "the two Moon Base results files are complete")
+    PACKS = ("MB-1", "MB-2", "MB-3")
+    FIVE = ("inhouse", "random", "pooled_greedy", "batched", "marketplace")
+
+    def c63(pack, rule):
+        g = [x for x in e63["cells"] if x["pack"] == pack and x["rule"] == rule]
+        if len(g) != 1:
+            raise SystemExit(f"E63 cell {pack} {rule}: {len(g)} rows")
+        return g[0]
+
+    def hci(x, nd=1, sign=True):
+        return f"{unit(x['diff'], 'h', nd, sign=sign)} {ci(x['lo'], x['hi'], nd)}"
+
+    # the scenarios: the year of each pack and its cargo a year, as the pack files state them
+    tonnes = []
+    for pk, year in zip(PACKS, (2028, 2031, 2035)):
+        mb = json.load(open(os.path.join(ROOT, "data", "scenarios", f"{pk}.json"), encoding="utf-8"))["mb"]
+        check(mb["pack"] == pk and mb["year"] == year, f"the scenario {pk} is the year {year}")
+        tonnes.append(mb["values"]["cargo_kg_per_year"]["value"] / 1000.0)
+    check(all(abs(a - b) < 0.005 * b for a, b in zip(tonnes, (1.33, 15.0, 37.5))),
+          "the three scenarios carry 1.33, 15 and 37.5 t of cargo a year")
+    check({x["rule"] for x in e63["cells"]} == set(FIVE) | {"bound"}, "E63 compares six allocation rules")
+
+    mr = {pk: e63["pairs"][pk]["marketplace_minus_random"] for pk in PACKS}
+    for i, pk in enumerate(PACKS, 1):
+        V[f"P3-MB{i}-MR"] = hci(mr[pk])
+        ud = {q: c63(pk, q)["urgent_delay_cens_h"]["mean"] for q in FIVE}
+        check(ud["inhouse"] > max(v for q, v in ud.items() if q != "inhouse"),
+              f"in-house fleets keep urgent cargo waiting longest of the five rules ({pk})")
+        for q in ("pooled_greedy", "batched"):
+            check(ud[q] < ud["marketplace"] + 0.15, f"{q} is level with or ahead of the marketplace ({pk})")
+    check(mr["MB-1"]["lo"] > 0 and mr["MB-3"]["lo"] > 0 and mr["MB-2"]["lo"] < 0 < mr["MB-2"]["hi"],
+          "on NASA's numbers the marketplace is slower than random allocation in the first and third packs and level in the second")
+    V["P3-MB-SEEDS"] = cnt(c63("MB-1", "marketplace")["n"])
+    n_seeds = c63("MB-1", "marketplace")["n"]
+    check(all(x["n"] == n_seeds for x in e63["cells"]) and all(x["runs"] == n_seeds for x in e64["cells"]),
+          "every cell of E63 and E64 has the same number of seeds")
+    runs = pd.read_csv(path("E63_runs.csv"))
+    five = runs[runs["rule"].isin(FIVE)]
+    check(float(five.groupby(["pack", "rule"])["utilisation"].mean().max()) < 0.01,
+          "the fleets are idle more than 99 % of the year under every rule on every pack")
+    jobs = five[five["rule"].isin(["random", "marketplace"])].groupby(["pack", "rule"])["jobs"].mean()
+    V["P3-MB-JOBS"] = f"{num(jobs.min(), 0)} to {num(jobs.max(), 0)}"
+    veh = five.groupby("pack")["vehicles"].mean()
+    V["P3-MB-VEHICLES"] = f"{words(veh.min())} to {words(veh.max())}"
+    ui = runs.groupby("pack")["urgent_items"].mean()
+    V["P3-MB-URGENT"] = f"{num(ui.min(), 1)} to {num(ui.max(), 1)}"
+    other_way = []
+    for i, pk in ((1, "MB-1"), (3, "MB-3")):
+        a_ = runs[(runs["pack"] == pk) & (runs["rule"] == "marketplace")].set_index("seed")
+        b_ = runs[(runs["pack"] == pk) & (runs["rule"] == "random")].set_index("seed")
+        dd_ = a_["urgent_delay_cens_h"] - b_["urgent_delay_cens_h"]
+        check(abs(float(dd_.mean()) - mr[pk]["diff"]) < 1e-6, f"the per-seed rows reproduce the paired difference ({pk})")
+        check(float(dd_.max()) > 5 * abs(float(dd_.min())), f"the marketplace's excess comes from a few seeds ({pk})")
+        check(float(a_["jobs"].mean()) < float(b_["jobs"].mean()), f"the marketplace runs fewer jobs than random allocation ({pk})")
+        other_way.append(abs(float(dd_.min())))
+        if i == 1:
+            V["P3-MB1-SLOWER"], V["P3-MB1-FASTER"] = cnt((dd_ > 0).sum()), cnt((dd_ < 0).sum())
+            V["P3-MB1-EXCESS-MAX"] = unit(float(dd_.max()), "h", 0)
+            V["P3-MB1-JOBS-FEWER"] = num(float(b_["jobs"].mean() - a_["jobs"].mean()), 1)
+    V["P3-MB-OTHER-WAY"] = unit(max(other_way), "h", 1)
+
+    # the registered expectation on sharing (H20)
+    h20 = e63["hypotheses"]["H20"]
+    check(h20["verdict"] == "partly" and h20["by_pack"]["MB-2"]["supported"] and h20["by_pack"]["MB-3"]["supported"] and not h20["by_pack"]["MB-1"]["supported"],
+          "the sharing expectation on NASA's numbers is partly supported: in the second and third packs, not the equality clause of the first")
+    for i, pk in ((2, "MB-2"), (3, "MB-3")):
+        x = e63["pairs"][pk]["marketplace_minus_inhouse"]
+        check(x["hi"] < 0, f"the marketplace is below in-house fleets ({pk})")
+        V[f"P3-MB{i}-MI"] = hci(x, 1 if pk == "MB-3" else 2, sign=False)
+    b1 = h20["by_pack"]["MB-1"]
+    check(b1["ci90_ratio"][1] < -0.10, "in the first pack the marketplace is more than 10 % below in-house fleets")
+    V["P3-MB1-RATIO"] = pc(-b1["ratio"], 0)
+    V["P3-MB1-RATIO-CI"] = f"{num(-100 * b1['ci90_ratio'][1], 0)} to {num(-100 * b1['ci90_ratio'][0], 0)}{PCT}"
+    ih3, mk3 = c63("MB-3", "inhouse"), c63("MB-3", "marketplace")
+    check(ih3["urgent_delay_h"]["mean"] < ih3["urgent_delay_cens_h"]["mean"] and ih3["urgent_undelivered"]["mean"] > 0 and mk3["urgent_undelivered"]["mean"] == 0,
+          "in the third pack the in-house delay is widened by urgent items never delivered")
+    V["P3-MB3-INHOUSE-DELIVERED"], V["P3-MB3-MARKET-DELIVERED"] = unit(ih3["urgent_delay_h"]["mean"], "h", 1), unit(mk3["urgent_delay_h"]["mean"], "h", 1)
+    for pk in PACKS:
+        check(e63["radio_layer_description"]["by_pack"][pk]["auction_minus_owners_alone"]["hi"] < 0,
+              f"in the described radio-layer pair the auction is below owners alone ({pk})")
+
+    # the registered expectation on NASA's rover count (H21) and the smallest fleet
+    h21 = e64["hypotheses"]["H21"]
+    check(h21["verdict"] == "supported" and h21["second_reading"]["verdict"] == "supported" and h21["second_reading"]["by_payload"]["1500"] is False,
+          "the rover-count expectation is supported under both readings, and four haulers of 1,500 kg fail the second")
+    s2 = h21["cells"]["2000"]["backlog_slope_kg_day"]
+    check(s2["lo"] <= 0 <= s2["hi"] and h21["cells"]["2000"]["set_aside_share"]["mean"] == 0, "four haulers of 2,000 kg keep up and set nothing aside")
+    V["P3-MB-H21-SLOPE"] = f"{unit(s2['mean'], 'kg', 2, sign=True)} a day {ci(s2['lo'], s2['hi'], 2)}"
+    s15 = h21["cells"]["1500"]
+    check(s15["backlog_slope_kg_day"]["lo"] <= 0 <= s15["backlog_slope_kg_day"]["hi"] and s15["backlog_all_slope_kg_day"]["lo"] > 0,
+          "four haulers of 1,500 kg pass the rule as written and fail it with the set-aside cargo counted")
+    check(0.30 < s15["set_aside_share"]["mean"] < 0.36, "four haulers of 1,500 kg leave about a third of the third phase's cargo standing")
+    V["P3-MB-H21-1500-SETASIDE"] = pc(s15["set_aside_share"]["mean"], 0)
+    V["P3-MB-H21-1500-GROW"] = (f"{unit(s15['backlog_all_slope_kg_day']['mean'], 'kg', 1)} a day "
+                                f"{ci(s15['backlog_all_slope_kg_day']['lo'], s15['backlog_all_slope_kg_day']['hi'], 1)}")
+    tabl = e64["smallest_fleet_that_keeps_up_and_lifts_everything"]
+
+    def c64(pack, payload, n):
+        g = [x for x in e64["cells"] if x["pack"] == pack and x["payload_kg"] == payload and x["n"] == n]
+        if len(g) != 1:
+            raise SystemExit(f"E64 cell {pack} {payload} {n}: {len(g)} rows")
+        return g[0]
+
+    n_max = max(x["n"] for x in e64["cells"])
+    V["P3-MB-NMAX"] = words(n_max)
+    check(all(v == 1 for pk in PACKS for v in e64["smallest_fleet_that_keeps_up"][pk].values()),
+          "by the backlog rule alone one hauler of any payload keeps up on every pack")
+    # the sentence of Section 5.15 that gives the smallest fleets is written for exactly this table
+    check(tabl == {"MB-1": {"800": 1, "1500": 1, "2000": 1, "3000": 1, "4000": 1},
+                   "MB-2": {"800": None, "1500": 2, "2000": 1, "3000": 1, "4000": 1},
+                   "MB-3": {"800": None, "1500": None, "2000": 2, "3000": 2, "4000": 1}},
+          "the smallest fleets that keep up and lift everything are those the sentence of Section 5.15 names")
+    for key, pk, pl in (("P3-MB2-800-SETASIDE", "MB-2", 800), ("P3-MB3-800-SETASIDE", "MB-3", 800), ("P3-MB3-1500-SETASIDE", "MB-3", 1500)):
+        share = c64(pk, pl, n_max)["set_aside_share"]["mean"]
+        check(share > 0.2, f"haulers of {pl} kg set aside a large share of the cargo ({pk})")
+        V[key] = pc(share, 0)
+    V["P3-MB3-NEED"] = words(tabl["MB-3"]["2000"])
+    check("four haulers of 2,000 kg" in h21["rule"], "the registered expectation is on NASA's four haulers of 2,000 kg, twice the two that the third phase needs")
+    d3 = {n_: c64("MB-3", 2000, n_)["urgent_delay_cens_h"]["mean"] for n_ in (2, 4, 8)}
+    check(d3[2] > d3[4] > d3[8], "more haulers shorten the urgent delay")
+    check(c64("MB-3", 2000, 1)["set_aside_share"]["mean"] > 0.2, "one hauler of 2,000 kg sets aside part of the third pack's cargo")
+    for n_ in (2, 4, 8):
+        V[f"P3-MB3-DELAY-{n_}"] = unit(d3[n_], "h", 0)
+
+    # the marketplace with one part switched off (a description made after the results; PREREG7 section 15.2)
+    abl = jl("E63b_marketplace_ablations.json")
+    check(abl.get("complete") is True and not abl["missing_cells"], "the ablations file is complete")
+    parts_ = sorted({x["rule"] for x in abl["cells"]} - {"marketplace"})
+    V["P3-MB-ABL-N"] = words(len(parts_))
+
+    def cab(pack, rule):
+        g = [x for x in abl["cells"] if x["pack"] == pack and x["rule"] == rule]
+        if len(g) != 1:
+            raise SystemExit(f"E63b cell {pack} {rule}: {len(g)} rows")
+        return g[0]
+
+    ant = cab("MB-1", "marketplace_no_anticipate")["minus_full_marketplace"]["urgent_delay_cens_h"]
+    gap1 = mr["MB-1"]["diff"]
+    check(abs(cab("MB-1", "marketplace")["minus_random"]["urgent_delay_cens_h"]["diff"] - gap1) < 1e-9, "the ablations start from the same marketplace run as the comparison")
+    check(ant["hi"] < 0 and 0.2 < -ant["diff"] / gap1 < 0.33, "without anticipation about a quarter of the first phase's gap to random allocation closes")
+    V["P3-MB-ABL-ANT-SHARE"] = pc(-ant["diff"] / gap1, 0)
+    others = [abs(cab("MB-1", q)["minus_full_marketplace"]["urgent_delay_cens_h"]["diff"]) for q in parts_ if q != "marketplace_no_anticipate"]
+    check(max(others) < 0.1, "no other part of the marketplace changes the first phase's urgent delay")
+    V["P3-MB-ABL-OTHERS-MAX"] = unit(max(others), "h", 2)
+    check(all(cab(pk, q)["minus_random"]["urgent_delay_cens_h"]["diff"] > 0 for pk in ("MB-1", "MB-3") for q in parts_),
+          "with any one part off the marketplace's mean urgent delay stays above that of random allocation in the first and third phases")
+    im = abl["item_masses"]["MB-3"]
+    check(im["one_vehicle_lifts_kg"] == 2000 and im["last_item_of_a_landing"]["above_one_vehicle"] > 0, "a few pallets of the third phase are above 2,000 kg")
+    V["P3-MB-PALLETS-HEAVY"] = f"{cnt(im['last_item_of_a_landing']['above_one_vehicle'])} of {cnt(im['last_item_of_a_landing']['items'])}"
+    V["P3-MB-PALLET-MAX"] = unit(im["last_item_of_a_landing"]["max_kg"], "kg")
+    # the row of Table 18
+    return ["On NASA's Moon Base numbers the marketplace is faster than random allocation; sharing beats in-house fleets; NASA's four "
+            "haulers keep up in the third phase", "Tested",
+            f"E63 and E64, {V['P3-MB-SEEDS']} seeds a cell, with perfect information and no radio, closures or darkness rule. The first is "
+            "not so: random allocation was level or faster (registered as reported, not tested). The second is partly supported, the "
+            "third supported", "Section 5.15"]
+
+
 def values(r: R, allow_pending: bool):
     V: Dict[str, str] = {}
     pending: List[str] = []
@@ -4427,6 +4604,7 @@ def values(r: R, allow_pending: bool):
             "; ".join(f"the cell {html.escape(s['label'])} has {cnt(s['have'])} of {cnt(s['n'])} seeds" for s in short).capitalize() + "."
     fill("P3-E46-STATUS-SENTENCE", e46_status, "E46")
 
+    values_mb(V, check)                      # Section 5.15, On NASA's numbers (E63, E64, E63b); its row of Table 18 is added in table_pta
     T6 = values_p6(r, V, fill, check, fill_await, landed)
     V["P3-REFERENCES"] = references()
     T = {"vehicles": table_vehicles(r, in_fleet)}

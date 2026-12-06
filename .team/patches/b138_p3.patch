@@ -1,0 +1,291 @@
+diff --git a/paper/p3/PLACEHOLDERS.md b/paper/p3/PLACEHOLDERS.md
+index 247da3c..fe61925 100644
+--- a/paper/p3/PLACEHOLDERS.md
++++ b/paper/p3/PLACEHOLDERS.md
+@@ -343,3 +343,23 @@ All three are control runs made after the results, not pre-registered, simulatio
+ | P3-E46-VOT-SENTENCE (5.6), P3-E46-VOT-LIMIT (7), P3-E46-VOT-DISC (6), P3-E46-VOT-SHORT (Table 18, H5 row); also a clause of P3-E46-MONEY-SENTENCE (3.9) | E46V = `results/E46_vot_sweep.json`: `levels`, `vot_usd_per_h_x1`, `check.x1_pooled_seed1_equals_stored_part`, `check.x1_clause3_reproduces_E46_fit`, `clause3.x{level}.{split}` (`min_lower`, `min_upper`, `supported`, `all_lower_bounds_above_0`, `efficiency_loss_vs_oracle_pct_mean`, `rows` with `coalition`, `owner`, `lo`, `hi`, `n`), `supported_at_every_level` | the x1 value of time is the scenario's; the file's own two checks are true; at x1 the clause-3 bounds equal `E46_fit.json` `H5.{split}.clause3` and the efficiency loss equals `E46_cells.csv` (rule none); every level has E46's coalitions and seed count; the smallest bounds are those of the rows and the flags follow from them; every lower bound above zero; the smallest lower bound is A and B in AB at every level; it rises with the level; the efficiency loss is largest at x5. "below zero" factors are composed from the signs. |
+ | P3-E51-M4-SENTENCE (5.9) | E51M4 = `results/E51_clocks_m4.json`: `mult`, `seeds`, `note_b117j3`, `constants`, `h11` (`rule`, `intervals_meeting_both`, `supported`), `reservations_per_seed_mean`, crystal lunar `rows` (`conflicts_guard_0.1`, `seeds_with_conflict_guard_0.1`, `one_way_m_p95`, `conflict_pairs_checked`) | mult 4; seeds inside E51's and E50's four-times seeds; the note states the perfect runs reproduce E50's 4x cells; constants and H11's rule equal E51's; H11's intervals recomputed by the rule equal the file's and equal today's fleet's. Also used in Table 18's E51 row (seed count). `E51b_clocks_m4.json` is not printed. |
+ | (no new key) P3-H9-VERDICT-SENTENCE (5.8), P3-LIMIT-NEAR-SENTENCE (7) | E50C = `results/E50_coverage_sweep.json`: `seeds`, `code`, `e50_cells_reproduced`, `sweep.{point}.by_beacons.{0,1,2+}` (`p95_m_mean`, `seeds_p95_within_5m`), `near_p95_m_mean` | as P2's `cov()`: E50's seeds, code of `E50_near_base.json`, the default point named by the model's defaults equals reading (a) and holds in every seed; four inputs; no point holds with one beacon or none; the budget is 5 m; the long-range error holds in every seed at 1 m and none at 10 m; the ultra-wideband error moves the percentile under 5 %. The six-seed sweep of `E50_near_base.json` is now printed only for the registered-wording values, which the new sweep does not report, and is labelled "an earlier sweep on six seeds". |
++
++## Section 5.15, On NASA's numbers (B-138, 5 December 2026)
++
++Filled by `values_mb` in `build_p3.py`, from the files the article of this paper reads for its section on NASA's
++numbers (`paper/p3/article/build_article.py`, the P3A-MB values), with the same checks. E63 = `results/E63_moon_base.json`,
++RUNS = `results/E63_runs.csv`, E64 = `results/E64_fleet_sizing.json`, E63B = `results/E63b_marketplace_ablations.json`.
++The row of Table 18 on NASA's numbers is returned by the same function. The build stops if a check fails.
++
++| Placeholder | Source | Checks |
++|---|---|---|
++| P3-MB-SEEDS | E63 `cells` (MB-1, marketplace) `n` | every cell of E63 and E64 has that number of seeds; both files are complete |
++| P3-MB1-MR, P3-MB2-MR, P3-MB3-MR | E63 `pairs.{pack}.marketplace_minus_random` (`diff`, `lo`, `hi`), hours, paired by seed | the intervals of MB-1 and MB-3 lie above zero and that of MB-2 includes zero; in-house fleets have the longest urgent delay of the five rules on every pack; the two other pooled rules are within 0.15 h of the marketplace or ahead of it |
++| P3-MB-JOBS, P3-MB-VEHICLES, P3-MB-URGENT | RUNS: `jobs` (random and marketplace), `vehicles`, `urgent_items`, means by pack, smallest to largest | `utilisation` is under 1 % under every rule on every pack |
++| P3-MB1-SLOWER, P3-MB1-FASTER, P3-MB1-EXCESS-MAX, P3-MB1-JOBS-FEWER, P3-MB-OTHER-WAY | RUNS: `urgent_delay_cens_h` and `jobs` of the marketplace less random allocation, by seed (MB-1; the last key the larger of MB-1 and MB-3) | the rows reproduce E63's paired difference; the largest excess is more than five times the largest difference the other way; the marketplace runs fewer jobs (MB-1 and MB-3) |
++| P3-MB-ABL-N, P3-MB-ABL-ANT-SHARE, P3-MB-ABL-OTHERS-MAX | E63B `cells` (`minus_full_marketplace`, `minus_random`, `urgent_delay_cens_h`) | a description made after the results; the file is complete and starts from E63's marketplace run; without anticipation the interval is below zero and 20 to 33 % of the gap closes; no other part moves the delay by 0.1 h; with any part off the mean stays above random allocation in MB-1 and MB-3 |
++| P3-MB2-MI, P3-MB3-MI, P3-MB1-RATIO, P3-MB1-RATIO-CI, P3-MB3-INHOUSE-DELIVERED, P3-MB3-MARKET-DELIVERED | E63 `pairs.{pack}.marketplace_minus_inhouse`; `hypotheses.H20` (`verdict`, `by_pack`); `cells` (MB-3) `urgent_delay_h` | H20 is "partly": supported in MB-2 and MB-3, not the equality clause of MB-1, where the 90 % interval of the ratio lies below 10 % under; in MB-3 in-house fleets leave urgent items undelivered and the marketplace none; the described auction is below owners alone on all three packs |
++| P3-MB-H21-SLOPE, P3-MB-H21-1500-SETASIDE, P3-MB-H21-1500-GROW | E64 `hypotheses.H21` (`cells.2000`, `cells.1500`, `second_reading`) | H21 supported under both readings; four haulers of 2,000 kg set nothing aside and their slope interval includes zero; four of 1,500 kg pass the rule as written, fail with the set-aside cargo counted and leave 30 to 36 % of the cargo |
++| P3-MB-NMAX, P3-MB3-NEED, P3-MB2-800-SETASIDE, P3-MB3-800-SETASIDE, P3-MB3-1500-SETASIDE, P3-MB3-DELAY-2, P3-MB3-DELAY-4, P3-MB3-DELAY-8 | E64 `smallest_fleet_that_keeps_up_and_lifts_everything`, `smallest_fleet_that_keeps_up`, `cells` (`set_aside_share`, `urgent_delay_cens_h`) | the table of smallest fleets is exactly the one the sentence of Section 5.15 names (the sentence is fixed text); by the backlog alone one hauler passes everywhere; the delay falls from two to four to eight haulers |
++| P3-MB-PALLETS-HEAVY, P3-MB-PALLET-MAX | E63B `item_masses.MB-3.last_item_of_a_landing` | one vehicle lifts 2,000 kg and some pallets are above it |
++| (fixed text) 1.33, 15 and 37.5 t a year; 2028, 2031, 2035 | `data/scenarios/MB-1.json` to `MB-3.json`, `mb` (`pack`, `year`, `values.cargo_kg_per_year.value`) | the files' years are the printed ones and their cargo a year is within 0.5 % of the printed tonnes |
+diff --git a/paper/p3/build_p3.py b/paper/p3/build_p3.py
+index 61880e4..ac652a1 100644
+--- a/paper/p3/build_p3.py
++++ b/paper/p3/build_p3.py
+@@ -2603,6 +2603,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
+             ["Range and direction of the Moon or Earth from one image of its limb, against the kernels of the Artemis&nbsp;II flyby; the Earth-link azimuth and elevation "
+              "against the SPICE toolkit", T + " on real data",
+              b97_basis() + "; a crewed flyby's navigation camera, not rover data, and not a test of a rover's terrain fix or of the terrain mask", "Section 5.13"],
++            values_mb(V, check),     # the re-run on NASA's numbers (Section 5.15), tested
+             # assumed
+             ["The factor from the laptop to the flight processor", A, "Reported with its range; a flight implementation could differ by more", "Sections 5.1, 7"],
+             ["The radio: 2.4&nbsp;GHz, transmit powers, antenna heights and gains, noise figure, margin, 5&nbsp;km range, hop latency, message loss", A,
+@@ -2905,6 +2906,182 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
+ # ---------------------------------------------------------------------------------------------------------
+ # values
+ # ---------------------------------------------------------------------------------------------------------
++def values_mb(V, check):
++    """Section 5.15, On NASA's numbers (B-138): the re-run registered in paper/atc/PREREG7.md, sections 13 to 15, as the
++    article of this paper reports it (paper/p3/article/build_article.py, the P3A-MB values; the same files and the same
++    checks). results/E63_moon_base.json and E63_runs.csv (six allocation rules on three scenarios built from NASA's 2026
++    numbers), results/E64_fleet_sizing.json (number and payload of the haulers) and
++    results/E63b_marketplace_ablations.json (the marketplace with one part switched off: a description made after the
++    results). Every sentence of the section that asserts a direction has a check here."""
++    def path(name):
++        p = os.path.join(RES, name)
++        _need(p, f"results/{name} (B-128)")
++        return p
++
++    def jl(name):
++        return json.load(open(path(name), encoding="utf-8"))
++
++    e63, e64 = jl("E63_moon_base.json"), jl("E64_fleet_sizing.json")
++    check(e63.get("complete") is True and e64.get("complete") is True and not e63["missing_cells"] and not e64["missing_cells"],
++          "the two Moon Base results files are complete")
++    PACKS = ("MB-1", "MB-2", "MB-3")
++    FIVE = ("inhouse", "random", "pooled_greedy", "batched", "marketplace")
++
++    def c63(pack, rule):
++        g = [x for x in e63["cells"] if x["pack"] == pack and x["rule"] == rule]
++        if len(g) != 1:
++            raise SystemExit(f"E63 cell {pack} {rule}: {len(g)} rows")
++        return g[0]
++
++    def hci(x, nd=1, sign=True):
++        return f"{unit(x['diff'], 'h', nd, sign=sign)} {ci(x['lo'], x['hi'], nd)}"
++
++    # the scenarios: the year of each pack and its cargo a year, as the pack files state them
++    tonnes = []
++    for pk, year in zip(PACKS, (2028, 2031, 2035)):
++        mb = json.load(open(os.path.join(ROOT, "data", "scenarios", f"{pk}.json"), encoding="utf-8"))["mb"]
++        check(mb["pack"] == pk and mb["year"] == year, f"the scenario {pk} is the year {year}")
++        tonnes.append(mb["values"]["cargo_kg_per_year"]["value"] / 1000.0)
++    check(all(abs(a - b) < 0.005 * b for a, b in zip(tonnes, (1.33, 15.0, 37.5))),
++          "the three scenarios carry 1.33, 15 and 37.5 t of cargo a year")
++    check({x["rule"] for x in e63["cells"]} == set(FIVE) | {"bound"}, "E63 compares six allocation rules")
++
++    mr = {pk: e63["pairs"][pk]["marketplace_minus_random"] for pk in PACKS}
++    for i, pk in enumerate(PACKS, 1):
++        V[f"P3-MB{i}-MR"] = hci(mr[pk])
++        ud = {q: c63(pk, q)["urgent_delay_cens_h"]["mean"] for q in FIVE}
++        check(ud["inhouse"] > max(v for q, v in ud.items() if q != "inhouse"),
++              f"in-house fleets keep urgent cargo waiting longest of the five rules ({pk})")
++        for q in ("pooled_greedy", "batched"):
++            check(ud[q] < ud["marketplace"] + 0.15, f"{q} is level with or ahead of the marketplace ({pk})")
++    check(mr["MB-1"]["lo"] > 0 and mr["MB-3"]["lo"] > 0 and mr["MB-2"]["lo"] < 0 < mr["MB-2"]["hi"],
++          "on NASA's numbers the marketplace is slower than random allocation in the first and third packs and level in the second")
++    V["P3-MB-SEEDS"] = cnt(c63("MB-1", "marketplace")["n"])
++    n_seeds = c63("MB-1", "marketplace")["n"]
++    check(all(x["n"] == n_seeds for x in e63["cells"]) and all(x["runs"] == n_seeds for x in e64["cells"]),
++          "every cell of E63 and E64 has the same number of seeds")
++    runs = pd.read_csv(path("E63_runs.csv"))
++    five = runs[runs["rule"].isin(FIVE)]
++    check(float(five.groupby(["pack", "rule"])["utilisation"].mean().max()) < 0.01,
++          "the fleets are idle more than 99 % of the year under every rule on every pack")
++    jobs = five[five["rule"].isin(["random", "marketplace"])].groupby(["pack", "rule"])["jobs"].mean()
++    V["P3-MB-JOBS"] = f"{num(jobs.min(), 0)} to {num(jobs.max(), 0)}"
++    veh = five.groupby("pack")["vehicles"].mean()
++    V["P3-MB-VEHICLES"] = f"{words(veh.min())} to {words(veh.max())}"
++    ui = runs.groupby("pack")["urgent_items"].mean()
++    V["P3-MB-URGENT"] = f"{num(ui.min(), 1)} to {num(ui.max(), 1)}"
++    other_way = []
++    for i, pk in ((1, "MB-1"), (3, "MB-3")):
++        a_ = runs[(runs["pack"] == pk) & (runs["rule"] == "marketplace")].set_index("seed")
++        b_ = runs[(runs["pack"] == pk) & (runs["rule"] == "random")].set_index("seed")
++        dd_ = a_["urgent_delay_cens_h"] - b_["urgent_delay_cens_h"]
++        check(abs(float(dd_.mean()) - mr[pk]["diff"]) < 1e-6, f"the per-seed rows reproduce the paired difference ({pk})")
++        check(float(dd_.max()) > 5 * abs(float(dd_.min())), f"the marketplace's excess comes from a few seeds ({pk})")
++        check(float(a_["jobs"].mean()) < float(b_["jobs"].mean()), f"the marketplace runs fewer jobs than random allocation ({pk})")
++        other_way.append(abs(float(dd_.min())))
++        if i == 1:
++            V["P3-MB1-SLOWER"], V["P3-MB1-FASTER"] = cnt((dd_ > 0).sum()), cnt((dd_ < 0).sum())
++            V["P3-MB1-EXCESS-MAX"] = unit(float(dd_.max()), "h", 0)
++            V["P3-MB1-JOBS-FEWER"] = num(float(b_["jobs"].mean() - a_["jobs"].mean()), 1)
++    V["P3-MB-OTHER-WAY"] = unit(max(other_way), "h", 1)
++
++    # the registered expectation on sharing (H20)
++    h20 = e63["hypotheses"]["H20"]
++    check(h20["verdict"] == "partly" and h20["by_pack"]["MB-2"]["supported"] and h20["by_pack"]["MB-3"]["supported"] and not h20["by_pack"]["MB-1"]["supported"],
++          "the sharing expectation on NASA's numbers is partly supported: in the second and third packs, not the equality clause of the first")
++    for i, pk in ((2, "MB-2"), (3, "MB-3")):
++        x = e63["pairs"][pk]["marketplace_minus_inhouse"]
++        check(x["hi"] < 0, f"the marketplace is below in-house fleets ({pk})")
++        V[f"P3-MB{i}-MI"] = hci(x, 1 if pk == "MB-3" else 2, sign=False)
++    b1 = h20["by_pack"]["MB-1"]
++    check(b1["ci90_ratio"][1] < -0.10, "in the first pack the marketplace is more than 10 % below in-house fleets")
++    V["P3-MB1-RATIO"] = pc(-b1["ratio"], 0)
++    V["P3-MB1-RATIO-CI"] = f"{num(-100 * b1['ci90_ratio'][1], 0)} to {num(-100 * b1['ci90_ratio'][0], 0)}{PCT}"
++    ih3, mk3 = c63("MB-3", "inhouse"), c63("MB-3", "marketplace")
++    check(ih3["urgent_delay_h"]["mean"] < ih3["urgent_delay_cens_h"]["mean"] and ih3["urgent_undelivered"]["mean"] > 0 and mk3["urgent_undelivered"]["mean"] == 0,
++          "in the third pack the in-house delay is widened by urgent items never delivered")
++    V["P3-MB3-INHOUSE-DELIVERED"], V["P3-MB3-MARKET-DELIVERED"] = unit(ih3["urgent_delay_h"]["mean"], "h", 1), unit(mk3["urgent_delay_h"]["mean"], "h", 1)
++    for pk in PACKS:
++        check(e63["radio_layer_description"]["by_pack"][pk]["auction_minus_owners_alone"]["hi"] < 0,
++              f"in the described radio-layer pair the auction is below owners alone ({pk})")
++
++    # the registered expectation on NASA's rover count (H21) and the smallest fleet
++    h21 = e64["hypotheses"]["H21"]
++    check(h21["verdict"] == "supported" and h21["second_reading"]["verdict"] == "supported" and h21["second_reading"]["by_payload"]["1500"] is False,
++          "the rover-count expectation is supported under both readings, and four haulers of 1,500 kg fail the second")
++    s2 = h21["cells"]["2000"]["backlog_slope_kg_day"]
++    check(s2["lo"] <= 0 <= s2["hi"] and h21["cells"]["2000"]["set_aside_share"]["mean"] == 0, "four haulers of 2,000 kg keep up and set nothing aside")
++    V["P3-MB-H21-SLOPE"] = f"{unit(s2['mean'], 'kg', 2, sign=True)} a day {ci(s2['lo'], s2['hi'], 2)}"
++    s15 = h21["cells"]["1500"]
++    check(s15["backlog_slope_kg_day"]["lo"] <= 0 <= s15["backlog_slope_kg_day"]["hi"] and s15["backlog_all_slope_kg_day"]["lo"] > 0,
++          "four haulers of 1,500 kg pass the rule as written and fail it with the set-aside cargo counted")
++    check(0.30 < s15["set_aside_share"]["mean"] < 0.36, "four haulers of 1,500 kg leave about a third of the third phase's cargo standing")
++    V["P3-MB-H21-1500-SETASIDE"] = pc(s15["set_aside_share"]["mean"], 0)
++    V["P3-MB-H21-1500-GROW"] = (f"{unit(s15['backlog_all_slope_kg_day']['mean'], 'kg', 1)} a day "
++                                f"{ci(s15['backlog_all_slope_kg_day']['lo'], s15['backlog_all_slope_kg_day']['hi'], 1)}")
++    tabl = e64["smallest_fleet_that_keeps_up_and_lifts_everything"]
++
++    def c64(pack, payload, n):
++        g = [x for x in e64["cells"] if x["pack"] == pack and x["payload_kg"] == payload and x["n"] == n]
++        if len(g) != 1:
++            raise SystemExit(f"E64 cell {pack} {payload} {n}: {len(g)} rows")
++        return g[0]
++
++    n_max = max(x["n"] for x in e64["cells"])
++    V["P3-MB-NMAX"] = words(n_max)
++    check(all(v == 1 for pk in PACKS for v in e64["smallest_fleet_that_keeps_up"][pk].values()),
++          "by the backlog rule alone one hauler of any payload keeps up on every pack")
++    # the sentence of Section 5.15 that gives the smallest fleets is written for exactly this table
++    check(tabl == {"MB-1": {"800": 1, "1500": 1, "2000": 1, "3000": 1, "4000": 1},
++                   "MB-2": {"800": None, "1500": 2, "2000": 1, "3000": 1, "4000": 1},
++                   "MB-3": {"800": None, "1500": None, "2000": 2, "3000": 2, "4000": 1}},
++          "the smallest fleets that keep up and lift everything are those the sentence of Section 5.15 names")
++    for key, pk, pl in (("P3-MB2-800-SETASIDE", "MB-2", 800), ("P3-MB3-800-SETASIDE", "MB-3", 800), ("P3-MB3-1500-SETASIDE", "MB-3", 1500)):
++        share = c64(pk, pl, n_max)["set_aside_share"]["mean"]
++        check(share > 0.2, f"haulers of {pl} kg set aside a large share of the cargo ({pk})")
++        V[key] = pc(share, 0)
++    V["P3-MB3-NEED"] = words(tabl["MB-3"]["2000"])
++    check("four haulers of 2,000 kg" in h21["rule"], "the registered expectation is on NASA's four haulers of 2,000 kg, twice the two that the third phase needs")
++    d3 = {n_: c64("MB-3", 2000, n_)["urgent_delay_cens_h"]["mean"] for n_ in (2, 4, 8)}
++    check(d3[2] > d3[4] > d3[8], "more haulers shorten the urgent delay")
++    check(c64("MB-3", 2000, 1)["set_aside_share"]["mean"] > 0.2, "one hauler of 2,000 kg sets aside part of the third pack's cargo")
++    for n_ in (2, 4, 8):
++        V[f"P3-MB3-DELAY-{n_}"] = unit(d3[n_], "h", 0)
++
++    # the marketplace with one part switched off (a description made after the results; PREREG7 section 15.2)
++    abl = jl("E63b_marketplace_ablations.json")
++    check(abl.get("complete") is True and not abl["missing_cells"], "the ablations file is complete")
++    parts_ = sorted({x["rule"] for x in abl["cells"]} - {"marketplace"})
++    V["P3-MB-ABL-N"] = words(len(parts_))
++
++    def cab(pack, rule):
++        g = [x for x in abl["cells"] if x["pack"] == pack and x["rule"] == rule]
++        if len(g) != 1:
++            raise SystemExit(f"E63b cell {pack} {rule}: {len(g)} rows")
++        return g[0]
++
++    ant = cab("MB-1", "marketplace_no_anticipate")["minus_full_marketplace"]["urgent_delay_cens_h"]
++    gap1 = mr["MB-1"]["diff"]
++    check(abs(cab("MB-1", "marketplace")["minus_random"]["urgent_delay_cens_h"]["diff"] - gap1) < 1e-9, "the ablations start from the same marketplace run as the comparison")
++    check(ant["hi"] < 0 and 0.2 < -ant["diff"] / gap1 < 0.33, "without anticipation about a quarter of the first phase's gap to random allocation closes")
++    V["P3-MB-ABL-ANT-SHARE"] = pc(-ant["diff"] / gap1, 0)
++    others = [abs(cab("MB-1", q)["minus_full_marketplace"]["urgent_delay_cens_h"]["diff"]) for q in parts_ if q != "marketplace_no_anticipate"]
++    check(max(others) < 0.1, "no other part of the marketplace changes the first phase's urgent delay")
++    V["P3-MB-ABL-OTHERS-MAX"] = unit(max(others), "h", 2)
++    check(all(cab(pk, q)["minus_random"]["urgent_delay_cens_h"]["diff"] > 0 for pk in ("MB-1", "MB-3") for q in parts_),
++          "with any one part off the marketplace's mean urgent delay stays above that of random allocation in the first and third phases")
++    im = abl["item_masses"]["MB-3"]
++    check(im["one_vehicle_lifts_kg"] == 2000 and im["last_item_of_a_landing"]["above_one_vehicle"] > 0, "a few pallets of the third phase are above 2,000 kg")
++    V["P3-MB-PALLETS-HEAVY"] = f"{cnt(im['last_item_of_a_landing']['above_one_vehicle'])} of {cnt(im['last_item_of_a_landing']['items'])}"
++    V["P3-MB-PALLET-MAX"] = unit(im["last_item_of_a_landing"]["max_kg"], "kg")
++    # the row of Table 18
++    return ["On NASA's Moon Base numbers the marketplace is faster than random allocation; sharing beats in-house fleets; NASA's four "
++            "haulers keep up in the third phase", "Tested",
++            f"E63 and E64, {V['P3-MB-SEEDS']} seeds a cell, with perfect information and no radio, closures or darkness rule. The first is "
++            "not so: random allocation was level or faster (registered as reported, not tested). The second is partly supported, the "
++            "third supported", "Section 5.15"]
++
++
+ def values(r: R, allow_pending: bool):
+     V: Dict[str, str] = {}
+     pending: List[str] = []
+@@ -4427,6 +4604,7 @@ def values(r: R, allow_pending: bool):
+             "; ".join(f"the cell {html.escape(s['label'])} has {cnt(s['have'])} of {cnt(s['n'])} seeds" for s in short).capitalize() + "."
+     fill("P3-E46-STATUS-SENTENCE", e46_status, "E46")
+ 
++    values_mb(V, check)                      # Section 5.15, On NASA's numbers (E63, E64, E63b); its row of Table 18 is added in table_pta
+     T6 = values_p6(r, V, fill, check, fill_await, landed)
+     V["P3-REFERENCES"] = references()
+     T = {"vehicles": table_vehicles(r, in_fleet)}
+diff --git a/paper/p3/part4_results.html b/paper/p3/part4_results.html
+index 95223d0..29c41fb 100644
+--- a/paper/p3/part4_results.html
++++ b/paper/p3/part4_results.html
+@@ -1,7 +1,7 @@
+ 
+ <h2 id="p3-sec-results">5. Results</h2>
+ 
+-<p>The results come in the paper's two halves. The design and its layers are in Sections 5.1 to 5.4 and 5.8 to 5.13; the market is in Sections 5.5 to 5.7. Sections 5.1 to 5.4 give E48: the processor time of the safety check and the estimate of the on-robot data against the flight processor (H10), the radio traffic and the ledger, the link budget per class, and failover. Sections 5.5 to 5.7 give E46: the four payment rules, individual rationality per owner, and manipulation with audits (H5). Sections 5.8 to 5.13 give the experiments of the November 2026 revision: position error by layer (E50 and E50b, H9&prime;), clocks (E51, H11), the shared map (E52, H12), the protocol's traffic and its authentication (E53 and E55, H13), store-and-forward with the lost-link rule (E54, H14), and two checks on real data; Tables 10 to 15 hold their values. Section 5.14 lists what did not work and what was not run. Table 6 holds every sizing value, Table 7 the link budget, Table 8 every cell mean of E46 and Table 9 every owner's Shapley value in every coalition against working alone; the text describes them in that order. Intervals are 95&#8239;% bootstrap intervals over seeds unless stated. Nothing in this section is interpreted; Section 6 does that.</p>
++<p>The results come in the paper's two halves. The design and its layers are in Sections 5.1 to 5.4 and 5.8 to 5.13; the market is in Sections 5.5 to 5.7. Sections 5.1 to 5.4 give E48: the processor time of the safety check and the estimate of the on-robot data against the flight processor (H10), the radio traffic and the ledger, the link budget per class, and failover. Sections 5.5 to 5.7 give E46: the four payment rules, individual rationality per owner, and manipulation with audits (H5). Sections 5.8 to 5.13 give the experiments of the November 2026 revision: position error by layer (E50 and E50b, H9&prime;), clocks (E51, H11), the shared map (E52, H12), the protocol's traffic and its authentication (E53 and E55, H13), store-and-forward with the lost-link rule (E54, H14), and two checks on real data; Tables 10 to 15 hold their values. Section 5.14 lists what did not work and what was not run, and Section 5.15 gives the re-run on scenarios built from NASA's numbers (E63 and E64). Table 6 holds every sizing value, Table 7 the link budget, Table 8 every cell mean of E46 and Table 9 every owner's Shapley value in every coalition against working alone; the text describes them in that order. Intervals are 95&#8239;% bootstrap intervals over seeds unless stated. Nothing in this section is interpreted; Section 6 does that.</p>
+ 
+ <h3>5.1 Processor time and the on-robot data (H10)</h3>
+ 
+@@ -86,3 +86,15 @@
+ <h3>5.14 What did not work, and what was not run</h3>
+ 
+ <p>No result is awaited. The values corrected after the code review of 13 November 2026 are marked where they are reported (Sections 5.1, 5.8, 5.10, 5.11, 5.12 and this one); the position results of Section 5.8 were regenerated after a correction to the positioning code. An internal referee round changed what several results of the revision are called, without changing a number that a results file holds: Sections 4.1 and 4.6 list them. {{P3-CHECKS6-OUTCOME-SENTENCE}} <!-- build: the outcome of the Phase 6 verification rows tagged P3, and the differing summary values of the options-off row --> Two results of the revision were corrected before this paper used them. The atomic-clock rows of E51 first restarted the clock's ageing at every resynchronisation; the model now lets it accumulate, the rows of Table 11 are the corrected ones, and the crystal's rows and H11 did not change. The first table of E54 counted ledger bundles that were still on their way at the end of the 31-day window as lost; the ledger was simulated again over 61 days, and Section 5.12 quotes that run only. {{P3-E46-STATUS-SENTENCE}} <!-- build: any E46 cell with fewer rows than its design block, from the run files; or "Every cell of E46 ran all its seeds." --> {{P3-E48-STATUS-SENTENCE}} <!-- build: any measurement of Section 4.2 that E48_sizing.json does not hold, listed; or "Every measurement of Section 4.2 was made." --> {{P3-FAILED-CHECKS-SENTENCE}} {{P3-ID-FIX-SENTENCE}} <!-- build: the cargo-id defect of PREREG change 10 and its outcome-neutral evidence, from results/id_fix_evidence.json. --> <!-- build: any check of Section 3.10 that failed, or "Every check of Section 3.10 passed." --> The link budget of the first version of this paper used free-space loss at the worst hop, and its link verdict compared the target with the traffic at the sources, without authentication or relaying; both were corrected on {{P3-E48-REVISION-DATE}} (Sections 4.6 and 7), and Sections 5.1 to 5.3 give the corrected values. Nothing else is withheld: every cell that ran is in Table 8 and every measurement made is in Tables 6 and 7.</p>
++
++<h3 id="p3-sec-res-nasa">5.15 On NASA's numbers</h3>
++
++<p>A last pair of experiments, registered before their runs [127], leaves the scenario of this paper. Three scenarios were built from NASA's Moon Base numbers of 2026, one year for each phase (2028, 2031 and 2035), with 1.33, 15 and 37.5&nbsp;t of cargo a year, an upper bound because NASA's payload includes vehicles and instruments, and with fleets read from NASA's slides: two terrain vehicles, then six vehicles, then four logistics rovers [123, 127]. Nine choices that NASA's documents leave open, job sizes among them, are assumed. On these scenarios E63 compares six allocation rules with perfect information: owners' in-house fleets, random allocation, two pooled rules, the marketplace and a bound of twelve haulers without faults. E64 sweeps the number and the payload of the haulers under the marketplace rule. Each cell has {{P3-MB-SEEDS}} seeds. The comparison of the marketplace with random allocation was registered as reported, not tested. Every cell is in <code>results/E63_moon_base.json</code> and <code>results/E64_fleet_sizing.json</code>.</p>
++
++<p>The result goes against our own marketplace. Random allocation, in which a free vehicle picks any waiting item that it can carry, kept urgent cargo waiting no longer than the marketplace: the marketplace's mean delay less that of random allocation was {{P3-MB1-MR}} in the first phase, {{P3-MB2-MR}} in the second and {{P3-MB3-MR}} in the third, so two of the three intervals lie above zero. The two other pooled rules are level with the marketplace or ahead of it; only in-house fleets are clearly worse. The rows show three things about why, and no more. The fleets are idle more than 99&#8239;% of the year, with {{P3-MB-JOBS}} jobs a year for {{P3-MB-VEHICLES}} vehicles, so a queue almost never forms. The marketplace's higher mean comes from a few seeds: in the first phase it was slower in {{P3-MB1-SLOWER}} of {{P3-MB-SEEDS}} seeds and faster in {{P3-MB1-FASTER}}, with a largest excess of {{P3-MB1-EXCESS-MAX}} against at most {{P3-MB-OTHER-WAY}} the other way. And it ran fewer jobs, {{P3-MB1-JOBS-FEWER}} fewer a year in the first phase, which fits an item held back to be bundled; the rows do not record which decision made an item wait. In a description made after these results (E63b), the marketplace was run with each of {{P3-MB-ABL-N}} parts switched off in turn: without anticipation {{P3-MB-ABL-ANT-SHARE}} of the gap in the first phase closed, no other part moved it by more than {{P3-MB-ABL-OTHERS-MAX}}, and with any one part off the marketplace's mean stayed above that of random allocation in the first and third phases. The rest is unexplained.</p>
++
++<p>The registered expectation on sharing came out partly supported. In the second and third phases the marketplace's urgent delay was below that of in-house fleets, by {{P3-MB2-MI}} and {{P3-MB3-MI}}. The width of the second interval comes from censoring: under in-house fleets two owners have one rover each and cannot move the heaviest items, which then wait to the end of the year; over delivered urgent items only, the delays were {{P3-MB3-INHOUSE-DELIVERED}} and {{P3-MB3-MARKET-DELIVERED}}. The clause that the two would be equal within 10&#8239;% in the first phase failed, because sharing already helps there: the marketplace was {{P3-MB1-RATIO}} below in-house fleets (90&#8239;% interval {{P3-MB1-RATIO-CI}}). In a description that is not a test, the robots' auction with message loss was also below owners alone on all three scenarios.</p>
++
++<p>The expectation on NASA's rover count is supported: with four haulers of 2,000&nbsp;kg in the third phase the backlog at the landers does not grow ({{P3-MB-H21-SLOPE}}), and nothing is set aside. Counting the backlog alone is not enough, because cargo too heavy for any pair of the fleet is set aside at landing and enters no backlog: by the backlog alone one hauler of any payload passes in every cell. Four haulers of 1,500&nbsp;kg pass the rule as written while {{P3-MB-H21-1500-SETASIDE}} of the year's cargo is never lifted, and with that cargo counted their backlog grows by {{P3-MB-H21-1500-GROW}}. We therefore give the smallest fleet, of one to {{P3-MB-NMAX}} haulers, that keeps the backlog bounded and sets nothing aside. In the first phase that is one hauler of any of the five payloads from 800 to 4,000&nbsp;kg. The second phase needs one hauler of 2,000&nbsp;kg or more, or two of 1,500&nbsp;kg. The third needs {{P3-MB3-NEED}} haulers of 2,000 or 3,000&nbsp;kg, or one of 4,000&nbsp;kg; it needs two of 2,000&nbsp;kg and not one because of the modules and of {{P3-MB-PALLETS-HEAVY}} pallets above 2,000&nbsp;kg, the largest of {{P3-MB-PALLET-MAX}}. No number of smaller haulers up to {{P3-MB-NMAX}} lifts everything: {{P3-MB2-800-SETASIDE}} of the second phase's cargo is too heavy for a pair of 800&nbsp;kg haulers, and in the third phase {{P3-MB3-800-SETASIDE}} is too heavy for a pair of 800&nbsp;kg haulers and {{P3-MB3-1500-SETASIDE}} for a pair of 1,500&nbsp;kg haulers. The four rovers of NASA's plan are therefore about twice what the cargo of our reading needs, and that cargo is itself an upper bound. What more haulers buy is delay, not backlog: {{P3-MB3-DELAY-2}} with two, {{P3-MB3-DELAY-4}} with four and {{P3-MB3-DELAY-8}} with eight.</p>
++
++<p>Three limits belong with these numbers. The runs have no radio, no landing closures and no darkness rule. Landing outcomes are drawn from a random stream that each rule consumes in a different order, so the cargo lost in failed landings differs a little between rules on a seed. And with {{P3-MB-URGENT}} urgent items a year the intervals are wide.</p>
+diff --git a/paper/p3/part5_back.html b/paper/p3/part5_back.html
+index e2af9d4..577b320 100644
+--- a/paper/p3/part5_back.html
++++ b/paper/p3/part5_back.html
+@@ -7,7 +7,7 @@
+ 
+ <p>On the second part, {{P3-E48-DISCUSSION-CLAUSE}} <!-- build, PENDING E48: the scaled CPU share, memory and link rate against the capacities, with the direction words from the data; the class that comes closest to a limit; what the failover sweep showed about time without a leader. --> The safety program is explicit switching by design, the form that costs least in computation in the measured comparison we found [45], and the planner's learned part is {{P3-LIN-N-WEIGHTS}} weights; the sizing question was always the bookkeeping of the market and the reservation table rather than any arithmetic. E48 answers it on a laptop, scaled: the safety check fits, the tables are small by an estimate and by a measurement, and one robot's bid computation stays under the one-second decision at the 99th percentile at every fleet size at the central scaling factor, passing it at four and eight times the fleet only towards the top of the factor's range. The margin shrinks with the fleet because a robot tries every waiting item in a round: the bookkeeping that grows with the fleet is the bid, not the safety check.</p>
+ 
+-<p>On the third part, {{P3-E46-DISCUSSION-CLAUSE}} <!-- build: which rule left every owner at least as well off as alone, the operator's budget under each rule with its sign, the largest gain from scaling and what the audits recovered. --> {{P3-E46-POSTHOC-SENTENCE}} <!-- build: the post hoc decomposition of the largest gain into the allocation-fixed cash part and the deviator's own delay term, from the fit's exploratory block; labelled as made after the runs. --> The registered test of the first clause was therefore underpowered: the measure it registered, the deviator's whole profit, carries the deviator's own delay term, whose spread over seeds is many times the cash, and the cash part on its own is positive. That is a statement about the test's power, made after the fact, not a change of the verdict, which stands as registered. The Shapley sharing of the posted price moves money from the owner of the small vehicles to the two cargo-rover owners: {{P3-E46-TRANSFERS-CLAUSE}}. <!-- build: the transfer amounts per split --> {{P3-E46-SURPLUS-SENTENCE}} <!-- build: the pooling gain over alone per split, each owner's share of it under no payments and under the Shapley sharing, and the transfer as the difference --> Owner C's loss against no payments (Section 5.6) is the mirror image of A and B being paid for carrying C's cargo, and it follows from the fleet split, not from the payment rule: owner C holds the two small rovers and the two hoppers (Section 3.2), which cannot carry most of its own cargo, so under no payments the cargo rovers of A and B carry that cargo for nothing, under the posted price at the cost-recovery tariff, and the Shapley sharing charges C for the value those vehicles add. That is what the Shapley rule's definition of fairness means, each owner's marginal contribution averaged over the orders in which owners could join, and it is a definition, not a measurement: it gives owner C the largest share of the pooling gain over alone, and C's transfer is the difference between that share and the larger one C keeps when nobody is paid. The alone baseline is weak, because an owner alone is dominated by its cargo's delay cost, so every pooled rule clears it by a wide margin. That cost is delay priced at an assumed hourly rate, and for owner C it is almost wholly cargo that is never delivered alone and is censored at the year's end (Section 5.6): the Shapley values, the pooling gain and the transfers above all carry that assumption; {{P3-E46-VOT-DISC}}. <!-- build: the value-of-time control run in one clause --> The harder comparison is against the pooled market with no payments, and there {{P3-E46-VS-NONE-CLAUSE}}. <!-- build: whether any owner is worse off under a paid rule than under none --> The market's purpose in this design is not to extract the last hour of efficiency but to let three companies share eight vehicles without a treaty; the number that matters for that is whether any owner, in particular the smallest, loses by joining, and E46 measures it directly against both baselines.</p>
++<p>On the third part, {{P3-E46-DISCUSSION-CLAUSE}} <!-- build: which rule left every owner at least as well off as alone, the operator's budget under each rule with its sign, the largest gain from scaling and what the audits recovered. --> {{P3-E46-POSTHOC-SENTENCE}} <!-- build: the post hoc decomposition of the largest gain into the allocation-fixed cash part and the deviator's own delay term, from the fit's exploratory block; labelled as made after the runs. --> The registered test of the first clause was therefore underpowered: the measure it registered, the deviator's whole profit, carries the deviator's own delay term, whose spread over seeds is many times the cash, and the cash part on its own is positive. That is a statement about the test's power, made after the fact, not a change of the verdict, which stands as registered. The Shapley sharing of the posted price moves money from the owner of the small vehicles to the two cargo-rover owners: {{P3-E46-TRANSFERS-CLAUSE}}. <!-- build: the transfer amounts per split --> {{P3-E46-SURPLUS-SENTENCE}} <!-- build: the pooling gain over alone per split, each owner's share of it under no payments and under the Shapley sharing, and the transfer as the difference --> Owner C's loss against no payments (Section 5.6) is the mirror image of A and B being paid for carrying C's cargo, and it follows from the fleet split, not from the payment rule: owner C holds the two small rovers and the two hoppers (Section 3.2), which cannot carry most of its own cargo, so under no payments the cargo rovers of A and B carry that cargo for nothing, under the posted price at the cost-recovery tariff, and the Shapley sharing charges C for the value those vehicles add. That is what the Shapley rule's definition of fairness means, each owner's marginal contribution averaged over the orders in which owners could join, and it is a definition, not a measurement: it gives owner C the largest share of the pooling gain over alone, and C's transfer is the difference between that share and the larger one C keeps when nobody is paid. The alone baseline is weak, because an owner alone is dominated by its cargo's delay cost, so every pooled rule clears it by a wide margin. That cost is delay priced at an assumed hourly rate, and for owner C it is almost wholly cargo that is never delivered alone and is censored at the year's end (Section 5.6): the Shapley values, the pooling gain and the transfers above all carry that assumption; {{P3-E46-VOT-DISC}}. <!-- build: the value-of-time control run in one clause --> The harder comparison is against the pooled market with no payments, and there {{P3-E46-VS-NONE-CLAUSE}}. <!-- build: whether any owner is worse off under a paid rule than under none --> The market's purpose in this design is not to extract the last hour of efficiency but to let three companies share eight vehicles without a treaty; the number that matters for that is whether any owner, in particular the smallest, loses by joining, and E46 measures it directly against both baselines. Nor does joining pay because of how the marketplace chooses a vehicle. On scenarios built from NASA's numbers (Section 5.15) the fleets are idle almost all year, random allocation was as fast as the marketplace or faster, and what paid was pooling the vehicles, not the rule that assigns them; why the marketplace was slower in a few seeds is unexplained.</p>
+ 
+ <p>On the fourth part, the layers under the market, the results draw one line, between the base and everywhere else. {{P3-P6-DISCUSSION-CLAUSE}} <!-- build: the near-base and away-from-base numbers of E50, E51, E52 and E53, with "inside" / "outside" from the data --> The line is narrower than the first version of this revision drew it. &ldquo;Near the base&rdquo; there meant two or more beacons in line of sight, a region of under a quarter of the driving steps that was chosen after the results; under the registered words, or within a kilometre of the base, ranging does not hold the budget in any seed, so the honest statement is that the position budget is held in sight of at least two beacons and nowhere else in this model. The failure of H9&prime;'s third clause is a statement about the sensors as the model has them: where fewer than two beacons are seen the legs are darker and steeper, where the model allows fewer terrain fixes, lets some of them fail and lets dead reckoning drift faster on a slope (Table 4). E50 does not split the error by kind of leg, so that reading is the model's construction and not a finding. The price of the terrain-fix layer is now in a delay figure, as a lower bound (E50b, Section 5.8). The same line appears in the map and in the ledger. For the map, {{P3-E52-LIMIT-CLAUSE}}. <!-- build: the stale-map hits during the outage against after contact, from E52 --> The order of a sync therefore protects a rover from the moment it is back in contact and not before; a rover that is out for days needs hazard updates from the rovers it meets, or has to stay in reach. For the ledger, {{P3-E54-LEDGER-CLAUSE}}. <!-- build: the ledger lifetime against the longest Earth outage, from results/E54_ledger.json --> In each case the protocol's margins, lifetimes and timeouts have to be set by the longest time and the farthest place a vehicle is out of reach, not by the average. Several of the revision's results are not findings at all: the map's share of a full resend, the busiest link's load, the ledger's lost bundles and the ranging half of the clock hypothesis are arithmetic on inputs we assumed, and Table 18 now says so. The two checks on real data (Section 5.13) do not change any of this. They show that the transformation to azimuth and elevation under the Earth windows agrees with the toolkit it is built on, for a spacecraft that was below the base's horizon throughout, so the terrain mask was not exercised; and that a limb fit recovers range and direction from a real image with a bias we can see and have not removed.</p>
+ 
+@@ -144,7 +144,7 @@
+ <li><b>Links, position and time.</b> E50 gives the navigation service the providers' target accuracy, a 95&#8239;% figure, for a share of each day that is zero in 2028 and rises from 2029, and E51 synchronises clocks by a time transfer with an assumed residual (Sections 3.5 and 3.6). NASA's stated need is relay coverage of 50&#8239;%, over 90&#8239;% and 99&#8239;% of each Earth day by phase; knowledge of surface position to 50&nbsp;m, 25&nbsp;m and 10&nbsp;m at three standard deviations, with the navigation service at demonstration level in the first phase and available 80&#8239;% and 99&#8239;% of the time after it; and knowledge of time to 1&nbsp;&micro;s, then 0.1&nbsp;&micro;s [124]. NASA's slides give the surface network of the second phase a range of about 10&nbsp;km [123], and the function of providing a coordinated lunar time scale is listed as unallocated in the Architecture Definition Document [125]. Our accuracy is a 95&#8239;% figure and NASA's a three-sigma figure, so the two are not the same quantity.</li>
+ </ul>
+ 
+-<p>A re-run on scenarios built from NASA's numbers, one representative year for each phase, is registered as experiments E63 (the dispatch rules compared) and E64 (how many haulers each phase needs, the sizing of the fleet at NASA's cadence) in paper/atc/PREREG7.md [127]. It is not in this version, and no result of it is printed here.</p>
++<p>A re-run on scenarios built from NASA's numbers, one representative year for each phase, is registered as experiments E63 (the dispatch rules compared) and E64 (how many haulers each phase needs, the sizing of the fleet at NASA's cadence) in paper/atc/PREREG7.md [127]. Section 5.15 reports it. Its runs have perfect information, with no radio, no landing closures and no darkness rule, and its cargo is an upper bound; the layers of this paper were not re-run on those scenarios.</p>
+ 
+ <h2 id="p3-sec-pta">8. Proved, tested, assumed</h2>
+ 
+@@ -161,7 +161,7 @@
+ 
+ <h2 id="p3-sec-availability">Data and code availability</h2>
+ 
+-<p>The simulation engine, the vehicle catalogue with every source (<code>lunarsim/atc/vehicles-p5.json</code>), the mesh data product and its summary (<code>data/atc/connecting_ridge/mesh-v1.json.gz</code>, <code>results/ATC_mesh.json</code>), the safety program (<code>lunarsim/atc/safety.py</code>), the auction and message layers, the regime defaults (<code>lunarsim/atc/regimes.py</code>), the experiment runner, every results file this paper quotes (<code>results/E46_*</code>, <code>results/E48_sizing.json</code>, <code>results/E50_summary.json</code>, <code>results/E50_errors.csv</code>, <code>results/E50b_summary.json</code>, <code>results/E51_clocks.json</code>, <code>results/E51b_clocks.json</code>, <code>results/E52_map.json</code>, <code>results/E53_bitrate.json</code>, <code>results/E54_dtn.json</code>, <code>results/E54_ledger.json</code>, <code>results/E55_integrity.json</code>, <code>results/B97_realdata.json</code>), the code of the revision's layers (<code>lunarsim/atc/pnt.py</code>, <code>clocks.py</code>, <code>geo.py</code>, <code>smap.py</code>, <code>dtn.py</code>, <code>integrity.py</code> and the protocol's codec in <code>lunarsim/atc/lrip/</code> with its conformance vectors in <code>data/atc/lrip/</code>), the research notes with every source and what could not be verified [68], and the script that builds the paper from them (<code>paper/p3/build_p3.py</code>) are in the repository at <a href="https://github.com/azizjonrahimov/Lunar-Haul">github.com/azizjonrahimov/Lunar-Haul</a>. The pre-registrations with their dated changes are <code>paper/atc/PREREG.md</code> [59] and <code>paper/atc/PREREG6.md</code> [67]. The internal referee report on this paper is <code>reports/referee_phase6_p3.md</code>, with the response to it beside it; the analyses it asked for and that have been run are in <code>results/E50_near_base.json</code>, in the block <code>driving_split</code> of <code>results/E53_bitrate.json</code> and in the block <code>revision_b104</code> of <code>results/E48_sizing.json</code>. The Artemis&nbsp;II images and kernels are public at NASA's Planetary Data System and at NAIF [115, 116]; the files downloaded for the check are listed with their checksums in <code>results/B97_downloads.json</code>. The live site at <a href="https://azizjonrahimov.github.io/Lunar-Haul/">azizjonrahimov.github.io/Lunar-Haul</a> shows the vehicles with a &ldquo;Lunar ATC inside&rdquo; layer, the base, the network and a walk-through of the market.</p>
++<p>The simulation engine, the vehicle catalogue with every source (<code>lunarsim/atc/vehicles-p5.json</code>), the mesh data product and its summary (<code>data/atc/connecting_ridge/mesh-v1.json.gz</code>, <code>results/ATC_mesh.json</code>), the safety program (<code>lunarsim/atc/safety.py</code>), the auction and message layers, the regime defaults (<code>lunarsim/atc/regimes.py</code>), the experiment runner, every results file this paper quotes (<code>results/E46_*</code>, <code>results/E48_sizing.json</code>, <code>results/E50_summary.json</code>, <code>results/E50_errors.csv</code>, <code>results/E50b_summary.json</code>, <code>results/E51_clocks.json</code>, <code>results/E51b_clocks.json</code>, <code>results/E52_map.json</code>, <code>results/E53_bitrate.json</code>, <code>results/E54_dtn.json</code>, <code>results/E54_ledger.json</code>, <code>results/E55_integrity.json</code>, <code>results/B97_realdata.json</code>), the code of the revision's layers (<code>lunarsim/atc/pnt.py</code>, <code>clocks.py</code>, <code>geo.py</code>, <code>smap.py</code>, <code>dtn.py</code>, <code>integrity.py</code> and the protocol's codec in <code>lunarsim/atc/lrip/</code> with its conformance vectors in <code>data/atc/lrip/</code>), the research notes with every source and what could not be verified [68], and the script that builds the paper from them (<code>paper/p3/build_p3.py</code>) are in the repository at <a href="https://github.com/azizjonrahimov/Lunar-Haul">github.com/azizjonrahimov/Lunar-Haul</a>. The pre-registrations with their dated changes are <code>paper/atc/PREREG.md</code> [59] and <code>paper/atc/PREREG6.md</code> [67]. The re-run on NASA's numbers (Section 5.15) is registered in <code>paper/atc/PREREG7.md</code> [127]; its results are <code>results/E63_moon_base.json</code> with the rows of every run in <code>results/E63_runs.csv</code>, <code>results/E64_fleet_sizing.json</code> and <code>results/E63b_marketplace_ablations.json</code>, and its scenarios are <code>data/scenarios/MB-1.json</code> to <code>MB-3.json</code>. The internal referee report on this paper is <code>reports/referee_phase6_p3.md</code>, with the response to it beside it; the analyses it asked for and that have been run are in <code>results/E50_near_base.json</code>, in the block <code>driving_split</code> of <code>results/E53_bitrate.json</code> and in the block <code>revision_b104</code> of <code>results/E48_sizing.json</code>. The Artemis&nbsp;II images and kernels are public at NASA's Planetary Data System and at NAIF [115, 116]; the files downloaded for the check are listed with their checksums in <code>results/B97_downloads.json</code>. The live site at <a href="https://azizjonrahimov.github.io/Lunar-Haul/">azizjonrahimov.github.io/Lunar-Haul</a> shows the vehicles with a &ldquo;Lunar ATC inside&rdquo; layer, the base, the network and a walk-through of the market.</p>
+ 
+ <h2 id="p3-sec-contrib">Author contributions</h2>
+ 

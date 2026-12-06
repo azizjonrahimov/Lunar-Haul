@@ -1,0 +1,231 @@
+diff --git a/paper/p2/NOTES.md b/paper/p2/NOTES.md
+index 6bcc24a..19b43ca 100644
+--- a/paper/p2/NOTES.md
++++ b/paper/p2/NOTES.md
+@@ -114,6 +114,7 @@ Low). Entries marked "to check" are to be checked against the publisher's record
+ [108] NASA. *Moon to Mars (M2M) Lunar Surface Data Book*, M2M-30044, Baseline, NASA/TP-20250002845, 18 March 2025. NTRS 20250002845. Pages 40 to 46 and 49 to 51 of 93 read. https://ntrs.nasa.gov/citations/20250002845
+ [109] NASA. *Extravehicular Activity and Human Surface Mobility Program (EHP): Integrated Concept of Operations (ConOps)*, EHP-10033 Revision D, NASA/TM-20260000972, March 2026. NTRS 20260000972. A Word file without page numbers, searched by keyword and cited by section; not read end to end. https://ntrs.nasa.gov/citations/20260000972
+ [110] *NASA's Moon Base*, research notes 03 (the NASA Technical Reports Server and TechPort) and 05 (LuCCI, LunaNet and ICSIS against the Lunar Rover Interaction Protocol), research_notes/Moon Base/ in the repository, 4 December 2026: what was read with quotations and pages, the searches made and what could not be obtained.
++[111] *NASA's Moon Base*, research notes 09 (the NASA Technical Reports Server, completed: the rules NASA has written down) and 11 (the literature in depth), 4 December 2026: `research_notes/Moon Base/` in the repository at github.com/azizjonrahimov/Lunar-Haul; each note gives what was read with quotations and pages, and what could not be obtained.
+ 
+ ## Reference statistics (draft 0)
+ 
+diff --git a/paper/p2/PLACEHOLDERS.md b/paper/p2/PLACEHOLDERS.md
+index bc716f7..be59799 100644
+--- a/paper/p2/PLACEHOLDERS.md
++++ b/paper/p2/PLACEHOLDERS.md
+@@ -114,6 +114,8 @@ P2-E50-X8-CLAUSE is used inside P2-E50-H10-SENTENCE. Abbreviations: S50 = `resul
+ | P2-E51-VARIANTS-SENTENCE | S51b `rows` (steering; mixed time scales) | composed; checked: steering helps the crystal at every interval and hurts the atomic clock at 1 min |
+ | P2-E54-MODEL-SENTENCE, P2-E54-DESIGN-SENTENCE | S54 `parameters`, `rows`, `blackout_days`, `seeds` | composed |
+ | P2-E54-RESULTS-PARAGRAPH | S54 `rows` at loss 0.25 (and 0.10, 0.40 for grants), `h14`, `reservations_per_seed`; `results/E54_retry_budget.json` (B-117 d, e1: three tries every 20 s, the twelve budgets, the published budget reproduced) | composed; checked: custody cuts grant loss more than a hundredfold; the zero of stuck reservations under the rule is by construction (the runner sets it), stated as such |
++| P2-LLE-UN-DELAY, P2-LLE-UN-DELAY-CI, P2-LLE-RR-DELAY, P2-LLE-RR-DELAY-CI | `results/E54_lost_link_engine.json` (B-123, the lost-link return driven in the logistics model; a control run added after the results): `arms.unplanned.window.delay_mean_h.diff` and `arms.replay_retry.window.delay_mean_h.diff` (`mean`, `ci`); the same file fills the new sentences of P2-E54-RESULTS-PARAGRAPH, P2-P6-DISCUSSION-TIME and the row "Turning back after a loss of the link costs delay" of the proved, tested, assumed table | hours per delivery, paired by seed; checked: the plain arm equals the stored runs, E54's seeds and hold time, no vehicle turned back in the month under the unplanned reading and its interval includes zero, the interval of the other reading is above zero and its mean is 15 to 25 % of the delay per delivery, the engine counts fewer returns than the replay, most cut jobs are construction site to oxygen plant, the file's note states the engine limit and the upper bound |
++| P2-R5-DRIVING, P2-R5-STEPS, P2-R5-SEEDS | `results/E62_closures.json` (B-127; registered in PREREG7 [89]), cell `MB-1;rule=radius;R=1000;T=x1;no_liftoffs` (rule R5 as Phases 5 and 6 ran it): `direct_path_steps_driving.mean`, `direct_path_steps.mean`, `n` | occasions a simulated year, mean over seeds; checked: more than half of the occasions are vehicles driving, the cell `MB-1;rule=terrain;band=0-6;T=x1` has none driving, the count is against a path at 0 to 6 degrees to a 2 m vehicle |
+ | P2-E56-DATA-SENTENCE | `lunarsim/nn/faults.py` `FAULTS` (sizes in and out of distribution); S56 `dataset`, `ood_setting` | composed; checked: no seed and no pair in two splits |
+ | P2-E56-MODEL-SENTENCE | S56 `baselines`, `model`, `config`, `timing`; `results/E56_runs.csv` (the search rows) | composed; checked: parameter count is the sum over layers, the wider network's gain is under the search margin |
+ | P2-E56-DESIGN-SENTENCE, P2-E56-PAIR-DAYS | S56 `validation_fa_per_pair_day_at_threshold`, `false_alarm_definition`, `seeds`, `test.fault_free_pair_days_represented` | composed; count |
+diff --git a/paper/p2/part2_related.html b/paper/p2/part2_related.html
+index c6dc8a7..8c2dafc 100644
+--- a/paper/p2/part2_related.html
++++ b/paper/p2/part2_related.html
+@@ -23,7 +23,7 @@
+ 
+ <h3>2.5 The Moon and Mars</h3>
+ 
+-<p>Lunar policy gives the hooks and the numbers but not the rules. The Artemis Accords define safety zones as areas where nominal operations or an anomaly &ldquo;could reasonably cause harmful interference&rdquo;, sized by accepted engineering principles, temporary, and to be entered only after notification and coordination [1]. NASA's policy analysis states that zones are not exclusion zones, recalls the Apollo heritage boundary of 2&nbsp;km around landers because 1&ndash;10&nbsp;cm ejecta reached about 1.5&nbsp;km, reports transit corridors modelled as narrow as 20&ndash;40&nbsp;m, recommends standard standoff distances until plume models improve, and expects central coordination to become necessary with three or more actors [2]. NASA's 2024 white paper on lunar mobility, written before the Moon Base plan, lists a lander blast ejecta constraint of more than 1,000&nbsp;m [85, 38]. Anderson, Saxena and Metzger followed ballistic paths of ejecta from the centres of 238 small craters, with radii from 65&nbsp;m to 630&nbsp;m, and looked for shielded zones beyond the rims; they quote a previously proposed separation of 200&nbsp;m between a base and its landing zone and note that others have suggested 2 or 3&nbsp;km [37]. The reference vehicles of the earlier plan drive at up to 15&nbsp;km/h on slopes to 20&deg; [16], and NASA's slides of 2026 give the Lunar Terrain Vehicle a top speed of 10&nbsp;km/h and the same slope limit [84]; the Apollo 16 crew reported stopping from about 10&nbsp;km/h in roughly twice the distance of the one-g trainer, because braking force scales with gravity [15]. Driven from Earth the vehicle is slower. In NASA's simulator study of remote driving of its reference Lunar Terrain Vehicle, operators averaged 3.24&nbsp;km/h with no delay, 2.56&nbsp;km/h with a delay of 4&nbsp;s, 2.03&nbsp;km/h with 6&nbsp;s and 1.76&nbsp;km/h with 8&nbsp;s (its pages 10 and 54, Table&nbsp;20), in a simulated vehicle that could reach 12&nbsp;km/h; the study assumed a continuous high-bandwidth link, had one vehicle and one operator, and no traffic [78, 110]. For two crew rovers working together, NASA's concept of operations says only that &ldquo;flight rules will govern separation distances and/or times required to be maintained between cooperatively operating vehicles&rdquo;, and gives no value [109]. We found no published requirement for the distance an uncrewed vehicle must keep from crew on foot; the closest analogue is the industrial-truck standard, which, as a vendor's summary reports it, limits speed to 0.3&nbsp;m/s where personnel detection is muted [58]. Surface radio is immature: the only cellular network flown ran for about 25 minutes without completing a call [49], and the three-rover mesh of CADRE has not yet flown: its lander, IM-3, slipped to the first quarter of 2027, by the lander company's statement reported in September 2026 [39, 77]; the LunaNet specification leaves the surface-to-surface link to bilateral agreement [51]. The abstract of a 2025 conference paper raises priority of passage, passing, signalling and crew clearance as regulatory questions and proposes the maritime rules as a model, qualitatively [3]; the full paper was not available to us. A search of 4 December 2026 found its three-page proceedings record by title and metadata only, with no abstract there [88]; it is the one paper on lunar surface traffic management that either search found, and we have not read it. Mars adds gravity of 3.71&nbsp;m/s<sup>2</sup>, a round trip to Earth of 6&ndash;44 minutes and a solar conjunction of about two weeks every 26 months with no contact at all; NASA's white paper on Mars communications gives blackouts of about 13 to 21 days and a one-way delay of up to 21 to 23 minutes, and says that robots stand down in safe mode through a blackout [107]. We found no surface traffic study for either body.</p>
++<p>Lunar policy gives the hooks and the numbers but not the rules. The Artemis Accords define safety zones as areas where nominal operations or an anomaly &ldquo;could reasonably cause harmful interference&rdquo;, sized by accepted engineering principles, temporary, and to be entered only after notification and coordination [1]. NASA's policy analysis states that zones are not exclusion zones, recalls the Apollo heritage boundary of 2&nbsp;km around landers because 1&ndash;10&nbsp;cm ejecta reached about 1.5&nbsp;km, reports transit corridors modelled as narrow as 20&ndash;40&nbsp;m, recommends standard standoff distances until plume models improve, and expects central coordination to become necessary with three or more actors [2, 111]. NASA's 2024 white paper on lunar mobility, written before the Moon Base plan, lists a lander blast ejecta constraint of more than 1,000&nbsp;m [85, 38]. Anderson, Saxena and Metzger followed ballistic paths of ejecta from the centres of 238 small craters, with radii from 65&nbsp;m to 630&nbsp;m, and looked for shielded zones beyond the rims; they quote a previously proposed separation of 200&nbsp;m between a base and its landing zone and note that others have suggested 2 or 3&nbsp;km [37]. The reference vehicles of the earlier plan drive at up to 15&nbsp;km/h on slopes to 20&deg; [16], and NASA's slides of 2026 give the Lunar Terrain Vehicle a top speed of 10&nbsp;km/h and the same slope limit [84]; the Apollo 16 crew reported stopping from about 10&nbsp;km/h in roughly twice the distance of the one-g trainer, because braking force scales with gravity [15]. Driven from Earth the vehicle is slower. In NASA's simulator study of remote driving of its reference Lunar Terrain Vehicle, operators averaged 3.24&nbsp;km/h with no delay, 2.56&nbsp;km/h with a delay of 4&nbsp;s, 2.03&nbsp;km/h with 6&nbsp;s and 1.76&nbsp;km/h with 8&nbsp;s (its pages 10 and 54, Table&nbsp;20), in a simulated vehicle that could reach 12&nbsp;km/h; the study assumed a continuous high-bandwidth link, had one vehicle and one operator, and no traffic [78, 110]. For two crew rovers working together, NASA's concept of operations says only that &ldquo;flight rules will govern separation distances and/or times required to be maintained between cooperatively operating vehicles&rdquo;, and gives no value [109]. We found no published requirement for the distance an uncrewed vehicle must keep from crew on foot; the closest analogue is the industrial-truck standard, which, as a vendor's summary reports it, limits speed to 0.3&nbsp;m/s where personnel detection is muted [58]. Surface radio is immature: the only cellular network flown ran for about 25 minutes without completing a call [49], and the three-rover mesh of CADRE has not yet flown: its lander, IM-3, slipped to the first quarter of 2027, by the lander company's statement reported in September 2026 [39, 77]; the LunaNet specification leaves the surface-to-surface link to bilateral agreement [51]. The abstract of a 2025 conference paper raises priority of passage, passing, signalling and crew clearance as regulatory questions and proposes the maritime rules as a model, qualitatively [3]; the full paper was not available to us. A search of 4 December 2026 found its three-page proceedings record by title and metadata only, with no abstract there [88]; it is the one paper on lunar surface traffic management that either search found, and we have not read it. Mars adds gravity of 3.71&nbsp;m/s<sup>2</sup>, a round trip to Earth of 6&ndash;44 minutes and a solar conjunction of about two weeks every 26 months with no contact at all; NASA's white paper on Mars communications gives blackouts of about 13 to 21 days and a one-way delay of up to 21 to 23 minutes, and says that robots stand down in safe mode through a blackout [107]. We found no surface traffic study for either body.</p>
+ 
+ <p>The published work on lander plumes gives distances and masses, not time windows. Metzger's erosion model, calibrated on the optical density of blowing soil in an Apollo landing, puts the soil eroded in one Apollo landing at 11 to 26&nbsp;t, four to ten times the earlier estimate [94]; the abstract of its first part states the aim &ldquo;to deconflict lunar operations&rdquo; [93]. By its abstract, a study of images of the Chang'e-5 site finds an ascent blast zone of about 3,400&nbsp;m<sup>2</sup>, nearly twice that of the landing [95]. A review of 2021, read in abstract, recommends first that every surface mission carry descent imagers, so that the interaction of plume and surface is recorded [96]. NASA's white paper on landing says that the agency &ldquo;currently lacks direct in-situ measurements of PSI phenomena, leaving predictions largely qualitative and uncertain&rdquo;, and recalls that Apollo&nbsp;12 sandblasted the Surveyor&nbsp;3 lander 155&nbsp;m away [86]. NASA's Lunar Surface Data Book of March 2025 gives the physics and no distance. Without landing pads or berms, &ldquo;detailed analyses must be conducted to assess plume-surface interaction effects for each vehicle, mission, and landing site&rdquo; (its page 41). Ejected particles &ldquo;can be accelerated to a significant fraction of the plume gas velocity&rdquo;, the smallest &ldquo;may exceed the lunar gravitational escape velocity&rdquo; and so &ldquo;can theoretically reach arbitrary locations on the lunar surface&rdquo;; the predictions &ldquo;are anchored to estimates of Apollo Lunar Module erosion&rdquo;, which &ldquo;range from 2 to 26 mT&rdquo;; and the advice is operational: &ldquo;Mobile assets may choose to relocate during later vehicle landing or ascent to minimize risk exposure&rdquo; (page 42) [108]. On landing again at the same place the book defers: &ldquo;A discussion of when, and in what conditions it is or is not advantageous, to travel the same path or land at the same location repeatedly will be added in a later revision&rdquo; (page 44) [108]. The separations in print run from 200&nbsp;m to 2 or 3&nbsp;km [37], with NASA's &ldquo;&gt;1,000&nbsp;m&rdquo; between them [85], and none is stated as a time window or tied to traffic. Rule R5 (Section 3.2) therefore takes the radius and the two times as parameters.</p>
+ 
+diff --git a/paper/p2/part5_back.html b/paper/p2/part5_back.html
+index 3d60a2e..190de8b 100644
+--- a/paper/p2/part5_back.html
++++ b/paper/p2/part5_back.html
+@@ -31,7 +31,7 @@
+ 
+ <p>Five pieces follow directly. A survey of corridor widths at rover scale, from higher-resolution imagery or a graded road plan, would replace the assumed single-lane share. The safety program should be run on the flight-class computer the companion paper sizes [45], against recorded traffic from this model. The lunar uncoordinated mode should be given the relay the Mars part had and the plan-ahead option of [44], to see how much of its cost they recover. The encounter simulator should be extended to a lander in flight and to the dust a landing raises, which the rules here treat only as a closed zone. And a Mars base on its own terrain, which needs a reader for the HiRISE tiles, a site and a route network, would test the rules on the slopes where Mars gravity acts.</p>
+ 
+-<p>The later experiments leave their own list. {{P2-P6-AWAITED-FUTURE}} Beyond those: the terrain-fix stops on repositioning drives, which the follow-up run left out; the lost-link ladder and caution-speed entry inside the logistics model, whose delay cost is unknown; a sweep of the hand-resolution time and one local fallback for the uncoordinated mode; type 9 with the full-stopping-distance gap; detectors compared at matched realised false-alarm rates, and the delay that R9's false alarms cost at 0.1, 1 and 70 per pair-day. Positioning away from the base needs more than the fixes we modelled: surveyed markers at road junctions and denser fix opportunities on the dark legs are the two candidates. The encounters should be rerun with position error and the widened gap of R1, and with the full-stopping-distance gap that Proposition 4 points to. Two witnesses at different bearings should cross-check one report, which is where the slow drifts that every single-range detector missed can be found. And every detector here should be run on recorded ranging and navigation data from a field test before any of them is trusted.</p>
++<p>The later experiments leave their own list. {{P2-P6-AWAITED-FUTURE}} Beyond those: the terrain-fix stops on repositioning drives, which the follow-up run left out; caution-speed entry into an unconfirmed segment inside the logistics model, whose delay cost is unknown, and the lost-link return in a model that places breakdowns on the route, since the control run of Section 5.12 could hardly produce an unplanned loss; a sweep of the hand-resolution time and one local fallback for the uncoordinated mode; type 9 with the full-stopping-distance gap; detectors compared at matched realised false-alarm rates, and the delay that R9's false alarms cost at 0.1, 1 and 70 per pair-day. Positioning away from the base needs more than the fixes we modelled: surveyed markers at road junctions and denser fix opportunities on the dark legs are the two candidates. The encounters should be rerun with position error and the widened gap of R1, and with the full-stopping-distance gap that Proposition 4 points to. Two witnesses at different bearings should cross-check one report, which is where the slow drifts that every single-range detector missed can be found. And every detector here should be run on recorded ranging and navigation data from a field test before any of them is trusted.</p>
+ 
+ <h2 id="p2-sec-limits">7. Limitations</h2>
+ 
+@@ -43,7 +43,7 @@
+ 
+ <p><b>The uncoordinated mode's cost is understated.</b> When a cross-owner conflict stops two vehicles, the other vehicle's stop lengthens its busy time but deliveries it had already recorded are not moved, and the hand-resolution time of two hours is assumed. Both choices favour the uncoordinated mode.</p>
+ 
+-<p><b>The cost of the rules is measured under favourable conditions.</b> Every E43 run uses the oracle dispatcher, whose assignments arrive at once and are never lost. A job's reservation windows are computed at commit for every later leg and kept exactly, and the model has no uncertainty in travel time, which for windows filed hours ahead is a larger term than the position error that E50 adds. No logistics run contains the lost-link ladder of Section 3.11: the vehicles of E43 and E50 are out of radio contact for a large part of their driving and never turn back, stop or slow for it, and the strict reading of R7, the nearest thing priced, cost {{P2-R7-ATC-DIFF}} per delivery. The {{P2-H8-X1-PCT}} is the cost of the reservations alone.</p>
++<p><b>The cost of the rules is measured under favourable conditions.</b> Every E43 run uses the oracle dispatcher, whose assignments arrive at once and are never lost. A job's reservation windows are computed at commit for every later leg and kept exactly, and the model has no uncertainty in travel time, which for windows filed hours ahead is a larger term than the position error that E50 adds. The runs of E43 and E50 do not contain the lost-link ladder of Section 3.11: their vehicles are out of radio contact for a large part of their driving and never turn back, stop or slow for it, and the strict reading of R7 cost {{P2-R7-ATC-DIFF}} per delivery. A control run added after the other results (Section 5.12) put the return into the model under two readings. Returning only after a loss that the vehicle had not planned for cost {{P2-LLE-UN-DELAY}} per delivery {{P2-LLE-UN-DELAY-CI}}, an interval that includes zero, and the near-zero count of such returns is partly a property of the engine; returning after every loss longer than the hold cost {{P2-LLE-RR-DELAY}} {{P2-LLE-RR-DELAY-CI}}, an upper bound for that reading. Entry into an unconfirmed segment at caution speed is in no run. The {{P2-H8-X1-PCT}} is the cost of the reservations alone.</p>
+ 
+ <p><b>The twelve encounter types are flat or downhill, and the fresh-seed rerun covers three of them.</b> Slopes are drawn only in the following type and only downhill; types 2 to 11 run on the flat. On an uphill grade a conforming leader brakes harder than the gap rule assumed, and a separate simulation of uphill following showed followers inside the static margin, without contact, under the rule as it was (Appendix A.4). The slope term that removes this when following is the rule we now propose, but the twelve types, the discrete model and the logistics runs were all run without it; the uphill runs cover following and one convoy geometry only, and a small remainder inside the margin in the Mars convoy with the lag is unexplained: braking takes effect at R1's response time there, and the cause was not traced further (Appendix A.4). The main run's bounds of types 4, 5 and 6 are computed on the seeds on which simulator defects were found and fixed; the rerun of those three types on fresh seeds found one hard violation in type 6 that the main run had not shown (Section 5.6), and the other nine types, and the Mars encounters, were not rerun on fresh seeds. {{P2-REQRULE-LIMITATION}} The ring type pools the exit rule as written with a variant.</p>
+ 
+@@ -84,7 +84,7 @@
+ <li><b>Links and position.</b> Our Earth link is the terrain-masked window of [42], and E50 gives the navigation service the 10-metre-class fix of Section 2.6, and none before 2029 (Section 3.9). NASA's stated need is relay coverage of 50&#8239;% of each Earth day in the first phase, over 90&#8239;% in the second and 99&#8239;% in the third, and knowledge of surface position to 50&nbsp;m, 25&nbsp;m and 10&nbsp;m at three standard deviations, with the navigation service limited to demonstration in the first phase [90]. With relay coverage of 50&#8239;% and a navigation service at demonstration level, a lost link and an uncertain position are the normal state of the first phase, not a fault.</li>
+ </ul>
+ 
+-<p>A re-run on scenarios built from NASA's numbers, one representative year for each phase, is registered as experiments E63 (the dispatch rules compared) and E64 (how many haulers each phase needs) in <code>paper/atc/PREREG7.md</code> [89]; the same file registers the landing closures at NASA's cadence as E62. None of it is in this version, and no result of it is printed here.</p>
++<p>A re-run on scenarios built from NASA's numbers, one representative year for each phase, is registered as experiments E63 (the dispatch rules compared) and E64 (how many haulers each phase needs) in <code>paper/atc/PREREG7.md</code> [89]; the same file registers the landing closures at NASA's cadence as E62. The road rules of this paper were not re-run on those scenarios, and no result of E63 or E64 is printed here. One result of E62 is, because it shows a limit of the landing rule R5 as the logistics model runs it: the evacuation starts when the closure window opens, so vehicles are still driving inside the radius during the window. On the Moon Base scenario of the first phase, counted against a ballistic path at 0 to 6 degrees to a 2&nbsp;m vehicle, that was {{P2-R5-DRIVING}} of the {{P2-R5-STEPS}} occasions a year, on average over {{P2-R5-SEEDS}} seeds, on which a vehicle was at a place such a path reaches during a window; under a rule that makes vehicles leave before the window opens there was none of that kind.</p>
+ 
+ <h2 id="p2-sec-pta">8. Proved, tested, assumed</h2>
+ 
+diff --git a/paper/p2/phase6.py b/paper/p2/phase6.py
+index 805dd5e..2e97283 100644
+--- a/paper/p2/phase6.py
++++ b/paper/p2/phase6.py
+@@ -1247,6 +1247,67 @@ def add_e54(c):
+     GRANT_LIFE_S = 60.0
+     words = c.words
+ 
++    def lle():
++        """The lost-link return driven in the logistics model (results/E54_lost_link_engine.json, B-123): a control run
++        added after the other results were known, on E54's seeds and month, under two readings of the rule. The
++        article of this paper reports it (paper/p2/article/build_article.py, the P2A-LLE values); this is the same
++        file with the same checks."""
++        if getattr(c, "_lle", None) is not None:
++            return c._lle
++        d = _load("E54_lost_link_engine.json")
++        if d is None:
++            raise Pending("results/E54_lost_link_engine.json (B-123) has not landed")
++        e54d = e54()
++        check(bool(d["plain_arm_equals_e50_cache_all_seeds"]), "the plain arm of the engine lost-link control equals the stored runs")
++        check(d["seeds"] == e54d["seeds"], "the engine lost-link control ran on E54's seeds")
++        check(abs(d["parameters"]["t_hold_s"] - e54d["parameters"]["t_hold_s"]) < 1e-9, "the engine lost-link control uses the replay's hold time")
++        check(d["parameters"]["return_speed_factor"] == 0.5, "in the engine lost-link control the vehicle retraces at half speed")
++        un, rr = d["arms"]["unplanned"], d["arms"]["replay_retry"]
++        check(un["window"]["returns"]["mean"] == 0 and max(un["returns_per_seed_window"]) == 0,
++              "under the unplanned reading no vehicle turned back in the month in any seed")
++        du = un["window"]["delay_mean_h"]["diff"]
++        check(du["ci"][0] <= 0 <= du["ci"][1], "under the unplanned reading the delay difference includes zero")
++        dr_ = rr["window"]["delay_mean_h"]
++        check(dr_["diff"]["ci"][0] > 0, "a return after every isolation longer than the hold costs delay")
++        check(rr["window"]["returns"]["mean"] < d["e54_replay"]["returns_per_seed"], "the engine counts fewer returns than the replay")
++        top = rr["where"]["top"][0]
++        check(top["job"].startswith("CONSTR>ISRU") and top["share"] > 0.5,
++              "most cut jobs are trips from the construction site to the oxygen plant")
++        check(0.15 < dr_["diff"]["mean"] / dr_["plain_mean"] < 0.25,
++              "returning after every loss longer than the hold costs about a fifth of the delay per delivery")
++        check("only from a road wait at a site out of the mast's view" in d["note"] and "upper bound" in d["note"],
++              "the control run's own note says why unplanned losses are rare in the engine and that the second reading is an upper bound")
++        c._lle = SimpleNamespace(
++            seeds=len(d["seeds"]), run_d=d["window_h"][1] / 24.0, hold_min=d["parameters"]["t_hold_s"] / 60.0,
++            un_total=un["where"]["total"], un_delay=c.h_(du["mean"], 2, sign=True), un_ci=c.cih(du),
++            rr_returns=num(rr["window"]["returns"]["mean"], 1), rr_returns_ci=c.ci(*rr["window"]["returns"]["ci"], 1, unit=""),
++            plain=c.h_(dr_["plain_mean"]), rr_mean=c.h_(dr_["mean"]), rr_delay=c.h_(dr_["diff"]["mean"], 2, sign=True),
++            rr_ci=c.cih(dr_["diff"]), rr_pct=pc(dr_["diff"]["mean"] / dr_["plain_mean"], 0), top_pct=pc(top["share"], 0))
++        return c._lle
++    c.llef = lle
++    for key, attr in (("P2-LLE-UN-DELAY", "un_delay"), ("P2-LLE-UN-DELAY-CI", "un_ci"), ("P2-LLE-RR-DELAY", "rr_delay"),
++                      ("P2-LLE-RR-DELAY-CI", "rr_ci")):
++        fill(key, lambda attr=attr: getattr(lle(), attr), "B-123")
++
++    def r5():
++        """B-138: one limit of the landing rule R5 as the logistics model runs it, from the closure experiment E62
++        (results/E62_closures.json; registered in PREREG7 [89]). The cell without lift-off windows is rule R5 exactly
++        as Phases 5 and 6 ran it; the article of this paper prints the same three numbers (P2A-R5-...)."""
++        d = _load("E62_closures.json")
++        if d is None:
++            raise Pending("results/E62_closures.json (B-127) has not landed")
++        cell = [x for x in d["cells"] if x["key"] == "MB-1;rule=radius;R=1000;T=x1;no_liftoffs"]
++        terr = [x for x in d["cells"] if x["key"] == "MB-1;rule=terrain;band=0-6;T=x1"]
++        check(len(cell) == 1 and len(terr) == 1, "E62 holds the cell of rule R5 as Phases 5 and 6 ran it and the cell of the rule that leaves before the window")
++        drv, allst = cell[0]["direct_path_steps_driving"]["mean"], cell[0]["direct_path_steps"]["mean"]
++        check(terr[0]["direct_path_steps_driving"]["mean"] == 0 and drv > 0.5 * allst,
++              "under the radius rule most occasions with a direct path are vehicles driving in the window, and none is under the rule that leaves before it")
++        check(d["definitions"]["values"]["band"] == "0-6" and d["definitions"]["values"]["vehicle_height_m"] == 2.0,
++              "E62 counts against a path at 0 to 6 degrees to a 2 m vehicle")
++        return SimpleNamespace(driving=num(drv, 0), steps=num(allst, 0), seeds=cnt(cell[0]["n"]))
++    for key, attr in (("P2-R5-DRIVING", "driving"), ("P2-R5-STEPS", "steps"), ("P2-R5-SEEDS", "seeds")):
++        fill(key, lambda attr=attr: getattr(r5(), attr), "E62")
++
+     def retry():
+         """B-117 (d) and (e1), results/E54_retry_budget.json: drop and retry on E54's replay at twelve retry budgets,
+         a control run after the results. (d) is three tries every 20 s, inside a grant's lifetime."""
+@@ -1346,6 +1407,7 @@ def add_e54(c):
+     fill("P2-E54-DESIGN-SENTENCE", design_sentence, "E54")
+ 
+     def results_paragraph():
++        g = lle()
+         d = e54()
+         h = d["h14"]
+         dr, sf, ll = row(0.25, "drop_retry"), row(0.25, "sf"), row(0.25, "sf_ll")
+@@ -1477,12 +1539,31 @@ def add_e54(c):
+                 f"{num(d['parameters']['grace_s'], 0)}{NB}s after the window ended, {cnt(dr['stuck_hours'])}{NB}h "
+                 f"of unconfirmed segment in all, although in the replay every one of those vehicles had left its "
+                 f"segment on schedule. An unconfirmed segment is the usual case, then, and the delay that entering "
+-                f"it at caution speed costs has not been priced. Nor has the rest of the ladder. Along the month's "
++                f"it at caution speed costs has not been priced. Along the month's "
+                 f"contact plan vehicles had a radio path to the base mast in {pc(fact.linked, 1)} of their driving "
+                 f"time; the replay holds {num(fact.returns, 0)} lost-link returns a seed against "
+                 f"{num(fact.jobs, 0)} jobs, and credits {cnt(fact.saved_h)}{NB}h a seed as spent waiting, linked, "
+                 f"at the return point; but it applies the return to the contact plan only, and the recorded job "
+-                f"still completes. No logistics run of this paper contains the ladder (Section 7). The "
++                f"still completes. A control run, added after the other results were known, puts the return into "
++                f"the logistics model: the vehicle holds for {num(g.hold_min, 0)}{NB}min, retraces at half speed, "
++                f"the job is cut, and its undelivered items go back to the pool at the end of the lease. It ran on "
++                f"the same {cnt(g.seeds)} seeds under two readings of the rule. Under the first, only a loss that "
++                f"the vehicle had not planned for turns it back: no vehicle turned back in the month in any seed, "
++                f"{words(g.un_total)} did in all seeds over the whole run of {num(g.run_d, 0)} days, and the delay "
++                f"per delivery in the month differed by {g.un_delay} {g.un_ci}, an interval that includes zero. "
++                f"The count is near zero partly as a property of the engine: it places a delay on a route only "
++                f"as a wait at the start of a leg, and adds breakdowns, charging and the night to a job's "
++                f"duration without a place, so a loss that was not planned can arise only from a wait at a site "
++                f"that the mast does not see. A model that places breakdowns on the route would raise the count. "
++                f"Under the second, "
++                f"which follows the replay, every loss of the link longer than the hold turns the vehicle back, "
++                f"and an item returned once is not interrupted again. Then {g.rr_returns} vehicles a seed "
++                f"{g.rr_returns_ci} turned back in the month and the delay per delivery rose from {g.plain} to "
++                f"{g.rr_mean}, by {g.rr_delay} {g.rr_ci}; {g.top_pct} of the cut jobs were trips from the "
++                f"construction site to the oxygen plant, which the base mast does not see. The engine counts a "
++                f"vehicle as linked only when it sees the mast directly, where the replay also counted relays "
++                f"through other vehicles, so the second figure is an upper bound for that reading. Entry into "
++                f"an unconfirmed segment at caution speed is in neither run (Section 7). The "
+                 f"base's knowledge of a vehicle was {num(ll['aoi_mean_s'], 1)}{NB}s old on average with the rule "
+                 f"(worst vehicle {num(ll['aoi_worst_vehicle_s'], 0)}{NB}s) and "
+                 f"{num(dr['aoi_mean_s'] / 60.0, 0)}{NB}min without it (worst {num(dr['aoi_worst_vehicle_s'] / 3600.0, 0)}{NB}h), "
+@@ -3030,6 +3111,7 @@ def add_front(c):
+     fill("P2-P6-DISCUSSION-POSITION", discussion_position, "E50")
+ 
+     def discussion_time_integrity():
++        g = c.llef()
+         f = facts()
+         d51 = c.e51f()
+         s = c.e50f(1)
+@@ -3056,11 +3138,16 @@ def add_front(c):
+                f"their driving time, and {cnt(x.unconf)} of {cnt(x.n_res)} reservations ended with their holder "
+                f"unheard. Under the rule as first written the base released those segments, which is unsafe when "
+                f"the holder is silent because it has failed inside one; under the rule as it now stands they "
+-               f"are marked unconfirmed and entered only at caution speed. No logistics run contains the "
+-               f"lost-link ladder. The fleets of E43 and E50 never turn back, the replay holds "
+-               f"{num(x.returns, 0)} returns a month against {num(x.jobs, 0)} jobs, and the nearest thing that "
+-               f"was priced, the strict reading of R7, cost {V['P2-R7-ATC-DIFF']} per delivery. The delay cost "
+-               f"of the ladder and of caution-speed entry is therefore unknown and probably large.")
++               f"are marked unconfirmed and entered only at caution speed. The fleets of E43 and E50 never "
++               f"turn back, and the replay holds {num(x.returns, 0)} returns a month against {num(x.jobs, 0)} "
++               f"jobs without charging for them. A control run added afterwards made the logistics model pay "
++               f"for the return (Section 5.12). Turning back only after a loss that the vehicle had not planned "
++               f"for cost {g.un_delay} per delivery {g.un_ci}, an interval that includes zero, in an engine "
++               f"that can hardly produce such a loss; turning back after every loss longer than the hold cost "
++               f"{g.rr_delay} {g.rr_ci}, {g.rr_pct} of the delay per delivery and an upper bound for that "
++               f"reading. The strict reading of R7 cost {V['P2-R7-ATC-DIFF']} per delivery. The cost of the "
++               f"return therefore lies between nothing measurable and about a fifth of the delay, depending on "
++               f"which losses count, and the delay cost of caution-speed entry is still unknown.")
+         e55 = ""
+         try:
+             t55, o55 = c.e55rule("test"), c.e55rule("ood")
+@@ -3466,9 +3553,16 @@ def add_pta(c):
+                 "reservation, which is unsafe if the vehicle has failed inside the segment. The reservation is now kept "
+                 f"and the segment marked unconfirmed: {cnt(d54['h14']['stuck_reservations_drop_retry'])} such segments in "
+                 "the replay", "3.11, 5.12")
+-            add("Entry into an unconfirmed segment at caution speed, and the rest of the lost-link ladder",
++            add("Entry into an unconfirmed segment at caution speed",
+                 "Not yet tested; not priced",
+                 "No encounter, model-check or logistics run contains the rule as it now stands; its delay cost is unknown", "3.11, 7")
++            g = c.llef()
++            add("Turning back after a loss of the link costs delay",
++                "Tested in a control run added after the results",
++                f"Returning after every loss longer than the hold: {g.rr_delay} {g.rr_ci} per delivery, an upper bound "
++                f"for that reading. Returning only after a loss the vehicle had not planned for: {g.un_delay} {g.un_ci}, "
++                "an interval that includes zero; the near-zero count of returns under this reading is partly a property "
++                "of the engine", "5.12, 7")
+             x = c.e54facts
+             add("Drop and retry loses a quarter of the reservation grants at a loss of 0.25 per hop",
+                 "Calculated from assumed inputs; a shorter budget was run as a control",
