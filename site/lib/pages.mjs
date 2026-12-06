@@ -410,9 +410,29 @@ export function approachText(key) {
   if (key === 'didnt') {
     if (!fail) return '<p>Every check we ran passed. The list below shows each one.</p>';
     const list = groups.length > 1 ? `${groups.slice(0, -1).join(', ')} and ${groups[groups.length - 1]}` : groups[0];
-    return `<p>${num({ value: fail, flag: 'Modelled', digits: 0, source: `${src} whose result is "passed: false" (not counting the ${notRun} not run)` })} of ${num({ value: total, flag: 'Modelled', digits: 0, source: `${src}, all of them` })} checks did not pass. They are in these parts: ${esc(list)}.</p><p>We show them as they came out, in the list below.</p>`;
+    return `<p>${num({ value: fail, flag: 'Modelled', digits: 0, source: `${src} whose result is "passed: false" (not counting the ${notRun} not run)` })} of ${num({ value: total, flag: 'Modelled', digits: 0, source: `${src}, all of them` })} checks did not pass. They are in these parts: ${esc(list)}.</p>${phase7Failed(J(CHECK_FILES.p7), p7)}<p>We show them as they came out, in the list below.</p>`;
   }
   throw new Error(`approachText: no key ${key}`);
+}
+// F-106: the Phase 7 check that does not pass (B-139: J2, the wall cases whose hidden ground ends past 2,000 m), named in
+// plain words from the file. Each sentence has a guard: a file that no longer fits it stops the build, to be rewritten.
+export function phase7Failed(D, doc) {
+  const bad = m => { throw new Error(`approach (F-106): rewrite the Phase 7 sentence: ${m}`); };
+  const rows = D.rows.filter(r => r.passed === false), f = 'results/vv_phase7.json';
+  if (!rows.length) return '';
+  if (rows.length > 1 || doc.totals.fail !== 1) bad(`${rows.length} rows fail now; the text names one`);
+  const r = rows[0];
+  if (r.id !== 'J2') bad(`the failing row is ${r.id}, not J2 (the landing spray map)`);
+  const far = /more than ([\d,]+) m from the launch point/.exec(r.name), cases = (r.basis.match(/\(closed form [\d.]+ m/g) || []).length, cell = /below the (\d+) m cell of the map/.exec(r.basis);
+  if (!far || r.unit !== 'm' || !cell) bad('the row no longer says how far out its cases lie, in metres, or that the gap is under one cell');
+  if (!(r.simulated > r.tolerance) || +cell[1] <= r.simulated) bad('the gap is no longer above what we allow and under one cell');
+  if (cases < 1 || !new RegExp(`^The ${cases} cases`).test(r.name)) bad(`the row's case count (${cases}) and its name disagree`);
+  const n = (value, source, unit = '', digits = 0) => num({ value, unit, digits, flag: 'Modelled', source: `${f}: ${source}` });
+  return `<p>Of the ${n(doc.totals.rows, 'rows')} newest checks, for the Moon Base, ${n(rows.length, 'rows with "passed: false"')} did not pass. `
+    + `It is about the landing spray map, which shows the ground a hill hides from the spray. `
+    + `In ${n(cases, `row ${r.id}, the cases in its basis`)} cases the hidden ground reaches past ${n(+far[1].replace(/,/g, '') / 1000, `row ${r.id}, name`, 'km')}. `
+    + `There the map’s edge was up to ${n(r.simulated, `row ${r.id}, simulated`, 'm', 1)} off, and we allow ${n(r.tolerance, `row ${r.id}, tolerance`, 'm')}. `
+    + `That is less than one ${n(+cell[1], `row ${r.id}, basis`, 'm')} square of the map.</p>`;
 }
 
 // ---------- F-83: The Moon Base ----------

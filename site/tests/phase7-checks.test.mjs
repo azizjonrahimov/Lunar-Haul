@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { read, COMPONENTS, COMPONENTS_6, COMPONENTS_7 } from '../src/verify/phase5.js';
-import { approachText } from '../lib/pages.mjs';
+import { approachText, phase7Failed } from '../lib/pages.mjs';
+import { banned, words } from './lib/site-text.mjs';
 
 const R = p => new URL(`../../${p}`, import.meta.url), S = p => new URL(`../${p}`, import.meta.url);
 const J = p => JSON.parse(readFileSync(R(p), 'utf8'));
@@ -35,4 +36,35 @@ test('the checks page counts Phase 7 with the rest, and the list and downloads l
 const DIST = new URL('../dist/', import.meta.url);
 test('the build stages the Phase 7 file', { skip: !existsSync(new URL('approach/index.html', DIST)) && 'no build' }, () => {
   assert.ok(existsSync(new URL('verify/vv_phase7.json', DIST)), 'dist/verify/vv_phase7.json');
+});
+
+// F-106: one Phase 7 row does not pass (J2, B-139). The checks page counts it, names it in plain words from the file, and
+// no sentence says every Phase 7 check passed; each sentence has a guard
+const plain = h => h.replace(/<span class="u">|<\/p>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+test('the checks page names the Phase 7 check that did not pass, from the file, in plain words', { skip: !has && 'vv_phase7 missing' }, () => {
+  const D = J('results/vv_phase7.json'), t = plain(approachText('didnt')), r = D.rows.filter(x => x.passed === false);
+  if (!r.length) { assert.doesNotMatch(t, /newest checks/); return; }
+  assert.equal(r.length, 1); assert.equal(r[0].id, 'J2');
+  assert.ok(t.includes(`Of the ${D.summary.rows} newest checks, for the Moon Base, ${D.summary.failed} did not pass.`), t);
+  assert.ok(t.includes(`There the map’s edge was up to ${r[0].simulated.toFixed(1)} m off, and we allow ${r[0].tolerance} m.`), t);
+  assert.match(t, /In 3 cases the hidden ground reaches past 2 km\. /);
+  assert.match(t, /That is less than one 20 m square of the map\./);
+  assert.doesNotMatch(t, /(every|all)[^.]*(Phase 7|newest|Moon Base)[^.]*pass/i, 'no sentence says every Phase 7 check passed');
+  assert.deepEqual(banned(t), []);
+  for (const x of t.split(/(?<=[.?!])\s+/)) assert.ok(words(x).length <= 20, `over 20 words: ${x}`);
+});
+
+test('every Phase 7 sentence has a guard: a file that no longer fits it stops the build', { skip: !has && 'vv_phase7 missing' }, () => {
+  const D = J('results/vv_phase7.json'), J2 = d => d.rows.find(r => r.id === 'J2' && r.sub === 'wall, the cases beyond 2,000 m');
+  if (!J2(D) || J2(D).passed !== false) return;
+  const d0 = JSON.parse(JSON.stringify(D)); assert.doesNotThrow(() => phase7Failed(d0, read(d0, COMPONENTS_7)));
+  const cases = [
+    ['a second row fails', d => { d.rows.find(r => r.passed).passed = false; d.summary.failed++; d.summary.passed--; }, /2 rows fail/],
+    ['another row fails instead', d => { J2(d).passed = true; const o = d.rows.find(r => r.id !== 'J2'); o.passed = false; }, /not J2/],
+    ['the gap is within what we allow', d => { J2(d).simulated = 4; }, /above what we allow/],
+    ['the gap is over one cell', d => { J2(d).simulated = 25; J2(d).tolerance = 5; }, /under one cell/],
+    ['the cases are not said', d => { J2(d).basis = J2(d).basis.replace(/below the 20 m cell of the map/, 'small'); }, /under one cell/],
+    ['the count and the name disagree', d => { J2(d).name = J2(d).name.replace(/^The 3 cases/, 'The 4 cases'); }, /disagree/],
+  ];
+  for (const [what, edit, msg] of cases) { const d = JSON.parse(JSON.stringify(D)); edit(d); assert.throws(() => phase7Failed(d, { totals: { fail: d.rows.filter(r => r.passed === false).length, rows: d.rows.length } }), msg, what); }
 });

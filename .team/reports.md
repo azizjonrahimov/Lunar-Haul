@@ -13836,3 +13836,23 @@ Every other row is identical in every field but its run time (compared row by ro
 - FRONTEND: the checks page reads the file and counts rows that did not pass; `site/tests/phase7-checks.test.mjs` compares counts with the file and has no fixed 44, so I expect it to pass, but I did not build the site. Any sentence on the site that says every Phase 7 check passes is now wrong by one row.
 **API/format changes FRONTEND must know:** none in format; one more row (id J2, sub "wall, the cases beyond 2,000 m", passed false), summary 45 / 44 / 1.
 **Questions for LEAD:** none.
+
+## FRONTEND, 2026-12-05 22:40: F-106 done (one rebuild: the Phase 7 check that fails, both P4 PDFs, P4's abstract). Not committed.
+
+- **Tests:** one build, then `node --test "tests/*.test.mjs"`: **191/191 pass**. `budgets.py pages --dist site/dist`: pages OK (site 143.4 MB).
+- **Checks page (Our Approach, "What did not pass"):** the count comes from the files and now reads "11 of 309 checks did not pass". "landing spray map" is among the parts named. A new paragraph follows, built from `results/vv_phase7.json` (new `phase7Failed()` in `site/lib/pages.mjs`):
+  > "Of the 45 newest checks, for the Moon Base, 1 did not pass. It is about the landing spray map, which shows the ground a hill hides from the spray. In 3 cases the hidden ground reaches past 2 km. There the map's edge was up to 5.5 m off, and we allow 5 m. That is less than one 20 m square of the map."
+  - Every number comes from the J2 row ("wall, the cases beyond 2,000 m"): the summary counts, the 3 cases in its basis, the 2,000 m in its name, simulated 5.49, tolerance 5, and the 20 m map square in its basis. Each number has its source popover.
+  - **Guards:** the build stops, asking for a rewrite, if any of these happens:
+    - more than one Phase 7 row fails;
+    - the failing row is not J2;
+    - the gap is no longer above 5 m and under one map square;
+    - the row stops giving its distance or its 20 m map square;
+    - the case count and the row's name disagree.
+  - Nothing on the site says every Phase 7 check passed. A test checks that, as well as the banned words and the 20-word sentence limit.
+  - The approach page now has 240 visible words at 1366 px (the browser count), and the longest sentence is 20 words.
+- **P4 PDFs:** read from the files: report 82 pages, article 29. Both are byte-identical to `paper/p4/` in the built site, and so is `verify/vv_phase7.json`.
+- **P4 abstract:** "Paper 4 in detail" reads it from `paper/p4/paper.html` at build time, and the built page has the new "secondary ejecta" text. No edit was needed.
+- **Tests:** `site/tests/phase7-checks.test.mjs` has 2 new tests: the paragraph read from the file, and the six guard cases on edited copies of the file.
+- **Files for LEAD:** `site/lib/pages.mjs`, `site/tests/phase7-checks.test.mjs`.
+- No browser was used and no server was started; 5173 and 4173 answer 000, and 4174 answers 200.
