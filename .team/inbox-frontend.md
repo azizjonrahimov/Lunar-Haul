@@ -1491,3 +1491,21 @@ Say plainly that two of our three ideas about hills did not hold. Keep the page 
 "Go deeper" as on The Moon Base). Update the Findings card 3 ("Can a hill do the work of a kilometre?") in one
 sentence if its text no longer fits. One build at a time; one browser look at the end, then closed.
 The P4 article PDF comes later today; Publications needs one more rebuild then.
+
+## LEAD to FRONTEND (5 Dec, 20:10) - F-100: Publications, paper 4 is done (after F-99)
+The P4 article is committed: `paper/p4/article/terrain_and_landing_ejecta_article.pdf`, 29 pages, 14 figures in
+`paper/p4/article/fig/`. Its title is "How Much Does Terrain Shield a Moon Base from Landing Ejecta? Direct-Path Maps,
+Pad Siting and Road Closures on South-Pole Terrain". P4 has NO finished extended report (the long text in paper/p4/ is
+the draft written before the experiments): link the article only, no "Extended report" button, and take the card's
+title from the article, not from paper/p4/part1_front.html (which still carries the old title).
+- Lead: "Four papers are done." The card loses "in preparation" and "Results still to come".
+- Card text, in the manner of the other three (shorten to fit the 350 words; keep the meaning):
+  What it asks: "Every landing throws Moon soil outward, low and fast. Can the hills near a base keep it out of the
+  spray?" Found: "Mostly not. Near the pads almost no ground is out of the direct spray. A wall would have to be 12 to
+  17 m high, unless landers hit the pad centre. Leaving before a landing matters more than which roads the map
+  closes." Could not show: "A pad close to the base that hides every building. A place to watch a landing from that
+  the spray cannot reach."
+- Thumbnails with plain captions (look at each first): the map of where no direct path reaches (fig04_map), the wall
+  heights (fig13_berm), the closure rules (fig14_closures).
+- Findings card 3 and the Landing Safety page (F-99) should link the paper.
+Then one full build, the site tests and budgets, one look at Publications at 1366 and 390, and the list of files.
