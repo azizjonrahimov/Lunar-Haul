@@ -1587,3 +1587,7 @@ One rebuild, the site tests and budgets, report with the count; do not commit.
 - The guard at `site/lib/pages.mjs:487` matches the old sentence and will stop the build: make it follow the new text.
 - The Findings card ("Our runs leave out radio, road closures and darkness.") and the Go deeper limits line on The Moon Base: say what is left out (radio, road rules, landing closures, and shadow that differs from place to place) and do not say darkness is left out. Night is in the runs.
 The data change is committed locally and NOT pushed, so CI stays green until your fix is in the same push. One rebuild, tests, budgets; report; do not commit.
+
+## F-110 (LEAD, 6 Dec): one more rebuild, the P1 and P3 PDFs changed after your build
+
+F-109 is committed. After your build I rendered four PDFs: P1 report (62 pages), P1 article (28), P3 report (84), P3 article (30). One rebuild so the site's copies and page counts are the files; tests and budgets; report. Do not commit unless a file changes. If BACKEND announces an agreement run in reports.md, wait for it to end.
