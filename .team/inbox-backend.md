@@ -1883,7 +1883,7 @@ Please, in `lunarsim/vv7.py` (yours):
 3. Finding S3 of the same report: "road samples" are 590 and 548 in E60 and 583 in E62 (E60's count includes the nine site and pad points at the ends of the legs). No rerun: tell me in your report whether that reading is right, so the paper can say it in one clause.
 Rerun only the verification file (light), report as usual with the new counts. No change to E60 or E62 results. If memory for the 8x stage becomes free, that stage has priority and this waits.
 
-## B-131 GO, step 1 only (LEAD, 6 Dec): the safe-return rule, E65 (H22) -- definitions before any run
+## B-131 [STEP 1 DONE, waits for GO] GO, step 1 only (LEAD, 6 Dec): the safe-return rule, E65 (H22) -- definitions before any run
 
 The papers, the site and the verification rows are closed; the 8x stage still waits for memory and keeps priority whenever 1.5 GB is free. Until then, start the first stretch experiment. Its runs are light (the Moon Base cells peaked near 300 MB).
 
@@ -1899,3 +1899,13 @@ STEP 1, no run of E65: write the proposed Definitions as a text file `.team/patc
 Then report "B-131 step 1 DONE" and wait for my GO before any run.
 
 Also, one question on the 8x stage (answer in the same report, no new work): what was the measured peak memory of stage three (m8 s1 mrec_dr), and is stage four resumable in chunks? If it is, would a run guarded by a watchdog (abort when available memory falls under 200 MB; the two other sessions idle) be safe to try at 1.0 to 1.1 GB free? Your judgement; do not try it before I answer.
+
+## B-131 GO for the runs (LEAD, 6 Dec): E65 as registered in PREREG7 section 21
+
+Your Part 2 is in `paper/atc/PREREG7.md` as section 21, unchanged, with a note of mine in front. My answers: C1 as you proposed (the packs as they are, the strict rule; the 300 h night is a description); C2 beside the rule (description); C3 as written (the test on seeds 1 to 30; seeds 31 to 1,030 a description). The note says plainly that the rule is stricter than the plan's sentence and why, and that the cost clause is expected to fail.
+Run in this order and stop at the first pin that fails: the two pins of item 5; then the registered pair; then the descriptions. Results to `results/E65_safe_return.json` and `results/E65_runs.csv`, tool and tests in `tools/moonbase/` and `tests/`, nothing under `lunarsim/`. Verification rows for E65 in `lunarsim/vv7.py`... no: `vv7.py` is under `lunarsim/` but outside the fingerprint, as before; add the rows there. Report the verdict per pack and overall exactly as item 7 reads it, both clauses apart, and every stranding under the rule in a seed where the baseline has none.
+If anything in the runs shows that a definition was ambiguous, do not resolve it silently: report the two readings and what each gives.
+
+## The 8x stage: the gate is 1.0 GB with a watchdog (LEAD, 6 Dec)
+
+The 1.5 GB was our own figure, not the owner's. Your measurement of 14 Nov (peak 434 to 519 MB; lowest free 491 MB with the gate at 1.0 GB) supports a lower gate. Written figure: `MIN_FREE` for e50_m8 may be 1.0 GB, with a watchdog that aborts the stage when available memory falls under 200 MB, one stage a call, and you tell me before each start so that FRONTEND and I hold still (no builds, no renders, no agents). Do not start below 1.0 GB available. The stage has priority over E65 whenever the gate is met.

@@ -393,3 +393,103 @@ report's table of what was fixed when now carries them.
 4. **The second pairing in E62.** Paired differences are also given on the seeds in which both cells had the same
    failed landings and the same landed mass. For E61 that is in the experiment's definitions; for E62 section 17
    does not name it and the results file calls it a description. It is one.
+
+## 21. Definitions for E65 (the safe-return rule, H22), fixed on 6 December 2026 before any run of E65
+LEAD's note, written with the definitions and before any run. Three things are decided here and are not BACKEND's.
+(1) The rule tested is stricter than the sentence of the plan. The plan described "a dispatch rule that refuses any
+job from which the vehicle cannot reach light or a charge point inside its shadow limit". With NASA's limit of 150 h
+and the packs' night of 106.3 h that rule refuses nothing, so under it H22 would be not testable by construction. The
+rule of item 4 allows no time in the dark away from a site; it is defined here, before any run, and every statement of
+the result names it as this rule and not as the plan's. The scenario packs are not changed for the test; the night of
+300 h is a description (item 8). (2) No repair allowance in the rule; the variant with one is a description. The rule
+therefore cannot promise zero strandings, and that is said with the result. (3) The test stays on seeds 1 to 30 as
+registered. The stored baseline strands in one seed of thirty in each pack, so the first clause of H22 will rest on
+about one seed a pack; that weakness was known when this was written and is stated with the result, and the counts on
+seeds 31 to 1,030 are a description, not a test. BACKEND's arithmetic, made before the definitions, expects the cost
+clause (upper bound below +5 %) to fail more likely than not. The definitions follow as BACKEND proposed them
+(`.team/patches/b131_definitions.md`, Part 2), unchanged.
+
+Disclosure. The stored runs of E63, E64, E63b and E62 already hold the engine's stranding counter per seed. Under the
+marketplace the baseline has one seed of thirty with a stranding in each pack (MB-1 seed 1, MB-2 seed 1, MB-3 seed
+26; one stranding each); under in-house fleets 2, 4 and 2 seeds. No E65 run, no run with the rule, and no record of
+which job was stranded existed when this was written. The expected cost of the rule was estimated by arithmetic from
+the stored baseline (of the order of +5 to +10 % in mean delay of urgent cargo) before the definitions were fixed.
+
+1. **A stranding** is the engine's own event and counter, `night_strandings`. Every vehicle class of the packs is
+   marked as unable to work in the dark (Assumed in the files: NASA states no night driving). The engine offers such
+   a vehicle no job while it is dark. When a job that started in the light is still running at the moment the next
+   night begins, after its charging, its daily driving limit, its leg times as drawn and its repairs, the engine
+   holds the vehicle where it is for the whole night, adds the night's length to the job, and adds one to the
+   counter (at most one per job). The vehicle is not lost and no cargo is lost: the cargo on board arrives one night
+   later. Repositioning drives are not jobs and are outside the counter; the engine already declines a reposition
+   planned to end after dark.
+2. **What the packs switch on.** Night: on, as one night for the whole base, the last 15 % of every 708.72 h cycle,
+   106.3 h long (the engine's default of the earlier phases, not a NASA figure). Shadow by place (the illumination
+   layer): off; no place is darker than another. Energy: the battery is kept (set in the packs so that a full charge
+   gives NASA's kilometres per charge), but it cannot strand a vehicle: when a trip needs more than the battery
+   holds, the engine charges the vehicle where it stands before it leaves and adds the charging time, at any site
+   and even beyond a full charge. Driving tables with random leg times, faults (mean 500 driving hours between, 24 h
+   to repair, Assumed), the landing model and, in MB-1, the daily limit of 6 km: on. Road rules, radio and plume
+   closures: off.
+3. **NASA's limits and where they come from.** "Survives up to 150 hours in shadow": NASA, Ignition briefing
+   "Building the Moon Base", slide 11 (Lunar Terrain Vehicle) and slide 22 (pressurized rover); no figure is printed
+   for the logistics rover. "Travel up to six miles (10 kilometers) on a single battery charge": NASA, "NASA Provides
+   Progress Update on Moon Base Rovers", October 2026 (web article, no page); 18 km for the pressurized rover (NTRS
+   20260000972). Darkness "lasting 300+ hours or more": NextSTEP-3 Appendix B, Directed Call 1, Attachment 1.
+   A consequence fixed here: the packs' night (106.3 h) is shorter than 150 h, so by NASA's figure every stranding
+   the engine can produce in the packs as they are is survivable. A rule that refused a job only when the dark
+   would outlast the vehicle's limit would refuse nothing. The rule below is therefore the stricter one, no time
+   in the dark away from a site, and the 150 h is used to classify strandings, not to permit them.
+4. **The rule.** It wraps the dispatch rule: each time the engine asks for jobs, the base rule proposes them, and
+   each proposed job is checked before it is returned. A job is refused if, on the safe estimate, (a) some vehicle
+   of it would not be at the job's last stop before the next night begins, or (b) some vehicle would need more
+   energy than one full charge of its class. Charge points are the sites and pads, as in the engine (Assumed; NASA's
+   charger layout is not in the packs). The safe estimate of a job that starts now is the engine's own plan with
+   every random draw at its 99.9th percentile: each drive leg's time and energy at the 99.9th percentile of the
+   lognormal the driving table gives for it, the number of operator interventions on the leg at the 99.9th
+   percentile of its Poisson count; plus the charging time before leaving for that energy; plus the daily-limit
+   delay as the engine's own routine gives it. The 99.9th percentile is chosen here; no source gives a margin. A
+   refused job's items are taken out and the base rule is asked again in the same call, so that a shorter job can
+   go; the vehicles stay free and the items stay waiting. The engine asks again at every event and at the end of
+   every night. No repair time is allowed for (variant in item 8).
+5. **Where it lives.** `tools/moonbase/safe_return.py`, as a rule with the signature every dispatch rule has, passed
+   to the engine's `Simulation` as its mechanism, the way `tools/moonbase/rules.py` wraps rules for team lifts. It
+   reads the engine's plan (`job_plan`), the next dark (`next_dark`), the driving table (`drive.entry`), the vehicle's
+   battery and class, and calls the daily-limit routine with its state put back afterwards. A recording subclass of
+   `Simulation` in the same file notes, for each started job, whether the stranding counter and the fault counter
+   rose; it changes nothing. Nothing under `lunarsim/` changes. Two pins before any E65 number is read: the baseline
+   arm run through E65's runner equals E63's stored marketplace rows value for value, and the wrapper with the check
+   switched off returns the base rule's jobs unchanged.
+6. **Runs and statistics.** Baseline: the marketplace of E63 on MB-1, MB-2 and MB-3 as they are. Rule: the same with
+   the safe-return check. Seeds 1 to 30, paired by seed (same landings and cargo; the leg draws differ after the
+   first refused job). Strandings: per pack, the seeds in which the baseline has at least one, and the rule's count
+   in each of those seeds. Cost: the censored mean delay of urgent cargo of section 14 item 3; the relative
+   difference is the mean of the paired differences (rule minus baseline) over the baseline's mean; percentile
+   bootstrap over seeds, 20,000 resamples, generator seed 20261205, as in E63. "Upper CI bound" is read as the upper
+   end of the two-sided 95 % interval; the 90 % interval is printed beside it.
+7. **How H22 is read**, per pack and then overall.
+   - *Not testable* in a pack: the baseline has no stranding in any of the 30 seeds, or the rule refused no job in
+     any seed. The cost is still reported.
+   - *Supported* in a pack: the rule has 0 strandings in every seed where the baseline has at least one, and the
+     upper bound of the relative difference in mean delay of urgent cargo is below +5 %.
+   - *Not supported* in a pack: either clause fails. The two clauses are reported separately.
+   - Overall: supported if it is supported in every pack where it is testable and testable in at least one; not
+     testable if it is testable in none; otherwise not supported.
+   - Said with the result whatever it is: the first clause rests on as many seeds as the baseline strands in (one a
+     pack in the stored runs), and the rule's strandings in the other seeds are printed beside it.
+8. **Descriptions beside the test**, named now, none of them a test:
+   - jobs refused, by reason (dark, charge); items refused at least once and their mass; how many were urgent;
+   - cargo delivered by the end of the year, rule minus baseline, in kilograms and as a share (the kilograms not
+     carried because jobs were refused), and urgent items not delivered;
+   - each stranding in either arm: the pack, the seed, the vehicle class, whether the job had a repair, by how much
+     the job overran its safe estimate, the hours in the dark, and whether that is above the class's printed limit
+     (150 h; "no printed limit" for the logistics rover);
+   - strandings under the rule in seeds where the baseline has none;
+   - mean delay of all cargo, share of urgent cargo within 24 h, kilometres, and vehicle-hours idle in daylight;
+   - the same pair with one repair time per vehicle of the job (24 h each) added to the safe estimate;
+   - the same pair with in-house fleets as the base rule;
+   - the same pair with the night set to NASA's printed darkness, 300 h in every 708.72 h, where a stranding is
+     above the 150 h limit. This changes the scenario and its baseline; it is run to show the case in which
+     NASA's limit binds, not to produce strandings, and its numbers are not compared with E63;
+   - the baseline and the rule on seeds 31 to 1,030, counts and rates only, because thirty seeds hold about one
+     stranding a pack.
