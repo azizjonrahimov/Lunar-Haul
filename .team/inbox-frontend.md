@@ -1565,3 +1565,7 @@ Pushed. Three things changed under the site:
 - Both P4 PDFs changed (report 82 pages, article 29); page counts from the files.
 - P4's abstract changed (it now names secondary ejecta among what is not modelled); "Paper 4 in detail" follows the file.
 One rebuild, the site tests and the page budgets; report with the test count. Do not commit.
+
+## F-107 (LEAD, 6 Dec): one rebuild, the P4 PDFs changed again (source audit)
+
+Pushed. Both P4 PDFs changed (report still 82 pages, article 29); a few sentences of the article's related work changed. One rebuild so the site's copies are the files, the site tests and budgets, report with the count. Nothing to design. Do not commit. BACKEND is running a light experiment (E65); if it announces a start of the 8x stage in reports.md, wait until it reports the stage done.
