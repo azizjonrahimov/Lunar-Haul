@@ -1,6 +1,6 @@
 {
- "words_body": 11995,
- "words_captions": 1951,
+ "words_body": 11999,
+ "words_captions": 1978,
  "words_abstract": 249,
  "keywords": 6,
  "figures": 14,
@@ -130,5 +130,6 @@
   "Table 6": "tab-expect",
   "Table 7": "tab-claims",
   "Table 8": "tab-nasa"
- }
+ },
+ "pages": 30
 }

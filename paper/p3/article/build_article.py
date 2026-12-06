@@ -700,6 +700,15 @@ def article_values(r, V):
     check(mr["MB-1"]["lo"] > 0 and mr["MB-3"]["lo"] > 0 and mr["MB-2"]["lo"] < 0 < mr["MB-2"]["hi"],
           "on NASA's numbers the marketplace is slower than random allocation in the first and third packs and level in the second")
     A["P3A-MB-SEEDS"] = cnt(c63("MB-1", "marketplace")["n"])
+    # B-141: the night is on in these runs and only the marketplace checks it; what the check does is in E63b
+    # (the marketplace with it switched off) and, with the strandings counted, in E65's arm of the same rule
+    e65 = jl("E65_safe_return.json")
+    packs_n = ("MB-1", "MB-2", "MB-3")
+    check("The night is on" in e63["notes"][2] and "only the marketplace" in e63["notes"][2],
+          "the E63 file states that the night is on and that only the marketplace checks it")
+    check(all(len(e65["cells"][f"{pk};nonight"]["seeds_with_a_stranding"]) > len(e65["cells"][f"{pk};base"]["seeds_with_a_stranding"])
+              for pk in packs_n),
+          "without its night check the marketplace has vehicles caught by the night in more seeds, in every phase")
     runs = B.pd.read_csv(os.path.join(B.RES, "E63_runs.csv"))
     five = runs[runs["rule"].isin(["inhouse", "random", "pooled_greedy", "batched", "marketplace"])]
     util = five.groupby(["pack", "rule"])["utilisation"].mean()

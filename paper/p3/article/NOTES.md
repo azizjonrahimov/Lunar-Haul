@@ -82,7 +82,9 @@ Section and table numbers below are those of the extended report (`paper/p3/pape
    registered as reported and not tested); only the reasons the rows show are given (fleets idle more than 99 % of
    the year, the excess comes from a few seeds, fewer jobs under the marketplace) and the rest is called
    unexplained; the haulers table is the stricter one (backlog bounded and nothing set aside); the radio-layer pair
-   is one sentence, as a description. Limits printed: no radio, closures or darkness rule; landing outcomes from a
+   is one sentence, as a description. Limits printed: no radio and no closures, and (B-141, 6 Dec, corrected: the earlier words "no darkness
+   rule" were not true as a reader takes them) the night is on and only the marketplace checks it before awarding a
+   job; landing outcomes from a
    random stream that each rule consumes in a different order; wide intervals; the yearly cargo is an upper bound.
    The heavy crew pallets are given with the measured figure of `results/E63b_marketplace_ablations.json`
    (`item_masses`: 5 of 384 pallets above 2,000 kg in the third phase, the largest 2,683 kg; PREREG7 section 15.1),

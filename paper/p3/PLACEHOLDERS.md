@@ -363,3 +363,16 @@ The row of Table 18 on NASA's numbers is returned by the same function. The buil
 | P3-MB-NMAX, P3-MB3-NEED, P3-MB2-800-SETASIDE, P3-MB3-800-SETASIDE, P3-MB3-1500-SETASIDE, P3-MB3-DELAY-2, P3-MB3-DELAY-4, P3-MB3-DELAY-8 | E64 `smallest_fleet_that_keeps_up_and_lifts_everything`, `smallest_fleet_that_keeps_up`, `cells` (`set_aside_share`, `urgent_delay_cens_h`) | the table of smallest fleets is exactly the one the sentence of Section 5.15 names (the sentence is fixed text); by the backlog alone one hauler passes everywhere; the delay falls from two to four to eight haulers |
 | P3-MB-PALLETS-HEAVY, P3-MB-PALLET-MAX | E63B `item_masses.MB-3.last_item_of_a_landing` | one vehicle lifts 2,000 kg and some pallets are above it |
 | (fixed text) 1.33, 15 and 37.5 t a year; 2028, 2031, 2035 | `data/scenarios/MB-1.json` to `MB-3.json`, `mb` (`pack`, `year`, `values.cargo_kg_per_year.value`) | the files' years are the printed ones and their cargo a year is within 0.5 % of the printed tonnes |
+
+## Section 5.15, the safe-return rule (E65, H22; B-141, 6 December 2026)
+
+One paragraph of Section 5.15, computed by `values_e65` in `build_p3.py`. H22 is the only test in it; the rest is labelled a description in the text. The same change corrects three places that said the Moon Base runs have "no darkness rule": the night is on in them, as one night for the whole base, and of the six rules only the marketplace (and the bound, which uses it) checks it before awarding a job.
+
+| key | file and key | check |
+|---|---|---|
+| P3-E65-COST2, P3-E65-COST3 | `results/E65_safe_return.json` `pairs.the registered pair.{pack}.urgent_delay_cens_h` (`ratio`, `ratio_lo`, `ratio_hi`) | pins pass; `H22.overall` is "not supported"; MB-1 "not testable" (the rule refused no job, the two runs are the same in every seed); MB-2 and MB-3 testable and not supported, one seed each where the marketplace strands and the rule leaves it; the interval of MB-2 reaches past 5 %, that of MB-3 does not |
+| P3-E65-COST3-B, P3-E65-SAME-SEEDS | `pairs.the registered pair.MB-3.same_landing_outcomes_only` (a description, PREREG7 section 22) | only MB-3 has seeds in which the two runs had other landing outcomes |
+| P3-E65-LEFT30, P3-E65-LEFT1000, P3-E65-MORE-SEEDS, P3-E65-BASE1000, P3-E65-BASE1000-NOREP | `cells.{pack};sr`, `seeds_31_to_1030.{pack};base|sr` (`strandings`, `strandings_with_a_repair`, `seeds`) | every stranding left under the rule has a repair; the marketplace has strandings without one; fewer strandings under the rule |
+| P3-E65-REPAIR-H | `data/scenarios/MB-1.json` to `MB-3.json`, every `mttr_h` | one repair time in all classes |
+| P3-E65-OWN-OFF, P3-E65-OWN-ON, P3-E65-OWN-DH | `cells.{pack};nonight` and `;base` `seeds_with_a_stranding`; `results/E63b_marketplace_ablations.json` cell `marketplace_no_night` `minus_full_marketplace.urgent_delay_cens_h` | E65's arm is E63b's stored cell; the check removes most strandings and at least one in every phase; every interval of the delay includes zero and no difference exceeds 0.1 h |
+| P3-E65-REPAIR-COST | `pairs.with one repair time a vehicle.{pack}.urgent_delay_cens_h.ratio` | no stranding left in any phase with the allowance; the lower end of every interval is above 5 % |

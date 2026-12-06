@@ -894,6 +894,107 @@ def values_mb(V, check):
     V["P1-MB-UTIL-MAIN"] = sh(main_u, 0)
 
 
+def values_e65(V, check):
+    """Section 7.1 (B-141): the safe-return rule on the Moon Base scenarios (E65, hypothesis H22; registered in
+    paper/atc/PREREG7.md sections 21 and 22 before any run). results/E65_safe_return.json, with
+    results/E63b_marketplace_ablations.json for what the marketplace's own night check costs and
+    data/scenarios/MB-*.json for the repair time. H22 is the only test; everything else printed is a description and
+    the text says so. Every verdict and every direction in the paragraph has a check here."""
+    def jl(*rel):
+        p = os.path.join(ROOT, *rel)
+        if not os.path.exists(p):
+            raise SystemExit("/".join(rel) + " is missing: the paragraph on E65 quotes it")
+        return json.load(open(p, encoding="utf-8"))
+
+    def pct(x, nd=1, sign=True):
+        return f"{num(100 * x, nd, sign)}{PCT}"
+
+    e65, e63b = jl("results", "E65_safe_return.json"), jl("results", "E63b_marketplace_ablations.json")
+    packs = ("MB-1", "MB-2", "MB-3")
+    check(e65.get("complete") is True and not e65["missing_cells"], "the E65 results file is complete")
+    pins = e65["pins"]
+    check(pins["pin1"]["pass"] and pins["pin2"]["pass"] and pins["pin1"]["differences"] == 0 and pins["pin2"]["differences"] == 0,
+          "E65's two pins pass: without the rule its runner gives E63's stored marketplace runs")
+    check(e65["definitions"]["percentile"] == 0.999, "the safe estimate of E65 takes every draw at its 99.9th percentile")
+    h, cells, pairs, more = e65["H22"], e65["cells"], e65["pairs"], e65["seeds_31_to_1030"]
+    reg = pairs["the registered pair"]
+    check(h["overall"] == "not supported", "H22 reads 'not supported' overall")
+    r1 = h["per_pack"]["MB-1"]
+    check(r1["verdict"] == "not testable" and r1["the_rule_refused_a_job"] is False
+          and reg["MB-1"]["seeds_in_which_the_two_runs_differ"] == 0,
+          "H22 is not testable in the first phase because the rule refused no job there")
+    seeds = {reg[pk]["n"] for pk in packs}
+    check(seeds == {int(V["P1-MB-SEEDS"])}, "E65's registered pair has the seeds of E63")
+    for i in (2, 3):
+        r, q = h["per_pack"][f"MB-{i}"], reg[f"MB-{i}"]
+        check(r["testable"] and r["verdict"] == "not supported", f"H22 is testable and not supported in phase {i}")
+        check(len(r["seeds_where_the_baseline_strands"]) == 1 and r["clause_no_stranding_where_the_baseline_has_one"] is False
+              and sum(q["rule_strandings_in_those_seeds"].values()) == 1 and not q["rule_strandings_in_other_seeds"],
+              f"in phase {i} the marketplace strands in one seed and the rule leaves that stranding")
+        c = q["urgent_delay_cens_h"]
+        check(abs(c["ratio"] - r["cost_relative"]) < 1e-12, f"the cost of phase {i} is the pair's relative difference")
+        V[f"P1-E65-COST{i}"] = (f"{pct(c['ratio'])} (95{NB}% interval {num(100 * c['ratio_lo'], 1, sign=True)} to "
+                                 f"{pct(c['ratio_hi'])})")
+    check(h["per_pack"]["MB-2"]["clause_cost_below_5_percent"] is False and reg["MB-2"]["urgent_delay_cens_h"]["ratio_hi"] > 0.05,
+          "in the second phase the interval of the cost reaches past the 5 % that H22 allowed")
+    check(h["per_pack"]["MB-3"]["clause_cost_below_5_percent"] is True, "in the third phase the cost stays under 5 %")
+    alt = reg["MB-3"]["same_landing_outcomes_only"]
+    check(not reg["MB-2"]["seeds_where_the_landing_outcomes_differ"] and len(reg["MB-3"]["seeds_where_the_landing_outcomes_differ"]) > 0
+          and alt["seeds"] == max(seeds) - len(reg["MB-3"]["seeds_where_the_landing_outcomes_differ"]),
+          "only the third phase has seeds in which the two runs had other landing outcomes")
+    V["P1-E65-COST3-B"] = pct(alt["urgent_delay_cens_h"]["ratio"])
+    V["P1-E65-SAME-SEEDS"] = num(alt["seeds"])
+    # the strandings that remain under the rule: every one in a job with a repair
+    left30 = sum(cells[f"{pk};sr"]["strandings"] for pk in packs)
+    left1000 = sum(more[f"{pk};sr"]["strandings"] for pk in packs)
+    check(left30 > 0 and left1000 > 0 and all(c["strandings"] == c["strandings_with_a_repair"]
+                                                 for pk in packs for c in (cells[f"{pk};sr"], more[f"{pk};sr"])),
+          "every stranding left under the rule is in a job that had a repair")
+    n_more = {more[f"{pk};{arm}"]["seeds"] for pk in packs for arm in ("base", "sr")}
+    check(len(n_more) == 1, "the further seeds are the same number in every phase and arm")
+    V["P1-E65-LEFT30"], V["P1-E65-LEFT1000"], V["P1-E65-MORE-SEEDS"] = words(left30), num(left1000), num(max(n_more))
+    base1000 = sum(more[f"{pk};base"]["strandings"] for pk in packs)
+    norep = base1000 - sum(more[f"{pk};base"]["strandings_with_a_repair"] for pk in packs)
+    check(norep > 0 and left1000 < base1000, "over the further seeds the marketplace has strandings without a repair, and the rule leaves fewer strandings")
+    V["P1-E65-BASE1000"], V["P1-E65-BASE1000-NOREP"] = num(base1000), num(norep)
+    mttr = set()
+    for pk in packs:
+        def walk(o):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k == "mttr_h":
+                        mttr.add(float(v["value"] if isinstance(v, dict) else v))
+                    else:
+                        walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(jl("data", "scenarios", f"{pk}.json"))
+    check(len(mttr) == 1, "every vehicle class of the three scenarios has the same repair time")
+    V["P1-E65-REPAIR-H"] = f"{num(max(mttr))}{NB}h"
+    # description: the marketplace's own night check (E63b's rule, run again in E65 with its strandings counted)
+    off = {c["pack"]: c for c in e63b["cells"] if c["rule"] == "marketplace_no_night"}
+    n_off = [len(cells[f"{pk};nonight"]["seeds_with_a_stranding"]) for pk in packs]
+    n_on = [len(cells[f"{pk};base"]["seeds_with_a_stranding"]) for pk in packs]
+    check(all(abs(cells[f"{pk};nonight"]["urgent_delay_cens_h"]["mean"] - off[pk]["urgent_delay_cens_h"]["mean"]) < 1e-9 for pk in packs),
+          "E65's arm without the marketplace's night check is E63b's stored cell")
+    check(all(a > b for a, b in zip(n_off, n_on)) and sum(n_on) < 0.5 * sum(n_off),
+          "the marketplace's own night check removes most strandings, in every phase at least one")
+    d = [off[pk]["minus_full_marketplace"]["urgent_delay_cens_h"] for pk in packs]
+    check(all(x["lo"] <= 0 <= x["hi"] and abs(x["diff"]) < 0.1 for x in d),
+          "switching the marketplace's night check off shows no difference in the delay of urgent cargo in any phase")
+    V["P1-E65-OWN-OFF"] = f"{n_off[0]}, {n_off[1]} and {n_off[2]}"
+    V["P1-E65-OWN-ON"] = f"{n_on[0]}, {n_on[1]} and {n_on[2]}"
+    V["P1-E65-OWN-DH"] = ", ".join(num(x["diff"], 2, sign=True) for x in d[:2]) + f" and {num(d[2]['diff'], 2, sign=True)}{NB}h"
+    # description: the variant whose estimate adds one repair time for every vehicle
+    rp = pairs["with one repair time a vehicle"]
+    check(all(cells[f"{pk};sr_repair"]["strandings"] == 0 and cells[f"{pk};base"]["strandings"] > 0 for pk in packs),
+          "with a repair allowance no stranding is left in any phase")
+    cost = [rp[pk]["urgent_delay_cens_h"] for pk in packs]
+    check(all(x["ratio_lo"] > 0.05 for x in cost), "the repair allowance costs more than 5 % in the delay of urgent cargo in every phase")
+    V["P1-E65-REPAIR-COST"] = f"{num(100 * min(x['ratio'] for x in cost))} to {num(100 * max(x['ratio'] for x in cost))}{PCT}"
+
+
 def values(r: R, allow_pending: bool):
     V: Dict[str, str] = {}
     pending: List[str] = []
@@ -2094,6 +2195,7 @@ def values(r: R, allow_pending: bool):
     V["P1-REFERENCES"] = references()
     T = {"pairs": table_pairs(r, holm), "e42": table_e42(r)}
     values_mb(V, check)                      # Section 7.1: the re-run on NASA's numbers, quoted from the companion paper
+    values_e65(V, check)                     # Section 7.1: the safe-return rule on the same scenarios (E65, H22)
     # --- Phase 6: the protocol, E53, E54, the propositions and the proved / tested / assumed table -----------
     p6, st6 = phase6_values(r, V, fill, check)
     e53 = phase6_e53(p6, st6, V, check)

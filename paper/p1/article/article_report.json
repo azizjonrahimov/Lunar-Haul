@@ -1,5 +1,5 @@
 {
- "words_body": 11860,
+ "words_body": 11920,
  "words_captions": 1623,
  "words_abstract": 247,
  "keywords": 6,
@@ -76,7 +76,7 @@
  "equations": 4,
  "appendices": [],
  "pending": [],
- "placeholders_used": 272,
+ "placeholders_used": 273,
  "figure_files": {
   "fig-system": "fig/fig01_system.svg",
   "fig-setting": "fig/fig02_setting.svg",
@@ -122,5 +122,6 @@
   "Table 6": "tab-outcomes",
   "Table 7": "tab-claims",
   "Table 8": "tab-nasa"
- }
+ },
+ "pages": 28
 }

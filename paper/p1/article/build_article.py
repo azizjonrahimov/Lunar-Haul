@@ -328,6 +328,11 @@ def article_values(r, V):
     e40u = B.pd.read_csv(os.path.join(B.RES, "E40_runs.csv"), usecols=["load", "utilisation"]).groupby("load")["utilisation"].mean()
     main_u = float(e40u.loc[B.LOAD_MAIN])
     check(main_u > 10 * float(mbu.max()), "the vehicles of this paper's main load are busy over ten times as much of the year as on NASA's numbers")
+    # the safe-return rule on the same scenarios (E65, H22; B-141): the report's values and every one of its checks
+    # (build_p1.values_e65), of which the Limitations paragraph prints the verdict and one range
+    e65v = {"P1-MB-SEEDS": A["P1A-MB-SEEDS"]}
+    B.values_e65(e65v, check)
+    A["P1A-E65-REPAIR-COST"] = e65v["P1-E65-REPAIR-COST"]
     A["P1A-UTIL-MAIN"] = sh(main_u, 0)
 
     # ---- the verification suite
