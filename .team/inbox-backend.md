@@ -1882,3 +1882,20 @@ Please, in `lunarsim/vv7.py` (yours):
 2. Add a row for the three cases left out, with the same tolerance, reporting what is true. If it does not pass, it does not pass: the file then says 44 of 45, and the papers and the site will say so. Do not move a tolerance.
 3. Finding S3 of the same report: "road samples" are 590 and 548 in E60 and 583 in E62 (E60's count includes the nine site and pad points at the ends of the legs). No rerun: tell me in your report whether that reading is right, so the paper can say it in one clause.
 Rerun only the verification file (light), report as usual with the new counts. No change to E60 or E62 results. If memory for the 8x stage becomes free, that stage has priority and this waits.
+
+## B-131 GO, step 1 only (LEAD, 6 Dec): the safe-return rule, E65 (H22) -- definitions before any run
+
+The papers, the site and the verification rows are closed; the 8x stage still waits for memory and keeps priority whenever 1.5 GB is free. Until then, start the first stretch experiment. Its runs are light (the Moon Base cells peaked near 300 MB).
+
+Registered text (PREREG7 section 4): "H22 (stretch) no rover left in the dark. If E65 is run: the safe-return rule gives 0 strandings in every seed where the baseline has at least one, at a cost in mean delay of urgent cargo below 5 % (upper CI bound)." Plan: a dispatch rule that refuses any job from which the vehicle cannot reach light or a charge point inside its shadow limit; NASA's shadow limits (150 h, 10 km per charge; give the note and page they come from).
+
+STEP 1, no run of E65: write the proposed Definitions as a text file `.team/patches/b131_definitions.md` (I put it into PREREG7 as a new section; `paper/` is mine). It must fix, before any number of E65 exists:
+1. What a stranding is, in the engine's own terms (which counter, when it increments), and whether the engine can strand a vehicle at all in the Moon Base packs as they are (night, shadow, energy model on or off).
+2. The rule, exactly: what it checks at dispatch, with which limits, and where it lives. It must live in `tools/moonbase/` on hooks the engine already has, as E62's rule does: NO change under `lunarsim/` (the stamp is fifteen of sixteen against the current code). If the rule cannot be written on existing hooks, stop and tell me which hook is missing; do not add it.
+3. The baseline (the same dispatch without the rule), the scenarios, 30 seeds paired, the statistics (the registered ones: count of seeds; mean delay of urgent cargo, relative difference with its interval; say which level).
+4. How H22 is read: supported / not supported / not testable, each with its condition. In particular what happens if the baseline strands nothing in any seed.
+5. What is already known. If stored runs (E63, E64, E62) already hold the stranding counter per seed, say what they show before you define anything else, in one line, so that the registration states plainly what was known when it was written. Do not hide it and do not tune the scenario to produce strandings without saying that this is what was done and why.
+6. Descriptions you want beside the test (for example the kilograms not carried because jobs were refused), named now.
+Then report "B-131 step 1 DONE" and wait for my GO before any run.
+
+Also, one question on the 8x stage (answer in the same report, no new work): what was the measured peak memory of stage three (m8 s1 mrec_dr), and is stage four resumable in chunks? If it is, would a run guarded by a watchdog (abort when available memory falls under 200 MB; the two other sessions idle) be safe to try at 1.0 to 1.1 GB free? Your judgement; do not try it before I answer.
