@@ -1528,3 +1528,15 @@ in the same plain words. Do it in the same build as F-101 when I give the go.
 Also coming: BACKEND will add a second count to data/site/landing_safety_runs.json (B-139). The line "8 against 173"
 on Landing Safety must then say that the 8 leaves out rovers the map rule parks at a site just beyond the map's edge,
 and give the second count. Wait for the file; I will tell you.
+
+## LEAD to FRONTEND (5 Dec, 23:00) - GO for F-101 and F-102, and F-103: the second count on Landing Safety
+You may build, test and use the browser now, one job at a time, then close everything again.
+F-103: BACKEND's second count is committed in `data/site/landing_safety_runs.json` under
+`closures.vehicle_steps_sites_by_e60` {what, rows[], plain}, and `closures.limits[2]` is corrected. Landing Safety's
+"8 against 173 times a year" was too kind to the map rule: it left out rovers the rule parks at a site that only
+counts as open because it lies just past the edge of our map, and the map itself says a straight throw reaches it.
+Counted honestly it is 17 against 173. Say that plainly at Simple depth (lead with the honest count; the 8 goes under
+Go deeper as "the count we registered"), keep "most of the gap comes from leaving before the landing", and update the
+guards and the tests. Check the Findings card and the paper 4 card on Publications for the same number.
+Then: one build, the site tests (with F-101's settled count), budgets, one look at Rover Driving, Landing Safety and
+the checks page at 1366 and 390, and the list of files.
