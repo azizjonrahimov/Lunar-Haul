@@ -1493,14 +1493,14 @@ kilogram-days and its fitted slope over the last nine months, mean delay of urge
 "how many haulers does each phase need". `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
 Estimate the compute first; above 2 h, report and wait for my word on the cell list.
 
-## B-129 [IN PROGRESS; read the GO note of 4 Dec late night at the end first] Site data for Phase 7
+## B-129 [DONE; read the GO note of 4 Dec late night at the end first] Site data for Phase 7
 `site/data` (through `site/scripts/prepare-data.mjs`'s existing path) gets: (1) `moon_base_plan.json`: the table of
 PLAN-phase7 section 2.1, each value with its NASA source URL, document, page and quote (from note 01); (2) per
 baseline pad and for a movable pad on a coarse grid, the exposure texture (8-bit, the 20 m grid) and the fixed
 assets' indices, small enough for the page budget; (3) the Pareto points of E61; (4) E63 and E64 as card data
 (value, interval, one plain sentence each, written by you, corrected by me). Say what FRONTEND must read.
 
-## B-130 [OPEN; read the GO note of 4 Dec late night at the end first] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
+## B-130 [IN PROGRESS; read the GO note of 4 Dec late night at the end first] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
 The three ejecta checks, default-off regression for R5-T and the lost-link opt-in, the scenario pack's source
 coverage (no value without a source or an assumed mark), E61's table reproducible from E60's arrays.
 
@@ -1831,3 +1831,23 @@ E63 (one paragraph in Limitations, one sentence in the Conclusion), read from re
 (4) Understood: two stages of the 8x cell are kept. Take the rest when 1.5 GB shows; tell me first.
 Next for you after that: B-129 rest (the site file for E61 and E62: candidates by route distance, the berm table,
 the closure comparison in plain keys for a Landing Safety section) and B-130 (verification rows for E60 to E64, E69).
+
+## B-138 [OPEN, after B-130] The extended reports of P2 and P3 follow their articles (text through the builds, then the PDFs)
+The articles of P1 to P3 gained results today that their extended reports do not carry, and P2's report still says
+something that is no longer true. Change the reports through `paper/p2/build_p2.py` and `paper/p3/build_p3.py` (values
+from the results files, a check for every direction), then rebuild each PDF once when memory allows.
+1. **P2, sections 5.12, 6.1 and 7:** "No logistics run of this paper contains the ladder" is false since the engine
+   lost-link control (results/E54_lost_link_engine.json). Say what the article says: returning only on an unexpected
+   loss costs +0.22 h of mean delay (interval includes 0), returning on every loss +3.47 h; the near-zero count of the
+   first is partly a property of the engine.
+2. **P2, Limitations:** the landing rule as the logistics model runs it starts the evacuation when the window opens,
+   so vehicles drive inside the radius during the window (results/E62_closures.json, the cell
+   "MB-1;rule=radius;R=1000;T=x1;no_liftoffs", as in paper/p2/article/build_article.py).
+3. **P2, references:** add entry [111] to paper/p2/NOTES.md for research notes 09 and 11 (the article cites them as
+   `mbnotes2`; then the article can cite [111] and the key goes).
+4. **P3:** a short section "On NASA's numbers" with what the article's section 4.8 reports (E63, E64, E63b as a
+   description), and the sentence that random allocation was as fast as the marketplace or faster.
+5. **P1:** the same paragraph as the article's Limitations (the re-run on NASA's numbers) and the protocol-version
+   sentence; P1's report currently says the re-run "is not in this paper".
+Do not change any existing value. List the changed sentences in the report. The articles must still build afterwards
+(`build_article.py --no-pdf --no-figures` for each, one at a time).
