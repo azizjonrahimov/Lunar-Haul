@@ -1,5 +1,5 @@
 {
- "words_body": 11772,
+ "words_body": 11884,
  "words_captions": 1492,
  "words_abstract": 249,
  "keywords": 6,
@@ -79,7 +79,7 @@
  "equations": 4,
  "appendices": [],
  "pending": [],
- "placeholders_used": 250,
+ "placeholders_used": 253,
  "figure_files": {
   "fig-system": "fig/fig01_system.svg",
   "fig-roads": "fig/fig02_roads.svg",

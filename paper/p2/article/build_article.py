@@ -495,6 +495,18 @@ def article_values(r, V):
     par56 = jl("E56_integrity.json")
     A["P2A-DET-PARAMS"] = cnt(sum(int(layer["params"]) for layer in par56["model"]["architecture"]))
 
+    # ---- the landing rule on NASA's numbers (E62, the closure experiment of the companion work): one limits sentence.
+    # The cell without lift-off windows is rule R5 exactly as Phases 5 and 6 ran it (BACKEND, 5 December 2026).
+    e62 = jl("E62_closures.json")
+    r5 = [x for x in e62["cells"] if x["key"] == "MB-1;rule=radius;R=1000;T=x1;no_liftoffs"]
+    if len(r5) != 1:
+        raise SystemExit(f"E62 cell of rule R5 as run in Phases 5 and 6: {len(r5)} rows")
+    drv, allst = r5[0]["direct_path_steps_driving"]["mean"], r5[0]["direct_path_steps"]["mean"]
+    tr = [x for x in e62["cells"] if x["key"] == "MB-1;rule=terrain;band=0-6;T=x1"]
+    check(len(tr) == 1 and tr[0]["direct_path_steps_driving"]["mean"] == 0 and drv > 0.5 * allst,
+          "under the radius rule most steps with a direct path are vehicles driving in the window, and none under the rule that leaves before it")
+    A["P2A-R5-DRIVING"], A["P2A-R5-STEPS"], A["P2A-R5-SEEDS"] = num(drv, 0), num(allst, 0), cnt(r5[0]["n"])
+
     # ---- the verification suite
     _d, vrows = B.vv5_load("P2", check)
     ran = [x for x in vrows if not x.get("skipped")]
