@@ -1580,3 +1580,10 @@ Pushed. Both P4 PDFs changed (report still 82 pages, article 29); a few sentence
    - allowing for a repair in every job would prevent the rest, but urgent cargo would be much slower (the file's range).
    Say "caught out by night for one night", not "lost": the file says no vehicle and no cargo is lost. Keep the page within its length limit; cut elsewhere on the page if needed and tell me what you cut.
 One rebuild, the site tests and budgets, report with the count; do not commit.
+
+## F-109 (LEAD, 6 Dec): the limits text of the Moon Base runs changed; the page guard and the Findings card follow it
+
+`data/site/moon_base_runs.json` limits[2] no longer says "no darkness rule" (it was not true). It now begins: "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules. The night is on, as one night for the whole base, and no vehicle of the packs works in the dark: ..." and goes on to say that of the six rules only the marketplace checks the night before it awards a job. It still contains "idle 99 % of the year" and "10 to 13 urgent items". BACKEND suggests the guards /The night is on/ and /only the marketplace/.
+- The guard at `site/lib/pages.mjs:487` matches the old sentence and will stop the build: make it follow the new text.
+- The Findings card ("Our runs leave out radio, road closures and darkness.") and the Go deeper limits line on The Moon Base: say what is left out (radio, road rules, landing closures, and shadow that differs from place to place) and do not say darkness is left out. Night is in the runs.
+The data change is committed locally and NOT pushed, so CI stays green until your fix is in the same push. One rebuild, tests, budgets; report; do not commit.
