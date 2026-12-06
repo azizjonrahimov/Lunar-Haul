@@ -145,65 +145,183 @@ def reading_status():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# pending values (E62)
+# pending values: none since E62 landed. The mechanism stays for a later experiment: a key listed here prints as a
+# visible [[PENDING name]] marker while its file is absent, and the build stops when the file lands without a composer.
 # ---------------------------------------------------------------------------------------------------------
 # key: (experiment, name printed in the marker, what the value is, where it is expected in the file, composer or None)
-PENDING = {
-    # the two closure rules in the engine. The file does not exist yet, so no composer is written: the build stops at
-    # each key when it lands. The expected keys are those that the draft of tools/moonbase/run_e62.py wrote on
-    # 5 December 2026 (its table()); they may change before the file exists.
-    "P4A-CLOSURE-WINDOW": ("E62", "closure-window", "the closing time before and after touchdown as run (the engine's default; PREREG7 10.7)",
-                           "definitions.values.closing_h (hours; window_multipliers beside it)", None),
-    "P4A-CLOSURE-SEEDS": ("E62", "closure-seeds", "seeds per cell", "definitions.values.seeds", None),
-    "P4A-CLOSURE-ROADH-RADIUS": ("E62", "closure-road-hours-circle", "road-hours closed per year under the 1,000 m radius rule, MB-1 (mean, 95 % interval)",
-                                 "hypotheses.H19.b.radius_km_h (road kilometre-hours; or the MB-1 radius cell of cells)", None),
-    "P4A-CLOSURE-ROADH-TERRAIN": ("E62", "closure-road-hours-terrain", "road-hours closed per year under the terrain rule (0-6 band), MB-1",
-                                  "hypotheses.H19.b.terrain_km_h", None),
-    "P4A-CLOSURE-ROADH-DIFF": ("E62", "closure-road-hours-difference", "terrain rule minus radius rule, road-hours closed, paired by seed, with its interval (clause b of H19)",
-                               "hypotheses.H19.b.diff_km_h and ci95", None),
-    "P4A-CLOSURE-DELAY-REL": ("E62", "closure-delay-difference", "relative difference of the mean delay of urgent cargo, terrain rule against radius rule, with the interval the equivalence test reads (clause a)",
-                              "hypotheses.H19.a.ratio and ratio_ci90 (terrain_h, radius_h beside them)", None),
-    "P4A-CLOSURE-STEPS-RADIUS": ("E62", "closure-steps-circle", "vehicle-steps with a direct path under the radius rule, summed over seeds (clause c)",
-                                 "hypotheses.H19.c.mean_steps_radius, seeds_with_steps_radius", None),
-    "P4A-CLOSURE-STEPS-TERRAIN": ("E62", "closure-steps-terrain", "vehicle-steps with a direct path under the terrain rule, summed over seeds (clause c)",
-                                  "hypotheses.H19.c.mean_steps_terrain, seeds_with_steps_terrain", None),
-    "P4A-CLOSURE-H19-A": ("E62", "closure-h19-a", "verdict of clause (a): delay equal within 5 % (TOST)", "hypotheses.H19.a.supported", None),
-    "P4A-CLOSURE-H19-B": ("E62", "closure-h19-b", "verdict of clause (b): road-hours closed lower under the terrain rule", "hypotheses.H19.b.supported", None),
-    "P4A-CLOSURE-H19-C": ("E62", "closure-h19-c", "verdict of clause (c): no vehicle-step with a direct path under either rule", "hypotheses.H19.c.supported", None),
-    "P4A-CLOSURE-H19": ("E62", "closure-h19", "what the registered rule of H19 gives (all three clauses needed for supported)", "hypotheses.H19.registered_rule_gives", None),
-}
+PENDING = {}
 
 
 def pending_values(e60, allow_pending):
-    """The E62 values: a marker while the file is absent; once it has landed, the composed value, or a stop that
-    names the composer still to be written."""
-    V, notes, filled = {}, [], []
-    data = {tag: load(tag, required=False) for tag in ("E62",)}
+    V, notes = {}, []
+    data = {tag: load(tag, required=False) for tag in {v[0] for v in PENDING.values()}}
     for key, (tag, name, what, where, compose) in PENDING.items():
         d = data[tag]
         if d is not None and d.get("complete") is False:
-            notes.append(f"{key}: results/{FILES[tag]} is present but not complete (missing: {d.get('missing')}); still pending: {what}")
             d = None
         if d is None:
             V[key] = f'<span class="pending">[[PENDING&nbsp;{name}]]</span>'
-            if not any(n.startswith(key + ":") for n in notes):
-                notes.append(f"{key}: {what} (results/{FILES[tag]}: {where})")
+            notes.append(f"{key}: {what} (results/{FILES[tag]}: {where})")
             continue
         if compose is None:
-            raise SystemExit(f"results/{FILES[tag]} has landed and {key} has no composer yet: {what}. Expected: {where}. "
-                             f"Write the composer in PENDING (paper/p4/article/build_article.py) against the file's keys, "
-                             f"with a check for every direction the sentence around it asserts.")
-        try:
-            V[key] = compose(d, e60)
-        except (KeyError, IndexError, TypeError, ValueError) as err:
-            raise SystemExit(f"results/{FILES[tag]} has landed but {key} could not be composed ({type(err).__name__}: {err}). "
-                             f"Expected: {where}. Fix the composer in PENDING (paper/p4/article/build_article.py).")
-        filled.append(f"{key} = {AB.strip_tags(V[key])}   [{where}]")
-    if filled:
-        print("filled from a landed file; check each against the file:")
-        for f in filled:
-            print("  ", f.encode("ascii", "replace").decode())
+            raise SystemExit(f"results/{FILES[tag]} has landed and {key} has no composer yet: {what}. Expected: {where}.")
+        V[key] = compose(d, e60)
     return V, notes
+
+
+# ---------------------------------------------------------------------------------------------------------
+# the values of E62 (the terrain closure rule against the radius rule in the engine; H19)
+# ---------------------------------------------------------------------------------------------------------
+def closure_values(d, E):
+    """The {{P4A-CLO-...}} values, from results/E62_closures.json."""
+    A, broken = {}, []
+
+    def check(cond, claim):
+        if not cond:
+            broken.append(claim)
+
+    if not d.get("complete") or d.get("missing"):
+        raise SystemExit("results/E62_closures.json is not complete")
+    kmh = lambda x, nd=0: f"{num(x, nd)}{NB}km{NB}h"                                            # noqa: E731
+    h_ = lambda x, nd=1, sign=False: unit(x, "h", nd, sign)                                     # noqa: E731
+    ci_h = lambda lo, hi, nd=2: f"[{num(lo, nd)}, {h_(hi, nd)}]"                                # noqa: E731
+    val = d["definitions"]["values"]
+    check(d["definitions"]["registered_in"].startswith("PREREG7 section 17") and "before any run" in d["definitions"]["registered_in"],
+          "the closure definitions were fixed in PREREG7 section 17 before any run")
+    check("exists only in the tool's class" in d["definitions"]["where_the_rule_lives"] and "value for value" in d["definitions"]["pinned_by"],
+          "the terrain rule lives in the tool's class and is pinned to the engine by a test")
+    check("expected to close more" in d["definitions"]["said_in_advance"], "it was said in advance that the terrain rule would close more")
+    P = {p["name"]: p["value"] for p in E["parameters"]}
+    check(val["band"] == "0-6" and val["vehicle_height_m"] == 2.0 and val["radii_m"] == [200, 1000, 2000] and val["window_multipliers"] == [0.5, 1.0, 2.0]
+          and val["tost"] == 0.05, "the closure runs use the 0-6 band, a 2 m vehicle, radii of 200, 1,000 and 2,000 m, half and twice the window, a 5 % margin")
+    A["P4A-CLO-WINDOW"] = h_(val["closing_h"], 2)
+    A["P4A-CLO-WINDOW-MIN"] = f"{num(60 * val['closing_h'])}{NB}min"
+    A["P4A-CLO-SEEDS"] = cnt(val["seeds"])
+    A["P4A-CLO-STAY-D"] = f"{num(val['stay_h'] / 24.0, 1)} days"
+    A["P4A-CLO-LEAD"] = num(val["lead_factor"], 2)
+    cells = {c["key"]: c for c in d["cells"]}
+    A["P4A-CLO-N-CELLS"] = cnt(len(cells))
+
+    def cell(pack, what, mult="1"):
+        key = f"{pack};{what};T=x{mult}"
+        if key not in cells:
+            raise SystemExit(f"results/E62_closures.json has no cell {key}")
+        check(cells[key]["n"] == val["seeds"], f"cell {key} has every seed")
+        return cells[key]
+
+    def pair(pack, radius, mult=1.0):
+        ps = [p for p in d["pairs"] if p["pack"] == pack and p["radius_m"] == radius and abs(p["window_mult"] - mult) < 1e-9]
+        if len(ps) != 1:
+            raise SystemExit(f"results/E62_closures.json: {len(ps)} pairs for {pack}, {radius} m, x{mult}")
+        return ps[0]
+
+    def descr(pack, start):
+        ds = [x for x in d["descriptions_not_tests"] if x["pack"] == pack and x["what"].startswith(start)]
+        if len(ds) != 1:
+            raise SystemExit(f"results/E62_closures.json: {len(ds)} descriptions for {pack}: {start}")
+        return ds[0]
+
+    T, R1, R2, R02 = (cell("MB-1", w) for w in ("rule=terrain;band=0-6", "rule=radius;R=1000", "rule=radius;R=2000", "rule=radius;R=200"))
+    CUT = cell("MB-1", "rule=terrain;band=0-6;limit=1000")
+
+    # ---- H19, clause by clause (first-phase scenario, baseline window, terrain rule against the 1,000 m radius)
+    H = d["hypotheses"]["H19"]
+    a, b, c = H["a"], H["b"], H["c"]
+    check(H["registered_rule_gives"] == "not supported" and H["clauses_supported"] == ["a"], "H19 is not supported: of its three clauses only (a) holds")
+    A["P4A-CLO-H19"] = "not supported"
+    A["P4A-CLO-N-CLAUSES-OK"] = words(len(H["clauses_supported"]))
+    # (a) delay equal within 5 %
+    check(a["supported"] and -val["tost"] < a["ratio_ci90"][0] and a["ratio_ci90"][1] < val["tost"], "clause (a): the 90 % interval of the delay ratio lies inside 5 %")
+    check(abs(a["terrain_h"] - T["urgent_delay_cens_h"]["mean"]) < 1e-9 and abs(a["radius_h"] - R1["urgent_delay_cens_h"]["mean"]) < 1e-9, "clause (a) reads the two registered cells")
+    A["P4A-CLO-DELAY-TERRAIN"], A["P4A-CLO-DELAY-RADIUS"] = h_(a["terrain_h"]), h_(a["radius_h"])
+    A["P4A-CLO-DELAY-DIFF"] = f"{h_(a['diff_h'], 2, sign=True)} {ci_h(a['ci95_h'][0], a['ci95_h'][1])}"
+    A["P4A-CLO-DELAY-REL"] = f"{pc(a['ratio'], 1, sign=True)} [{pc(a['ratio_ci90'][0], 1, sign=True)}, {pc(a['ratio_ci90'][1], 1, sign=True)}]"
+    A["P4A-CLO-TOST"] = pc(val["tost"], 0)
+    same = H["description_on_seeds_with_the_same_landings"]
+    A["P4A-CLO-N-SAME"] = cnt(same["seeds"])
+    sd = same["urgent_delay_cens_h"]
+    A["P4A-CLO-DELAY-DIFF-SAME"] = f"{h_(sd['diff'], 2, sign=True)} {ci_h(sd['lo'], sd['hi'])}"
+    check(sd["lo"] < 0 < sd["hi"] and a["ci95_h"][0] < 0 < a["ci95_h"][1], "the delay difference includes zero on all seeds and on the seeds with the same landings")
+    # (b) road kilometre-hours closed
+    check(not b["supported"] and b["ci95"][0] > 0, "clause (b) fails: the terrain rule closes more road kilometre-hours, interval above zero")
+    A["P4A-CLO-KMH-TERRAIN"], A["P4A-CLO-KMH-RADIUS"] = kmh(b["terrain_km_h"]), kmh(b["radius_km_h"])
+    A["P4A-CLO-KMH-DIFF"] = f"{num(b['diff_km_h'], 0, sign=True)} [{num(b['ci95'][0])}, {kmh(b['ci95'][1])}]"
+    A["P4A-CLO-KMH-FOLD"] = num(b["terrain_km_h"] / b["radius_km_h"], 1)
+    check(1.8 < b["terrain_km_h"] / b["radius_km_h"] < 2.3, "the terrain rule closes about twice the road kilometre-hours of the 1,000 m circle")
+    # (c) vehicle-steps with a direct path
+    check(not c["supported"] and c["seeds_with_steps_terrain"] == c["seeds_with_steps_radius"] == val["seeds"], "clause (c) fails: steps occur in every seed under both rules")
+    A["P4A-CLO-STEPS-TERRAIN"], A["P4A-CLO-STEPS-RADIUS"] = num(c["mean_steps_terrain"], 1), num(c["mean_steps_radius"], 1)
+    A["P4A-CLO-STEPS-DIFF"] = f"{num(c['diff_steps'], 0, sign=True)} [{num(c['ci95_steps'][0], 0)}, {num(c['ci95_steps'][1], 0)}]"
+    A["P4A-CLO-STEPS-FOLD"] = num(c["mean_steps_radius"] / c["mean_steps_terrain"], 0)
+    check(c["ci95_steps"][1] < 0 and c["mean_steps_radius"] > 10 * c["mean_steps_terrain"], "the terrain rule has far fewer steps, interval below zero")
+    w = c["mean_steps_by_what_the_vehicle_was_doing"]
+    for rule, tag in (("radius", "R"), ("terrain", "T")):
+        for k, t in (("driving", "DRIVING"), ("stood_free", "FREE"), ("stood_held", "HELD"), ("stood_in_the_dark", "DARK"), ("stood_at_work", "WORK")):
+            v = w[rule][k]
+            A[f"P4A-CLO-{tag}-{t}"] = num(v, 2 if 0 < v < 1 else 1)
+        check(abs(sum(w[rule].values()) - c[f"mean_steps_{rule}"]) < 0.01, "the kinds of step add up to the total")
+    check(w["radius"]["driving"] > 0.8 * c["mean_steps_radius"], "under the radius rule most steps are vehicles driving on road inside the window")
+    check(w["terrain"]["driving"] == 0 and w["terrain"]["stood_held"] + w["terrain"]["stood_in_the_dark"] > 0.95 * c["mean_steps_terrain"],
+          "under the terrain rule no step is a drive, and nearly all are vehicles held by the engine or unable to drive in the dark")
+    A["P4A-CLO-R-DRIVING-PCT"] = pc(w["radius"]["driving"] / c["mean_steps_radius"], 0)
+    A["P4A-CLO-T-ENGINE"] = num(w["terrain"]["stood_held"] + w["terrain"]["stood_in_the_dark"], 1)
+
+    # ---- descriptions, not tests
+    dc = descr("MB-1", "terrain rule (0-6) cut at 1,000 m minus radius rule at 1,000 m")
+    A["P4A-CLO-CUT-KMH"] = kmh(CUT["road_km_h_closed"]["mean"])
+    A["P4A-CLO-CUT-STEPS"] = num(CUT["direct_path_steps"]["mean"], 1)
+    A["P4A-CLO-CUT-DELAY-DIFF"] = f"{h_(dc['urgent_delay_cens_h']['diff'], 2, sign=True)} {ci_h(dc['urgent_delay_cens_h']['lo'], dc['urgent_delay_cens_h']['hi'])}"
+    A["P4A-CLO-CUT-FREE"], A["P4A-CLO-T-FREE-2"] = num(CUT["direct_path_steps_stood_free"]["mean"], 1), num(T["direct_path_steps_stood_free"]["mean"], 2)
+    check(abs(CUT["road_km_h_closed"]["mean"] / R1["road_km_h_closed"]["mean"] - 1) < 0.02, "the terrain rule cut at 1,000 m closes the same road as the circle")
+    check(abs(dc["urgent_delay_cens_h"]["diff"]) < 0.05 and dc["urgent_delay_cens_h"]["lo"] < 0 < dc["urgent_delay_cens_h"]["hi"], "the cut terrain rule has the same delay as the circle")
+    check(dc["direct_path_steps"]["hi"] < 0 and CUT["direct_path_steps"]["mean"] < 0.15 * R1["direct_path_steps"]["mean"], "the cut terrain rule still has far fewer steps than the circle")
+    fall_all = R1["direct_path_steps"]["mean"] - T["direct_path_steps"]["mean"]
+    fall_cut = R1["direct_path_steps"]["mean"] - CUT["direct_path_steps"]["mean"]
+    A["P4A-CLO-PROCEDURE-PCT"] = pc(fall_cut / fall_all, 0)
+    check(fall_cut / fall_all > 0.9, "more than nine tenths of the fall in steps is reached without closing anything beyond the circle")
+    check(CUT["direct_path_steps_stood_free"]["mean"] > 5 > 1 > T["direct_path_steps_stood_free"]["mean"], "what the map adds beyond the circle is the vehicles standing free at sites farther out")
+    A["P4A-CLO-KMH-R2K"], A["P4A-CLO-STEPS-R2K"] = kmh(R2["road_km_h_closed"]["mean"]), num(R2["direct_path_steps"]["mean"], 0)
+    A["P4A-CLO-KMH-R200"], A["P4A-CLO-STEPS-R200"] = kmh(R02["road_km_h_closed"]["mean"]), num(R02["direct_path_steps"]["mean"], 0)
+    check(abs(R2["road_km_h_closed"]["mean"] / T["road_km_h_closed"]["mean"] - 1) < 0.1 and R2["direct_path_steps"]["mean"] > R1["direct_path_steps"]["mean"] > T["direct_path_steps"]["mean"],
+          "the 2,000 m circle closes about what the terrain rule closes and has more steps than either")
+    half, twice = cell("MB-1", "rule=terrain;band=0-6", "0.5"), cell("MB-1", "rule=terrain;band=0-6", "2")
+    A["P4A-CLO-KMH-HALF"], A["P4A-CLO-KMH-TWICE"] = kmh(half["road_km_h_closed"]["mean"]), kmh(twice["road_km_h_closed"]["mean"])
+    A["P4A-CLO-DELAY-HALF"], A["P4A-CLO-DELAY-TWICE"] = h_(half["urgent_delay_cens_h"]["mean"]), h_(twice["urgent_delay_cens_h"]["mean"])
+    check(abs(twice["road_km_h_closed"]["mean"] / T["road_km_h_closed"]["mean"] - 2) < 0.05 and abs(half["road_km_h_closed"]["mean"] / T["road_km_h_closed"]["mean"] - 0.5) < 0.02,
+          "road kilometre-hours grow one for one with the closing time")
+    dl = [x["urgent_delay_cens_h"]["mean"] for x in (half, T, twice)]
+    check(max(dl) - min(dl) < 0.2, "the delay under the terrain rule does not move with the closing time")
+    for pack, tag in (("MB-2", "P2"), ("MB-3", "P3")):
+        p = pair(pack, 1000)
+        t_, r_ = cell(pack, "rule=terrain;band=0-6"), cell(pack, "rule=radius;R=1000")
+        A[f"P4A-CLO-{tag}-DELAY-REL"] = f"{pc(p['urgent_delay_cens_h']['ratio'], 1, sign=True)} [{pc(p['urgent_delay_cens_h']['ratio_lo90'], 1, sign=True)}, {pc(p['urgent_delay_cens_h']['ratio_hi90'], 1, sign=True)}]"
+        A[f"P4A-CLO-{tag}-KMH-FOLD"] = num(t_["road_km_h_closed"]["mean"] / r_["road_km_h_closed"]["mean"], 1)
+        A[f"P4A-CLO-{tag}-STEPS-TERRAIN"], A[f"P4A-CLO-{tag}-STEPS-RADIUS"] = num(t_["direct_path_steps"]["mean"], 1), num(r_["direct_path_steps"]["mean"], 1)
+        check(1.8 < t_["road_km_h_closed"]["mean"] / r_["road_km_h_closed"]["mean"] < 2.3 and r_["direct_path_steps"]["mean"] > 10 * t_["direct_path_steps"]["mean"],
+              f"in {pack} too the terrain rule closes about twice the road and has far fewer steps")
+    p2 = pair("MB-2", 1000)["urgent_delay_cens_h"]
+    check(p2["ratio_hi90"] > val["tost"] and p2["lo"] > 0, "in the second-phase scenario the delay under the terrain rule is higher and not equal within 5 %")
+    p3 = pair("MB-3", 1000)["urgent_delay_cens_h"]
+    check(p3["lo"] < 0 < p3["hi"], "in the third-phase scenario the delay difference includes zero")
+    # places: what each rule closes, and the shelters
+    pl = d["places"]["per_pad"]
+    for pad, t in (("PAD_A", "A"), ("PAD_B", "B")):
+        A[f"P4A-CLO-KM-TERRAIN-{t}"] = f"{num(pl[pad]['road_km_closed_terrain']['0-6'], 1)}{NB}km"
+        A[f"P4A-CLO-KM-RADIUS-{t}"] = f"{num(pl[pad]['road_km_closed_radius']['1000'], 1)}{NB}km"
+        check(pl[pad]["road_km_closed_terrain"]["0-6"] > pl[pad]["road_km_closed_radius"]["1000"], "the terrain rule closes more road than the circle at each pad")
+    A["P4A-CLO-ROAD-KM"] = f"{num(d['places']['road_km'], 1)}{NB}km"
+    check(pl["PAD_A"]["shelter_0_6"] == "PSR" and pl["PAD_A"]["shelter_straight_m"] > P["range limit"],
+          "under the terrain rule the shelter of pad A is the shadowed crater, beyond the range limit of the map")
+    check(pl["PAD_B"]["shelter_0_6"] == "BASE", "under the terrain rule the shelter of pad B is the base")
+    A["P4A-CLO-SHELTER-A-M"] = m_(pl["PAD_A"]["shelter_straight_m"])
+    check(d["places"]["check_against_E60"]["different"] == [], "the places of the closure runs agree with the map file at every site compared")
+
+    if broken:
+        raise SystemExit("the article's wording is contradicted by results/E62_closures.json:\n  - " + "\n  - ".join(broken))
+    bad = [k for k, v in A.items() if v is None or re.search(r"\b(nan|inf|None)\b", v)]
+    if bad:
+        raise SystemExit(f"non-finite article values: {bad}")
+    return A
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -880,7 +998,7 @@ def C_pads(E):
 def values(allow_pending):
     E = load("E60")
     A = article_values(E)
-    for more in (siting_values(load("E61"), E),):
+    for more in (siting_values(load("E61"), E), closure_values(load("E62"), E)):
         clash = set(A) & set(more)
         if clash:
             raise SystemExit(f"value keys defined twice: {sorted(clash)}")

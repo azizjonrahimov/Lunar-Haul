@@ -182,7 +182,7 @@ Q 320.314961 185.669291 320.314961 189.070866
 L 320.314961 244.629921 
 Q 320.314961 248.031496 323.716535 248.031496 
 z
-" clip-path="url(#pb2255dfac1)" style="fill: #fbf3e2; stroke-dasharray: 2.8,1.4; stroke-dashoffset: 0; stroke: #444444; stroke-width: 0.7; stroke-linejoin: miter"/>
+" clip-path="url(#pb2255dfac1)" style="fill: #fbf3e2; stroke: #444444; stroke-width: 0.7; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 187.653543 248.031496 
@@ -195,7 +195,7 @@ Q 184.251969 185.669291 184.251969 189.070866
 L 184.251969 244.629921 
 Q 184.251969 248.031496 187.653543 248.031496 
 z
-" clip-path="url(#pb2255dfac1)" style="fill: #fbf3e2; stroke-dasharray: 2.8,1.4; stroke-dashoffset: 0; stroke: #444444; stroke-width: 0.7; stroke-linejoin: miter"/>
+" clip-path="url(#pb2255dfac1)" style="fill: #fbf3e2; stroke: #444444; stroke-width: 0.7; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M 85.03937 49.606299 
@@ -424,16 +424,16 @@ z
     <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(338.957295 206.895726)">route distance of every candidate;</text>
     <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(346.991483 214.298267)">pads used up; berm heights;</text>
     <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(347.255624 221.700808)">cargo delay by pad distance</text>
-    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(362.229163 229.103349)">(results pending)</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(359.64328 229.109818)">(H18: not testable)</text>
    </g>
    <g id="text_25">
     <text style="font-weight: 700; font-size: 7.6px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; text-anchor: middle; fill: #1a1a1a" x="249.448819" y="195.356099" transform="rotate(-0 249.448819 195.356099)">Closure rules in the engine</text>
    </g>
    <g id="text_26">
     <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(210.649256 206.895726)">terrain rule against the 1 km</text>
-    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(205.510913 214.298267)">circle: road-hours closed, delay,</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(214.326202 214.298267)">circle: road closed, delay,</text>
     <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(206.529741 221.707277)">vehicle-steps with a direct path</text>
-    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(218.40367 229.103349)">(H19; results pending)</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'DejaVu Serif', serif; fill: #1a1a1a" transform="translate(220.511405 229.109818)">(H19: not supported)</text>
    </g>
   </g>
  </g>

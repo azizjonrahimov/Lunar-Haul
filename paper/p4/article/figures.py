@@ -16,11 +16,10 @@ Sources (all read-only):
   data/terrain/connecting_ridge/{hillshade_20m.png,meta.json}   the shaded terrain behind the maps (fig03, fig04, fig08, fig09)
   data/comms/connecting_ridge/earth_link-v1-samples.json.gz     the route network and its samples (fig03, fig09)
   results/E61_pad_siting.json                            fig11, fig12, fig13
-  results/E62_closures.json                              fig14 (pending until it lands)
+  results/E62_closures.json                              fig14, and the verdict of H19 in fig02
 
-Pending figure. While the E62 file is absent, fig14 is drawn as a marked slot ("PENDING: ...") only if --allow-pending
-is given; without the flag the script stops. Once the file is there the slot is refused: the drawing function has to
-be written against the file's keys (the slot says what it needs), so a landed result is never shown as pending.
+Pending figures: none. The mechanism stays (PENDING_FIGS, pending_slot): a figure whose results file is absent is
+drawn as a marked slot only if --allow-pending is given, and the slot is refused once the file is there.
 """
 import gzip
 import json
@@ -283,8 +282,10 @@ def fig02_method():
     # row 3: checks, and the two experiments that use the map
     y3, h3 = 2.5, 22.0
     bx(1, y3, 62, h3, f"Checks ({n_checks})", "a sphere without relief; a wall against the closed form;\nan ideal bowl against published thresholds; a sampler of\npaths; NASA's printed case; numerical convergence;\nthe launch cone; the radio rule")
-    bx(113, y3, 46, h3, "Pad siting in the engine", "route distance of every candidate;\npads used up; berm heights;\ncargo delay by pad distance\n(results pending)", fc=pend, ls=(0, (4, 2)))
-    bx(65, y3, 46, h3, "Closure rules in the engine", "terrain rule against the 1 km\ncircle: road-hours closed, delay,\nvehicle-steps with a direct path\n(H19; results pending)", fc=pend, ls=(0, (4, 2)))
+    h18 = fs.need(J(E61N), "hypotheses", "H18", "registered_rule_gives", src=E61N)
+    h19 = fs.need(J(E62N), "hypotheses", "H19", "registered_rule_gives", src=E62N)
+    bx(113, y3, 46, h3, "Pad siting in the engine", "route distance of every candidate;\npads used up; berm heights;\ncargo delay by pad distance\n(H18: " + h18 + ")", fc=pend)
+    bx(65, y3, 46, h3, "Closure rules in the engine", "terrain rule against the 1 km\ncircle: road closed, delay,\nvehicle-steps with a direct path\n(H19: " + h19 + ")", fc=pend)
     fs.arrow(ax, (144, y2), (138, y3 + h3), rad=0.0)
     fs.arrow(ax, (80, y2), (86, y3 + h3), rad=0.0)
     return fs.save(fig, os.path.join(FIG, "fig02_method"))
@@ -960,12 +961,79 @@ def fig13_berm():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Figure 14: a slot for E62
+# Figure 14 (result of E62): the closure rules in the engine
 # ---------------------------------------------------------------------------------------------------------
-PENDING_FIGS = {
-    "fig14": ("fig14_closures", E62N, "E62", "The terrain rule against the 1 km circle in the engine",
-              "per scenario and rule: road-hours closed, mean delay of urgent cargo and vehicle-steps with a direct path, with the paired differences and intervals"),
-}
+def fig14_closures():
+    d = J(E62N)
+    if not fs.need(d, "complete", src=E62N):
+        raise SystemExit(f"{E62N} is not complete")
+    cells = {c["key"]: c for c in fs.need(d, "cells", src=E62N)}
+    val = fs.need(d, "definitions", "values", src=E62N)
+    band = band_label(val["band"])
+    rows = [("MB-1;rule=radius;R=200;T=x1", "circle, 200 m", fs.GREY, ""),
+            ("MB-1;rule=radius;R=1000;T=x1", "circle, 1,000 m (baseline)", fs.ORANGE, ""),
+            ("MB-1;rule=radius;R=2000;T=x1", "circle, 2,000 m", fs.GREY, ""),
+            (f"MB-1;rule=terrain;band={val['band']};T=x1", f"terrain rule, {band}", fs.BLUE, ""),
+            (f"MB-1;rule=terrain;band={val['band']};limit=1000;T=x1", "terrain rule cut at 1,000 m\n(a description)", fs.SKY, "////")]
+    for key, _w, _c, _h in rows:
+        if key not in cells:
+            raise SystemExit(f"figure input {E62N} has no cell {key}")
+    n = len(rows)
+    ypos = [n - 1 - i for i in range(n)]
+    fig, axes = fs.figure("full", 66, 1, 3, gridspec_kw={"width_ratios": [1.0, 0.9, 1.25]})
+    # (a) road kilometre-hours closed
+    a = axes[0]
+    for y, (key, _w, col, hatch) in zip(ypos, rows):
+        q = fs.need(cells[key], "road_km_h_closed", src=E62N)
+        a.barh(y, q["mean"], 0.62, color=col, hatch=hatch, edgecolor="white" if hatch else col, lw=0.4, zorder=2)
+        a.plot([q["lo"], q["hi"]], [y, y], color=fs.INK, lw=fs.LW_INT, zorder=3)
+        a.annotate(f"{q['mean']:,.0f}", (q["hi"], y), xytext=(3, 0), textcoords="offset points", fontsize=6.8, va="center")
+    a.set_yticks(ypos, [w for _k, w, _c, _h in rows])
+    a.tick_params(axis="y", length=0, labelsize=7.2)
+    a.set_ylim(-0.6, n - 0.4)
+    a.set_xlim(0, max(cells[k]["road_km_h_closed"]["hi"] for k, *_ in rows) * 1.22)
+    a.set_xlabel("road closed (km h per run)")
+    fs.panel_label(a, "a", text="Road closed")
+    # (b) mean delay of urgent cargo
+    b = axes[1]
+    q = [fs.need(cells[key], "urgent_delay_cens_h", src=E62N) for key, *_ in rows]
+    for y, (key, _w, col, _h), x in zip(ypos, rows, q):
+        b.plot([x["lo"], x["hi"]], [y, y], color=col, lw=fs.LW_INT, zorder=2)
+        b.plot([x["mean"]], [y], "o", color=col, ms=4.4, mew=0, zorder=3)
+        b.annotate(f"{x['mean']:.1f}", (x["hi"], y), xytext=(3, 0), textcoords="offset points", fontsize=6.8, va="center")
+    b.set_yticks(ypos, [""] * n)
+    b.tick_params(axis="y", length=0)
+    b.set_ylim(-0.6, n - 0.4)
+    b.set_xlim(0, max(x["hi"] for x in q) * 1.2)
+    b.set_xlabel("mean delay of urgent cargo (h)")
+    fs.panel_label(b, "b", text="Delay")
+    # (c) vehicle-steps with a direct path, by what the vehicle was doing
+    c = axes[2]
+    kinds = [("direct_path_steps_driving", "driving during the window", fs.RED, ""), ("direct_path_steps_stood_free", "standing free at a site", fs.ORANGE, "////"),
+             ("direct_path_steps_stood_held", "held by the engine", fs.GREY, ""), ("direct_path_steps_stood_in_the_dark", "unable to drive in the dark", fs.INK, "....")]
+    for y, (key, _w, _c, _h) in zip(ypos, rows):
+        left = 0.0
+        for kk, _word, col, hatch in kinds:
+            v = float(fs.need(cells[key], kk, "mean", src=E62N))
+            c.barh(y, v, 0.62, left=left, color=col, hatch=hatch, edgecolor="white" if hatch else col, lw=0.4, zorder=2)
+            left += v
+        tot = fs.need(cells[key], "direct_path_steps", src=E62N)
+        if abs(left + float(fs.need(cells[key], "direct_path_steps_stood_at_work", "mean", src=E62N)) - tot["mean"]) > 0.05:
+            raise SystemExit(f"{E62N}: the kinds of step of {key} do not add up to its total")
+        c.plot([tot["lo"], tot["hi"]], [y, y], color=fs.INK, lw=fs.LW_INT, zorder=3)
+        c.annotate(f"{tot['mean']:.1f}" if tot["mean"] < 100 else f"{tot['mean']:,.0f}", (tot["hi"], y), xytext=(3, 0), textcoords="offset points", fontsize=6.8, va="center")
+    c.set_yticks(ypos, [""] * n)
+    c.tick_params(axis="y", length=0)
+    c.set_ylim(-0.6, n - 0.4)
+    c.set_xlim(0, max(cells[k]["direct_path_steps"]["hi"] for k, *_ in rows) * 1.14)
+    c.set_xlabel("steps with a direct path (per run)")
+    hnd = [Rectangle((0, 0), 1, 1, fc=col, hatch=hatch, ec="white" if hatch else col, lw=0.4) for _k, _w, col, hatch in kinds]
+    c.legend(hnd, [w for _k, w, _c, _h in kinds], loc="lower right", fontsize=6.6, handlelength=1.3, labelspacing=0.25, borderaxespad=0.2)
+    fs.panel_label(c, "c", text="Steps with a direct path")
+    return fs.save(fig, os.path.join(FIG, "fig14_closures"))
+
+
+PENDING_FIGS = {}          # none since E62 landed; pending_slot below stays for a later experiment
 
 
 def pending_slot(key):
@@ -995,7 +1063,7 @@ def pending_slot(key):
 FIGURES = {"fig01": fig01_geometry, "fig02": fig02_method, "fig03": fig03_site, "fig04": fig04_map, "fig05": fig05_shares,
            "fig06": fig06_conditions, "fig07": fig07_sites, "fig08": fig08_candidates, "fig09": fig09_roads_watch,
            "fig10": fig10_checks, "fig11": fig11_siting_route, "fig12": fig12_pad_distance, "fig13": fig13_berm,
-           "fig14": lambda: pending_slot("fig14")}
+           "fig14": fig14_closures}
 
 
 def main(argv):

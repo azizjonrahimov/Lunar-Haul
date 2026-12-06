@@ -1,6 +1,6 @@
 {
- "words_body": 11600,
- "words_captions": 1564,
+ "words_body": 11989,
+ "words_captions": 1591,
  "words_abstract": 250,
  "keywords": 6,
  "figures": 14,
@@ -14,7 +14,7 @@
   "tab-design": 6,
   "tab-h17": 4,
   "tab-outcomes": 4,
-  "tab-claims": 11
+  "tab-claims": 12
  },
  "references": 57,
  "reference_keys": [
@@ -78,21 +78,8 @@
  ],
  "equations": 6,
  "appendices": [],
- "pending": [
-  "P4A-CLOSURE-WINDOW: the closing time before and after touchdown as run (the engine's default; PREREG7 10.7) (results/E62_closures.json: definitions.values.closing_h (hours; window_multipliers beside it))",
-  "P4A-CLOSURE-SEEDS: seeds per cell (results/E62_closures.json: definitions.values.seeds)",
-  "P4A-CLOSURE-ROADH-RADIUS: road-hours closed per year under the 1,000 m radius rule, MB-1 (mean, 95 % interval) (results/E62_closures.json: hypotheses.H19.b.radius_km_h (road kilometre-hours; or the MB-1 radius cell of cells))",
-  "P4A-CLOSURE-ROADH-TERRAIN: road-hours closed per year under the terrain rule (0-6 band), MB-1 (results/E62_closures.json: hypotheses.H19.b.terrain_km_h)",
-  "P4A-CLOSURE-ROADH-DIFF: terrain rule minus radius rule, road-hours closed, paired by seed, with its interval (clause b of H19) (results/E62_closures.json: hypotheses.H19.b.diff_km_h and ci95)",
-  "P4A-CLOSURE-DELAY-REL: relative difference of the mean delay of urgent cargo, terrain rule against radius rule, with the interval the equivalence test reads (clause a) (results/E62_closures.json: hypotheses.H19.a.ratio and ratio_ci90 (terrain_h, radius_h beside them))",
-  "P4A-CLOSURE-STEPS-RADIUS: vehicle-steps with a direct path under the radius rule, summed over seeds (clause c) (results/E62_closures.json: hypotheses.H19.c.mean_steps_radius, seeds_with_steps_radius)",
-  "P4A-CLOSURE-STEPS-TERRAIN: vehicle-steps with a direct path under the terrain rule, summed over seeds (clause c) (results/E62_closures.json: hypotheses.H19.c.mean_steps_terrain, seeds_with_steps_terrain)",
-  "P4A-CLOSURE-H19-A: verdict of clause (a): delay equal within 5 % (TOST) (results/E62_closures.json: hypotheses.H19.a.supported)",
-  "P4A-CLOSURE-H19-B: verdict of clause (b): road-hours closed lower under the terrain rule (results/E62_closures.json: hypotheses.H19.b.supported)",
-  "P4A-CLOSURE-H19-C: verdict of clause (c): no vehicle-step with a direct path under either rule (results/E62_closures.json: hypotheses.H19.c.supported)",
-  "P4A-CLOSURE-H19: what the registered rule of H19 gives (all three clauses needed for supported) (results/E62_closures.json: hypotheses.H19.registered_rule_gives)"
- ],
- "placeholders_used": 304,
+ "pending": [],
+ "placeholders_used": 313,
  "figure_files": {
   "fig-geometry": "fig/fig01_geometry.svg",
   "fig-method": "fig/fig02_method.svg",
@@ -111,8 +98,12 @@
  },
  "layout": {
   "fig-geometry": 2,
-  "tab-conditions": 2,
-  "tab-claims": 4
+  "tab-conditions": 1,
+  "fig-site": 1,
+  "fig-shares": 1,
+  "fig-route": 2,
+  "fig-engine": 2,
+  "tab-claims": 2
  },
  "float_ids": {
   "Figure 1": "fig-geometry",
@@ -136,5 +127,6 @@
   "Table 5": "tab-h17",
   "Table 6": "tab-outcomes",
   "Table 7": "tab-claims"
- }
+ },
+ "pages": 29
 }

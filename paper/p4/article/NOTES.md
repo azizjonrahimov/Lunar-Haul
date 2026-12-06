@@ -5,24 +5,19 @@ built by `build_article.py` from the five part files and the figures of `figures
 5 December 2026 (`paper/p4/NOTES.md`, "Reframe after E60"): "How Much Does Terrain Shield a Moon Base from Landing
 Ejecta? Direct-Path Maps, Pad Siting and Road Closures on South-Pole Terrain".
 
-Built state when these notes were written (5 December 2026, `--no-pdf --no-figures --allow-pending`): 11,592 words of
-running text (abstract to conclusion, without tables, captions and equations; the captions hold 1,564 more), abstract
-250 words, 14 figures (2 schematics, 1 of the setting, 11 of results of which 1 is a pending slot), 7 tables (10, 10,
-12, 6, 4, 4 and 11 rows), 57 references, 6 numbered equations, no appendix, 304 placeholders, 12 pending values
-(`article_report.json` holds the exact counts of the last build).
-**The PDF had not been rendered when these notes were written** (LEAD asked for no Chrome render while another
-session needed the memory), so the page count is unchecked. By the volume of the sibling articles (P2: 11,772 words,
-13 figures, 29 pages; P3: 11,995 words, 14 figures, 30 pages) it should land near 29 pages; the figures here are
-about 100 mm taller in total than P2's and the tables shorter. If it comes out at 31, the first things to shrink are
-the caption of Figure 4, the claims table and Section 2.3.
+Built state of the last build (5 December 2026, no `--allow-pending`; `article_report.json` holds the counts):
+29 pages, 11,980 words of running text (abstract to conclusion, without tables, captions and equations;
+the captions hold 1,591 more), abstract 250 words, 14 figures (2 schematics, 1 of the setting,
+11 of results), 7 tables (10, 10, 12, 6, 4, 4, 12 rows), 57 references, 6 numbered equations, no
+appendix, 313 placeholders, 0 pending values. All three experiments (E60, E61, E62) are in.
 
-The build passes with `--allow-pending` and fails without it, because E62 has not run. Run:
+Run:
 
-    .venv/Scripts/python paper/p4/article/build_article.py --allow-pending [--no-pdf] [--no-figures] [--reflow]
+    .venv/Scripts/python paper/p4/article/build_article.py [--no-pdf] [--no-figures] [--reflow] [--preview DIR]
     .venv/Scripts/python paper/p4/article/build_article.py --list-values          # every {{P4A-...}} value
-    .venv/Scripts/python paper/p4/article/figures.py --allow-pending [fig04 ...]  # one figure or all
+    .venv/Scripts/python paper/p4/article/figures.py [fig04 ...]                  # one figure or all
 
-`--reflow` has not been run (it needs several renders); there is no `article_layout.json` yet.
+`article_layout.json` was written by `--reflow` on the final text; a change of text needs `--reflow` again.
 
 ## 1. What the article is, against the long draft
 
@@ -44,13 +39,14 @@ the plain-language summary or Proposition numbering.
 | Berm heights per site (BACKEND's table in `.team/reports.md`, B-126) | Figure 13 shows them as small marks; the text gives the height for every site |
 | The 0.5 km pads' berm heights, the 3.3 m reading of NASA's berm in its pit | The results file |
 | Kilometres and energy by pad distance except for the 2 km pads | The results file |
-| The radio-rule check, the launch-cone check per pad | One clause each in 4.7 |
+| The radio-rule check, the launch-cone check per pad, the plane check with a speed cap | The results file; Figure 14a shows the last |
+| Closures in the second- and third-phase scenarios in full, the 200 m circle, the 0-3 and 0-12 bands as closure rules, lift-off windows on and off, vehicle-hours sheltering, closures against no closures at all | `results/E62_closures.json` (`cells`, `pairs`, `descriptions_not_tests`); the article gives the first-phase scenario, Figure 12 and three sentences |
 | NASA's architecture gaps in detail, the policy layer on safety zones, the site-selection tools in detail | Draft sections 2.4 and 2.5 |
 
 ## 2. Where the numbers come from
 
 P4's report build holds almost no values, so `build_article.py` reads the results files itself:
-`article_values` (E60), `siting_values` (E61) and `pending_values` (E62). There are about 160 `check(...)` statements,
+`article_values` (E60), `siting_values` (E61) and `closure_values` (E62). There are about 200 `check(...)` statements,
 several inside loops; the build stops if the wording is contradicted. Design constants (bands, speeds, landing circle,
 terrain error, stand-off, asset heights, grid) are read from E60's `parameters`, the berm geometry from E61's
 `berm.geometry`.
@@ -86,14 +82,27 @@ after the results.
    and a maximum of 98.8 % (a pad in a hollow 366 m below the base). 65 candidates leave every site with no direct
    path at 0-6, all beyond 2 km and at least 236 m below the base. The text's reading: terrain helps with distance
    and height, not instead of distance.
-6. **The order of findings**: E61 landed while the article was being written, so finding 4 (siting) and finding 6
-   (berms) are written with real values; finding 5 (closures) has a geometric part from E60 (road samples with a
-   direct path against road samples inside the circle) and a pending part (E62).
+6. **The order of findings**: kept as in the reframe note (map, conditions, watch points, siting, closures, berms).
+   Finding 5 (closures) opens with the geometry from E60 and E62's places, then the registered test clause by clause,
+   then the descriptions; its headline is "the circle is not a shield, and the procedure matters more than the map".
 7. **Checks that did not pass as registered**: on the gridded wall map, three of nine edges (regions shorter than
    two cells) are 1.0 to 1.5 cells short, beyond the registered one cell, on the side of "direct path"; the file
    records the check as passed with a note, the text says it as it is. The crater case of Anderson et al.'s figure
    was not compared (its profile is not in their paper). PAD_B's 0-3 share is not fully converged in the number of
    touchdown points (15.1 % with 61, 14.8 % with 127).
+
+8. **E62 (closures), against LEAD's orientation note.** The file agrees with it: H19 "not supported", clause (a)
+   holds (+0.6 %, 90 % interval -0.9 to +2.6 %), (b) fails (1,094 against 528 km h), (c) fails (7.8 against 173.0
+   steps per run, in 30 of 30 seeds under both rules). Said differently or added in the text: (i) the terrain rule
+   "cut at 1,000 m" is not named in PREREG7 section 17 (its descriptions are the 0-3 and 0-12 bands and the radius
+   rule without lift-off windows); the text calls it "a further description, which the registration does not name";
+   (ii) in the second-phase scenario the delay under the terrain rule is higher by +6.2 % (90 % interval +2.0 to
+   +10.3 %), not equal within the margin; the text says so in one sentence; (iii) the closing time is "the window of
+   the radius rule in our companion paper" (0.75 h), because section 17 says that the engine has no default of its
+   own, where section 10.7 said "the engine's existing default"; (iv) the geometry sentence of 4.5 gives road length
+   from E62's places (58.2 of 58.3 km at pad A against 36.2 km in the circle) beside E60's road samples (590 of
+   590), which count sites and both directions of a leg slightly differently; (v) the unit is road kilometre-hours
+   per run, and the registered wording "road-hours closed" is kept only in Table 4 and explained in 3.7.
 
 ## 4. Assumptions and choices made by the writer
 
@@ -111,41 +120,20 @@ after the results.
   "protected"; every paragraph and caption that prints a share of ground says what is "not modelled"; no long dash.
   Table cells are exempt from the second rule.
 - No appendix. Six equations.
+- Figure 2 sits after the first equations of 3.1 (not right after its first mention), so that page 6 fills.
 
-## 5. Pending (E62, the two closure rules in the engine)
+## 5. Pending
 
-Twelve values, all in Sections 3.7, 4.5, 5.1, the abstract, the conclusion and Tables 6 and 7; each prints as
-`[[PENDING name]]`. The file does not exist yet, so `PENDING` in `build_article.py` holds no composer for them:
-when `results/E62_closures.json` lands the build stops at each key and names it. The expected keys in `PENDING`
-are those of the draft of `tools/moonbase/run_e62.py` as read on 5 December (`hypotheses.H19.a/b/c`,
-`definitions.values`); the design of Section 3.7 follows PREREG7 section 17. Write each
-composer with a check for the direction its sentence asserts; the sentences of 4.5 (second paragraph) are neutral
-and will need rewording once the direction is known.
-
-| Key | Marker | What it needs |
-|---|---|---|
-| P4A-CLOSURE-WINDOW | closure-window | the closing time before and after touchdown as run (engine default), from the design block |
-| P4A-CLOSURE-SEEDS | closure-seeds | seeds per cell |
-| P4A-CLOSURE-ROADH-RADIUS | closure-road-hours-circle | road-hours closed per year, radius rule 1,000 m, MB-1, mean and interval |
-| P4A-CLOSURE-ROADH-TERRAIN | closure-road-hours-terrain | the same under the terrain rule (0-6 band) |
-| P4A-CLOSURE-ROADH-DIFF | closure-road-hours-difference | paired difference terrain minus radius with interval (clause b) |
-| P4A-CLOSURE-DELAY-REL | closure-delay-difference | relative difference of mean urgent delay with the interval TOST reads (clause a) |
-| P4A-CLOSURE-STEPS-RADIUS | closure-steps-circle | vehicle-steps with a direct path, radius rule (clause c) |
-| P4A-CLOSURE-STEPS-TERRAIN | closure-steps-terrain | the same, terrain rule |
-| P4A-CLOSURE-H19-A, -B, -C | closure-h19-a, -b, -c | the verdict of each clause |
-| P4A-CLOSURE-H19 | closure-h19 | the registered rule's verdict for H19 |
-
-Pending figure: `fig14_closures` (Figure 12 in the article), a marked slot drawn only with `--allow-pending`. It
-needs, per scenario and rule: road-hours closed, mean delay of urgent cargo and vehicle-steps with a direct path,
-with paired differences and intervals. When the file lands `figures.py` refuses the slot until the drawing function
-is written.
+None. `PENDING` in `build_article.py` and `PENDING_FIGS` in `figures.py` are empty; the mechanism stays (a key or a
+figure listed there prints as a marked `[[PENDING name]]` or a grey slot only with `--allow-pending`, and the build
+stops when its file lands without a composer or a drawing function).
 
 ## 6. Figures
 
 | No. in article | File | Kind | Source |
 |---|---|---|---|
 | 1 | fig01_geometry | schematic | E60 parameters (labels); shapes are a sketch |
-| 2 | fig02_method | schematic | E60 design, checks, hypotheses (counts, verdicts) |
+| 2 | fig02_method | schematic | E60 design, checks, hypotheses (counts, verdicts); H18 from E61, H19 from E62 |
 | 3 | fig03_site | setting | E60 design and candidates; terrain pack; route samples |
 | 4 | fig04_map | result | E60 map arrays (cache), checked against the results file |
 | 5 | fig05_shares | result | E60 baseline, area shares |
@@ -155,7 +143,7 @@ is written.
 | 9 | fig08_candidates | result | E60 candidates, H17 table |
 | 10 | fig11_siting_route | result | E61 candidates, counts, pads used up |
 | 11 | fig12_pad_distance | result | E61 engine description |
-| 12 | fig14_closures | result (pending slot) | E62 |
+| 12 | fig14_closures | result | E62 cells (first-phase scenario, baseline window) |
 | 13 | fig13_berm | result | E61 berm scans |
 | 14 | fig10_checks | result | E60 checks |
 
@@ -235,9 +223,10 @@ None was re-opened for the article; all rest on the research notes through the l
 
 ## 8. Not verified
 
-- The page count (no PDF render yet) and the placement of figures; `--reflow` not run.
-- The figures were looked at as PNG one by one; the SVGs in the rendered page were not looked at.
+- The pages were looked at as images at low resolution (a few of them), not read line by line in the PDF.
 - The sibling builds were not run: no shared module was changed.
 - The test suite was not run (as asked).
-- E61's file is used as it stood at 16:10 on 5 December 2026 (`complete: true`); if BACKEND reruns it, the build
-  recomputes the values and stops where a check no longer holds.
+- E61's and E62's files are used as committed on 5 December 2026 (`complete: true`); if BACKEND reruns one, the
+  build recomputes the values and stops where a check no longer holds.
+- Whether the "cut at 1,000 m" description was fixed before the closure runs is known only from LEAD's note to
+  BACKEND of 5 December, 10:30 (`.team/inbox-backend.md`); PREREG7 section 17 does not name it.

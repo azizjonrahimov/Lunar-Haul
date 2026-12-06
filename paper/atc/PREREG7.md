@@ -355,3 +355,11 @@ circle does and clause (b) of H19 may well fail. The clauses are read as registe
    5 % on the mean delay of urgent cargo (two one-sided tests; 90 % interval of the ratio); (b) road-hours closed
    lower under the terrain rule, paired interval excluding 0; (c) zero steps with a direct path under both rules in
    every seed. All three for "supported"; each clause is reported separately.
+
+## 18. After the E62 results (5 December 2026): one description that section 17 does not name
+Beside the registered comparison, E62 ran the terrain rule limited to places within 1,000 m of the pad. Section 17
+does not name it. It was asked for in LEAD's task note to BACKEND of 5 December (the GO note for B-127, "Also run the
+terrain rule limited to 1,000 m beside it, as a description"), written before any run of E62, and it was run with the
+other cells. It decides no hypothesis and is labelled a description wherever it is shown. What it is used for: it
+closes the same road as the 1,000 m circle, so the difference in vehicle-steps between it and the circle is the
+procedure (vehicles leave before the window opens and do not drive through it) and not the terrain.
