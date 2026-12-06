@@ -34,11 +34,12 @@ const world = join(PUB, 'world', 'samples');
 mkdirSync(world, { recursive: true });
 copyFileSync(join(ROOT, 'data', 'site_graph.json'), join(PUB, 'world', 'site_graph.json'));
 // F-88: the south-pole site atlas of the Base Site Finder (data/site_atlas, BACKEND's B-133): its JSON and PNG files as they are
-// F-88b/F-90: the south cap is drawn from the light pictures (layers.json light.files), so its three full-size cut-1 pictures stay
-// out of the site; the whole Moon (global/) and the north cap (global/north/) keep theirs. Cleared first so a dropped file goes.
-const ATLAS = join(ROOT, 'data', 'site_atlas'), CUT1 = new Set(['flat_5_8_10.png', 'flat15_sun_earth.png', 'slope_relief.png'].map(f => join(ATLAS, f)));
+// F-88b/F-90: the south cap is drawn from the light pictures (layers.json light.files); its three full-size cut-1 pictures left
+// the folder (a272c21, layers.json not_shipped), so the folder is copied whole (F-104); site-finder.test.mjs fails the build's
+// tests if one comes back. The whole Moon (global/) and the north cap (global/north/) keep theirs. Cleared first so a dropped file goes.
+const ATLAS = join(ROOT, 'data', 'site_atlas');
 rmSync(join(PUB, 'site_atlas'), { recursive: true, force: true });
-cpSync(ATLAS, join(PUB, 'site_atlas'), { recursive: true, filter: f => !/\.md$/i.test(f) && !CUT1.has(f) });
+cpSync(ATLAS, join(PUB, 'site_atlas'), { recursive: true, filter: f => !/\.md$/i.test(f) });
 const traces = join(ROOT, 'data', 'sample_traces');
 for (const f of readdirSync(traces).filter(f => f.endsWith('.json'))) copyFileSync(join(traces, f), join(world, f));
 

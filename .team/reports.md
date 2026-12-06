@@ -13778,3 +13778,16 @@ site/approach/index.html, site/tests/phase7-checks.test.mjs (new).
 **How to test:** `.venv/Scripts/python -m pytest tests/test_site_atlas.py -q -p no:cacheprovider` (16 pass).
 **For LEAD (git):** `data/site_atlas/flat_5_8_10.png`, `flat15_sun_earth.png` and `slope_relief.png` (3.4 MB together) are still tracked and nothing writes or needs them now; they are yours to `git rm` with the commit of the two generated files. I did not delete them. B-136's folders (`global/`, `global/north/`) keep their own and are untouched.
 **API/format changes FRONTEND must know:** none that needs a change: `layers.json` `light.files` and `height_u16.png` are as before; `files` no longer names the three cut-1 pictures, which the site test at `site/tests/site-finder.test.mjs:75` only used to assert that they are absent from the built site (it still passes, on an empty list). The `CUT1` filter in `prepare-data.mjs` has nothing left to filter once the three files are removed.
+
+## FRONTEND, 2026-12-05 20:46: F-104 done (one rebuild for the changed PDFs). Not committed.
+
+- One build, then `node --test "tests/*.test.mjs"`: **188/188 pass**. `budgets.py pages --dist site/dist`: pages OK (site 138.9 MB).
+- **P4 article**: the card reads "Read the paper, 29 pages" from the file; `dist/papers/terrain_and_landing_ejecta_article.pdf` is byte-identical to `paper/p4/article/`. The card shows 3 of the article's 14 figures (fig04_map, fig13_berm, fig14_closures), and the thumbnail test passed against the current PNGs. There is still no extended-report button and no citation, so the card keeps showing the article only (F-100), and nothing was changed there.
+- **P1 to P3 extended reports**: the page counts come from the files (`pdfPages()` in `site/lib/papers.mjs` reads the PDF's /Pages /Count; there is no constant). The built page shows 61, 70 and 83 pages. All three PDFs in `dist/papers` are byte-identical to `paper/`.
+- **Atlas CUT1 filter removed** from `site/scripts/prepare-data.mjs`; the folder is now copied whole, still without `.md` files. The old guard at `site-finder.test.mjs:75` no longer checked anything: it looped over `layers.files`, which now holds `height_u16.png` only. It now checks three things:
+  - `layers.not_shipped.files` names exactly the three cut-1 pictures;
+  - none of the three is in `data/site_atlas/` or in `dist/site_atlas/`;
+  - every PNG in `dist/site_atlas/` is listed in `layers.files` or `layers.light.files`.
+  The built folder holds `height_u16.png` and the three light pictures.
+- Files for LEAD: `site/scripts/prepare-data.mjs`, `site/tests/site-finder.test.mjs`.
+- No browser was used and no server was started; 5173 and 4173 answer 000, and 4174 answers 200.

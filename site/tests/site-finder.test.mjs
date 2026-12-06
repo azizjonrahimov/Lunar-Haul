@@ -2,7 +2,7 @@
 // and the built page's static numbers against the same data. No mock: the page is built on the real files only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { score, rank, grid, latLon, mapXY, onSphere, bits, states, monthSpan, runs, count, slopeBins, days, inHundred, dateAt, png16 } from '../src/finder/core.js';
@@ -72,7 +72,12 @@ test('the built page: staged data is the real data; the numbers written in the p
   const html = readFileSync(join(DIST, 'site-finder', 'index.html'), 'utf8');
   // the south cap is drawn from the light pictures; its full-size cut-1 pictures stay out of the site (F-88b), the heights stay in
   for (const f of ['sites.json', 'layers.json', 'height_u16.png', ...Object.keys(layers.light.files)]) assert.ok(readFileSync(join(DIST, 'site_atlas', f)).equals(readFileSync(join(ATLAS, f))), `${f} in the built site is not data/site_atlas/${f}`);
-  for (const f of Object.keys(layers.files).filter(f => f !== 'height_u16.png')) assert.ok(!existsSync(join(DIST, 'site_atlas', f)), `${f} should not be in the built site`);
+  // F-104: the cut-1 pictures are listed under not_shipped now (layers.files holds the heights only); none is in the folder or the site
+  const cut1 = Object.keys(layers.not_shipped?.files || {});
+  assert.deepEqual(cut1.sort(), ['flat15_sun_earth.png', 'flat_5_8_10.png', 'slope_relief.png'], 'layers.json names the three pictures it does not ship');
+  for (const f of cut1) { assert.ok(!existsSync(join(ATLAS, f)), `${f} is back in data/site_atlas`); assert.ok(!existsSync(join(DIST, 'site_atlas', f)), `${f} should not be in the built site`); }
+  const shipped = new Set(['height_u16.png', ...Object.keys(layers.files), ...Object.keys(layers.light.files)]);
+  for (const f of readdirSync(join(DIST, 'site_atlas')).filter(f => /\.png$/i.test(f))) assert.ok(shipped.has(f), `${f}: a south-cap picture in the built site that layers.json does not list`);
   const lightChannels = Object.values(layers.light.files).flatMap(f => f.channels);
   for (const c of ['flat_5', 'flat_8', 'flat_10', 'flat_15', 'sun', 'earth', 'hillshade', 'has_data']) assert.ok(lightChannels.includes(c), `the light pictures hold ${c}`);
   const big = [...html.matchAll(/<li><span class="big">([^<]+)<\/span><span class="label">/g)].map(m => m[1]);
