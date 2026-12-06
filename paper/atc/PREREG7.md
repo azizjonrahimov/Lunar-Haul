@@ -300,3 +300,19 @@ auction, with message loss) on the three packs.
 2. **Added after the results, as a description and not a test:** the marketplace with one part switched off at a
    time (bundling, anticipation, the night rule) on the three packs, to see which part costs the hours against
    random allocation. It is outside the registration, decides no hypothesis and is labelled so wherever it is shown.
+
+## 16. After the E61 results (5 December 2026): two descriptions that were not registered, and one run not made
+H17 and H18 were read by their registered rules with route distance (section 10.6): H17 "partly", H18 "not testable".
+What follows decides no hypothesis and is labelled as a description wherever it is shown.
+1. **Berm heights (in place of H18).** The geometry is ours and was not registered: a ring wall whose inner face
+   stands 8 m outside the landing circle (NASA's distance from a berm face to a medium lander, NTRS 20260000624
+   p. 8), 5 m thick, with vertical faces, standing on the 5 m terrain; the registered 0.5 m terrain error lowers its
+   top and the registered 8 m stand-off applies behind it. It was fixed in `tools/moonbase/run_e61.py` on 5 December
+   after one timing probe of a berm at PAD_A (inner face at 55 m, heights 0 to 14 m in steps of 2 m) and before any
+   other berm number existed; the probe showed that a face at the eroded rim puts the nearest launch point on the
+   wall. The full text is in `results/E61_pad_siting.json`, `definitions.berm` and `definitions.dated`.
+2. **Pad distance in the engine.** The marketplace rule of E63 on MB-2, 30 seeds paired, on the engine's five pad
+   distances against the 1 km pads. It is not a test of H18, whose condition failed.
+3. **Not run:** the engine on the one candidate pad that gives H17 its "partly" (C+03-08, 929 m by route). The
+   engine drives only to pads with a row in the driving table; none was built for it. Where its delay lies between
+   the 0.5 km and the 1 km pad sets is not measured.

@@ -13531,3 +13531,79 @@ site/tests/ephemeris.test.mjs. (results/E61_runs.csv and tools/moonbase/run_e61.
 **For LEAD to commit** (mine): site/src/finder/main.js, site/src/finder/core.js, site/src/finder/finder.css,
 site/site-finder/index.html, site/tests/finder-when.test.mjs (new). (paper/p4/article/, results/E61_* and
 tools/moonbase/run_e61.py in the tree are not mine.)
+
+## B-126 DONE 16:12 | E61 pad siting: H17 stays "partly" with route distance, H18 not testable; berm heights, used-up pads, engine description
+**Files changed (all new, all BACKEND's or generated for LEAD to commit):** tools/moonbase/run_e61.py; tests/test_moonbase_e61.py (9 tests);
+results/E61_pad_siting.json (558 kB), results/E61_runs.csv (150 rows). Nothing under lunarsim/ changed: the code stamp is still
+384a2d03 / da4448fc, so the fifteen passed checks of B-123 stand.
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase_e61.py -q -p no:cacheprovider` (9 pass, 4 s). Rebuild:
+`python tools/moonbase/run_e61.py routes` (231 s), `pads` (15 s), `berm` (about 7 min, resumable), `engine` (9 s), `table`. Peak memory 324 MB.
+**Verdicts by the registered rules.** H17: "partly" in all three readings (6 m at every site; own height at every site; 6 m at
+sites inside the range limit), now read with route distance. H18: not testable (H17 is not supported at 0-6 degrees).
+**1. Routes (PREREG7 10.6).** Route = the expert planner's route to BASE (the planner behind the engine's driving table), five
+lighting cases; the table gives mean, shortest, longest and the straight line. Check: for the engine's ten pads my lengths equal
+route.length_m of data/driving/driving-v1.json in all 50 pad-lighting cases (largest difference 0.0 m). C+03-08: 929 m by route
+(854 m straight), under 1,000 m in every lighting. Routes are 3 to 9 % longer than the straight line near the base, up to 30 % far out.
+**2. Siting table, 296 candidates** (6 m asset at every site; counts by route distance):
+- 0-3 degrees: 152 candidates have no direct path at any site; 1 within 1,000 m (C+03-08), 1 between 1,000 and 1,500 m (C+07+09,
+  1,233 m), 6 between 1,500 and 2,000 m.
+- 0-6 degrees: 65; none nearer than 2,299 m by route (C-20-07; 2,119 m straight). Own-height reading: 106, the same nearest pad.
+  Inside-the-range-limit reading: nearest C+03-15 at 1,681 m.
+- 0-12 degrees: 9, nearest 2,670 m (C-13-17). 0-20 degrees: none (5 in the range-limit reading, from 3,910 m).
+- Pareto front (route against the largest exposure index, 6 m asset) per band is in the file: 12 points at 0-6, from C-01+00
+  (100 m, index 0.378) through C+03-08 (929 m, 0.000011) to C-20-07 (2,299 m, 0).
+**3. Pads used up (PREREG7 10.9; reported, not tested).** Landers that stay (all but the crewed ones): 6 in MB-1, 4 in MB-2, 4 in
+MB-3, 14 over the three years. Route distance of the k-th nearest pad with no direct path at any site, k = 1, 2, 4, 6, 14:
+0-3 degrees 929, 1,233, 1,638, 1,702, 2,496 m; 0-6 degrees 2,299, 2,357, 2,441, 2,496, 2,727 m. So the one pad that gives H17 its
+"partly" serves one lander that stays; the second is already beyond 1,000 m. Not modelled: a parked lander is not added to the
+fixed assets, and neighbouring posts are 100 m apart.
+**4. Berm heights (instead of H18).** OUR geometry, assumed and written in the tool before the scans: a ring wall whose inner face
+is 8 m outside the landing circle (NASA's berm-face-to-lander distance, NTRS 20260000624 p. 8), 5 m thick, added to the 5 m terrain;
+E60's own routine (331 touchdown points) is asked again at each height (0.25 m steps to 20 m, then 1 m); the registered terrain
+error lowers the wall top by 0.5 m. Height needed for no direct path at each site's own height (0-3 / 0-6 / 0-12 degrees):
+| pad, landing circle 50 m | BASE | DEPOT | POWER | CONSTR | ISRU | SCI_1 | PSR | every site |
+| PAD_A (1 km) | 12.25 / 17.0 / 28.0 | 12.0 / 17.25 / 28.0 | 11.5 / 15.25 / 23.0 | 12.0 / 16.75 / 27.0 | 6.25 / 10.75 / 21.0 | 0 / 4.75 / 14.5 | 2.75 / 6.75 / 16.75 | 12.25 / 17.25 / 28.0 |
+| PAD_B (1 km) | 0 / 0 / 13.75 | 0 / 3.75 / 13.0 | 0 / 6.0 / 15.5 | 0 / 0 / 14.0 | 5.5 / 9.75 / 19.5 | 0 / 0 / 19.0 | 7.25 / 11.5 / 22.0 | 7.25 / 11.5 / 22.0 |
+| C+03-08 | 0 / 0 / 13.5 | 0 / 0 / 16.25 | 0 / 0 / 12.5 | 0 / 0 / 13.0 | 0 / 1.75 / 12.0 | 0 / 0 / 12.75 | 0 / 4.0 / 14.75 | 0 / 4.0 / 16.25 |
+(metres; 0 = no berm needed.) Beside it: the 0.5 km pads need 8.25 m (PAD_A) and 3.75 m (PAD_B) at 0-6; with a 100 m circle both
+1 km pads need 24 m; with a landing at the pad centre (circle 0) they need 1.75 and 1.25 m at 0-6 and 2.25 and 1.75 m at 0-12.
+What it says: with the registered 50 m circle, NASA's berms (2.5 m; 6.1 m for extended arrays) do not give "no direct path" at
+0-6 degrees on either 1 km pad (PAD_A: 6 of 7 sites still have a path behind 6.1 m; PAD_B: 2 of 7); at C+03-08 a 4 m berm does;
+with a landing at the pad centre NASA's 2.5 m berm does at every site up to 0-12 degrees on both pads. The height is set by how
+far the farthest touchdown point is from the wall: on flat ground (2 x circle radius + 8 m) x tan(band) + 0.5 m = 11.85 m at 0-6
+for a 50 m circle; read the other way a 6.1 m berm serves a landing circle of 22.6 m radius at 0-6 (49.4 m at 0-3, 9.2 m at 0-12)
+and a 2.5 m berm one of 5.5 m. The flat-ground rule is in the file beside the terrain numbers and a test reproduces it with the
+scan on flat ground. All scans are monotone (a higher berm never opens a path).
+Limits to say with it: the wall acts at the 5 m station that falls on it (up to 5 m beyond its face); vertical faces; no pit
+(NASA's 0.8 m pit is read as 2.5 + 0.8 = 3.3 m, assumed, also in the file); "no direct path" is geometry, not a dose.
+**5. Engine comparison: a DESCRIPTION, not a test of H18.** MB-2, marketplace rule of E63, 30 seeds paired, the engine's five pad
+distances against the 1 km pads (the 1 km cell is E63's MB-2 marketplace cell, the same 30 rows):
+| pads | route to BASE | urgent delay minus 1 km (h) | same, seeds without a failed landing | km | energy |
+| 0.5 km | 544, 522 m | -1.19 [-2.33, -0.38] (-8.6 %) | -0.48 [-0.56, -0.42] (-3.5 %, n 22) | -18.3 (-34 %) | -4.2 kWh (-40 %) |
+| 2 km | 2,507, 2,236 m | +3.47 [2.02, 5.39] (+25 %) | +2.88 [1.82, 4.37] (+18 %, n 25) | +45.3 (+85 %) | +18.2 kWh (+176 %) |
+| 3 km | 3,511, 3,308 m | +4.60 [3.16, 6.45] (+33 %) | +4.30 [3.28, 5.73] (+30 %, n 25) | +86.3 (+161 %) | +31.4 kWh (+304 %) |
+| 5 km | 5,320, 5,411 m | +6.95 [5.23, 8.95] (+50 %) | +6.61 [5.25, 8.40] (+44 %, n 23) | +142.9 (+267 %) | +46.7 kWh (+452 %) |
+Read with section 2: the nearest pad with no direct path at 0-6 degrees is 2.3 km away by route, which is the distance of the
+"2 km" set: about +3 h of urgent delay (+18 to +25 %) and +85 % kilometres against the 1 km pads. Halving the distance to 0.5 km
+saves 3.5 to 8.6 % of the urgent delay, under the 15 % of H18's bar (said as a description; H18 is not tested).
+What I could NOT do as the task text says: run the engine on C+03-08 itself. The engine drives only to pads that have a row in the
+driving table and a key in sites.json (LEAD's data files; a new table is a long table build and would touch data). C+03-08 lies
+between the 0.5 km and 1 km sets by distance; where its delay lies is not measured. Why the two pairings differ: the landed cargo
+is the same in every pad set for all 30 seeds, but which landing fails is drawn from the run's own random stream (seeds with a
+failed landing: 8, 2, 4, 4, 6 of 30 for 0.5, 1, 2, 3, 5 km) and a failed landing loses its cargo; the second column keeps the
+seeds with none in either run.
+**API/format changes FRONTEND must know:** none yet. results/E61_pad_siting.json has candidates.rows (id, xy_m, straight_m, route_m,
+route_min_m, route_max_m, slope_deg, exposure_index_max_6m per band, state per band) and
+pareto_front_route_against_exposure_index_6m per band; the site file for these (B-129 rest) is not built yet.
+**Questions for LEAD:** (a) Do you want the engine run on C+03-08 itself? It needs a driving-table row and a pads key for it: I can
+build a separate table file under a new name with the existing table tool and pass it by path, without touching sites.json, if the
+engine's SiteMap can take the pad from the scenario; otherwise it needs a new key in sites.json (your file). Say which, or leave
+the description as it is. (b) The berm geometry (face 8 m outside the landing circle, 5 m thick) is mine; if PREREG7 should carry
+it as a dated definition, the text is in results/E61_pad_siting.json definitions.berm and definitions.dated (it records that one
+timing probe of the berm at PAD_A existed before the geometry was fixed). (c) B-127 next changes lunarsim/ and so moves the stamp:
+do I wait for the 8x cell of B-123 first (free memory was 1.3 to 1.4 GB at 16:12, the closest today), or start B-127 now and re-check
+all sixteen after it?
+Correction to B-126, section 1 (my sentence on route length was written before I measured it; these are the measured numbers):
+the route is longer than the straight line by a median 7 % for the 78 candidates within 1,000 m (0 to 19 %), 10 % for the 57
+between 1,000 and 2,000 m (4 to 17 %) and 13 % for the 161 between 2,000 and 3,000 m (7 to 42 %); lighting moves a route's
+length by a median 10 % of its mean (longest minus shortest; up to 45 %).

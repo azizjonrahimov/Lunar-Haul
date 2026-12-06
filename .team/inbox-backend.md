@@ -1466,7 +1466,7 @@ table (value, source, page or equation) into the module's docstring and the resu
   range limit). Map arrays for the site go to a cache with a build step (B-129).
 No engine code path changes in this task.
 
-## B-126 [OPEN; read the GO note of 4 Dec late night at the end first] Pad siting, E61 (H17, H18)
+## B-126 [DONE; read the GO note of 4 Dec late night at the end first] Pad siting, E61 (H17, H18)
 For every candidate pad: haul distance to the base (route distance on the road graph, not straight line) and the
 largest exposure index among fixed assets; the Pareto front; the count of zero-exposure candidates by distance
 band; the nearest zero-exposure pads. H17 is read from this table, at the default and at every swept set.
