@@ -89,3 +89,11 @@ export function yearSummary(E, st) {
   }
   return { sun_pct: 100 * sun / st.length, earth_pct: 100 * earth / st.length, night_h: longest(2), no_earth_h: longest(1), months };
 }
+
+// F-97b: how far off the network's year can be, said on the card at Simple depth and guarded by tests/ephemeris.test.mjs:
+// at the named places themselves, the network's year (its skyline from the coarse map) against the exact one (E67) in
+// the Sun's share: the two sharp ridge tops miss by more than RIDGE_MISS points, the four other places stay within
+// OTHERS_WITHIN. If the network or the data change and that stops being true, the test fails and the sentence must change.
+export const RIDGE_MISS = 10, OTHERS_WITHIN = 5, RIDGES = ['connecting_ridge', 'nobile_rim_1'];
+const WORD = { 2: 'two', 4: 'four', 5: 'five', 10: 'ten' };
+export const YEAR_LIMIT = `On a sharp ridge top this guess can be far off. At the ${WORD[RIDGES.length]} we checked, it missed the Sun's share by more than ${WORD[RIDGE_MISS]} points. At ${WORD[6 - RIDGES.length]} other places it was within ${WORD[OTHERS_WITHIN]}.`;

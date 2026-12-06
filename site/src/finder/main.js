@@ -232,7 +232,7 @@ async function pickSouth(xy) {
     const ground = net.sample(net.z, net.N, net.PX, xy[0], xy[1]), t1 = performance.now();
     // E67's rule at the spot: a body is up when its centre clears the skyline 2.5 m above the ground
     const st = eph.yearStates(eph.E, lat, lon, ground + eph.E.hObs, (az, el) => net.above(sky.at25, lon, az, el)), Y = eph.yearSummary(eph.E, st);
-    Object.assign(P, { loading: false, st, Y, start: eph.E.startUtc, ms, yearMs: performance.now() - t1, ground });
+    Object.assign(P, { loading: false, st, Y, limit: eph.YEAR_LIMIT, start: eph.E.startUtc, ms, yearMs: performance.now() - t1, ground });
   } catch (e) { console.error(e); Object.assign(P, { loading: false, err: true }); }
   if (S.pick === P) { renderCard(); placePins(); }
 }
@@ -251,7 +251,8 @@ function renderSouthPick(card) {
     const Y = P.Y;
     kids.push(el('p', { class: 'small', text: "This skyline is a small network's best guess from a coarse map. On average it is off by about a third of a degree." }),
       el('ul', { class: 'sf-year-say' }, el('li', {}, el('b', { text: `Sun up ${pct(Y.sun_pct)}` }), ` of the year; longest dark spell ${days(Y.night_h)}.`),
-        el('li', {}, el('b', { text: `Earth in view ${pct(Y.earth_pct)}` }), ` of the year; longest time without it ${days(Y.no_earth_h)}.`)));
+        el('li', {}, el('b', { text: `Earth in view ${pct(Y.earth_pct)}` }), ` of the year; longest time without it ${days(Y.no_earth_h)}.`)),
+      el('p', { class: 'small sf-year-limit', text: P.limit }));   // F-97b: how far off the guess can be (ephemeris.js YEAR_LIMIT, guarded by a test)
     const key = document.querySelector('#sf-when .hb-key');
     let a = 0;
     const rows = Y.months.map((m, k) => { const b = a + m.hours, label = dateAt(P.start, a), row = el('li', {}, el('span', { class: 'sf-year-m', text: label.replace(/ \d{4}$/, '') }), hourbar(P.st, a, b, `The month from ${label}`)); a = b; return row; });

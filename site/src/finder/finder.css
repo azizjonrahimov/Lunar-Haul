@@ -221,6 +221,7 @@
 .sf-card-bar .hourbar { display: flex; width: 100%; }
 .sf-card-bar .hb-key { margin: 6px 0 0; font-size: var(--fs-micro); }
 /* F-97: the whole year at a picked spot, one thin bar per lunar month */
+.sf-year-limit { margin: var(--s-2) 0 0; }
 .sf-year-say { list-style: none; margin: var(--s-2) 0 0; padding: 0; font-size: var(--fs-small); display: grid; gap: 2px; }
 .sf-year { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .sf-year li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); align-items: center; gap: var(--s-2); }

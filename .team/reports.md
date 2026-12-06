@@ -13493,3 +13493,17 @@ site/tests/moon-base-runs.test.mjs (new), site/tests/papers.test.mjs, site/tests
 - **Not done**: the When step does not yet take a picked spot (LEAD's earlier note said it could, F-97 does not ask).
 **For LEAD to commit** (mine): site/src/finder/ephemeris.js (new), site/tests/ephemeris.test.mjs (new),
 site/src/finder/main.js, site/src/finder/finder.css. (tools/moonbase/run_e61.py in the tree is not mine.)
+
+## F-97b DONE 16:00 (how far off a picked spot's year can be, said on the card)
+- Directly under the two year lines, visible at Simple depth: "On a sharp ridge top this guess can be far off. At the
+  two we checked, it missed the Sun's share by more than ten points. At four other places it was within five." The
+  first sentence keeps "best guess"; the shares stay whole per cent.
+- The sentence is built in site/src/finder/ephemeris.js (YEAR_LIMIT from RIDGE_MISS = 10, OTHERS_WITHIN = 5 and
+  RIDGES = connecting_ridge, nobile_rim_1). tests/ephemeris.test.mjs now computes the network's year at the six named
+  places (the skyline the page would draw there, the ephemeris, E67's rule) against the exact year in sites.json: the
+  two ridge tops must miss by more than 10 points (16.1 and 27.7), the four others stay within 5 (0.8, 0.1, 3.3,
+  4.6), and the sentence must read as above. If the network or the data change and that stops being true, the build fails.
+- Checked: site tests 177/177; budgets.py pages OK; the card at 1366 and 390 with a spot clicked: the sentence shows, no
+  console error, no sideways scroll. The browser is stopped.
+**For LEAD to commit** (mine): site/src/finder/ephemeris.js, site/src/finder/main.js, site/src/finder/finder.css,
+site/tests/ephemeris.test.mjs. (results/E61_runs.csv and tools/moonbase/run_e61.py in the tree are not mine.)

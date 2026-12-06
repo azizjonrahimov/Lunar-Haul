@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { decodeEphemeris, directionAt, radiusAt, yearStates, yearSummary, monthOf } from '../src/finder/ephemeris.js';
+import { decodeEphemeris, directionAt, radiusAt, yearStates, yearSummary, monthOf, YEAR_LIMIT, RIDGE_MISS, OTHERS_WITHIN, RIDGES } from '../src/finder/ephemeris.js';
+import { gunzipSync } from 'node:zlib';
+import * as net from '../src/finder/skyline.js';
 import { states } from '../src/finder/core.js';
 
 const A = join(import.meta.dirname, '..', '..', 'data', 'site_atlas'), read = f => JSON.parse(readFileSync(join(A, f), 'utf8'));
@@ -54,4 +56,21 @@ test('the twelve months and the year at the six named places match E67, hour by 
 
 test('the month of an hour is floor(hour / synodic month), as the when files count them', () => {
   assert.equal(monthOf(E, 0), 0); assert.equal(monthOf(E, Math.ceil(E.monthH)), 1); assert.equal(monthOf(E, E.n - 1), E.months - 1);
+});
+
+// F-97b: the card's sentence on how far off the guess can be. The network's year at each named place itself (the
+// skyline the page would draw there from the coarse map, the directions from the ephemeris, E67's rule) against the
+// exact year (E67, sites.json): the two ridge tops beyond RIDGE_MISS points of Sun share, the four others within OTHERS_WITHIN.
+test('the year card’s sentence on how far off the guess can be is true at the six named places', () => {
+  const raw = readFileSync(join(A, 'skyline', 'coarse_terrain_800m.bin')), Z = net.decodeCoarse(raw[0] === 0x1f && raw[1] === 0x8b ? gunzipSync(raw) : raw), W = read(join('skyline', 'skyline_net_weights.json'));
+  const pts = read('sites.json').points.filter(p => p.when);
+  assert.equal(pts.length, 6); for (const id of RIDGES) assert.ok(pts.some(p => p.id === id), id);
+  for (const p of pts) {
+    const [x, y] = net.xyOf(p.lat, p.lon), sky = net.skyline(Z, W, x, y), g = net.sample(Z, net.N, net.PX, x, y);
+    const Y = yearSummary(E, yearStates(E, p.lat, p.lon, g + E.hObs, (az, el) => net.above(sky.at25, p.lon, az, el))), miss = Math.abs(Y.sun_pct - p.when.sun_pct);
+    console.log(`  ${p.id}: the network's Sun share ${Y.sun_pct.toFixed(1)} %, exact ${p.when.sun_pct} %, off by ${miss.toFixed(1)} points`);
+    if (RIDGES.includes(p.id)) assert.ok(miss > RIDGE_MISS, `${p.id}: off by ${miss.toFixed(1)} points, not more than ${RIDGE_MISS}: rewrite YEAR_LIMIT`);
+    else assert.ok(miss <= OTHERS_WITHIN, `${p.id}: off by ${miss.toFixed(1)} points, more than ${OTHERS_WITHIN}: rewrite YEAR_LIMIT`);
+  }
+  assert.equal(YEAR_LIMIT, "On a sharp ridge top this guess can be far off. At the two we checked, it missed the Sun's share by more than ten points. At four other places it was within five.");
 });
