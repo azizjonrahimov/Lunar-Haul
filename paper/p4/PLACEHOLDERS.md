@@ -1,124 +1,375 @@
-# P4 placeholders (draft 0, 4 Dec 2026; written before E60, E61 and E62 have run)
+# P4, extended technical report: placeholders
 
-`build_p4.py` fills every `{{P4-...}}` in `part1`-`part5` and fails on any unfilled placeholder, on any nan/inf, and on
-a placeholder in the parts that is not listed here. There are no key families in P4: every key is listed below by name.
+Every number of this study in `part1_front.html` ... `part5_back.html` is a placeholder that `build_p4.py` fills.
+Nothing is typed by hand; numbers quoted from the literature are typed with their citation.
 
-**Stage.** No experiment of this paper has run. While none of the three results files exists the build passes with
-`python paper/p4/build_p4.py --no-pdf`, prints every result key as a visible `[[PENDING ...]]` marker and reports
-"N pending". When a results file lands, every key that reads it stops the build ("LANDED, composer not written") until
-its composing function has been written in `build_p4.py` against the file's schema; `--allow-pending` then builds a
-draft. `--strict` refuses pending keys at any stage. A pending key is never written to `values.json`.
+- `{{P4A-...}}`: a value of the article edition, composed with its checks in `article/build_article.py`
+  (`article_values` reads `results/E60_ejecta_shadow.json`, `siting_values` reads `results/E61_pad_siting.json`,
+  `closure_values` reads `results/E62_closures.json`). The report imports them and does not compose them again.
+- `{{P4-...}}`: a value that only the report prints, composed in `report_p4.py` (from the three results files,
+  `results/vv_phase7.json` and `reports/referee_phase7_p4.md`) or in `build_p4.py` (arithmetic on stated constants,
+  the wall example, and the one figure of the earlier paper from `results/E20_fit.json`).
+- No key is pending. A key that the parts use and this file does not list stops the build; run
+  `python paper/p4/build_p4.py --no-pdf --write-placeholders` after adding one.
 
-**What is typed and what is a placeholder.** Results of this study are always placeholders. The one result of our
-earlier work that the paper quotes is a placeholder read from its results file. Arithmetic on stated constants is a
-placeholder computed by the build. Numbers and quotations from the literature, the registered conditions (bands,
-speeds, heights, the landing circle, the terrain error, the stand-off, the range limit) and the registered hypotheses
-are typed, with their citation; the build checks the quoted sentences against `paper/atc/PREREG7.md`.
+<!-- GENERATED BELOW by build_p4.py --write-placeholders; do not edit by hand -->
 
-**Results files (names from `.team/PLAN-phase7.md` section 5; no key is fixed yet).**
-- E60 = `results/E60_ejecta_shadow.json` (the map, its checks, watch points, the radio check).
-- E61 = `results/E61_pad_siting.json` (candidates, H17, the MB-2 engine runs, H18).
-- E62 = `results/E62_closures.json` (the two closure rules in MB-1 and per phase, H19).
-- E20 = `results/E20_fit.json` (exists; written by `experiments/phase3/fit_law.py`).
+## Report-only values (`P4-...`)
 
-Where a row says **key to be fixed by BACKEND**, the file's schema does not exist yet. The column "What the build will
-need" says what the composing function has to find; BACKEND is free to name the keys, and this table is then updated
-with them. The pre-registration lets BACKEND add a dated "Definitions" block that fixes names of counters and file
-keys before the first run; it may not change a bar.
+| Key | From | What it is | Value now |
+|---|---|---|---|
+| `P4-CALC-DROP-1KM` | arithmetic on stated constants, computed by build_p4.py | how far the sphere falls below the tangent plane at 1 km | 0.29 m |
+| `P4-CALC-DROP-3KM` | arithmetic on stated constants, computed by build_p4.py | the same at 3 km | 2.6 m |
+| `P4-CALC-EDGE-1DEG` | arithmetic on stated constants, computed by build_p4.py | the same for 1 degree | 29 m |
+| `P4-CALC-EDGE-3DEG` | arithmetic on stated constants, computed by build_p4.py | how far a 0.5 m height error moves a 3 degree straight-ray edge | 9.5 m |
+| `P4-CALC-RANGE-100-3DEG` | arithmetic on stated constants, computed by build_p4.py | level-ground range at 100 m/s and 3 degrees | 645 m |
+| `P4-CALC-RANGE-1000-3DEG` | arithmetic on stated constants, computed by build_p4.py | plane range at 1 km/s and 3 degrees | 65 km |
+| `P4-CALC-RANGE-400-3DEG` | arithmetic on stated constants, computed by build_p4.py | level-ground range at 400 m/s and 3 degrees | 10.3 km |
+| `P4-CALC-SAG-UM` | arithmetic on stated constants, computed by build_p4.py | the rise of the sphere above the chord over one 5 m station | 1.8 µm |
+| `P4-CALC-SAMPLER-1KM` | arithmetic on stated constants, computed by build_p4.py | how far above the critical height a sampler with a 10 m/s step can miss a path at 1000 m, 0-6 degrees | 24 m |
+| `P4-CALC-SAMPLER-3KM` | arithmetic on stated constants, computed by build_p4.py | how far above the critical height a sampler with a 10 m/s step can miss a path at 3000 m, 0-6 degrees | 41 m |
+| `P4-CALC-V-CIRCULAR` | arithmetic on stated constants, computed by build_p4.py | circular speed at the surface | 1.68 km/s |
+| `P4-CLO-N-CELLS` | E62 cells | cells of the closure experiment | 48 |
+| `P4-CLO-N-DESC-CELLS` | E62 cells | described cells (checked against the file) | 12 |
+| `P4-CLO-N-PAIRS` | E62 pairs | registered pairs | 27 |
+| `P4-CLO-N-REG-CELLS` | E62 cells | registered cells (checked against the file) | 36 |
+| `P4-CLO-N-RUNS` | E62 cells | runs of the closure experiment (cells times seeds) | 1,440 |
+| `P4-CLO-P1-HALF-REL90` | E62 pairs | first-phase scenario at half the window: relative difference in delay with its 90 % interval | +2.6 % [−3.3 %, +11.3 %] |
+| `P4-CLO-P2-REL-HI` | E62 pairs | second-phase scenario: the largest relative difference in delay over the three windows | 9 % |
+| `P4-CLO-P2-REL-LO` | E62 pairs | second-phase scenario: the smallest relative difference in delay over the three windows | 6 % |
+| `P4-CLO-P3-REL` | E62 pairs | third-phase scenario at the baseline window: relative difference in delay, terrain rule minus the 1,000 m circle, 95 % interval | −4.2 % [−17.9 %, +4.9 %] |
+| `P4-CLO-PAIRS-EQUAL-1K` | E62 pairs | of the nine pairs against the 1,000 m circle, those with the delay equal within 5 % | two |
+| `P4-CLO-PAIRS-FEWER-STEPS` | E62 pairs | pairs in which the terrain rule has fewer steps by the registered count, interval below zero | 27 |
+| `P4-CLO-PAIRS-FEWER-STEPS-2` | E62 direct_path_steps_sites_by_E60.pairs | the same by the second count | 27 |
+| `P4-CLO-PAIRS-MORE-ROAD-1K` | E62 pairs | pairs against the 200 m and 1,000 m circles in which the terrain rule closes more road, interval above zero | 18 |
+| `P4-CLO-PAIRS-MORE-ROAD-2K` | E62 pairs | pairs against the 2,000 m circle in which the terrain rule closes more road, interval above zero | 9 |
+| `P4-E20-CI` | results/E20_fit.json | its 95 % interval | [+32.6 %, +37.6 %] |
+| `P4-E20-N-ROWS` | results/E20_fit.json | simulated years behind the fit | 62,640 |
+| `P4-E20-PCT-PER-KM` | results/E20_fit.json | the earlier paper's fitted effect of pad distance on the delay of urgent cargo, per kilometre | +35.0 % |
+| `P4-E60-CODE` | E60 code.stamp | hash prefixes of the map module, the terrain module and the heights | 872628b974a7+e8a47b47+9481a2de |
+| `P4-E60-PEAK-MB` | E60 run.peak_mb_max | peak memory of the map experiment in megabytes | 680 |
+| `P4-E60-RUN-H` | E60 run.seconds_total | computing time of the map experiment in hours | 3.1 |
+| `P4-FRONT-N` | E61 pareto_front_route_against_exposure_index_6m | points on the four trade-off fronts | 52 |
+| `P4-G-MOON` | constant (Anderson et al. 2026, p. 6) | lunar surface gravity in m/s^2 | 1.62 |
+| `P4-N-PARAMS` | E60 parameters | the number of parameters the results file lists | 23 |
+| `P4-PLANE-GAP` | E60 checks.plane.reach_with_a_speed_limit | the largest gap between the closed-form reach and the last station reached | 4.97 m |
+| `P4-R-MOON-KM` | lunarsim/terrain.py MOON_RADIUS_M (checked) | radius of the reference sphere in km | 1,737.4 |
+| `P4-REF-N` | the reference list in NOTES.md | entries of the reference list | 59 |
+| `P4-REF-N-OTHERS` | the reference list in NOTES.md | cited sources that are not our own | 54 |
+| `P4-REF-N-THIN` | the reference list in NOTES.md | of these, read as an abstract or a title only | 12 |
+| `P4-REFEREE-N` | reports/referee_phase7_p4.md | findings of the internal referee round | 29 |
+| `P4-REFEREE-N-MINOR` | reports/referee_phase7_p4.md | minor findings | 10 |
+| `P4-REFEREE-N-MUST` | reports/referee_phase7_p4.md | must-fix findings | two |
+| `P4-REFEREE-N-SHOULD` | reports/referee_phase7_p4.md | should-fix findings | 17 |
+| `P4-REFERENCES` | the reference list in NOTES.md | the numbered reference list, each entry with its reading status | NASA. Moon Base User's Guide . NP-2026-04-6806-HQ, April 2026, 16 page |
+| `P4-VV-N` | results/vv_phase7.json rows with P4 among their papers | verification rows that belong to this paper | 30 |
+| `P4-VV-N-ALL` | results/vv_phase7.json | all verification rows of the phase | 44 |
+| `P4-VV-N-PASSED` | results/vv_phase7.json | of these, rows that pass | 30 |
+| `P4-WALL-D` | constant of the wall example | distance of the example wall | 200 m |
+| `P4-WALL-H` | constant of the wall example | height of the example wall | 10 m |
+| `P4-WALL-N-CMP` | E60 checks.wall.rays | wall cases compared with the closed form | 40 |
+| `P4-WALL-N-FILL` | E60 checks.wall.rays | wall cases in which the wall fills the band | 4 |
+| `P4-WALL-N-STATION` | E60 checks.wall.rays | wall cases in which the computed edge is within one 5 m station of the closed form | 39 |
+| `P4-WALL-WORST` | E60 checks.wall.rays_largest_difference_m | the largest difference between the computed edge and the closed form | 5.49 m |
 
-## 1. Filled now
+## Values of the article used in the report (`P4A-...`)
 
-| Key | Source | Format |
+Composed, with their checks, in `paper/p4/article/build_article.py` by the function named; the report prints them unchanged.
+
+| Key | Composed by | Value now |
 |---|---|---|
-| P4-E20-PCT-PER-KM | E20 `pooled.log_delay_prio1_mean_h.coef.standoff.coef`, as 100 (exp(b) - 1) | percent, 1 decimal, signed |
-| P4-E20-CI | E20 `pooled.log_delay_prio1_mean_h.coef.standoff.ci95`, each bound as 100 (exp(b) - 1) | [lo, hi] percent, signed |
-| P4-E20-N-ROWS | E20 `pooled.log_delay_prio1_mean_h.n` (rows of the fit; one row is one simulated year) | count |
-| P4-REFERENCES | `paper/p4/NOTES.md`, entries `[n]`; each must carry a reading status | list |
-| P4-REF-N-OTHERS, P4-REF-N-THIN | counted from the same entries: those that are not `Own work`; of these, those with `Abstract only` or `Title only` | count |
+| `P4A-ANG3` | `article_values` | 3° |
+| `P4A-ANG6` | `article_values` | 6° |
+| `P4A-ANTENNA` | `article_values` | 2.5 m |
+| `P4A-B12` | `article_values` | 0–12° |
+| `P4A-B20` | `article_values` | 0–20° |
+| `P4A-B3` | `article_values` | 0–3° |
+| `P4A-B6` | `article_values` | 0–6° |
+| `P4A-BASE-ABOVE-A` | `article_values` | 13 m |
+| `P4A-BASE-ABOVE-B` | `article_values` | 78 m |
+| `P4A-BASE-CRIT-B6` | `article_values` | 5.3 m |
+| `P4A-BASE-ELEV-B` | `article_values` | 4.3° |
+| `P4A-BASE-OWN` | `article_values` | 4 m |
+| `P4A-BASE-TALL` | `article_values` | 30 m |
+| `P4A-BERM-A12` | `siting_values` | 28 m |
+| `P4A-BERM-A12-C0` | `siting_values` | 2.25 m |
+| `P4A-BERM-A20` | `siting_values` | 43 m |
+| `P4A-BERM-A3` | `siting_values` | 12.25 m |
+| `P4A-BERM-A6` | `siting_values` | 17.25 m |
+| `P4A-BERM-A6-C0` | `siting_values` | 1.75 m |
+| `P4A-BERM-A6-C100` | `siting_values` | 24 m |
+| `P4A-BERM-B12` | `siting_values` | 22 m |
+| `P4A-BERM-B12-C0` | `siting_values` | 1.75 m |
+| `P4A-BERM-B20` | `siting_values` | 38 m |
+| `P4A-BERM-B3` | `siting_values` | 7.25 m |
+| `P4A-BERM-B6` | `siting_values` | 11.50 m |
+| `P4A-BERM-B6-C0` | `siting_values` | 1.25 m |
+| `P4A-BERM-BEST-6` | `siting_values` | 4 m |
+| `P4A-BERM-C0-MAX` | `siting_values` | 3 m |
+| `P4A-BERM-FACE` | `siting_values` | 8 m |
+| `P4A-BERM-FLAT-6` | `siting_values` | 11.9 m |
+| `P4A-BERM-NASA-A6` | `siting_values` | seven |
+| `P4A-BERM-NASA-B6` | `siting_values` | four |
+| `P4A-BERM-NASA-HI` | `siting_values` | 6.1 m |
+| `P4A-BERM-NASA-LO` | `siting_values` | 2.5 m |
+| `P4A-BERM-NASA61-A6` | `siting_values` | six |
+| `P4A-BERM-NASA61-B6` | `siting_values` | two |
+| `P4A-BERM-RADIUS-25-6` | `siting_values` | 5.5 m |
+| `P4A-BERM-RADIUS-61-6` | `siting_values` | 22.6 m |
+| `P4A-BERM-THICK` | `siting_values` | 5 m |
+| `P4A-BOWL-BR-HI` | `article_values` | 0.164 |
+| `P4A-BOWL-BR-LO` | `article_values` | 0.077 |
+| `P4A-BOWL-HI` | `article_values` | 0.121 |
+| `P4A-BOWL-LO` | `article_values` | 0.100 |
+| `P4A-BOWL-OBJECT` | `article_values` | 1 m |
+| `P4A-CAND-BELOW-PADA-3` | `article_values` | 16 |
+| `P4A-CAND-BEST-BELOW` | `article_values` | 91 m |
+| `P4A-CAND-BEST-ELEV` | `article_values` | 6.1° |
+| `P4A-CAND-BEST-M` | `article_values` | 854 m |
+| `P4A-CAND-BEST-SLOPE` | `article_values` | 3.9° |
+| `P4A-CAND-N-2K` | `article_values` | 135 |
+| `P4A-CAND-OK-12` | `article_values` | 9 |
+| `P4A-CAND-OK-1K-3` | `article_values` | one |
+| `P4A-CAND-OK-1K-3-CAP` | `article_values` | One |
+| `P4A-CAND-OK-2K-3` | `article_values` | eight |
+| `P4A-CAND-OK-3` | `article_values` | 152 |
+| `P4A-CAND-OK-6` | `article_values` | 65 |
+| `P4A-CAND-OK-6-BASECONE` | `article_values` | 56 |
+| `P4A-CAND-OK-6-BELOW-MIN` | `article_values` | 236 m |
+| `P4A-CAND-OUTLYING-MAX` | `article_values` | 985 m |
+| `P4A-CAND-OUTLYING-MIN` | `article_values` | 806 m |
+| `P4A-CAND-OUTLYING-N` | `article_values` | Five |
+| `P4A-CAND-ROUGH-MAX` | `article_values` | 0.42 m |
+| `P4A-CASE-LEAVE-A` | `article_values` | 65 % |
+| `P4A-CELL` | `article_values` | 20 m |
+| `P4A-CELLS-1000` | `article_values` | 7,845 |
+| `P4A-CELLS-3000` | `article_values` | 70,681 |
+| `P4A-CIRCLE` | `article_values` | 50 m |
+| `P4A-CIRCLE-2` | `article_values` | 100 m |
+| `P4A-CIRCLE-CUT-A3` | `article_values` | 95 % |
+| `P4A-CIRCLE-CUT-B3` | `article_values` | 47 % |
+| `P4A-CLO-ATPAD-R` | `closure_values` | 5.1 |
+| `P4A-CLO-ATPAD-T` | `closure_values` | 2.2 |
+| `P4A-CLO-CUT-DELAY-DIFF` | `closure_values` | 0.00 h [−0.01, 0.01 h] |
+| `P4A-CLO-CUT-FREE` | `closure_values` | 10.3 |
+| `P4A-CLO-CUT-KMH` | `closure_values` | 525 km h |
+| `P4A-CLO-DELAY-DIFF` | `closure_values` | +0.09 h [−0.21, 0.46 h] |
+| `P4A-CLO-DELAY-DIFF-SAME` | `closure_values` | −0.08 h [−0.30, 0.09 h] |
+| `P4A-CLO-DELAY-RADIUS` | `closure_values` | 16.2 h |
+| `P4A-CLO-DELAY-REL` | `closure_values` | +0.6 % [−0.9 %, +2.6 %] |
+| `P4A-CLO-DELAY-TERRAIN` | `closure_values` | 16.3 h |
+| `P4A-CLO-FOLD-REG` | `closure_values` | 22 |
+| `P4A-CLO-H19` | `closure_values` | not supported |
+| `P4A-CLO-KM-DIFF` | `closure_values` | 64 km |
+| `P4A-CLO-KM-PCT` | `closure_values` | +61 % |
+| `P4A-CLO-KM-RADIUS-A` | `closure_values` | 36.2 km |
+| `P4A-CLO-KM-RADIUS-B` | `closure_values` | 12.2 km |
+| `P4A-CLO-KM-TERRAIN-A` | `closure_values` | 58.2 km |
+| `P4A-CLO-KM-TERRAIN-B` | `closure_values` | 45.1 km |
+| `P4A-CLO-KMH-DIFF` | `closure_values` | +566 [551, 581 km h] |
+| `P4A-CLO-KMH-FOLD` | `closure_values` | 2.1 |
+| `P4A-CLO-KMH-R2K` | `closure_values` | 1,042 km h |
+| `P4A-CLO-KMH-RADIUS` | `closure_values` | 528 km h |
+| `P4A-CLO-KMH-TERRAIN` | `closure_values` | 1,094 km h |
+| `P4A-CLO-LEAD` | `closure_values` | 1.25 |
+| `P4A-CLO-N-CLAUSES-OK` | `closure_values` | one |
+| `P4A-CLO-N-SAME` | `closure_values` | 27 |
+| `P4A-CLO-P2-DELAY-DIFF` | `closure_values` | +0.88 h [0.18, 1.90 h] |
+| `P4A-CLO-P2-DELAY-REL95` | `closure_values` | +6.2 % [+1.5 %, +11.1 %] |
+| `P4A-CLO-P2-PCT` | `closure_values` | 6 % |
+| `P4A-CLO-PROCEDURE-PCT` | `closure_values` | 93 % |
+| `P4A-CLO-R-DRIVING` | `closure_values` | 146.0 |
+| `P4A-CLO-R-DRIVING-PCT` | `closure_values` | 84 % |
+| `P4A-CLO-R-FREE` | `closure_values` | 18.5 |
+| `P4A-CLO-R-HI` | `closure_values` | 2,000 m |
+| `P4A-CLO-R-LO` | `closure_values` | 200 m |
+| `P4A-CLO-ROAD-KM` | `closure_values` | 58.3 km |
+| `P4A-CLO-SEEDS` | `closure_values` | 30 |
+| `P4A-CLO-SHELTER-A-M` | `closure_values` | 3,111 m |
+| `P4A-CLO-SHELTERING-DIFF` | `closure_values` | +21.0 [18.0, 24.1] |
+| `P4A-CLO-SHELTERING-R` | `closure_values` | 12.1 |
+| `P4A-CLO-SHELTERING-T` | `closure_values` | 33.1 |
+| `P4A-CLO-STAY-D` | `closure_values` | 6.5 days |
+| `P4A-CLO-STEPS-DIFF` | `closure_values` | −165 [−190, −141] |
+| `P4A-CLO-STEPS-R2K` | `closure_values` | 382 |
+| `P4A-CLO-STEPS-RADIUS` | `closure_values` | 173.0 |
+| `P4A-CLO-STEPS-TERRAIN` | `closure_values` | 7.8 |
+| `P4A-CLO-T-ENGINE` | `closure_values` | 7.6 |
+| `P4A-CLO-TOST` | `closure_values` | 5 % |
+| `P4A-CLO-WINDOW` | `closure_values` | 0.75 h |
+| `P4A-CLO2-ADDED` | `closure_values` | 9.7 |
+| `P4A-CLO2-ADDED-R2K` | `closure_values` | 7.3 |
+| `P4A-CLO2-ADDED-SENT` | `closure_values` | 9.1 |
+| `P4A-CLO2-ADDED-SHELTER` | `closure_values` | 9.5 |
+| `P4A-CLO2-FOLD` | `closure_values` | 10 |
+| `P4A-CLO2-PROCEDURE-PCT` | `closure_values` | 99 % |
+| `P4A-CLO2-STEPS-CUT` | `closure_values` | 19.5 |
+| `P4A-CLO2-STEPS-DIFF` | `closure_values` | −156 [−179, −132] |
+| `P4A-CLO2-STEPS-RADIUS` | `closure_values` | 173.0 |
+| `P4A-CLO2-STEPS-TERRAIN` | `closure_values` | 17.4 |
+| `P4A-CLO2-T-FREE` | `closure_values` | 9.2 |
+| `P4A-CONE-CELLS-B3` | `article_values` | 1,344 |
+| `P4A-CONE-PER-KM-12` | `article_values` | 213 m |
+| `P4A-CONE-PER-KM-20` | `article_values` | 364 m |
+| `P4A-CONE-PER-KM-3` | `article_values` | 53 m |
+| `P4A-CONE-PER-KM-6` | `article_values` | 105 m |
+| `P4A-CONV-B3-CELL-STEP` | `article_values` | 0.9 percentage points |
+| `P4A-CONV-B3-R2` | `article_values` | 17.3 % |
+| `P4A-CONV-B3-R4` | `article_values` | 15.1 % |
+| `P4A-CONV-B3-R6` | `article_values` | 14.8 % |
+| `P4A-ENG-DELAY-1K` | `siting_values` | 13.8 h |
+| `P4A-ENG-DELAY-1K-CI` | `siting_values` | [9.3, 18.9 h] |
+| `P4A-ENG-N-2K-CLEAN` | `siting_values` | 25 |
+| `P4A-ENG-N-SETS` | `siting_values` | five |
+| `P4A-ENG-PCT-2K` | `siting_values` | 25 % |
+| `P4A-ENG-REL-2K` | `siting_values` | +25 % [+13 %, +47 %] |
+| `P4A-ENG-REL-2K-CLEAN` | `siting_values` | +18 % [+10 %, +31 %] |
+| `P4A-ENG-REL-HALF` | `siting_values` | −9 % [−18 %, −3 %] |
+| `P4A-ENG-ROUTE-2K` | `siting_values` | 2,236 and 2,507 m |
+| `P4A-ENG-SEEDS` | `siting_values` | 30 |
+| `P4A-ERODED` | `article_values` | 5 m |
+| `P4A-ERODED-HI` | `article_values` | 20 m |
+| `P4A-ERODED-LO` | `article_values` | 0 m |
+| `P4A-ERR-CUT-A3` | `article_values` | 0.2 percentage points |
+| `P4A-ERR-CUT-B3` | `article_values` | 3.8 percentage points |
+| `P4A-H2` | `article_values` | 2 m |
+| `P4A-H23` | `article_values` | not supported |
+| `P4A-H30` | `article_values` | 30 m |
+| `P4A-H4` | `article_values` | 4 m |
+| `P4A-H6` | `article_values` | 6 m |
+| `P4A-HEIGHTS` | `article_values` | 2, 4, 6, 20 and 30 m |
+| `P4A-KM1` | `article_values` | 1,000 m |
+| `P4A-KM2` | `article_values` | 2,000 m |
+| `P4A-KM3` | `article_values` | 3,000 m |
+| `P4A-M200` | `article_values` | 200 m |
+| `P4A-MAST` | `article_values` | 10 m |
+| `P4A-N-AZ` | `article_values` | 2,160 |
+| `P4A-N-BANDS` | `article_values` | four |
+| `P4A-N-BOOT` | `closure_values` | 20,000 |
+| `P4A-N-CAND` | `article_values` | 296 |
+| `P4A-N-CAND-1K` | `article_values` | 78 |
+| `P4A-N-NOT-MODELLED` | `article_values` | eight |
+| `P4A-N-POSTS` | `article_values` | 2,820 |
+| `P4A-N-READINGS` | `article_values` | four |
+| `P4A-N-SITES` | `article_values` | seven |
+| `P4A-N-TD` | `article_values` | 61 |
+| `P4A-N-TD-CAND` | `article_values` | 19 |
+| `P4A-N-TD-R6` | `article_values` | 127 |
+| `P4A-N-TD-ROADS` | `article_values` | 127 |
+| `P4A-N-TD-SITES` | `article_values` | 331 |
+| `P4A-N-TD-SWEEP` | `article_values` | 37 |
+| `P4A-PAD-A-STRAIGHT` | `article_values` | 976 m |
+| `P4A-PAD-B-STRAIGHT` | `article_values` | 1,032 m |
+| `P4A-PAIRS-ALL` | `article_values` | 2,072 |
+| `P4A-PAIRS-CONE-12-PCT` | `article_values` | 6 % |
+| `P4A-PAIRS-CONE-3-PCT` | `article_values` | 64 % |
+| `P4A-PAIRS-CONE-6-PCT` | `article_values` | 47 % |
+| `P4A-PAIRS-NOPATH-6` | `article_values` | 1,156 |
+| `P4A-PLANE-CELLS` | `article_values` | 70,688 |
+| `P4A-POWER-OWN` | `article_values` | 6 m |
+| `P4A-PSR-DIST-A` | `article_values` | 3,111 m |
+| `P4A-QUANT` | `article_values` | 0.5 m |
+| `P4A-RADIO-REACH` | `article_values` | 5,000 m |
+| `P4A-RANGE` | `article_values` | 3,000 m |
+| `P4A-RANGE-HI` | `article_values` | 5,000 m |
+| `P4A-RANGE-V10-20` | `article_values` | 40 m |
+| `P4A-RANGE-V100-3` | `article_values` | 645 m |
+| `P4A-ROAD-DIRECT-A6` | `article_values` | 590 |
+| `P4A-ROAD-DIRECT-A6-PCT` | `article_values` | 100 % |
+| `P4A-ROAD-DIRECT-B6` | `article_values` | 456 |
+| `P4A-ROAD-N-A` | `article_values` | 590 |
+| `P4A-ROAD-N-B` | `article_values` | 548 |
+| `P4A-SAMPLER-MISSED-PCT` | `article_values` | 42 % |
+| `P4A-SCI-CRIT-A3` | `article_values` | 2.04 m |
+| `P4A-SCI-MARGIN-A3` | `article_values` | 0.04 m |
+| `P4A-SH-A20-1K-V100` | `article_values` | 59.9 % |
+| `P4A-SH-A3-1K` | `article_values` | 1.0 % |
+| `P4A-SH-A3-1K-C100` | `article_values` | 0.9 % |
+| `P4A-SH-A3-1K-NOERR` | `article_values` | 1.2 % |
+| `P4A-SH-A3-1K-PT` | `article_values` | 22.5 % |
+| `P4A-SH-A3-1K-V100` | `article_values` | 59.9 % |
+| `P4A-SH-A3-3K` | `article_values` | 7.1 % |
+| `P4A-SH-A3-3K-H30` | `article_values` | 3.1 % |
+| `P4A-SH-A6-1K` | `article_values` | 0.3 % |
+| `P4A-SH-A6-1K-PT` | `article_values` | 0.5 % |
+| `P4A-SH-A6-3K` | `article_values` | 1.3 % |
+| `P4A-SH-B12-3K` | `article_values` | 0.7 % |
+| `P4A-SH-B20-1K-V100` | `article_values` | 62.3 % |
+| `P4A-SH-B3-1K` | `article_values` | 15.1 % |
+| `P4A-SH-B3-1K-C100` | `article_values` | 12.6 % |
+| `P4A-SH-B3-1K-ER0` | `article_values` | 18.0 % |
+| `P4A-SH-B3-1K-NOERR` | `article_values` | 18.9 % |
+| `P4A-SH-B3-1K-PT` | `article_values` | 28.5 % |
+| `P4A-SH-B3-1K-ST09` | `article_values` | 13.0 % |
+| `P4A-SH-B3-1K-V100` | `article_values` | 75.8 % |
+| `P4A-SH-B3-3K` | `article_values` | 28.4 % |
+| `P4A-SH-B6-1K` | `article_values` | 0.2 % |
+| `P4A-SH-B6-1K-PT` | `article_values` | 0.3 % |
+| `P4A-SH-B6-2K` | `article_values` | 13.9 % |
+| `P4A-SH-B6-3K` | `article_values` | 21.9 % |
+| `P4A-SH-B6-3K-H30` | `article_values` | 15.3 % |
+| `P4A-SH-CAND-MAX-3` | `article_values` | 99.2 % |
+| `P4A-SH-CAND-MAX-6` | `article_values` | 98.8 % |
+| `P4A-SH-CAND-MED-3` | `article_values` | 25.9 % |
+| `P4A-SH-CAND-MED-6` | `article_values` | 3.7 % |
+| `P4A-SHELTER-A3` | `article_values` | 18 |
+| `P4A-SHELTER-A3-NEAREST` | `article_values` | 1,016 m |
+| `P4A-SHELTER-B3` | `article_values` | 258 |
+| `P4A-SHELTER-B6` | `article_values` | 92 |
+| `P4A-SHELTER-B6-1K` | `article_values` | three |
+| `P4A-SHELTER-B6-LINK` | `article_values` | 70 |
+| `P4A-SIT-BEST-ROUTE` | `siting_values` | 929 m |
+| `P4A-SIT-H17` | `siting_values` | partly |
+| `P4A-SIT-H18` | `siting_values` | not testable |
+| `P4A-SIT-LANDINGS-ALL` | `siting_values` | 24 |
+| `P4A-SIT-N-1K-ROUTE` | `siting_values` | 71 |
+| `P4A-SIT-N-READINGS` | `siting_values` | three |
+| `P4A-SIT-N-ROUTED` | `siting_values` | 296 |
+| `P4A-SIT-NEAREST-12-ROUTE` | `siting_values` | 2,670 m |
+| `P4A-SIT-NEAREST-6-ROUTE` | `siting_values` | 2,299 m |
+| `P4A-SIT-NEAREST-6-STRAIGHT` | `siting_values` | 2,119 m |
+| `P4A-SIT-ROUTE-CHECK-N` | `siting_values` | 50 |
+| `P4A-SIT-ROUTE-RATIO-MAX` | `siting_values` | 1.42 |
+| `P4A-SIT-ROUTE-RATIO-MED` | `siting_values` | 1.10 |
+| `P4A-SIT-USED-3` | `siting_values` | 2,496 m |
+| `P4A-SIT-USED-6` | `siting_values` | 2,727 m |
+| `P4A-SIT-USED-K` | `siting_values` | 14 |
+| `P4A-SIT-USED-K1` | `siting_values` | six |
+| `P4A-SITES-NOPATH-A3` | `article_values` | one |
+| `P4A-SITES-NOPATH-B3` | `article_values` | five |
+| `P4A-SITES-NOPATH-B6` | `article_values` | three |
+| `P4A-SO-CUT-B3` | `article_values` | 0.08 percentage points |
+| `P4A-SPEEDS` | `article_values` | 10 to 2,380 m/s |
+| `P4A-STANDOFF` | `article_values` | 8 m |
+| `P4A-START-ALT` | `article_values` | 0.9 m |
+| `P4A-STATION` | `article_values` | 5 m |
+| `P4A-TERR-ERR` | `article_values` | 0.5 m |
+| `P4A-TILE-KM` | `article_values` | 16 km |
+| `P4A-V-FAST-LO` | `article_values` | 100 m/s |
+| `P4A-V-MAX` | `article_values` | 2,380 m/s |
+| `P4A-V-MIN` | `article_values` | 10 m/s |
+| `P4A-V-SLOW` | `article_values` | 0.5 m/s |
+| `P4A-V-TOP-HI` | `article_values` | 2,500 m/s |
+| `P4A-V-TOP-LO` | `article_values` | 800 m/s |
+| `P4A-WALL-N` | `article_values` | 40 |
+| `P4A-WALL-N-WALLS` | `article_values` | three |
+| `P4A-WALLMAP-N` | `article_values` | nine |
+| `P4A-WALLMAP-OK-N` | `article_values` | six |
+| `P4A-WALLMAP-SHORT-HI` | `article_values` | 1.5 |
+| `P4A-WALLMAP-SHORT-LO` | `article_values` | 1.0 |
+| `P4A-WALLMAP-SHORT-N` | `article_values` | three |
+| `P4A-WATCH-B3` | `article_values` | 130 |
+| `P4A-WATCH-B3-BODY` | `article_values` | 503 |
+| `P4A-WATCH-B3-BODY-CONE` | `article_values` | 501 |
+| `P4A-WATCH-B3-BODY-LINK` | `article_values` | 258 |
+| `P4A-WATCH-B3-BODY-NEAREST` | `article_values` | 297 m |
+| `P4A-WATCH-B3-LINK` | `article_values` | 81 |
+| `P4A-WATCH-B3-NEAREST` | `article_values` | 542 m |
+| `P4A-WATCH-CELLS` | `article_values` | 7,824 |
+| `P4A-WATCH-NOPATH-A6` | `article_values` | 25 |
+| `P4A-WATCH-NOPATH-B3` | `article_values` | 1,185 |
+| `P4A-WATCH-NOPATH-B6` | `article_values` | 19 |
 
-Checks on these: the coefficient and the lower bound are positive; the file's design block says the response is
-ln(delay) and that 100 (exp(b) - 1) is percent per unit of the pad standoff in km.
+## Tables
 
-## 2. Calculated by the build (not results)
-
-| Key | Calculation | Format |
-|---|---|---|
-| P4-G-MOON | constant 1.62 m/s^2 (Anderson et al. 2026, p. 6, as note 11 section 11.1 records it) | 2 decimals |
-| P4-R-MOON-KM | constant 1,737.4 km; checked equal to `MOON_RADIUS_M` of `lunarsim/terrain.py` | km, 1 decimal |
-| P4-CALC-DROP-1KM, P4-CALC-DROP-3KM | s^2 / 2R at s = 1,000 m and 3,000 m | m |
-| P4-CALC-EDGE-3DEG, P4-CALC-EDGE-1DEG | 0.5 m / tan(3 deg), 0.5 m / tan(1 deg) | m |
-| P4-CALC-RANGE-100-3DEG, P4-CALC-RANGE-400-3DEG, P4-CALC-RANGE-1000-3DEG | v^2 sin(2 x 3 deg) / g on a plane at 100, 400 and 1,000 m/s | m; km |
-| P4-CALC-V-CIRCULAR | sqrt(g R) | km/s |
-| P4-CALC-CONE-6DEG-1KM | 1,000 m x tan(6 deg) + (1,000 m)^2 / 2R | m |
-| P4-WALL-H, P4-WALL-D | the wall of the example: 10 m at 200 m (Assumed, an illustration) | m |
-| TABLE:wall_example (Table 3) | equations (5), (6), (7) of Section 3.1 for that wall, bands 0-3, 0-6, 0-12, 0-20 degrees, asset 2 m | table |
-
-Checks on these: the wall's shadow shortens as the band widens; the closed form exceeds H / tan(theta); the closed form
-agrees with a direct search over 400 speeds and 200 angles to within 1 % of the wall distance in every band; the
-bounding speed of the example lies inside 10 to 2,380 m/s; 0.5 m / tan(3 deg) is 9.5 m to one decimal.
-
-## 3. Pending: results of E60 (`results/E60_ejecta_shadow.json`)
-
-| Key | Where | What the build will need | File and key |
-|---|---|---|---|
-| P4-KP-WATCH | key points | the H23 verdict | E60; key to be fixed by BACKEND |
-| P4-ABS-E60-CLAUSE | abstract | the four checks (pass or fail) and the share of ground with no direct path within 1,000 m, per band | E60; key to be fixed by BACKEND |
-| P4-N-FIXED-ASSETS | 3.5 | the number of fixed assets of the scenario, with their names | E60 design block; key to be fixed by BACKEND |
-| P4-DEFINITIONS-SENTENCE | 3.2 | the date and content of BACKEND's Definitions block: start height, eroded radius, the grid of azimuths, angles and speeds, how the stand-off is measured, antenna heights, tolerances of the checks | E60 design block; key to be fixed by BACKEND |
-| P4-E60-CHECK-PLANE | 5.1 | per band: the number of places within the range limit given the state on a plane | E60 checks; key to be fixed by BACKEND |
-| P4-E60-CHECK-WALL | 5.1 | per band and asset height: the map's shadow edge and equation (5), the difference in metres and cells, the tolerance | E60 checks; key to be fixed by BACKEND |
-| P4-E60-CHECK-BOWL | 5.1 | the smallest depth-to-diameter ratio with a shielded zone for a 1 m object at 0-20 degrees; the one crater case of Anderson et al.; tolerances | E60 checks; key to be fixed by BACKEND |
-| P4-E60-CHECK-LUNEXT | 5.1 | the case 1 km/s at 3 degrees: blocked directions inside the tile, share of paths leaving the tile, the words of the comparison | E60 checks; key to be fixed by BACKEND |
-| P4-E60-MAP-SENTENCE | 5.2 | per baseline pad, band and asset height: share of ground with no direct path within 200, 1,000, 2,000, 3,000 m; fixed assets with a direct path | E60; key to be fixed by BACKEND |
-| P4-E60-ERROR-SENTENCE | 5.2 | the same shares without the landing circle, without the terrain error and without the stand-off; with the 100 m circle; the range-limit sweep | E60; key to be fixed by BACKEND |
-| P4-H23-VERDICT-SENTENCE | 5.2 | per baseline pad: the number of watch points within 1,000 m, the nearest, how many lie above the launch cone | E60; key to be fixed by BACKEND |
-| P4-E60-RADIO-SENTENCE | 5.2 | shelter points and watch points, and of each the number with a line-of-sight link to the base; antenna heights | E60; key to be fixed by BACKEND |
-| TABLE:E60_checks (Table 4) | 5.1 | one row per check | E60 checks; key to be fixed by BACKEND |
-| TABLE:E60_area (Table 5) | 5.2 | band x asset height x distance, for both landing circles | E60; key to be fixed by BACKEND |
-| TABLE:E60_watch (Table 6) | 5.2 | per baseline pad: watch points, shelter points, radio link | E60; key to be fixed by BACKEND |
-
-## 4. Pending: results of E61 (`results/E61_pad_siting.json`)
-
-| Key | Where | What the build will need | File and key |
-|---|---|---|---|
-| P4-KP-SHIELD | key points | the H17 verdict per band | E61; key to be fixed by BACKEND |
-| P4-KP-SITING | key points | the H18 verdict, or "not testable" | E61; key to be fixed by BACKEND |
-| P4-ABS-E61-CLAUSE | abstract | H17 per band with the nearest qualifying pad's haul; H18 with the paired relative difference and interval | E61; key to be fixed by BACKEND |
-| P4-PLAIN-RESULT | plain-language summary | the same two findings, for the wording of two plain sentences | E61 (and E62 for the closures); key to be fixed by BACKEND |
-| P4-N-CANDIDATES | 3.5 | the number of grid posts within 3,000 m that pass the slope and roughness limits, with the limits used | E61 design block; key to be fixed by BACKEND |
-| P4-H17-VERDICT-SENTENCE | 5.3 | per band and asset height: whether a candidate within 1,000 m haul leaves every fixed asset with no direct path; if none, the berm height per fixed asset | E61; key to be fixed by BACKEND |
-| P4-E61-SITING-SENTENCE | 5.3 | qualifying candidates by haul-distance band and launch band; the nearest; the trade-off front | E61; key to be fixed by BACKEND |
-| P4-H18-VERDICT-SENTENCE | 5.3 | MB-2, per layout: mean delay of urgent cargo, km, energy; the paired relative difference with its 95 % interval; n seeds | E61; key to be fixed by BACKEND |
-| P4-E61-BERM-SENTENCE | 5.3 | the haul and the simulated delay with pads at the separation NASA's berm layout prints (a description, not a test) | E61; key to be fixed by BACKEND |
-| P4-E61-USEDUP-SENTENCE | 5.3 | the count of qualifying candidates per band, for comparison with 21, 24 and 28 landings | E61; key to be fixed by BACKEND |
-| TABLE:E61_candidates (Table 7) | 5.3 | haul-distance band x launch band x asset height: number of qualifying candidates | E61; key to be fixed by BACKEND |
-| TABLE:E61_engine (Table 8) | 5.3 | per pad layout: haul, delay, paired difference with interval, km, energy, n | E61; key to be fixed by BACKEND |
-
-## 5. Pending: results of E62 (`results/E62_closures.json`)
-
-| Key | Where | What the build will need | File and key |
-|---|---|---|---|
-| P4-KP-CLOSURES | key points | the H19 verdict | E62; key to be fixed by BACKEND |
-| P4-ABS-E62-CLAUSE | abstract | H19 clause by clause | E62; key to be fixed by BACKEND |
-| P4-INTRO-RESULTS | introduction | everything the results paragraph states: the checks, the shares, H17, H18, H19, H23 | E60, E61 and E62 (the key is pending on E62, the last to land); key to be fixed by BACKEND |
-| P4-R5-T-DEFAULT | 3.4 | the engine's default closure window T, as run | E62 design block; key to be fixed by BACKEND |
-| P4-N-SEEDS | 4.2 | seeds per cell as run, in E61 and E62 | E62 (and E61) design block; key to be fixed by BACKEND |
-| P4-H19-VERDICT-SENTENCE | 5.4 | MB-1: (a) the TOST on the mean delay of urgent cargo with the 5 % margin; (b) the paired difference in road-hours closed with its interval; (c) vehicle-steps with a direct path under each rule, per seed | E62; key to be fixed by BACKEND |
-| P4-E62-COST-SENTENCE | 5.4 | per rule and phase: road-hours closed, vehicle-hours sheltering, mean delay of urgent cargo, deliveries | E62; key to be fixed by BACKEND |
-| P4-E62-SWEEP-SENTENCE | 5.4 | the radius rule at 200 m and 2,000 m; the sweep of the closing times | E62; key to be fixed by BACKEND |
-| P4-AGAINST-SENTENCE | 6 | which of the three registered outcomes that count against the method occurred | E60, E61 and E62 (pending on E62); key to be fixed by BACKEND |
-| P4-PTA-STATUS-SENTENCE | 8 | the verdict of H17, H18, H19, H23 and of the four checks | E60, E61 and E62 (pending on E62); key to be fixed by BACKEND |
-| P4-CONCLUSION | 9 | the whole conclusion, 150 to 250 words, composed from the verdicts | E60, E61 and E62 (pending on E62); key to be fixed by BACKEND |
-| TABLE:E62_closures (Table 9) | 5.4 | rule x phase: road-hours closed, vehicle-hours sheltering, vehicle-steps with a direct path, delay, deliveries, paired differences, n | E62; key to be fixed by BACKEND |
-
-## 6. Rules for the composing functions (when the files land)
-
-- Direction words ("lower", "equal within", "no") are chosen from the numbers; each fixed phrase in the parts that
-  asserts a direction gets a `check(...)` against the data, as in `build_p3.py`.
-- A figure from the engine is called simulated; a figure from the map is called calculated. The state is "no direct
-  path". No sentence says that a place is safe; the build refuses it.
-- Each launch band is reported on its own, the 0 to 3 degree band first. H17 is decided in the 0 to 6 degree band.
-- H18 prints "not testable" if H17 is not supported at 0 to 6 degrees.
-- The abstract must hold 250 to 300 words with the three clauses in; its fixed text is counted by the build now.
-- The rows of Table 10 marked "To be tested" are static text in `part5_back.html` today; when the results exist they
-  move into the build (as Table 18 of P3 did) so that each status is written from the files.
+Every `<!-- TABLE:name -->` marker is replaced by a table that `paper/p4/report_p4.py` writes from the results files (the wall example is written by `build_p4.py` from constants). Tables typed in the parts hold literature values with their citations, or placeholders.

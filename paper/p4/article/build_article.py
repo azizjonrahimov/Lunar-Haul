@@ -3,8 +3,9 @@
     .venv/Scripts/python paper/p4/article/build_article.py [--no-pdf] [--no-figures] [--allow-pending] [--preview DIR]
                                                            [--reflow] [--list-literals] [--list-values]
 
-Where the numbers come from. P4's extended report (paper/p4/build_p4.py) was written before the first experiment ran
-and holds almost no values, so this script reads the results files itself, as P3's article does for its own values:
+Where the numbers come from. This script reads the results files itself, as P3's article does for its own values; the
+extended report (paper/p4/build_p4.py) imports article_values, siting_values and closure_values from here and prints
+the same values, so the two editions cannot disagree:
   results/E60_ejecta_shadow.json   final: the map, the checks, the candidate pads, the tables behind H17 and H23
   results/E61_pad_siting.json      pad siting by route distance, berm heights, the engine description (pending until it lands)
   results/E62_closures.json        the closure rules in the engine (pending until it lands)

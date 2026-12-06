@@ -1,4 +1,10 @@
-# P4 notes: reference list and conventions (draft 0, 4 Dec 2026, written before E60, E61 and E62 have run)
+# P4 notes: reference list, conventions and history
+
+State (5 December 2026): the parts in this folder are the EXTENDED TECHNICAL REPORT behind the article of
+`article/`; the last section of this file, "The extended technical report", says what it is and how it is built.
+The sections from "Reference statistics (draft 0)" to "What in the notes conflicts" record draft 0 of 4 December,
+written before E60, E61 and E62 ran; they are kept as history and are not the current state. The reference list
+below is the one both editions print.
 
 Entries run to the next blank line; a paragraph that starts with `NOTE:` after a blank line is an editorial note the
 build does not render (`build_p4.py` `references()` matches only lines that start with `[n]`).
@@ -277,3 +283,68 @@ terrain at this site does not deliver, so it goes.
   and terrain error at a named base layout, and a negative result; phrase novelty as "we found no ... in ...".
 - **The article** (`paper/p4/article/`) follows `paper/ARTICLE_FORMAT.md`. Changed the same day: it is drafted now with
   the E60 findings in full and the E61 and E62 results as pending placeholders, and completed when those are in.
+
+## The extended technical report (5 December 2026)
+
+`part1_front.html` to `part5_back.html` + `build_p4.py` + `report_p4.py` -> `paper.html` and
+`terrain_and_landing_ejecta_p4.pdf`. Same title as the article. Built state: 78 pages (US Letter, as P1 to P3; the first render gave 51 because eight tables ran past the text column and Chrome shrank every page to fit them; LEAD made those tables fit, `FIT_SMALL` and `FIT_WRAP` in `report_p4.py`),
+about 25,800 words of running text, 42 tables, the article's 14 figures (read from `article/fig/`, not redrawn),
+13 numbered equations, 59 references, no pending key.
+
+    .venv/Scripts/python paper/p4/build_p4.py [--no-pdf] [--write-placeholders]
+
+Where the numbers come from. Nothing of the article's composing code is repeated: `build_p4.py` imports
+`article_values`, `siting_values` and `closure_values` from `article/build_article.py` and prints their `{{P4A-...}}`
+values unchanged, with that script's checks. `report_p4.py` writes the 36 generated tables row by row from
+`results/E60_ejecta_shadow.json`, `results/E61_pad_siting.json`, `results/E62_closures.json` and
+`results/vv_phase7.json`, and adds the `{{P4-...}}` values that only the report prints, each with a check for the
+direction or verdict its sentence asserts. `build_p4.py` computes the arithmetic on stated constants (`P4-CALC-...`,
+the wall example) and the one figure of the earlier paper (`results/E20_fit.json`). `PLACEHOLDERS.md` is written
+by `--write-placeholders` and lists every key the text uses with its source and present value; the build stops at
+a key that the file does not list.
+
+Markup that the build resolves: `[[cite:8,9|p.&nbsp;3]]` or plain `[8, 9]`; `[[fig:x]]`, `[[tab:x]]`, `[[sec:x]]`,
+`[[eq:x]]` (and `fign`, `tabn`, `secn`) for `<figure id="fig-x">`, `<div class="tabcap" id="tab-x">` before a table,
+`<h2|h3 id="sec-x">`, `<div class="eq" id="eq-x">`; sections, equations, figures and tables are numbered in the
+order of the document. `<!-- TABLE:name -->` is replaced by a table of `report_p4.py`.
+
+What the build refuses, beyond a failed check: a quoted sentence of the registration that is not in `PREREG7.md`
+word for word or not in the text (27 sentences, sections 4, 5, 9, 10 and 16 to 19); "safe", "shielded" or
+"protected" said outside a quotation; a share of ground (`P4A-SH-...`) in a paragraph, list item or caption that
+does not say what is "not modelled"; a hype word; text left from draft 0; an abstract outside 250 to 300 words or
+a conclusion outside 150 to 250.
+
+What was corrected in the text of draft 0:
+- Title and framing: "Hide Behind the Hill: Terrain-Aware Landing Closures, Pad Siting and Watch Points ..." and its
+  premise (what a base can do with terrain shielding) are gone; the question is how much of a base the terrain takes
+  out of the direct path, and the answer is "little". Key points, abstract, plain-language summary, introduction
+  and contributions list are rewritten; the abstract states the failed and untestable hypotheses and the check
+  that does not pass.
+- Section 2 (survey): kept in full; each "How this paper differs" paragraph and Section 2.6 are restated to the
+  reframe (terrain shielding is not new; "we found no ... in ..."); the berm layout is no longer called "our second
+  baseline" (that run was not made); hedges where a statement rests on abstracts; "protected", "protects",
+  "shielded zone" outside quotations reworded.
+- Section 3 (model): Propositions 1 and 2 with their proofs are kept; Proposition 3 (the lowest path over any
+  profile, with the three corrections for the ends of the speed band) is new and is the envelope that the code
+  uses; Sections 3.2 to 3.7 describe the model as the code has it (critical height, grid, touchdown points, the
+  exposure index and why the state is not read from a sampler, the site, watch points with two readings of the
+  sight line, berm geometry, the engine description, the two closure rules as section 17 of the registration
+  defines them, the three counters and the second count). Every "will" of the draft is gone.
+- Section 4 (design): the registered sentences are quoted as before, with sections 10 and 16 to 19 added; a new
+  Section 4.7 with a table says what was fixed when and what the registration named and was not done.
+- Sections 5 to 9: written from the results (the draft held pending markers). The running text follows the
+  article; the tables are the report's.
+
+Checks and limits that the text states plainly: `checks.wall.map.pass` is false in E60's file (three of nine
+comparable edges on the gridded map are more than one cell short) and the report says so in Section 5.1, the
+abstract, Table 7, Table 42 and the conclusion; equal delay holds in the first-phase scenario only (and there at
+the baseline window and at twice it: at half the window the 90 % interval of the relative difference is too wide);
+the registered step count is a lower bound for the terrain rule and the second count (PREREG7 section 19) is the
+fair one.
+
+Not done, not verified:
+- The pages were looked at as images (the first page, pages with long tables, pages with figures, the references),
+  not read line by line in the PDF.
+- The propositions were not checked by an independent reader.
+- The sources themselves were not re-opened; quotations rest on the research notes, as in draft 0.
+- `SOURCE_AUDIT.md`, which P1 to P3 have, was not written for P4.
