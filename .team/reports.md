@@ -13976,3 +13976,19 @@ P1's report and article never had the darkness words.
 
 **Questions for LEAD.** (1) The P3 article is one word under 12,000 after the correction; if you want the fuller sentence in its body I need words from elsewhere. (2) The scratch builds used copies of results/ and data/ (Git Bash made copies, not links); I brought them up to the working tree before the last builds and compared five files byte for byte, so the built numbers are the working tree's.
 Correction to B-141 DONE above: values_e65 carries 24 checks, not 20.
+
+## FRONTEND, 2026-12-06 09:17: F-109 done (the page and the Findings card follow the corrected limits text). Not committed.
+
+Files for LEAD to commit: site/lib/pages.mjs and site/tests/moon-base-runs.test.mjs.
+
+- **The guard** (site/lib/pages.mjs, moonBaseRuns) now needs four things in the limits text:
+  - "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules";
+  - "The night is on, as one night for the whole base";
+  - "only the marketplace";
+  - the idle share and the urgent items, as before.
+- Three new guard cases change each of the first three, and each one stops the build.
+- **The Findings card** now ends "Our runs leave out radio, road rules, landing closures and local shadows." The page is at 343 of 350 visible words, up from 340, and 2,628 px tall, under the 2,800 limit.
+- **The Moon Base, Go deeper:** "These runs leave out radio, road rules, landing closures and shadow that differs from place to place. They do have night, one for the whole base." A test checks that no "leave out" sentence mentions darkness. The page is still at 341 words and 2,291 px.
+- One build at about 08:4x. Free memory was 0.43 GB, and there was no hold note. Site tests: 193 of 193 pass. Budgets: pages OK, 143.4 MB.
+- No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
+- Correction to the line above: I did not record the build time. "about 08:4x" is wrong; the build finished before this report at 09:17.

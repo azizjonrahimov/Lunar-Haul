@@ -484,7 +484,9 @@ export function moonBaseRuns(given = null) {   // given: the file's object, for 
   if (packs.some(p => pair(p.id, 'random').reading === 'lower')) throw new Error('moonBaseRuns: the marketplace is now ahead of random allocation in a phase; rewrite the finding against it');
   if (!packs.some(p => pair(p.id, 'random').reading === 'higher')) throw new Error('moonBaseRuns: random allocation is no longer faster anywhere; rewrite "or a little faster"');
   const L = D.limits.join(' '), idle = /idle (\d+) % of the year/.exec(L), urgent = /(\d+) to (\d+) urgent items/.exec(L);
-  if (!idle || !urgent || !/no radio layer, no road closures and no darkness rule/i.test(L)) throw new Error(`moonBaseRuns: ${MBR_REL} limits no longer say what the page says (idle share, urgent items a year, radio, closures, darkness)`);
+  // F-109: the limits say what is left out (radio, road rules, landing closures, shadow by place) and that the night is in
+  if (!idle || !urgent || !/The radio layer, the road rules, closures for landings and shadow by place are off in all six rules/.test(L) || !/The night is on, as one night for the whole base/.test(L) || !/only the marketplace/.test(L))
+    throw new Error(`moonBaseRuns: ${MBR_REL} limits no longer say what the page says (idle share, urgent items a year, what is left out, the night is on, only the marketplace checks it)`);
   if (!/^What more haulers buy is delay, not backlog/.test(D.fleet.notes[0] || '')) throw new Error('moonBaseRuns: the note "more haulers buy delay, not backlog" is gone; rewrite "more rovers shorten the wait"');
   if (!rows.filter(r => r.pack === 'MB-1').every(r => r.haulers === 1)) throw new Error('moonBaseRuns: Phase 1 no longer needs one rover of any size; rewrite the card');
   const need = haul('MB-3', 2000), big = haul('MB-3', 4000), nasa = packs[2].vehicles;
@@ -526,7 +528,7 @@ const nasaNum = R => count(R.nasa, `${MBR_REL}: packs, MB-3: vehicles, from NASA
 export function fleetCard() {
   const R = moonBaseRuns(), [p1, , p3] = R.packs, one = R.rows.find(r => r.pack === 'MB-1');
   return `In ${p1.year} ${count(1, haulSrc(one))} rover of any size is enough. By ${p3.year} it takes ${count(R.need.haulers, haulSrc(R.need))} of ${kgNum(R.need.payload_kg)}. NASA plans ${nasaNum(R)}. ` +
-    'Our runs leave out radio, road closures and darkness.';   // F-82: Findings keeps its 350 words; the rest is on The Moon Base
+    'Our runs leave out radio, road rules, landing closures and local shadows.';   // F-82: Findings keeps its 350 words; the rest is on The Moon Base
 }
 // <!--@mbruns:key-->: dispatch (one honest line under Dispatch's comparison),
 // moonbase (The Moon Base: the section of what the runs found, with the table of rovers needed)
@@ -589,7 +591,7 @@ export function mbRuns(key, base = '/') {
         <h3 id="h-night">The rule for the dark</h3>
         ${night.map(s => `<p>${s}</p>`).join('\n        ')}
         <div class="details-only">${nightDetail.map(s => `<p>${esc(s)}</p>`).join('')}</div>
-        <p>These runs leave out radio and road closures. A year has only ${urgent[0]} to ${urgent[1]} urgent loads, so the numbers are rough. The cargo is the most we read in NASA's plan.</p>
+        <p>These runs leave out radio, road rules, landing closures and shadow that differs from place to place. They do have night, one for the whole base. A year has only ${urgent[0]} to ${urgent[1]} urgent loads, so the numbers are rough. The cargo is the most we read in NASA's plan.</p>
         <div class="details-only">${detail.map(s => `<p>${esc(s)}</p>`).join('')}<ul>${D.limits.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Source: ${MBR_REL} (${Object.values(D.sources).map(s => s.file).join(', ')}).</p></div>
         <p><a href="${base}dispatch/">Cargo Dispatch</a> · <a href="${base}findings/">See all findings</a></p>
       </div>

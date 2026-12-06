@@ -37,7 +37,8 @@ test('the finding against our own marketplace is said plainly at Simple depth, w
   assert.doesNotMatch(all, /\bwins?\b/i, 'no word like "wins" for the marketplace');
   assert.deepEqual(banned(plain), []);
   // the limits: in plain words inside Go deeper, all three sentences of the file at Details depth
-  assert.match(all, /leave out radio and road closures\./);   // F-108: darkness is in the runs (strandings) and the night rule is on the page
+  assert.match(all, /These runs leave out radio, road rules, landing closures and shadow that differs from place to place\. They do have night, one for the whole base\./);   // F-109
+  assert.doesNotMatch(all, /leave out[^.]*dark/i, 'night is in the runs');
   for (const s of D.limits) assert.ok(page.includes(s.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;')), `limit at Details depth: ${s.slice(0, 40)}`);
   // the waits: the file's means for in-house, random and the marketplace in every phase
   const wait = cells(/<table class="mb-wait"[\s\S]*?<\/table>/.exec(page)[0]);
@@ -49,7 +50,7 @@ test('the Findings card says the counts in words, each opening its source; Dispa
   const card = fleetCard(), t = text(card);
   const row = (pack, kg) => D.fleet.how_many_haulers.rows.find(r => r.pack === pack && r.payload_kg === kg).haulers;
   const W = ['no', 'one', 'two', 'three', 'four'];
-  assert.equal(t, `In ${D.packs[0].year} one rover of any size is enough. By ${D.packs[2].year} it takes ${W[row('MB-3', 2000)]} of 2,000 kg. NASA plans ${W[D.packs[2].vehicles]}. Our runs leave out radio, road closures and darkness.`);
+  assert.equal(t, `In ${D.packs[0].year} one rover of any size is enough. By ${D.packs[2].year} it takes ${W[row('MB-3', 2000)]} of 2,000 kg. NASA plans ${W[D.packs[2].vehicles]}. Our runs leave out radio, road rules, landing closures and local shadows.`);   // F-109: night is in the runs
   assert.equal((card.match(/data-src="/g) || []).length, 4, 'every count and size has its source');
   const f = findings('/');
   assert.match(f, /How many cargo rovers the Moon Base needs<\/h3><p>In /);
@@ -69,6 +70,9 @@ test('the guards: a file that no longer fits the words stops the build', () => {
   bad(d => { d.packs[2].vehicles = 8; }, /about twice/);
   bad(d => { d.fleet.how_many_haulers.rows.find(r => r.pack === 'MB-2' && r.payload_kg === 800).set_aside_share = null; }, /set-aside share/);
   bad(d => { d.limits = ['nothing here']; }, /limits/);
+  bad(d => { d.limits[2] = d.limits[2].replace('The night is on', 'The night is off'); }, /limits/);   // F-109
+  bad(d => { d.limits[2] = d.limits[2].replace('only the marketplace', 'every rule'); }, /limits/);
+  bad(d => { d.limits[2] = d.limits[2].replace('and shadow by place are off', 'are off'); }, /limits/);
   bad(d => { d.version = 2; }, /version 1/);
 });
 
