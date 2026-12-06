@@ -316,3 +316,42 @@ What follows decides no hypothesis and is labelled as a description wherever it 
 3. **Not run:** the engine on the one candidate pad that gives H17 its "partly" (C+03-08, 929 m by route). The
    engine drives only to pads with a row in the driving table; none was built for it. Where its delay lies between
    the 0.5 km and the 1 km pad sets is not measured.
+
+## 17. Definitions for E62 (closures), fixed on 5 December 2026 before any run of E62
+Proposed by BACKEND and confirmed by LEAD before the tool ran anything. Disclosure: E60 and E61 are known. Every base
+site has a direct path from PAD_A at 0 to 6 degrees, so the terrain rule is likely to close more than the 1,000 m
+circle does and clause (b) of H19 may well fail. The clauses are read as registered whatever comes out.
+1. **Closing time.** Section 10.7 says "the engine's existing default, read from the scenario". The engine has no
+   default of its own and the Moon Base scenario files carry no closure block, so the baseline is the block that
+   Phases 5 and 6 ran with: 0.75 h before and after touchdown (`experiments/phase5/run_phase5.py`, `E43_PLUME`,
+   imported, not typed). Sweep: 0.5, 1 and 2 times it. Assumed: no source prints a closing time.
+2. **Radius rule:** the engine's, unchanged. The pad is closed in its window, idle vehicles at sites inside R drive
+   to the shelter, and jobs are held so that no pad visit falls in a window. It does not stop a vehicle driving on a
+   road inside R; counter (c) measures that. R = 200, 1,000 and 2,000 m.
+3. **Terrain rule.** A place (a site, or a 100 m sample of the engine's road samples) is closed in a window of pad P
+   if E60's routine gives a 2 m vehicle a direct path from P in the 0 to 6 degree band (50 m landing circle, 0.5 m
+   terrain error, 8 m stand-off, 127 touchdown points as E60 used for road samples) and it lies within the 3,000 m
+   range limit; "unknown" counts as closed. The shelter and the staging site of a pad are the nearest sites with no
+   direct path from it. A job is planned so that no vehicle is at a closed place during a window: it waits at the
+   last open place on its route until the window ends. Idle vehicles at a closed site leave before the window, 1.25
+   times the longest planned drive to the shelter ahead of it (assumed), and no job may end at a closed site from
+   then on. The 0 to 3 and 0 to 12 degree bands are run beside it at the baseline closing time, as descriptions.
+4. **Where the rule lives.** The terrain rule is a class in `tools/moonbase/` on hooks the engine already has;
+   nothing under `lunarsim/` changes. The terrain mode exists only in that class: no scenario file on disk carries
+   it and the stock engine does not know it. A test pins the class to the engine: in radius mode it must give the
+   engine's own summary, value for value.
+5. **Ascents.** A crewed lander lifts off from its pad after the crew's stay, and that is a window like a landing,
+   under both rules. The engine's own radius rule has no ascents: one extra cell without them is a description. Stay:
+   6.5 days in MB-1, the midpoint of NASA's 6 to 7 days; the same 6.5 days in MB-2 and MB-3, assumed (NASA prints
+   "up to 28 days" for a pressurised-rover mission, which is not a stay at the pad; H19 is read in MB-1 only).
+6. **Counters.** (a) Road-hours closed: kilometres of road closed (road samples times 0.1 km, each sample once)
+   times the window's hours, summed over a run's windows; under the radius rule, the samples within R of the pad.
+   (b) Vehicle-hours sheltering: the engine's stand-down vehicle-hours plus the waits on the road that the terrain
+   rule adds. (c) Vehicle-steps with a direct path: one vehicle at one place during a window of pad P, the place
+   having a direct path from P by item 3, whatever rule is running; a stay counts once per window. Beside it: the
+   same in vehicle-hours, and the vehicles at such a place at the instant of touchdown or lift-off.
+7. **Runs and reading.** MB-1, MB-2, MB-3; the marketplace rule and the fleets of E63; 30 seeds, paired by seed;
+   bootstrap as E63. H19 is read in MB-1 at the baseline closing time against R = 1,000 m: (a) equivalence within
+   5 % on the mean delay of urgent cargo (two one-sided tests; 90 % interval of the ratio); (b) road-hours closed
+   lower under the terrain rule, paired interval excluding 0; (c) zero steps with a direct path under both rules in
+   every seed. All three for "supported"; each clause is reported separately.
