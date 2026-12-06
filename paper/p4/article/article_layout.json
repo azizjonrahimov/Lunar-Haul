@@ -1,0 +1,8 @@
+{
+ "note": "text units that each figure or table is moved down from where the parts have it; written by build_article.py --reflow, read by every build",
+ "moved_down": {
+  "fig-geometry": 2,
+  "tab-conditions": 2,
+  "tab-claims": 4
+ }
+}

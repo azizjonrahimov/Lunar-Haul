@@ -1,0 +1,947 @@
+"""Build the article edition of P4, "How Much Does Terrain Shield a Moon Base from Landing Ejecta?" (paper/ARTICLE_FORMAT.md).
+
+    .venv/Scripts/python paper/p4/article/build_article.py [--no-pdf] [--no-figures] [--allow-pending] [--preview DIR]
+                                                           [--reflow] [--list-literals] [--list-values]
+
+Where the numbers come from. P4's extended report (paper/p4/build_p4.py) was written before the first experiment ran
+and holds almost no values, so this script reads the results files itself, as P3's article does for its own values:
+  results/E60_ejecta_shadow.json   final: the map, the checks, the candidate pads, the tables behind H17 and H23
+  results/E61_pad_siting.json      pad siting by route distance, berm heights, the engine description (pending until it lands)
+  results/E62_closures.json        the closure rules in the engine (pending until it lands)
+Every {{P4A-...}} value is computed in `article_values`, with a `check(...)` for every direction or verdict the
+wording asserts; the build stops if a check fails. Design constants (the landing circle, the bands, the stand-off) are
+read from E60's `parameters` and `definitions`, not typed. paper/p4/build_p4.py is imported for its number formats and
+its URL linker only; importing it reads and writes nothing.
+
+Pending values. A value whose results file is absent prints as a visible [[PENDING name]] marker (the name carries no
+experiment code, because the format forbids codes in running text). paper/article_build.py refuses a printed marker
+unless --allow-pending is given, so the build fails without that flag until E61 and E62 are in. When a file lands:
+  E61  the composers below read the keys that tools/moonbase/run_e61.py writes (its table() was read when they were
+       written); they have not been run against a real file, so the build prints each value it fills for the first
+       time under "filled from a landed file: check";
+  E62  no runner existed when this was written and the schema is unknown, so the build stops at each E62 key
+       ("landed, composer not written") and names the value it needs. Nothing can be typed by hand.
+The figures follow the same rule: figures.py draws a marked pending slot for an E61 or E62 figure only when the file is
+absent and --allow-pending is given.
+
+Wording rules of paper/p4/NOTES.md ("Reframe after E60"), checked here before the article is assembled:
+  * outside quotation marks a place is never "safe", "shielded from ejecta" or "protected";
+  * every paragraph or caption that prints a share of ground ({{P4A-SH-...}}) says what is "not modelled";
+  * no long dash.
+
+References: the entries of paper/p4/NOTES.md, cited by their number there ([[cite:8,9]]); article_build renumbers them
+in order of first citation. Each entry prints its reading status.
+"""
+import html
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+P4 = os.path.dirname(HERE)
+PAPER = os.path.dirname(P4)
+ROOT = os.path.dirname(PAPER)
+RES = os.path.join(ROOT, "results")
+sys.path.insert(0, PAPER)
+sys.path.insert(0, P4)
+sys.dont_write_bytecode = True          # importing build_p4 must not leave a __pycache__ beside the extended report
+import article_build as AB  # noqa: E402
+import figstyle  # noqa: E402  (the memory guard before the figure script)
+import build_p4 as B  # noqa: E402  (formats and link_urls; nothing runs on import)
+
+TITLE = ("How Much Does Terrain Shield a Moon Base from Landing Ejecta? Direct-Path Maps, Pad Siting and Road "
+         "Closures on South-Pole Terrain")
+PARTS = ["part1_front.html", "part2_related.html", "part3_methods.html", "part4_results.html", "part5_back.html"]
+FILES = {"E60": "E60_ejecta_shadow.json", "E61": "E61_pad_siting.json", "E62": "E62_closures.json"}
+num, unit, pc, cnt, MINUS, NB, PCT = B.num, B.unit, B.pc, B.cnt, B.MINUS, B.NB, B.PCT
+WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+# an entry that names another entry by the report's number: reworded, because the article renumbers its references
+INTERNAL = {"42": [("Cited through [8].", "Cited through Anderson, Saxena and Metzger (2026).")],
+            "43": [("Cited through [8].", "Cited through Anderson, Saxena and Metzger (2026).")]}
+
+# outside quotation marks the text may not say these of a place (paper/p4/NOTES.md, "Reframe after E60")
+FORBIDDEN = [(r"\bsafe(?:ly|r|st)?\b", "safe"), (r"\bshielded\s+from\s+(?:the\s+)?ejecta\b", "shielded from ejecta"),
+             (r"\bprotected\b", "protected")]
+
+
+def words(n):
+    n = int(n)
+    return WORDS[n] if 0 <= n < len(WORDS) else cnt(n)
+
+
+def Words(n):
+    w = words(n)
+    return w[0].upper() + w[1:]
+
+
+def m_(x, nd=0):
+    return unit(x, "m", nd)
+
+
+def share(x, nd=1):
+    """A share of ground (0 to 1) in percent; an exact zero prints as 0 %, a small share keeps two decimals."""
+    x = float(x)
+    if x == 0:
+        return f"0{PCT}"
+    return pc(x, 2 if x < 0.0005 else nd)
+
+
+def deg(x, nd=0):
+    return f"{num(x, nd)}&deg;"
+
+
+def load(tag, required=True):
+    path = os.path.join(RES, FILES[tag])
+    if not os.path.exists(path):
+        if required:
+            raise SystemExit(f"results file missing: results/{FILES[tag]}")
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# references
+# ---------------------------------------------------------------------------------------------------------
+def references():
+    """key -> html of the entry: the numbered entries of paper/p4/NOTES.md, formatted as build_p4.references does
+    (reading status kept and required; the trailing note tag removed)."""
+    notes = open(os.path.join(P4, "NOTES.md"), encoding="utf-8").read().split("\n## Reference statistics")[0]
+    out = {}
+    for m in re.finditer(r"^\[(\d+)\]\s+(.+?)(?=\n\n|\n\[\d+\]|\n## |\Z)", notes, re.S | re.M):
+        raw = " ".join(m.group(2).split())
+        raw = re.sub(r"\s*\((MB|OWN)[^)]*\)\s*$", "", raw)
+        if not any(s in raw for s in B.STATUS_WORDS):
+            raise SystemExit(f"paper/p4/NOTES.md entry {m.group(1)} carries no reading status")
+        for old, new in INTERNAL.get(m.group(1), []):
+            if old not in raw:
+                raise SystemExit(f"paper/p4/NOTES.md entry {m.group(1)}: {old!r} not found (INTERNAL in build_article.py)")
+            raw = raw.replace(old, new)
+        txt = html.escape(raw, quote=False)
+        txt = re.sub(r"`([^`]+)`", r"<code>\1</code>", txt)
+        txt = re.sub(r"\*(.+?)\*", r"<i>\1</i>", txt)
+        txt = B.link_urls(txt)
+        if re.search(r"to be fixed|to add|to check|when tagged|to confirm", txt, re.I):
+            raise SystemExit(f"reference {m.group(1)} prints a note to the authors")
+        out[m.group(1)] = txt
+    if len(out) < 50:
+        raise SystemExit("paper/p4/NOTES.md: fewer than 50 numbered references found")
+    return out
+
+
+def reading_status():
+    """number -> reading status of the entry (for NOTES.md beside this file and the counts the text prints)."""
+    notes = open(os.path.join(P4, "NOTES.md"), encoding="utf-8").read().split("\n## Reference statistics")[0]
+    out = {}
+    for m in re.finditer(r"^\[(\d+)\]\s+(.+?)(?=\n\n|\n\[\d+\]|\n## |\Z)", notes, re.S | re.M):
+        raw = " ".join(m.group(2).split())
+        found = [(raw.rfind(s), s) for s in B.STATUS_WORDS if s in raw]
+        out[m.group(1)] = max(found)[1]
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------
+# pending values (E62)
+# ---------------------------------------------------------------------------------------------------------
+# key: (experiment, name printed in the marker, what the value is, where it is expected in the file, composer or None)
+PENDING = {
+    # the two closure rules in the engine. The file does not exist yet, so no composer is written: the build stops at
+    # each key when it lands. The expected keys are those that the draft of tools/moonbase/run_e62.py wrote on
+    # 5 December 2026 (its table()); they may change before the file exists.
+    "P4A-CLOSURE-WINDOW": ("E62", "closure-window", "the closing time before and after touchdown as run (the engine's default; PREREG7 10.7)",
+                           "definitions.values.closing_h (hours; window_multipliers beside it)", None),
+    "P4A-CLOSURE-SEEDS": ("E62", "closure-seeds", "seeds per cell", "definitions.values.seeds", None),
+    "P4A-CLOSURE-ROADH-RADIUS": ("E62", "closure-road-hours-circle", "road-hours closed per year under the 1,000 m radius rule, MB-1 (mean, 95 % interval)",
+                                 "hypotheses.H19.b.radius_km_h (road kilometre-hours; or the MB-1 radius cell of cells)", None),
+    "P4A-CLOSURE-ROADH-TERRAIN": ("E62", "closure-road-hours-terrain", "road-hours closed per year under the terrain rule (0-6 band), MB-1",
+                                  "hypotheses.H19.b.terrain_km_h", None),
+    "P4A-CLOSURE-ROADH-DIFF": ("E62", "closure-road-hours-difference", "terrain rule minus radius rule, road-hours closed, paired by seed, with its interval (clause b of H19)",
+                               "hypotheses.H19.b.diff_km_h and ci95", None),
+    "P4A-CLOSURE-DELAY-REL": ("E62", "closure-delay-difference", "relative difference of the mean delay of urgent cargo, terrain rule against radius rule, with the interval the equivalence test reads (clause a)",
+                              "hypotheses.H19.a.ratio and ratio_ci90 (terrain_h, radius_h beside them)", None),
+    "P4A-CLOSURE-STEPS-RADIUS": ("E62", "closure-steps-circle", "vehicle-steps with a direct path under the radius rule, summed over seeds (clause c)",
+                                 "hypotheses.H19.c.mean_steps_radius, seeds_with_steps_radius", None),
+    "P4A-CLOSURE-STEPS-TERRAIN": ("E62", "closure-steps-terrain", "vehicle-steps with a direct path under the terrain rule, summed over seeds (clause c)",
+                                  "hypotheses.H19.c.mean_steps_terrain, seeds_with_steps_terrain", None),
+    "P4A-CLOSURE-H19-A": ("E62", "closure-h19-a", "verdict of clause (a): delay equal within 5 % (TOST)", "hypotheses.H19.a.supported", None),
+    "P4A-CLOSURE-H19-B": ("E62", "closure-h19-b", "verdict of clause (b): road-hours closed lower under the terrain rule", "hypotheses.H19.b.supported", None),
+    "P4A-CLOSURE-H19-C": ("E62", "closure-h19-c", "verdict of clause (c): no vehicle-step with a direct path under either rule", "hypotheses.H19.c.supported", None),
+    "P4A-CLOSURE-H19": ("E62", "closure-h19", "what the registered rule of H19 gives (all three clauses needed for supported)", "hypotheses.H19.registered_rule_gives", None),
+}
+
+
+def pending_values(e60, allow_pending):
+    """The E62 values: a marker while the file is absent; once it has landed, the composed value, or a stop that
+    names the composer still to be written."""
+    V, notes, filled = {}, [], []
+    data = {tag: load(tag, required=False) for tag in ("E62",)}
+    for key, (tag, name, what, where, compose) in PENDING.items():
+        d = data[tag]
+        if d is not None and d.get("complete") is False:
+            notes.append(f"{key}: results/{FILES[tag]} is present but not complete (missing: {d.get('missing')}); still pending: {what}")
+            d = None
+        if d is None:
+            V[key] = f'<span class="pending">[[PENDING&nbsp;{name}]]</span>'
+            if not any(n.startswith(key + ":") for n in notes):
+                notes.append(f"{key}: {what} (results/{FILES[tag]}: {where})")
+            continue
+        if compose is None:
+            raise SystemExit(f"results/{FILES[tag]} has landed and {key} has no composer yet: {what}. Expected: {where}. "
+                             f"Write the composer in PENDING (paper/p4/article/build_article.py) against the file's keys, "
+                             f"with a check for every direction the sentence around it asserts.")
+        try:
+            V[key] = compose(d, e60)
+        except (KeyError, IndexError, TypeError, ValueError) as err:
+            raise SystemExit(f"results/{FILES[tag]} has landed but {key} could not be composed ({type(err).__name__}: {err}). "
+                             f"Expected: {where}. Fix the composer in PENDING (paper/p4/article/build_article.py).")
+        filled.append(f"{key} = {AB.strip_tags(V[key])}   [{where}]")
+    if filled:
+        print("filled from a landed file; check each against the file:")
+        for f in filled:
+            print("  ", f.encode("ascii", "replace").decode())
+    return V, notes
+
+
+# ---------------------------------------------------------------------------------------------------------
+# the values of E61 (pad siting by route distance, berm heights, the engine description)
+# ---------------------------------------------------------------------------------------------------------
+def siting_values(d, E):
+    """The {{P4A-SIT-...}}, {{P4A-ENG-...}} and {{P4A-BERM-...}} values, from results/E61_pad_siting.json."""
+    A, broken = {}, []
+
+    def check(cond, claim):
+        if not cond:
+            broken.append(claim)
+
+    if not d.get("complete") or d.get("missing"):
+        raise SystemExit("results/E61_pad_siting.json is not complete")
+    check(d["from"]["E60"]["made"] == E["made"] and d["from"]["E60"]["code"]["stamp"] == E["code"]["stamp"], "the siting file was built from this map file")
+    h_ = lambda x, nd=1: unit(x, "h", nd)                                                     # noqa: E731
+    rel = lambda p, nd=0: f"{pc(p['ratio'], nd, sign=True)} [{pc(p['ratio_lo'], nd, sign=True)}, {pc(p['ratio_hi'], nd, sign=True)}]"   # noqa: E731
+
+    # ---- routes and the registered rule with route distance
+    rows = d["candidates"]["rows"]
+    check(d["candidates"]["with_route"] == d["candidates"]["count"] == len(rows) == C_pads(E), "a route to the base was found for every candidate under every lighting case")
+    A["P4A-SIT-N-ROUTED"] = cnt(d["candidates"]["with_route"])
+    ck = d["checks"]
+    check(ck["routes"]["equal_within_0.1_m"] and ck["berm_scans_monotone"] is True, "the planned routes equal the engine's table, and every berm scan is monotone")
+    A["P4A-SIT-ROUTE-CHECK-N"] = cnt(ck["routes"]["compared"])
+    ratios = sorted(r["route_m"] / r["straight_m"] for r in rows)
+    A["P4A-SIT-ROUTE-RATIO-MED"] = num(0.5 * (ratios[len(ratios) // 2 - 1] + ratios[len(ratios) // 2]) if len(ratios) % 2 == 0 else ratios[len(ratios) // 2], 2)
+    A["P4A-SIT-ROUTE-RATIO-MAX"] = num(ratios[-1], 2)
+    check(ratios[0] >= 1.0 - 1e-9, "no route is shorter than the straight line")
+    A["P4A-SIT-N-1K-ROUTE"] = cnt(sum(1 for r in rows if r["route_m"] <= 1000.0))
+    check(sum(1 for r in rows if r["route_m"] <= 1000.0) < E["design"]["candidate_pads"]["within_1000m_of_base"], "fewer candidates lie within 1,000 m by route than in a straight line")
+    H17, H18 = d["hypotheses"]["H17"], d["hypotheses"]["H18"]
+    check(set(H17["registered_rule_gives"].values()) == {"partly"}, "with route distance the registered rule of H17 gives 'partly' under every reading")
+    check(H18["registered_rule_gives"] == "not testable", "H18 is not testable")
+    A["P4A-SIT-H17"], A["P4A-SIT-H18"] = "partly", "not testable"
+    A["P4A-SIT-N-READINGS"] = words(len(H17["registered_rule_gives"]))
+    main = d["counts"]["6 m at every site"]
+    best_id = E["tables"]["H17_reads"]["readings"]["6m_at_every_site, all_sites_evaluated"]["0-3"]["nearest_id"]
+    check(main["0-3"]["within_1000m_route_mean"] == [best_id] == main["0-3"]["within_1000m_route_under_every_lighting"],
+          "the one candidate within 1,000 m by route in the 0-3 band is the one found with straight lines, under every lighting case")
+    check(all(d["counts"][k]["0-6"]["within_1000m_route_mean"] == [] for k in d["counts"]), "no reading finds a candidate within 1,000 m by route in the 0-6 band")
+    best = [r for r in rows if r["id"] == best_id][0]
+    A["P4A-SIT-BEST-ROUTE"], A["P4A-SIT-BEST-ROUTE-MAX"] = m_(best["route_m"]), m_(best["route_max_m"])
+    for v in (3, 6, 12):
+        b = f"0-{v}"
+        n0 = main[b]["nearest"][0]
+        A[f"P4A-SIT-NEAREST-{v}-ROUTE"], A[f"P4A-SIT-NEAREST-{v}-STRAIGHT"] = m_(n0["route_m"]), m_(n0["straight_m"])
+        A[f"P4A-SIT-N-{v}"] = cnt(main[b]["candidates"])
+        rb = main[b]["by_route_band"]
+        A[f"P4A-SIT-N-{v}-2K3K"], A[f"P4A-SIT-N-{v}-OVER3K"] = cnt(rb["2,000 to 3,000 m"]), cnt(rb["over 3,000 m"])
+        A[f"P4A-SIT-N-{v}-UNDER2K"] = words(rb["up to 500 m"] + rb["500 to 1,000 m"] + rb["1,000 to 1,500 m"] + rb["1,500 to 2,000 m"])
+        check(main[b]["candidates"] == E["tables"]["H17_reads"]["readings"]["6m_at_every_site, all_sites_evaluated"][b]["candidates_any_distance"],
+              "the candidates that meet the condition are the same as in the map file")
+    rb6 = main["0-6"]["by_route_band"]
+    check(rb6["up to 500 m"] + rb6["500 to 1,000 m"] + rb6["1,000 to 1,500 m"] + rb6["1,500 to 2,000 m"] == 0, "in the 0-6 band no qualifying candidate lies within 2,000 m by route")
+    check(main["0-6"]["nearest"][0]["route_m"] > 2000 and main["0-20"]["candidates"] == 0, "the nearest qualifying candidate in the 0-6 band is over 2 km away by route; none qualifies in the 0-20 band")
+    # pads used up
+    u = d["pads_used_up"]
+    stay = {k: int(v["stay"]) for k, v in u["landers"].items()}
+    k_all, k_first = sum(stay.values()), stay["MB-1"]
+    A["P4A-SIT-USED-K"], A["P4A-SIT-USED-K1"] = cnt(k_all), words(k_first)
+    A["P4A-SIT-LANDINGS-ALL"] = cnt(sum(int(v["landings"]) for v in u["landers"].values()))
+    for v in (3, 6):
+        A[f"P4A-SIT-USED-{v}"] = m_(u["by_band"][f"0-{v}"][u["k"].index(k_all)])
+        A[f"P4A-SIT-USED-{v}-K1"] = m_(u["by_band"][f"0-{v}"][u["k"].index(k_first)])
+    check(u["by_band"]["0-12"][u["k"].index(k_all)] is None, "in the 0-12 band fewer candidates qualify than landers stay")
+    check(u["by_band"]["0-6"][u["k"].index(k_all)] > u["by_band"]["0-6"][0], "the last pad needed is farther than the first")
+    A["P4A-SIT-USED-ANY"] = m_(u["any_candidate"][u["k"].index(k_all)])
+
+    # ---- the engine description: MB-2 with pads at five distances
+    eng = d["engine_description"]
+    check(eng["complete"] and eng["pack"] == "MB-2" and eng["rule"].startswith("marketplace"), "the engine description is complete: MB-2 under the marketplace rule")
+    A["P4A-ENG-SEEDS"] = cnt(eng["seeds"])
+    cells = {str(c["pads_km"]): c for c in eng["cells"]}
+    check(sorted(cells, key=float) == ["0.5", "1", "2", "3", "5"], "pads at 0.5, 1, 2, 3 and 5 km were run")
+    A["P4A-ENG-N-SETS"] = words(len(cells))
+    tags = {"0.5": "HALF", "1": "1K", "2": "2K", "3": "3K", "5": "5K"}
+    for km, t in tags.items():
+        c = cells[km]
+        dl = c["urgent_delay_cens_h"]
+        A[f"P4A-ENG-DELAY-{t}"] = h_(dl["mean"])
+        A[f"P4A-ENG-DELAY-{t}-CI"] = f"[{num(dl['lo'], 1)}, {h_(dl['hi'])}]"
+        A[f"P4A-ENG-ROUTE-{t}"] = f"{num(min(c['route_to_base_m']))} and {m_(max(c['route_to_base_m']))}"
+        check(c["n"] == eng["seeds"], "every pad set has all seeds")
+        if km != "1":
+            p, q = c["minus_1km_pads"], c["minus_1km_pads_seeds_without_a_failed_landing_in_either"]
+            A[f"P4A-ENG-REL-{t}"] = rel(p["urgent_delay_cens_h"])
+            A[f"P4A-ENG-REL-{t}-CLEAN"] = rel(q["urgent_delay_cens_h"], 0 if abs(q["urgent_delay_cens_h"]["ratio"]) >= 0.095 else 1)
+            A[f"P4A-ENG-N-{t}-CLEAN"] = cnt(q["urgent_delay_cens_h"]["n"])
+            A[f"P4A-ENG-KM-REL-{t}"] = pc(p["km_total"]["ratio"], 0, sign=True)
+            A[f"P4A-ENG-KWH-REL-{t}"] = pc(p["energy_kwh"]["ratio"], 0, sign=True)
+            sign = -1 if float(km) < 1 else 1
+            for pair in (p, q):
+                x = pair["urgent_delay_cens_h"]
+                check(sign * x["lo"] > 0 and sign * x["hi"] > 0, f"pads at {km} km: the delay of urgent cargo is {'lower' if sign < 0 else 'higher'} than with pads at 1 km, interval clear of zero, in both pairings")
+    check(cells["0.5"]["minus_1km_pads"]["urgent_delay_cens_h"]["ratio"] > -0.15, "pads at 0.5 km save less than the 15 % that H18 names")
+    check(cells["2"]["minus_1km_pads"]["urgent_delay_cens_h"]["ratio"] > 0.15, "pads at 2 km add more than 15 % to the delay of urgent cargo")
+    r2a, r2b = cells["2"]["minus_1km_pads"]["urgent_delay_cens_h"]["ratio"], cells["2"]["minus_1km_pads_seeds_without_a_failed_landing_in_either"]["urgent_delay_cens_h"]["ratio"]
+    check(0.15 < r2b <= r2a < 0.30, "pads at 2 km add about a fifth to a quarter to the delay of urgent cargo, in both pairings")
+    seq = [cells[k]["urgent_delay_cens_h"]["mean"] for k in ("0.5", "1", "2", "3", "5")]
+    check(all(a < b for a, b in zip(seq, seq[1:])), "the mean delay of urgent cargo rises with every step of pad distance")
+    sd = eng["same_demand"]
+    check(sd["seeds_where_the_landed_kg_differs_between_pad_sets"] == 0 and sd["seeds_where_the_lost_kg_differs"] > 0, "the landed cargo of a seed is the same in every pad set; the lost cargo is not")
+    A["P4A-ENG-N-LOST-DIFFERS"] = cnt(sd["seeds_where_the_lost_kg_differs"])
+    near6 = main["0-6"]["nearest"][0]["route_m"]
+    check(min(cells["2"]["route_to_base_m"]) <= near6 <= max(cells["2"]["route_to_base_m"]) + 1 or near6 > min(cells["2"]["route_to_base_m"]),
+          "the nearest qualifying candidate of the 0-6 band lies at or beyond the route distance of the 2 km pads' nearer pad")
+    check(max(cells["0.5"]["route_to_base_m"]) < best["route_m"] < min(cells["1"]["route_to_base_m"]), "the one 0-3 candidate lies between the 0.5 km and the 1 km pad sets by route")
+
+    # ---- berm heights
+    bm = d["berm"]
+    geo = bm["geometry"]
+    A["P4A-BERM-FACE"], A["P4A-BERM-THICK"] = m_(geo["inner_face_beyond_landing_circle_m"]), m_(geo["thickness_m"])
+    check(geo["inner_face_beyond_landing_circle_m"] == float(next(p["value"] for p in E["parameters"] if p["name"] == "stand-off")), "the berm face stands off by the registered stand-off distance")
+    check(geo["thickness_m"] == float(next(p["value"] for p in E["parameters"] if p["name"] == "station spacing")), "the berm is one terrain station thick")
+    sc = bm["scans"]
+    names = {"A": "1:PAD_A", "B": "1:PAD_B"}
+
+    def need(t, circle, band, key="every_site_own_height_berm_m"):
+        v = sc[f"{names[t]};circle={circle}"]["need"][band][key]
+        if v is None:
+            raise SystemExit(f"E61: no berm height up to the highest tried leaves every site with no direct path ({t}, circle {circle}, {band}); reword the berm paragraph")
+        return float(v)
+
+    bm_ = lambda v: m_(v, 0 if abs(v - round(v)) < 1e-9 else 2)                                 # noqa: E731
+    for t in names:
+        for circle, ctag in (("50", ""), ("100", "-C100"), ("0", "-C0")):
+            for v in (3, 6, 12, 20):
+                A[f"P4A-BERM-{t}{v}{ctag}"] = bm_(need(t, circle, f"0-{v}"))
+            check(all(need(t, circle, f"0-{a}") < need(t, circle, f"0-{b}") for a, b in ((3, 6), (6, 12), (12, 20))), "a wider band needs a higher berm")
+        for v in (3, 6, 12, 20):
+            b = f"0-{v}"
+            check(need(t, "0", b) < need(t, "50", b) <= need(t, "100", b), "a larger landing circle never needs a lower berm, and a centred landing needs a far lower one")
+            check(need(t, "50", b) == need(t, "50", b, "every_site_6m_berm_m"), "with the 50 m circle the berm for every site at its own height is the berm for 6 m assets")
+    check(need("A", "100", "0-6") == need("B", "100", "0-6"), "with the 100 m circle both pads need the same berm in the 0-6 band")
+    check(max(need(t, "0", "0-6") for t in names) < 2.5 < min(need(t, "50", "0-6") for t in names), "in the 0-6 band a centred landing needs under 2.5 m of berm and the 50 m circle more")
+    check(need("B", "50", "0-6") < need("A", "50", "0-6"), "pad B needs a lower berm than pad A in the 0-6 band")
+    lo50 = min(need(t, "50", "0-6") for t in names)
+    hi0 = max(need(t, "0", "0-20") for t in names)
+    check(hi0 <= 3.0 < 10 < lo50, "a centred landing needs at most 3 m of berm in any band; the 50 m circle needs more than 10 m in the 0-6 band")
+    A["P4A-BERM-C0-MAX"] = bm_(hi0)
+    A["P4A-BERM-C0-MIN"] = bm_(min(need(t, "0", "0-3") for t in names))
+    A["P4A-BERM-FOLD-6"] = num(min(need(t, "50", "0-6") / need(t, "0", "0-6") for t in names), 0)
+    nasa = sc["1:PAD_A;circle=0"]["with_nasa_berms"]
+    heights_ = sorted(nasa, key=float)
+    A["P4A-BERM-NASA-LO"], A["P4A-BERM-NASA-HI"] = m_(float(heights_[0]), 1), m_(float(heights_[-1]), 1)
+    check(heights_[0] == "2.5" and heights_[-1] == "6.1", "the berm heights of NASA's layout tried are 2.5 m and 6.1 m (with one between)")
+    for t in names:
+        for circle, ctag in (("50", ""), ("0", "-C0")):
+            w = sc[f"{names[t]};circle={circle}"]["with_nasa_berms"]["2.5"]
+            for v in (3, 6, 12, 20):
+                A[f"P4A-BERM-NASA-{t}{v}{ctag}"] = words(len(w[f"0-{v}"]["sites_with_a_direct_path_own_height"]))
+    w0 = {t: sc[f"{names[t]};circle=0"]["with_nasa_berms"]["2.5"] for t in names}
+    check(all(len(w0[t][f"0-{v}"]["sites_with_a_direct_path_own_height"]) == 0 for t in names for v in (3, 6, 12)),
+          "behind a 2.5 m berm and a centred landing no fixed site has a direct path in the three narrower bands")
+    check(len(sc["1:PAD_A;circle=50"]["with_nasa_berms"]["2.5"]["0-6"]["sites_with_a_direct_path_own_height"]) == 7,
+          "behind a 2.5 m berm and the 50 m circle every fixed site has a direct path from pad A in the 0-6 band")
+    for t in names:
+        w61 = sc[f"{names[t]};circle=50"]["with_nasa_berms"]["6.1"]["0-6"]["sites_with_a_direct_path_own_height"]
+        A[f"P4A-BERM-NASA61-{t}6"] = words(len(w61))
+        check(len(w61) > 0, "behind a 6.1 m berm and the 50 m circle some fixed site still has a direct path in the 0-6 band")
+    fl = bm["flat_ground_rule"]
+    A["P4A-BERM-FLAT-6"], A["P4A-BERM-FLAT-6-C0"] = m_(fl["wall_m"]["50"]["0-6"], 1), m_(fl["wall_m"]["0"]["0-6"], 1)
+    A["P4A-BERM-RADIUS-25-6"] = m_(fl["largest_landing_circle_radius_m"]["2.5"]["0-6"], 1)
+    A["P4A-BERM-RADIUS-61-6"] = m_(fl["largest_landing_circle_radius_m"]["6.1"]["0-6"], 1)
+    A["P4A-BERM-RADIUS-61-3"] = m_(fl["largest_landing_circle_radius_m"]["6.1"]["0-3"], 1)
+    check(fl["largest_landing_circle_radius_m"]["2.5"]["0-6"] < 10 < fl["largest_landing_circle_radius_m"]["6.1"]["0-6"] < 50,
+          "on flat ground a 2.5 m berm serves a landing circle of under 10 m and a 6.1 m berm one of under 50 m, in the 0-6 band")
+    cb = sc[f"{best_id};circle=50"]["need"]
+    check(cb["0-3"]["every_site_own_height_berm_m"] == 0.0, "the one 0-3 candidate needs no berm in the 0-3 band")
+    A["P4A-BERM-BEST-6"] = bm_(float(cb["0-6"]["every_site_own_height_berm_m"]))
+    A["P4A-BERM-MAX-TRIED"] = m_(max(float(s["highest_tried_m"]) for s in sc.values()))
+    A["P4A-BERM-N-SCANS"] = words(len(sc))
+
+    if broken:
+        raise SystemExit("the article's wording is contradicted by results/E61_pad_siting.json:\n  - " + "\n  - ".join(broken))
+    bad = [k for k, v in A.items() if v is None or re.search(r"\b(nan|inf|None)\b", v)]
+    if bad:
+        raise SystemExit(f"non-finite article values: {bad}")
+    return A
+
+
+# ---------------------------------------------------------------------------------------------------------
+# the values of E60
+# ---------------------------------------------------------------------------------------------------------
+def article_values(E):
+    """The {{P4A-...}} values that rest on results/E60_ejecta_shadow.json."""
+    A, broken = {}, []
+
+    def check(cond, claim):
+        if not cond:
+            broken.append(claim)
+
+    if not E.get("complete") or E.get("missing"):
+        raise SystemExit("results/E60_ejecta_shadow.json is not complete")
+    P = {p["name"]: p for p in E["parameters"]}
+    D, T, C, K = E["definitions"], E["tables"], E["candidates"], E["checks"]
+    base = E["baseline"]
+    pads = {"A": "PAD_A", "B": "PAD_B"}
+    bands = C["bands"]
+    band_deg = [int(v) for v in P["launch elevation bands"]["value"]]
+    check(bands == [f"0-{v}" for v in band_deg] and band_deg == [3, 6, 12, 20], "the four launch bands are 0-3, 0-6, 0-12 and 0-20 degrees")
+    radii = [int(r) for r in C["radii_m"]]
+    heights = [int(h) for h in C["heights_m"]]
+    check(radii == [200, 1000, 2000, 3000] and heights == [2, 4, 6, 20, 30], "the radii and the asset heights are those the text names")
+    sites = C["sites"]
+    S = E["design"]["fixed_sites"]["sites"]
+    own = {s: float(S[s]["own_height_m"]) for s in sites}
+
+    def nopath(v, h):
+        return v is None or (isinstance(v, (int, float)) and v > h)
+
+    # ---- constants of the design
+    g, R_km = float(P["lunar gravity"]["value"]), float(P["radius of the reference sphere"]["value"])
+    R = 1000.0 * R_km
+    A["P4A-G"] = f"{num(g, 2)}{NB}m/s<sup>2</sup>"
+    A["P4A-R-KM"] = f"{num(R_km, 1)}{NB}km"
+    for v in band_deg:
+        A[f"P4A-B{v}"] = f"0&ndash;{v}&deg;"
+        A[f"P4A-ANG{v}"] = deg(v)
+        A[f"P4A-CONE-PER-KM-{v}"] = m_(1000.0 * math.tan(math.radians(v)) + 1000.0 ** 2 / (2 * R))
+    A["P4A-N-BANDS"] = words(len(band_deg))
+    v0, v1 = P["speed band"]["value"]
+    A["P4A-V-MIN"], A["P4A-V-MAX"] = unit(v0, "m/s"), unit(v1, "m/s")
+    A["P4A-SPEEDS"] = f"{num(v0)} to {unit(v1, 'm/s')}"
+    A["P4A-V-CIRCULAR"] = unit(math.sqrt(g * R), "m/s")
+    circle = float(P["landing circle radius"]["value"])
+    check(circle == 50 and "100 m as the second value" in P["landing circle radius"]["unit"], "the landing circle is 50 m, with 100 m as the second value")
+    A["P4A-CIRCLE"], A["P4A-CIRCLE-2"] = m_(circle), m_(100)
+    check("landing_circle_100m" in base["PAD_A"]["area_share_no_direct_path"], "the 100 m landing circle was computed")
+    A["P4A-ERODED"] = m_(P["eroded radius"]["value"])
+    check(P["eroded radius"]["unit"] == "m (0 and 20 m swept)" and P["start height"]["unit"] == "m (0.9 m swept)" and P["start height"]["value"] == 0,
+          "eroded radius 5 m (0 and 20 m swept), start height 0 m (0.9 m swept)")
+    A["P4A-ERODED-LO"], A["P4A-ERODED-HI"], A["P4A-START-ALT"] = m_(0), m_(20), m_(0.9, 1)
+    A["P4A-TERR-ERR"] = m_(P["terrain error"]["value"], 1)
+    A["P4A-STANDOFF"] = m_(P["stand-off"]["value"])
+    A["P4A-RANGE"] = m_(P["range limit"]["value"])
+    A["P4A-RANGE-KM"] = f"{num(P['range limit']['value'] / 1000)}{NB}km"
+    check(P["range limit"]["unit"] == "m (1,000 to 5,000 m swept)", "the range limit was swept to 5,000 m")
+    A["P4A-RANGE-HI"] = m_(5000)
+    for h in heights:
+        A[f"P4A-H{h}"] = m_(h)
+    A["P4A-HEIGHTS"] = ", ".join(num(h) for h in heights[:-1]) + f" and {m_(heights[-1])}"
+    A["P4A-BOWL-OBJECT"] = m_(P["object of the bowl check"]["value"])
+    A["P4A-STATION"] = m_(P["station spacing"]["value"])
+    A["P4A-CELL"] = m_(P["map cell"]["value"])
+    A["P4A-N-AZ"] = cnt(P["azimuths"]["value"])
+    td = P["touchdown points"]["value"]
+    A["P4A-N-TD"], A["P4A-N-TD-CAND"], A["P4A-N-TD-SITES"], A["P4A-N-TD-ROADS"] = (cnt(td[k]) for k in ("baseline", "candidates", "sites", "road samples"))
+    check(base["PAD_A"]["touchdown_points"] == td["baseline"] == base["PAD_B"]["touchdown_points"], "both baseline maps use the stated touchdown points")
+    A["P4A-TILE-KM"] = f"{num(E['design']['terrain']['tile_m'][0] / 1000)}{NB}km"
+    A["P4A-QUANT"] = m_(E["design"]["terrain"]["height_quantisation_m"], 1)
+    radio = P["radio antennas"]["value"]
+    A["P4A-MAST"], A["P4A-ANTENNA"], A["P4A-RADIO-REACH"] = m_(radio["mast_at_BASE_m"]), m_(radio["rover_m"], 1), m_(radio["reach_m"])
+    A["P4A-KM1"] = m_(radii[1])
+    A["P4A-KM2"], A["P4A-KM3"], A["P4A-M200"] = m_(radii[2]), m_(radii[3]), m_(radii[0])
+    check("within 1,000 m" in P["watch point"]["value"] and "2 m observer" in P["watch point"]["value"] and "0-6" in P["watch point"]["value"],
+          "the watch point is a 2 m observer within 1,000 m in the 0-6 band")
+    check("within 1,000 m haul" in E["hypotheses"]["H17"]["registered"] and "up to 6 m" in E["hypotheses"]["H17"]["registered"],
+          "H17 is read within 1,000 m of haul for assets up to 6 m")
+    case = K["lunext"]["case"]
+    check(case.startswith("1 km/s at 3 degrees"), "the named case is 1 km/s at 3 degrees")
+    A["P4A-CASE-V"], A["P4A-CASE-ANG"] = f"{num(1)}{NB}km/s", deg(3)
+    A["P4A-CASE-PLANE-KM"] = f"{num(1000.0 ** 2 * math.sin(math.radians(6.0)) / g / 1000.0, 1)}{NB}km"
+    A["P4A-N-SITES"] = words(E["design"]["fixed_sites"]["count"])
+    check(E["design"]["fixed_sites"]["count"] == len(sites) == 7, "seven fixed sites")
+    A["P4A-BASE-OWN"] = m_(own["BASE"])
+    A["P4A-POWER-OWN"] = m_(own["POWER"])
+    cp = E["design"]["candidate_pads"]
+    A["P4A-N-POSTS"], A["P4A-N-CAND"], A["P4A-N-CAND-1K"] = cnt(cp["grid_posts"]), cnt(cp["pass"]), cnt(cp["within_1000m_of_base"])
+    check(cp["pass"] == len(C["rows"]) == C_pads(E), "296 candidate pads were computed")
+    A["P4A-CAND-ROUGH-MAX"] = m_(max(r[5] for r in C["rows"]), 2)
+    check("largest is 0.42 m" in cp["roughness"], "the largest roughness of a candidate's cell is as the file says")
+    A["P4A-RUN-HOURS"] = f"{num(E['run']['seconds_total'] / 3600.0, 1)}{NB}h"
+    A["P4A-RUN-CAND-HOURS"] = f"{num(E['run']['seconds']['candidates'] / 3600.0, 1)}{NB}h"
+    A["P4A-N-NOT-MODELLED"] = words(len(E["not_modelled"]))
+    check(len(E["not_modelled"]) == 8, "the file lists eight things that are not modelled")
+
+    # ---- the two baseline pads
+    zb = float(S["BASE"]["z_m"])
+    for t, p in pads.items():
+        q = base[p]
+        A[f"P4A-PAD-{t}-STRAIGHT"], A[f"P4A-PAD-{t}-ROUTE"] = m_(q["straight_line_to_base_m"]), m_(q["route_to_base_m"])
+        dz, s = zb - float(q["z_m"]), float(q["straight_line_to_base_m"])
+        A[f"P4A-BASE-ABOVE-{t}"] = m_(dz)
+        A[f"P4A-BASE-ELEV-{t}"] = deg(math.degrees(math.atan((dz - s * s / (2 * R)) / s)), 1)
+        check(q["cells_not_assessed"] == 0, f"every cell of the map of {p} was assessed")
+        check(all(q["monotone"].values()), f"at {p} the landing circle, the stand-off and the terrain error only remove places")
+    check(base["PAD_A"]["cells"] == base["PAD_B"]["cells"], "both maps hold the same number of cells within each distance")
+    for r in radii:
+        A[f"P4A-CELLS-{r}"] = cnt(base["PAD_A"]["cells"][str(r)])
+    dzA, dzB = zb - base["PAD_A"]["z_m"], zb - base["PAD_B"]["z_m"]
+    check(0 < dzA < 20 and dzB > 70, "the base stands a little above pad A and tens of metres above pad B")
+    eB = math.degrees(math.atan((dzB - base["PAD_B"]["straight_line_to_base_m"] ** 2 / (2 * R)) / base["PAD_B"]["straight_line_to_base_m"]))
+    check(3 < eB < 6, "seen from pad B the base is above the 3 degree cone and below the 6 degree cone")
+
+    # ---- finding 1: shares of ground with no direct path (asset 2 m unless said)
+    def sh(t, band, r=1000, h=2, var="registered"):
+        return float(base[pads[t]]["area_share_no_direct_path"][var][band][str(h)][str(r)])
+
+    RK = {200: "200", 1000: "1K", 2000: "2K", 3000: "3K"}
+    for t in pads:
+        for v in band_deg:
+            b = f"0-{v}"
+            for r in radii:
+                A[f"P4A-SH-{t}{v}-{RK[r]}"] = share(sh(t, b, r))
+                for h in (6, 30):
+                    A[f"P4A-SH-{t}{v}-{RK[r]}-H{h}"] = share(sh(t, b, r, h))
+            A[f"P4A-SH-{t}{v}-1K-PT"] = share(sh(t, b, var="no_landing_circle"))
+            A[f"P4A-SH-{t}{v}-3K-PT"] = share(sh(t, b, 3000, var="no_landing_circle"))
+            A[f"P4A-SH-{t}{v}-1K-C100"] = share(sh(t, b, var="landing_circle_100m"))
+            A[f"P4A-SH-{t}{v}-1K-NOERR"] = share(sh(t, b, var="no_terrain_error"))
+            A[f"P4A-SH-{t}{v}-1K-NOSO"] = share(sh(t, b, var="no_standoff"), 2)
+            A[f"P4A-SH-{t}{v}-1K-REG2"] = share(sh(t, b), 2)
+    for row in T["E60_area"]["rows"]:                       # the table of the file equals the baseline block it summarises
+        if row["landing_circle_m"] == 50 and row["asset_m"] == 2.0:
+            t = "A" if row["pad"] == "PAD_A" else "B"
+            check(abs(row["within_1000m"] - sh(t, row["band"])) < 1e-12 and abs(row["within_3000m"] - sh(t, row["band"], 3000)) < 1e-12,
+                  "tables.E60_area equals the baseline block")
+    check(0.005 < sh("A", "0-3") < 0.015 and 0.14 < sh("B", "0-3") < 0.16, "within 1 km: about 1 % and 15 % in the 0-3 band")
+    check(0 < sh("A", "0-6") < 0.004 and 0 < sh("B", "0-6") < 0.004, "within 1 km: under 0.4 % at both pads in the 0-6 band")
+    check(all(sh(t, b) == 0 for t in pads for b in ("0-12", "0-20")), "within 1 km: none in the 0-12 and 0-20 bands")
+    check(all(sh(t, b, 200, h) == 0 for t in pads for b in bands for h in heights), "within 200 m no place has the state, in any band at any height")
+    check(all(sh(t, "0-20", r, h) == 0 for t in pads for r in radii for h in heights), "in the 0-20 band no cell of either map has the state")
+    check(all(sh("A", "0-12", r, h) == 0 for r in radii for h in heights), "at pad A the 0-12 band leaves no cell with the state")
+    check(0 < sh("B", "0-12", 3000) < 0.01, "at pad B the 0-12 band leaves under 1 % within 3 km")
+    check(sh("B", "0-6", 3000) > 0.2 > 0.02 > sh("A", "0-6", 3000), "within 3 km in the 0-6 band: over a fifth at pad B, under 2 % at pad A")
+    check(sh("B", "0-6", 3000) > 50 * sh("B", "0-6", 1000), "at pad B the 0-6 ground with the state lies almost all beyond 1 km")
+    check(all(sh(t, b, r, 2) >= sh(t, b, r, 6) >= sh(t, b, r, 30) for t in pads for b in bands for r in radii), "a taller asset never has a larger share")
+    A["P4A-SH-RATIO-B6-3K-1K"] = num(sh("B", "0-6", 3000) / sh("B", "0-6", 1000), 0)
+
+    # the fixed sites under the two baseline pads
+    def crit(t, s, b):
+        return base[pads[t]]["fixed_sites"][s]["critical_height_m"][b]
+
+    for t in pads:
+        for v in band_deg:
+            b = f"0-{v}"
+            n_own = sum(nopath(crit(t, s, b), own[s]) for s in sites)
+            n_six = sum(nopath(crit(t, s, b), 6.0) for s in sites)
+            stored = base[pads[t]]["fixed_sites_with_a_direct_path"][b]
+            check(len(stored["6"]) == len(sites) - n_six, "the sites with a direct path at 6 m agree with the file's list")
+            check(all((base[pads[t]]["fixed_sites"][s]["state_at_own_height"][b] == "no direct path") == nopath(crit(t, s, b), own[s]) for s in sites),
+                  "the state at own height follows from the critical height")
+            A[f"P4A-SITES-NOPATH-{t}{v}"] = words(n_own)
+            A[f"P4A-SITES-NOPATH-{t}{v}-H6"] = words(n_six)
+    check([s for s in sites if nopath(crit("A", s, "0-3"), own[s])] == ["SCI_1"], "under pad A only the science site has no direct path at its own height, in the 0-3 band")
+    check(sum(nopath(crit("A", s, "0-6"), own[s]) for s in sites) == 0, "under pad A every fixed site has a direct path in the 0-6 band")
+    check([s for s in sites if nopath(crit("B", s, "0-3"), own[s])] == ["BASE", "DEPOT", "POWER", "CONSTR", "SCI_1"],
+          "under pad B five sites have no direct path in the 0-3 band: base, depot, power plant, construction site, science site")
+    check([s for s in sites if nopath(crit("B", s, "0-6"), own[s])] == ["BASE", "CONSTR", "SCI_1"],
+          "under pad B three sites have no direct path in the 0-6 band at their own height: base, construction site, science site")
+    check(all(crit(t, s, b) == 0 for t in pads for s in sites for b in ("0-12", "0-20")), "in the two wider bands the ground of every fixed site is struck from both pads")
+    cb = crit("B", "BASE", "0-6")
+    check(own["BASE"] < cb < 6.0, "under pad B the lowest 0-6 path over the base passes above a 4 m habitat and below 6 m")
+    A["P4A-BASE-CRIT-B6"] = m_(cb, 1)
+    A["P4A-CONSTR-CRIT-B6"] = m_(crit("B", "CONSTR", "0-6"), 1)
+    A["P4A-SCI-CRIT-B6"] = m_(crit("B", "SCI_1", "0-6"), 1)
+    A["P4A-SCI-CRIT-A3"] = m_(crit("A", "SCI_1", "0-3"), 2)
+    A["P4A-DEPOT-CRIT-A3"] = m_(crit("A", "DEPOT", "0-3"), 2)
+    check(own["SCI_1"] < crit("A", "SCI_1", "0-3") < 2.1, "under pad A the lowest 0-3 path over the science site passes 4 cm above a 2 m asset")
+    check(crit("A", "DEPOT", "0-3") < own["DEPOT"], "under pad A the depot at 4 m has a direct path in the 0-3 band")
+    check(all(base["PAD_B"]["fixed_sites"][s]["above_cone"]["0-3"] for s in ("BASE", "DEPOT", "CONSTR")) and not base["PAD_B"]["fixed_sites"]["POWER"]["above_cone"]["0-3"],
+          "under pad B the base, the depot and the construction site are above the 3 degree cone; the power plant is not")
+    check(not any(base[p]["fixed_sites"][s]["above_cone"][b] for p in pads.values() for s in sites for b in ("0-6", "0-12", "0-20")),
+          "no fixed site is above the launch cone of either baseline pad in the three wider bands")
+    for t, p in pads.items():
+        for v in band_deg:
+            A[f"P4A-CONE-CELLS-{t}{v}"] = cnt(base[p]["launch_cone_on_the_map"][f"0-{v}"]["cells_above_the_cone"])
+    check(base["PAD_A"]["launch_cone_on_the_map"]["0-3"]["cells_above_the_cone"] == 0, "no cell of pad A's map is above the launch cone")
+    check(all(v["of_these_with_a_path"] == 0 for p in pads.values() for v in base[p]["launch_cone_on_the_map"].values()), "no cell above the cone has a path")
+
+    # ---- finding 2: the landing circle, the terrain error, the stand-off, and the launch conditions
+    check(sh("A", "0-3", var="no_landing_circle") > 20 * sh("A", "0-3"), "at pad A the landing circle removes more than nine tenths of the 0-3 share")
+    check(1.5 < sh("B", "0-3", var="no_landing_circle") / sh("B", "0-3") < 2.5, "at pad B the landing circle removes about half of the 0-3 share")
+    A["P4A-CIRCLE-FOLD-A3"] = num(sh("A", "0-3", var="no_landing_circle") / sh("A", "0-3"), 0)
+    A["P4A-CIRCLE-CUT-B3"] = pc(1 - sh("B", "0-3") / sh("B", "0-3", var="no_landing_circle"), 0)
+    check(all(sh(t, b, var="landing_circle_100m") <= sh(t, b) for t in pads for b in bands), "a 100 m circle never leaves more than the 50 m circle")
+    check(all(sh(t, b, var="no_terrain_error") >= sh(t, b) for t in pads for b in bands), "the terrain error never adds a place")
+    for t in pads:
+        A[f"P4A-ERR-CUT-{t}3"] = f"{num(100 * (sh(t, '0-3', var='no_terrain_error') - sh(t, '0-3')), 1)} percentage points"
+        A[f"P4A-SO-CUT-{t}3"] = f"{num(100 * (sh(t, '0-3', var='no_standoff') - sh(t, '0-3')), 2)} percentage points"
+    check(all(sh("A", b, r, h, "no_standoff") == sh("A", b, r, h) for b in bands for r in radii for h in heights), "at pad A the stand-off changes no share")
+    check(0 < sh("B", "0-3", var="no_standoff") - sh("B", "0-3") < 0.001, "at pad B the stand-off removes under 0.1 percentage points")
+    check(all(sh("B", "0-6", r, h, "no_standoff") == sh("B", "0-6", r, h) for r in radii for h in heights), "at pad B the stand-off changes no 0-6 share")
+
+    def sw(t, name, band, r=1000, h=2):
+        return float(base[pads[t]]["sweeps"][name]["share"][band][str(h)][str(r)])
+
+    names = {"TD37": "registered_37_points", "ER0": "eroded_radius_0m", "ER20": "eroded_radius_20m", "ST09": "start_height_0.9m",
+             "V05": "speeds_0.5-2380", "V800": "speeds_10-800", "V1000": "speeds_10-1000", "V2500": "speeds_10-2500", "V100": "speeds_100-2380"}
+    for t in pads:
+        for v in band_deg:
+            for tag, name in names.items():
+                A[f"P4A-SH-{t}{v}-1K-{tag}"] = share(sw(t, name, f"0-{v}"))
+        check(base[pads[t]]["sweeps"]["registered_37_points"]["touchdown_points"] == 37, "the sweeps use 37 touchdown points")
+        for b in bands:
+            ref = sw(t, "registered_37_points", b)
+            check(sw(t, "speeds_0.5-2380", b) == ref and sw(t, "speeds_10-2500", b) == ref, "a slower lower end and a faster upper end of the speed band change no share within 1 km")
+            check(abs(sw(t, "speeds_10-800", b) - ref) < 0.001 and abs(sw(t, "speeds_10-1000", b) - ref) < 0.001, "a lower top speed changes the share within 1 km by under 0.1 percentage points")
+            check(sw(t, "speeds_100-2380", b) > 0.5, "with speeds from 100 m/s more than half of the ground within 1 km has no direct path, in every band")
+        check(abs(sw(t, "speeds_100-2380", "0-20") - sw(t, "speeds_100-2380", "0-12")) < 1e-9, "with speeds from 100 m/s the two wider bands give the same share")
+    A["P4A-N-TD-SWEEP"] = cnt(37)
+    A["P4A-V-SLOW"], A["P4A-V-FAST-LO"] = unit(0.5, "m/s", 1), unit(100, "m/s")
+    check("0.5-2380" in P["speed sweep"]["value"] and "100-2380" in P["speed sweep"]["value"], "the speed sweep holds the two ends named in the text")
+    A["P4A-V-TOP-LO"], A["P4A-V-TOP-HI"] = unit(800, "m/s"), unit(2500, "m/s")
+    check("10-800" in P["speed sweep"]["value"] and "10-2500" in P["speed sweep"]["value"], "the speed sweep holds the two upper ends named in the text")
+    A["P4A-RANGE-V100-3"] = m_(100.0 ** 2 * math.sin(math.radians(6.0)) / g)
+    A["P4A-RANGE-V100-20"] = m_(100.0 ** 2 * math.sin(math.radians(40.0)) / g)
+    A["P4A-RANGE-V10-20"] = m_(10.0 ** 2 * math.sin(math.radians(40.0)) / g)
+    check(sw("B", "eroded_radius_0m", "0-3") > sw("B", "registered_37_points", "0-3") > sw("B", "eroded_radius_20m", "0-3"),
+          "at pad B a larger eroded radius leaves a smaller 0-3 share")
+    check(sw("B", "start_height_0.9m", "0-3") < sw("B", "registered_37_points", "0-3") and sw("A", "start_height_0.9m", "0-3") < sw("A", "registered_37_points", "0-3"),
+          "a start height of 0.9 m leaves a smaller 0-3 share at both pads")
+    check(all(abs(sw("A", n_, "0-3") - sw("A", "registered_37_points", "0-3")) < 0.001 for n_ in ("eroded_radius_0m", "eroded_radius_20m", "start_height_0.9m")),
+          "at pad A the eroded radius and the start height move the 0-3 share by under 0.1 percentage points")
+    for t in pads:
+        r5 = base[pads[t]]["sweeps"]["range_limit_5000m"]["share"]
+        A[f"P4A-SH-{t}6-5K"] = share(float(r5["0-6"]["2"]["5000"]))
+        A[f"P4A-SH-{t}3-5K"] = share(float(r5["0-3"]["2"]["5000"]))
+        check(float(r5["0-20"]["2"]["5000"]) == 0, "within 5 km the 0-20 band leaves no place with the state")
+    # convergence of the numerical choices
+    conv = K["convergence"]
+
+    def cv(t, name, band, r="1000"):
+        return float(conv[f"{pads[t]} {name}"]["share"][band]["2"][r])
+
+    for t in pads:
+        A[f"P4A-CONV-{t}3-R0"], A[f"P4A-CONV-{t}3-R2"], A[f"P4A-CONV-{t}3-R4"], A[f"P4A-CONV-{t}3-R6"] = (
+            share(cv(t, f"touchdown rings {k}", "0-3")) for k in (0, 2, 4, 6))
+        A[f"P4A-CONV-{t}3-CELL10"] = share(cv(t, "cell 10 m (rings 2, azimuths 4320)", "0-3"))
+        A[f"P4A-CONV-{t}3-AZ"] = share(cv(t, "azimuths 4320 (rings 2)", "0-3"))
+        check(abs(cv(t, "touchdown rings 4", "0-3") - sh(t, "0-3")) < 1e-9, "the convergence run with four rings is the baseline map")
+        check(abs(cv(t, "azimuths 4320 (rings 2)", "0-3") - cv(t, "touchdown rings 2", "0-3")) < 0.001, "doubling the azimuths changes the 0-3 share by under 0.1 percentage points")
+        check(cv(t, "cell 10 m (rings 2, azimuths 4320)", "0-3") > cv(t, "azimuths 4320 (rings 2)", "0-3"), "a 10 m cell shows a larger share than a 20 m cell")
+    check(cv("B", "touchdown rings 6", "0-3") < cv("B", "touchdown rings 4", "0-3") < cv("B", "touchdown rings 2", "0-3"), "at pad B more touchdown points leave a smaller 0-3 share")
+    A["P4A-CONV-B3-STEP"] = f"{num(100 * (cv('B', 'touchdown rings 4', '0-3') - cv('B', 'touchdown rings 6', '0-3')), 1)} percentage points"
+    A["P4A-CONV-B3-CELL-STEP"] = f"{num(100 * (cv('B', 'cell 10 m (rings 2, azimuths 4320)', '0-3') - cv('B', 'azimuths 4320 (rings 2)', '0-3')), 1)} percentage points"
+    A["P4A-N-TD-R6"] = cnt(1 + sum(6 * j for j in range(1, 7)))
+    check(1 + sum(6 * j for j in range(1, 5)) == td["baseline"] and 1 + 6 + 12 == td["candidates"], "ring j holds 6 j touchdown points")
+
+    # ---- finding 3: watch points (H23), shelter points on the roads, the radio link
+    H23 = T["H23_reads"]["per_pad"]
+    W = {t: base[p]["watch_points"] for t, p in pads.items()}
+    check(E["hypotheses"]["H23"]["registered_rule_gives"] == {"sight_line_to_the_touchdown_point_0m": "not supported", "sight_line_to_a_lander_body_4m": "not supported"},
+          "H23 is not supported under both readings of line of sight")
+    A["P4A-H23"] = "not supported"
+    A["P4A-WATCH-CELLS"] = cnt(W["A"]["0-6"]["cells_within_1000m_outside_the_circle"])
+    for t, p in pads.items():
+        for v in (3, 6):
+            w = W[t][f"0-{v}"]
+            A[f"P4A-WATCH-NOPATH-{t}{v}"] = cnt(w["of_these_no_direct_path_2m"])
+            A[f"P4A-WATCH-{t}{v}"] = cnt(w["sight_line_to_the_touchdown_point_0m"]["watch_points"])
+            A[f"P4A-WATCH-{t}{v}-BODY"] = cnt(w["sight_line_to_a_lander_body_4m"]["watch_points"])
+        check(H23[p]["watch_points_sight_line_to_the_touchdown_point"] == 0 and H23[p]["watch_points_sight_line_to_a_lander_body_4m"] == 0,
+              f"no watch point in the 0-6 band at {p}")
+        check(all(W[t][b]["of_these_no_direct_path_2m"] == 0 for b in ("0-12", "0-20")), "in the two wider bands no cell within 1 km has the state for a 2 m observer")
+    check(W["A"]["0-3"]["sight_line_to_the_touchdown_point_0m"]["watch_points"] == 0 and W["A"]["0-3"]["sight_line_to_a_lander_body_4m"]["watch_points"] == 0,
+          "pad A has no watch point in the 0-3 band either")
+    wb = W["B"]["0-3"]
+    w0, w4 = wb["sight_line_to_the_touchdown_point_0m"], wb["sight_line_to_a_lander_body_4m"]
+    check(w0["watch_points"] > 100 and w0["above_the_launch_cone"] == w0["watch_points"], "at pad B in the 0-3 band every watch point that sees the touchdown point is above the launch cone")
+    check(w4["watch_points"] - w4["above_the_launch_cone"] == 2, "of the places that see a 4 m lander body, all but two are above the launch cone")
+    A["P4A-WATCH-B3-NEAREST"], A["P4A-WATCH-B3-BODY-NEAREST"] = m_(w0["nearest_m"]), m_(w4["nearest_m"])
+    A["P4A-WATCH-B3-LINK"], A["P4A-WATCH-B3-BODY-LINK"] = cnt(w0["with_radio_link_to_base_mast"]), cnt(w4["with_radio_link_to_base_mast"])
+    A["P4A-WATCH-B3-CONE"] = cnt(wb["above_the_launch_cone"])
+    A["P4A-WATCH-B3-BODY-NOTCONE"] = words(w4["watch_points"] - w4["above_the_launch_cone"])
+    for t, p in pads.items():
+        v100 = base[p]["sweeps"]["speeds_100-2380"]["watch_points_0_6"]
+        A[f"P4A-WATCH-{t}6-V100"], A[f"P4A-WATCH-{t}6-V100-BODY"] = cnt(v100["sight_line_to_the_touchdown_point_0m"]), cnt(v100["sight_line_to_a_lander_body_4m"])
+        c100 = base[p]["sweeps"]["landing_circle_100m"]["watch_points_0_6"]
+        check(c100["sight_line_to_the_touchdown_point_0m"] == 0 and c100["sight_line_to_a_lander_body_4m"] == 0, "the 100 m circle leaves no watch point either")
+    # roads: shelter points and what a rule drawn from the map would close
+    rs = {t: base[p]["road_samples"] for t, p in pads.items()}
+    SP = {t: base[p]["shelter_points"] for t, p in pads.items()}
+    A["P4A-ROAD-N"] = cnt(rs["A"]["samples_on_the_route_network"])
+    check(rs["A"]["samples_on_the_route_network"] == E["design"]["road_samples"]["count"], "the road samples are those of the design block")
+    for t, p in pads.items():
+        det = base[p]["road_samples_detail"]
+        dist = det["dist_pad_m"]
+        n = len(dist)
+        check(n == rs[t]["samples_within_range_limit"], "the road detail holds every sample within the range limit")
+        A[f"P4A-ROAD-N-{t}"] = cnt(n)
+        inside = sum(1 for x in dist if x <= 1000.0)
+        A[f"P4A-ROAD-IN-{t}"] = cnt(inside)
+        A[f"P4A-ROAD-IN-{t}-PCT"] = pc(inside / n, 0)
+        for v in (3, 6, 12):
+            b = f"0-{v}"
+            direct = [not nopath(x, 2.0) for x in det["critical_height_m"][b]]
+            check(n - sum(direct) == rs[t]["no_direct_path"][b]["2"] == SP[t][b]["road_samples_with_no_direct_path_2m"], "the shelter points follow from the critical heights of the road samples")
+            A[f"P4A-ROAD-DIRECT-{t}{v}"] = cnt(sum(direct))
+            A[f"P4A-ROAD-DIRECT-{t}{v}-PCT"] = pc(sum(direct) / n, 0)
+            A[f"P4A-ROAD-FOLD-{t}{v}"] = num(sum(direct) / inside, 1)
+            A[f"P4A-ROAD-OUT-{t}{v}"] = cnt(sum(1 for q, x in zip(direct, dist) if q and x > 1000.0))
+            A[f"P4A-ROAD-INFREE-{t}{v}"] = words(sum(1 for q, x in zip(direct, dist) if not q and x <= 1000.0))
+            A[f"P4A-SHELTER-{t}{v}"] = cnt(SP[t][b]["road_samples_with_no_direct_path_2m"])
+            A[f"P4A-SHELTER-{t}{v}-LINK"] = cnt(SP[t][b]["of_these_with_radio_link_to_base_mast"])
+            A[f"P4A-SHELTER-{t}{v}-1K"] = words(SP[t][b]["within_1000m"])
+            A[f"P4A-SHELTER-{t}{v}-1K-LINK"] = words(SP[t][b]["within_1000m_with_link"])
+        d6 = [not nopath(x, 2.0) for x in det["critical_height_m"]["0-6"]]
+        check(sum(d6) > inside, f"at {p} more road samples have a direct path in the 0-6 band than lie within 1,000 m")
+    check(SP["A"]["0-6"]["road_samples_with_no_direct_path_2m"] == 0, "under pad A no road sample has the state in the 0-6 band")
+    check(A["P4A-ROAD-INFREE-A6"] == "zero" and A["P4A-ROAD-INFREE-B6"] != "zero", "the 1 km circle closes no sample without a direct path at pad A and some at pad B (0-6 band)")
+    check(SP["A"]["0-3"]["within_1000m"] == 0 and SP["A"]["0-3"]["nearest_m"] > 1000, "under pad A the nearest 0-3 shelter point is beyond 1,000 m")
+    A["P4A-SHELTER-A3-NEAREST"], A["P4A-SHELTER-B6-NEAREST"], A["P4A-SHELTER-B3-NEAREST"] = (
+        m_(SP["A"]["0-3"]["nearest_m"]), m_(SP["B"]["0-6"]["nearest_m"]), m_(SP["B"]["0-3"]["nearest_m"]))
+    check(all(SP[t]["0-12"]["road_samples_with_no_direct_path_2m"] == 0 and SP[t]["0-20"]["road_samples_with_no_direct_path_2m"] == 0 for t in pads),
+          "in the two wider bands no road sample has the state")
+    sa, sb = base["PAD_A"]["shelter_site_of_the_radius_rule"], base["PAD_B"]["shelter_site_of_the_radius_rule"]
+    check(sa["site"] == "SCI_1" and sa["line_of_sight_blocked"] and not sa["radio_link_to_base_mast"] and sa["critical_height_m"]["0-6"] == 0
+          and nopath(sa["critical_height_m"]["0-3"], 2.0),
+          "the radius rule's shelter for pad A is the science site: sight line blocked, no radio link, no direct path at 0-3 for 2 m, struck at 0-6")
+    check(sb["site"] == "BASE" and sb["line_of_sight_blocked"] and sb["radio_link_to_base_mast"], "the radius rule's shelter for pad B is the base, with the sight line blocked")
+    check(all(K["radio_rule"][p]["samples"] == K["radio_rule"][p]["agree"] for p in pads.values()), "the radio rule used here agrees with the engine's mesh at every road sample")
+
+    # ---- finding 4: candidate pads (the E60 part: straight-line distance)
+    H17 = T["H17_reads"]
+    rd = H17["readings"]
+    main = rd["6m_at_every_site, all_sites_evaluated"]
+    check(set(E["hypotheses"]["H17"]["registered_rule_gives"].values()) == {"partly"}, "the registered rule of H17 gives 'partly' under all four readings")
+    A["P4A-H17-STRAIGHT"] = "partly"
+    A["P4A-N-READINGS"] = words(len(rd))
+    for v in band_deg:
+        b = f"0-{v}"
+        A[f"P4A-CAND-OK-1K-{v}"] = words(main[b]["candidates_within_1000m"])
+        A[f"P4A-CAND-OK-{v}"] = cnt(main[b]["candidates_any_distance"])
+        A[f"P4A-CAND-OK-{v}-PCT"] = pc(main[b]["candidates_any_distance"] / cp["pass"], 0)
+        A[f"P4A-CAND-NEAREST-{v}"] = m_(main[b]["nearest_m"]) if main[b]["nearest_m"] is not None else "no candidate"
+        for tag, key in (("OWN", "own_height_per_site, all_sites_evaluated"), ("IN", "6m_at_every_site, sites_within_the_range_limit"),
+                         ("OWNIN", "own_height_per_site, sites_within_the_range_limit")):
+            A[f"P4A-CAND-OK-{v}-{tag}"] = cnt(rd[key][b]["candidates_any_distance"])
+            A[f"P4A-CAND-OK-1K-{v}-{tag}"] = words(rd[key][b]["candidates_within_1000m"])
+            A[f"P4A-CAND-NEAREST-{v}-{tag}"] = m_(rd[key][b]["nearest_m"]) if rd[key][b]["nearest_m"] is not None else "no candidate"
+    check(main["0-3"]["candidates_within_1000m"] == 1 and main["0-6"]["candidates_within_1000m"] == 0, "one candidate within 1,000 m in the 0-3 band and none in the 0-6 band")
+    check(all(rd[k]["0-6"]["candidates_within_1000m"] == 0 for k in rd), "no reading finds a candidate within 1,000 m in the 0-6 band")
+    check(main["0-20"]["candidates_any_distance"] == 0 and main["0-6"]["candidates_any_distance"] > 0 and main["0-12"]["candidates_any_distance"] > 0,
+          "at any distance: some candidates in the 0-6 and 0-12 bands, none in the 0-20 band")
+    check(main["0-6"]["nearest_m"] > 2000, "the nearest candidate that meets the condition in the 0-6 band is more than 2 km from the base")
+    best = main["0-3"]["nearest_id"]
+    A["P4A-CAND-BEST-M"] = m_(main["0-3"]["nearest_m"])
+    A["P4A-CAND-OK-1K-3-CAP"] = Words(main["0-3"]["candidates_within_1000m"])
+    bd = H17["by_distance_6m_all_sites"]
+    A["P4A-CAND-N-500"], A["P4A-CAND-N-2K"] = cnt(bd["500"]["candidates"]), cnt(bd["2000"]["candidates"])
+    A["P4A-CAND-OK-2K-3"] = words(bd["2000"]["0-3"])
+    check(bd["2000"]["0-6"] == 0 and bd["500"]["0-3"] == 0, "within 2 km no candidate meets the condition in the 0-6 band, and within 500 m none in the 0-3 band")
+    check(all(not v2 for p in H17["baseline_pads_meet_the_condition"].values() for r_ in p.values() for v2 in r_.values()), "neither baseline pad meets the condition in any band or reading")
+    few = H17["fewest_sites_with_a_direct_path_6m_within_1000m"]["0-6"]
+    A["P4A-CAND-FEWEST-N"] = words(len(few["sites_with_a_direct_path_6m"]))
+    A["P4A-CAND-FEWEST-M"] = m_(few["dist_base_m"])
+    check(few["sites_with_a_direct_path_6m"] == ["ISRU", "PSR"], "the best candidate within 1,000 m in the 0-6 band leaves the oxygen plant and the shadowed crater with a direct path")
+    tall = H17["beside_tall_assets_within_1000m"]
+    check(tall["20"]["0-3"] == 1 and tall["30"]["0-3"] == 1 and tall["20"]["0-6"] == 0, "for 20 m and 30 m assets the same single candidate qualifies in the 0-3 band")
+    # the candidates' own maps and the launch cone (a description computed here from the file)
+    ids = [r[0] for r in C["rows"]]
+    dbase = {r[0]: float(r[3]) for r in C["rows"]}
+    zc = {r[0]: float(r[6]) for r in C["rows"]}
+    summ = E["candidates_area_share_summary"]
+    for v in band_deg:
+        s1 = summ[f"0-{v}"]["asset 2 m, within 1000 m"]
+        A[f"P4A-SH-CAND-MED-{v}"], A[f"P4A-SH-CAND-MAX-{v}"] = share(s1["median"]), share(s1["max"])
+    check(summ["0-6"]["asset 2 m, within 1000 m"]["median"] < 0.05 < 0.9 < summ["0-6"]["asset 2 m, within 1000 m"]["max"], "among the candidates the 0-6 share within 1 km has a median under 5 % and a maximum over 90 %")
+    ib6, hi2 = bands.index("0-6"), C["heights_m"].index(2.0)
+    i1k = C["radii_m"].index(1000.0)
+    near = [c for c in ids if dbase[c] <= 1000.0]
+    check(len(near) == cp["within_1000m_of_base"], "78 candidates lie within 1,000 m of the base")
+    s_near = sorted(C["area_share_no_direct_path"][c][ib6][hi2][i1k] for c in near)
+    A["P4A-SH-CAND-NEAR-MED-6"] = share(s_near[len(s_near) // 2] if len(s_near) % 2 else 0.5 * (s_near[len(s_near) // 2 - 1] + s_near[len(s_near) // 2]))
+    A["P4A-SH-CAND-NEAR-MAX-6"] = share(s_near[-1])
+    lower = [c for c in ids if zc[c] < zb]
+    check(len(lower) == len(ids), "every candidate pad stands lower than the base")
+    A["P4A-CAND-BELOW-MIN"], A["P4A-CAND-BELOW-MAX"] = m_(min(zb - zc[c] for c in ids)), m_(max(zb - zc[c] for c in ids))
+
+    def elev(c, si):
+        d_ = float(C["dist_pad_m"][c][si])
+        return math.degrees(math.atan((float(S[sites[si]]["z_m"]) - zc[c] - d_ * d_ / (2 * R)) / d_))
+
+    for bi, v in enumerate(band_deg):
+        meet = [c for c in ids if all(nopath(x, 6.0) for x in C["critical_height_m"][c][bi])]
+        check(len(meet) == main[f"0-{v}"]["candidates_any_distance"], "the candidates that meet the condition are recomputed from the critical heights")
+        pairs = [(c, si) for c in ids for si in range(len(sites)) if nopath(C["critical_height_m"][c][bi][si], 6.0)]
+        cone = sum(1 for c, si in pairs if elev(c, si) > v)
+        A[f"P4A-PAIRS-NOPATH-{v}"] = cnt(len(pairs))
+        A[f"P4A-PAIRS-CONE-{v}-PCT"] = pc(cone / len(pairs), 0) if pairs else f"0{PCT}"
+        if meet:
+            A[f"P4A-CAND-OK-{v}-BASECONE"] = cnt(sum(1 for c in meet if elev(c, 0) > v))
+            A[f"P4A-CAND-OK-{v}-BELOW-MIN"] = m_(min(zb - zc[c] for c in meet))
+            A[f"P4A-CAND-OK-{v}-BELOW-MED"] = m_(sorted(zb - zc[c] for c in meet)[len(meet) // 2])
+    A["P4A-PAIRS-ALL"] = cnt(len(ids) * len(sites))
+    check(sites[0] == "BASE", "the first fixed site is the base")
+    m6 = [c for c in ids if all(nopath(x, 6.0) for x in C["critical_height_m"][c][ib6])]
+    check(sum(1 for c in m6 if elev(c, 0) > 6) > 0.8 * len(m6), "from most candidates that meet the condition in the 0-6 band the base is above the launch cone")
+    check(min(zb - zc[c] for c in m6) > 200, "every candidate that meets the condition in the 0-6 band stands more than 200 m below the base")
+
+    # ---- the checks
+    pl = K["plane"]
+    check(pl["pass"] and all(v2 == 0 for b in pl["cells_with_no_direct_path"].values() for v2 in b.values()), "on a sphere without relief no cell has the state")
+    A["P4A-PLANE-CELLS"] = cnt(pl["cells_within_range_limit"])
+    reach = pl["reach_with_a_speed_limit"]
+    A["P4A-PLANE-REACH-N"] = words(len(reach))
+    worst = max(abs(v2["last_station_reached_m"] - v2["closed_form_sphere_m"]) for v2 in reach.values())
+    check(worst <= P["station spacing"]["value"], "with a speed limit the farthest ground reached agrees with the closed form within one station")
+    A["P4A-PLANE-REACH-WORST"] = m_(worst, 1)
+    wl = K["wall"]
+    edges = [r_ for r_ in wl["rays"] if "difference_m" in r_]
+    filled = [r_ for r_ in wl["rays"] if "difference_m" not in r_]
+    A["P4A-WALL-N"] = cnt(len(edges))
+    A["P4A-WALL-FILLED-N"] = words(len(filled))
+    check(all(r_.get("all_behind_without_direct_path") for r_ in filled), "where the wall fills the band nothing behind it has a direct path")
+    A["P4A-WALL-WORST"] = m_(wl["rays_largest_difference_m"], 1)
+    check(abs(max(r_["difference_m"] for r_ in edges) - wl["rays_largest_difference_m"]) < 1e-9, "the largest wall difference is the file's")
+    A["P4A-WALL-OVER-STATION"] = words(sum(1 for r_ in edges if not r_["within_one_station"]))
+    check(wl["rays_pass_one_cell"] and all(r_["within_one_cell"] for r_ in edges), "along rays every wall edge agrees with the closed form within one 20 m cell")
+    check(not wl["rays_pass_one_station"], "along rays not every wall edge agrees within one 5 m station")
+    check(all(r_["band"] == "0-3" for r_ in edges if not r_["within_one_station"]), "the wall edges more than one station off are in the 0-3 band")
+    A["P4A-WALL-H"], A["P4A-WALL-D"] = m_(edges[0]["wall_height_m"]), m_(edges[0]["wall_distance_m"])
+    A["P4A-WALL-N-WALLS"] = words(len({(r_["wall_height_m"], r_["wall_distance_m"]) for r_ in wl["rays"]}))
+    first = (edges[0]["wall_height_m"], edges[0]["wall_distance_m"])
+    for v in (3, 6, 12):                                   # the speed of the bounding path over the first wall of the check
+        vs = {r_["bounding_speed_m_s"] for r_ in edges if (r_["wall_height_m"], r_["wall_distance_m"]) == first and r_["band"] == f"0-{v}"}
+        check(len(vs) == 1, "one bounding speed per band at the first wall of the check")
+        A[f"P4A-WALL-V-{v}"] = unit(vs.pop(), "m/s")
+    A["P4A-DROP-1K"], A["P4A-DROP-3K"] = m_(1000.0 ** 2 / (2 * R), 1), m_(3000.0 ** 2 / (2 * R), 1)
+    wm = [r_ for r_ in wl["map"]["rows"] if "difference_m" in r_]
+    short = [r_ for r_ in wm if not r_["within_one_cell"]]
+    A["P4A-WALLMAP-N"], A["P4A-WALLMAP-SHORT-N"] = words(len(wm)), words(len(short))
+    A["P4A-WALLMAP-OK-N"] = words(len(wm) - len(short))
+    A["P4A-WALLMAP-BEYOND-N"] = words(len(wl["map"]["rows"]) - len(wm))
+    check(len(short) == 3 and all(r_["shadow_shorter_than_two_cells"] for r_ in short), "the three map edges more than one cell short belong to shadows shorter than two cells")
+    check(all(r_["map_edge_m"] <= r_["equation_5_m"] for r_ in wm), "the map's edge is never beyond the closed form")
+    A["P4A-WALLMAP-SHORT-LO"], A["P4A-WALLMAP-SHORT-HI"] = num(min(r_["difference_cells_20m"] for r_ in short), 1), num(max(r_["difference_cells_20m"] for r_ in short), 1)
+    bw = K["bowl"]
+    res = bw["result"]
+    check(res["inside_their_bracket"] and res["zone_at_0.164_at_every_radius"] and res["no_zone_at_0.077_at_every_radius"],
+          "the ideal bowl's threshold lies inside the published bracket at every radius")
+    A["P4A-BOWL-LO"], A["P4A-BOWL-HI"] = num(res["ideal_bowl_threshold_min"], 3), num(res["ideal_bowl_threshold_max"], 3)
+    A["P4A-BOWL-N-RADII"] = words(len(bw["per_radius"]))
+    A["P4A-BOWL-R-MIN"], A["P4A-BOWL-R-MAX"] = m_(min(float(k) for k in bw["per_radius"])), m_(max(float(k) for k in bw["per_radius"]))
+    dcone = max(abs(v2["smallest_ratio_that_contains_everything_0_20_deg"] - v2["launch_cone_value_0_20_deg"]) for v2 in bw["per_radius"].values())
+    dcone = max(dcone, max(abs(v2["smallest_ratio_that_contains_everything_0_5_deg"] - v2["launch_cone_value_0_5_deg"]) for v2 in bw["per_radius"].values()))
+    check(dcone <= 0.002, "the containment ratios equal the launch cone within 0.002")
+    A["P4A-BOWL-CONE-WORST"] = num(dcone, 4)
+    check("is not reproduced" in res["words"], "the one crater case of the published figure is not reproduced")
+    sm = K["sampler"]
+    check(sm["sampler_finds_a_path_where_the_envelope_has_none"] == 0 and sm["counter_equals_path_following_sampler"], "the sampler finds no path where the envelope has none")
+    s32 = sm["by_band_and_height"]["0-3"]["2"]
+    A["P4A-SAMPLER-TARGETS"], A["P4A-SAMPLER-ENV"], A["P4A-SAMPLER-MISSED"] = cnt(s32["targets"]), cnt(s32["envelope_direct_path"]), cnt(s32["direct_path_that_the_sampler_misses"])
+    A["P4A-SAMPLER-MISSED-PCT"] = pc(s32["direct_path_that_the_sampler_misses"] / s32["envelope_direct_path"], 0)
+    lx = K["lunext"]["per_pad"]
+    for t, p in pads.items():
+        A[f"P4A-CASE-STOPPED-{t}"] = pc(lx[p]["share_of_directions_stopped_inside_the_5m_tile"], 0)
+        A[f"P4A-CASE-LEAVE-{t}"] = pc(lx[p]["share_of_directions_leaving_the_5m_tile"], 0)
+        A[f"P4A-CASE-CONTACT-{t}"] = m_(lx[p]["contact_inside_tile_m"]["max"])
+        fc = lx[p]["far_terrain"]["first_contact_km"]
+        A[f"P4A-CASE-FAR-{t}"] = f"{num(fc['min'])} to {num(fc['max'])}{NB}km"
+        A[f"P4A-CASE-FAR-MED-{t}"] = f"{num(fc['median'])}{NB}km"
+        check(lx[p]["contact_inside_tile_m"]["max"] <= 30, "in the named case every path stopped inside the tile is stopped within 30 m of the launch point")
+        check(len(lx[p]["directions_stopped_inside_the_tile_deg"]) == 1, "the stopped directions form one sector")
+    check("No agreement in numbers can be shown" in K["lunext"]["words"], "the comparison with NASA's printed case is in words only")
+    A["P4A-N-CHECKS"] = words(len(K))
+
+    if broken:
+        raise SystemExit("the article's wording is contradicted by results/E60_ejecta_shadow.json:\n  - " + "\n  - ".join(broken))
+    bad = [k for k, v in A.items() if v is None or re.search(r"\b(nan|inf|None)\b", v)]
+    if bad:
+        raise SystemExit(f"non-finite article values: {bad}")
+    return A
+
+
+def C_pads(E):
+    return int(E["candidates_area_share_summary"]["pads"])
+
+
+def values(allow_pending):
+    E = load("E60")
+    A = article_values(E)
+    for more in (siting_values(load("E61"), E),):
+        clash = set(A) & set(more)
+        if clash:
+            raise SystemExit(f"value keys defined twice: {sorted(clash)}")
+        A.update(more)
+    Pv, notes = pending_values(E, allow_pending)
+    clash = set(A) & set(Pv)
+    if clash:
+        raise SystemExit(f"pending keys shadow other keys: {sorted(clash)}")
+    A.update(Pv)
+    st = reading_status()
+    others = [k for k, v in st.items() if v != "Own work"]
+    A["P4A-REF-N-NOTES"] = cnt(len(st))
+    A["P4A-REF-N-THIN"] = cnt(sum(1 for k in others if st[k] in ("Abstract only", "Title only")))
+    return A, notes
+
+
+# ---------------------------------------------------------------------------------------------------------
+# wording rules of paper/p4/NOTES.md, checked on the part files
+# ---------------------------------------------------------------------------------------------------------
+def check_wording():
+    errs = []
+    for part in PARTS:
+        raw = open(os.path.join(HERE, part), encoding="utf-8").read()
+        raw = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+        if "—" in raw or "&mdash;" in raw:
+            errs.append(f"{part}: a long dash")
+        for blk in re.findall(r"<(?:p|li|figcaption|caption|td)\b[^>]*>.*?</(?:p|li|figcaption|caption|td)>", raw, re.S):
+            plain = " ".join(AB.strip_tags(re.sub(r"\{\{[^}]*\}\}", "X", blk)).split())
+            unq = re.sub(r"“[^”]*”", " ", plain)                 # what stands outside quotation marks
+            for pat, word in FORBIDDEN:
+                hit = re.search(pat, unq, re.I)
+                if hit:
+                    errs.append(f'{part}: "{word}" outside a quotation: ...{unq[max(0, hit.start() - 60):hit.end() + 40]}...')
+            if "{{P4A-SH-" in blk and not blk.startswith("<td") and "not modelled" not in plain:
+                errs.append(f'{part}: a share of ground is printed without saying what is not modelled: {plain[:110]}...')
+    if errs:
+        raise SystemExit("the wording rules of paper/p4/NOTES.md are broken:\n  - " + "\n  - ".join(errs))
+
+
+ARTICLE = AB.Article(
+    here=HERE, title=TITLE, short_name="terrain_and_landing_ejecta", parts=PARTS,
+    values=values, references=references, figures_script=None)          # the figure script is run below, with the pending flag
+
+
+def main(argv):
+    if "--list-values" in argv:
+        V, notes = values(True)
+        for k in sorted(V):
+            print(f"{k:34s} {AB.strip_tags(V[k])}".encode("ascii", "replace").decode())      # the console may not be UTF-8
+        print(f"{len(V)} values, {len(notes)} pending")
+        return 0
+    if "--list-literals" not in argv:
+        check_wording()
+        if "--no-figures" not in argv:
+            figstyle.wait_for_memory(0.4, what="the figure script")
+            cmd = [sys.executable, os.path.join(HERE, "figures.py")] + (["--allow-pending"] if "--allow-pending" in argv else [])
+            rc = subprocess.run(cmd, cwd=HERE).returncode
+            if rc:
+                raise AB.BuildError(f"figures.py failed (exit {rc}); the article is not built")
+    return AB.main(ARTICLE, [a for a in argv if a != "--no-figures"] + ["--no-figures"])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

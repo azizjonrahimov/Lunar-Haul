@@ -1,0 +1,85 @@
+<h2 id="sec-discussion">Discussion</h2>
+
+<h3 id="sec-disc-question">What the results say about the question</h3>
+
+<p>The question was how much of a base the terrain of a real south-pole site can take out of the direct path of landing ejecta. For this ridge, and for pads that stand where a distance rule put them, the answer is little. Within the 1&nbsp;km circle the terrain leaves {{P4A-SH-A3-1K}} and {{P4A-SH-B3-1K}} of the ground with no direct path if nothing leaves above {{P4A-ANG3}}, under half a per cent if nothing leaves above {{P4A-ANG6}}, and none beyond that; lofted grains, secondary ejecta and returning fast dust are not modelled and can only make the answer smaller. It is small for three reasons that the method makes visible. A lander may touch down anywhere in its landing circle, and ground hidden from one launch point is open to another. The grains that matter are slow ones thrown at the top of the band, which drop behind a rise instead of flying over it. And the two pads stand almost level with the base or a little below it, where no ground rises faster than the band.</p>
+
+<p>Where terrain does take the base out of the direct path, it does so with distance and height together. The pads that leave every fixed site with no direct path in the {{P4A-B6}} band are more than 2&nbsp;km from the base and hundreds of metres below it; about half of the effect is the launch cone, the base standing above every path that the band allows, and the rest is the crest of the ridge between. Terrain on this site is therefore not a way to bring a pad closer. It belongs to pads that are farther away than the distance rule asks, and the logistics simulation prices that distance at about a fifth to a quarter more delay of urgent cargo than pads at 1&nbsp;km.</p>
+
+<p>The second half of the question, what a closure rule drawn from the terrain costs against the 1&nbsp;km circle, has a geometric answer now and a traffic answer pending. The geometric answer is that such a rule closes more road, not less: a direct path reaches {{P4A-ROAD-DIRECT-A6-PCT}} and {{P4A-ROAD-DIRECT-B6-PCT}} of the road samples around the two pads in the {{P4A-B6}} band, and the circle holds {{P4A-ROAD-IN-A-PCT}} and {{P4A-ROAD-IN-B-PCT}}. The traffic answer is {{P4A-CLOSURE-H19}}.</p>
+
+<h3 id="sec-disc-earlier">Comparison with earlier studies</h3>
+
+<p>The result does not contradict the work that it follows. Batcheldor and Mantovani showed that topography changes where ejecta first meets ground over tens of kilometres [[cite:9,10]]; our named case agrees with theirs and with NASA's printed run in kind, in that most directions from the ridge leave the terrain tile and come down more than a hundred kilometres away. Anderson and colleagues found that a crater deep enough for its width keeps a zone beyond its rim free of paths [[cite:8]]; our ideal bowl reproduces their bracket, and the candidate pads with the most ground free of direct paths lie in hollows far down the slope. What their study left open is the landing off centre, and here that case decides the result: at pad A the landing circle removes a factor of {{P4A-CIRCLE-FOLD-A3}} of what a single touchdown point shows.</p>
+
+<p>The berm scans agree with NASA's layout where its assumptions hold and say what happens where they do not. The Lunar Innovation Park puts a 2.5&nbsp;m berm 8&nbsp;m from landers that touch down within 5&nbsp;m of their target and states that it covers ejecta angles up to 12 degrees [[cite:11]]. With a landing on the pad centre our scans give {{P4A-BERM-A12-C0}} and {{P4A-BERM-B12-C0}} for the {{P4A-B12}} band: the same statement. With the {{P4A-CIRCLE}} landing circle that NASA's own technology gap sets as the target [[cite:20]], the same berm leaves every fixed site with a direct path from pad A in the {{P4A-B6}} band. The layout and the landing accuracy are one design.</p>
+
+<p>Our own earlier papers used a blocked sight line as the test for a shelter and for a base out of the spray [[cite:6]]. The map shows that test to be wrong for slow grains: the shelter that it chose for pad A has its ground struck in the {{P4A-B6}} band. The impact rate that those papers scaled by a sight-line shield was that of fast returning dust [[cite:30]], which terrain does not stop; this paper does not reuse that scaling.</p>
+
+<h3 id="sec-disc-implications">Implications</h3>
+
+<p>For siting, the implication is a rule of thumb that can be checked on any terrain model before a map is computed. A site at ground distance <var>s</var> is out of every direct path of a band only if it stands higher than the pad by more than equation&nbsp;[[eq:cone]] gives, about {{P4A-CONE-PER-KM-6}} for each kilometre at {{P4A-ANG6}}, or if a crest between them does the same work for every touchdown point. A base on a ridge top with pads on its shoulders, as here, has neither. A site-selection score could carry both terms; the tools that we read carry neither [[cite:49,50,51]].</p>
+
+<p>For NASA's printed distance, the result cuts both ways. The 1&nbsp;km circle is not a shield at low angles: a direct path reaches {{P4A-ROAD-DIRECT-A6-PCT}} of the road samples within {{P4A-KM3}} of pad A in the {{P4A-B6}} band. But nothing in the map says that 1&nbsp;km is too little either, because the map has no flux and no damage; NASA's policy analysis already says that a distance needs an energy flux behind it [[cite:2]]. For the forward-work item on watching a landing [[cite:16]], the result is that a rover in view of the pad stands in the direct path unless it stands above the launch cone, and at {{P4A-ANG6}} no such ground exists within {{P4A-KM1}} of these pads.</p>
+
+<p>For built shields, the implication is that the berm and the landing accuracy have to be specified together. On flat ground a berm of {{P4A-BERM-NASA-HI}} serves a landing circle of {{P4A-BERM-RADIUS-61-6}} radius in the {{P4A-B6}} band, and one of {{P4A-BERM-NASA-LO}} a circle of {{P4A-BERM-RADIUS-25-6}}. The first landers arrive before any landing aid, and NASA's excavator is not due before 2029 [[cite:22]]; for those landings neither the terrain of this site nor a berm of the planned size removes the direct path, and distance is what remains.</p>
+
+<h3 id="sec-claims">Claims and evidence</h3>
+
+<p>[[tab:claims]] sorts the main claims by the kind of support each has. A claim is proved when it follows by argument from stated assumptions, tested when a registered rule was applied to a result that could have come out otherwise, calculated when it is a deterministic computation on assumed inputs, simulated when it comes from the logistics model, and assumed when it is an input.</p>
+
+<table id="tab-claims" class="compact">
+<caption>Claims and evidence. Every calculation is for one site and for direct ballistic paths only.</caption>
+<thead><tr><th style="width:36%">Claim</th><th style="width:19%">Status</th><th>Evidence and its limit</th></tr></thead>
+<tbody>
+<tr><td>With every speed allowed, the lowest path that clears a profile leaves at the upper angle; a place above the launch cone is reached at no speed</td><td>Proved; checked numerically</td><td>Wall edges within one cell in {{P4A-WALL-N}} cases; no cell above the cone has a path. On the gridded map {{P4A-WALLMAP-SHORT-N}} edges of short regions are up to {{P4A-WALLMAP-SHORT-HI}} cells short</td></tr>
+<tr><td>Little ground within {{P4A-KM1}} of the baseline pads has no direct path</td><td>Calculated</td><td>{{P4A-SH-A3-1K}} and {{P4A-SH-B3-1K}} in the {{P4A-B3}} band, {{P4A-SH-A6-1K}} and {{P4A-SH-B6-1K}} in the {{P4A-B6}} band, none wider; two pads; shares at pad B not fully converged</td></tr>
+<tr><td>The landing circle removes most of what one touchdown point shows</td><td>Calculated</td><td>From {{P4A-SH-A3-1K-PT}} to {{P4A-SH-A3-1K}} at pad A and from {{P4A-SH-B3-1K-PT}} to {{P4A-SH-B3-1K}} at pad B; the circle's radius is NASA's target, read as a radius</td></tr>
+<tr><td>The result rests on grains slower than {{P4A-V-FAST-LO}}</td><td>Calculated</td><td>Without them {{P4A-SH-A3-1K-V100}} and {{P4A-SH-B3-1K-V100}} would have no direct path; no distribution of speeds is used</td></tr>
+<tr><td>Each baseline pad has a watch point in the {{P4A-B6}} band</td><td>Tested: {{P4A-H23}}</td><td>None at either pad; {{P4A-WATCH-B3}} at pad B in the {{P4A-B3}} band, all above the launch cone</td></tr>
+<tr><td>A pad within {{P4A-KM1}} leaves every fixed site with no direct path in the {{P4A-B6}} band</td><td>Tested: {{P4A-SIT-H17}}</td><td>One pad, in the {{P4A-B3}} band only, {{P4A-SIT-BEST-ROUTE}} by route; {{P4A-N-CAND}} candidates on a 100&nbsp;m grid; no roughness limit applied</td></tr>
+<tr><td>Closer pads pay</td><td>{{P4A-SIT-H18}}</td><td>The condition failed; the engine was not run on the one candidate pad</td></tr>
+<tr><td>Pads at the distance of the nearest qualifying pad delay urgent cargo</td><td>Simulated; a description</td><td>{{P4A-ENG-REL-2K}} against pads at 1&nbsp;km, {{P4A-ENG-SEEDS}} seeds, one scenario and dispatch rule</td></tr>
+<tr><td>The berm height is set by the landing circle</td><td>Calculated; a description</td><td>{{P4A-BERM-A6}} against {{P4A-BERM-A6-C0}} at pad A in the {{P4A-B6}} band; our geometry, vertical faces, no pit</td></tr>
+<tr><td>A rule that closes where a direct path reaches closes more road than the 1&nbsp;km circle</td><td>Calculated; traffic cost pending</td><td>{{P4A-ROAD-FOLD-A6}} and {{P4A-ROAD-FOLD-B6}} times as many road samples; the engine result is {{P4A-CLOSURE-H19}}</td></tr>
+<tr><td>Launch bands, speed band, asset heights, landing circle, eroded radius, closing times</td><td>Assumed</td><td>Bands and speeds from print, none measured for such a lander; bands reported one by one; the others swept or named</td></tr>
+</tbody>
+</table>
+
+<h3 id="sec-limits">Limitations</h3>
+
+<p>The state is geometry, and the first limitation is everything that geometry leaves out. Secondary ejecta, collisions between grains, fast dust that returns, plume gas, channelling by relief, the lander's approach path and a pit under a large lander are not modelled ([[sec:notmodelled]]). Each can bring material to a place that has no direct path. The map has no particle size, mass or flux, and no statement of harm can be drawn from it in either direction: a place with a direct path may receive almost nothing.</p>
+
+<p>The launch conditions are assumed bands. No angle or speed has been measured on the Moon for a lander of the size a base needs, the bands come from Apollo films and from models that disagree, and no weight is put on any angle or speed inside a band. The result is sensitive to the slow end of the speed band and hardly to the fast end; if no grain left slower than {{P4A-V-FAST-LO}}, the finding would change. The landing circle is NASA's target figure read as a radius and sampled at a finite number of touchdown points; at pad B the share in the narrowest band was still falling slowly at the number used.</p>
+
+<p>The terrain is one tile of 5&nbsp;m data in which, by its authors, only about a tenth of the pixels hold measured heights [[cite:41]]; its heights are stored in steps of {{P4A-QUANT}}, and features smaller than a few metres, among them boulders and small craters that could hide a rover, are not in it. The map reports cells of {{P4A-CELL}}, so narrow regions with no direct path are under-reported. The findings hold for one ridge, one layout with the base on the high ground, and two pads placed by distance; a pad in a crater would give other numbers, as the candidate pads far down the slope show.</p>
+
+<p>The siting result has limits of its own. The candidates are posts of a 100&nbsp;m grid that pass a slope test, with no roughness limit, and each is taken alone: a parked lander is not added to the fixed assets. Which site carries which asset height is assumed. The berm is a ring wall with vertical faces and no pit, acting at one station of the terrain, with a geometry that is ours. The engine description is one scenario under one dispatch rule, pairs runs whose failed landings differ, and was not run on the candidate pad itself. The comparison of the two closure rules in traffic, with closing times that no source prints, is not in this draft.</p>
+
+<h2 id="sec-conclusion">Conclusion</h2>
+
+<p>We asked how much of a Moon base the terrain of a real south-pole site takes out of the direct path of landing ejecta. On the Connecting Ridge, for pads about 1&nbsp;km from a base that stands on the high ground, the answer is little: {{P4A-SH-A3-1K}} and {{P4A-SH-B3-1K}} of the ground within {{P4A-KM1}} of the two pads if nothing leaves above {{P4A-ANG3}}, under half a per cent at {{P4A-ANG6}} and nothing in wider bands, with lofted grains and returning fast dust not modelled. The landing circle removes most of what a map for a single touchdown point promises, and the small remainder rests on slow grains that drop behind a rise. No place near either pad both sees a landing and is out of its direct path in the registered band. One candidate pad within {{P4A-KM1}} leaves the whole base with no direct path, in the narrowest band only; in the {{P4A-B6}} band the nearest such pad is {{P4A-SIT-NEAREST-6-ROUTE}} away by route and at least {{P4A-CAND-OK-6-BELOW-MIN}} below the base, a distance that the logistics simulation prices at {{P4A-ENG-REL-2K}} in the delay of urgent cargo. Of four registered expectations one was supported in part, one was not supported, one could not be tested, and the one on closure rules is pending ({{P4A-CLOSURE-H19}}).</p>
+
+<p>For practice: check the launch cone before trusting a hill, specify a berm together with the landing accuracy that it assumes, and do not read a blocked sight line as shelter. The results are calculations for one site with assumed launch conditions, and they state where a direct path exists, not what it carries.</p>
+
+<h2 class="unnumbered" id="sec-data">Data and Code Availability</h2>
+
+<div class="backmatter">
+<p class="noindent">The map model (<span class="mono">lunarsim/atc/ejecta.py</span>), the experiment tools (<span class="mono">tools/atc/run_e60.py</span>, <span class="mono">tools/moonbase/run_e61.py</span>), the terrain pack, the pre-registration (<span class="mono">paper/atc/PREREG7.md</span>, sections 9, 10 and 16), every results file that this article quotes and the scripts that build the article and its figures from them are in the repository at <a href="https://github.com/azizjonrahimov/Lunar-Haul">github.com/azizjonrahimov/Lunar-Haul</a>, under the MIT licence. The experiments are E60 (the map, its checks and the candidate pads: <span class="mono">results/E60_ejecta_shadow.json</span>), E61 (routes, pads used up, berm heights and pad distance in the engine: <span class="mono">results/E61_pad_siting.json</span>, <span class="mono">results/E61_runs.csv</span>) and E62 (the two closure rules in the engine: <span class="mono">results/E62_closures.json</span>, not yet run). The map arrays behind [[fig:map]] are a cache of E60 that its tool rebuilds; a coarser copy for one window of the site, <span class="mono">data/site/landing_safety.json</span>, is in the repository and is not a registered result. Every number in the text is written by the build script from these files, with a check for every direction or verdict that a sentence asserts.</p>
+</div>
+
+<h2 class="unnumbered" id="sec-ai">Use of AI Tools</h2>
+
+<div class="backmatter">
+<p class="noindent">Large-language-model assistants (Anthropic's Claude, used through Claude Code) wrote the map model, the experiment tools and the analysis scripts, ran the experiments, read and excerpted the sources, drafted and revised the text, drew the figures from the results files and compiled the reference list, all under the author's direction and review. The numbers that this study produced are written by the build script from the results files; figures quoted from the literature are typed with their citation, from research notes that record how much of each source was read. Not every reference has been checked against its source by the author; the reading status printed with each entry says what was read.</p>
+</div>
+
+<h2 class="unnumbered" id="sec-ack">Acknowledgements</h2>
+
+<div class="backmatter">
+<p class="noindent">No external funding was received. The author founded Roatify, which proposes a traffic and dispatch network for lunar vehicles of the kind simulated here. The pre-registration, the negative results and the build-script checks are the safeguards offered against that interest.</p>
+</div>
+
+<h2 class="unnumbered" id="sec-refs">References</h2>
+
+<!-- REFERENCES -->
