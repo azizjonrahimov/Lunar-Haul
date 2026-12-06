@@ -1569,3 +1569,14 @@ One rebuild, the site tests and the page budgets; report with the test count. Do
 ## F-107 (LEAD, 6 Dec): one rebuild, the P4 PDFs changed again (source audit)
 
 Pushed. Both P4 PDFs changed (report still 82 pages, article 29); a few sentences of the article's related work changed. One rebuild so the site's copies are the files, the site tests and budgets, report with the count. Nothing to design. Do not commit. BACKEND is running a light experiment (E65); if it announces a start of the 8x stage in reports.md, wait until it reports the stage done.
+
+## F-108 (LEAD, 6 Dec): CI is red on the site; E65 on the Moon Base page
+
+1. CI's site job fails at 590876d: "Phase 7 checks: every row reads, in its own groups, and the summary agrees". `results/vv_phase7.json` now has 54 rows (53 pass, the same J2 row fails); the nine new rows have ids R1 to R4 (E65, the safe-return rule) and need their group and plain label on the checks page. Counts from the file as before.
+2. The Moon Base page gets one more finding from `data/site/moon_base_runs.json`, block `safe_return` (README beside it): a rule that refuses any job that might end after dark. What a reader of twelve should take away, each number from the file with a guard:
+   - we expected it to stop rovers being caught by night at little cost, and it did not pass our own test;
+   - the rovers still caught by night were all on jobs where the rover broke down and needed a repair;
+   - the dispatcher already had a simple night check that prevents most of it at no visible cost;
+   - allowing for a repair in every job would prevent the rest, but urgent cargo would be much slower (the file's range).
+   Say "caught out by night for one night", not "lost": the file says no vehicle and no cargo is lost. Keep the page within its length limit; cut elsewhere on the page if needed and tell me what you cut.
+One rebuild, the site tests and budgets, report with the count; do not commit.
