@@ -1,0 +1,7257 @@
+{
+ "experiment": "E65",
+ "task": "B-131",
+ "title": "The safe-return rule on the Moon Base packs (H22)",
+ "complete": true,
+ "missing_cells": [],
+ "registered": "paper/atc/PREREG7.md section 21 (definitions fixed on 6 December 2026 before any run of E65)",
+ "code": {
+  "run_e65.py": "b2782bdb06d0",
+  "safe_return.py": "8a29c7cbb904",
+  "run_e63.py": "4be63f16d68d",
+  "rules.py": "9697fa1d61f6",
+  "build_pack.py": "ec134a34481d",
+  "lunarsim": "384a2d0330957134"
+ },
+ "the_baseline_already_carries_a_weaker_night_rule": "E63's marketplace does not award a job whose plan at the mean times ends after the next night begins (lunarsim/dispatch.py, night_aware; checked before a backhaul is added, no charging time, no daily limit, no percentile). The rule tested here adds the 99.9th-percentile estimate, the charging time, the daily limit, the backhaul and the one-charge clause on top of it. The pair 'the marketplace's own night check off' shows the E65 rule against a dispatch with no night rule.",
+ "definitions": {
+  "stranding": "the engine's event (lunarsim/engine.py `_start_job`): a job of a vehicle that cannot work in the dark,\n            started in the light, is still running when the next night begins; the engine holds the vehicle for the\n            whole night, adds the night's length to the job and adds one to `night_strandings` (at most one a job).\n            No vehicle and no cargo is lost.",
+  "rule": "is a wrapper with the signature of every dispatch rule, passed to the engine's\n`Simulation` as its mechanism (as tools/moonbase/rules.py wraps rules for team lifts). `SafeSim` extends `Simulation`\nin two ways that leave a run without the rule unchanged, value for value (tests/test_moonbase_safe_return.py and the\nrunner's first pin hold it to that):\n  * `_p3_leg` returns a drive leg at a percentile of the driving table's own distributions while `safe_plan` is\n    asking, and only then; the engine's planner then builds the job from those legs with its own arithmetic (handling,\n    team set-up, load factors);\n  * `_start_job` notes, for every job the engine starts, whether the stranding counter and the fault counter rose.\n\nStranding   the engine's event (lunarsim/engine.py `_start_job`): a job of a vehicle that cannot work in the dark,\n            started in the light, is still running when the next night begins; the engine holds the vehicle for the\n            whole night, adds the night's length to the job and adds one to `night_strandings` (at most one a job).\n            No vehicle and no cargo is lost.\nThe rule    each time the engine asks for jobs, the base rule proposes them and each job is checked. It is refused\n            if, on the safe estimate, (a) \"dark\": some vehicle of it would not be at the job's last stop before the\n            next night begins, or (b) \"charge\": some vehicle would need more energy than one full charge of its\n            class. A refused job's items are taken out and the base rule is asked again in the same call, so that a\n            shorter job can go. The vehicles stay free, the items stay waiting; the engine asks again at every event\n            and at the end of every night.",
+  "safe_estimate": "the engine's plan of a job that starts now, with every random draw at its 99.9th percentile: each\n            drive leg's time and energy at that percentile of the lognormal the driving table gives, the operator\n            interventions on the leg at that percentile of its Poisson count; plus the charging time before leaving\n            for that energy; plus the daily-limit delay from the engine's own routine (its state is put back). The\n            percentile is chosen here; no source gives a margin. No repair time (the variant `repair=True` adds the\n            class's repair time once for every vehicle of the job: a description, not the registered rule).",
+  "percentile": 0.999,
+  "night_h": {
+   "packs as they are": 106.308,
+   "night of 300 h": 300.0
+  },
+  "shadow_limit_h": {
+   "MB_LTV": 150.0,
+   "MB_PR": 150.0,
+   "MB_LOGI": null
+  },
+  "cost": "censored mean delay of urgent cargo (PREREG7 section 14 item 3; column urgent_delay_cens_h); relative difference = mean of the paired differences (rule minus baseline) over the baseline's mean",
+  "statistics": "seeds 1 to 30, paired by seed; percentile bootstrap over seeds, 20000 resamples, generator seed 20261205 started anew for every statistic; upper bound = upper end of the two-sided 95 % interval, the 90 % interval beside it",
+  "columns": "refused_jobs, refused_dark, refused_charge (jobs the rule refused, by reason; a job\nrefused at two decision times counts twice), refused_items, refused_kg, refused_urgent_items (distinct items refused\nat least once), daylight_h_not_on_a_job (vehicles x daylight hours of the year, less the daylight hours of started\njobs x their vehicles), stranded_with_repair (strandings whose job had a repair), stranding_detail (one entry a\nstranding: start, classes, whether the job had a repair, hours by which the job overran its safe estimate before the\nnight was added, hours to the dark at the start, and whether the E65 rule would have refused the job at its start)."
+ },
+ "pins": {
+  "pin1": {
+   "what": "the baseline arm through this runner against E63's stored marketplace rows",
+   "runs": 90,
+   "values": 3870,
+   "pass": true,
+   "differences": 0
+  },
+  "pin2": {
+   "what": "the wrapper with the check off against the base rule, the rows of this runner",
+   "runs": 90,
+   "values": 4950,
+   "pass": true,
+   "differences": 0
+  },
+  "code": {
+   "run_e65.py": "b2782bdb06d0",
+   "safe_return.py": "8a29c7cbb904",
+   "run_e63.py": "4be63f16d68d",
+   "rules.py": "9697fa1d61f6",
+   "build_pack.py": "ec134a34481d",
+   "lunarsim": "384a2d0330957134"
+  },
+  "date": "2026-12-06 02:29"
+ },
+ "cells": {
+  "MB-1;base": {
+   "pack": "MB-1",
+   "arm": "base",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.668832466915534,
+    "hi": 20.42975630854183
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.668832466915534,
+    "hi": 20.42975630854183
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.806698094933389,
+    "lo": 0.752834879581203,
+    "hi": 0.8560709315874757
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.353089636436287,
+    "lo": 13.241259056800322,
+    "hi": 19.709766103335692
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1461.4273727328932,
+    "lo": 1381.066980861095,
+    "hi": 1531.4696192409954
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.160899426061455,
+    "lo": 43.03767414310945,
+    "hi": 49.67254871684895
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 21.366666666666667,
+    "lo": 19.833333333333332,
+    "hi": 23.066666666666666
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 14893.449478224062,
+    "lo": 14887.683995556556,
+    "hi": 14899.056014830256
+   }
+  },
+  "MB-1;sr": {
+   "pack": "MB-1",
+   "arm": "sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.668832466915534,
+    "hi": 20.42975630854183
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.668832466915534,
+    "hi": 20.42975630854183
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.806698094933389,
+    "lo": 0.752834879581203,
+    "hi": 0.8560709315874757
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.353089636436287,
+    "lo": 13.241259056800322,
+    "hi": 19.709766103335692
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1461.4273727328932,
+    "lo": 1381.066980861095,
+    "hi": 1531.4696192409954
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.160899426061455,
+    "lo": 43.03767414310945,
+    "hi": 49.67254871684895
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 21.366666666666667,
+    "lo": 19.833333333333332,
+    "hi": 23.066666666666666
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 14893.449478224062,
+    "lo": 14887.683995556556,
+    "hi": 14899.056014830256
+   }
+  },
+  "MB-1;sr_repair": {
+   "pack": "MB-1",
+   "arm": "sr_repair",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 15,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 20.200945574402738,
+    "lo": 15.977840571374564,
+    "hi": 24.825705446405927
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 20.200945574402738,
+    "lo": 15.977840571374564,
+    "hi": 24.825705446405927
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7741304066304066,
+    "lo": 0.7194321014633515,
+    "hi": 0.8252879227254227
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 21.159005347521823,
+    "lo": 17.025364216827853,
+    "hi": 25.45158729899183
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1442.1790723647398,
+    "lo": 1353.88978406257,
+    "hi": 1518.8414528724531
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 45.32452948705379,
+    "lo": 42.16034033047965,
+    "hi": 48.72148695171275
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 20.9,
+    "lo": 19.4,
+    "hi": 22.533333333333335
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.16666666666666666,
+    "lo": 0.03333333333333333,
+    "hi": 0.3
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 1.5333333333333334,
+    "lo": 0.6666666666666666,
+    "hi": 2.6333333333333333
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 1.5333333333333334,
+    "lo": 0.6666666666666666,
+    "hi": 2.6333333333333333
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 1.0666666666666667,
+    "lo": 0.5666666666666667,
+    "hi": 1.6333333333333333
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 48.69670983974966,
+    "lo": 20.94893954186416,
+    "hi": 83.28155773169179
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.4666666666666667,
+    "lo": 0.2,
+    "hi": 0.7333333333333333
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 14895.09238682362,
+    "lo": 14889.226314275846,
+    "hi": 14900.876022730954
+   }
+  },
+  "MB-1;inhouse": {
+   "pack": "MB-1",
+   "arm": "inhouse",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1,
+    16
+   ],
+   "strandings": 2,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 21.146194649949436,
+    "lo": 17.42511998244222,
+    "hi": 25.29555631163038
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 21.146194649949436,
+    "lo": 17.42511998244222,
+    "hi": 25.29555631163038
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7017536738860267,
+    "lo": 0.6367777779818221,
+    "hi": 0.7613484536297037
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 20.93598844018252,
+    "lo": 17.772288391379725,
+    "hi": 24.516301621007052
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1409.3891230742604,
+    "lo": 1327.0233605957794,
+    "hi": 1486.4928885056693
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.01436333333335,
+    "lo": 42.57982008333334,
+    "hi": 49.66038916666668
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 23.633333333333333,
+    "lo": 21.9,
+    "hi": 25.466666666666665
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.2
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 14893.111381851746,
+    "lo": 14886.738961533541,
+    "hi": 14899.061930369862
+   }
+  },
+  "MB-1;inhouse_sr": {
+   "pack": "MB-1",
+   "arm": "inhouse_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 1,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 21.146194649949436,
+    "lo": 17.42511998244222,
+    "hi": 25.29555631163038
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 21.146194649949436,
+    "lo": 17.42511998244222,
+    "hi": 25.29555631163038
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7017536738860267,
+    "lo": 0.6367777779818221,
+    "hi": 0.7613484536297037
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 20.936122663313267,
+    "lo": 17.7724192589322,
+    "hi": 24.516301621007052
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1409.3891230742604,
+    "lo": 1327.0233605957794,
+    "hi": 1486.4928885056693
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.007143333333346,
+    "lo": 42.575201,
+    "hi": 49.65261233333333
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 23.633333333333333,
+    "lo": 21.9,
+    "hi": 25.466666666666665
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.2
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.3
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.3
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 1.6158883327791898,
+    "lo": 0.0,
+    "hi": 4.847664998337569
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 14893.120345753681,
+    "lo": 14886.745203862736,
+    "hi": 14899.064137723894
+   }
+  },
+  "MB-1;nonight": {
+   "pack": "MB-1",
+   "arm": "nonight",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1,
+    16,
+    28
+   ],
+   "strandings": 4,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 16.32934503144311,
+    "lo": 12.666408832560462,
+    "hi": 20.418363784398053
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 16.32934503144311,
+    "lo": 12.666408832560462,
+    "hi": 20.418363784398053
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.806698094933389,
+    "lo": 0.752834879581203,
+    "hi": 0.8560709315874757
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.32996200806856,
+    "lo": 13.22974052448084,
+    "hi": 19.683957490954686
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1461.4273727328932,
+    "lo": 1381.066980861095,
+    "hi": 1531.4696192409954
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.311937289884064,
+    "lo": 43.13725450234183,
+    "hi": 49.86543415915773
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 21.433333333333334,
+    "lo": 19.9,
+    "hi": 23.166666666666668
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.0,
+    "hi": 0.3
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 14893.360070411958,
+    "lo": 14887.597967908165,
+    "hi": 14898.972233399147
+   }
+  },
+  "MB-1;nonight_sr": {
+   "pack": "MB-1",
+   "arm": "nonight_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 3,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.668832466915534,
+    "hi": 20.42975630854183
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.668832466915534,
+    "hi": 20.42975630854183
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.806698094933389,
+    "lo": 0.752834879581203,
+    "hi": 0.8560709315874757
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.353089636436287,
+    "lo": 13.241259056800322,
+    "hi": 19.709766103335692
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1461.4273727328932,
+    "lo": 1381.066980861095,
+    "hi": 1531.4696192409954
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.160899426061455,
+    "lo": 43.03767414310945,
+    "hi": 49.67254871684895
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 21.366666666666667,
+    "lo": 19.833333333333332,
+    "hi": 23.066666666666666
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.16666666666666666,
+    "lo": 0.0,
+    "hi": 0.4
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.16666666666666666,
+    "lo": 0.0,
+    "hi": 0.4
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.23333333333333334
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 3.976573604919118,
+    "lo": 0.0,
+    "hi": 8.824238603256687
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 14893.449478224062,
+    "lo": 14887.683995556556,
+    "hi": 14899.056014830256
+   }
+  },
+  "MB-1;n300_base": {
+   "pack": "MB-1",
+   "arm": "n300_base",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 70.41154287627754,
+    "lo": 58.70029673718035,
+    "hi": 81.94087108069691
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 70.41154287627754,
+    "lo": 58.70029673718035,
+    "hi": 81.94087108069691
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.5578497428497429,
+    "lo": 0.5007309264809265,
+    "hi": 0.6152815205627705
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 75.19596482700192,
+    "lo": 65.29633003345221,
+    "hi": 85.5321440291441
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1460.0042952990132,
+    "lo": 1390.2073133112963,
+    "hi": 1525.3669783096004
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 38.87969903128774,
+    "lo": 35.56727721140761,
+    "hi": 42.48594305610964
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 18.633333333333333,
+    "lo": 16.966666666666665,
+    "hi": 20.40083333333326
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.03333333333333333,
+    "hi": 0.26666666666666666
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 10247.933814664944,
+    "lo": 10242.393653658179,
+    "hi": 10253.61979995763
+   }
+  },
+  "MB-1;n300_sr": {
+   "pack": "MB-1",
+   "arm": "n300_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 2,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 71.77961448843182,
+    "lo": 59.917859270760104,
+    "hi": 83.48660345255449
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 71.77961448843182,
+    "lo": 59.917859270760104,
+    "hi": 83.48660345255449
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.5557664095164095,
+    "lo": 0.4986059588559588,
+    "hi": 0.6132005182317681
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 76.09484264818408,
+    "lo": 66.1625411245534,
+    "hi": 86.41255872036486
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 1460.0042952990132,
+    "lo": 1390.2073133112963,
+    "hi": 1525.3669783096004
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 38.883599031287744,
+    "lo": 35.56986824829648,
+    "hi": 42.493374418240464
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 18.6,
+    "lo": 16.933333333333334,
+    "hi": 20.366666666666667
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.03333333333333333,
+    "hi": 0.26666666666666666
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.26666666666666666
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 9.482093590390711,
+    "lo": 0.0,
+    "hi": 26.27362907230734
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 10247.91226938149,
+    "lo": 10242.366761836456,
+    "hi": 10253.602330192794
+   }
+  },
+  "MB-2;base": {
+   "pack": "MB-2",
+   "arm": "base",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.838809106624966,
+    "lo": 9.297397862297496,
+    "hi": 18.88998369128402
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.838809106624966,
+    "lo": 9.297397862297496,
+    "hi": 18.88998369128402
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8336351611351611,
+    "lo": 0.7678818843193844,
+    "hi": 0.8936289682539682
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 14.110725341408829,
+    "lo": 10.353496219854572,
+    "hi": 18.07705835195608
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 17185.610438665448,
+    "lo": 16634.58677691779,
+    "hi": 17721.259585525106
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 53.52981107222766,
+    "lo": 49.21935222251947,
+    "hi": 58.03559480402927
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 23.266666666666666,
+    "lo": 22.1,
+    "hi": 24.5
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.06666666666666667,
+    "hi": 0.43333333333333335
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 44851.61239634228,
+    "lo": 44845.363946961166,
+    "hi": 44857.40642075389
+   }
+  },
+  "MB-2;sr": {
+   "pack": "MB-2",
+   "arm": "sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 6,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 14.085854837357951,
+    "lo": 9.614798042981255,
+    "hi": 19.09383984253051
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 14.085854837357951,
+    "lo": 9.614798042981255,
+    "hi": 19.09383984253051
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.831412938912939,
+    "lo": 0.7664439333814334,
+    "hi": 0.8911029641654641
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 14.641885615491825,
+    "lo": 10.722414400929612,
+    "hi": 18.854875903022833
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 17185.610438665448,
+    "lo": 16634.58677691779,
+    "hi": 17721.259585525106
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 53.02848131129158,
+    "lo": 48.908082144991205,
+    "hi": 57.28203119555995
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 23.233333333333334,
+    "lo": 22.066666666666666,
+    "hi": 24.433333333333334
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.06666666666666667,
+    "hi": 0.43333333333333335
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.06666666666666667,
+    "hi": 0.43333333333333335
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.03333333333333333,
+    "hi": 0.26666666666666666
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.26666666666666666
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 124.54305135757325,
+    "lo": 17.83683337830587,
+    "hi": 268.97786231877996
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 44851.53816320448,
+    "lo": 44845.3070678116,
+    "hi": 44857.346275775046
+   }
+  },
+  "MB-2;sr_repair": {
+   "pack": "MB-2",
+   "arm": "sr_repair",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 18,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 21.129665170369197,
+    "lo": 15.049723663763526,
+    "hi": 28.371267718246084
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 21.129665170369197,
+    "lo": 15.049723663763526,
+    "hi": 28.371267718246084
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7788905538905538,
+    "lo": 0.7081115435490435,
+    "hi": 0.8420955387205386
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 21.073042070872553,
+    "lo": 15.440549184948315,
+    "hi": 27.68646991987009
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 17185.610438665448,
+    "lo": 16634.58677691779,
+    "hi": 17721.259585525106
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 52.30806506247052,
+    "lo": 48.38538797804174,
+    "hi": 56.42112370553171
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 22.866666666666667,
+    "lo": 21.833333333333332,
+    "hi": 23.966666666666665
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 3.8333333333333335,
+    "lo": 1.5,
+    "hi": 6.734166666666594
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 3.433333333333333,
+    "lo": 1.4,
+    "hi": 5.933333333333334
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.4,
+    "lo": 0.0,
+    "hi": 1.0666666666666667
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 1.6333333333333333,
+    "lo": 0.8666666666666667,
+    "hi": 2.566666666666667
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 1097.8652000167017,
+    "lo": 554.0454032789638,
+    "hi": 1748.4639261085185
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.7,
+    "lo": 0.36666666666666664,
+    "hi": 1.0666666666666667
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 44852.43978439358,
+    "lo": 44846.85062936153,
+    "hi": 44857.7820129286
+   }
+  },
+  "MB-2;inhouse": {
+   "pack": "MB-2",
+   "arm": "inhouse",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    13,
+    14,
+    16,
+    26
+   ],
+   "strandings": 4,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 18.801983033937855,
+    "lo": 13.8464117381626,
+    "hi": 24.34398500556102
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 18.801983033937855,
+    "lo": 13.8464117381626,
+    "hi": 24.34398500556102
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7594390331890332,
+    "lo": 0.6933515061327561,
+    "hi": 0.8203957281144781
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 17.779189992345707,
+    "lo": 13.818942561186184,
+    "hi": 21.88828071258631
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 17076.716664461135,
+    "lo": 16594.357549300865,
+    "hi": 17563.086876582933
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 55.18527666666667,
+    "lo": 49.39457233333332,
+    "hi": 61.49318758333332
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 24.3,
+    "lo": 22.9,
+    "hi": 25.866666666666667
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.03333333333333333,
+    "hi": 0.26666666666666666
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 44844.62442506597,
+    "lo": 44838.04757105107,
+    "hi": 44850.68605146447
+   }
+  },
+  "MB-2;inhouse_sr": {
+   "pack": "MB-2",
+   "arm": "inhouse_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 9,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 19.576843244839086,
+    "lo": 14.364719993423053,
+    "hi": 25.49784979810272
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 19.576843244839086,
+    "lo": 14.364719993423053,
+    "hi": 25.49784979810272
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7511056998557,
+    "lo": 0.6855393217893219,
+    "hi": 0.8122173671236171
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 18.872499407260623,
+    "lo": 14.484911712096007,
+    "hi": 23.544278994314308
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 16988.734589807722,
+    "lo": 16495.19970717736,
+    "hi": 17489.576041560544
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.999393824079538,
+    "lo": 0.998181472238614,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 54.55830666666667,
+    "lo": 48.86805766666666,
+    "hi": 60.72237541666665
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 24.166666666666668,
+    "lo": 22.766666666666666,
+    "hi": 25.766666666666666
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 2.3,
+    "lo": 0.3,
+    "hi": 5.633333333333334
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.36666666666666664,
+    "lo": 0.06666666666666667,
+    "hi": 0.7333333333333333
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 1.9333333333333333,
+    "lo": 0.06666666666666667,
+    "hi": 5.1
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.4666666666666667,
+    "lo": 0.2,
+    "hi": 0.8
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 230.62906184922798,
+    "lo": 78.63689253176007,
+    "hi": 419.45695033142255
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.03333333333333333,
+    "hi": 0.26666666666666666
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 44845.06564720035,
+    "lo": 44838.55108533043,
+    "hi": 44851.12580532136
+   }
+  },
+  "MB-2;nonight": {
+   "pack": "MB-2",
+   "arm": "nonight",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1,
+    26
+   ],
+   "strandings": 2,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.916366322236119,
+    "lo": 9.313750366283777,
+    "hi": 19.084177281319867
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.916366322236119,
+    "lo": 9.313750366283777,
+    "hi": 19.084177281319867
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8336351611351611,
+    "lo": 0.7678818843193844,
+    "hi": 0.8936289682539682
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 14.174927370103442,
+    "lo": 10.37141504052938,
+    "hi": 18.2173442309963
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 17185.610438665448,
+    "lo": 16634.58677691779,
+    "hi": 17721.259585525106
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 53.542014405561,
+    "lo": 49.22538228174211,
+    "hi": 58.06224484523961
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 23.333333333333332,
+    "lo": 22.1,
+    "hi": 24.6
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.06666666666666667,
+    "hi": 0.43333333333333335
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 44851.62638083518,
+    "lo": 44845.40234774113,
+    "hi": 44857.40642075389
+   }
+  },
+  "MB-2;nonight_sr": {
+   "pack": "MB-2",
+   "arm": "nonight_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 6,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 14.085854837357951,
+    "lo": 9.614798042981255,
+    "hi": 19.09383984253051
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 14.085854837357951,
+    "lo": 9.614798042981255,
+    "hi": 19.09383984253051
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.831412938912939,
+    "lo": 0.7664439333814334,
+    "hi": 0.8911029641654641
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 14.641885615491825,
+    "lo": 10.722414400929612,
+    "hi": 18.854875903022833
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 17185.610438665448,
+    "lo": 16634.58677691779,
+    "hi": 17721.259585525106
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 53.02848131129158,
+    "lo": 48.908082144991205,
+    "hi": 57.28203119555995
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 23.233333333333334,
+    "lo": 22.066666666666666,
+    "hi": 24.433333333333334
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.06666666666666667,
+    "hi": 0.43333333333333335
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.3,
+    "lo": 0.1,
+    "hi": 0.5666666666666667
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.03333333333333333,
+    "hi": 0.43333333333333335
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.26666666666666666
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.06666666666666667,
+    "hi": 0.43333333333333335
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 128.6387306925691,
+    "lo": 21.910534613428535,
+    "hi": 273.25415476249145
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 44851.53816320448,
+    "lo": 44845.3070678116,
+    "hi": 44857.346275775046
+   }
+  },
+  "MB-2;n300_base": {
+   "pack": "MB-2",
+   "arm": "n300_base",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 77.09970736629958,
+    "lo": 63.88640561017603,
+    "hi": 91.1676992016975
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 77.09970736629958,
+    "lo": 63.88640561017603,
+    "hi": 91.1676992016975
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.5254425204425204,
+    "lo": 0.45215431096681097,
+    "hi": 0.595893849206349
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 72.72813460917918,
+    "lo": 62.15298196825633,
+    "hi": 83.8572865690064
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 16873.13815438099,
+    "lo": 16177.813172914191,
+    "hi": 17497.278583367326
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.566158530685776,
+    "lo": 43.0372116262429,
+    "hi": 50.21859118613827
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 20.566666666666666,
+    "lo": 19.533333333333335,
+    "hi": 21.6
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 30907.102265439393,
+    "lo": 30901.458424607154,
+    "hi": 30912.351901158705
+   }
+  },
+  "MB-2;n300_sr": {
+   "pack": "MB-2",
+   "arm": "n300_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 3,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 77.14409363599563,
+    "lo": 63.94156872182972,
+    "hi": 91.22420037051133
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 77.14409363599563,
+    "lo": 63.94156872182972,
+    "hi": 91.22420037051133
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.5254425204425204,
+    "lo": 0.45215431096681097,
+    "hi": 0.595893849206349
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 72.7879615077565,
+    "lo": 62.20900465744217,
+    "hi": 83.91833520909144
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 16873.13815438099,
+    "lo": 16177.813172914191,
+    "hi": 17497.278583367326
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.64716324600428,
+    "lo": 43.201189682213084,
+    "hi": 50.18229561861638
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 20.5,
+    "lo": 19.5,
+    "hi": 21.5
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.5,
+    "lo": 0.0,
+    "hi": 1.2333333333333334
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.5,
+    "lo": 0.0,
+    "hi": 1.2333333333333334
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.0,
+    "hi": 0.3
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 49.861452296479456,
+    "lo": 0.0,
+    "hi": 115.89445974564802
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 30906.91193746428,
+    "lo": 30901.277624261933,
+    "hi": 30912.18518738465
+   }
+  },
+  "MB-3;base": {
+   "pack": "MB-3",
+   "arm": "base",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    26
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 15.287070346471433,
+    "lo": 11.388035863225952,
+    "hi": 19.33570801545535
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 15.287070346471433,
+    "lo": 11.388035863225952,
+    "hi": 19.33570801545535
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8190376290376291,
+    "lo": 0.757854215229215,
+    "hi": 0.8769182807932807
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.35101447137664,
+    "lo": 12.852762134792464,
+    "hi": 20.217085324598973
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 41905.32916674672,
+    "lo": 40616.57827000104,
+    "hi": 43078.13108613112
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 86.962034424608,
+    "lo": 82.15010892748019,
+    "hi": 91.61798694839804
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 35.5,
+    "lo": 34.06666666666667,
+    "hi": 36.96666666666667
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 29839.08610512751,
+    "lo": 29831.80015085087,
+    "hi": 29845.45431046818
+   }
+  },
+  "MB-3;sr": {
+   "pack": "MB-3",
+   "arm": "sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    26
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 3,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 15.259044495797534,
+    "lo": 11.35607765533589,
+    "hi": 19.320732850649552
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 15.259044495797534,
+    "lo": 11.35607765533589,
+    "hi": 19.320732850649552
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8197702297702298,
+    "lo": 0.7588866688866688,
+    "hi": 0.8774808386058385
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.710698089289036,
+    "lo": 13.246124309750558,
+    "hi": 20.57561433985296
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 42610.91473639233,
+    "lo": 41619.62777775748,
+    "hi": 43535.89418793032
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 89.02274054211134,
+    "lo": 83.77452503376594,
+    "hi": 94.4436583406552
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 36.0,
+    "lo": 34.43333333333333,
+    "hi": 37.666666666666664
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.23333333333333334
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.23333333333333334
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.23333333333333334
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 70.03852887793818,
+    "lo": 0.0,
+    "hi": 189.45942628841914
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 29837.247899429865,
+    "lo": 29830.292848333782,
+    "hi": 29843.44067442883
+   }
+  },
+  "MB-3;sr_repair": {
+   "pack": "MB-3",
+   "arm": "sr_repair",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 18,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 23.09611774968613,
+    "lo": 17.590131082483897,
+    "hi": 30.14196768276261
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 23.09611774968613,
+    "lo": 17.590131082483897,
+    "hi": 30.14196768276261
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7632098919598922,
+    "lo": 0.693950552919303,
+    "hi": 0.8225308614996116
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 22.932748290107366,
+    "lo": 17.780547244386806,
+    "hi": 29.273106785119143
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 42349.25127370961,
+    "lo": 41209.59126184135,
+    "hi": 43392.34328856899
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 86.44388115411924,
+    "lo": 81.31368764514029,
+    "hi": 91.94105052417196
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 35.2,
+    "lo": 33.53333333333333,
+    "hi": 37.0
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.1,
+    "hi": 0.4
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 4.266666666666667,
+    "lo": 2.1333333333333333,
+    "hi": 6.7
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 4.266666666666667,
+    "lo": 2.1333333333333333,
+    "hi": 6.7
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 2.0,
+    "lo": 1.1333333333333333,
+    "hi": 2.966666666666667
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 2313.9154836323005,
+    "lo": 1190.112367093825,
+    "hi": 3578.98149398772
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.7666666666666667,
+    "lo": 0.4,
+    "hi": 1.2
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 29836.457767388725,
+    "lo": 29828.173515311057,
+    "hi": 29843.742477153042
+   }
+  },
+  "MB-3;inhouse": {
+   "pack": "MB-3",
+   "arm": "inhouse",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    10,
+    26
+   ],
+   "strandings": 2,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 37.476167281884806,
+    "lo": 18.698726807797822,
+    "hi": 65.20074642878518
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 20.449166320049716,
+    "lo": 16.736265640760635,
+    "hi": 24.510697213460837
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7348140748140748,
+    "lo": 0.6759325986513488,
+    "hi": 0.7910172096422096
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 20.646892511049206,
+    "lo": 16.986439935697717,
+    "hi": 24.908655204234876
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 33795.84708183683,
+    "lo": 31306.809854752108,
+    "hi": 36248.42544563732
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.8313457256417901,
+    "lo": 0.7953862706980845,
+    "hi": 0.8677483214948973
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 79.44329666666665,
+    "lo": 73.02979733333332,
+    "hi": 86.03902866666664
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 34.2,
+    "lo": 31.933333333333334,
+    "hi": 36.4
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.26666666666666666,
+    "lo": 0.1,
+    "hi": 0.4666666666666667
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 29851.85729306842,
+    "lo": 29843.942853834233,
+    "hi": 29859.713767938338
+   }
+  },
+  "MB-3;inhouse_sr": {
+   "pack": "MB-3",
+   "arm": "inhouse_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    26
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 4,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 37.481801289409546,
+    "lo": 18.702171580389788,
+    "hi": 65.20581953447815
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 20.454800327574468,
+    "lo": 16.74352690902154,
+    "hi": 24.51716939640127
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7348140748140748,
+    "lo": 0.6759325986513488,
+    "hi": 0.7910172096422096
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 20.99565736051629,
+    "lo": 17.291652656190042,
+    "hi": 25.302365511607416
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 33795.84708183683,
+    "lo": 31306.809854752108,
+    "hi": 36248.42544563732
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.8313457256417901,
+    "lo": 0.7953862706980845,
+    "hi": 0.8677483214948973
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 79.39742333333332,
+    "lo": 72.98761033333334,
+    "hi": 85.9979000833333
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 34.2,
+    "lo": 31.933333333333334,
+    "hi": 36.4
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.26666666666666666,
+    "lo": 0.1,
+    "hi": 0.4666666666666667
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.03333333333333333,
+    "hi": 0.43333333333333335
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.03333333333333333,
+    "hi": 0.43333333333333335
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.13333333333333333,
+    "lo": 0.03333333333333333,
+    "hi": 0.26666666666666666
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 55.229329148284485,
+    "lo": 2.70353427802218,
+    "hi": 126.43237729096691
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 29851.870042490602,
+    "lo": 29843.942542411743,
+    "hi": 29859.726599318365
+   }
+  },
+  "MB-3;nonight": {
+   "pack": "MB-3",
+   "arm": "nonight",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    1,
+    7,
+    10,
+    16,
+    26
+   ],
+   "strandings": 5,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 15.247968629174299,
+    "lo": 11.349577787214558,
+    "hi": 19.286696770898175
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 15.247968629174299,
+    "lo": 11.349577787214558,
+    "hi": 19.286696770898175
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8190376290376291,
+    "lo": 0.757854215229215,
+    "hi": 0.8769182807932807
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.23420904967847,
+    "lo": 12.771518291523225,
+    "hi": 20.029485824295566
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 41905.32916674672,
+    "lo": 40616.57827000104,
+    "hi": 43078.13108613112
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 87.11056109127466,
+    "lo": 82.31882474744758,
+    "hi": 91.75700830482417
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 35.53333333333333,
+    "lo": 34.1,
+    "hi": 37.0
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.16666666666666666,
+    "lo": 0.03333333333333333,
+    "hi": 0.3
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 29838.9815265258,
+    "lo": 29831.70744177084,
+    "hi": 29845.33318536302
+   }
+  },
+  "MB-3;nonight_sr": {
+   "pack": "MB-3",
+   "arm": "nonight_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [
+    26
+   ],
+   "strandings": 1,
+   "strandings_with_a_repair": 1,
+   "seeds_in_which_a_job_was_refused": 6,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 15.259044495797534,
+    "lo": 11.35607765533589,
+    "hi": 19.320732850649552
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 15.259044495797534,
+    "lo": 11.35607765533589,
+    "hi": 19.320732850649552
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8197702297702298,
+    "lo": 0.7588866688866688,
+    "hi": 0.8774808386058385
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 16.710698089289036,
+    "lo": 13.246124309750558,
+    "hi": 20.57561433985296
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 42610.91473639233,
+    "lo": 41619.62777775748,
+    "hi": 43535.89418793032
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 89.02274054211134,
+    "lo": 83.77452503376594,
+    "hi": 94.4436583406552
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 36.0,
+    "lo": 34.43333333333333,
+    "hi": 37.666666666666664
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.2,
+    "lo": 0.06666666666666667,
+    "hi": 0.36666666666666664
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.03333333333333333,
+    "lo": 0.0,
+    "hi": 0.1
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.3333333333333333,
+    "lo": 0.1,
+    "hi": 0.6666666666666666
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.3333333333333333,
+    "lo": 0.1,
+    "hi": 0.6666666666666666
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.06666666666666667,
+    "hi": 0.43333333333333335
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 250.12656726249645,
+    "lo": 42.84731506887042,
+    "hi": 544.8301839427882
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 29837.247899429865,
+    "lo": 29830.292848333782,
+    "hi": 29843.44067442883
+   }
+  },
+  "MB-3;n300_base": {
+   "pack": "MB-3",
+   "arm": "n300_base",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 74.05133505778323,
+    "lo": 58.59402481654516,
+    "hi": 90.32089226158952
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 74.05133505778323,
+    "lo": 58.59402481654516,
+    "hi": 90.32089226158952
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.5318396880896881,
+    "lo": 0.45134724650349645,
+    "hi": 0.6120106733544232
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 74.70302356170895,
+    "lo": 62.50671467376982,
+    "hi": 87.15047694569299
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 41370.78909833737,
+    "lo": 40015.99580268234,
+    "hi": 42602.25802383751
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 77.82136472837094,
+    "lo": 72.5631518350267,
+    "hi": 83.10268903033439
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 32.2,
+    "lo": 30.666666666666668,
+    "hi": 33.733333333333334
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.1,
+    "hi": 0.4
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 20541.579836603123,
+    "lo": 20532.87818528519,
+    "hi": 20549.319803281283
+   }
+  },
+  "MB-3;n300_sr": {
+   "pack": "MB-3",
+   "arm": "n300_sr",
+   "n": 30,
+   "seeds_with_a_stranding": [],
+   "strandings": 0,
+   "strandings_with_a_repair": 0,
+   "seeds_in_which_a_job_was_refused": 0,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 74.05133505778323,
+    "lo": 58.59402481654516,
+    "hi": 90.32089226158952
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 74.05133505778323,
+    "lo": 58.59402481654516,
+    "hi": 90.32089226158952
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.5318396880896881,
+    "lo": 0.45134724650349645,
+    "hi": 0.6120106733544232
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 74.70302356170895,
+    "lo": 62.50671467376982,
+    "hi": 87.15047694569299
+   },
+   "delivered_kg": {
+    "n": 30,
+    "mean": 41370.78909833737,
+    "lo": 40015.99580268234,
+    "hi": 42602.25802383751
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 77.82136472837094,
+    "lo": 72.5631518350267,
+    "hi": 83.10268903033439
+   },
+   "jobs": {
+    "n": 30,
+    "mean": 32.2,
+    "lo": 30.666666666666668,
+    "hi": 33.733333333333334
+   },
+   "faults": {
+    "n": 30,
+    "mean": 0.23333333333333334,
+    "lo": 0.1,
+    "hi": 0.4
+   },
+   "night_strandings": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_jobs": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_dark": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_charge": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "refused_urgent_items": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 30,
+    "mean": 20541.579836603123,
+    "lo": 20532.87818528519,
+    "hi": 20549.319803281283
+   }
+  }
+ },
+ "pairs": {
+  "the registered pair": {
+   "MB-1": {
+    "rule_arm": "sr",
+    "baseline_arm": "base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 1
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 1,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 0,
+    "seeds_in_which_the_two_runs_differ": 0,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 16.33622792630931,
+     "b_mean": 16.33622792630931,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 16.353089636436287,
+     "b_mean": 16.353089636436287,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 1461.4273727328932,
+     "b_mean": 1461.4273727328932,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.806698094933389,
+     "b_mean": 0.806698094933389,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 46.160899426061455,
+     "b_mean": 46.160899426061455,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 14893.449478224062,
+     "b_mean": 14893.449478224062,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    }
+   },
+   "MB-2": {
+    "rule_arm": "sr",
+    "baseline_arm": "base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 1
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 1,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 6,
+    "seeds_in_which_the_two_runs_differ": 6,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 14.085854837357951,
+     "b_mean": 13.838809106624966,
+     "diff": 0.24704573073298386,
+     "lo": -0.009243769938511075,
+     "hi": 0.739605778548849,
+     "lo90": -0.005629419303813895,
+     "hi90": 0.7273701984067504,
+     "ratio": 0.017851661138581443,
+     "ratio_lo": -0.0006340419695298057,
+     "ratio_hi": 0.06615140241126574,
+     "ratio_lo90": -0.00039946083425260756,
+     "ratio_hi90": 0.05560085175243062
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 14.641885615491825,
+     "b_mean": 14.110725341408829,
+     "diff": 0.5311602740829969,
+     "lo": 0.11477739722524435,
+     "hi": 1.0510994043013078,
+     "lo90": 0.16145431274008118,
+     "hi90": 0.9572109762620122,
+     "ratio": 0.037642308331540766,
+     "ratio_lo": 0.008714776237908778,
+     "ratio_hi": 0.07302791093413499,
+     "ratio_lo90": 0.012358752699564136,
+     "ratio_hi90": 0.06635729042728754
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 17185.610438665448,
+     "b_mean": 17185.610438665448,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.831412938912939,
+     "b_mean": 0.8336351611351611,
+     "diff": -0.002222222222222222,
+     "lo": -0.006666666666666665,
+     "hi": 0.0,
+     "lo90": -0.006666666666666665,
+     "hi90": 0.0,
+     "ratio": -0.0026657011673982436,
+     "ratio_lo": -0.008176661928497725,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.007830241388114943,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 53.02848131129158,
+     "b_mean": 53.52981107222766,
+     "diff": -0.5013297609360836,
+     "lo": -1.1531350456175695,
+     "hi": -0.05132666666666665,
+     "lo90": -1.027740033239671,
+     "hi90": -0.08821333333333405,
+     "ratio": -0.009365431166189628,
+     "ratio_lo": -0.020740808696251584,
+     "ratio_hi": -0.0009795322944021003,
+     "ratio_lo90": -0.018603225309951954,
+     "ratio_hi90": -0.0017126830812201725
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 44851.53816320448,
+     "b_mean": 44851.61239634228,
+     "diff": -0.07423313778999727,
+     "lo": -0.6739043504945584,
+     "hi": 0.4340090025167835,
+     "lo90": -0.5219923610949384,
+     "hi90": 0.3263966467219385,
+     "ratio": -1.6550829239764655e-06,
+     "ratio_lo": -1.5025318220921926e-05,
+     "ratio_hi": 9.676685238571316e-06,
+     "ratio_lo90": -1.1637582823913511e-05,
+     "ratio_hi90": 7.277519264973553e-06
+    }
+   },
+   "MB-3": {
+    "rule_arm": "sr",
+    "baseline_arm": "base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     26
+    ],
+    "rule_strandings_in_those_seeds": {
+     "26": 1
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 1,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 3,
+    "seeds_in_which_the_two_runs_differ": 3,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 15.259044495797534,
+     "b_mean": 15.287070346471433,
+     "diff": -0.028025850673898362,
+     "lo": -0.07683355577597964,
+     "hi": 2.2416212953742707e-05,
+     "lo90": -0.06954472710435672,
+     "hi90": 1.1208106476871353e-05,
+     "ratio": -0.0018333042262978333,
+     "ratio_lo": -0.005278396518132064,
+     "ratio_hi": 1.4889481755898128e-06,
+     "ratio_lo90": -0.004543257808245908,
+     "ratio_hi90": 7.907455992385044e-07
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 16.710698089289036,
+     "b_mean": 16.35101447137664,
+     "diff": 0.35968361791239783,
+     "lo": -0.0475373806871436,
+     "hi": 0.9977766129827995,
+     "lo90": -0.0237686903435718,
+     "hi90": 0.871947547609905,
+     "ratio": 0.02199763314637413,
+     "ratio_lo": -0.0028050607289304345,
+     "ratio_hi": 0.06479717901025746,
+     "ratio_lo90": -0.0015701609294566938,
+     "ratio_hi90": 0.056338999967994075
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 42610.91473639233,
+     "b_mean": 41905.32916674672,
+     "diff": 705.5855696456088,
+     "lo": 0.0,
+     "hi": 1875.1223828449058,
+     "lo90": 0.0,
+     "hi90": 1633.4880567529851,
+     "ratio": 0.016837609527847703,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0457700788913183,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.03994088212710419
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.8197702297702298,
+     "b_mean": 0.8190376290376291,
+     "diff": 0.0007326007326007337,
+     "lo": 0.0,
+     "hi": 0.0021978021978022013,
+     "lo90": 0.0,
+     "hi90": 0.0021978021978022013,
+     "ratio": 0.0008944652927137683,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0028289206194099044,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.002702522621292256
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 89.02274054211134,
+     "b_mean": 86.962034424608,
+     "diff": 2.0607061175033308,
+     "lo": 0.0,
+     "hi": 5.773618881473694,
+     "lo90": 0.0725814021848161,
+     "hi90": 5.437700812622211,
+     "ratio": 0.02369661808326099,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.06829654142371182,
+     "ratio_lo90": 0.0008045932417703197,
+     "ratio_hi90": 0.06286679398058637
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 29837.247899429865,
+     "b_mean": 29839.08610512751,
+     "diff": -1.8382056976466024,
+     "lo": -5.098299219338999,
+     "hi": 0.03757391712909642,
+     "lo90": -4.60683351148,
+     "hi90": 0.01878695856454821,
+     "ratio": -6.160395432924226e-05,
+     "ratio_lo": -0.00017083709208670433,
+     "ratio_hi": 1.2592546970554498e-06,
+     "ratio_lo90": -0.000154376083498849,
+     "ratio_hi90": 6.296801932265931e-07
+    }
+   }
+  },
+  "with one repair time a vehicle": {
+   "MB-1": {
+    "rule_arm": "sr_repair",
+    "baseline_arm": "base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 0
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 1,
+    "rule_strandings": 0,
+    "seeds_in_which_the_rule_refused_a_job": 15,
+    "seeds_in_which_the_two_runs_differ": 15,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 20.200945574402738,
+     "b_mean": 16.33622792630931,
+     "diff": 3.8647176480934253,
+     "lo": 1.3628678632986042,
+     "hi": 6.711204542946892,
+     "lo90": 1.7036439762703195,
+     "hi90": 6.211359882327903,
+     "ratio": 0.23657344066982203,
+     "ratio_lo": 0.0804763435817622,
+     "ratio_hi": 0.4508878771289884,
+     "ratio_lo90": 0.10047555054871737,
+     "ratio_hi90": 0.4089585385351025
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 21.159005347521823,
+     "b_mean": 16.353089636436287,
+     "diff": 4.805915711085529,
+     "lo": 2.1918507784040973,
+     "hi": 7.6521046589050155,
+     "lo90": 2.5806520330947014,
+     "hi90": 7.150786690435051,
+     "ratio": 0.29388426394835365,
+     "ratio_lo": 0.13132793130540046,
+     "ratio_hi": 0.48919368506422517,
+     "ratio_lo90": 0.1543583805237116,
+     "ratio_hi90": 0.45680380343459953
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 1442.1790723647398,
+     "b_mean": 1461.4273727328932,
+     "diff": -19.248300368152968,
+     "lo": -99.62608573626116,
+     "hi": 50.63505354080122,
+     "lo90": -84.80299042501454,
+     "hi90": 38.88302471917668,
+     "ratio": -0.013170890820361691,
+     "ratio_lo": -0.06667663939444347,
+     "ratio_hi": 0.03517134617768194,
+     "ratio_lo90": -0.05723942535662652,
+     "ratio_hi90": 0.027126565083623072
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.7741304066304066,
+     "b_mean": 0.806698094933389,
+     "diff": -0.03256768830298243,
+     "lo": -0.056057008215096474,
+     "hi": -0.011696416600828385,
+     "lo90": -0.0519487897723192,
+     "hi90": -0.014599301297830708,
+     "ratio": -0.040371594413733704,
+     "ratio_lo": -0.06881265356436596,
+     "ratio_hi": -0.014534296758287135,
+     "ratio_lo90": -0.06404517560606665,
+     "ratio_hi90": -0.01811326862175841
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 45.32452948705379,
+     "b_mean": 46.160899426061455,
+     "diff": -0.836369939007665,
+     "lo": -2.639527788605113,
+     "hi": 1.0217493352122657,
+     "lo90": -2.3454382376537786,
+     "hi90": 0.7120573333333331,
+     "ratio": -0.018118579780866843,
+     "ratio_lo": -0.056260291637151835,
+     "ratio_hi": 0.022620152636794448,
+     "ratio_lo90": -0.050064266047243684,
+     "ratio_hi90": 0.015705189323405876
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 14895.09238682362,
+     "b_mean": 14893.449478224062,
+     "diff": 1.6429085995600567,
+     "lo": -2.1580393114721677,
+     "hi": 6.174327654031105,
+     "lo90": -1.6025114411825812,
+     "hi90": 5.36818990426611,
+     "ratio": 0.00011031081832064347,
+     "ratio_lo": -0.00014491375271323092,
+     "ratio_hi": 0.00041456957582672896,
+     "ratio_lo90": -0.00010757790492638879,
+     "ratio_hi90": 0.00036055568778642924
+    }
+   },
+   "MB-2": {
+    "rule_arm": "sr_repair",
+    "baseline_arm": "base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 0
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 1,
+    "rule_strandings": 0,
+    "seeds_in_which_the_rule_refused_a_job": 18,
+    "seeds_in_which_the_two_runs_differ": 18,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 21.129665170369197,
+     "b_mean": 13.838809106624966,
+     "diff": 7.290856063744231,
+     "lo": 3.6892738953098423,
+     "hi": 11.234085222391771,
+     "lo90": 4.200641572117805,
+     "hi90": 10.519145732914508,
+     "ratio": 0.5268412915858436,
+     "ratio_lo": 0.26343954826338284,
+     "ratio_hi": 0.9062867185116307,
+     "ratio_lo90": 0.2997521418767651,
+     "ratio_hi90": 0.8281459799622587
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 21.073042070872553,
+     "b_mean": 14.110725341408829,
+     "diff": 6.962316729463723,
+     "lo": 3.7885119455914587,
+     "hi": 10.760979377019094,
+     "lo90": 4.205722609876866,
+     "hi90": 10.053218017696414,
+     "ratio": 0.4934060128739348,
+     "ratio_lo": 0.2761283833952081,
+     "ratio_hi": 0.7449952636474939,
+     "ratio_lo90": 0.30643672646329934,
+     "ratio_hi90": 0.6998903666541605
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 17185.610438665448,
+     "b_mean": 17185.610438665448,
+     "diff": -6.063298011819522e-14,
+     "lo": -3.637978807091713e-13,
+     "hi": 1.8189894035458566e-13,
+     "lo90": -3.0316490059097606e-13,
+     "hi90": 1.2126596023639043e-13,
+     "ratio": -3.52812490045618e-18,
+     "ratio_lo": -2.1173242743936295e-17,
+     "ratio_hi": 1.0591141445315687e-17,
+     "ratio_lo90": -1.767639622188753e-17,
+     "ratio_hi90": 7.166017861198157e-18
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": -7.401486830834377e-18,
+     "lo": -2.2204460492503132e-17,
+     "hi": 0.0,
+     "lo90": -2.2204460492503132e-17,
+     "hi90": 0.0,
+     "ratio": -7.401486830834377e-18,
+     "ratio_lo": -2.2204460492503132e-17,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -2.2204460492503132e-17,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.7788905538905538,
+     "b_mean": 0.8336351611351611,
+     "diff": -0.05474460724460723,
+     "lo": -0.08385505698005698,
+     "hi": -0.027777777777777773,
+     "lo90": -0.07887708587708586,
+     "hi90": -0.03179487179487179,
+     "ratio": -0.06566974354831853,
+     "ratio_lo": -0.10130318776774414,
+     "ratio_hi": -0.03353093231600154,
+     "ratio_lo90": -0.09489001726145047,
+     "ratio_hi90": -0.03818605576696995
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 52.30806506247052,
+     "b_mean": 53.52981107222766,
+     "diff": -1.221746009757148,
+     "lo": -2.6802391649887785,
+     "hi": -0.03830646962240476,
+     "lo90": -2.405320604531786,
+     "hi90": -0.20367902062261353,
+     "ratio": -0.022823656300760126,
+     "ratio_lo": -0.048315241855286795,
+     "ratio_hi": -0.0007242407762058129,
+     "ratio_lo90": -0.04364731965007907,
+     "ratio_hi90": -0.003908304330709417
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 44852.43978439358,
+     "b_mean": 44851.61239634228,
+     "diff": 0.827388051317151,
+     "lo": -0.861949514110717,
+     "hi": 3.266313497082883,
+     "lo90": -0.6578264456116206,
+     "hi90": 2.8122872739287286,
+     "ratio": 1.8447230926855727e-05,
+     "ratio_lo": -1.921765018167302e-05,
+     "ratio_hi": 7.282916955779678e-05,
+     "ratio_lo90": -1.466542851011331e-05,
+     "ratio_hi90": 6.270466078825535e-05
+    }
+   },
+   "MB-3": {
+    "rule_arm": "sr_repair",
+    "baseline_arm": "base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     26
+    ],
+    "rule_strandings_in_those_seeds": {
+     "26": 0
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 1,
+    "rule_strandings": 0,
+    "seeds_in_which_the_rule_refused_a_job": 18,
+    "seeds_in_which_the_two_runs_differ": 18,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 23.09611774968613,
+     "b_mean": 15.287070346471433,
+     "diff": 7.809047403214694,
+     "lo": 3.217040870632153,
+     "hi": 13.245283269477852,
+     "lo90": 3.799402655923294,
+     "hi90": 12.230901926535905,
+     "ratio": 0.5108269423916912,
+     "ratio_lo": 0.19639137235777912,
+     "ratio_hi": 0.9412703969496679,
+     "ratio_lo90": 0.2382239414129098,
+     "ratio_hi90": 0.8534908878143713
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 22.932748290107366,
+     "b_mean": 16.35101447137664,
+     "diff": 6.581733818730725,
+     "lo": 2.9884906123056805,
+     "hi": 10.58376628903917,
+     "lo90": 3.489378330063422,
+     "hi90": 9.902308986898845,
+     "ratio": 0.40252755144045743,
+     "ratio_lo": 0.18194830985055235,
+     "ratio_hi": 0.6535607819475975,
+     "ratio_lo90": 0.21337738989335459,
+     "ratio_hi90": 0.6100926347509448
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 42349.25127370961,
+     "b_mean": 41905.32916674672,
+     "diff": 443.922106962888,
+     "lo": -543.3560619562413,
+     "hi": 1652.805465383138,
+     "lo90": -523.3269253654411,
+     "hi90": 1411.1711392912177,
+     "ratio": 0.010593452331479477,
+     "ratio_lo": -0.012713692399091014,
+     "ratio_hi": 0.04032276437108247,
+     "ratio_lo90": -0.012116411054763528,
+     "ratio_hi90": 0.03436906135150382
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": -3.7007434154171884e-18,
+     "lo": -1.1102230246251566e-17,
+     "hi": 0.0,
+     "lo90": -1.1102230246251566e-17,
+     "hi90": 0.0,
+     "ratio": -3.7007434154171884e-18,
+     "ratio_lo": -1.1102230246251566e-17,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -1.1102230246251566e-17,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.7632098919598922,
+     "b_mean": 0.8190376290376291,
+     "diff": -0.0558277370777371,
+     "lo": -0.09721848521848521,
+     "hi": -0.018674778924778937,
+     "lo90": -0.08951493413993412,
+     "hi90": -0.02420446451696452,
+     "ratio": -0.06816260339996198,
+     "ratio_lo": -0.11779043387431909,
+     "ratio_hi": -0.02315524048123044,
+     "ratio_lo90": -0.10886631066669566,
+     "ratio_hi90": -0.02986588410485341
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 86.44388115411924,
+     "b_mean": 86.962034424608,
+     "diff": -0.5181532704887601,
+     "lo": -3.9075777119414683,
+     "hi": 4.063927504556545,
+     "lo90": -3.4675334564387508,
+     "hi90": 3.1811483121171076,
+     "ratio": -0.0059583848735504765,
+     "ratio_lo": -0.04401473071934799,
+     "ratio_hi": 0.04739570004785984,
+     "ratio_lo90": -0.03934921892094236,
+     "ratio_hi90": 0.03698558210230588
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 29836.457767388725,
+     "b_mean": 29839.08610512751,
+     "diff": -2.6283377387839817,
+     "lo": -6.901481937076218,
+     "hi": 0.8773360595361311,
+     "lo90": -6.139899749096348,
+     "hi90": 0.3892386673020094,
+     "ratio": -8.808372111411051e-05,
+     "ratio_lo": -0.0002312477797983903,
+     "ratio_hi": 2.9403421942651852e-05,
+     "ratio_lo90": -0.00020577472100443897,
+     "ratio_hi90": 1.3042317940295087e-05
+    }
+   }
+  },
+  "in-house fleets": {
+   "MB-1": {
+    "rule_arm": "inhouse_sr",
+    "baseline_arm": "inhouse",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1,
+     16
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 1,
+     "16": 0
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 2,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 1,
+    "seeds_in_which_the_two_runs_differ": 1,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 21.146194649949436,
+     "b_mean": 21.146194649949436,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 20.936122663313267,
+     "b_mean": 20.93598844018252,
+     "diff": 0.00013422313074720193,
+     "lo": 0.0,
+     "hi": 0.0004026693922416058,
+     "lo90": 0.0,
+     "hi90": 0.0004026693922416058,
+     "ratio": 6.4111198346664625e-06,
+     "ratio_lo": 0.0,
+     "ratio_hi": 2.115983360062173e-05,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 1.9287654048422867e-05
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 1409.3891230742604,
+     "b_mean": 1409.3891230742604,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.7017536738860267,
+     "b_mean": 0.7017536738860267,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 46.007143333333346,
+     "b_mean": 46.01436333333335,
+     "diff": -0.0072199999999999894,
+     "lo": -0.021659999999999967,
+     "hi": 0.0,
+     "lo90": -0.021659999999999967,
+     "hi90": 0.0,
+     "ratio": -0.0001569075279320389,
+     "ratio_lo": -0.00047797613434217895,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.0004582851861897993,
+     "ratio_hi90": 0.0
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 14893.120345753681,
+     "b_mean": 14893.111381851746,
+     "diff": 0.008963901936234227,
+     "lo": 0.0,
+     "hi": 0.026891705808702683,
+     "lo90": 0.0,
+     "hi90": 0.026891705808702683,
+     "ratio": 6.018824211008952e-07,
+     "ratio_lo": 0.0,
+     "ratio_hi": 1.8061802655652184e-06,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 1.8057412431050094e-06
+    }
+   },
+   "MB-2": {
+    "rule_arm": "inhouse_sr",
+    "baseline_arm": "inhouse",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     13,
+     14,
+     16,
+     26
+    ],
+    "rule_strandings_in_those_seeds": {
+     "13": 0,
+     "14": 0,
+     "16": 0,
+     "26": 0
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 4,
+    "rule_strandings": 0,
+    "seeds_in_which_the_rule_refused_a_job": 9,
+    "seeds_in_which_the_two_runs_differ": 9,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 19.576843244839086,
+     "b_mean": 18.801983033937855,
+     "diff": 0.7748602109012338,
+     "lo": 0.08466614135943937,
+     "hi": 1.6105129626360994,
+     "lo90": 0.2021811906400081,
+     "hi90": 1.4674699842524157,
+     "ratio": 0.04121162164132367,
+     "ratio_lo": 0.005332506351263976,
+     "ratio_hi": 0.08382877963238786,
+     "ratio_lo90": 0.011363836977157272,
+     "ratio_hi90": 0.07567900489934773
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 18.872499407260623,
+     "b_mean": 17.779189992345707,
+     "diff": 1.0933094149149112,
+     "lo": 0.2856279004510811,
+     "hi": 2.135479667728711,
+     "lo90": 0.363427334019894,
+     "hi90": 1.9358083026061168,
+     "ratio": 0.061493769704109275,
+     "ratio_lo": 0.017278046343542575,
+     "ratio_hi": 0.11073979086112454,
+     "ratio_lo90": 0.022054206260944675,
+     "ratio_hi90": 0.10321086575435545
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 16988.734589807722,
+     "b_mean": 17076.716664461135,
+     "diff": -87.98207465341912,
+     "lo": -254.28484106037467,
+     "hi": 0.0,
+     "lo90": -244.62345816049202,
+     "hi90": 0.0,
+     "ratio": -0.00515216574603719,
+     "ratio_lo": -0.015037677188042999,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.014148309297948587,
+     "ratio_hi90": 0.0
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 0.999393824079538,
+     "b_mean": 1.0,
+     "diff": -0.0006061759204620154,
+     "lo": -0.0018185277613860461,
+     "hi": 0.0,
+     "lo90": -0.0018185277613860461,
+     "hi90": 0.0,
+     "ratio": -0.0006061759204620154,
+     "ratio_lo": -0.0018185277613860461,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.0018185277613860461,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.7511056998557,
+     "b_mean": 0.7594390331890332,
+     "diff": -0.008333333333333333,
+     "lo": -0.018333333333333333,
+     "hi": 0.0,
+     "lo90": -0.016666666666666666,
+     "hi90": -0.002222222222222222,
+     "ratio": -0.010973011616666627,
+     "ratio_lo": -0.024319814863229802,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.021807384792275224,
+     "ratio_hi90": -0.0028192562679703885
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 54.55830666666667,
+     "b_mean": 55.18527666666667,
+     "diff": -0.6269700000000012,
+     "lo": -1.2986699999999998,
+     "hi": -0.13535566666666804,
+     "lo90": -1.1666256666666683,
+     "hi90": -0.18693716666666774,
+     "ratio": -0.011361182508643784,
+     "ratio_lo": -0.023226070899571166,
+     "ratio_hi": -0.0025275988876379664,
+     "ratio_lo90": -0.02092881258964023,
+     "ratio_hi90": -0.0034482048153795385
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 44845.06564720035,
+     "b_mean": 44844.62442506597,
+     "diff": 0.4412221343649435,
+     "lo": 0.05580308992623638,
+     "hi": 0.9537826346943438,
+     "lo90": 0.09824366239678058,
+     "hi90": 0.8594836873634023,
+     "ratio": 9.838908007853037e-06,
+     "ratio_lo": 1.2442650007733478e-06,
+     "ratio_hi": 2.1268272075354546e-05,
+     "ratio_lo90": 2.1906274483152016e-06,
+     "ratio_hi90": 1.9164710176166106e-05
+    }
+   },
+   "MB-3": {
+    "rule_arm": "inhouse_sr",
+    "baseline_arm": "inhouse",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     10,
+     26
+    ],
+    "rule_strandings_in_those_seeds": {
+     "10": 0,
+     "26": 1
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 2,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 4,
+    "seeds_in_which_the_two_runs_differ": 4,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 37.481801289409546,
+     "b_mean": 37.476167281884806,
+     "diff": 0.0056340075247521305,
+     "lo": -3.003732366183935e-06,
+     "hi": 0.012714152290928477,
+     "lo90": 0.001388973083357925,
+     "hi90": 0.011274022514236629,
+     "ratio": 0.0001503357449115532,
+     "ratio_lo": -6.2604452989712e-08,
+     "ratio_hi": 0.000487540444385233,
+     "ratio_lo90": 2.5689564803991876e-05,
+     "ratio_hi90": 0.0004093518448804512
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 20.99565736051629,
+     "b_mean": 20.646892511049206,
+     "diff": 0.34876484946708153,
+     "lo": 0.0006749905877857287,
+     "hi": 0.7718498334896677,
+     "lo90": 0.09665097498250598,
+     "hi90": 0.6968547083463773,
+     "ratio": 0.016891880910429483,
+     "ratio_lo": 3.5514456821371955e-05,
+     "ratio_hi": 0.03833354022376118,
+     "ratio_lo90": 0.004285000000761575,
+     "ratio_hi90": 0.0342805835083303
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 33795.84708183683,
+     "b_mean": 33795.84708183683,
+     "diff": 2.4253192047278086e-13,
+     "lo": 0.0,
+     "hi": 7.275957614183426e-13,
+     "lo90": 0.0,
+     "hi90": 7.275957614183426e-13,
+     "ratio": 7.176382349153387e-18,
+     "ratio_lo": 0.0,
+     "ratio_hi": 2.1976067448600632e-17,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 2.099482921797833e-17
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 0.8313457256417901,
+     "b_mean": 0.8313457256417901,
+     "diff": 3.7007434154171884e-18,
+     "lo": 0.0,
+     "hi": 1.1102230246251566e-17,
+     "lo90": 0.0,
+     "hi90": 1.1102230246251566e-17,
+     "ratio": 4.4515095239832425e-18,
+     "ratio_lo": 0.0,
+     "ratio_hi": 1.3505592973011023e-17,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 1.3165844438104119e-17
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.7348140748140748,
+     "b_mean": 0.7348140748140748,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.06666666666666667,
+     "b_mean": 0.06666666666666667,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 79.39742333333332,
+     "b_mean": 79.44329666666665,
+     "diff": -0.04587333333333324,
+     "lo": -0.3001400000000004,
+     "hi": 0.16613000000000067,
+     "lo90": -0.23874666666666683,
+     "hi90": 0.1191766666666671,
+     "ratio": -0.0005774349159478055,
+     "ratio_lo": -0.0037614201373167584,
+     "ratio_hi": 0.0021108836172774163,
+     "ratio_lo90": -0.0030447255858863883,
+     "ratio_hi90": 0.0014986671884997895
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 29851.870042490602,
+     "b_mean": 29851.85729306842,
+     "diff": 0.012749422180301432,
+     "lo": -0.028658147222085973,
+     "hi": 0.06626280654127185,
+     "lo90": -0.019820777959345528,
+     "hi90": 0.05592300506638518,
+     "ratio": 4.270897470510767e-07,
+     "ratio_lo": -9.598545471029798e-07,
+     "ratio_hi": 2.2199959212075886e-06,
+     "ratio_lo90": -6.639951343975395e-07,
+     "ratio_hi90": 1.8732359335331612e-06
+    }
+   }
+  },
+  "the marketplace's own night check off": {
+   "MB-1": {
+    "rule_arm": "nonight_sr",
+    "baseline_arm": "nonight",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1,
+     16,
+     28
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 1,
+     "16": 0,
+     "28": 0
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 4,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 3,
+    "seeds_in_which_the_two_runs_differ": 3,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 16.33622792630931,
+     "b_mean": 16.32934503144311,
+     "diff": 0.006882894866198915,
+     "lo": -0.001321034665033949,
+     "hi": 0.021969719263630692,
+     "lo90": -0.0008806897766892992,
+     "hi90": 0.021529374375286046,
+     "ratio": 0.0004215046502444218,
+     "ratio_lo": -7.32747467156339e-05,
+     "ratio_hi": 0.0014970894095067068,
+     "ratio_lo90": -5.758871351068969e-05,
+     "ratio_hi90": 0.001314287278116877
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 16.353089636436287,
+     "b_mean": 16.32996200806856,
+     "diff": 0.023127628367728605,
+     "lo": -0.0004892720981608534,
+     "hi": 0.06460115758449411,
+     "lo90": -0.0002446360490804267,
+     "hi90": 0.05933015796764156,
+     "ratio": 0.0014162695759060155,
+     "ratio_lo": -3.085166701073961e-05,
+     "ratio_hi": 0.003869413858058854,
+     "ratio_lo90": -1.6316470975757913e-05,
+     "ratio_hi90": 0.003425806236307453
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 1461.4273727328932,
+     "b_mean": 1461.4273727328932,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.806698094933389,
+     "b_mean": 0.806698094933389,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 46.160899426061455,
+     "b_mean": 46.311937289884064,
+     "diff": -0.1510378638226065,
+     "lo": -0.3487057276452132,
+     "hi": 0.0,
+     "lo90": -0.3137858344540823,
+     "hi90": -0.02915666666666657,
+     "ratio": -0.0032613160377464446,
+     "ratio_lo": -0.007314984056078482,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.006608150899056179,
+     "ratio_hi90": -0.0006180476412024211
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 14893.449478224062,
+     "b_mean": 14893.360070411958,
+     "diff": 0.0894078121022782,
+     "lo": 0.0,
+     "hi": 0.19944505764087808,
+     "lo90": 0.021496629790757046,
+     "hi90": 0.1788156242045564,
+     "ratio": 6.003199525129398e-06,
+     "ratio_lo": 0.0,
+     "ratio_hi": 1.3393501178876244e-05,
+     "ratio_lo90": 1.4430710389374382e-06,
+     "ratio_hi90": 1.2007534506539022e-05
+    }
+   },
+   "MB-2": {
+    "rule_arm": "nonight_sr",
+    "baseline_arm": "nonight",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1,
+     26
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 1,
+     "26": 0
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 2,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 6,
+    "seeds_in_which_the_two_runs_differ": 6,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 14.085854837357951,
+     "b_mean": 13.916366322236119,
+     "diff": 0.16948851512183044,
+     "lo": -0.23408093663054003,
+     "hi": 0.735307701395228,
+     "lo90": -0.1616952083393123,
+     "hi90": 0.6489699980722471,
+     "ratio": 0.012179078302287502,
+     "ratio_lo": -0.013226915765262968,
+     "ratio_hi": 0.0628135112349659,
+     "ratio_lo90": -0.010898944175111648,
+     "ratio_hi90": 0.05151246786206171
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 14.641885615491825,
+     "b_mean": 14.174927370103442,
+     "diff": 0.46695824538838415,
+     "lo": 0.06190050816997423,
+     "hi": 0.9641833660946411,
+     "lo90": 0.1305815698160642,
+     "hi90": 0.8727688543582214,
+     "ratio": 0.032942549418154554,
+     "ratio_lo": 0.004690370469605075,
+     "ratio_hi": 0.06815711003131945,
+     "ratio_lo90": 0.009625746043789839,
+     "ratio_hi90": 0.06159624818637402
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 17185.610438665448,
+     "b_mean": 17185.610438665448,
+     "diff": 1.2126596023639043e-13,
+     "lo": 0.0,
+     "hi": 3.637978807091713e-13,
+     "lo90": 0.0,
+     "hi90": 3.637978807091713e-13,
+     "ratio": 7.05624980091236e-18,
+     "ratio_lo": 0.0,
+     "ratio_hi": 2.1556365542882394e-17,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 2.1118293443966987e-17
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 7.401486830834377e-18,
+     "lo": 0.0,
+     "hi": 2.2204460492503132e-17,
+     "lo90": 0.0,
+     "hi90": 2.2204460492503132e-17,
+     "ratio": 7.401486830834377e-18,
+     "ratio_lo": 0.0,
+     "ratio_hi": 2.2204460492503132e-17,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 2.2204460492503132e-17
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.831412938912939,
+     "b_mean": 0.8336351611351611,
+     "diff": -0.002222222222222222,
+     "lo": -0.006666666666666665,
+     "hi": 0.0,
+     "lo90": -0.006666666666666665,
+     "hi90": 0.0,
+     "ratio": -0.0026657011673982436,
+     "ratio_lo": -0.008176661928497725,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.007830241388114943,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 53.02848131129158,
+     "b_mean": 53.542014405561,
+     "diff": -0.5135330942694165,
+     "lo": -1.189745045617568,
+     "hi": -0.05132666666666665,
+     "lo90": -1.05858013516424,
+     "hi90": -0.08821333333333405,
+     "ratio": -0.009591217289278526,
+     "ratio_lo": -0.021412333212932896,
+     "ratio_hi": -0.0009795322944021003,
+     "ratio_lo90": -0.019201307840922614,
+     "ratio_hi90": -0.0017126830812201725
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 44851.53816320448,
+     "b_mean": 44851.62638083518,
+     "diff": -0.0882176306891779,
+     "lo": -0.6739043504945584,
+     "hi": 0.39156647175825704,
+     "lo90": -0.5354844455175528,
+     "hi90": 0.2984276609235773,
+     "ratio": -1.966876963170119e-06,
+     "ratio_lo": -1.502621152229114e-05,
+     "ratio_hi": 8.730861762498195e-06,
+     "ratio_lo90": -1.193894619978887e-05,
+     "ratio_hi90": 6.6535243161721565e-06
+    }
+   },
+   "MB-3": {
+    "rule_arm": "nonight_sr",
+    "baseline_arm": "nonight",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [
+     1,
+     7,
+     10,
+     16,
+     26
+    ],
+    "rule_strandings_in_those_seeds": {
+     "1": 0,
+     "7": 0,
+     "10": 0,
+     "16": 0,
+     "26": 1
+    },
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 5,
+    "rule_strandings": 1,
+    "seeds_in_which_the_rule_refused_a_job": 6,
+    "seeds_in_which_the_two_runs_differ": 6,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 15.259044495797534,
+     "b_mean": 15.247968629174299,
+     "diff": 0.011075866623236851,
+     "lo": -0.06623088528069797,
+     "hi": 0.11316992030146245,
+     "lo90": -0.0545713296461086,
+     "hi90": 0.0916398193328877,
+     "ratio": 0.0007263830935515655,
+     "ratio_lo": -0.004591574501029418,
+     "ratio_hi": 0.007091136005459833,
+     "ratio_lo90": -0.003789089613850088,
+     "ratio_hi90": 0.00582677101778572
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 16.710698089289036,
+     "b_mean": 16.23420904967847,
+     "diff": 0.47648903961056516,
+     "lo": -0.023297350905503698,
+     "hi": 1.1321102301293033,
+     "lo90": 0.059541897657853934,
+     "hi90": 1.0028140108021344,
+     "ratio": 0.029350924221343718,
+     "ratio_lo": -0.0014437497330173456,
+     "ratio_hi": 0.07425428797982594,
+     "ratio_lo90": 0.003430356034121528,
+     "ratio_hi90": 0.06484371255769913
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 42610.91473639233,
+     "b_mean": 41905.32916674672,
+     "diff": 705.5855696456088,
+     "lo": 0.0,
+     "hi": 1875.1223828449058,
+     "lo90": 0.0,
+     "hi90": 1633.4880567529851,
+     "ratio": 0.016837609527847703,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0457700788913183,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.03994088212710419
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.8197702297702298,
+     "b_mean": 0.8190376290376291,
+     "diff": 0.0007326007326007337,
+     "lo": 0.0,
+     "hi": 0.0021978021978022013,
+     "lo90": 0.0,
+     "hi90": 0.0021978021978022013,
+     "ratio": 0.0008944652927137683,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0028289206194099044,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.002702522621292256
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 89.02274054211134,
+     "b_mean": 87.11056109127466,
+     "diff": 1.9121794508366634,
+     "lo": -0.1322233333333344,
+     "hi": 5.657791685843324,
+     "lo90": -0.09049000000000072,
+     "hi90": 5.334763616991841,
+     "ratio": 0.02195117821400642,
+     "ratio_lo": -0.0015029548489064912,
+     "ratio_hi": 0.06652202492378054,
+     "ratio_lo90": -0.0010386885292016227,
+     "ratio_hi90": 0.061182785309912543
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 29837.247899429865,
+     "b_mean": 29838.9815265258,
+     "diff": -1.733627095936754,
+     "lo": -5.022086813891534,
+     "hi": 0.1866683417971217,
+     "lo90": -4.5022549097701505,
+     "hi90": 0.14212534893898313,
+     "ratio": -5.8099405785536636e-05,
+     "ratio_lo": -0.00016829798346464133,
+     "ratio_hi": 6.256451557988974e-06,
+     "ratio_lo90": -0.00015086259506357514,
+     "ratio_hi90": 4.763718050914064e-06
+    }
+   }
+  },
+  "night of 300 h": {
+   "MB-1": {
+    "rule_arm": "n300_sr",
+    "baseline_arm": "n300_base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [],
+    "rule_strandings_in_those_seeds": {},
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 0,
+    "rule_strandings": 0,
+    "seeds_in_which_the_rule_refused_a_job": 2,
+    "seeds_in_which_the_two_runs_differ": 2,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 71.77961448843182,
+     "b_mean": 70.41154287627754,
+     "diff": 1.3680716121542789,
+     "lo": 0.0,
+     "hi": 3.468174039836162,
+     "lo90": 0.0,
+     "hi90": 2.928123262110414,
+     "ratio": 0.019429649689088096,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.05002650144131205,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.043874842755319166
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 76.09484264818408,
+     "b_mean": 75.19596482700192,
+     "diff": 0.898877821182158,
+     "lo": 0.0,
+     "hi": 2.3760675918385648,
+     "lo90": 0.0,
+     "hi90": 2.055501720130655,
+     "ratio": 0.011953803947461053,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.03198847806873795,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.027934894574600508
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 1460.0042952990132,
+     "b_mean": 1460.0042952990132,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.5557664095164095,
+     "b_mean": 0.5578497428497429,
+     "diff": -0.0020833333333333333,
+     "lo": -0.00625,
+     "hi": 0.0,
+     "lo90": -0.00625,
+     "hi90": 0.0,
+     "ratio": -0.003734577921808741,
+     "ratio_lo": -0.011856687707842626,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -0.011088159717932864,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 38.883599031287744,
+     "b_mean": 38.87969903128774,
+     "diff": 0.003899999999999911,
+     "lo": 0.0,
+     "hi": 0.010919999999999893,
+     "lo90": 0.0,
+     "hi90": 0.010140000000000053,
+     "ratio": 0.00010030941846698596,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.00027815125859986925,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0002499621147917474
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 10247.91226938149,
+     "b_mean": 10247.933814664944,
+     "diff": -0.021545283454118665,
+     "lo": -0.0630382194801617,
+     "hi": 0.0,
+     "lo90": -0.06144058859796739,
+     "hi90": 0.0,
+     "ratio": -2.1024026739211613e-06,
+     "ratio_lo": -6.152387093202362e-06,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -5.994074498317913e-06,
+     "ratio_hi90": 0.0
+    }
+   },
+   "MB-2": {
+    "rule_arm": "n300_sr",
+    "baseline_arm": "n300_base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [],
+    "rule_strandings_in_those_seeds": {},
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 0,
+    "rule_strandings": 0,
+    "seeds_in_which_the_rule_refused_a_job": 3,
+    "seeds_in_which_the_two_runs_differ": 3,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 77.14409363599563,
+     "b_mean": 77.09970736629958,
+     "diff": 0.04438626969604655,
+     "lo": 0.0,
+     "hi": 0.11962795399232817,
+     "lo90": 0.0017825100869354553,
+     "hi90": 0.10787960898345214,
+     "ratio": 0.0005756995870965895,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.001536967153107832,
+     "ratio_lo90": 2.1969654671021274e-05,
+     "ratio_hi90": 0.001360001889465604
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 72.7879615077565,
+     "b_mean": 72.72813460917918,
+     "diff": 0.05982689857732263,
+     "lo": 0.0,
+     "hi": 0.16534701121985526,
+     "lo90": 0.004702066715394911,
+     "hi90": 0.1605899757726045,
+     "ratio": 0.0008226101067876385,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0023894671447505325,
+     "ratio_lo90": 5.8849687726170695e-05,
+     "ratio_hi90": 0.0021711314698567206
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 16873.13815438099,
+     "b_mean": 16873.13815438099,
+     "diff": 1.2126596023639043e-13,
+     "lo": 0.0,
+     "hi": 3.637978807091713e-13,
+     "lo90": 0.0,
+     "hi90": 3.637978807091713e-13,
+     "ratio": 7.18692392173086e-18,
+     "ratio_lo": 0.0,
+     "ratio_hi": 2.173436992303511e-17,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 2.123642400091587e-17
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 7.401486830834377e-18,
+     "lo": 0.0,
+     "hi": 2.2204460492503132e-17,
+     "lo90": 0.0,
+     "hi90": 2.2204460492503132e-17,
+     "ratio": 7.401486830834377e-18,
+     "ratio_lo": 0.0,
+     "ratio_hi": 2.2204460492503132e-17,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 2.2204460492503132e-17
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.5254425204425204,
+     "b_mean": 0.5254425204425204,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 46.64716324600428,
+     "b_mean": 46.566158530685776,
+     "diff": 0.08100471531851312,
+     "lo": -0.36545195134815506,
+     "hi": 0.534718048651847,
+     "lo90": -0.2928000000000016,
+     "hi90": 0.4548094306370279,
+     "ratio": 0.001739561902344453,
+     "ratio_lo": -0.00745921999082387,
+     "ratio_hi": 0.01176773375664405,
+     "ratio_lo90": -0.006059891633590383,
+     "ratio_hi90": 0.010002086171051687
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 30906.91193746428,
+     "b_mean": 30907.102265439393,
+     "diff": -0.1903279751141478,
+     "lo": -0.46437149176187326,
+     "hi": 0.0,
+     "lo90": -0.4068104793101763,
+     "hi90": -0.013077264540940329,
+     "ratio": -6.158065983654971e-06,
+     "ratio_lo": -1.5024221156952381e-05,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -1.316260422568229e-05,
+     "ratio_hi90": -4.230778817908508e-07
+    }
+   },
+   "MB-3": {
+    "rule_arm": "n300_sr",
+    "baseline_arm": "n300_base",
+    "n": 30,
+    "seeds_where_the_baseline_strands": [],
+    "rule_strandings_in_those_seeds": {},
+    "rule_strandings_in_other_seeds": {},
+    "baseline_strandings": 0,
+    "rule_strandings": 0,
+    "seeds_in_which_the_rule_refused_a_job": 0,
+    "seeds_in_which_the_two_runs_differ": 0,
+    "urgent_delay_cens_h": {
+     "n": 30,
+     "a_mean": 74.05133505778323,
+     "b_mean": 74.05133505778323,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delay_mean_h": {
+     "n": 30,
+     "a_mean": 74.70302356170895,
+     "b_mean": 74.70302356170895,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_kg": {
+     "n": 30,
+     "a_mean": 41370.78909833737,
+     "b_mean": 41370.78909833737,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "delivered_share": {
+     "n": 30,
+     "a_mean": 1.0,
+     "b_mean": 1.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_within24": {
+     "n": 30,
+     "a_mean": 0.5318396880896881,
+     "b_mean": 0.5318396880896881,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "urgent_undelivered": {
+     "n": 30,
+     "a_mean": 0.0,
+     "b_mean": 0.0,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": null,
+     "ratio_lo": null,
+     "ratio_hi": null,
+     "ratio_lo90": null,
+     "ratio_hi90": null
+    },
+    "km_total": {
+     "n": 30,
+     "a_mean": 77.82136472837094,
+     "b_mean": 77.82136472837094,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    },
+    "daylight_h_not_on_a_job": {
+     "n": 30,
+     "a_mean": 20541.579836603123,
+     "b_mean": 20541.579836603123,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    }
+   }
+  }
+ },
+ "H22": {
+  "per_pack": {
+   "MB-1": {
+    "seeds_where_the_baseline_strands": [
+     1
+    ],
+    "the_rule_refused_a_job": false,
+    "testable": false,
+    "cost_relative": 0.0,
+    "cost_upper_95": 0.0,
+    "cost_upper_90": 0.0,
+    "cost_lower_95": 0.0,
+    "clause_cost_below_5_percent": true,
+    "clause_no_stranding_where_the_baseline_has_one": null,
+    "verdict": "not testable",
+    "why_not_testable": "the rule refused no job in any seed",
+    "rule_strandings_in_other_seeds": {}
+   },
+   "MB-2": {
+    "seeds_where_the_baseline_strands": [
+     1
+    ],
+    "the_rule_refused_a_job": true,
+    "testable": true,
+    "cost_relative": 0.017851661138581443,
+    "cost_upper_95": 0.06615140241126574,
+    "cost_upper_90": 0.05560085175243062,
+    "cost_lower_95": -0.0006340419695298057,
+    "clause_cost_below_5_percent": false,
+    "clause_no_stranding_where_the_baseline_has_one": false,
+    "verdict": "not supported",
+    "rule_strandings_in_other_seeds": {}
+   },
+   "MB-3": {
+    "seeds_where_the_baseline_strands": [
+     26
+    ],
+    "the_rule_refused_a_job": true,
+    "testable": true,
+    "cost_relative": -0.0018333042262978333,
+    "cost_upper_95": 1.4889481755898128e-06,
+    "cost_upper_90": 7.907455992385044e-07,
+    "cost_lower_95": -0.005278396518132064,
+    "clause_cost_below_5_percent": true,
+    "clause_no_stranding_where_the_baseline_has_one": false,
+    "verdict": "not supported",
+    "rule_strandings_in_other_seeds": {}
+   }
+  },
+  "overall": "not supported",
+  "rule": "PREREG7 section 21 item 7: supported in a pack if the rule has 0 strandings in every seed where the baseline has at least one AND the upper end of the two-sided 95 % interval of the relative difference in mean delay of urgent cargo is below +5 %; not testable if the baseline strands in no seed or the rule refused no job; overall supported if supported in every testable pack and testable in at least one"
+ },
+ "strandings": [
+  {
+   "pack": "MB-1",
+   "arm": "base",
+   "seed": 1,
+   "t0": 1300.298,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.683,
+   "to_dark_h": 10.834,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "inhouse",
+   "seed": 1,
+   "t0": 1300.298,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.532,
+   "to_dark_h": 10.834,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "inhouse",
+   "seed": 16,
+   "t0": 7687.065,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.438,
+   "to_dark_h": 2.547,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "inhouse_sr",
+   "seed": 1,
+   "t0": 1300.298,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.532,
+   "to_dark_h": 10.834,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "nonight",
+   "seed": 1,
+   "t0": 1300.298,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.683,
+   "to_dark_h": 10.834,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "nonight",
+   "seed": 1,
+   "t0": 8397.819,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.425,
+   "to_dark_h": 0.513,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "nonight",
+   "seed": 16,
+   "t0": 7687.065,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.441,
+   "to_dark_h": 2.547,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "nonight",
+   "seed": 28,
+   "t0": 7688.598,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.477,
+   "to_dark_h": 1.014,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "nonight_sr",
+   "seed": 1,
+   "t0": 1300.298,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.683,
+   "to_dark_h": 10.834,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "sr",
+   "seed": 1,
+   "t0": 1300.298,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.683,
+   "to_dark_h": 10.834,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 1,
+   "t0": 4845.887,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.559,
+   "to_dark_h": 8.845,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "inhouse",
+   "seed": 13,
+   "t0": 8394.068,
+   "classes": [
+    "MB_PR"
+   ],
+   "repair": false,
+   "overrun_h": -1.684,
+   "to_dark_h": 4.264,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "inhouse",
+   "seed": 14,
+   "t0": 4851.979,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -3.606,
+   "to_dark_h": 2.753,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "inhouse",
+   "seed": 16,
+   "t0": 601.686,
+   "classes": [
+    "MB_PR"
+   ],
+   "repair": false,
+   "overrun_h": -0.524,
+   "to_dark_h": 0.726,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "inhouse",
+   "seed": 26,
+   "t0": 4853.35,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.776,
+   "to_dark_h": 1.382,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "nonight",
+   "seed": 1,
+   "t0": 4845.887,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.559,
+   "to_dark_h": 8.845,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "nonight",
+   "seed": 26,
+   "t0": 4853.35,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -1.535,
+   "to_dark_h": 1.382,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "nonight_sr",
+   "seed": 1,
+   "t0": 4845.887,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.559,
+   "to_dark_h": 8.845,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 1,
+   "t0": 4845.887,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.559,
+   "to_dark_h": 8.845,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 26,
+   "t0": 4836.717,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 21.467,
+   "to_dark_h": 18.015,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "inhouse",
+   "seed": 10,
+   "t0": 8397.678,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -0.439,
+   "to_dark_h": 0.654,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "inhouse",
+   "seed": 26,
+   "t0": 4851.111,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.073,
+   "to_dark_h": 3.621,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "inhouse_sr",
+   "seed": 26,
+   "t0": 4851.111,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.073,
+   "to_dark_h": 3.621,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "nonight",
+   "seed": 1,
+   "t0": 8395.861,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -1.984,
+   "to_dark_h": 2.471,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "nonight",
+   "seed": 7,
+   "t0": 7688.12,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -0.68,
+   "to_dark_h": 1.492,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "nonight",
+   "seed": 10,
+   "t0": 8397.678,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -0.483,
+   "to_dark_h": 0.654,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "nonight",
+   "seed": 16,
+   "t0": 7687.304,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -0.837,
+   "to_dark_h": 2.308,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "nonight",
+   "seed": 26,
+   "t0": 4836.717,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 21.467,
+   "to_dark_h": 18.015,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "nonight_sr",
+   "seed": 26,
+   "t0": 4836.717,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 21.467,
+   "to_dark_h": 18.015,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 26,
+   "t0": 4836.717,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 21.467,
+   "to_dark_h": 18.015,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  }
+ ],
+ "seeds_31_to_1030": {
+  "MB-1;base": {
+   "pack": "MB-1",
+   "arm": "base",
+   "seeds": 1000,
+   "seeds_with_a_stranding": 6,
+   "share_of_seeds": 0.006,
+   "strandings": 6,
+   "strandings_with_a_repair": 4,
+   "strandings_per_seed": {
+    "n": 1000,
+    "mean": 0.006,
+    "lo": 0.002,
+    "hi": 0.011
+   },
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "mean": 14.225221353898451,
+    "lo": 13.636536933396016,
+    "hi": 14.830550126488053
+   },
+   "refused_jobs_per_seed": {
+    "n": 1000,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "MB-1;sr": {
+   "pack": "MB-1",
+   "arm": "sr",
+   "seeds": 1000,
+   "seeds_with_a_stranding": 4,
+   "share_of_seeds": 0.004,
+   "strandings": 4,
+   "strandings_with_a_repair": 4,
+   "strandings_per_seed": {
+    "n": 1000,
+    "mean": 0.004,
+    "lo": 0.001,
+    "hi": 0.008
+   },
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "mean": 14.270607646997266,
+    "lo": 13.683757373206367,
+    "hi": 14.877919789608198
+   },
+   "refused_jobs_per_seed": {
+    "n": 1000,
+    "mean": 0.013,
+    "lo": 0.005,
+    "hi": 0.023
+   }
+  },
+  "MB-1;pair": {
+   "n": 1000,
+   "seeds_where_the_baseline_strands": [
+    173,
+    216,
+    221,
+    473,
+    530,
+    594
+   ],
+   "rule_strandings_in_those_seeds": {
+    "173": 1,
+    "216": 0,
+    "221": 0,
+    "473": 1,
+    "530": 1,
+    "594": 1
+   },
+   "rule_strandings_in_other_seeds": {},
+   "baseline_strandings": 6,
+   "rule_strandings": 4,
+   "seeds_in_which_the_rule_refused_a_job": 9,
+   "seeds_in_which_the_two_runs_differ": 9,
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "a_mean": 14.270607646997266,
+    "b_mean": 14.225221353898451,
+    "diff": 0.04538629309881512,
+    "lo": 0.008748251172204357,
+    "hi": 0.09074372870049492,
+    "lo90": 0.014860310142913235,
+    "hi90": 0.08231945867144236,
+    "ratio": 0.0031905509214713843,
+    "ratio_lo": 0.0006205189262578183,
+    "ratio_hi": 0.006372542685455391,
+    "ratio_lo90": 0.0010367970147768027,
+    "ratio_hi90": 0.005796750663337741
+   },
+   "delay_mean_h": {
+    "n": 1000,
+    "a_mean": 14.247458452305969,
+    "b_mean": 14.20993290893102,
+    "diff": 0.03752554337494837,
+    "lo": 0.011972606920145326,
+    "hi": 0.0684688342726797,
+    "lo90": 0.015281104369704592,
+    "hi90": 0.06299543362456173,
+    "ratio": 0.0026407966607191625,
+    "ratio_lo": 0.0008451442234569277,
+    "ratio_hi": 0.004816516381060249,
+    "ratio_lo90": 0.0010784050526432168,
+    "ratio_hi90": 0.004428680164772125
+   },
+   "delivered_kg": {
+    "n": 1000,
+    "a_mean": 1445.7165061285398,
+    "b_mean": 1445.309371169235,
+    "diff": 0.4071349593050179,
+    "lo": 0.0,
+    "hi": 1.2214048779150537,
+    "lo90": 0.0,
+    "hi90": 1.2214048779150537,
+    "ratio": 0.00028169398706358035,
+    "ratio_lo": 0.0,
+    "ratio_hi": 0.0008508027303751005,
+    "ratio_lo90": 0.0,
+    "ratio_hi90": 0.0008452970672984125
+   },
+   "delivered_share": {
+    "n": 1000,
+    "a_mean": 0.9996286504782971,
+    "b_mean": 0.9996286504782971,
+    "diff": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "lo90": 0.0,
+    "hi90": 0.0,
+    "ratio": 0.0,
+    "ratio_lo": 0.0,
+    "ratio_hi": 0.0,
+    "ratio_lo90": 0.0,
+    "ratio_hi90": 0.0
+   },
+   "urgent_within24": {
+    "n": 1000,
+    "a_mean": 0.8343626482134996,
+    "b_mean": 0.8347477422860937,
+    "diff": -0.00038509407259407246,
+    "lo": -0.0007693181818181818,
+    "hi": -7.14285714285714e-05,
+    "lo90": -0.0006980099067599066,
+    "hi90": -0.000125,
+    "ratio": -0.00046132987618442565,
+    "ratio_lo": -0.0009215715189366181,
+    "ratio_hi": -8.546614617173e-05,
+    "ratio_lo90": -0.0008363064167449713,
+    "ratio_hi90": -0.0001497752204017758
+   },
+   "urgent_undelivered": {
+    "n": 1000,
+    "a_mean": 0.006,
+    "b_mean": 0.006,
+    "diff": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "lo90": 0.0,
+    "hi90": 0.0,
+    "ratio": 0.0,
+    "ratio_lo": 0.0,
+    "ratio_hi": 0.0,
+    "ratio_lo90": 0.0,
+    "ratio_hi90": 0.0
+   },
+   "km_total": {
+    "n": 1000,
+    "a_mean": 47.82330213834327,
+    "b_mean": 47.82283265547972,
+    "diff": 0.00046948286354389526,
+    "lo": -0.013252445733440794,
+    "hi": 0.01560228652308409,
+    "lo90": -0.011130086308319628,
+    "hi90": 0.013019150370327137,
+    "ratio": 9.817127875425006e-06,
+    "ratio_lo": -0.00027687820376668743,
+    "ratio_hi": 0.00032579558035257907,
+    "ratio_lo90": -0.00023250895737408081,
+    "ratio_hi90": 0.0002716889145184436
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 1000,
+    "a_mean": 14894.14998832628,
+    "b_mean": 14894.150736821684,
+    "diff": -0.0007484954030405788,
+    "lo": -0.020956994741963945,
+    "hi": 0.016438949304200954,
+    "lo90": -0.016604202526036897,
+    "hi90": 0.013659343366848679,
+    "ratio": -5.025431904553847e-08,
+    "ratio_lo": -1.4070949885294723e-06,
+    "ratio_hi": 1.1036712387346257e-06,
+    "ratio_lo90": -1.1148094182372954e-06,
+    "ratio_hi90": 9.170643925283365e-07
+   }
+  },
+  "MB-2;base": {
+   "pack": "MB-2",
+   "arm": "base",
+   "seeds": 1000,
+   "seeds_with_a_stranding": 10,
+   "share_of_seeds": 0.01,
+   "strandings": 10,
+   "strandings_with_a_repair": 6,
+   "strandings_per_seed": {
+    "n": 1000,
+    "mean": 0.01,
+    "lo": 0.004,
+    "hi": 0.017
+   },
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "mean": 10.6398641037757,
+    "lo": 10.020712495081828,
+    "hi": 11.274207443176138
+   },
+   "refused_jobs_per_seed": {
+    "n": 1000,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "MB-2;sr": {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seeds": 1000,
+   "seeds_with_a_stranding": 7,
+   "share_of_seeds": 0.007,
+   "strandings": 7,
+   "strandings_with_a_repair": 7,
+   "strandings_per_seed": {
+    "n": 1000,
+    "mean": 0.007,
+    "lo": 0.002,
+    "hi": 0.012
+   },
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "mean": 10.871629540124781,
+    "lo": 10.24269439908455,
+    "hi": 11.51968906952107
+   },
+   "refused_jobs_per_seed": {
+    "n": 1000,
+    "mean": 1.279,
+    "lo": 1.062,
+    "hi": 1.518
+   }
+  },
+  "MB-2;pair": {
+   "n": 1000,
+   "seeds_where_the_baseline_strands": [
+    159,
+    171,
+    278,
+    386,
+    442,
+    469,
+    588,
+    717,
+    872,
+    979
+   ],
+   "rule_strandings_in_those_seeds": {
+    "159": 1,
+    "171": 0,
+    "278": 1,
+    "386": 0,
+    "442": 0,
+    "469": 1,
+    "588": 1,
+    "717": 1,
+    "872": 1,
+    "979": 0
+   },
+   "rule_strandings_in_other_seeds": {
+    "439": 1
+   },
+   "baseline_strandings": 10,
+   "rule_strandings": 7,
+   "seeds_in_which_the_rule_refused_a_job": 245,
+   "seeds_in_which_the_two_runs_differ": 241,
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "a_mean": 10.871629540124781,
+    "b_mean": 10.6398641037757,
+    "diff": 0.23176543634907812,
+    "lo": 0.1216147383281025,
+    "hi": 0.3548730647991049,
+    "lo90": 0.1369966020556184,
+    "hi90": 0.33423047561696206,
+    "ratio": 0.021782744035878522,
+    "ratio_lo": 0.011364360263570633,
+    "ratio_hi": 0.033566355415205654,
+    "ratio_lo90": 0.012830380714584741,
+    "ratio_hi90": 0.031483488936031
+   },
+   "delay_mean_h": {
+    "n": 1000,
+    "a_mean": 11.15935305748069,
+    "b_mean": 10.560350807984854,
+    "diff": 0.5990022494958364,
+    "lo": 0.4437434098389822,
+    "hi": 0.7681436707281887,
+    "lo90": 0.46795963120556905,
+    "hi90": 0.7390139078540057,
+    "ratio": 0.05672181354457666,
+    "ratio_lo": 0.04208727295261671,
+    "ratio_hi": 0.07291849287911213,
+    "ratio_lo90": 0.04423689515014964,
+    "ratio_hi90": 0.07014880179529871
+   },
+   "delivered_kg": {
+    "n": 1000,
+    "a_mean": 16464.07241699257,
+    "b_mean": 16482.037811036113,
+    "diff": -17.96539404354335,
+    "lo": -55.29459383716078,
+    "hi": 18.62058922801169,
+    "lo90": -49.0833161433763,
+    "hi90": 12.895827436108801,
+    "ratio": -0.0010899983515093021,
+    "ratio_lo": -0.0033533770940460676,
+    "ratio_hi": 0.0011298918665995398,
+    "ratio_lo90": -0.00297665959171619,
+    "ratio_hi90": 0.0007837573770962406
+   },
+   "delivered_share": {
+    "n": 1000,
+    "a_mean": 0.9999151863906166,
+    "b_mean": 1.0,
+    "diff": -8.481360938351856e-05,
+    "lo": -0.00019429203573343012,
+    "hi": 1.8873791418627663e-18,
+    "lo90": -0.00017307089012415054,
+    "hi90": -2.1221145609274572e-05,
+    "ratio": -8.481360938351856e-05,
+    "ratio_lo": -0.00019429203573343012,
+    "ratio_hi": 1.8873791418627663e-18,
+    "ratio_lo90": -0.00017307089012415054,
+    "ratio_hi90": -2.1221145609274572e-05
+   },
+   "urgent_within24": {
+    "n": 1000,
+    "a_mean": 0.8706682093233564,
+    "b_mean": 0.8725340203097556,
+    "diff": -0.0018658109863992215,
+    "lo": -0.0030643825822869943,
+    "hi": -0.000723048140584905,
+    "lo90": -0.0028617981038569274,
+    "hi90": -0.000894480413377472,
+    "ratio": -0.0021383819346514946,
+    "ratio_lo": -0.003509099814999011,
+    "ratio_hi": -0.0008303692968815643,
+    "ratio_lo90": -0.003278120621194088,
+    "ratio_hi90": -0.0010244532234370493
+   },
+   "urgent_undelivered": {
+    "n": 1000,
+    "a_mean": 0.0,
+    "b_mean": 0.0,
+    "diff": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "lo90": 0.0,
+    "hi90": 0.0,
+    "ratio": null,
+    "ratio_lo": null,
+    "ratio_hi": null,
+    "ratio_lo90": null,
+    "ratio_hi90": null
+   },
+   "km_total": {
+    "n": 1000,
+    "a_mean": 56.262862786758255,
+    "b_mean": 56.71854747342315,
+    "diff": -0.45568468666490014,
+    "lo": -0.6339089053915568,
+    "hi": -0.28658911953407135,
+    "lo90": -0.603900416970309,
+    "hi90": -0.31047724064291915,
+    "ratio": -0.008034138865746205,
+    "ratio_lo": -0.011140506369924478,
+    "ratio_hi": -0.005067794209738742,
+    "ratio_lo90": -0.010615218158176658,
+    "ratio_hi90": -0.00549526346093225
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 1000,
+    "a_mean": 44854.10321196025,
+    "b_mean": 44853.895497892096,
+    "diff": 0.20771406817159732,
+    "lo": 0.03132090796951088,
+    "hi": 0.3773254884888298,
+    "lo90": 0.059542678051740947,
+    "hi90": 0.3515557048820974,
+    "ratio": 4.630903645400405e-06,
+    "ratio_lo": 6.982858237210843e-07,
+    "ratio_hi": 8.412477105764222e-06,
+    "ratio_lo90": 1.327476962095697e-06,
+    "ratio_hi90": 7.837910941408117e-06
+   }
+  },
+  "MB-3;base": {
+   "pack": "MB-3",
+   "arm": "base",
+   "seeds": 1000,
+   "seeds_with_a_stranding": 9,
+   "share_of_seeds": 0.009,
+   "strandings": 9,
+   "strandings_with_a_repair": 7,
+   "strandings_per_seed": {
+    "n": 1000,
+    "mean": 0.009,
+    "lo": 0.004,
+    "hi": 0.015
+   },
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "mean": 10.528920707968005,
+    "lo": 9.887458329103433,
+    "hi": 11.193673283597391
+   },
+   "refused_jobs_per_seed": {
+    "n": 1000,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "MB-3;sr": {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seeds": 1000,
+   "seeds_with_a_stranding": 7,
+   "share_of_seeds": 0.007,
+   "strandings": 7,
+   "strandings_with_a_repair": 7,
+   "strandings_per_seed": {
+    "n": 1000,
+    "mean": 0.007,
+    "lo": 0.002,
+    "hi": 0.013
+   },
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "mean": 10.650839146499555,
+    "lo": 10.003953029831525,
+    "hi": 11.32124104615709
+   },
+   "refused_jobs_per_seed": {
+    "n": 1000,
+    "mean": 0.057,
+    "lo": 0.034,
+    "hi": 0.083
+   }
+  },
+  "MB-3;pair": {
+   "n": 1000,
+   "seeds_where_the_baseline_strands": [
+    153,
+    267,
+    380,
+    564,
+    659,
+    831,
+    872,
+    912,
+    966
+   ],
+   "rule_strandings_in_those_seeds": {
+    "153": 0,
+    "267": 1,
+    "380": 0,
+    "564": 1,
+    "659": 1,
+    "831": 1,
+    "872": 1,
+    "912": 1,
+    "966": 1
+   },
+   "rule_strandings_in_other_seeds": {},
+   "baseline_strandings": 9,
+   "rule_strandings": 7,
+   "seeds_in_which_the_rule_refused_a_job": 34,
+   "seeds_in_which_the_two_runs_differ": 34,
+   "urgent_delay_cens_h": {
+    "n": 1000,
+    "a_mean": 10.650839146499555,
+    "b_mean": 10.528920707968005,
+    "diff": 0.12191843853155092,
+    "lo": 0.05965200041028412,
+    "hi": 0.19251012324343522,
+    "lo90": 0.06914532267356693,
+    "hi90": 0.18088335164831504,
+    "ratio": 0.011579386141571595,
+    "ratio_lo": 0.005698857516848959,
+    "ratio_hi": 0.018347778483510366,
+    "ratio_lo90": 0.006588049326437037,
+    "ratio_hi90": 0.01715725398856052
+   },
+   "delay_mean_h": {
+    "n": 1000,
+    "a_mean": 11.196992032340793,
+    "b_mean": 11.106176381235402,
+    "diff": 0.09081565110539044,
+    "lo": 0.0578525424330383,
+    "hi": 0.12656707156509053,
+    "lo90": 0.06283755846790778,
+    "hi90": 0.12043338926397977,
+    "ratio": 0.00817704023311113,
+    "ratio_lo": 0.005228498598813389,
+    "ratio_hi": 0.0113689345763042,
+    "ratio_lo90": 0.005669791491536402,
+    "ratio_hi90": 0.010831618168033954
+   },
+   "delivered_kg": {
+    "n": 1000,
+    "a_mean": 41638.9888387688,
+    "b_mean": 41639.33387900303,
+    "diff": -0.34504023423314356,
+    "lo": -0.9603099469771842,
+    "hi": 0.0,
+    "lo90": -0.885499191254923,
+    "hi90": 0.0,
+    "ratio": -8.286401392389538e-06,
+    "ratio_lo": -2.322525458130489e-05,
+    "ratio_hi": 0.0,
+    "ratio_lo90": -2.1242187750591967e-05,
+    "ratio_hi90": 0.0
+   },
+   "delivered_share": {
+    "n": 1000,
+    "a_mean": 1.0,
+    "b_mean": 1.0,
+    "diff": -1.1102230246251566e-19,
+    "lo": -3.3306690738754697e-19,
+    "hi": 0.0,
+    "lo90": -3.3306690738754697e-19,
+    "hi90": 0.0,
+    "ratio": -1.1102230246251566e-19,
+    "ratio_lo": -3.3306690738754697e-19,
+    "ratio_hi": 0.0,
+    "ratio_lo90": -3.3306690738754697e-19,
+    "ratio_hi90": 0.0
+   },
+   "urgent_within24": {
+    "n": 1000,
+    "a_mean": 0.8738359210859885,
+    "b_mean": 0.8748911634743191,
+    "diff": -0.0010552423883306234,
+    "lo": -0.0016943921580870108,
+    "hi": -0.0004907759417869718,
+    "lo90": -0.0015903723686444275,
+    "hi90": -0.0005715712759462762,
+    "ratio": -0.0012061413263566448,
+    "ratio_lo": -0.0019382925350216664,
+    "ratio_hi": -0.0005594240376876097,
+    "ratio_lo90": -0.0018200241000896936,
+    "ratio_hi90": -0.0006515148755854443
+   },
+   "urgent_undelivered": {
+    "n": 1000,
+    "a_mean": 0.0,
+    "b_mean": 0.0,
+    "diff": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "lo90": 0.0,
+    "hi90": 0.0,
+    "ratio": null,
+    "ratio_lo": null,
+    "ratio_hi": null,
+    "ratio_lo90": null,
+    "ratio_hi90": null
+   },
+   "km_total": {
+    "n": 1000,
+    "a_mean": 91.90959363488496,
+    "b_mean": 91.95779071588025,
+    "diff": -0.04819708099531833,
+    "lo": -0.08355784714513874,
+    "hi": -0.015204817946061173,
+    "lo90": -0.07768702366744365,
+    "hi90": -0.020401307454848965,
+    "ratio": -0.0005241217804398072,
+    "ratio_lo": -0.0009093780658362421,
+    "ratio_hi": -0.00016518031412384089,
+    "ratio_lo90": -0.0008444387957747856,
+    "ratio_hi90": -0.0002219063687639576
+   },
+   "daylight_h_not_on_a_job": {
+    "n": 1000,
+    "a_mean": 29838.751287808158,
+    "b_mean": 29838.730986122962,
+    "diff": 0.02030168519828294,
+    "lo": 0.0030392908842230104,
+    "hi": 0.040104795465510684,
+    "lo90": 0.005507202384364792,
+    "hi90": 0.036618985971510115,
+    "ratio": 6.803803153600802e-07,
+    "ratio_lo": 1.0185971234137348e-07,
+    "ratio_hi": 1.344078375799362e-06,
+    "ratio_lo90": 1.8456362767678002e-07,
+    "ratio_hi90": 1.2272286554856078e-06
+   }
+  }
+ },
+ "strandings_seeds_31_to_1030": [
+  {
+   "pack": "MB-1",
+   "arm": "base",
+   "seed": 173,
+   "t0": 1996.649,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.609,
+   "to_dark_h": 23.203,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "base",
+   "seed": 216,
+   "t0": 4848.797,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.539,
+   "to_dark_h": 5.935,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "base",
+   "seed": 221,
+   "t0": 2725.723,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.132,
+   "to_dark_h": 2.849,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "base",
+   "seed": 473,
+   "t0": 5548.713,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.62,
+   "to_dark_h": 14.739,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "base",
+   "seed": 530,
+   "t0": 5539.338,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.797,
+   "to_dark_h": 24.114,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "base",
+   "seed": 594,
+   "t0": 4827.989,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.603,
+   "to_dark_h": 26.743,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "sr",
+   "seed": 173,
+   "t0": 1996.649,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.609,
+   "to_dark_h": 23.203,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "sr",
+   "seed": 473,
+   "t0": 5548.713,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.62,
+   "to_dark_h": 14.739,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "sr",
+   "seed": 530,
+   "t0": 5539.338,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.797,
+   "to_dark_h": 24.114,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-1",
+   "arm": "sr",
+   "seed": 594,
+   "t0": 4827.989,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": true,
+   "overrun_h": 23.603,
+   "to_dark_h": 26.743,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 159,
+   "t0": 3418.981,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.054,
+   "to_dark_h": 18.311,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 171,
+   "t0": 4851.857,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.643,
+   "to_dark_h": 2.875,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 278,
+   "t0": 8384.199,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.694,
+   "to_dark_h": 14.133,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 386,
+   "t0": 4852.666,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -0.644,
+   "to_dark_h": 2.066,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 442,
+   "t0": 6977.778,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -0.526,
+   "to_dark_h": 3.114,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 469,
+   "t0": 2007.693,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.723,
+   "to_dark_h": 12.159,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 588,
+   "t0": 2701.937,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.039,
+   "to_dark_h": 26.635,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 717,
+   "t0": 8383.305,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.545,
+   "to_dark_h": 15.027,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 872,
+   "t0": 7674.941,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.599,
+   "to_dark_h": 14.671,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "base",
+   "seed": 979,
+   "t0": 6270.444,
+   "classes": [
+    "MB_LTV"
+   ],
+   "repair": false,
+   "overrun_h": -0.288,
+   "to_dark_h": 1.728,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    false
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 159,
+   "t0": 3418.981,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.054,
+   "to_dark_h": 18.311,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 278,
+   "t0": 8384.199,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.694,
+   "to_dark_h": 14.133,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 439,
+   "t0": 579.522,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.211,
+   "to_dark_h": 22.89,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 469,
+   "t0": 2007.693,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.723,
+   "to_dark_h": 12.159,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 588,
+   "t0": 2701.937,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.039,
+   "to_dark_h": 26.635,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 717,
+   "t0": 8383.305,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.545,
+   "to_dark_h": 15.027,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-2",
+   "arm": "sr",
+   "seed": 872,
+   "t0": 7674.941,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.599,
+   "to_dark_h": 14.671,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 153,
+   "t0": 8393.174,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -2.384,
+   "to_dark_h": 5.158,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 267,
+   "t0": 4842.532,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.467,
+   "to_dark_h": 12.2,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 380,
+   "t0": 5559.917,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": false,
+   "overrun_h": -0.777,
+   "to_dark_h": 3.535,
+   "would_refuse": "dark",
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 564,
+   "t0": 1304.796,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.761,
+   "to_dark_h": 6.336,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 659,
+   "t0": 2706.801,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 21.421,
+   "to_dark_h": 21.771,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 831,
+   "t0": 3418.136,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.999,
+   "to_dark_h": 19.156,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 872,
+   "t0": 7672.615,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.087,
+   "to_dark_h": 16.997,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 912,
+   "t0": 2013.211,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.564,
+   "to_dark_h": 6.641,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "base",
+   "seed": 966,
+   "t0": 6956.737,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.86,
+   "to_dark_h": 24.155,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 267,
+   "t0": 4842.532,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.467,
+   "to_dark_h": 12.2,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 564,
+   "t0": 1304.796,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.761,
+   "to_dark_h": 6.336,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 659,
+   "t0": 2706.801,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 21.421,
+   "to_dark_h": 21.771,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 831,
+   "t0": 3418.136,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.999,
+   "to_dark_h": 19.156,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 872,
+   "t0": 7672.615,
+   "classes": [
+    "MB_LOGI",
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.087,
+   "to_dark_h": 16.997,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null,
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 912,
+   "t0": 2013.211,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 23.564,
+   "to_dark_h": 6.641,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  },
+  {
+   "pack": "MB-3",
+   "arm": "sr",
+   "seed": 966,
+   "t0": 6956.737,
+   "classes": [
+    "MB_LOGI"
+   ],
+   "repair": true,
+   "overrun_h": 22.86,
+   "to_dark_h": 24.155,
+   "would_refuse": null,
+   "dark_h": 106.3,
+   "above_limit": [
+    null
+   ]
+  }
+ ],
+ "made": "2026-12-06 02:29"
+}

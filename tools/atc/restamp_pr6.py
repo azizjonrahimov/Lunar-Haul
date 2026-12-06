@@ -57,7 +57,7 @@ STORED_DIR = {"e50_m1": "e50", "e50_m4": "e50", "e50_m8": "e50", "e50_near": "e5
 CHECKS = {
     "e50_m1": "run_e50 cmd_run, 1x seed 1 (rec, nav, both margin sets): the whole cell equals the cache",
     "e50_m4": "the same at 4x, seed 1",
-    "e50_m8": "the same at 8x, seed 1 (needs >= 1.5 GB free)",
+    "e50_m8": "the same at 8x, seed 1 (needs >= 1.0 GB available; a watchdog ends the stage under 0.2 GB)",
     "e50_near": "run_e50_near cmd_run, 1x seed 1: the cell equals the cache",
     "e50_ovl": "run_e50_overlaps cmd_run, 1x seed 1: the cell equals the cache",
     "e50b": "run_e50b cmd_run, seed 1: the cell equals the cache",
@@ -72,7 +72,8 @@ CHECKS = {
     "e51_m4": "b117j3_e51_4x cmd_run, seed 1 (4x): equal",
     "e46_vot": "b117f_e46_vot cmd_run: the x1 checks and the first runs of the sweep that fit in the time: equal",
 }
-MIN_FREE = {"e50_m8": 1.5}
+MIN_FREE = {"e50_m8": 1.0}      # LEAD, 6 Dec 2026 (was 1.5): the 8x stages peaked at 434 to 519 MB on 14 Nov 2026
+WATCHDOG_GB = {"e50_m8": 0.2}   # LEAD, 6 Dec 2026: the stage is ended when available memory falls under this
 
 # families: (checks required, cache globs, base stamp)
 FAMILIES = {
@@ -126,6 +127,28 @@ def free_gb():
 def peak_mb():
     from b123_ll_engine import peak_mb as f
     return f()
+
+
+def watchdog(name, floor_gb, every_s=2.0):
+    """Ends this process when available memory falls under floor_gb while a check runs (one stage a call: the stages
+    already written stay, a stage is written whole or not at all). Returns the function that stops the watch; the
+    lowest reading is in its .low[0]."""
+    import threading
+    stop, low = threading.Event(), [float("inf")]
+
+    def watch():
+        while not stop.wait(every_s):
+            g = free_gb()
+            if g == g:
+                low[0] = min(low[0], g)
+                if g < floor_gb:
+                    print(f"{name}: WATCHDOG, {g:.2f} GB available, under {floor_gb} GB: the stage is ended, nothing "
+                          f"of it is kept; run again with --resume", flush=True)
+                    os._exit(3)
+
+    threading.Thread(target=watch, daemon=True).start()
+    stop.low = low
+    return stop
 
 
 def new_base():
@@ -408,9 +431,13 @@ def cmd_check(names, max_s, wait_s, reuse=False):
             print(f"{name}: not run, {g:.2f} GB free, needs {need} GB", flush=True)
             continue
         t = time.time()
+        wd = watchdog(name, WATCHDOG_GB[name]) if name in WATCHDOG_GB else None
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             pairs = _run_check(name, max_s)
+        if wd is not None:
+            wd.set()
+            print(f"{name}: lowest available memory while it ran {wd.low[0]:.2f} GB (started at {g:.2f} GB)", flush=True)
         total_s, chunks = _scratch_time(name, round(time.time() - t, 1))
         if name in LONG and not os.path.isfile(os.path.join(SCRATCH, name, LONG[name])):
             # the cell is not assembled yet: no verdict (an earlier one is removed), the stages stay in scratch

@@ -513,3 +513,21 @@ E63's marketplace as it is, its own night check on, against the same with the ru
 adds to the baseline is therefore only the allowance for slow draws, charging, the daily limit, the backhaul and the
 charge clause, and every statement of the result says so. One description is added to item 8: the marketplace with
 its own night check off (E63b's stored cell) as the baseline, against the rule of item 4 on top of it.
+
+## 22. After the E65 results (6 December 2026): the reading, two ambiguities of section 21, and what is not run
+E65 was run as section 21 has it; both pins passed before any number was read. **H22 reads "not supported"**: MB-1
+not testable (the rule refused no job in any seed, so both arms are the same run), MB-2 fails both clauses (one
+stranding under the rule in the one seed where the baseline strands; cost +1.8 %, 95 % interval -0.1 to +6.6 %),
+MB-3 fails the first clause and passes the cost clause. Every stranding left under the rule is a job that had a 24 h
+repair, which the registered rule does not allow for; section 21 said in advance that the rule could not promise
+zero. Two places where section 21 can be read two ways were found in the runs and are recorded here, not resolved
+after the fact:
+1. **"Paired by seed" (item 6).** Whether a landing fails is drawn from a stream that moves once the dispatch
+   differs, so in MB-3 seeds 15 and 27 the baseline loses a lander's cargo and the rule arm does not. The registered
+   reading is all 30 seeds, and the results file holds it. The same difference on the 28 seeds with the same landing
+   outcomes is given beside it as a description, as E62 does. The verdict is the same under both.
+2. **"Every random draw at its 99.9th percentile" (item 4)** was applied to each leg, and within a leg to the time
+   and to the intervention count apart, so the estimate of a whole job lies far beyond its own 99.9th percentile.
+   That is the rule as run. The other reading (the 99.9th percentile of the job's total time) would refuse fewer
+   jobs and cost less; it is not run, and the text says that the rule tested is the stricter of the two readings.
+   Neither reading reaches a repair of 24 h, so neither would change the first clause.
