@@ -363,3 +363,12 @@ terrain rule limited to 1,000 m beside it, as a description"), written before an
 other cells. It decides no hypothesis and is labelled a description wherever it is shown. What it is used for: it
 closes the same road as the 1,000 m circle, so the difference in vehicle-steps between it and the circle is the
 procedure (vehicles leave before the window opens and do not drive through it) and not the terrain.
+
+## 19. After the E62 results and an internal referee read (5 December 2026): a second count of vehicle-steps, a description
+The referee of the P4 article found that under the terrain rule the shelter for landings at PAD_A is the
+shadowed-crater site (PSR), which is open only because it lies beyond the 3,000 m range limit of section 17.3; E60
+evaluated it as a fixed site and gives it a direct path in every band. Counter (c) of section 17.6 therefore leaves
+out the vehicles the rule parks there. The registered count stays as it is and H19 stays as read. Beside it a second
+count is reported as a description: the same vehicle-steps with every fixed site judged by E60's own state for that
+site and pad (`results/E60_ejecta_shadow.json`, `baseline.<pad>.fixed_sites`), whatever the range limit; road samples
+beyond the limit stay not assessed. It decides no hypothesis. Written before the second count was computed.

@@ -1851,3 +1851,23 @@ from the results files, a check for every direction), then rebuild each PDF once
    sentence; P1's report currently says the re-run "is not in this paper".
 Do not change any existing value. List the changed sentences in the report. The articles must still build afterwards
 (`build_article.py --no-pdf --no-figures` for each, one at a time).
+
+## B-139 [OPEN, before B-138; small] E62: a second count of vehicle-steps, and one flag in E60 (from the referee of P4)
+The referee report is `reports/referee_phase7_p4.md` (findings 1, 3, 16, 23 concern your files).
+1. **The second count (PREREG7 section 19, committed before you compute it).** Under the terrain rule the shelter of
+   PAD_A is PSR, open only because it is beyond the 3 km range limit; E60 gives PSR a direct path from PAD_A in every
+   band (`baseline.PAD_A.fixed_sites.PSR`). Add to results/E62_closures.json, for every cell, the vehicle-steps
+   counted with every FIXED SITE judged by E60's own state for that site and pad whatever the range limit (road
+   samples beyond the limit stay not assessed): mean, lo, hi, the split by what the vehicle was doing, and the paired
+   differences terrain minus radius, as a description under a clear key (for example `direct_path_steps_sites_by_E60`),
+   plus one plain sentence. Say how many of the added steps are vehicles standing at the shelter. If the movement
+   records are kept this is a recount; if not, rerun (your 96 s). The registered count and H19 do not change.
+2. **Already in the file but not in the paper** (no work, just confirm the keys for the writer): sheltering
+   vehicle-hours and kilometres driven per pair, steps at the pad of the window itself, the 0-3 and 0-12 degree
+   cells, the radius cell without lift-offs, `definitions.values.lead_factor`.
+3. **E60, one flag:** `checks.wall.map.pass` is true with the note "at most one cell short" while three rows are 1.01
+   to 1.46 cells short. Set the flag and the note to what the rows say (the article already reports it so), and the
+   note "equation (5) of the paper" should read equation (4). No rerun; say in the report which bytes changed and
+   update the site file if it quotes the check.
+Then update data/site/landing_safety_runs.json with the second count (one key and one plain sentence), since Landing
+Safety prints "8 against 173".
