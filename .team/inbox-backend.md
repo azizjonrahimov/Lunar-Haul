@@ -1493,7 +1493,7 @@ kilogram-days and its fitted slope over the last nine months, mean delay of urge
 "how many haulers does each phase need". `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
 Estimate the compute first; above 2 h, report and wait for my word on the cell list.
 
-## B-129 [OPEN; read the GO note of 4 Dec late night at the end first] Site data for Phase 7
+## B-129 [IN PROGRESS; read the GO note of 4 Dec late night at the end first] Site data for Phase 7
 `site/data` (through `site/scripts/prepare-data.mjs`'s existing path) gets: (1) `moon_base_plan.json`: the table of
 PLAN-phase7 section 2.1, each value with its NASA source URL, document, page and quote (from note 01); (2) per
 baseline pad and for a movable pad on a coarse grid, the exposure texture (8-bit, the 20 m grid) and the fixed
