@@ -13,7 +13,7 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 
 ### Papers
 - P1, P2 and P3: the Moon Base framing, the prior work found in the reading with each source's reading status, a section on where our scenarios differ from NASA's 2026 plan, and a source audit. No value changed. PDFs rebuilt on 5 December.
-- P4 (terrain-aware landing closures, pad siting and watch points) exists as a first draft written before its experiments: results are named placeholders.
+- **P4 is written as an article**: "How Much Does Terrain Shield a Moon Base from Landing Ejecta?" The answer it reports is "little". Of its four registered expectations one came out "partly", two "not supported" and one "not testable", and the abstract says so.
 - **Each paper gets an article edition** of 25 to 30 pages, with 10 to 14 figures drawn from the results files, at most 8 tables and 40 to 60 references (`paper/ARTICLE_FORMAT.md`); the long text stays as the extended technical report. Done: P1 (28 pages, 13 figures, 53 references), P2 (29 pages, 13 figures, 56 references) and P3 (30 pages, 14 figures, 59 references, with the Moon Base runs). P4 waits for its experiments and is reframed: the ejecta map shows the terrain shelters very little, so its old title is dropped. No value changed; the build refuses a number that does not come from a results file.
 - The pre-registration for this phase (`paper/atc/PREREG7.md`) was written before any run and revised, with dates, before any hypothesis test: launch-angle bands, speeds, asset heights, the landing circle, the terrain's own error and a stand-off are fixed; a place behind terrain is described as having "no direct path", not as safe.
 - After an internal read of the three articles against each other: P1 now reports the re-run on NASA's numbers (it said the re-run was not in the paper) and says which protocol version its radio-traffic figures are for; P3 has two caveats back that had been cut for length (the whole-fleet dispatch call above one second; ledger bundles that expire during the Earth outage).
@@ -38,7 +38,7 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 - A data file of the Sun's and the Earth's directions for every hour of twelve lunar months (180 kB), so the Site Finder can show a full year at a picked spot.
 
 ### Known gaps
-- P4's article is complete in draft; its last section (closures) is being written from E62 and the PDF follows.
+- P4 has its article (29 pages, 14 figures, 57 references) but no finished extended report: the long P4 text is still the draft written before the experiments, with the old framing, and the article says a report is in preparation.
 - The stored E50 and E54 results have not been re-stamped for the code that now holds the lost-link return and the scenario hook. Fifteen of the sixteen reproduction checks are equal at the final code; the sixteenth (the fleet at eight times) needs more free memory than the machine had, and nothing is stamped until it has run.
 - NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
 - The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
