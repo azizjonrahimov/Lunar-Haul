@@ -393,6 +393,11 @@ report's table of what was fixed when now carries them.
 4. **The second pairing in E62.** Paired differences are also given on the seeds in which both cells had the same
    failed landings and the same landed mass. For E61 that is in the experiment's definitions; for E62 section 17
    does not name it and the results file calls it a description. It is one.
+5. **The landing circle, a correction of fact (added 6 December 2026 after a source audit of P4).** Section 10 item 3
+   says of the 50 m and 100 m landing circles "assumed: NASA's text does not say radius or diameter". The policy
+   analysis does say it: "landing radius of 100m for HLS A and 50m for Option B and SLD" (NTRS 20220015973, p. 15, as
+   research note 09 records it). The sentence is true only of the technology gap that prints "50m landing accuracy".
+   Both circles were run as radii, so nothing changes; the report now says which source says what.
 
 ## 21. Definitions for E65 (the safe-return rule, H22), fixed on 6 December 2026 before any run of E65
 LEAD's note, written with the definitions and before any run. Three things are decided here and are not BACKEND's.

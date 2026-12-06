@@ -39,7 +39,7 @@ entry has surnames only.
 
 [11] Gelino et al. "Lunar Innovation Park: Site Plan and Bulk Regolith Feature Design." ASCE Earth and Space 2026, April 2026, 15 pages. NTRS 20260000624. https://ntrs.nasa.gov/citations/20260000624 Read in full by one reader; a second reader read pages 1, 2 and 4 to 9. (MB10 sections 2c, 4.2, 4.3; MB09 section 3)
 
-[12] Hilburger et al. "Lunar Innovation Park: Initial Surface Infrastructure to Kickstart a Space Resource Based Economy." April 2026. NTRS 20260000627. https://ntrs.nasa.gov/citations/20260000627 Read in full by one reader; searched by keyword by a second. (MB10; MB09 section 3.4)
+[12] Hilburger et al. "Lunar Innovation Park: Initial Surface Infrastructure to Kickstart a Space Resource Based Economy." ASCE Earth and Space 2026, April 2026, 16 pages. NTRS 20260000627. https://ntrs.nasa.gov/citations/20260000627 Read in full by one reader; searched by keyword by a second. (MB10; MB09 section 3.4)
 
 [13] NASA TechPort. "Lunar Uncrewed Explorer Tool (LUNEXT)." Project 146625, Kennedy Space Center, March 2022 to March 2023. https://techport.nasa.gov/projects/146625 The project record only; the tool is internal to NASA. Read in full. (MB10 section 2h)
 
@@ -47,7 +47,7 @@ entry has surnames only.
 
 [15] P. T. Metzger, G. Autry. "The cost of lunar landing pads with a trade study of construction methods." *New Space* 11(2):94-123, 2023. doi:10.1089/space.2022.0015 arXiv:2205.00378 The abstract and section 2. Read in part. (MB04; MB11 section 2.4)
 
-[16] NASA. *Extravehicular Activity and Human Surface Mobility Program (EHP): Integrated Concept of Operations (ConOps)*, EHP-10033 Revision D, 24 February 2026. NTRS 20260000972. https://ntrs.nasa.gov/citations/20260000972 A Word file without page numbers, cited by section title. Read in full by a delegated reader, with the quotations checked again. (MB09 section 4.1)
+[16] NASA. *Extravehicular Activity and Human Surface Mobility Program (EHP): Integrated Concept of Operations (ConOps)*, EHP-10033 Revision D, Administrative Change 1, 24 February 2026. NTRS 20260000972. https://ntrs.nasa.gov/citations/20260000972 A Word file without page numbers, cited by section title. Read in full by a delegated reader, with the quotations checked again. (MB09 section 4.1)
 
 [17] NASA. *Moon to Mars (M2M) Lunar Surface Data Book*, M2M-30044, Baseline, 18 March 2025, 93 pages. NTRS 20250002845. https://ntrs.nasa.gov/citations/20250002845 Read in full by a delegated reader, with the quotations checked again. (MB09 sections 3.6, 4.4)
 
@@ -79,7 +79,7 @@ entry has surnames only.
 
 [31] Metzger, Li, Immer, Lane. "ISRU implications for lunar and martian plume effects." 2009, posted 2021. arXiv:2104.06248 Pages 1 to 10 of 19. Read in part. (MB11 sections 2.1, 2.2)
 
-[32] R. N. Watkins, P. T. Metzger, M. Mehta, D. Han, P. Prem, L. Sibille, A. Dove, B. Jolliff et al. "Understanding and mitigating plume effects during powered descents on the Moon and Mars." *Bulletin of the AAS* 53(4), 2021. arXiv:2102.12312 Pages 1 to 7 of 8; page 8 is the reference list. Read in full. (MB09 section 3; MB11 section 2.2)
+[32] R. N. Watkins, P. T. Metzger, M. Mehta, D. Han, P. Prem, L. Sibille, A. Dove, B. Jolliff et al. "Understanding and mitigating plume effects during powered descents on the Moon and Mars." *Bulletin of the AAS* 53(4), 2021. doi:10.3847/25c2cfeb.f9243994 arXiv:2102.12312 The arXiv copy was read, pages 1 to 7 of 8; page 8 is the reference list. Read in full. (MB09 section 3; MB11 section 2.2)
 
 [33] Weisberger, Tyrrell, Fahringer, Danehy et al. "Firefly Blue Ghost Mission 1: SCALPSS 1.1 long focal length camera descent imaging." AIAA SciTech 2026. doi:10.2514/6.2026-1310 NTRS 20250010935. Pages 1 to 6 and 11 to 13 of 14. Read in part. (MB11 sections 2.1, 2.2)
 
@@ -103,7 +103,7 @@ entry has surnames only.
 
 [43] Phillips, Simonds, Stump. "Lunar base launch and landing facilities conceptual design." Second Conference on Lunar Bases and Space Activities of the 21st Century, volume 1, 1992. Cited through [8]. Title only. (MB11 section 2.4)
 
-[44] Akin. "Developing an integrated logistics infrastructure for lunar surface habitats." International Conference on Environmental Systems, 2023. doi:10.32865/2346/94800 Abstract only. (MB04; MB11 section 2.4)
+[44] D. L. Akin. "Developing an integrated logistics infrastructure for lunar surface habitats." International Conference on Environmental Systems, 2023. doi:10.32865/2346/94800 Abstract only. (MB04; MB11 section 2.4)
 
 [45] A. Krawciw, N. A. Olmedo, F. Rehmatullah, M. Desjardins-Goulet, P. Toupin, T. D. Barfoot. "Lunar Rover Cargo Transport: Mission Concept and Field Test." *IEEE Transactions on Field Robotics* 3:162-176, 2026. doi:10.1109/TFR.2026.3652156 arXiv:2601.03371 Read in full. (MB04)
 
@@ -347,7 +347,7 @@ Not done, not verified:
   not read line by line in the PDF.
 - The propositions were not checked by an independent reader.
 - The sources themselves were not re-opened; quotations rest on the research notes, as in draft 0.
-- `SOURCE_AUDIT.md`, which P1 to P3 have, was not written for P4.
+- `SOURCE_AUDIT.md` did not exist when this list was written; it was written on 6 December 2026 (next section).
 
 ## The referee round on the report (5 December 2026, night)
 
@@ -384,3 +384,15 @@ overflows and Chrome has shrunk the pages).
 The sentence that the propositions "have not been checked line by line by an independent reader" now says that an
 internal referee has read them line by line and tested them by brute force, and that an internal referee is not an
 independent reader (Sections 3.1, 7, 8 and the note on AI tools).
+
+## The source audit (6 December 2026)
+
+`SOURCE_AUDIT.md` in this folder: Sections 1 and 2, the literature paragraphs of 3.2 and 3.3 and all 59 entries of the
+report, and Sections 1 and 2 of the article, checked against the research notes sentence by sentence. Corrected in the
+report: five statements (the fence of 3.3 was cited to two studies and is in one; "the earlier revision" is Revision A;
+the Park's sunk zones "have the potential to protect"; the landing white paper's "currently lacks" is dated to 2023;
+the 50 to 5,000 m of the mobility white paper is dated to 2024), and 34 citations now carry the page, slide or section
+that the notes give (the concept of operations is cited by section title, as its entry always said). Corrected in the
+list: entries 12, 16, 32 and 44. Corrected in the article at no change of length (11,996 words): three statements;
+`article/NOTES.md` section 10. No result, placeholder key, Python file or quotation of the registration was changed.
+Running text of the report: 27,090 words (26,956 before). Both PDFs are older than these changes until rendered again.

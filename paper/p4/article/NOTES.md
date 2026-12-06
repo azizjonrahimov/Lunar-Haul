@@ -321,3 +321,21 @@ failed check and no verdict was cut.
   up by parked landers is shorter.
 - 4.1, 4.2, 5.2, 5.3 and the closing paragraph of the conclusion: wording; repeated statements of what is not
   modelled where the same paragraph already had one.
+
+## 10. The source audit (6 December 2026)
+
+`paper/p4/SOURCE_AUDIT.md` covers Sections 1 and 2 of the article and the reference entries. Three changes in
+`part2_related.html`, each with a cut of the same length in its paragraph, so the body stays at 11,996 words:
+
+- 2.1: "NASA says that it" is "NASA's 2023 paper says it" (the white paper predates the flight imagery of March 2025);
+  cut: "taken" in "an assumed band taken from".
+- 2.4: "two studies of habitat siting list the distance to landing sites among their criteria" is "one lists nearness
+  to landing sites for a habitat, and one trades distance between power sites" (the second study places solar power
+  sites; research note 11, section 6); cut: "own" in "Our own earlier work".
+- Table 2, last row: "for a 10 t lander" added to the impact law (a table cell, not counted in the body words).
+
+Entries 12, 16, 32 and 44 of `paper/p4/NOTES.md` were completed (venue and pages, the administrative change, a DOI,
+initials); they print here as numbers 10, 19, 5 and 34. Not changed for want of room, with the wording proposed, in
+section B of the audit: the section titles of the concept of operations and four page numbers. The build without the
+PDF passes; `article_report.json` loses its `pages` field until the next render writes it again. The PDF was not
+rendered after these changes.
