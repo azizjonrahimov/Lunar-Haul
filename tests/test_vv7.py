@@ -24,7 +24,7 @@ def test_all_phase7_rows_pass_but_the_long_wall_cases(rows):
     assert failed == FAILS, [(r["id"], r["sub"], r["reference"], r["simulated"], r["basis"]) for r in rows if not r["passed"]]
     keys = [(r["id"], r["sub"]) for r in rows]
     assert len(keys) == len(set(keys))
-    assert {r["id"][0] for r in rows} == set("JDSTCMN")
+    assert {r["id"][0] for r in rows} == set("JDSTCMNR")
     assert all(r["tolerance_source"].strip() and r["source"].strip() and r["basis"].strip() for r in rows)
 
 
@@ -83,8 +83,8 @@ def test_results_file():
         pytest.skip("not built")
     with open(OUT, encoding="utf-8") as f:
         d = json.load(f)
-    assert d["version"] == 1 and d["summary"]["rows"] == len(d["rows"]) == 45
-    assert d["summary"]["failed"] == len(FAILS) and d["summary"]["passed"] == 44
+    assert d["version"] == 1 and d["summary"]["rows"] == len(d["rows"]) == 54
+    assert d["summary"]["failed"] == len(FAILS) and d["summary"]["passed"] == 53
     assert [(r["id"], r["sub"]) for r in d["rows"] if not r["passed"]] == FAILS
     assert d["summary"]["skipped"] == 0
     with open(os.path.join(ROOT, "results", "vv_phase6.json"), encoding="utf-8") as f:

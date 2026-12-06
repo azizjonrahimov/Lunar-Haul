@@ -14,12 +14,15 @@ Ids:
   C  E62: the places file against E60, the terrain rule on a run, a stored row computed again
   M  E63 and E64: a stored row of each computed again
   N  E69: the skyline march against closed forms, the shipped network against its test vectors and its file hashes
+  R  E65, the safe-return rule (tools/moonbase/safe_return.py): without the rule the run is E63's stored run (R1), the
+     leg at the 99.9th percentile against the closed form and against the engine's own draws (R2), no job the rule
+     refuses is started (R3), a stored run and the stored reading of H22 computed again (R4)
 
 One row does not pass and is reported so (B-139): J2 "wall, the cases beyond 2,000 m", the three wall cases with a
 region several kilometres long, where the largest gap to the plane closed form is 5.49 m against one 5 m station.
 
-Rows J, D1 and N1 call the code with synthetic input; rows T, C1, C4, M and N2, N3 read results files and the data
-files beside them and say so in `basis`. Nothing here is a measurement: every reference is a closed form, a printed
+Rows J, D1 and N1 call the code with synthetic input; rows T, C1, C4, M, N2, N3, R1 and R4 read results files and the
+data files beside them and say so in `basis`. Nothing here is a measurement: every reference is a closed form, a printed
 value with its page, a stored value, or zero.
 
 This file is outside the code stamps of B-123 (tools/atc/run_e50.py FP_EXCLUDE has "lunarsim/vv").
@@ -632,8 +635,159 @@ def check_n() -> List[Dict]:
     return rows
 
 
+# ------------------------------------------------------------------------------------------------ R: E65
+def check_r() -> List[Dict]:
+    """E65 (PREREG7 section 21); rows of P1 and P3, the papers that carry E63 (B-141). The rule sits on top of E63's marketplace, which already carries a weaker night
+    rule of its own (lunarsim/dispatch.py night_aware: the plan at the mean times must end before the night)."""
+    _tools("moonbase", "atc")
+    from scipy import stats
+    import run_e63 as E3
+    import run_e65 as E5
+    import safe_return as SR
+    from .engine import INTERVENTION_RECOVERY_S, Simulation
+    rows, src, reg = [], "tools/moonbase/safe_return.py", f"{PRE} section 21"
+    # R1: the two pins of item 5 on one stored run of each pack
+    t0 = time.time()
+    stored = E3.load_runs("E63")
+    bad, n, bad2, n2 = [], 0, [], 0
+    for pack, seed in (("MB-1", 2), ("MB-2", 3), ("MB-3", 26)):
+        sel = stored[(stored["cell"] == f"{pack};rule=marketplace") & (stored["seed"] == seed)]
+        if len(sel) != 1:
+            raise RuntimeError(f"E63: {pack}, marketplace, seed {seed} is not in the stored runs exactly once")
+        row = sel.iloc[0]
+        got = _quiet(lambda: E5.run_one(pack, "base", seed))
+        cols = _numbers(got, row)
+        n += len(cols)
+        bad += [f"{pack}:{k}" for k in cols if not _close(row[k], got[k])]
+        off = _quiet(lambda: E5.run_one(pack, "sr_off", seed))
+        keys = [k for k in got if k not in ("arm", "run_s")]
+        n2 += len(keys)
+        bad2 += [f"{pack}:{k}" for k in keys if not _same(got[k], off[k])]
+    rows.append(R("R1", "without the rule, E63's stored run", "The baseline run through E65's runner (the recording "
+                  "class, no rule) gives the stored numbers of E63's marketplace", 0.0, float(len(bad) + int(n < 90)),
+                  0.0, "numbers differing", f"MB-1 seed 2, MB-2 seed 3, MB-3 seed 26: {n} numbers of "
+                  "results/E63_runs.csv against the run now, 1e-12 relative; the runner's own pin holds the same on "
+                  "all 90 runs of seeds 1 to 30" + (f"; differing: {bad[:5]}" if bad else ""), "tools/moonbase/run_e65.py",
+                  f"{reg} item 5, first pin; 1e-12 relative for the CSV round trip", ("P1", "P3"),
+                  technique="recomputation", t0=t0))
+    rows.append(R("R1", "the wrapper with the check off", "The rule's wrapper with its check switched off gives the "
+                  "base rule's run", 0.0, float(len(bad2) + int(n2 < 120)), 0.0, "values differing",
+                  f"the same three runs: {n2} values of the runner's row, exact" + (f"; differing: {bad2[:5]}" if bad2 else ""),
+                  src, f"{reg} item 5, second pin; exact", ("P1", "P3"), technique="recomputation", t0=t0))
+    # R2: one leg at the percentile, against the closed form and against the engine's draws
+    t0 = time.time()
+    sim = SR.SafeSim(E5.scenario("MB-1", "base"), E5.mechanism("base"), seed=9001)
+    v, a, b = sim.vehicles[0], "PAD_B", "BASE"
+    mean = Simulation._p3_leg(sim, v, a, b, True, False, 10.0, False)
+    sim._q = SR.Q
+    safe = sim._p3_leg(v, a, b, True, False, 10.0, False)
+    sim._q = None
+    e = sim.drive.entry(a, b, sim.world.pads, v.autonomy, sim.drive.rtt_bin(sim.rtt_s), sim.drive.light_bin(10.0, False))
+    z = float(stats.norm.ppf(SR.Q))
+    k = int(stats.poisson.ppf(SR.Q, e["lam"]))
+    stop_h = (sim.rtt_s + INTERVENTION_RECOVERY_S) / 3600.0
+    f_t, f_e = mean[0] / e["mean_h"], mean[1] / (e["mean_kwh"] * 1000.0)      # the planner's own factors on the leg
+    want_h = math.exp(e["mu_t"] + z * e["s_t"]) * f_t + k * stop_h
+    want_e = math.exp(e["mu_e"] + z * e["s_e"]) * 1000.0 * f_e
+    rows.append(R("R2", "leg time at the percentile", "The drive time the safe estimate uses for one leg against the "
+                  "closed form: the 99.9th percentile of the table's lognormal plus that of the Poisson count of "
+                  "interventions times the stop of one", want_h, safe[0], 1e-9, "h",
+                  f"MB-1, the LTV, {a} to {b} loaded, {e['km']:.3f} km: mu {e['mu_t']:.4f}, sigma {e['s_t']:.4f}, mean "
+                  f"{mean[0]:.4f} h, interventions with mean {e['lam']:.3f} (percentile {k}), one stop {stop_h * 3600:.0f} s; "
+                  "percentiles from scipy, the rule has its own routine", src,
+                  f"{reg} item 4 (the safe estimate); identity, 1e-9 relative", ("P1", "P3"), mode="rel", t0=t0))
+    rows.append(R("R2", "leg energy at the percentile", "The energy the safe estimate uses for the same leg against "
+                  "the 99.9th percentile of the table's lognormal", want_e, safe[1], 1e-9, "Wh",
+                  f"the same leg: mu {e['mu_e']:.4f}, sigma {e['s_e']:.4f}, mean {mean[1]:.1f} Wh", src,
+                  f"{reg} item 4; identity, 1e-9 relative", ("P1", "P3"), mode="rel", t0=t0))
+    t0 = time.time()
+    N = 200000
+    d = np.array([sim._p3_leg(v, a, b, True, False, 10.0, True)[:2] for _ in range(N)])
+    over_t, over_e = float((d[:, 0] > safe[0]).mean()), float((d[:, 1] > safe[1]).mean())
+    rows.append(R("R2", "engine draws slower than the leg", "Share of the engine's own draws of that leg that take "
+                  "longer than the safe estimate allows", 0.001, over_t, 0.001, "share",
+                  f"{N} draws of the engine's committed leg (time with its interventions), operations stream of seed "
+                  f"9001: {int(round(over_t * N))} above. The time and the count are each at their 99.9th percentile, "
+                  "so the share is at most 0.002 and may be far below 0.001", src,
+                  "each of two parts exceeds its percentile in 0.001 of draws: the sum exceeds in at most 0.002 "
+                  "(passes from 0 to 0.002)", ("P1", "P3"), technique="sampling", t0=t0))
+    rows.append(R("R2", "engine draws needing more energy", "Share of the same draws that need more energy than the "
+                  "safe estimate allows", 0.001, over_e, 0.0003, "share",
+                  f"the same {N} draws: {int(round(over_e * N))} above; sampling error of a share of 0.001 over {N} "
+                  f"draws is {math.sqrt(0.001 * 0.999 / N):.5f}", src,
+                  "the 99.9th percentile is exceeded in 0.001 of draws; 0.0003 is four sampling errors",
+                  ("P1", "P3"), technique="sampling", t0=t0))
+    # R3: under the rule no started job is one the rule refuses
+    t0 = time.time()
+    jobs = refused = wrong = late = 0
+    for pack, seed in (("MB-1", 9), ("MB-2", 16), ("MB-3", 7)):
+        x = SR.SafeSim(E5.scenario(pack, "sr"), E5.mechanism("sr"), seed=seed)
+        _quiet(x.run)
+        jobs += len(x.job_log)
+        refused += len(getattr(x, "refusals", []))
+        wrong += sum(j["would_refuse"] is not None for j in x.job_log)
+        late += sum(j["safe_h"] > j["to_dark_h"] + 1e-9 for j in x.job_log)
+    rows.append(R("R3", "no refused job is started", "Under the rule no job starts whose safe estimate ends after the "
+                  "next night begins or needs more than one charge", 0.0, float(wrong + late + int(refused < 1)), 0.0,
+                  "jobs", f"MB-1 seed 9, MB-2 seed 16, MB-3 seed 7 with the rule: {jobs} jobs started, each estimated "
+                  f"again at its start by the recording class; the rule refused {refused} proposed jobs in these runs",
+                  src, f"{reg} item 4 (the rule); exact count", ("P1", "P3"), technique="trace inspection", t0=t0))
+    # R4: a stored run of E65 and the stored reading of H22, computed again
+    t0 = time.time()
+    runs = E5.load()
+    pack, arm, seed = "MB-2", "sr", 16
+    sel = runs[(runs["pack"] == pack) & (runs["arm"] == arm) & (runs["seed"] == seed)]
+    if len(sel) != 1:
+        raise RuntimeError(f"E65: {pack}, {arm}, seed {seed} is not in the stored runs exactly once")
+    row = sel.iloc[0]
+    got = _quiet(lambda: E5.run_one(pack, arm, seed))
+    cols = _numbers(got, row)
+    bad = [k for k in cols if not _close(row[k], got[k])]
+    if got["stranding_detail"] != row["stranding_detail"]:
+        bad.append("stranding_detail")
+    rows.append(R("R4", "E65, a stored run again", "One stored run of E65 with the rule computed again gives the stored "
+                  "numbers", 0.0, float(len(bad) + int(len(cols) < 40)), 0.0, "numbers differing",
+                  f"{pack}, the rule, seed {seed} (a run in which the rule refused {int(row['refused_jobs'])} job): "
+                  f"{len(cols)} numbers of results/E65_runs.csv against the run now (all but the run's wall-clock "
+                  "time), 1e-12 relative, and the list of strandings" + (f"; differing: {bad[:5]}" if bad else ""),
+                  "tools/moonbase/run_e65.py", "determinism of a seeded run; 1e-12 relative for the CSV round trip",
+                  ("P1", "P3"), technique="recomputation", t0=t0))
+    t0 = time.time()
+    e65 = _load("results", "E65_safe_return.json")
+    d30 = runs[runs["seed"] <= 30]
+    diff, per = [], {}
+    for pack in E5.PACKS:
+        bs = d30[(d30["pack"] == pack) & (d30["arm"] == "base")].set_index("seed").sort_index()
+        ru = d30[(d30["pack"] == pack) & (d30["arm"] == "sr")].set_index("seed").sort_index()
+        S_ = [int(x) for x in bs.index[bs["night_strandings"] > 0]]
+        acted = bool((ru["refused_jobs"] > 0).any())
+        cost = float((ru["urgent_delay_cens_h"] - bs["urgent_delay_cens_h"]).mean() / bs["urgent_delay_cens_h"].mean())
+        st = e65["H22"]["per_pack"][pack]
+        clause1 = all(int(ru.loc[x, "night_strandings"]) == 0 for x in S_) if (S_ and acted) else None
+        verdict = ("not testable" if not (S_ and acted) else
+                   "supported" if clause1 and st["cost_upper_95"] < 0.05 else "not supported")
+        per[pack] = verdict
+        if (st["seeds_where_the_baseline_strands"] != S_ or st["the_rule_refused_a_job"] != acted
+                or st["clause_no_stranding_where_the_baseline_has_one"] != clause1 or st["verdict"] != verdict
+                or not _close(st["cost_relative"], cost, 1e-9) or len(bs) != 30 or len(ru) != 30):
+            diff.append(pack)
+    t = [x for x in per.values() if x != "not testable"]
+    overall = "not testable" if not t else "supported" if all(x == "supported" for x in t) else "not supported"
+    if overall != e65["H22"]["overall"]:
+        diff.append("overall")
+    rows.append(R("R4", "H22, the stored reading again", "The reading of H22 in the results file against the stored "
+                  "runs: the seeds where the baseline strands, whether the rule acted, the first clause, the relative "
+                  "cost and the verdict of each pack and overall", 0.0, float(len(diff)), 0.0, "entries differing",
+                  "results/E65_safe_return.json against results/E65_runs.csv, seeds 1 to 30: " + ", ".join(
+                      f"{k} {v}" for k, v in per.items()) + f"; overall {overall}. The interval of the cost is taken "
+                  "from the file (the bootstrap is not run again). The baseline already carries a weaker night rule "
+                  "of its own" + (f"; differing: {diff}" if diff else ""), "tools/moonbase/run_e65.py",
+                  f"{reg} item 7 (how H22 is read); exact, the cost 1e-9 relative", ("P1", "P3"), technique="recomputation", t0=t0))
+    return rows
+
+
 def run_phase7_checks() -> List[Dict]:
-    return check_j() + check_d() + check_s() + check_t() + check_c() + check_m() + check_n()
+    return check_j() + check_d() + check_s() + check_t() + check_c() + check_m() + check_n() + check_r()
 
 
 if __name__ == "__main__":

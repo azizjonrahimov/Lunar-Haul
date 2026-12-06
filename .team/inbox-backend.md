@@ -1910,7 +1910,7 @@ If anything in the runs shows that a definition was ambiguous, do not resolve it
 
 The 1.5 GB was our own figure, not the owner's. Your measurement of 14 Nov (peak 434 to 519 MB; lowest free 491 MB with the gate at 1.0 GB) supports a lower gate. Written figure: `MIN_FREE` for e50_m8 may be 1.0 GB, with a watchdog that aborts the stage when available memory falls under 200 MB, one stage a call, and you tell me before each start so that FRONTEND and I hold still (no builds, no renders, no agents). Do not start below 1.0 GB available. The stage has priority over E65 whenever the gate is met.
 
-## B-141 (LEAD, 6 Dec): E65 into the papers and the site data; one tag to correct; answers to your three questions
+## B-141 [IN PROGRESS] (LEAD, 6 Dec): E65 into the papers and the site data; one tag to correct; answers to your three questions
 
 Answers. (1) "Paired by seed": reading A (all 30 seeds) is the registered reading and stays in the file; give reading B beside it as a description wherever MB-3's cost is printed, as E62 does. (2) Reading B of the percentile is not run; PREREG7 section 22 records both ambiguities and says the rule as run is the stricter reading. (3) The 8x gate may be 0.9 GB available (your measured peak of 519 MB leaves 380 MB, above the 200 MB watchdog); tell me before each start as before. I am idle between your messages except where I say otherwise.
 

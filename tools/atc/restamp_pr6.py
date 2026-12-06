@@ -57,7 +57,7 @@ STORED_DIR = {"e50_m1": "e50", "e50_m4": "e50", "e50_m8": "e50", "e50_near": "e5
 CHECKS = {
     "e50_m1": "run_e50 cmd_run, 1x seed 1 (rec, nav, both margin sets): the whole cell equals the cache",
     "e50_m4": "the same at 4x, seed 1",
-    "e50_m8": "the same at 8x, seed 1 (needs >= 1.0 GB available; a watchdog ends the stage under 0.2 GB)",
+    "e50_m8": "the same at 8x, seed 1 (needs >= 0.9 GB available; a watchdog ends the stage under 0.2 GB)",
     "e50_near": "run_e50_near cmd_run, 1x seed 1: the cell equals the cache",
     "e50_ovl": "run_e50_overlaps cmd_run, 1x seed 1: the cell equals the cache",
     "e50b": "run_e50b cmd_run, seed 1: the cell equals the cache",
@@ -72,7 +72,7 @@ CHECKS = {
     "e51_m4": "b117j3_e51_4x cmd_run, seed 1 (4x): equal",
     "e46_vot": "b117f_e46_vot cmd_run: the x1 checks and the first runs of the sweep that fit in the time: equal",
 }
-MIN_FREE = {"e50_m8": 1.0}      # LEAD, 6 Dec 2026 (was 1.5): the 8x stages peaked at 434 to 519 MB on 14 Nov 2026
+MIN_FREE = {"e50_m8": 0.9}      # LEAD, 6 Dec 2026, B-141 (was 1.5, then 1.0): the 8x stages peaked at 434 to 519 MB on 14 Nov 2026
 WATCHDOG_GB = {"e50_m8": 0.2}   # LEAD, 6 Dec 2026: the stage is ended when available memory falls under this
 
 # families: (checks required, cache globs, base stamp)

@@ -2,7 +2,8 @@
 
     python tools/moonbase/site_data.py write        writes data/site/moon_base_plan.json
     python tools/moonbase/site_data.py check        rebuilds in memory and compares with the file on disk
-    (--only plan | runs | safety; `runs` is data/site/moon_base_runs.json from E63, E63b and E64; `safety` is
+    (--only plan | runs | safety; `runs` is data/site/moon_base_runs.json from E63, E63b, E64 and E65 (the block
+    `safe_return`; its keys are in data/site/moon_base_runs.README.md); `safety` is
     data/site/landing_safety_runs.json from E61 and E62: pad siting by route distance, wall heights, the two closure
     rules; its keys are in data/site/landing_safety_runs.README.md)
 
@@ -221,7 +222,8 @@ def build() -> dict:
 
 
 OUT_RUNS = os.path.join(ROOT, "data", "site", "moon_base_runs.json")
-RESULT_FILES = {"E63": "E63_moon_base.json", "E63b": "E63b_marketplace_ablations.json", "E64": "E64_fleet_sizing.json"}
+RESULT_FILES = {"E63": "E63_moon_base.json", "E63b": "E63b_marketplace_ablations.json", "E64": "E64_fleet_sizing.json",
+                "E65": "E65_safe_return.json"}
 RULES = [("inhouse", "In-house fleets", "each owner moves only its own cargo with its own vehicles"),
          ("random", "Random allocation", "a free vehicle takes any waiting item it can carry, chosen at random"),
          ("pooled_greedy", "Pooled, nearest first", "all vehicles serve all owners; each takes the best next item"),
@@ -244,15 +246,169 @@ def _pair(r, nd=2):
             "seeds": r["n"], "reading": side}
 
 
+def _pct(r, key="ratio", lo="ratio_lo", hi="ratio_hi"):
+    return {"mean": round(100 * r[key], 1) + 0.0, "lo": round(100 * r[lo], 1) + 0.0, "hi": round(100 * r[hi], 1) + 0.0}
+
+
+def _sg(v: float) -> str:
+    """A signed number with one decimal; zero without a sign."""
+    return "0.0" if round(v, 1) == 0 else f"{v:+.1f}"
+
+
+def _split(c) -> dict:
+    """Strandings of one arm: how many, in how many seeds, and how many were in a job that had a repair."""
+    n, rep_ = c["strandings"], c["strandings_with_a_repair"]
+    seeds = c["seeds_with_a_stranding"]
+    return {"seeds_with_a_stranding": len(seeds) if isinstance(seeds, list) else seeds, "strandings": n,
+            "with_a_repair": rep_, "without_a_repair": n - rep_}
+
+
+def _safe_return(e65: dict, e63b: dict, ph: dict) -> dict:
+    """E65 (H22) for the Moon Base page. Every number is read from results/E65_safe_return.json; the cost of the
+    marketplace's own night check is E63b's. The sentences are written from the values and say something else
+    when the values change; where a sentence would no longer be true the build stops."""
+    h, cells, pairs, more = e65["H22"], e65["cells"], e65["pairs"], e65["seeds_31_to_1030"]
+    packs = list(h["per_pack"])
+    if h["overall"] not in ("supported", "not supported", "not testable"):
+        raise SystemExit(f"E65: unknown verdict {h['overall']!r}")
+    by_pack, said = [], []
+    for p in packs:
+        r, q = h["per_pack"][p], pairs["the registered pair"][p]
+        c, alt = q["urgent_delay_cens_h"], r["description_same_landing_outcomes_only"]
+        left = sum(q["rule_strandings_in_those_seeds"].values())
+        if r["testable"] and (left == 0) != r["clause_no_stranding_where_the_baseline_has_one"]:
+            raise SystemExit(f"E65 {p}: the first clause does not fit the strandings left")
+        row = {"pack": p, "verdict": r["verdict"], "testable": r["testable"],
+               "why_not_testable": r.get("why_not_testable"),
+               "seeds_where_the_baseline_strands": r["seeds_where_the_baseline_strands"],
+               "the_rule_refused_a_job_in_seeds": q["seeds_in_which_the_rule_refused_a_job"],
+               "clause_no_stranding_left": r["clause_no_stranding_where_the_baseline_has_one"],
+               "strandings_left_in_those_seeds": left,
+               "clause_cost_below_5_percent": r["clause_cost_below_5_percent"],
+               "urgent_delay_h": {"baseline": round(c["b_mean"], 2), "with_the_rule": round(c["a_mean"], 2)},
+               "cost_pct": {**_pct(c), "hi90": round(100 * c["ratio_hi90"], 1) + 0.0, "limit": 5.0, "seeds": c["n"]},
+               "cost_pct_same_landing_outcomes_only": {
+                   "status": "description", "seeds_left_out": alt["seeds_left_out"],
+                   "mean": round(100 * alt["cost_relative"], 1) + 0.0, "lo": round(100 * alt["cost_lower_95"], 1) + 0.0,
+                   "hi": round(100 * alt["cost_upper_95"], 1) + 0.0}}
+        by_pack.append(row)
+        cost = (f"urgent cargo waits {abs(row['cost_pct']['mean']):.1f} % "
+                f"{'longer' if row['cost_pct']['mean'] > 0 else 'less' if row['cost_pct']['mean'] < 0 else 'longer or less'} "
+                f"(95 % interval {_sg(row['cost_pct']['lo'])} to {_sg(row['cost_pct']['hi'])} %; the limit was +5 %)")
+        if not r["testable"]:
+            said.append(f"{ph[p]}: not testable, {r['why_not_testable']}.")
+        else:
+            said.append(f"{ph[p]}: {r['verdict']}. The rule left {left} stranding{'s' if left != 1 else ''} in the "
+                        f"seed{'s' if len(r['seeds_where_the_baseline_strands']) != 1 else ''} where the baseline has "
+                        f"one, and {cost}.")
+    # strandings in both arms, split by a repair in the job
+    s30 = [{"pack": p, "baseline": _split(cells[f"{p};base"]), "with_the_rule": _split(cells[f"{p};sr"]),
+            "under_the_rule_only_in_seeds": sorted(int(k) for k in pairs["the registered pair"][p]["rule_strandings_in_other_seeds"])}
+           for p in packs]
+    s1000 = [{"pack": p, "seeds": more[f"{p};base"]["seeds"], "baseline": _split(more[f"{p};base"]),
+              "with_the_rule": _split(more[f"{p};sr"]),
+              "under_the_rule_only_in_seeds": sorted(int(k) for k in more[f"{p};pair"]["rule_strandings_in_other_seeds"]),
+              "cost_pct": _pct(more[f"{p};pair"]["urgent_delay_cens_h"])} for p in packs]
+    tot = lambda rows, arm, k: sum(r[arm][k] for r in rows)  # noqa: E731
+    left_plain = []
+    for label, rows in (("seeds 1 to 30", s30), ("seeds 31 to 1,030", s1000)):
+        b, w = tot(rows, "baseline", "strandings"), tot(rows, "with_the_rule", "strandings")
+        b0, w0 = tot(rows, "baseline", "without_a_repair"), tot(rows, "with_the_rule", "without_a_repair")
+        tail = ("every one in a job that had a repair" if w0 == 0 and w else
+                f"{w0} of them in a job without a repair" if w else "none")
+        left_plain.append(f"On {label}: {b} strandings in the baseline ({b - b0} in a job that had a repair, {b0} "
+                          f"without); {w} with the rule, {tail}.")
+    all_repair = all(tot(rows, "with_the_rule", "without_a_repair") == 0 for rows in (s30, s1000))
+    # the marketplace's own night check (E63b's rule "marketplace_no_night", run again in E65 with its strandings)
+    off = {c["pack"]: c for c in e63b["cells"] if c["rule"] == "marketplace_no_night"}
+    own = []
+    for p in packs:
+        a, b = cells[f"{p};nonight"], cells[f"{p};base"]
+        d = off[p]["minus_full_marketplace"]["urgent_delay_cens_h"]
+        if abs(a["urgent_delay_cens_h"]["mean"] - off[p]["urgent_delay_cens_h"]["mean"]) > 1e-9:
+            raise SystemExit(f"E65 {p}: the arm without the night check is not E63b's stored cell")
+        own.append({"pack": p, "without_the_check": _split(a), "with_the_check": _split(b),
+                    "without_minus_with_h": _pair(d),
+                    "e65_rule_on_top_of_no_check": {**_split(cells[f"{p};nonight_sr"]),
+                                                    "cost_pct": _pct(pairs["the marketplace's own night check off"][p]["urgent_delay_cens_h"])}})
+    shown = [r["without_minus_with_h"]["reading"] for r in own]
+    own_plain = ("The marketplace already had a night check: it does not award a job whose planned time ends after "
+                 "dark. Without it the marketplace strands in " + " / ".join(str(r["without_the_check"]["seeds_with_a_stranding"]) for r in own)
+                 + " seeds of 30 (Phase 1 / 2 / 3), with it in " + " / ".join(str(r["with_the_check"]["seeds_with_a_stranding"]) for r in own)
+                 + ("; the delay of urgent cargo shows no difference in any phase." if all(x == "no difference shown" for x in shown)
+                    else "; the delay of urgent cargo differs in: " + ", ".join(ph[r["pack"]] for r in own if r["without_minus_with_h"]["reading"] != "no difference shown") + "."))
+    rep_rows = []
+    for p in packs:
+        q, c = pairs["with one repair time a vehicle"][p], cells[f"{p};sr_repair"]
+        rep_rows.append({"pack": p, "baseline": _split(cells[f"{p};base"]), "with_the_allowance": _split(c),
+                         "jobs_refused_per_seed": round(c["refused_jobs"]["mean"], 1),
+                         "cost_pct": _pct(q["urgent_delay_cens_h"])})
+    costs = [r["cost_pct"]["mean"] for r in rep_rows]
+    none_left = all(r["with_the_allowance"]["strandings"] == 0 for r in rep_rows)
+    rep_plain = (f"With one repair time (24 h) for every vehicle in the estimate "
+                 + ("no stranding is left in any phase" if none_left else
+                    "strandings left: " + " / ".join(str(r["with_the_allowance"]["strandings"]) for r in rep_rows))
+                 + f", and urgent cargo waits {min(costs):.0f} to {max(costs):.0f} % longer.")
+    if min(costs) <= 0:
+        raise SystemExit("E65: the repair allowance no longer costs delay in every phase; rewrite its sentence")
+    return {
+        "experiment": "E65", "hypothesis": "H22", "registered": e65["registered"],
+        "seeds": "1 to 30 for the test; 31 to 1,030 for counts",
+        "the_rule": e65["definitions"]["rule"], "safe_estimate": e65["definitions"]["safe_estimate"],
+        "stranding": e65["definitions"]["stranding"],
+        "baseline_note": e65["the_baseline_already_carries_a_weaker_night_rule"],
+        "h22": {"verdict": h["overall"], "rule": h["rule"], "by_pack": by_pack,
+                "plain": h["overall"].capitalize() + ". " + " ".join(said)},
+        "strandings": {"what": "a stranding: a job still running when the night begins; the vehicle stands the "
+                               "whole night (106.3 h), nothing is lost. with_a_repair: the job had a repair of 24 h",
+                       "seeds_1_to_30": s30, "seeds_31_to_1030": {"status": "description (counts)", "rows": s1000},
+                       "every_stranding_left_had_a_repair": all_repair, "plain": " ".join(left_plain)},
+        "marketplace_night_check": {"status": "description (E63b and E65)", "rows": own, "plain": own_plain},
+        "repair_allowance": {"status": "description, not the registered rule", "rows": rep_rows, "plain": rep_plain},
+        "two_readings": e65["definitions"]["two_readings"],
+    }
+
+
+RUNS_README = """# data/site/moon_base_runs.json
+
+Written by `python tools/moonbase/site_data.py write --only runs` from results/E63_moon_base.json,
+results/E63b_marketplace_ablations.json, results/E64_fleet_sizing.json and results/E65_safe_return.json;
+`site_data.py check --only runs` compares the file (and this README) with what the generator writes. Format
+"lunarhaul-moon-base-runs", version 1. The blocks `packs`, `rules`, `dispatch`, `fleet`, `limits` and
+`descriptions_not_tests` are as before (E63, E63b, E64). Intervals are 95 % unless a key says 90.
+
+## safe_return (E65, hypothesis H22; added by B-141)
+
+A dispatch rule that refuses a job if, on a cautious estimate, a vehicle would not be back before the night begins
+or would need more than one charge. Tested on top of the marketplace of E63, which already has a weaker night check.
+
+| key | what |
+|---|---|
+| `the_rule`, `safe_estimate`, `stranding`, `baseline_note` | the definitions, in the words of the results file |
+| `h22.verdict` | "supported", "not supported" or "not testable", overall |
+| `h22.by_pack[]` | one row a pack: `verdict`, `testable`, `why_not_testable`, `seeds_where_the_baseline_strands`, `the_rule_refused_a_job_in_seeds`, `clause_no_stranding_left` (true, false, or null when not testable), `strandings_left_in_those_seeds`, `clause_cost_below_5_percent`, `urgent_delay_h.baseline` and `.with_the_rule`, `cost_pct` (`mean`, `lo`, `hi` in per cent of the baseline's urgent delay; `hi90`; `limit` 5) |
+| `h22.by_pack[].cost_pct_same_landing_outcomes_only` | a description beside `cost_pct`: the same over the seeds in which both arms had the same landing outcomes (`seeds_left_out`) |
+| `h22.plain` | the verdict in one line a pack |
+| `strandings.seeds_1_to_30[]` | a pack: `baseline` and `with_the_rule`, each with `seeds_with_a_stranding`, `strandings`, `with_a_repair`, `without_a_repair`; `under_the_rule_only_in_seeds` |
+| `strandings.seeds_31_to_1030.rows[]` | the same over 1,000 more seeds (a description), with `seeds` and `cost_pct` |
+| `strandings.every_stranding_left_had_a_repair` | true when no stranding under the rule is in a job without a repair |
+| `marketplace_night_check.rows[]` | a pack: the marketplace `without_the_check` and `with_the_check` (strandings as above), `without_minus_with_h` (urgent delay, E63b; `reading`), and `e65_rule_on_top_of_no_check` |
+| `repair_allowance.rows[]` | a pack: the variant whose estimate adds one repair time for every vehicle: strandings, `jobs_refused_per_seed`, `cost_pct` |
+| `two_readings` | the two places where a definition can be read two ways (PREREG7 section 22) |
+
+Everything but `h22` is a description and decides nothing; each block says so in `status`.
+"""
+
+
 def build_runs() -> dict:
-    """The small file of E63, E63b and E64 for the Moon Base page: every number is read from the results files."""
+    """The small file of E63, E63b, E64 and E65 for the Moon Base page: every number is read from the results files."""
     R = {}
     for k, name in RESULT_FILES.items():
         with open(os.path.join(ROOT, "results", name), encoding="utf-8") as f:
             R[k] = json.load(f)
         if not R[k]["complete"]:
             raise SystemExit(f"results/{name} is not complete")
-    e63, e63b, e64 = R["E63"], R["E63b"], R["E64"]
+    e63, e63b, e64, e65 = R["E63"], R["E63b"], R["E64"], R["E65"]
     plan = build()
     packs = [{"id": p["scenario"]["pack"], "phase": p["phase"], "year": p["scenario"]["year"],
               "landings": p["scenario"]["landings_in_year"], "cargo_kg": p["scenario"]["cargo_kg_in_year"],
@@ -343,7 +499,7 @@ def build_runs() -> dict:
     return {
         "format": "lunarhaul-moon-base-runs", "version": 1, "made_by": "tools/moonbase/site_data.py",
         "sources": {k: {"file": f"results/{RESULT_FILES[k]}", "made": R[k]["made"], "code": R[k]["code"]} for k in R},
-        "note": "Every number here is read from the three results files. One simulated year of each phase, 30 seeds, "
+        "note": "Every number here is read from the results files. One simulated year of each phase, 30 seeds, "
                 "the same seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line "
                 "says 90 %. Urgent delay is the mean wait of urgent cargo from ready at the lander to delivered; an "
                 "urgent item never delivered counts as waiting to the end of the year.",
@@ -364,6 +520,7 @@ def build_runs() -> dict:
                           "rule": h21["rule"], "cells": h21_cells, "plain": h21_plain},
                   "notes": e64["notes"]},
         "limits": limits,
+        "safe_return": _safe_return(e65, e63b, ph),
         "descriptions_not_tests": {
             "radio_layer": {"what": e63["radio_layer_description"]["what"], "rows": radio},
             "marketplace_parts": {"what": e63b["status"], "rows": abl}},
@@ -735,6 +892,7 @@ if __name__ == "__main__":
     ap.add_argument("--only", choices=["plan", "runs", "safety"])
     a = ap.parse_args()
     bad = 0
+    READMES = {"runs": RUNS_README, "safety": SAFETY_README}
     for name, out, fn in (("plan", OUT, build), ("runs", OUT_RUNS, build_runs), ("safety", OUT_SAFETY, build_safety)):
         if a.only and a.only != name:
             continue
@@ -744,12 +902,15 @@ if __name__ == "__main__":
             with open(out, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
             print(f"{os.path.relpath(out, ROOT)}: {len(text.encode('utf-8')) / 1024:.1f} kB")
-            if name == "safety":
+            if name in READMES:
                 with open(out.replace(".json", ".README.md"), "w", encoding="utf-8", newline="\n") as f:
-                    f.write(SAFETY_README)
+                    f.write(READMES[name])
         else:
             with open(out, encoding="utf-8") as f:
                 same = f.read() == text
+            if name in READMES and same:
+                rd = out.replace(".json", ".README.md")
+                same = os.path.isfile(rd) and open(rd, encoding="utf-8").read() == READMES[name]
             print(f"{os.path.relpath(out, ROOT)}: " + ("the file on disk is what the generator writes" if same
                                                         else "the file on disk DIFFERS from the generator"))
             bad += not same

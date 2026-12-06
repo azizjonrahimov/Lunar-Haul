@@ -6,7 +6,7 @@
  "missing_cells": [],
  "registered": "paper/atc/PREREG7.md section 21 (definitions fixed on 6 December 2026 before any run of E65)",
  "code": {
-  "run_e65.py": "b2782bdb06d0",
+  "run_e65.py": "d1ed52d89ca2",
   "safe_return.py": "8a29c7cbb904",
   "run_e63.py": "4be63f16d68d",
   "rules.py": "9697fa1d61f6",
@@ -30,7 +30,8 @@
   },
   "cost": "censored mean delay of urgent cargo (PREREG7 section 14 item 3; column urgent_delay_cens_h); relative difference = mean of the paired differences (rule minus baseline) over the baseline's mean",
   "statistics": "seeds 1 to 30, paired by seed; percentile bootstrap over seeds, 20000 resamples, generator seed 20261205 started anew for every statistic; upper bound = upper end of the two-sided 95 % interval, the 90 % interval beside it",
-  "columns": "refused_jobs, refused_dark, refused_charge (jobs the rule refused, by reason; a job\nrefused at two decision times counts twice), refused_items, refused_kg, refused_urgent_items (distinct items refused\nat least once), daylight_h_not_on_a_job (vehicles x daylight hours of the year, less the daylight hours of started\njobs x their vehicles), stranded_with_repair (strandings whose job had a repair), stranding_detail (one entry a\nstranding: start, classes, whether the job had a repair, hours by which the job overran its safe estimate before the\nnight was added, hours to the dark at the start, and whether the E65 rule would have refused the job at its start)."
+  "columns": "refused_jobs, refused_dark, refused_charge (jobs the rule refused, by reason; a job\nrefused at two decision times counts twice), refused_items, refused_kg, refused_urgent_items (distinct items refused\nat least once), daylight_h_not_on_a_job (vehicles x daylight hours of the year, less the daylight hours of started\njobs x their vehicles), stranded_with_repair (strandings whose job had a repair), stranding_detail (one entry a\nstranding: start, classes, whether the job had a repair, hours by which the job overran its safe estimate before the\nnight was added, hours to the dark at the start, and whether the E65 rule would have refused the job at its start).",
+  "two_readings": "PREREG7 section 22. (1) Paired by seed: landing times, manifests and masses are the same in both arms, but whether a landing fails comes from the operations stream. The registered reading uses every seed; `same_landing_outcomes_only` in each pair is the same statistic over the seeds where failed landings, off-pad landings and lost cargo are equal in both arms: a description. (2) The percentile is taken for every draw apart (the stricter reading); the percentile of a job's total was not run."
  },
  "pins": {
   "pin1": {
@@ -48,14 +49,14 @@
    "differences": 0
   },
   "code": {
-   "run_e65.py": "b2782bdb06d0",
+   "run_e65.py": "d1ed52d89ca2",
    "safe_return.py": "8a29c7cbb904",
    "run_e63.py": "4be63f16d68d",
    "rules.py": "9697fa1d61f6",
    "build_pack.py": "ec134a34481d",
    "lunarsim": "384a2d0330957134"
   },
-  "date": "2026-12-06 02:29"
+  "date": "2026-12-06 02:35"
  },
  "cells": {
   "MB-1;base": {
@@ -3400,6 +3401,41 @@
      "ratio_hi": 0.0,
      "ratio_lo90": 0.0,
      "ratio_hi90": 0.0
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 16.33622792630931,
+      "b_mean": 16.33622792630931,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 1461.4273727328932,
+      "b_mean": 1461.4273727328932,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    },
    "MB-2": {
@@ -3536,6 +3572,41 @@
      "ratio_hi": 9.676685238571316e-06,
      "ratio_lo90": -1.1637582823913511e-05,
      "ratio_hi90": 7.277519264973553e-06
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 14.085854837357951,
+      "b_mean": 13.838809106624966,
+      "diff": 0.24704573073298386,
+      "lo": -0.009243769938511075,
+      "hi": 0.739605778548849,
+      "lo90": -0.005629419303813895,
+      "hi90": 0.7273701984067504,
+      "ratio": 0.017851661138581443,
+      "ratio_lo": -0.0006340419695298057,
+      "ratio_hi": 0.06615140241126574,
+      "ratio_lo90": -0.00039946083425260756,
+      "ratio_hi90": 0.05560085175243062
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 17185.610438665448,
+      "b_mean": 17185.610438665448,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    },
    "MB-3": {
@@ -3672,6 +3743,44 @@
      "ratio_hi": 1.2592546970554498e-06,
      "ratio_lo90": -0.000154376083498849,
      "ratio_hi90": 6.296801932265931e-07
+    },
+    "seeds_where_the_landing_outcomes_differ": [
+     15,
+     27
+    ],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 28,
+     "urgent_delay_cens_h": {
+      "n": 28,
+      "a_mean": 15.461474229069447,
+      "b_mean": 15.461462220383936,
+      "diff": 1.2008685510933592e-05,
+      "lo": 0.0,
+      "hi": 3.6026056532800776e-05,
+      "lo90": 0.0,
+      "hi90": 3.6026056532800776e-05,
+      "ratio": 7.766849822975796e-07,
+      "ratio_lo": 0.0,
+      "ratio_hi": 2.9198793976976713e-06,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 2.4497405030537143e-06
+     },
+     "delivered_kg": {
+      "n": 28,
+      "a_mean": 42476.488541187275,
+      "b_mean": 42476.488541187275,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    }
   },
@@ -3810,6 +3919,47 @@
      "ratio_hi": 0.00041456957582672896,
      "ratio_lo90": -0.00010757790492638879,
      "ratio_hi90": 0.00036055568778642924
+    },
+    "seeds_where_the_landing_outcomes_differ": [
+     1,
+     10,
+     14,
+     23,
+     29
+    ],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 25,
+     "urgent_delay_cens_h": {
+      "n": 25,
+      "a_mean": 18.653790851130115,
+      "b_mean": 14.92791491343843,
+      "diff": 3.725875937691683,
+      "lo": 1.1180243886567414,
+      "hi": 6.773067794287428,
+      "lo90": 1.4847558101535678,
+      "hi90": 6.229243699423733,
+      "ratio": 0.24959118264651745,
+      "ratio_lo": 0.07117961036481343,
+      "ratio_hi": 0.5237597030533014,
+      "ratio_lo90": 0.09263580186023816,
+      "ratio_hi90": 0.47107592114299396
+     },
+     "delivered_kg": {
+      "n": 25,
+      "a_mean": 1474.6145777377835,
+      "b_mean": 1474.6145777377835,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    },
    "MB-2": {
@@ -3946,6 +4096,41 @@
      "ratio_hi": 7.282916955779678e-05,
      "ratio_lo90": -1.466542851011331e-05,
      "ratio_hi90": 6.270466078825535e-05
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 21.129665170369197,
+      "b_mean": 13.838809106624966,
+      "diff": 7.290856063744231,
+      "lo": 3.6892738953098423,
+      "hi": 11.234085222391771,
+      "lo90": 4.200641572117805,
+      "hi90": 10.519145732914508,
+      "ratio": 0.5268412915858436,
+      "ratio_lo": 0.26343954826338284,
+      "ratio_hi": 0.9062867185116307,
+      "ratio_lo90": 0.2997521418767651,
+      "ratio_hi90": 0.8281459799622587
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 17185.610438665448,
+      "b_mean": 17185.610438665448,
+      "diff": -6.063298011819522e-14,
+      "lo": -3.637978807091713e-13,
+      "hi": 1.8189894035458566e-13,
+      "lo90": -3.0316490059097606e-13,
+      "hi90": 1.2126596023639043e-13,
+      "ratio": -3.52812490045618e-18,
+      "ratio_lo": -2.1173242743936295e-17,
+      "ratio_hi": 1.0591141445315687e-17,
+      "ratio_lo90": -1.767639622188753e-17,
+      "ratio_hi90": 7.166017861198157e-18
+     }
     }
    },
    "MB-3": {
@@ -4082,6 +4267,45 @@
      "ratio_hi": 2.9403421942651852e-05,
      "ratio_lo90": -0.00020577472100443897,
      "ratio_hi90": 1.3042317940295087e-05
+    },
+    "seeds_where_the_landing_outcomes_differ": [
+     15,
+     21,
+     27
+    ],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 27,
+     "urgent_delay_cens_h": {
+      "n": 27,
+      "a_mean": 23.353248456032766,
+      "b_mean": 14.937997854253956,
+      "diff": 8.415250601778807,
+      "lo": 3.7584611706437756,
+      "hi": 14.054757381007358,
+      "lo90": 4.406460476639609,
+      "hi90": 13.004390644081507,
+      "ratio": 0.5633452812006102,
+      "ratio_lo": 0.2443575927097416,
+      "ratio_hi": 1.004854478352326,
+      "ratio_lo90": 0.2886211233946932,
+      "ratio_hi90": 0.9192265271074244
+     },
+     "delivered_kg": {
+      "n": 27,
+      "a_mean": 42469.030592773306,
+      "b_mean": 42469.030592773306,
+      "diff": 0.0,
+      "lo": -8.084397349092695e-13,
+      "hi": 8.084397349092695e-13,
+      "lo90": -5.389598232728463e-13,
+      "hi90": 5.389598232728463e-13,
+      "ratio": 0.0,
+      "ratio_lo": -1.882839512954592e-17,
+      "ratio_hi": 1.912779590560212e-17,
+      "ratio_lo90": -1.2789907836580594e-17,
+      "ratio_hi90": 1.2928890047609427e-17
+     }
     }
    }
   },
@@ -4222,6 +4446,41 @@
      "ratio_hi": 1.8061802655652184e-06,
      "ratio_lo90": 0.0,
      "ratio_hi90": 1.8057412431050094e-06
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 21.146194649949436,
+      "b_mean": 21.146194649949436,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 1409.3891230742604,
+      "b_mean": 1409.3891230742604,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    },
    "MB-2": {
@@ -4364,6 +4623,43 @@
      "ratio_hi": 2.1268272075354546e-05,
      "ratio_lo90": 2.1906274483152016e-06,
      "ratio_hi90": 1.9164710176166106e-05
+    },
+    "seeds_where_the_landing_outcomes_differ": [
+     15
+    ],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 29,
+     "urgent_delay_cens_h": {
+      "n": 29,
+      "a_mean": 18.629056742355022,
+      "b_mean": 18.030153278334865,
+      "diff": 0.5989034640201588,
+      "lo": -0.0019450198197251344,
+      "hi": 1.3890751209057854,
+      "lo90": 0.0635578568148307,
+      "hi90": 1.2708710933980438,
+      "ratio": 0.03321677052739228,
+      "ratio_lo": -0.00010386021711670322,
+      "ratio_hi": 0.07709896850259666,
+      "ratio_lo90": 0.00347464011629128,
+      "ratio_hi90": 0.06883114277487085
+     },
+     "delivered_kg": {
+      "n": 29,
+      "a_mean": 17044.280590387945,
+      "b_mean": 17054.275124422307,
+      "diff": -9.994534034361378,
+      "lo": -29.98360210308413,
+      "hi": 0.0,
+      "lo90": -29.98360210308413,
+      "hi90": 0.0,
+      "ratio": -0.0005860427348242355,
+      "ratio_lo": -0.0017932512376171686,
+      "ratio_hi": 0.0,
+      "ratio_lo90": -0.0017620237833199674,
+      "ratio_hi90": 0.0
+     }
     }
    },
    "MB-3": {
@@ -4502,6 +4798,41 @@
      "ratio_hi": 2.2199959212075886e-06,
      "ratio_lo90": -6.639951343975395e-07,
      "ratio_hi90": 1.8732359335331612e-06
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 37.481801289409546,
+      "b_mean": 37.476167281884806,
+      "diff": 0.0056340075247521305,
+      "lo": -3.003732366183935e-06,
+      "hi": 0.012714152290928477,
+      "lo90": 0.001388973083357925,
+      "hi90": 0.011274022514236629,
+      "ratio": 0.0001503357449115532,
+      "ratio_lo": -6.2604452989712e-08,
+      "ratio_hi": 0.000487540444385233,
+      "ratio_lo90": 2.5689564803991876e-05,
+      "ratio_hi90": 0.0004093518448804512
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 33795.84708183683,
+      "b_mean": 33795.84708183683,
+      "diff": 2.4253192047278086e-13,
+      "lo": 0.0,
+      "hi": 7.275957614183426e-13,
+      "lo90": 0.0,
+      "hi90": 7.275957614183426e-13,
+      "ratio": 7.176382349153387e-18,
+      "ratio_lo": 0.0,
+      "ratio_hi": 2.1976067448600632e-17,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 2.099482921797833e-17
+     }
     }
    }
   },
@@ -4644,6 +4975,41 @@
      "ratio_hi": 1.3393501178876244e-05,
      "ratio_lo90": 1.4430710389374382e-06,
      "ratio_hi90": 1.2007534506539022e-05
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 16.33622792630931,
+      "b_mean": 16.32934503144311,
+      "diff": 0.006882894866198915,
+      "lo": -0.001321034665033949,
+      "hi": 0.021969719263630692,
+      "lo90": -0.0008806897766892992,
+      "hi90": 0.021529374375286046,
+      "ratio": 0.0004215046502444218,
+      "ratio_lo": -7.32747467156339e-05,
+      "ratio_hi": 0.0014970894095067068,
+      "ratio_lo90": -5.758871351068969e-05,
+      "ratio_hi90": 0.001314287278116877
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 1461.4273727328932,
+      "b_mean": 1461.4273727328932,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    },
    "MB-2": {
@@ -4782,6 +5148,41 @@
      "ratio_hi": 8.730861762498195e-06,
      "ratio_lo90": -1.193894619978887e-05,
      "ratio_hi90": 6.6535243161721565e-06
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 14.085854837357951,
+      "b_mean": 13.916366322236119,
+      "diff": 0.16948851512183044,
+      "lo": -0.23408093663054003,
+      "hi": 0.735307701395228,
+      "lo90": -0.1616952083393123,
+      "hi90": 0.6489699980722471,
+      "ratio": 0.012179078302287502,
+      "ratio_lo": -0.013226915765262968,
+      "ratio_hi": 0.0628135112349659,
+      "ratio_lo90": -0.010898944175111648,
+      "ratio_hi90": 0.05151246786206171
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 17185.610438665448,
+      "b_mean": 17185.610438665448,
+      "diff": 1.2126596023639043e-13,
+      "lo": 0.0,
+      "hi": 3.637978807091713e-13,
+      "lo90": 0.0,
+      "hi90": 3.637978807091713e-13,
+      "ratio": 7.05624980091236e-18,
+      "ratio_lo": 0.0,
+      "ratio_hi": 2.1556365542882394e-17,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 2.1118293443966987e-17
+     }
     }
    },
    "MB-3": {
@@ -4926,6 +5327,44 @@
      "ratio_hi": 6.256451557988974e-06,
      "ratio_lo90": -0.00015086259506357514,
      "ratio_hi90": 4.763718050914064e-06
+    },
+    "seeds_where_the_landing_outcomes_differ": [
+     15,
+     27
+    ],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 28,
+     "urgent_delay_cens_h": {
+      "n": 28,
+      "a_mean": 15.461474229069447,
+      "b_mean": 15.419567523279863,
+      "diff": 0.04190670578958438,
+      "lo": -0.006068884618157577,
+      "hi": 0.13042463246527955,
+      "lo90": -0.004458754709612719,
+      "hi90": 0.1270955521527957,
+      "ratio": 0.002717761424003317,
+      "ratio_lo": -0.0004239673847497952,
+      "ratio_hi": 0.008783152826879139,
+      "ratio_lo90": -0.0003222672972542521,
+      "ratio_hi90": 0.007633761288046955
+     },
+     "delivered_kg": {
+      "n": 28,
+      "a_mean": 42476.488541187275,
+      "b_mean": 42476.488541187275,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    }
   },
@@ -5060,6 +5499,41 @@
      "ratio_hi": 0.0,
      "ratio_lo90": -5.994074498317913e-06,
      "ratio_hi90": 0.0
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 71.77961448843182,
+      "b_mean": 70.41154287627754,
+      "diff": 1.3680716121542789,
+      "lo": 0.0,
+      "hi": 3.468174039836162,
+      "lo90": 0.0,
+      "hi90": 2.928123262110414,
+      "ratio": 0.019429649689088096,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.05002650144131205,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.043874842755319166
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 1460.0042952990132,
+      "b_mean": 1460.0042952990132,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    },
    "MB-2": {
@@ -5192,6 +5666,41 @@
      "ratio_hi": 0.0,
      "ratio_lo90": -1.316260422568229e-05,
      "ratio_hi90": -4.230778817908508e-07
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 77.14409363599563,
+      "b_mean": 77.09970736629958,
+      "diff": 0.04438626969604655,
+      "lo": 0.0,
+      "hi": 0.11962795399232817,
+      "lo90": 0.0017825100869354553,
+      "hi90": 0.10787960898345214,
+      "ratio": 0.0005756995870965895,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.001536967153107832,
+      "ratio_lo90": 2.1969654671021274e-05,
+      "ratio_hi90": 0.001360001889465604
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 16873.13815438099,
+      "b_mean": 16873.13815438099,
+      "diff": 1.2126596023639043e-13,
+      "lo": 0.0,
+      "hi": 3.637978807091713e-13,
+      "lo90": 0.0,
+      "hi90": 3.637978807091713e-13,
+      "ratio": 7.18692392173086e-18,
+      "ratio_lo": 0.0,
+      "ratio_hi": 2.173436992303511e-17,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 2.123642400091587e-17
+     }
     }
    },
    "MB-3": {
@@ -5324,6 +5833,41 @@
      "ratio_hi": 0.0,
      "ratio_lo90": 0.0,
      "ratio_hi90": 0.0
+    },
+    "seeds_where_the_landing_outcomes_differ": [],
+    "same_landing_outcomes_only": {
+     "status": "description, not the registered reading (the registered reading uses every seed)",
+     "seeds": 30,
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "a_mean": 74.05133505778323,
+      "b_mean": 74.05133505778323,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     },
+     "delivered_kg": {
+      "n": 30,
+      "a_mean": 41370.78909833737,
+      "b_mean": 41370.78909833737,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "lo90": 0.0,
+      "hi90": 0.0,
+      "ratio": 0.0,
+      "ratio_lo": 0.0,
+      "ratio_hi": 0.0,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.0
+     }
     }
    }
   }
@@ -5344,7 +5888,13 @@
     "clause_no_stranding_where_the_baseline_has_one": null,
     "verdict": "not testable",
     "why_not_testable": "the rule refused no job in any seed",
-    "rule_strandings_in_other_seeds": {}
+    "rule_strandings_in_other_seeds": {},
+    "description_same_landing_outcomes_only": {
+     "seeds_left_out": [],
+     "cost_relative": 0.0,
+     "cost_lower_95": 0.0,
+     "cost_upper_95": 0.0
+    }
    },
    "MB-2": {
     "seeds_where_the_baseline_strands": [
@@ -5359,7 +5909,13 @@
     "clause_cost_below_5_percent": false,
     "clause_no_stranding_where_the_baseline_has_one": false,
     "verdict": "not supported",
-    "rule_strandings_in_other_seeds": {}
+    "rule_strandings_in_other_seeds": {},
+    "description_same_landing_outcomes_only": {
+     "seeds_left_out": [],
+     "cost_relative": 0.017851661138581443,
+     "cost_lower_95": -0.0006340419695298057,
+     "cost_upper_95": 0.06615140241126574
+    }
    },
    "MB-3": {
     "seeds_where_the_baseline_strands": [
@@ -5374,7 +5930,16 @@
     "clause_cost_below_5_percent": true,
     "clause_no_stranding_where_the_baseline_has_one": false,
     "verdict": "not supported",
-    "rule_strandings_in_other_seeds": {}
+    "rule_strandings_in_other_seeds": {},
+    "description_same_landing_outcomes_only": {
+     "seeds_left_out": [
+      15,
+      27
+     ],
+     "cost_relative": 7.766849822975796e-07,
+     "cost_lower_95": 0.0,
+     "cost_upper_95": 2.9198793976976713e-06
+    }
    }
   },
   "overall": "not supported",
@@ -6091,6 +6656,43 @@
     "ratio_hi": 1.1036712387346257e-06,
     "ratio_lo90": -1.1148094182372954e-06,
     "ratio_hi90": 9.170643925283365e-07
+   },
+   "seeds_where_the_landing_outcomes_differ": [
+    949
+   ],
+   "same_landing_outcomes_only": {
+    "status": "description, not the registered reading (the registered reading uses every seed)",
+    "seeds": 999,
+    "urgent_delay_cens_h": {
+     "n": 999,
+     "a_mean": 14.270364521203012,
+     "b_mean": 14.223968600812126,
+     "diff": 0.04639592039088806,
+     "lo": 0.009756756510327327,
+     "hi": 0.0915715197388513,
+     "lo90": 0.016342206911052575,
+     "hi90": 0.08370955530974693,
+     "ratio": 0.0032618126271903507,
+     "ratio_lo": 0.0006947210358991292,
+     "ratio_hi": 0.006483886846094872,
+     "ratio_lo90": 0.0011106279907601975,
+     "ratio_hi90": 0.0058725675943659215
+    },
+    "delivered_kg": {
+     "n": 999,
+     "a_mean": 1445.5950502092526,
+     "b_mean": 1445.5950502092526,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "lo90": 0.0,
+     "hi90": 0.0,
+     "ratio": 0.0,
+     "ratio_lo": 0.0,
+     "ratio_hi": 0.0,
+     "ratio_lo90": 0.0,
+     "ratio_hi90": 0.0
+    }
    }
   },
   "MB-2;base": {
@@ -6299,6 +6901,67 @@
     "ratio_hi": 8.412477105764222e-06,
     "ratio_lo90": 1.327476962095697e-06,
     "ratio_hi90": 7.837910941408117e-06
+   },
+   "seeds_where_the_landing_outcomes_differ": [
+    64,
+    69,
+    75,
+    119,
+    136,
+    264,
+    384,
+    417,
+    428,
+    483,
+    534,
+    562,
+    618,
+    692,
+    699,
+    726,
+    737,
+    789,
+    801,
+    811,
+    813,
+    837,
+    876,
+    929,
+    943
+   ],
+   "same_landing_outcomes_only": {
+    "status": "description, not the registered reading (the registered reading uses every seed)",
+    "seeds": 975,
+    "urgent_delay_cens_h": {
+     "n": 975,
+     "a_mean": 10.865981559015353,
+     "b_mean": 10.631408941853161,
+     "diff": 0.23457261716219077,
+     "lo": 0.13481032985047298,
+     "hi": 0.3536662954925203,
+     "lo90": 0.14947984733349054,
+     "hi90": 0.3319042581851136,
+     "ratio": 0.02206411383901694,
+     "ratio_lo": 0.012727038860100815,
+     "ratio_hi": 0.0332427503362536,
+     "ratio_lo90": 0.014035221679790998,
+     "ratio_hi90": 0.03126493962252892
+    },
+    "delivered_kg": {
+     "n": 975,
+     "a_mean": 16495.374777408757,
+     "b_mean": 16496.882974391905,
+     "diff": -1.508196983146569,
+     "lo": -3.550933688929693,
+     "hi": 2.6118822204761016e-14,
+     "lo90": -3.1312437296783546,
+     "hi90": -0.3642978296313175,
+     "ratio": -9.14231485722328e-05,
+     "ratio_lo": -0.00021583139419747267,
+     "ratio_hi": 1.5894713069187087e-18,
+     "ratio_lo90": -0.00018995746227930957,
+     "ratio_hi90": -2.1864078100580334e-05
+    }
    }
   },
   "MB-3;base": {
@@ -6503,6 +7166,41 @@
     "ratio_hi": 1.344078375799362e-06,
     "ratio_lo90": 1.8456362767678002e-07,
     "ratio_hi90": 1.2272286554856078e-06
+   },
+   "seeds_where_the_landing_outcomes_differ": [],
+   "same_landing_outcomes_only": {
+    "status": "description, not the registered reading (the registered reading uses every seed)",
+    "seeds": 1000,
+    "urgent_delay_cens_h": {
+     "n": 1000,
+     "a_mean": 10.650839146499555,
+     "b_mean": 10.528920707968005,
+     "diff": 0.12191843853155092,
+     "lo": 0.05965200041028412,
+     "hi": 0.19251012324343522,
+     "lo90": 0.06914532267356693,
+     "hi90": 0.18088335164831504,
+     "ratio": 0.011579386141571595,
+     "ratio_lo": 0.005698857516848959,
+     "ratio_hi": 0.018347778483510366,
+     "ratio_lo90": 0.006588049326437037,
+     "ratio_hi90": 0.01715725398856052
+    },
+    "delivered_kg": {
+     "n": 1000,
+     "a_mean": 41638.9888387688,
+     "b_mean": 41639.33387900303,
+     "diff": -0.34504023423314356,
+     "lo": -0.9603099469771842,
+     "hi": 0.0,
+     "lo90": -0.885499191254923,
+     "hi90": 0.0,
+     "ratio": -8.286401392389538e-06,
+     "ratio_lo": -2.322525458130489e-05,
+     "ratio_hi": 0.0,
+     "ratio_lo90": -2.1242187750591967e-05,
+     "ratio_hi90": 0.0
+    }
    }
   }
  },
@@ -7253,5 +7951,5 @@
    ]
   }
  ],
- "made": "2026-12-06 02:29"
+ "made": "2026-12-06 02:35"
 }

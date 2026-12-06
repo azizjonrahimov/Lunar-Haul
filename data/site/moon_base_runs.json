@@ -32,9 +32,21 @@
     "build_pack.py": "ec134a34481d",
     "lunarsim": "384a2d0330957134"
    }
+  },
+  "E65": {
+   "file": "results/E65_safe_return.json",
+   "made": "2026-12-06 02:35",
+   "code": {
+    "run_e65.py": "d1ed52d89ca2",
+    "safe_return.py": "8a29c7cbb904",
+    "run_e63.py": "4be63f16d68d",
+    "rules.py": "9697fa1d61f6",
+    "build_pack.py": "ec134a34481d",
+    "lunarsim": "384a2d0330957134"
+   }
   }
  },
- "note": "Every number here is read from the three results files. One simulated year of each phase, 30 seeds, the same seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line says 90 %. Urgent delay is the mean wait of urgent cargo from ready at the lander to delivered; an urgent item never delivered counts as waiting to the end of the year.",
+ "note": "Every number here is read from the results files. One simulated year of each phase, 30 seeds, the same seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line says 90 %. Urgent delay is the mean wait of urgent cargo from ready at the lander to delivered; an urgent item never delivered counts as waiting to the end of the year.",
  "packs": [
   {
    "id": "MB-1",
@@ -787,6 +799,434 @@
   "The last item of a landing takes what is left of the lander's load. In Phase 3 that item was as heavy as 2,683 kg (5 of 384 such items in 30 seeds were above the 2,000 kg one rover lifts); with the cargo modules this is why Phase 3 needs two rovers of 2,000 kg and not one.",
   "No radio layer, no road closures and no darkness rule in the six rules; the vehicles are idle 99 % of the year or more. A Moon Base year has 10 to 13 urgent items on average (by pack and rule), so every interval on the urgent delay is wide."
  ],
+ "safe_return": {
+  "experiment": "E65",
+  "hypothesis": "H22",
+  "registered": "paper/atc/PREREG7.md section 21 (definitions fixed on 6 December 2026 before any run of E65)",
+  "seeds": "1 to 30 for the test; 31 to 1,030 for counts",
+  "the_rule": "is a wrapper with the signature of every dispatch rule, passed to the engine's\n`Simulation` as its mechanism (as tools/moonbase/rules.py wraps rules for team lifts). `SafeSim` extends `Simulation`\nin two ways that leave a run without the rule unchanged, value for value (tests/test_moonbase_safe_return.py and the\nrunner's first pin hold it to that):\n  * `_p3_leg` returns a drive leg at a percentile of the driving table's own distributions while `safe_plan` is\n    asking, and only then; the engine's planner then builds the job from those legs with its own arithmetic (handling,\n    team set-up, load factors);\n  * `_start_job` notes, for every job the engine starts, whether the stranding counter and the fault counter rose.\n\nStranding   the engine's event (lunarsim/engine.py `_start_job`): a job of a vehicle that cannot work in the dark,\n            started in the light, is still running when the next night begins; the engine holds the vehicle for the\n            whole night, adds the night's length to the job and adds one to `night_strandings` (at most one a job).\n            No vehicle and no cargo is lost.\nThe rule    each time the engine asks for jobs, the base rule proposes them and each job is checked. It is refused\n            if, on the safe estimate, (a) \"dark\": some vehicle of it would not be at the job's last stop before the\n            next night begins, or (b) \"charge\": some vehicle would need more energy than one full charge of its\n            class. A refused job's items are taken out and the base rule is asked again in the same call, so that a\n            shorter job can go. The vehicles stay free, the items stay waiting; the engine asks again at every event\n            and at the end of every night.",
+  "safe_estimate": "the engine's plan of a job that starts now, with every random draw at its 99.9th percentile: each\n            drive leg's time and energy at that percentile of the lognormal the driving table gives, the operator\n            interventions on the leg at that percentile of its Poisson count; plus the charging time before leaving\n            for that energy; plus the daily-limit delay from the engine's own routine (its state is put back). The\n            percentile is chosen here; no source gives a margin. No repair time (the variant `repair=True` adds the\n            class's repair time once for every vehicle of the job: a description, not the registered rule).",
+  "stranding": "the engine's event (lunarsim/engine.py `_start_job`): a job of a vehicle that cannot work in the dark,\n            started in the light, is still running when the next night begins; the engine holds the vehicle for the\n            whole night, adds the night's length to the job and adds one to `night_strandings` (at most one a job).\n            No vehicle and no cargo is lost.",
+  "baseline_note": "E63's marketplace does not award a job whose plan at the mean times ends after the next night begins (lunarsim/dispatch.py, night_aware; checked before a backhaul is added, no charging time, no daily limit, no percentile). The rule tested here adds the 99.9th-percentile estimate, the charging time, the daily limit, the backhaul and the one-charge clause on top of it. The pair 'the marketplace's own night check off' shows the E65 rule against a dispatch with no night rule.",
+  "h22": {
+   "verdict": "not supported",
+   "rule": "PREREG7 section 21 item 7: supported in a pack if the rule has 0 strandings in every seed where the baseline has at least one AND the upper end of the two-sided 95 % interval of the relative difference in mean delay of urgent cargo is below +5 %; not testable if the baseline strands in no seed or the rule refused no job; overall supported if supported in every testable pack and testable in at least one",
+   "by_pack": [
+    {
+     "pack": "MB-1",
+     "verdict": "not testable",
+     "testable": false,
+     "why_not_testable": "the rule refused no job in any seed",
+     "seeds_where_the_baseline_strands": [
+      1
+     ],
+     "the_rule_refused_a_job_in_seeds": 0,
+     "clause_no_stranding_left": null,
+     "strandings_left_in_those_seeds": 1,
+     "clause_cost_below_5_percent": true,
+     "urgent_delay_h": {
+      "baseline": 16.34,
+      "with_the_rule": 16.34
+     },
+     "cost_pct": {
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "hi90": 0.0,
+      "limit": 5.0,
+      "seeds": 30
+     },
+     "cost_pct_same_landing_outcomes_only": {
+      "status": "description",
+      "seeds_left_out": [],
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    {
+     "pack": "MB-2",
+     "verdict": "not supported",
+     "testable": true,
+     "why_not_testable": null,
+     "seeds_where_the_baseline_strands": [
+      1
+     ],
+     "the_rule_refused_a_job_in_seeds": 6,
+     "clause_no_stranding_left": false,
+     "strandings_left_in_those_seeds": 1,
+     "clause_cost_below_5_percent": false,
+     "urgent_delay_h": {
+      "baseline": 13.84,
+      "with_the_rule": 14.09
+     },
+     "cost_pct": {
+      "mean": 1.8,
+      "lo": -0.1,
+      "hi": 6.6,
+      "hi90": 5.6,
+      "limit": 5.0,
+      "seeds": 30
+     },
+     "cost_pct_same_landing_outcomes_only": {
+      "status": "description",
+      "seeds_left_out": [],
+      "mean": 1.8,
+      "lo": -0.1,
+      "hi": 6.6
+     }
+    },
+    {
+     "pack": "MB-3",
+     "verdict": "not supported",
+     "testable": true,
+     "why_not_testable": null,
+     "seeds_where_the_baseline_strands": [
+      26
+     ],
+     "the_rule_refused_a_job_in_seeds": 3,
+     "clause_no_stranding_left": false,
+     "strandings_left_in_those_seeds": 1,
+     "clause_cost_below_5_percent": true,
+     "urgent_delay_h": {
+      "baseline": 15.29,
+      "with_the_rule": 15.26
+     },
+     "cost_pct": {
+      "mean": -0.2,
+      "lo": -0.5,
+      "hi": 0.0,
+      "hi90": 0.0,
+      "limit": 5.0,
+      "seeds": 30
+     },
+     "cost_pct_same_landing_outcomes_only": {
+      "status": "description",
+      "seeds_left_out": [
+       15,
+       27
+      ],
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    }
+   ],
+   "plain": "Not supported. Phase 1: not testable, the rule refused no job in any seed. Phase 2: not supported. The rule left 1 stranding in the seed where the baseline has one, and urgent cargo waits 1.8 % longer (95 % interval -0.1 to +6.6 %; the limit was +5 %). Phase 3: not supported. The rule left 1 stranding in the seed where the baseline has one, and urgent cargo waits 0.2 % less (95 % interval -0.5 to 0.0 %; the limit was +5 %)."
+  },
+  "strandings": {
+   "what": "a stranding: a job still running when the night begins; the vehicle stands the whole night (106.3 h), nothing is lost. with_a_repair: the job had a repair of 24 h",
+   "seeds_1_to_30": [
+    {
+     "pack": "MB-1",
+     "baseline": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "with_the_rule": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "under_the_rule_only_in_seeds": []
+    },
+    {
+     "pack": "MB-2",
+     "baseline": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "with_the_rule": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "under_the_rule_only_in_seeds": []
+    },
+    {
+     "pack": "MB-3",
+     "baseline": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "with_the_rule": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "under_the_rule_only_in_seeds": []
+    }
+   ],
+   "seeds_31_to_1030": {
+    "status": "description (counts)",
+    "rows": [
+     {
+      "pack": "MB-1",
+      "seeds": 1000,
+      "baseline": {
+       "seeds_with_a_stranding": 6,
+       "strandings": 6,
+       "with_a_repair": 4,
+       "without_a_repair": 2
+      },
+      "with_the_rule": {
+       "seeds_with_a_stranding": 4,
+       "strandings": 4,
+       "with_a_repair": 4,
+       "without_a_repair": 0
+      },
+      "under_the_rule_only_in_seeds": [],
+      "cost_pct": {
+       "mean": 0.3,
+       "lo": 0.1,
+       "hi": 0.6
+      }
+     },
+     {
+      "pack": "MB-2",
+      "seeds": 1000,
+      "baseline": {
+       "seeds_with_a_stranding": 10,
+       "strandings": 10,
+       "with_a_repair": 6,
+       "without_a_repair": 4
+      },
+      "with_the_rule": {
+       "seeds_with_a_stranding": 7,
+       "strandings": 7,
+       "with_a_repair": 7,
+       "without_a_repair": 0
+      },
+      "under_the_rule_only_in_seeds": [
+       439
+      ],
+      "cost_pct": {
+       "mean": 2.2,
+       "lo": 1.1,
+       "hi": 3.4
+      }
+     },
+     {
+      "pack": "MB-3",
+      "seeds": 1000,
+      "baseline": {
+       "seeds_with_a_stranding": 9,
+       "strandings": 9,
+       "with_a_repair": 7,
+       "without_a_repair": 2
+      },
+      "with_the_rule": {
+       "seeds_with_a_stranding": 7,
+       "strandings": 7,
+       "with_a_repair": 7,
+       "without_a_repair": 0
+      },
+      "under_the_rule_only_in_seeds": [],
+      "cost_pct": {
+       "mean": 1.2,
+       "lo": 0.6,
+       "hi": 1.8
+      }
+     }
+    ]
+   },
+   "every_stranding_left_had_a_repair": true,
+   "plain": "On seeds 1 to 30: 3 strandings in the baseline (3 in a job that had a repair, 0 without); 3 with the rule, every one in a job that had a repair. On seeds 31 to 1,030: 25 strandings in the baseline (17 in a job that had a repair, 8 without); 18 with the rule, every one in a job that had a repair."
+  },
+  "marketplace_night_check": {
+   "status": "description (E63b and E65)",
+   "rows": [
+    {
+     "pack": "MB-1",
+     "without_the_check": {
+      "seeds_with_a_stranding": 3,
+      "strandings": 4,
+      "with_a_repair": 1,
+      "without_a_repair": 3
+     },
+     "with_the_check": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "without_minus_with_h": {
+      "diff": -0.01,
+      "lo": -0.02,
+      "hi": 0.0,
+      "ratio": -0.0,
+      "ratio_lo90": -0.001,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "e65_rule_on_top_of_no_check": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0,
+      "cost_pct": {
+       "mean": 0.0,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     }
+    },
+    {
+     "pack": "MB-2",
+     "without_the_check": {
+      "seeds_with_a_stranding": 2,
+      "strandings": 2,
+      "with_a_repair": 1,
+      "without_a_repair": 1
+     },
+     "with_the_check": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "without_minus_with_h": {
+      "diff": 0.08,
+      "lo": 0.0,
+      "hi": 0.23,
+      "ratio": 0.006,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.014,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "e65_rule_on_top_of_no_check": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0,
+      "cost_pct": {
+       "mean": 1.2,
+       "lo": -1.3,
+       "hi": 6.3
+      }
+     }
+    },
+    {
+     "pack": "MB-3",
+     "without_the_check": {
+      "seeds_with_a_stranding": 5,
+      "strandings": 5,
+      "with_a_repair": 1,
+      "without_a_repair": 4
+     },
+     "with_the_check": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "without_minus_with_h": {
+      "diff": -0.04,
+      "lo": -0.12,
+      "hi": 0.01,
+      "ratio": -0.003,
+      "ratio_lo90": -0.007,
+      "ratio_hi90": 0.0,
+      "seeds": 30,
+      "reading": "no difference shown"
+     },
+     "e65_rule_on_top_of_no_check": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0,
+      "cost_pct": {
+       "mean": 0.1,
+       "lo": -0.5,
+       "hi": 0.7
+      }
+     }
+    }
+   ],
+   "plain": "The marketplace already had a night check: it does not award a job whose planned time ends after dark. Without it the marketplace strands in 3 / 2 / 5 seeds of 30 (Phase 1 / 2 / 3), with it in 1 / 1 / 1; the delay of urgent cargo shows no difference in any phase."
+  },
+  "repair_allowance": {
+   "status": "description, not the registered rule",
+   "rows": [
+    {
+     "pack": "MB-1",
+     "baseline": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "with_the_allowance": {
+      "seeds_with_a_stranding": 0,
+      "strandings": 0,
+      "with_a_repair": 0,
+      "without_a_repair": 0
+     },
+     "jobs_refused_per_seed": 1.5,
+     "cost_pct": {
+      "mean": 23.7,
+      "lo": 8.0,
+      "hi": 45.1
+     }
+    },
+    {
+     "pack": "MB-2",
+     "baseline": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "with_the_allowance": {
+      "seeds_with_a_stranding": 0,
+      "strandings": 0,
+      "with_a_repair": 0,
+      "without_a_repair": 0
+     },
+     "jobs_refused_per_seed": 3.8,
+     "cost_pct": {
+      "mean": 52.7,
+      "lo": 26.3,
+      "hi": 90.6
+     }
+    },
+    {
+     "pack": "MB-3",
+     "baseline": {
+      "seeds_with_a_stranding": 1,
+      "strandings": 1,
+      "with_a_repair": 1,
+      "without_a_repair": 0
+     },
+     "with_the_allowance": {
+      "seeds_with_a_stranding": 0,
+      "strandings": 0,
+      "with_a_repair": 0,
+      "without_a_repair": 0
+     },
+     "jobs_refused_per_seed": 4.3,
+     "cost_pct": {
+      "mean": 51.1,
+      "lo": 19.6,
+      "hi": 94.1
+     }
+    }
+   ],
+   "plain": "With one repair time (24 h) for every vehicle in the estimate no stranding is left in any phase, and urgent cargo waits 24 to 53 % longer."
+  },
+  "two_readings": "PREREG7 section 22. (1) Paired by seed: landing times, manifests and masses are the same in both arms, but whether a landing fails comes from the operations stream. The registered reading uses every seed; `same_landing_outcomes_only` in each pair is the same statistic over the seeds where failed landings, off-pad landings and lost cargo are equal in both arms: a description. (2) The percentile is taken for every draw apart (the stricter reading); the percentile of a job's total was not run."
+ },
  "descriptions_not_tests": {
   "radio_layer": {
    "what": "described, not tested (PREREG7 section 14): the radio-layer pair of the earlier papers with E40's settings: owners alone, decided on the Moon over each owner's own mesh (A_MOON, own-owner pairs), against the robots' auction over the shared mesh with message loss 0.10 (C_AUCTION); start year 2028 + seed mod 4; same packs, seeds and outcomes",

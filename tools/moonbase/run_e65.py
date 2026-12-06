@@ -73,6 +73,7 @@ PARTS = {"test": (("base", "sr"), SEEDS),
 ARMS = ("base", "sr", "sr_repair", "inhouse", "inhouse_sr", "nonight", "nonight_sr", "n300_base", "n300_sr")
 SAME = ("exp", "rule", "cell", "run_s")          # columns of E63's file that name the run, not its outcome
 COST_LIMIT = 0.05
+LANDING_OUTCOME = ("failed_landings", "offpad_landings", "cargo_lost_kg")
 
 
 def mechanism(arm: str):
@@ -298,6 +299,17 @@ def _pair(a: pd.DataFrame, b: pd.DataFrame) -> Dict[str, Any]:
     for k in ("urgent_delay_cens_h", "delay_mean_h", "delivered_kg", "delivered_share", "urgent_within24",
               "urgent_undelivered", "km_total", "daylight_h_not_on_a_job"):
         out[k] = M.paired(a, b, k, _rng())
+    # A description beside the registered reading (PREREG7 section 22, B-141): whether a landing fails is drawn from
+    # the operations stream, which moves when the dispatch differs, so in some seeds the two arms have other cargo.
+    ai, bi = a.set_index("seed"), b.set_index("seed")
+    other_cargo = [int(s_) for s_ in m["seed"] if any(ai.loc[s_, c] != bi.loc[s_, c] for c in LANDING_OUTCOME)]
+    out["seeds_where_the_landing_outcomes_differ"] = other_cargo
+    keep = ~a["seed"].isin(other_cargo)
+    out["same_landing_outcomes_only"] = {
+        "status": "description, not the registered reading (the registered reading uses every seed)",
+        "seeds": int(keep.sum()),
+        "urgent_delay_cens_h": M.paired(a[keep], b[~b["seed"].isin(other_cargo)], "urgent_delay_cens_h", _rng()),
+        "delivered_kg": M.paired(a[keep], b[~b["seed"].isin(other_cargo)], "delivered_kg", _rng())}
     return out
 
 
@@ -323,6 +335,10 @@ def _read(pairs: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
             r["why_not_testable"] = ("the baseline has no stranding in any of the 30 seeds" if not S_
                                      else "the rule refused no job in any seed")
         r["rule_strandings_in_other_seeds"] = p["rule_strandings_in_other_seeds"]
+        c2 = p["same_landing_outcomes_only"]["urgent_delay_cens_h"]
+        r["description_same_landing_outcomes_only"] = {
+            "seeds_left_out": p["seeds_where_the_landing_outcomes_differ"], "cost_relative": c2["ratio"],
+            "cost_lower_95": c2["ratio_lo"], "cost_upper_95": c2["ratio_hi"]}
         per[pack] = r
     t = [r for r in per.values() if r["testable"]]
     overall = ("not testable" if not t else "supported" if all(r["verdict"] == "supported" for r in t)
@@ -407,7 +423,13 @@ def cmd_table() -> Dict[str, Any]:
             "statistics": f"seeds 1 to 30, paired by seed; percentile bootstrap over seeds, {M.N_BOOT} resamples, "
                           f"generator seed {M.BOOT_SEED} started anew for every statistic; upper bound = upper end of "
                           "the two-sided 95 % interval, the 90 % interval beside it",
-            "columns": __doc__.split("Columns beside those of E63:", 1)[1].strip()},
+            "columns": __doc__.split("Columns beside those of E63:", 1)[1].strip(),
+            "two_readings": "PREREG7 section 22. (1) Paired by seed: landing times, manifests and masses are the same "
+                            "in both arms, but whether a landing fails comes from the operations stream. The "
+                            "registered reading uses every seed; `same_landing_outcomes_only` in each pair is the "
+                            "same statistic over the seeds where failed landings, off-pad landings and lost cargo "
+                            "are equal in both arms: a description. (2) The percentile is taken for every draw "
+                            "apart (the stricter reading); the percentile of a job's total was not run."},
         "pins": pins,
         "cells": cells, "pairs": pairs, "H22": test,
         "strandings": _strandings(d30),

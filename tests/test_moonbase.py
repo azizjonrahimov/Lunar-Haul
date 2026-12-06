@@ -216,6 +216,61 @@ def test_the_site_runs_file_is_what_its_generator_writes_from_the_results_files(
     assert "decides nothing" in d["descriptions_not_tests"]["marketplace_parts"]["what"]
 
 
+def test_the_site_runs_file_carries_e65_as_the_results_file_has_it():
+    """B-141: the block `safe_return` of data/site/moon_base_runs.json against results/E65_safe_return.json."""
+    import site_data as SD
+    d = SD.build_runs()["safe_return"]
+    with open(SD.OUT_RUNS.replace(".json", ".README.md"), encoding="utf-8") as f:
+        assert f.read() == SD.RUNS_README and "safe_return" in SD.RUNS_README
+    with open(os.path.join(ROOT, "results", "E65_safe_return.json"), encoding="utf-8") as f:
+        e65 = json.load(f)
+    h = e65["H22"]
+    assert d["h22"]["verdict"] == h["overall"] and d["h22"]["plain"].startswith(h["overall"].capitalize() + ".")
+    assert [r["pack"] for r in d["h22"]["by_pack"]] == ["MB-1", "MB-2", "MB-3"]
+    for r in d["h22"]["by_pack"]:
+        st = h["per_pack"][r["pack"]]
+        assert r["verdict"] == st["verdict"] and r["testable"] == st["testable"]
+        assert r["clause_no_stranding_left"] == st["clause_no_stranding_where_the_baseline_has_one"]
+        assert r["clause_cost_below_5_percent"] == st["clause_cost_below_5_percent"] == (st["cost_upper_95"] < 0.05)
+        assert r["cost_pct"]["mean"] == pytest.approx(100 * st["cost_relative"], abs=0.051)
+        assert r["cost_pct"]["lo"] <= r["cost_pct"]["mean"] <= r["cost_pct"]["hi"] and r["cost_pct"]["limit"] == 5.0
+        assert (r["verdict"] == "not testable") == (r["why_not_testable"] is not None)
+        if r["testable"]:                                   # the verdict is what the two clauses give
+            assert (r["verdict"] == "supported") == (r["clause_no_stranding_left"] and r["clause_cost_below_5_percent"])
+            assert (r["strandings_left_in_those_seeds"] == 0) == r["clause_no_stranding_left"]
+        alt = r["cost_pct_same_landing_outcomes_only"]
+        assert alt["status"] == "description" and alt["seeds_left_out"] == st["description_same_landing_outcomes_only"]["seeds_left_out"]
+    s = d["strandings"]
+    for rows, cells in ((s["seeds_1_to_30"], e65["cells"]), (s["seeds_31_to_1030"]["rows"], e65["seeds_31_to_1030"])):
+        for r in rows:
+            for arm, key in (("baseline", "base"), ("with_the_rule", "sr")):
+                x, c = r[arm], cells[f"{r['pack']};{key}"]
+                assert x["strandings"] == c["strandings"] == x["with_a_repair"] + x["without_a_repair"]
+                assert x["with_a_repair"] == c["strandings_with_a_repair"] and x["seeds_with_a_stranding"] <= x["strandings"]
+    left = [r["with_the_rule"]["without_a_repair"] for r in s["seeds_1_to_30"] + s["seeds_31_to_1030"]["rows"]]
+    assert s["every_stranding_left_had_a_repair"] == (sum(left) == 0)
+    assert ("every one in a job that had a repair" in s["plain"]) == s["every_stranding_left_had_a_repair"]
+    assert "description" in s["seeds_31_to_1030"]["status"]
+    own = d["marketplace_night_check"]
+    assert "description" in own["status"] and len(own["rows"]) == 3
+    for r in own["rows"]:                                   # the marketplace's own check: fewer strandings with it
+        assert r["with_the_check"]["strandings"] <= r["without_the_check"]["strandings"]
+        assert r["with_the_check"]["strandings"] == e65["cells"][f"{r['pack']};base"]["strandings"]
+        assert r["without_minus_with_h"]["reading"] in ("lower", "higher", "no difference shown")
+    assert ("shows no difference in any phase" in own["plain"]) == all(
+        r["without_minus_with_h"]["reading"] == "no difference shown" for r in own["rows"])
+    rep = d["repair_allowance"]
+    assert "not the registered rule" in rep["status"]
+    for r in rep["rows"]:
+        c = e65["pairs"]["with one repair time a vehicle"][r["pack"]]["urgent_delay_cens_h"]
+        assert r["cost_pct"]["mean"] == pytest.approx(100 * c["ratio"], abs=0.051) and r["cost_pct"]["lo"] > 0
+        assert r["with_the_allowance"]["strandings"] == e65["cells"][f"{r['pack']};sr_repair"]["strandings"]
+    costs = [r["cost_pct"]["mean"] for r in rep["rows"]]
+    assert f"{min(costs):.0f} to {max(costs):.0f} % longer" in rep["plain"]
+    assert ("no stranding is left" in rep["plain"]) == all(r["with_the_allowance"]["strandings"] == 0 for r in rep["rows"])
+    assert "weaker night rule" in e65["the_baseline_already_carries_a_weaker_night_rule"] or d["baseline_note"]
+
+
 def test_the_site_file_of_pad_siting_and_closures_is_what_its_generator_writes():
     import site_data as SD
     d = SD.build_safety()

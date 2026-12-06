@@ -1,10 +1,10 @@
 {
  "version": 1,
- "generated": "2026-12-05T22:22:12-0800",
- "commit": "98d4570a97ef6b9f93b28d4be6565c6d886a0d82",
+ "generated": "2026-12-06T02:33:23-0800",
+ "commit": "1cef0b7966ea4bb450e52fdb21b7e021999b12bd",
  "summary": {
-  "rows": 45,
-  "passed": 44,
+  "rows": 54,
+  "passed": 53,
   "failed": 1,
   "skipped": 0,
   "bias_flags": 0
@@ -63,7 +63,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "one station (5 m): the station spacing of the terrain"
   },
   {
@@ -91,7 +91,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "one station (5 m): the station spacing of the terrain"
   },
   {
@@ -119,7 +119,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "one station (5 m)"
   },
   {
@@ -147,7 +147,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "exact count"
   },
   {
@@ -315,7 +315,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.01,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2 (0.077 and 0.164); half the width of the bracket"
   },
   {
@@ -343,7 +343,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.01,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2; exact"
   },
   {
@@ -371,7 +371,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -399,7 +399,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -427,7 +427,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2 (0.077 and 0.164); half the width of the bracket"
   },
   {
@@ -455,7 +455,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.02,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 2; exact"
   },
   {
@@ -483,7 +483,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.02,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -511,7 +511,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.03,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -542,7 +542,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 3.49,
+   "runtime_s": 3.63,
    "tolerance_source": ".team/PLAN-phase7.md (Phase 7: opt-in code paths only); exact"
   },
   {
@@ -571,7 +571,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 3.49,
+   "runtime_s": 3.63,
    "tolerance_source": "B-123 (opt-in); exact"
   },
   {
@@ -600,7 +600,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.84,
+   "runtime_s": 0.85,
    "tolerance_source": "the row above must be able to fail; exact"
   },
   {
@@ -629,7 +629,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.92,
+   "runtime_s": 1.14,
    "tolerance_source": "paper/atc/PREREG7.md section 17 (the terrain rule is an option of the tool; the engine is not changed); exact"
   },
   {
@@ -657,7 +657,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.08,
+   "runtime_s": 0.09,
    "tolerance_source": "the row above must be able to fail; exact"
   },
   {
@@ -769,7 +769,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.0,
    "tolerance_source": "paper/atc/PREREG7.md section 2 (assumed values are swept); exact count"
   },
   {
@@ -797,7 +797,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "the rows above must be able to fail; exact"
   },
   {
@@ -825,7 +825,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": ".team/inbox-backend.md B-130 ('E61's table reproducible from E60's arrays'); exact"
   },
   {
@@ -853,7 +853,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "exact (the stored numbers)"
   },
   {
@@ -881,7 +881,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "exact (the stored numbers)"
   },
   {
@@ -909,7 +909,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "exact"
   },
   {
@@ -937,7 +937,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.02,
    "tolerance_source": "paper/atc/PREREG7.md section 16 (H17); exact count"
   },
   {
@@ -1078,7 +1078,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.11,
+   "runtime_s": 0.13,
    "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
   },
   {
@@ -1107,7 +1107,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.05,
+   "runtime_s": 0.06,
    "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
   },
   {
@@ -1135,7 +1135,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.14,
+   "runtime_s": 0.11,
    "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
   },
   {
@@ -1161,7 +1161,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "paper/atc/PREREG7.md section 21 (E69); 2e-5 degrees: the step of the march at the horizon distance"
   },
   {
@@ -1187,7 +1187,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.06,
+   "runtime_s": 0.05,
    "tolerance_source": "paper/atc/PREREG7.md section 21 (E69); 2e-5 degrees: the step of the march at the horizon distance"
   },
   {
@@ -1213,7 +1213,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.03,
    "tolerance_source": "exact geometry; 1e-9 degrees"
   },
   {
@@ -1267,6 +1267,267 @@
    "exposure": null,
    "runtime_s": 0.01,
    "tolerance_source": "exact"
+  },
+  {
+   "name": "The baseline run through E65's runner (the recording class, no rule) gives the stored numbers of E63's marketplace",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "numbers differing",
+   "basis": "MB-1 seed 2, MB-2 seed 3, MB-3 seed 26: 126 numbers of results/E63_runs.csv against the run now, 1e-12 relative; the runner's own pin holds the same on all 90 runs of seeds 1 to 30",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/run_e65.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "R1",
+   "sub": "without the rule, E63's stored run",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.2,
+   "tolerance_source": "paper/atc/PREREG7.md section 21 item 5, first pin; 1e-12 relative for the CSV round trip"
+  },
+  {
+   "name": "The rule's wrapper with its check switched off gives the base rule's run",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "values differing",
+   "basis": "the same three runs: 165 values of the runner's row, exact",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/safe_return.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "R1",
+   "sub": "the wrapper with the check off",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.2,
+   "tolerance_source": "paper/atc/PREREG7.md section 21 item 5, second pin; exact"
+  },
+  {
+   "name": "The drive time the safe estimate uses for one leg against the closed form: the 99.9th percentile of the table's lognormal plus that of the Poisson count of interventions times the stop of one",
+   "reference": 1.2721283187014658,
+   "simulated": 1.2721283187014658,
+   "tolerance": 1e-09,
+   "unit": "h",
+   "basis": "MB-1, the LTV, PAD_B to BASE loaded, 1.098 km: mu -0.2977, sigma 0.1021, mean 0.7464 h, interventions with mean 0.350 (percentile 3), one stop 305 s; percentiles from scipy, the rule has its own routine",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/safe_return.py",
+   "mode": "rel",
+   "error": 0.0,
+   "skipped": "",
+   "id": "R2",
+   "sub": "leg time at the percentile",
+   "technique": "analytic",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.01,
+   "tolerance_source": "paper/atc/PREREG7.md section 21 item 4 (the safe estimate); identity, 1e-9 relative"
+  },
+  {
+   "name": "The energy the safe estimate uses for the same leg against the 99.9th percentile of the table's lognormal",
+   "reference": 112.64256805896403,
+   "simulated": 112.64256805896406,
+   "tolerance": 1e-09,
+   "unit": "Wh",
+   "basis": "the same leg: mu -1.3545, sigma 0.1115, mean 80.3 Wh",
+   "passed": true,
+   "rel_error": 2.5231766214284407e-16,
+   "source": "tools/moonbase/safe_return.py",
+   "mode": "rel",
+   "error": 2.5231766214284407e-16,
+   "skipped": "",
+   "id": "R2",
+   "sub": "leg energy at the percentile",
+   "technique": "analytic",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.01,
+   "tolerance_source": "paper/atc/PREREG7.md section 21 item 4; identity, 1e-9 relative"
+  },
+  {
+   "name": "Share of the engine's own draws of that leg that take longer than the safe estimate allows",
+   "reference": 0.001,
+   "simulated": 1e-05,
+   "tolerance": 0.001,
+   "unit": "share",
+   "basis": "200000 draws of the engine's committed leg (time with its interventions), operations stream of seed 9001: 2 above. The time and the count are each at their 99.9th percentile, so the share is at most 0.002 and may be far below 0.001",
+   "passed": true,
+   "rel_error": 0.99,
+   "source": "tools/moonbase/safe_return.py",
+   "mode": "abs",
+   "error": 0.00099,
+   "skipped": "",
+   "id": "R2",
+   "sub": "engine draws slower than the leg",
+   "technique": "sampling",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 2.68,
+   "tolerance_source": "each of two parts exceeds its percentile in 0.001 of draws: the sum exceeds in at most 0.002 (passes from 0 to 0.002)"
+  },
+  {
+   "name": "Share of the same draws that need more energy than the safe estimate allows",
+   "reference": 0.001,
+   "simulated": 0.000995,
+   "tolerance": 0.0003,
+   "unit": "share",
+   "basis": "the same 200000 draws: 199 above; sampling error of a share of 0.001 over 200000 draws is 0.00007",
+   "passed": true,
+   "rel_error": 0.005000000000000013,
+   "source": "tools/moonbase/safe_return.py",
+   "mode": "abs",
+   "error": 5.000000000000013e-06,
+   "skipped": "",
+   "id": "R2",
+   "sub": "engine draws needing more energy",
+   "technique": "sampling",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 2.68,
+   "tolerance_source": "the 99.9th percentile is exceeded in 0.001 of draws; 0.0003 is four sampling errors"
+  },
+  {
+   "name": "Under the rule no job starts whose safe estimate ends after the next night begins or needs more than one charge",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "jobs",
+   "basis": "MB-1 seed 9, MB-2 seed 16, MB-3 seed 7 with the rule: 78 jobs started, each estimated again at its start by the recording class; the rule refused 2 proposed jobs in these runs",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/safe_return.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "R3",
+   "sub": "no refused job is started",
+   "technique": "trace inspection",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.08,
+   "tolerance_source": "paper/atc/PREREG7.md section 21 item 4 (the rule); exact count"
+  },
+  {
+   "name": "One stored run of E65 with the rule computed again gives the stored numbers",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "numbers differing",
+   "basis": "MB-2, the rule, seed 16 (a run in which the rule refused 1 job): 52 numbers of results/E65_runs.csv against the run now (all but the run's wall-clock time), 1e-12 relative, and the list of strandings",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/run_e65.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "R4",
+   "sub": "E65, a stored run again",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.26,
+   "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
+  },
+  {
+   "name": "The reading of H22 in the results file against the stored runs: the seeds where the baseline strands, whether the rule acted, the first clause, the relative cost and the verdict of each pack and overall",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "entries differing",
+   "basis": "results/E65_safe_return.json against results/E65_runs.csv, seeds 1 to 30: MB-1 not testable, MB-2 not supported, MB-3 not supported; overall not supported. The interval of the cost is taken from the file (the bootstrap is not run again). The baseline already carries a weaker night rule of its own",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/run_e65.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "R4",
+   "sub": "H22, the stored reading again",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.03,
+   "tolerance_source": "paper/atc/PREREG7.md section 21 item 7 (how H22 is read); exact, the cost 1e-9 relative"
   }
  ]
 }
