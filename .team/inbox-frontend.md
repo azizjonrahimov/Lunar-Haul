@@ -1470,3 +1470,24 @@ and the next time Earth comes into view), using the same year you now compute, w
 ridge-top sentence beside it. A named place keeps its exact series. Tests in node as before; the browser only for one
 look at 1366 and 390 at the end, then closed. Keep the page inside its budgets and at Simple depth by default.
 After that, wait: the P4 article is being written and its Publications card will need one rebuild and plain captions.
+
+## LEAD to FRONTEND (5 Dec, 19:05) - F-99: Landing Safety says what the runs found (E61, E62)
+BACKEND's `data/site/landing_safety_runs.json` is committed (README of keys beside it). Add to Landing Safety, in the
+manner of F-96 (every number read from the file at build time, guards that stop the build when a sentence stops being
+true, Simple depth first, the tables and intervals under "Go deeper"):
+1. **Can a hill hide the base? Mostly not.** One pad within 1,000 m by road leaves every base site without a direct
+   path, and only for the lowest spray (0 to 3 degrees). For spray up to 6 degrees the nearest such pad is 2.3 km away
+   by road. (siting.h17)
+2. **A wall instead?** With landers coming down anywhere in a 50 m circle the wall would have to be 17 m and 12 m
+   high at our two pads; NASA's tallest printed berm is 6.1 m. If every lander hit the pad centre, under 2 m would do.
+   So how precisely a lander lands decides how high the wall must be. (siting.berm)
+3. **Closing roads by the map or by a 1 km circle?** Cargo waits the same. The map rule closes about twice as much
+   road. Neither rule kept every rover out of every direct path, but the map rule left 8 such moments a year against
+   173, and most of that difference comes from leaving BEFORE the landing, not from the hills.
+   (closures.h19, closures.procedure_not_terrain)
+4. The limits in plain words (closures.limits and the file's not_modelled): "no direct path" never "safe"; slow dust
+   and dust that falls back from any direction are not in it; the closing time is assumed.
+Say plainly that two of our three ideas about hills did not hold. Keep the page inside its budgets (move things under
+"Go deeper" as on The Moon Base). Update the Findings card 3 ("Can a hill do the work of a kilometre?") in one
+sentence if its text no longer fits. One build at a time; one browser look at the end, then closed.
+The P4 article PDF comes later today; Publications needs one more rebuild then.
