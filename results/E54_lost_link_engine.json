@@ -874,12 +874,12 @@
   "returns_per_seed": 87.3,
   "returns_per_seed_pre_review": 82.13333333333334,
   "source": "results/E54_dtn.json (the rule applied to the contact plan, window only; no engine time)",
-  "e54_code": "c3c3b2880e33888c"
+  "e54_code": "da4448fc4fba4746"
  },
  "compute": {
-  "run_s_total": 766.9,
-  "peak_mb": 461.4
+  "run_s_total": 336.7,
+  "peak_mb": 459.8
  },
- "code": "f1230ae4f4331ae5+9cada5a94a0d",
- "made": "2026-12-04"
+ "code": "384a2d0330957134+9cada5a94a0d",
+ "made": "2026-12-06"
 }
