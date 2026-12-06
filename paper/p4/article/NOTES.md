@@ -6,15 +6,24 @@ built by `build_article.py` from the five part files and the figures of `figures
 Ejecta? Direct-Path Maps, Pad Siting and Road Closures on South-Pole Terrain".
 
 Built state of the last build (5 December 2026, after the referee revision of section 9; no `--allow-pending`;
-`article_report.json` holds the counts): 29 pages, 11,984 words of running text (abstract to conclusion, without
-tables, captions and equations; the captions hold 1,747 more), abstract 249 words, 14 figures (2 schematics, 1 of the
+`article_report.json` holds the counts): 29 pages, 11,996 words of running text (abstract to conclusion, without
+tables, captions and equations; the captions hold 1,749 more), abstract 247 words, 14 figures (2 schematics, 1 of the
 setting, 11 of results), 8 tables (10, 10, 12, 6, 4, 7, 4, 12 rows), 57 references, 6 numbered equations, no
-appendix, 331 placeholders, 819 values, 0 pending. All three experiments (E60, E61, E62) and the second count of
+appendix, 330 placeholders, 819 values, 0 pending. All three experiments (E60, E61, E62) and the second count of
 vehicle-steps (PREREG7 section 19, in `results/E62_closures.json`) are in.
 
 Since the extended technical report exists (`paper/p4/terrain_and_landing_ejecta_p4.pdf`, built by `paper/p4/build_p4.py`,
 which imports this build's values), the date line and the last sentence of the introduction point to it, as the
-articles of P1 to P3 do; nothing else of the text changed, and the layout file is unchanged (29 pages, no layout note).
+articles of P1 to P3 do; the layout file is unchanged (29 pages, no layout note).
+
+After the referee read of the report (`reports/referee_phase7_p4_report.md`) the sentences that the article shares with it were
+corrected here too, each addition with a cut of the same length nearby: the corrections for the speed band are "exact within the
+map's range" (M1); equation (6) is called an upper value (S2); "(95 % intervals)" in 4.5 and the level in Tables 7 and 8 (S4);
+"an unregistered sorting", "a description" for the same-landings value and three more descriptions in Table 4 (S5); "This agrees
+with the cone result: nearly every place ..." (S6); "almost the same road ... 525 km h against 528 km h" (N8); 9.5 steps in place
+of 9.2 (N9); "secondary ejecta" in the abstract, the conclusion and the other short forms (N11). Cut for it: "The argument is
+short.", "as in NASA's layout", "that are not tests", "by route" in the conclusion, the tails "in any of these" and "in any
+variant", and wording in the abstract and in one sentence of 4.5. `P4A-CLO2-T-FREE` is no longer printed.
 
 Run:
 

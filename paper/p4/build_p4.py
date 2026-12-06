@@ -56,6 +56,8 @@ TERRAIN_PY = os.path.join(ROOT, "lunarsim", "terrain.py")
 E20 = os.path.join(RES, "E20_fit.json")                      # the fitted law of [6] (experiments/phase3/fit_law.py)
 VV7 = os.path.join(RES, "vv_phase7.json")
 REFEREE = os.path.join(ROOT, "reports", "referee_phase7_p4.md")
+REFEREE2 = os.path.join(ROOT, "reports", "referee_phase7_p4_report.md")       # the referee read of this report
+EJECTA_PY = os.path.join(ROOT, "lunarsim", "atc", "ejecta.py")
 
 G_MOON = 1.62                    # m/s^2, the value of Anderson et al. 2026, p. 6 (research note 11, section 11.1)
 R_MOON = 1737.4e3                # m, MOON_RADIUS_M of lunarsim/terrain.py (Spec; checked below against the file)
@@ -97,6 +99,8 @@ PREREG_QUOTES = [
     "It decides no hypothesis and is labelled a description wherever it is shown.",
     "The registered count stays as it is and H19 stays as read.",
     "It decides no hypothesis. Written before the second count was computed.",
+    # section 20, after the referee read of this report
+    "None decides a hypothesis and none is changed here",
 ]
 
 # Words the paper does not use about itself (quotations are exempt).
@@ -407,6 +411,9 @@ def own_values(check):
         U = math.tan(math.radians(6.0))
         v = math.sqrt(G_MOON * s_m / math.sin(math.radians(12.0)))           # the slowest speed that reaches s on level ground at 6 degrees
         put(key, unit(G_MOON * s_m ** 2 * (1 + U * U) * 10.0 / v ** 3, "m"), calc, f"how far above the critical height a sampler with a 10 m/s step can miss a path at {s_m:.0f} m, 0-6 degrees")
+    u20 = math.tan(math.radians(20.0))
+    put("P4-CALC-CONVEX-V", unit(math.sqrt(G_MOON * R_MOON * (1 + u20 * u20) / (1 + 2 * u20 * u20)), "m/s"), calc,
+        "the speed from which the height above the sphere is convex along the ground, at 20 degrees")
     put("P4-CALC-SAG-UM", unit(2.5 ** 2 / (2 * R_MOON) * 1e6, "&micro;m", 1), calc, "the rise of the sphere above the chord over one 5 m station")
     put("P4-WALL-H", unit(WALL_H_M, "m"), "constant of the wall example", "height of the example wall")
     put("P4-WALL-D", unit(WALL_D_M, "m"), "constant of the wall example", "distance of the example wall")
@@ -492,7 +499,8 @@ def build(no_pdf: bool, write_ph: bool):
         raise SystemExit("the article's build has pending keys; the report does not print them")
     vv = json.load(open(VV7, encoding="utf-8"))
     own, DOC = own_values(check)
-    rep, T, DOC2 = RP.compose(BA, E, D, C, vv, open(REFEREE, encoding="utf-8").read(), check)
+    rep, T, DOC2 = RP.compose(BA, E, D, C, vv, open(REFEREE, encoding="utf-8").read(), open(REFEREE2, encoding="utf-8").read(),
+                              open(EJECTA_PY, encoding="utf-8").read(), check)
     DOC.update(DOC2)
     for more in (own, rep):
         clash = set(V) & set(more)

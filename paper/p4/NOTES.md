@@ -287,8 +287,8 @@ terrain at this site does not deliver, so it goes.
 ## The extended technical report (5 December 2026)
 
 `part1_front.html` to `part5_back.html` + `build_p4.py` + `report_p4.py` -> `paper.html` and
-`terrain_and_landing_ejecta_p4.pdf`. Same title as the article. Built state: 78 pages (US Letter, as P1 to P3; the first render gave 51 because eight tables ran past the text column and Chrome shrank every page to fit them; LEAD made those tables fit, `FIT_SMALL` and `FIT_WRAP` in `report_p4.py`),
-about 25,800 words of running text, 42 tables, the article's 14 figures (read from `article/fig/`, not redrawn),
+`terrain_and_landing_ejecta_p4.pdf`. Same title as the article. Built state: 82 pages after the second referee round (78 before it; US Letter, as P1 to P3; the first render gave 51 because eight tables ran past the text column and Chrome shrank every page to fit them; LEAD made those tables fit, `FIT_SMALL` and `FIT_WRAP` in `report_p4.py`),
+about 27,000 words of running text, 42 tables, the article's 14 figures (read from `article/fig/`, not redrawn),
 13 numbered equations, 59 references, no pending key.
 
     .venv/Scripts/python paper/p4/build_p4.py [--no-pdf] [--write-placeholders]
@@ -348,3 +348,39 @@ Not done, not verified:
 - The propositions were not checked by an independent reader.
 - The sources themselves were not re-opened; quotations rest on the research notes, as in draft 0.
 - `SOURCE_AUDIT.md`, which P1 to P3 have, was not written for P4.
+
+## The referee round on the report (5 December 2026, night)
+
+`reports/referee_phase7_p4_report.md`: 3 must-fix, 6 should-fix, 14 minor; all accepted and applied. After any
+render check that no word lies right of x = 548 pt and that the body size is 10.6 pt (a smaller size means a table
+overflows and Chrome has shrunk the pages).
+
+| Id | What changed |
+|---|---|
+| M1 | Section 3.1: corrections (a) and (c) carry their range condition (plane and sphere form, 4,252 km for the registered band, 1,052 km for the slowest top speed swept, from E60's parameters), with `Params.check_range` named and checked to exist; "each exact" is "exact within a range condition"; the same in Table 42. Article: "corrections ... that are exact within the map's range" |
+| M2 | Plain-language summary: the two sentences name the 0-6 degree band and say what the 0-3 degree band has; "fly straight" is back |
+| M3 | Table 15 prints the basis of every row; passes are counted from the file (31 rows of P4, 30 pass); the failing row is named with its value and tolerance; a composed sentence says where the wall cases beyond 2,000 m are and that one is 5.49 m. No "all pass" is typed anywhere; the row of the checks table that cites D2 reads its outcome from the file |
+| S1 | Proof of Proposition 2: the argument by the second derivative holds up to the line through the Moon's centre; beyond it the path is a conic with the centre at a focus, a convex curve on one side of each tangent (checked by the writer: ellipse, parabola and the branch of a hyperbola about the attracting focus are boundaries of convex sets that contain that focus). Table 42 states the assumption as inverse-square gravity |
+| S2 | Equation (13) is called an upper value (paths start on the eroded rim); Table 35 says which rule each row uses, adds the equation's own row for a landing at the centre and three rows with the eroded radius taken off (8.0 m and 25.1 m in the 0-6 band), prints "none" where the rule asks more even at the centre; checks tie the file's values to the two rules and the centre scan at pad B to the one-station rule. Article: one clause after the equation |
+| S3 | Section 3.5: 592 samples with nine end points; 590 and 548 within the range limit of each pad with eight end points in each; 583 road samples of the whole network without end points and without a range limit, as BACKEND confirmed; with checks |
+| S4 | Section 5.7 names the level of every interval; Tables 41 and 42 label the 90 % and 95 % intervals. Article: "(95 % intervals)" in 4.5 and the label in Tables 7 and 8 |
+| S5 | Table 6 gains four rows citing PREREG7 section 20 and the row on numerical choices says "set after a convergence run"; Table 4's caption, Section 3.2, Section 4.5, Section 5.3 (the speed sweep), Section 5.7 and Table 40 label the choices and descriptions; one sentence of section 20 is quoted and checked. Article: Table 4's last row names the three descriptions; "an unregistered sorting"; "a description" for the same-landings value |
+| S6 | Section 5.4: "agrees with Proposition 2 and with the argument of Section 3.5", which is said not to be proved, with the two exceptions counted from the file. Article: "This agrees with the cone result: nearly every place ..." |
+| N1 | Correction (b): "the lowest slope, not below zero, at which a path of that speed still clears every station (there it grazes one)"; two edge cases of Proposition 3 stated |
+| N2 | "for bands below 45 degrees" |
+| N3 | "From a little below the circular speed (1,587 m/s at 20 degrees)", computed |
+| N4 | "which is why the slow end of the registered band, 10 m/s as in [8], matters" |
+| N5 | "about the lunar escape speed" (the article has no such sentence) |
+| N6 | Table 38's caption says its intervals are a second bootstrap draw; a check ties the two draws |
+| N7 | Limitations: "by 6 % to 9 % ... over the three window lengths", the same keys as Section 5.7 |
+| N8 | "almost the same road as the circle, 525 km h against 528 km h", in both editions |
+| N9 | 9.5 steps (the steps standing at the rule's own site) in place of 9.2, in both editions |
+| N10 | "the same list, in eight items" |
+| N11 | "secondary ejecta" added to every short form where a share is given, in both editions (in the article without adding words) |
+| N12 | Table 42: "Equal delay of urgent cargo within 5 % under the two rules, less road closed under the terrain rule, and no vehicle-step with a direct path under either rule" |
+| N13 | Table 14 prints two decimals (34.65 % and 65.35 %) |
+| N14 | Table 4's caption says what "status" answers; "places inside the circle, widened by the eroded radius" |
+
+The sentence that the propositions "have not been checked line by line by an independent reader" now says that an
+internal referee has read them line by line and tested them by brute force, and that an internal referee is not an
+independent reader (Sections 3.1, 7, 8 and the note on AI tools).

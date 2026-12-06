@@ -18,6 +18,9 @@ Nothing is typed by hand; numbers quoted from the literature are typed with thei
 
 | Key | From | What it is | Value now |
 |---|---|---|---|
+| `P4-BERM-RADIUS-25-6-E` | arithmetic on E60 and E61 constants | landing circle that a 2.5 m wall serves at 0-6 degrees with the eroded radius taken off | 8.0 m |
+| `P4-BERM-RADIUS-61-6-E` | arithmetic on E60 and E61 constants | the same for a 6.1 m wall | 25.1 m |
+| `P4-CALC-CONVEX-V` | arithmetic on stated constants, computed by build_p4.py | the speed from which the height above the sphere is convex along the ground, at 20 degrees | 1,587 m/s |
 | `P4-CALC-DROP-1KM` | arithmetic on stated constants, computed by build_p4.py | how far the sphere falls below the tangent plane at 1 km | 0.29 m |
 | `P4-CALC-DROP-3KM` | arithmetic on stated constants, computed by build_p4.py | the same at 3 km | 2.6 m |
 | `P4-CALC-EDGE-1DEG` | arithmetic on stated constants, computed by build_p4.py | the same for 1 degree | 29 m |
@@ -54,6 +57,8 @@ Nothing is typed by hand; numbers quoted from the literature are typed with thei
 | `P4-N-PARAMS` | E60 parameters | the number of parameters the results file lists | 23 |
 | `P4-PLANE-GAP` | E60 checks.plane.reach_with_a_speed_limit | the largest gap between the closed-form reach and the last station reached | 4.97 m |
 | `P4-R-MOON-KM` | lunarsim/terrain.py MOON_RADIUS_M (checked) | radius of the reference sphere in km | 1,737.4 |
+| `P4-RANGE-COND-KM` | arithmetic on E60 parameters | ground distance within which corrections (a) and (c) hold, registered band | 4,252 km |
+| `P4-RANGE-COND-SWEEP-KM` | arithmetic on E60 parameters | the same for the slowest top speed of the speed sweep | 1,052 km |
 | `P4-REF-N` | the reference list in NOTES.md | entries of the reference list | 59 |
 | `P4-REF-N-OTHERS` | the reference list in NOTES.md | cited sources that are not our own | 54 |
 | `P4-REF-N-THIN` | the reference list in NOTES.md | of these, read as an abstract or a title only | 12 |
@@ -61,16 +66,27 @@ Nothing is typed by hand; numbers quoted from the literature are typed with thei
 | `P4-REFEREE-N-MINOR` | reports/referee_phase7_p4.md | minor findings | 10 |
 | `P4-REFEREE-N-MUST` | reports/referee_phase7_p4.md | must-fix findings | two |
 | `P4-REFEREE-N-SHOULD` | reports/referee_phase7_p4.md | should-fix findings | 17 |
+| `P4-REFEREE2-N` | reports/referee_phase7_p4_report.md | findings of the referee round on the report | 23 |
+| `P4-REFEREE2-N-MINOR` | reports/referee_phase7_p4_report.md | minor findings | 14 |
+| `P4-REFEREE2-N-MUST` | reports/referee_phase7_p4_report.md | must-fix findings | three |
+| `P4-REFEREE2-N-SHOULD` | reports/referee_phase7_p4_report.md | should-fix findings | six |
 | `P4-REFERENCES` | the reference list in NOTES.md | the numbered reference list, each entry with its reading status | NASA. Moon Base User's Guide . NP-2026-04-6806-HQ, April 2026, 16 page |
-| `P4-VV-N` | results/vv_phase7.json rows with P4 among their papers | verification rows that belong to this paper | 30 |
-| `P4-VV-N-ALL` | results/vv_phase7.json | all verification rows of the phase | 44 |
+| `P4-ROAD-N-E60` | E60 design.road_samples.count | samples of the route network as the map experiment counts them, end points of the legs included | 592 |
+| `P4-ROAD-N-E62` | E62 places.road_samples | road samples of the whole network as the closure experiment counts them, without the end points | 583 |
+| `P4-ROAD-N-ENDS` | E60 and E62 | the points at the ends of the legs, the sites and pads | nine |
+| `P4-ROAD-N-ENDS-IN` | E60 baseline.<pad>.fixed_sites | end points within the range limit of each baseline pad | eight |
+| `P4-VV-FAILED-SENTENCE` | results/vv_phase7.json | the rows of this paper that do not pass, named with their value and tolerance (empty when all pass) | Not passed: row J2 “wall, the cases beyond 2,000 m”, 5.49 against a to |
+| `P4-VV-N` | results/vv_phase7.json rows with P4 among their papers | verification rows that belong to this paper | 31 |
+| `P4-VV-N-ALL` | results/vv_phase7.json | all verification rows of the phase | 45 |
 | `P4-VV-N-PASSED` | results/vv_phase7.json | of these, rows that pass | 30 |
+| `P4-VV-WALL-SENTENCE` | results/vv_phase7.json (row J2, basis) and E60 checks.wall.rays | what the wall row of the verification table leaves out | The wall cases whose region ends beyond 2,000 m, those of the 10 m wal |
 | `P4-WALL-D` | constant of the wall example | distance of the example wall | 200 m |
 | `P4-WALL-H` | constant of the wall example | height of the example wall | 10 m |
 | `P4-WALL-N-CMP` | E60 checks.wall.rays | wall cases compared with the closed form | 40 |
 | `P4-WALL-N-FILL` | E60 checks.wall.rays | wall cases in which the wall fills the band | 4 |
 | `P4-WALL-N-STATION` | E60 checks.wall.rays | wall cases in which the computed edge is within one 5 m station of the closed form | 39 |
 | `P4-WALL-WORST` | E60 checks.wall.rays_largest_difference_m | the largest difference between the computed edge and the closed form | 5.49 m |
+| `P4-WATCH-B3-BODY-BELOW` | E60 baseline.PAD_B.watch_points | watch points of the lander-body reading that are not above the launch cone | two |
 
 ## Values of the article used in the report (`P4A-...`)
 
@@ -207,7 +223,6 @@ Composed, with their checks, in `paper/p4/article/build_article.py` by the funct
 | `P4A-CLO2-STEPS-DIFF` | `closure_values` | −156 [−179, −132] |
 | `P4A-CLO2-STEPS-RADIUS` | `closure_values` | 173.0 |
 | `P4A-CLO2-STEPS-TERRAIN` | `closure_values` | 17.4 |
-| `P4A-CLO2-T-FREE` | `closure_values` | 9.2 |
 | `P4A-CONE-CELLS-B3` | `article_values` | 1,344 |
 | `P4A-CONE-PER-KM-12` | `article_values` | 213 m |
 | `P4A-CONE-PER-KM-20` | `article_values` | 364 m |

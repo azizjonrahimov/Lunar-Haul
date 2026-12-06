@@ -1,7 +1,7 @@
 {
- "words_body": 11984,
- "words_captions": 1747,
- "words_abstract": 249,
+ "words_body": 11996,
+ "words_captions": 1749,
+ "words_abstract": 247,
  "keywords": 6,
  "figures": 14,
  "schematics": 2,
@@ -80,7 +80,7 @@
  "equations": 6,
  "appendices": [],
  "pending": [],
- "placeholders_used": 331,
+ "placeholders_used": 330,
  "figure_files": {
   "fig-geometry": "fig/fig01_geometry.svg",
   "fig-method": "fig/fig02_method.svg",

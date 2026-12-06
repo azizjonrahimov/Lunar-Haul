@@ -7,6 +7,7 @@ results/E62_closures.json and results/vv_phase7.json, and a few {{P4-...}} value
 direction or verdict that a sentence of the report asserts beyond the article.
 """
 import html
+import math
 import os
 import re
 
@@ -52,7 +53,7 @@ def tab(tid, caption, head, rows, cls="", note="", numcols=()):
     return "\n".join(out)
 
 
-def compose(BA, E, D, C, VV, referee_md, check):
+def compose(BA, E, D, C, VV, referee_md, referee2_md, ejecta_py, check):
     """E, D, C: the results files of E60, E61 and E62; VV: results/vv_phase7.json. Returns (V, T, DOC): the
     report-only values, the tables by name, and for every value its source and what it is (for PLACEHOLDERS.md)."""
     num, unit, pc, cnt, NB, PCT = BA.num, BA.unit, BA.pc, BA.cnt, BA.NB, BA.PCT
@@ -113,7 +114,10 @@ def compose(BA, E, D, C, VV, referee_md, check):
           "the results file of E60 lists 23 parameters, at least 12 of them pre-registered")
     T["params"] = tab("params", "Every parameter of the map, as the results file of E60 records it: value, status and source. "
                       "&ldquo;Pre-registered&rdquo; values were fixed in the registration before any map was computed; &ldquo;assumed&rdquo; "
-                      "values are numerical choices made in the code before the tables were computed. In the source column the file's own "
+                      "values were set in the code and are not in the registration: the numbers of touchdown points and of directions after a "
+                      "convergence run on the two baseline pads ([[tab:conv]]), the ends of the speed sweep without one. The status says when "
+                      "a value was fixed; where it comes from (a measurement, a published figure, our own choice) is said in the text of this "
+                      "section, so a pre-registered value can also be an assumed one. In the source column the file's own "
                       "wording is kept: PREREG7 is the registration [57], NTRS 20260000624 is [11], Anderson et al. is [8], Immer et al. is [24] "
                       "and Barker et al. is [41].", ["Quantity", "Value", "Status", "Source, as the file names it"], rows, cls="long")
     put("P4-N-PARAMS", cnt(len(rows)), "E60 parameters", "the number of parameters the results file lists")
@@ -439,12 +443,43 @@ def compose(BA, E, D, C, VV, referee_md, check):
                         "height is the lowest from which its asset has no direct path; the wall for the whole base is the largest of them. "
                         "A description (E61).", ["Landing at", "Site", "Own height"] + [band(b) for b in BANDS], rows, cls="long", numcols=(2, 3, 4, 5, 6))
     fr = Bm["flat_ground_rule"]
-    rows = [[f"Wall needed, {('landing at the pad centre' if k == '0' else 'landing circle of ' + m_(int(k)))}"] + [m_(fr["wall_m"][k][b], 2) for b in BANDS] for k in ("0", "50", "100")]
-    rows += [[f"Largest landing circle (radius) that a wall of {m_(float(k), 1)} serves"] + [m_(fr["largest_landing_circle_radius_m"][k][b], 1) for b in BANDS] for k in ("2.5", "3.3", "6.1")]
-    T["bermflat"] = tab("bermflat", "The flat-ground rule for a berm, for comparison with the scans: the wall height that stops a path leaving the far "
-                        "rim of the landing circle at the top of the band, and, read the other way, the landing circle that a wall of a given height "
-                        "serves. 3.3&nbsp;m is NASA's 2.5&nbsp;m berm seen from the floor of its 0.8&nbsp;m pit, our reading. Arithmetic on the registered "
-                        "constants (E61).", ["Flat ground"] + [band(b) for b in BANDS], rows, numcols=(1, 2, 3, 4))
+    par = {p["name"]: p["value"] for p in E["parameters"]}
+    f_face, eps, erod, stn = Bm["geometry"]["inner_face_beyond_landing_circle_m"], par["terrain error"], par["eroded radius"], E["design"]["numerical"]["stations_m"]
+    tn = {b: math.tan(math.radians(float(b.split("-")[1]))) for b in BANDS}
+    for b in BANDS:
+        for k in ("50", "100"):
+            check(abs(fr["wall_m"][k][b] - ((2 * float(k) + f_face) * tn[b] + eps)) < 0.006, "the file's flat-ground wall for a landing circle is equation (13)")
+        check(abs(fr["wall_m"]["0"][b] - (stn * tn[b] + eps)) < 0.006, "the file's flat-ground wall for a landing at the centre is one station times tan(band) plus the terrain error")
+        for k in ("2.5", "3.3", "6.1"):
+            check(abs(fr["largest_landing_circle_radius_m"][k][b] - max(0.0, ((float(k) - eps) / tn[b] - f_face) / 2)) < 0.06, "the file's largest landing circle is equation (13) read the other way")
+
+    def circle(h, b, e):
+        """The landing circle (radius) that a wall of height h serves in band b on flat ground, with e taken off the distance."""
+        return max(0.0, ((h - eps) / tn[b] - f_face + e) / 2)
+
+    def circ(x):
+        return m_(x, 1) if x > 0 else "none"
+    rows = [[f"Equation&nbsp;[[eq:berm]]: wall needed for a landing circle of {m_(int(k))}"] + [m_(fr["wall_m"][k][b], 2) for b in BANDS] for k in ("50", "100")]
+    rows += [["Equation&nbsp;[[eq:berm]]: wall needed for a landing at the pad centre"] + [m_(f_face * tn[b] + eps, 2) for b in BANDS]]
+    rows += [[f"The routine's rule for a landing at the pad centre: one station of {m_(stn)}"] + [m_(fr["wall_m"]["0"][b], 2) for b in BANDS]]
+    rows += [[f"Equation&nbsp;[[eq:berm]] read the other way: largest landing circle (radius) that a wall of {m_(float(k), 1)} serves"]
+             + [circ(fr["largest_landing_circle_radius_m"][k][b]) for b in BANDS] for k in ("2.5", "3.3", "6.1")]
+    rows += [[f"The same with the eroded radius of {m_(erod)} taken off the distance, wall of {m_(float(k), 1)}"] + [circ(circle(float(k), b, erod)) for b in BANDS] for k in ("2.5", "3.3", "6.1")]
+    T["bermflat"] = tab("bermflat", "The flat-ground rule for a berm, for comparison with the scans, with the rule that each row uses. Equation&nbsp;[[eq:berm]] "
+                        f"puts the wall {m_(f_face)} beyond the landing circle and measures from the far rim of the circle; it is an upper value, because a path "
+                        f"starts on the eroded rim, {m_(erod)} nearer. For a landing at the pad centre the map routine meets the wall at its first station, "
+                        "which gives the lower fourth row; that row and the third are two rules for one case, and the centre scan at pad B in [[tab:berm]] "
+                        "is the fourth row rounded up to the step of the scan. Read the other way, the equation gives the landing circle that a wall of a given height serves; &ldquo;none&rdquo; means that "
+                        "the rule asks a higher wall even for a landing at the centre. 3.3&nbsp;m is NASA's 2.5&nbsp;m berm seen from the floor of its "
+                        "0.8&nbsp;m pit, our reading. Arithmetic on the registered constants (E61 and the constants of E60).",
+                        ["Flat ground"] + [band(b) for b in BANDS], rows, numcols=(1, 2, 3, 4))
+    cb = Bm["scans"]["1:PAD_B;circle=0"]["need"]
+    check(all(abs(cb[b]["every_site_own_height_berm_m"] - math.ceil(fr["wall_m"]["0"][b] / 0.25 - 1e-9) * 0.25) < 1e-9 for b in BANDS),
+          "the centre scan at pad B is the one-station rule rounded up to the 0.25 m step of the scan, in every band")
+    put("P4-BERM-RADIUS-25-6-E", m_(circle(2.5, "0-6", erod), 1), "arithmetic on E60 and E61 constants", "landing circle that a 2.5 m wall serves at 0-6 degrees with the eroded radius taken off")
+    put("P4-BERM-RADIUS-61-6-E", m_(circle(6.1, "0-6", erod), 1), "arithmetic on E60 and E61 constants", "the same for a 6.1 m wall")
+    check(circle(2.5, "0-6", erod) > fr["largest_landing_circle_radius_m"]["2.5"]["0-6"] and circle(6.1, "0-6", erod) > fr["largest_landing_circle_radius_m"]["6.1"]["0-6"],
+          "taking the eroded radius off the distance gives a larger landing circle than equation (13)")
 
     # ============================================================================================ E62: closures
     cells = {c["key"]: c for c in C["cells"]}
@@ -506,10 +541,14 @@ def compose(BA, E, D, C, VV, referee_md, check):
     T["pairs"] = tab("pairs", "The 27 registered pairs: the terrain rule in the 0&ndash;6&deg; band minus the circle named, paired by seed, in "
                      "each scenario and at each multiple of the baseline window. Differences carry 95&#8239;% bootstrap intervals; the relative "
                      "difference in delay carries the 90&#8239;% interval that the equivalence test reads against 5&#8239;%, and the next column "
-                     "says whether that interval lies inside the margin. The registered test is the first-phase row at &times;1 against 1,000&nbsp;m. "
-                     "Simulated (E62).",
+                     "says whether that interval lies inside the margin. The registered test is the first-phase row at &times;1 against 1,000&nbsp;m; "
+                     "the text reads it from the file's block for the hypothesis, whose intervals are a second bootstrap draw on the same runs, "
+                     "so an interval of this table can differ from the text in its last digit. Simulated (E62).",
                      ["Scenario", "Window", "Circle", "Delay (h)", "Delay, relative, 90&#8239;%", "Within 5&#8239;%", "Road closed (km&nbsp;h)", "Steps, registered",
                       "Steps, second count", "Sheltering (vehicle-h)", "Seeds with the same landings"], rows, cls="wide", numcols=tuple(range(3, 11)))
+    ha, pa = C["hypotheses"]["H19"]["a"], [p for p in C["pairs"] if p["pack"] == "MB-1" and p["window_mult"] == 1.0 and p["radius_m"] == 1000][0]["urgent_delay_cens_h"]
+    check(abs(ha["diff_h"] - pa["diff"]) < 1e-9 and 0 < abs(ha["ci95_h"][1] - pa["hi"]) < 0.01 and abs(ha["ratio_ci90"][1] - pa["ratio_hi90"]) < 0.001,
+          "the hypothesis block and the table of pairs hold the same difference with two bootstrap draws that agree to the last digit printed or the one before")
     put("P4-CLO-N-PAIRS", cnt(len(C["pairs"])), "E62 pairs", "registered pairs")
     put("P4-CLO-PAIRS-MORE-ROAD-1K", cnt(sum(1 for p in C["pairs"] if p["radius_m"] in (200, 1000) and p["road_km_h_closed"]["lo"] > 0)), "E62 pairs",
         "pairs against the 200 m and 1,000 m circles in which the terrain rule closes more road, interval above zero")
@@ -565,7 +604,8 @@ def compose(BA, E, D, C, VV, referee_md, check):
     T["steps"] = tab("steps", "What the vehicle-steps with a direct path are, at the baseline window, in all three scenarios: the registered count by "
                      "what the vehicle was doing, the steps that the second count adds and how many of those are vehicles standing at the site to "
                      "which the rule itself sends them, the second count, the steps at the pad of the window itself, and the registered count in "
-                     "vehicle-hours. Means per run over 30 seeds. Simulated (E62).",
+                     "vehicle-hours. The sorting by what the vehicle was doing is a description: the registered counters are the count, the vehicle-hours "
+                     "and the count at the instant. Means per run over 30 seeds. Simulated (E62).",
                      ["Scenario", "Rule", "Driving", "Standing free", "Held by the engine", "In the dark", "At work", "Registered count", "Added by the second count",
                       "of these at the rule's own site", "Second count", "At the pad itself", "Vehicle-hours"], rows, cls="wide", numcols=tuple(range(2, 13)))
     pl = C["places"]
@@ -684,8 +724,8 @@ def compose(BA, E, D, C, VV, referee_md, check):
     rows = []
     for p in PADS:
         x = K["lunext"]["per_pad"][p]
-        rows.append([PADNAME[p], pc(x["share_of_directions_stopped_inside_the_5m_tile"], 1), f"{num(x['contact_inside_tile_m']['min'])} to {m_(x['contact_inside_tile_m']['max'])}",
-                     pc(x["share_of_directions_leaving_the_5m_tile"], 1), f"{num(x['tile_exit_distance_m']['min'])} to {m_(x['tile_exit_distance_m']['max'])}"])
+        rows.append([PADNAME[p], pc(x["share_of_directions_stopped_inside_the_5m_tile"], 2), f"{num(x['contact_inside_tile_m']['min'])} to {m_(x['contact_inside_tile_m']['max'])}",
+                     pc(x["share_of_directions_leaving_the_5m_tile"], 2), f"{num(x['tile_exit_distance_m']['min'])} to {m_(x['tile_exit_distance_m']['max'])}"])
         check(abs(x["share_of_directions_stopped_inside_the_5m_tile"] + x["share_of_directions_leaving_the_5m_tile"] - 1) < 1e-3, "every direction of the named case is either stopped inside the tile or leaves it")
     T["named"] = tab("named", "The case that NASA printed from its internal tool, 1&nbsp;km/s at 3 degrees [11], launched from the centre of each "
                      "baseline pad in 2,880 directions over the terrain as given (no landing circle, no terrain error, no stand-off): the share of "
@@ -702,17 +742,40 @@ def compose(BA, E, D, C, VV, referee_md, check):
         def f(x):
             x = float(x)
             return num(x, 0) if x == int(x) and abs(x) < 1e6 else num(x, 4 if abs(x) < 1 else 2)
-        rows.append([f"{esc(r['id'])}", esc(r["sub"]), esc(r["name"]), f(r["reference"]), f(r["simulated"]), f"{f(r['tolerance'])} {esc(r['unit'])}", esc(r["technique"]),
-                     "passed" if r["passed"] else "<b>failed</b>"])
+        rows.append([f"{esc(r['id'])}", esc(r["sub"]), esc(r["name"]), '<span style="overflow-wrap:anywhere">' + esc(str(r.get("basis") or "")) + "</span>",
+                     f(r["reference"]), f(r["simulated"]), f"{f(r['tolerance'])} {esc(r['unit'])}", esc(r["technique"]), "passed" if r["passed"] else "<b>failed</b>"])
     put("P4-VV-N", cnt(len(mine)), "results/vv_phase7.json rows with P4 among their papers", "verification rows that belong to this paper")
     put("P4-VV-N-PASSED", cnt(n_pass), "results/vv_phase7.json", "of these, rows that pass")
     put("P4-VV-N-ALL", cnt(len(VV["rows"])), "results/vv_phase7.json", "all verification rows of the phase")
-    check(n_pass == len(mine) and len(mine) >= 25 and VV["summary"]["failed"] == 0, "every verification row of this paper passes")
+    check(len(mine) >= 25, "the verification table holds at least 25 rows of this paper")
+    failed = [r for r in mine if not r["passed"]]
+    put("P4-VV-FAILED-SENTENCE", "" if not failed else " Not passed: " + "; ".join(
+        f"row {esc(r['id'])} &ldquo;{esc(r['sub'])}&rdquo;, {f(r['simulated'])} against a tolerance of {f(r['tolerance'])}{NB}{esc(r['unit'])}" for r in failed) + ".",
+        "results/vv_phase7.json", "the rows of this paper that do not pass, named with their value and tolerance (empty when all pass)")
+    # the wall rows state their basis; the cases with the largest difference lie outside the basis of the 'worst case' row
+    far = [r for r in rays if r.get("equation_5_m") is not None and r["equation_5_m"] > 2000]
+    check(len(far) > 0 and all((r["wall_height_m"], r["wall_distance_m"], r["band"]) == (10.0, 200.0, "0-3") for r in far),
+          "the wall cases whose region ends beyond 2,000 m are those of the 10 m wall at 200 m in the 0-3 degree band")
+    worst_far = max(r["difference_m"] for r in far)
+    check(abs(worst_far - K["wall"]["rays_largest_difference_m"]) < 1e-9 and worst_far > 5.0, "the largest wall difference is among the cases beyond 2,000 m and is more than one 5 m station")
+    own_row = [r for r in mine if r["id"] == "J2" and "beyond" in r["sub"]]
+    sent = (f"The wall cases whose region ends beyond {m_(2000)}, those of the {m_(10)} wall at {m_(200)} in the {band('0-3')} band, are in [[tab:wallrays]]; "
+            f"one of them differs from the closed form by {m_(worst_far, 2)}, more than one 5&nbsp;m station and less than the registered tolerance of one "
+            f"20&nbsp;m cell. ")
+    if own_row:
+        check(abs(float(own_row[0]["simulated"]) - worst_far) < 0.01 and own_row[0]["passed"] is False,
+              "the verification row for the wall cases beyond 2,000 m holds the largest difference of E60's wall check and does not pass")
+        sent += ("The verification table holds these cases in a row of their own, against a tolerance of one station, and that row does not pass; the row "
+                 "before it passes on a basis that leaves them out, with a limit that, as the file says, had no reason fixed before the comparison.")
+    else:
+        sent += "Each verification row states its basis in the table."
+    put("P4-VV-WALL-SENTENCE", sent, "results/vv_phase7.json (row J2, basis) and E60 checks.wall.rays", "what the wall row of the verification table leaves out")
     T["vv"] = tab("vv", f"The verification rows of the phase that belong to this paper, {cnt(len(mine))} of {cnt(len(VV['rows']))} in "
                   "<span class=\"mono\">results/vv_phase7.json</span>: what is compared, the reference value, the computed value, the tolerance and "
-                  "the technique. Groups J are the map against closed forms, D the engine with the new options absent, T the siting table "
-                  "recomputed, C the closure rule. The rows are recomputed by a test of the repository on every change.",
-                  ["Row", "Case", "What is compared", "Reference", "Computed", "Tolerance", "Technique", "Outcome"], rows, cls="wide", numcols=(3, 4))
+                  "the technique, with the basis of each row as the file gives it (the file says shadow for the region behind a wall). Groups J are the "
+                  "map against closed forms, D the engine with the new options absent, T the siting table recomputed, C the closure rule. The rows "
+                  "are recomputed by a test of the repository on every change; a row passes on its stated basis and says nothing beyond it.",
+                  ["Row", "Case", "What is compared", "Basis", "Reference", "Computed", "Tolerance", "Technique", "Outcome"], rows, cls="wide", numcols=(4, 5))
 
     # ============================================================================================ the checks in one table
     pln = K["plane"]
@@ -748,7 +811,8 @@ def compose(BA, E, D, C, VV, referee_md, check):
         ("Routes of the siting result (E61)", "equal to the engine's driving table within 0.1&nbsp;m", f"{cnt(rt['compared'])} routes, largest difference {m_(rt['largest_difference_m'], 1)}", "passes"),
         ("Berm scans (E61)", "a higher berm never brings a direct path back", "every scan", "passes"),
         ("Places of the closure rule (E62)", "equal to the map at the fixed sites within the range limit", f"{cnt(pl['check_against_E60']['compared'])} site and pad pairs compared, none different", "passes"),
-        ("The closure tool in radius mode (E62)", "the engine's own summary, value for value", "a test of the repository; row D2 of [[tab:vv]]", "passes"),
+        ("The closure tool in radius mode (E62)", "the engine's own summary, value for value", "a test of the repository; row D2 of [[tab:vv]]",
+         "passes" if all(r["passed"] for r in mine if r["id"] == "D2") and any(r["id"] == "D2" for r in mine) else "<b>does not pass</b>"),
     ]
     T["checks"] = tab("checks", "The checks, each with the tolerance that was fixed before the comparison and what came out. One does not pass as "
                       "registered and one was not made; both are said in the text.", ["Check", "Tolerance", "Result", "Outcome"], [list(x) for x in CH], cls="long")
@@ -758,6 +822,37 @@ def compose(BA, E, D, C, VV, referee_md, check):
     put("P4-E60-RUN-H", num(E["run"]["seconds_total"] / 3600.0, 1), "E60 run.seconds_total", "computing time of the map experiment in hours")
     put("P4-E60-PEAK-MB", cnt(E["run"]["peak_mb_max"]), "E60 run.peak_mb_max", "peak memory of the map experiment in megabytes")
     put("P4-E60-CODE", esc(E["code"]["stamp"]), "E60 code.stamp", "hash prefixes of the map module, the terrain module and the heights")
+    # M1: the range condition of corrections (a) and (c), on the sphere, for the registered band and for the slowest top speed swept
+    g_, R_ = par["lunar gravity"], par["radius of the reference sphere"] * 1000.0
+    th_max = math.radians(max(par["launch elevation bands"]))
+
+    def range_cond(vmax):
+        return 2 * R_ * math.atan(vmax ** 2 / (2 * g_ * R_ * math.tan(th_max)))
+    v_reg, v_sweep = par["speed band"][1], min(v[1] for v in par["speed sweep"].values())
+    put("P4-RANGE-COND-KM", unit(range_cond(v_reg) / 1000.0, "km"), "arithmetic on E60 parameters", "ground distance within which corrections (a) and (c) hold, registered band")
+    put("P4-RANGE-COND-SWEEP-KM", unit(range_cond(v_sweep) / 1000.0, "km"), "arithmetic on E60 parameters", "the same for the slowest top speed of the speed sweep")
+    check(v_sweep < v_reg and range_cond(v_sweep) > 1000e3 > 100 * 5000.0, "the range condition is over 1,000 km in every sweep, far beyond a map of 5 km")
+    check("def check_range" in ejecta_py and "v_max ** 2 / (G_MOON * math.tan" in ejecta_py, "the map module refuses a range beyond v_max^2 / (g tan theta) (Params.check_range)")
+    # S3: the two counts of road samples
+    n60, n62, npl = E["design"]["road_samples"]["count"], C["places"]["road_samples"], C["places"]["places"]
+    check(npl == n60 and n60 - n62 == len(SITES) + len(PADS), "E60's road samples are E62's places: its road samples plus the seven sites and two pads at the ends of the legs")
+    ends_in = {p: len(PADS) + sum(1 for s_ in SITES if not base[p]["fixed_sites"][s_]["beyond_range_limit"]) for p in PADS}
+    check(ends_in["PAD_A"] == ends_in["PAD_B"] == len(SITES) + len(PADS) - 1, "eight of the nine end points lie within the range limit of each baseline pad; the shadowed-crater site does not")
+    put("P4-ROAD-N-E60", cnt(n60), "E60 design.road_samples.count", "samples of the route network as the map experiment counts them, end points of the legs included")
+    put("P4-ROAD-N-E62", cnt(n62), "E62 places.road_samples", "road samples of the whole network as the closure experiment counts them, without the end points")
+    put("P4-ROAD-N-ENDS", words(n60 - n62), "E60 and E62", "the points at the ends of the legs, the sites and pads")
+    put("P4-ROAD-N-ENDS-IN", words(ends_in["PAD_A"]), "E60 baseline.<pad>.fixed_sites", "end points within the range limit of each baseline pad")
+    # S6: watch points of the second reading that are not above the cone
+    wb = base["PAD_B"]["watch_points"]["0-3"]["sight_line_to_a_lander_body_4m"]
+    put("P4-WATCH-B3-BODY-BELOW", words(wb["watch_points"] - wb["above_the_launch_cone"]), "E60 baseline.PAD_B.watch_points", "watch points of the lander-body reading that are not above the launch cone")
+    check(0 < wb["watch_points"] - wb["above_the_launch_cone"] < 5, "a few watch points of the lander-body reading are not above the launch cone")
+    # the referee round on the report
+    n2 = {k: len(re.findall(r"^\*\*" + k + r"\d+\. ", referee2_md, re.M)) for k in "MSN"}
+    check((n2["M"], n2["S"], n2["N"]) == (3, 6, 14), "the referee report on this report lists 3 must-fix, 6 should-fix and 14 minor findings")
+    put("P4-REFEREE2-N", cnt(sum(n2.values())), "reports/referee_phase7_p4_report.md", "findings of the referee round on the report")
+    put("P4-REFEREE2-N-MUST", words(n2["M"]), "reports/referee_phase7_p4_report.md", "must-fix findings")
+    put("P4-REFEREE2-N-SHOULD", words(n2["S"]), "reports/referee_phase7_p4_report.md", "should-fix findings")
+    put("P4-REFEREE2-N-MINOR", cnt(n2["N"]), "reports/referee_phase7_p4_report.md", "minor findings")
     heads = [m.start() for m in re.finditer(r"^## ", referee_md, re.M)]
     sect = {}
     for i, a in enumerate(heads):
