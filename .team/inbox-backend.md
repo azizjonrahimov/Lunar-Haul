@@ -1500,7 +1500,7 @@ baseline pad and for a movable pad on a coarse grid, the exposure texture (8-bit
 assets' indices, small enough for the page budget; (3) the Pareto points of E61; (4) E63 and E64 as card data
 (value, interval, one plain sentence each, written by you, corrected by me). Say what FRONTEND must read.
 
-## B-130 [IN PROGRESS; read the GO note of 4 Dec late night at the end first] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
+## B-130 [DONE; read the GO note of 4 Dec late night at the end first] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
 The three ejecta checks, default-off regression for R5-T and the lost-link opt-in, the scenario pack's source
 coverage (no value without a source or an assumed mark), E61's table reproducible from E60's arrays.
 
@@ -1852,7 +1852,7 @@ from the results files, a check for every direction), then rebuild each PDF once
 Do not change any existing value. List the changed sentences in the report. The articles must still build afterwards
 (`build_article.py --no-pdf --no-figures` for each, one at a time).
 
-## B-139 [OPEN, before B-138; small] E62: a second count of vehicle-steps, and one flag in E60 (from the referee of P4)
+## B-139 [IN PROGRESS, before B-138; small] E62: a second count of vehicle-steps, and one flag in E60 (from the referee of P4)
 The referee report is `reports/referee_phase7_p4.md` (findings 1, 3, 16, 23 concern your files).
 1. **The second count (PREREG7 section 19, committed before you compute it).** Under the terrain rule the shelter of
    PAD_A is PSR, open only because it is beyond the 3 km range limit; E60 gives PSR a direct path from PAD_A in every
