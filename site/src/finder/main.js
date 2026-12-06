@@ -6,7 +6,7 @@
 // shape as the south cap). Each view loads its pictures only when it opens. A fourth need, "ice nearby", starts at 0;
 // the slope limit can be 5, 8, 10 or 15 degrees. Places whose scores agree to a tenth of a point share a rank (a tie).
 import './finder.css';
-import { score, tiers, grid, gridEq, latLon, mapXY, latLonNorth, mapXYNorth, states, monthSpan, runs, count, STATES, slopeBins, days, pct, inHundred, dateAt, png16, RAMPS } from './core.js';
+import { score, tiers, grid, gridEq, latLon, mapXY, latLonNorth, mapXYNorth, states, monthSpan, runs, count, nextUp, nextText, STATES, slopeBins, days, pct, inHundred, dateAt, png16, RAMPS } from './core.js';
 
 const BASE = import.meta.env.BASE_URL, DATA = BASE + 'site_atlas/';
 const $ = id => document.getElementById(id);
@@ -215,7 +215,8 @@ const skyNet = () => NET || (NET = (async () => {
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   return { ...mod, z: mod.decodeCoarse(bytes), w };
 })().catch(e => { NET = null; throw e; }));
-let EPH = null;
+let EPH = null, SPOT = null;   // F-98: the last picked spot's year, in the shape of a when file, for the When step
+const SPOT_ID = '_spot';
 const ephem = () => EPH || (EPH = Promise.all([import('./ephemeris.js'), json('ephemeris_12mo.json')]).then(([m, d]) => ({ ...m, E: m.decodeEphemeris(d) })).catch(e => { EPH = null; throw e; }));
 const TRAINED_M = Math.hypot(...mapXY(-83.5, 0));   // the network learned on ground from 83.5 S to the pole
 const SNAP_M = 1200;   // a click this close to a named place opens that place, with its exact skyline
@@ -233,6 +234,7 @@ async function pickSouth(xy) {
     // E67's rule at the spot: a body is up when its centre clears the skyline 2.5 m above the ground
     const st = eph.yearStates(eph.E, lat, lon, ground + eph.E.hObs, (az, el) => net.above(sky.at25, lon, az, el)), Y = eph.yearSummary(eph.E, st);
     Object.assign(P, { loading: false, st, Y, limit: eph.YEAR_LIMIT, start: eph.E.startUtc, ms, yearMs: performance.now() - t1, ground });
+    SPOT = { id: SPOT_ID, lat, lon, st, months: Y.months, start_utc: eph.E.startUtc, limit: eph.YEAR_LIMIT };
   } catch (e) { console.error(e); Object.assign(P, { loading: false, err: true }); }
   if (S.pick === P) { renderCard(); placePins(); }
 }
@@ -257,7 +259,8 @@ function renderSouthPick(card) {
     let a = 0;
     const rows = Y.months.map((m, k) => { const b = a + m.hours, label = dateAt(P.start, a), row = el('li', {}, el('span', { class: 'sf-year-m', text: label.replace(/ \d{4}$/, '') }), hourbar(P.st, a, b, `The month from ${label}`)); a = b; return row; });
     bar = el('div', { class: 'sf-card-bar' }, el('p', { class: 'small', text: 'Month by month, hour by hour:' }), el('ol', { class: 'sf-year', 'aria-label': 'The twelve months at this spot' }, ...rows), key ? key.cloneNode(true) : null,
-      el('p', { class: 'small details-only', text: `The Sun's and Earth's directions here come from NASA's tables of where they are, worked out for this spot for every hour from ${dateAt(P.start)}.` }));
+      el('p', { class: 'small details-only', text: `The Sun's and Earth's directions here come from NASA's tables of where they are, worked out for this spot for every hour from ${dateAt(P.start)}.` }),
+      el('p', {}, el('button', { class: 'btn', type: 'button', 'data-go': 'when', 'data-one': SPOT_ID, text: 'See all 12 months' })));
   }
   card.replaceChildren(...[el('div', { class: 'sf-card-main' }, ...kids), bar].filter(Boolean));
   if (P.ms != null) { card.dataset.skylineMs = P.ms.toFixed(1); card.dataset.yearMs = P.yearMs.toFixed(1); } else { delete card.dataset.skylineMs; delete card.dataset.yearMs; }
@@ -635,23 +638,35 @@ async function openSouthDossier(p) {
 $('sf-sheet').addEventListener('click', e => { if (e.target === $('sf-sheet')) $('sf-sheet').close(); });
 
 // ---------------------------------------------------------------- When
+const NET_SAY = "Your spot's skyline is a small network's best guess from a coarse map. On average it is off by about a third of a degree.";
+const spotName = () => `Your spot, ${Math.abs(SPOT.lat).toFixed(2)}° S, ${lonText(SPOT.lon)}`;
 async function renderWhen() {
   const t = $('sf-when-t'), pts = sites.points, one = S.mode === 'one';
+  if (S.one === SPOT_ID && !SPOT) S.one = null;
   if (!S.one) S.one = S.sel && point(S.sel)?.when ? S.sel : pts[0].id;
   $('sf-all').setAttribute('aria-pressed', String(!one)); $('sf-one').setAttribute('aria-pressed', String(one));
   $('sf-pick-l').hidden = !one; $('sf-prev').hidden = $('sf-next').hidden = one;
-  if (!$('sf-pick').options.length) $('sf-pick').replaceChildren(...pts.map(p => el('option', { value: p.id, text: ours(p) ? 'Our base' : p.name })));
+  // the places, and the picked spot when there is one (F-98): its year from the network's skyline and the ephemeris
+  $('sf-pick').replaceChildren(...pts.map(p => el('option', { value: p.id, text: ours(p) ? 'Our base' : p.name })), ...(SPOT ? [el('option', { value: SPOT_ID, text: 'Your spot' })] : []));
   $('sf-pick').value = S.one;
+  const isSpot = one && S.one === SPOT_ID, name = (p, i) => (p === SPOT ? 'Your spot' : ours(pts[i]) ? 'Our base' : pts[i].name);
   let files;
-  try { files = await Promise.all((one ? [point(S.one)] : pts).map(p => when(p.id))); } catch (e) { t.replaceChildren(el('caption', { text: 'The hours did not load.' })); return; }
-  const f0 = files[0], line = (name, f, m) => { const [a, b] = monthSpan(f, m); return el('tr', {}, el('th', { scope: 'row', text: name }), el('td', {}, hourbar(f.st, a, b, name)), el('td', { class: 'num', text: days(count(f.st, a, b, 3)) })); };
+  try { files = isSpot ? [SPOT] : [...await Promise.all((one ? [point(S.one)] : pts).map(p => when(p.id))), ...(!one && SPOT ? [SPOT] : [])]; } catch (e) { t.replaceChildren(el('caption', { text: 'The hours did not load.' })); return; }
+  const f0 = files[0], line = (label, f, m, next) => {
+    const [a, b] = monthSpan(f, m);
+    return el('tr', {}, el('th', { scope: 'row', text: label }), el('td', {}, hourbar(f.st, a, b, label), next ? el('span', { class: 'sf-next', text: `${nextText(nextUp(f.st, a, 2), 'Sun')} · ${nextText(nextUp(f.st, a, 1), 'Earth')}` }) : null), el('td', { class: 'num', text: days(count(f.st, a, b, 3)) }));
+  };
   const start = m => dateAt(f0.start_utc, monthSpan(f0, m)[0]);
   t.replaceChildren(el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: one ? 'Month' : 'Place' }), el('th', { scope: 'col', text: 'One month on the Moon: 29½ days' }), el('th', { scope: 'col', class: 'num', text: 'Both up' }))),
-    el('tbody', {}, ...(one ? f0.months.map((_, m) => line(start(m), f0, m)) : files.map((f, i) => line(ours(pts[i]) ? 'Our base' : pts[i].name, f, S.month)))));
-  $('sf-month').textContent = one ? `${ours(point(S.one)) ? 'Our base' : point(S.one).name}: 12 months from ${start(0)}` : `Month ${S.month + 1} of ${f0.months.length}: from ${start(S.month)}`;
+    el('tbody', {}, ...(one ? f0.months.map((_, m) => line(start(m), f0, m, true)) : files.map((f, i) => line(name(f === SPOT ? SPOT : null, i), f, S.month)))));
+  const who = isSpot ? spotName() : ours(point(S.one)) ? 'Our base' : point(S.one)?.name;
+  $('sf-month').textContent = one ? `${who}: 12 months from ${start(0)}` : `Month ${S.month + 1} of ${f0.months.length}: from ${start(S.month)}`;
   $('sf-prev').disabled = S.month === 0; $('sf-next').disabled = S.month === f0.months.length - 1;
+  // the same two sentences as on the spot's card wherever the spot is shown: a best guess, and how far off it can be
+  const withSpot = isSpot || (!one && SPOT);
+  $('sf-when-spot').hidden = !withSpot; $('sf-when-spot').textContent = withSpot ? `${NET_SAY} ${SPOT.limit}` : '';
   const top = [...pts].sort((a, b) => b.when.both_pct - a.when.both_pct)[0];
-  $('sf-when-note').textContent = `Over the twelve months, the Sun and Earth are up together most at ${ours(top) ? 'our base' : top.name}: ${pct(top.when.both_pct)} of the hours.`;
+  $('sf-when-note').textContent = `Over the twelve months, the Sun and Earth are up together most at ${ours(top) ? 'our base' : top.name}: ${pct(top.when.both_pct)} of the hours.${one ? ' Under each bar: how long until the Sun and Earth are next up, from the start of that month.' : ''}`;
   try {   // the ground-level figures (Details depth): the Sun's middle above the skyline seen from the ground, and from 2.5 m up
     const all = await Promise.all(pts.map(p => when(p.id)));
     $('sf-when-ground').textContent = 'The Sun up, seen from the ground and from 2.5 m up: ' + pts.map((p, i) => `${ours(p) ? 'our base' : p.name} ${pct(all[i].share_pct.sun_centre_0m)} and ${pct(all[i].share_pct['sun_centre_2.5m'])}`).join('; ') + '.';

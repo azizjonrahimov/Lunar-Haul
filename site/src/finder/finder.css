@@ -153,6 +153,8 @@
 .sf-when tbody th { width: 9.5rem; padding-right: var(--s-3); font-weight: 600; white-space: nowrap; }
 .sf-when .num { width: 5.5rem; padding-left: var(--s-3); text-align: right; white-space: nowrap; font-weight: 600; }
 .sf-when tbody tr + tr > * { border-top: 1px solid var(--hairline); }
+.sf-when .sf-next { display: block; margin-top: 3px; font-size: var(--fs-micro); color: var(--ink-2); }   /* F-98: next sunrise and Earth, under each month */
+.sf-when-spot { max-width: var(--measure); margin: var(--s-3) 0 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--accent); }
 
 /* ---- How sure ---- */
 .sf-surechart { max-width: 46rem; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--e-1); }

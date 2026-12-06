@@ -115,6 +115,11 @@ export function runs(st, a, b) {
   for (let i = a; i < b; i++) { const last = out[out.length - 1]; if (last && last.state === st[i]) last.hours++; else out.push({ state: st[i], hours: 1 }); }
   return out;
 }
+// F-98: hours from hour `from` until the Sun (bit 2) or the Earth (bit 1) is next up: 0 when it is up then, null when it
+// is not up again before the hours end
+export function nextUp(st, from, bit) { for (let i = from; i < st.length; i++) if (st[i] & bit) return i - from; return null; }
+// a "next up" in plain words, for the When step's months
+export const nextText = (h, body) => (h === null ? `${body} not up again in these months` : h === 0 ? `${body} up at the start` : `${body} up after ${days(h)}`);
 export const count = (st, a, b, state) => { let n = 0; for (let i = a; i < b; i++) if (st[i] === state) n++; return n; };
 
 // ---- slope classes around a point, from flat{"5","8","10","15"} (% of the ground within 1 km below each limit) ----
@@ -124,7 +129,7 @@ export function slopeBins(point) {
 }
 
 // ---- words ----
-export const days = h => { const d = h / 24; return d >= 10 ? `${Math.round(d)} days` : d >= 1.5 ? `${Math.round(d * 2) / 2} days`.replace('.5', '½').replace(/^0½/, '½') : `${Math.round(h)} hours`; };
+export const days = h => { const d = h / 24; return d >= 10 ? `${Math.round(d)} days` : d >= 1.5 ? `${Math.round(d * 2) / 2} days`.replace('.5', '½').replace(/^0½/, '½') : Math.round(h) === 1 ? '1 hour' : `${Math.round(h)} hours`; };
 export const pct = v => `${Math.round(v)}%`;
 export const inHundred = p => { const v = p * 100; return v === 0 ? 'never' : v < 1 ? 'less than 1 time in 100' : `${Math.round(v)} times in 100`; };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

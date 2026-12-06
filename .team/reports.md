@@ -13507,3 +13507,27 @@ site/src/finder/main.js, site/src/finder/finder.css. (tools/moonbase/run_e61.py 
   console error, no sideways scroll. The browser is stopped.
 **For LEAD to commit** (mine): site/src/finder/ephemeris.js, site/src/finder/main.js, site/src/finder/finder.css,
 site/tests/ephemeris.test.mjs. (results/E61_runs.csv and tools/moonbase/run_e61.py in the tree are not mine.)
+
+## F-98 DONE 16:08 (the When step takes a picked spot)
+- A spot picked on the south-pole map keeps its year (the network's skyline, the ephemeris, E67's rule), stored in the
+  shape of a when/<id>.json file, so the When step's months, bars and "both up" counts work on it unchanged. The spot's
+  card gains "See all 12 months"; the step's place list gains "Your spot" (header "Your spot, 89.25° S, 31.4° E: 12
+  months from 14 Nov 2026"), and the "All places" month view gains a "Your spot" row after the six named places.
+  Named places keep their exact series.
+- Under each month bar of the one-place view (named places and the spot alike): how long until the Sun and Earth are
+  next up from the start of that month, e.g. "Sun up at the start · Earth up after 5 days", or "... not up again in these
+  months"; the note under the table says what the line means. (The step had no date picker or next sunrise before; the
+  months are the step's way of picking a time, so I added the line there rather than a new control.)
+- Wherever the spot is shown (one-place or All places), a note under the table: "Your spot's skyline is a small
+  network's best guess from a coarse map. On average it is off by about a third of a degree." followed by the card's
+  ridge-top sentence (the same YEAR_LIMIT from ephemeris.js that F-97b's test guards). Hidden when no spot is shown.
+- core.js: nextUp and nextText; days() now says "1 hour", not "1 hours" (seen in the browser).
+- tests/finder-when.test.mjs (4): nextUp and nextText; at the six named places the next sunrise and Earth from the first
+  hour equal E67's at_start hours_to_change; a spot's year has the shape of a when file (its months tile the 8,505
+  hours with E67's month lengths, its counts agree); the note's two sentences and its hidden default.
+- Checked: site tests 181/181; budgets.py pages OK (site-finder JS 22.1 of 23.3 kB, CSS 12.3 of 15). One browser look,
+  1366 light and 390 dark: spot picked, "See all 12 months", then "All places": the rows, the next-up lines and the note
+  show, no console error, no sideways scroll. The browser is stopped.
+**For LEAD to commit** (mine): site/src/finder/main.js, site/src/finder/core.js, site/src/finder/finder.css,
+site/site-finder/index.html, site/tests/finder-when.test.mjs (new). (paper/p4/article/, results/E61_* and
+tools/moonbase/run_e61.py in the tree are not mine.)
