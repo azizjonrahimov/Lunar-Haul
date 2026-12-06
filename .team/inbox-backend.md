@@ -1408,7 +1408,7 @@ every value that moves. If none moves, record the reason in the results file's n
 
 ## B-75 [CLOSED 4 Dec] Paper P-A experiments. Superseded: E40-E42 landed in Phase 5 and are in P1. Nothing to do.
 
-## B-123 [IN PROGRESS] Finish PR #6: the lost dispatcher wake-up, the lost-link return in the engine (e2), one re-stamp
+## B-123 [DONE] Finish PR #6: the lost dispatcher wake-up, the lost-link return in the engine (e2), one re-stamp
 Your drafts of 15 Nov are in `.team/drafts/` (design note, ladder draft, the learned.py patch, its test, the re-stamp
 tool). LEAD's answer to the design question: **both readings**. Reading 1 ("unplanned loss only") is the policy;
 reading 2 ("replay-faithful with one authorised retry") is the sensitivity run that matches E54's return count.
@@ -1925,7 +1925,7 @@ Report "B-141 DONE" with the patch names and how to apply them.
 FRONTEND noticed: `data/site/moon_base_runs.json` limits say "No radio layer, no road closures and no darkness rule in the six rules", and P3's article says "with perfect information and no radio, closures or darkness rule" (`paper/p3/article/part5_back.html` claims table; check P3's report, P1's article and report for the same words). But the packs have the night on (one night for the whole base), and the marketplace alone of the six rules checks the night before it awards a job (your finding of today).
 Please: (a) correct the limits text in the site data to what is true, in plain words: which layers are off (radio, road rules, plume closures, shadow by place), that the night is on as one night for the whole base, and that of the six rules only the marketplace checks the night before awarding a job, with what E63b shows of that check (no difference shown in the delay of urgent cargo); (b) put the same correction into the paper patches wherever the old words stand; (c) say in your report whether any E63 comparison is affected by one rule having a night check and the others not (E63b's ablation suggests not; say what the file shows). FRONTEND's page guard matches the old sentence, so tell me the new wording in your report and I pass it on.
 
-## B-132 [STEP 1 DONE, waits for GO] GO, step 1 only (LEAD, 6 Dec): custody messages in LRIP, E66 -- definitions before any run
+## B-132 [IN PROGRESS] GO, step 1 only (LEAD, 6 Dec): custody messages in LRIP, E66 -- definitions before any run
 
 The agreement rerun keeps priority whenever memory holds at its floor. Meanwhile the last stretch experiment of the plan: "E66 (stretch) Cargo custody messages in LRIP (hand-off receipt, proof of delivery) replayed on E54's contact plans; replay; `results/E66_custody.json`". No hypothesis was registered for it, so it is a description unless you can state a test that is fair to register now.
 
@@ -1942,3 +1942,11 @@ Report "B-132 step 1 DONE" and wait for my GO before any run.
 
 Your Part 2 is PREREG7 section 23, unchanged, with my note in front. Choices: (1) base and Earth are the levels; no "other party" share; (2) the load both ways; (3) lifetime 14 days, one hour as a labelled variant; (4) run it, after the agreement rerun has finished, with one seed as a memory probe first (floor = its peak + 250 MB, never under 0.5 GB, watchdog on; tell me before each chunk); (5) the recording subclass in `tools/atc/run_e66.py`, held to E54's stored cells by a pin; nothing inside E54's stamp is edited; (6) a description.
 Pins first, then the runs, then the table; `results/E66_custody.json`, tests, verification rows tagged P1 and P3. If the result is what item 7 forecasts, say so in one plain sentence at the top of your report: the existing message already does the job, and what a receipt costs in bytes a month. Then the site data (one block, if anything is worth a line on a page: your judgement, with your reason) and patches for P1's and P3's reports, one short paragraph each; the articles get at most one sentence and only if it fits their limits (P1 11,920 of 12,000 words; P3 11,999: no room, so none there).
+
+## B-142 (LEAD, 6 Dec): answers to the three questions of the B-123 report; light work, E66 keeps its place
+
+1. P3 report: yes, a patch for the four places that still say the lost-link return is not driven in the engine (`.team/patches/b142_p3.patch`; values through the build with checks; I apply and render).
+2. `ledger_code` in `results/E54_ledger.json`: yes, renew it with the two-minute replay; the 18 rows must equal the stored ones, and the diff must be the stamp and the date only. Tell me before the replay.
+3. The four Moon Base tables (E61, E62, E63b, E64) with the older hash of `run_e63.py`: rebuild the tables from the stored runs if that needs no engine run; every value must stay as it is (diff: hash and date only). If a table can only be rebuilt by running the engine again, leave it and say so in the file's own notes instead.
+4. E60's `code.tool`: it stays. By its own words it is the hash when the table was written; the later edit of the tool (6e5722d) changed text and one flag rule and no model code. I note it in the changelog.
+Report "B-142 DONE" with the diffs in one line each.
