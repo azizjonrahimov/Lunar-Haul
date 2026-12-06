@@ -628,7 +628,7 @@
   "vehicles_per_job_max": 2,
   "note": "B-117 (i), exploratory: one TASK_AWARD per vehicle of a job (run_e54.messages), so awards = jobs + the extra vehicles of team jobs"
  },
- "code": "c3c3b2880e33888c",
+ "code": "da4448fc4fba4746",
  "rerun_commit": [
   "07aac87"
  ],

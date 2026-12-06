@@ -526,7 +526,11 @@ def stamp_cache_file(p, nb, dry):
             tmp = p + ".tmp"
             with gzip.open(tmp, "wb") as f:
                 pickle.dump(obj, f)
-            back = load_any(tmp)
+            with gzip.open(tmp, "rb") as f:            # not load_any: the temporary name does not end in .pkl.gz
+                back = pickle.load(f)
+            if back.get("code") != new:
+                os.remove(tmp)
+                raise SystemExit(f"{p}: the rewritten cell does not carry the new stamp; not written")
             back["code"] = pickle.loads(before)["code"]
             if pickle.dumps(back) != before:
                 os.remove(tmp)

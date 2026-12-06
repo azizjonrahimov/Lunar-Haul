@@ -237,7 +237,7 @@
    "delay_max_d": 24.81
   }
  ],
- "code": "c3c3b2880e33888c",
+ "code": "da4448fc4fba4746",
  "ledger_code": "cb193ab24722e912",
  "code_note": "code: run_e54.code_fingerprint (dtn.py with the end-of-window rule, the engine, the LRIP sizes, E54's producing functions); ledger_code: this replay's own function (ledger), without docstrings or comments. Rerun on 14 Nov 2026 (B-120) with every value equal to the 13 Nov file.",
  "superseded_2026-11-13_b118": {
