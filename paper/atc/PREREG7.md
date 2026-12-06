@@ -493,3 +493,18 @@ the stored baseline (of the order of +5 to +10 % in mean delay of urgent cargo) 
      NASA's limit binds, not to produce strandings, and its numbers are not compared with E63;
    - the baseline and the rule on seeds 31 to 1,030, counts and rates only, because thirty seeds hold about one
      stranding a pack.
+
+**Added to section 21 on 6 December 2026, still before any run of E65 (found by BACKEND while reading the marketplace's
+code to wrap it).** The registered baseline is not a dispatch without any night rule. E63's marketplace already has a
+night check of its own (`lunarsim/dispatch.py`, `marketplace(night_aware=True)`): a job whose plan, at the mean times,
+ends after the next night begins is not awarded and the vehicle is left idle. It allows for no charging time, no daily
+driving limit and no slow draw, and it is checked before a backhaul is added. In-house fleets, random allocation,
+pooled greedy and batched have no such check. The stored ablation of E63b (`marketplace_no_night`, 30 seeds a pack)
+already shows what that check does: without it the marketplace strands in 3 / 2 / 5 seeds of thirty (MB-1 / MB-2 /
+MB-3; 4 / 2 / 5 strandings), with it in 1 / 1 / 1, and the mean delay of urgent cargo is the same to a tenth of an
+hour (16.33 against 16.34 h, 13.92 against 13.84 h, 15.25 against 15.29 h). So a weaker safe-return rule is already
+in the baseline and already removes most strandings at no visible cost. The registered pair stays as item 6 has it:
+E63's marketplace as it is, its own night check on, against the same with the rule of item 4. What the rule of item 4
+adds to the baseline is therefore only the allowance for slow draws, charging, the daily limit, the backhaul and the
+charge clause, and every statement of the result says so. One description is added to item 8: the marketplace with
+its own night check off (E63b's stored cell) as the baseline, against the rule of item 4 on top of it.
