@@ -322,6 +322,38 @@ def has_no_direct_path(crit, h):
 
 
 # ------------------------------------------------------------------------------------------------ checks
+WALL_EQUATION = "equation (4) of the article (with h = 0 for an asset of 0 m)"
+
+
+def wall_map_verdict(maprows) -> dict:
+    """The note and the flag of the wall check on the map, written from its rows (B-139, the referee of P4): the
+    flag says "at most one cell short of the closed form in every row whose shadow ends inside the test map" and
+    nothing weaker; before, a row more than one cell short passed if its shadow was shorter than two cells."""
+    inside = [r for r in maprows if "difference_m" in r]
+    short = [r for r in inside if not r["within_one_cell"]]
+    never_beyond = all(r["map_edge_m"] <= r["equation_5_m"] for r in inside)
+    note = ("a cell has the state only if every sample in it has: the map's edge is "
+            + ("never" if never_beyond else "in some rows") + " beyond the closed form; it is at most one cell short of it in "
+            + f"{len(inside) - len(short)} of the {len(inside)} rows whose shadow ends inside the test map")
+    if short:
+        lo, hi = min(r["difference_cells_20m"] for r in short), max(r["difference_cells_20m"] for r in short)
+        where = "; ".join(f"{r['band']} degrees at {r['asset_m']:g} m" for r in short)
+        two = all(r.get("shadow_shorter_than_two_cells") for r in short)
+        note += (f" and {lo:g} to {hi:g} cells short in {len(short)} ({where})"
+                 + (", each a shadow shorter than two cells, which does not show on the map" if two else ""))
+    return {"note": note, "pass": bool(never_beyond and not short)}
+
+
+def wall_as_written_now(wall: dict) -> dict:
+    """A wall check read from the cache (made before B-139) with today's wording, note and flag; its rows are kept."""
+    out = dict(wall)
+    if "what" in out:
+        out["what"] = out["what"].replace("equation (5) of the paper (equation (6) for asset 0 m)", WALL_EQUATION)
+    if isinstance(out.get("map"), dict) and "rows" in out["map"]:
+        out["map"] = {**out["map"], **wall_map_verdict(out["map"]["rows"])}
+    return out
+
+
 def cmd_checks(clock):
     out = load("checks.json")
     S = setup()
@@ -417,7 +449,7 @@ def cmd_checks(clock):
         long_ok = [r for r in rows if "difference_m" in r]
         out["wall"] = {
             "what": "a thin wall of height H at distance d on a plane; the far edge of the places behind it where an asset "
-                    "has no direct path, against equation (5) of the paper (equation (6) for asset 0 m)",
+                    "has no direct path, against " + WALL_EQUATION,
             "tolerance": "one grid cell: reported against the 5 m station spacing of the terrain and against the 20 m cell "
                          "of the map",
             "rays": rows, "rays_pass_one_station": bool(all(r["within_one_station"] for r in long_ok)),
@@ -431,10 +463,7 @@ def cmd_checks(clock):
                                   "is longer by the factor 1 + v^2 / (g R); tolerance one station"},
             "map": {"wall": f"{Hm:g} m high, {w:g} m thick, far face {dm:g} m from the pad centre; one touchdown point, no "
                             "terrain error, no stand-off", "rows": maprows,
-                    "note": "a cell has the state only if every sample in it has: the map's edge is never beyond the "
-                            "closed form and at most one cell short of it; a shadow shorter than two cells may not show",
-                    "pass": bool(all(r.get("within_one_cell", True) or r.get("shadow_shorter_than_two_cells", False)
-                                     for r in maprows))}}
+                    **wall_map_verdict(maprows)}}
         save("checks.json", out)
     if "bowl" not in out:
         clock.room(60, "the bowl check")
@@ -1262,7 +1291,7 @@ def cmd_table():
                           "resolution_with_range": "the 5 m terrain and 5 m stations at every range up to the range limit "
                                                    "(the 20 m layer is a block mean that lowers crests); rays 8.9 m apart at "
                                                    "3,075 m; for the 5,000 m sweep 3,600 azimuths (8.9 m at 5,095 m)"}},
-        "checks": {**{k: v for k, v in checks.items() if not k.startswith("_")},
+        "checks": {**{k: (wall_as_written_now(v) if k == "wall" else v) for k, v in checks.items() if not k.startswith("_")},
                    "lunext": {"case": "1 km/s at 3 degrees (NTRS 20260000624 p. 5-6, Figure 3)", "words": lun_words,
                               "per_pad": {k: v for k, v in lun.items() if not k.startswith("_") and k != "peak_mb"}},
                    "convergence": {k: v for k, v in conv.items() if not k.startswith("_")},
