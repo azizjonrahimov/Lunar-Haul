@@ -214,3 +214,62 @@ def test_the_site_runs_file_is_what_its_generator_writes_from_the_results_files(
     assert len(d["limits"]) == 3 and all(len(x) > 40 for x in d["limits"])
     assert len(d["descriptions_not_tests"]["marketplace_parts"]["rows"]) == 18
     assert "decides nothing" in d["descriptions_not_tests"]["marketplace_parts"]["what"]
+
+
+def test_the_site_file_of_pad_siting_and_closures_is_what_its_generator_writes():
+    import site_data as SD
+    d = SD.build_safety()
+    with open(SD.OUT_SAFETY, encoding="utf-8") as f:
+        text = f.read()
+    assert text == SD._dump_rows(d) and json.loads(text) == d and len(text.encode("utf-8")) < 100_000
+    with open(SD.OUT_SAFETY.replace(".json", ".README.md"), encoding="utf-8") as f:
+        assert f.read() == SD.SAFETY_README
+    assert d["format"] == "lunarhaul-landing-safety-runs" and d["version"] == 1 and len(d["not_modelled"]) >= 5
+    with open(os.path.join(ROOT, "results", "E61_pad_siting.json"), encoding="utf-8") as f:
+        e61 = json.load(f)
+    with open(os.path.join(ROOT, "results", "E62_closures.json"), encoding="utf-8") as f:
+        e62 = json.load(f)
+    s, c = d["siting"], d["closures"]
+    # siting: the table is E61's, column for column; the flags say what E61's states say
+    cols = s["candidates"]["columns"]
+    rows = [dict(zip(cols, r)) for r in s["candidates"]["rows"]]
+    assert len(rows) == 296 and all(len(r) == len(cols) for r in s["candidates"]["rows"])
+    src = {r["id"]: r for r in e61["candidates"]["rows"]}
+    for r in rows:
+        q = src[r["id"]]
+        assert r["route_m"] == q["route_m"] and r["straight_m"] <= r["route_min_m"] + 0.5 <= r["route_m"] + 0.5 <= r["route_max_m"] + 1.0
+        assert r["no_direct_path_at_any_site_6m"] == "".join("1" if q["state"][b]["every_site_6m"] else "0" for b in s["bands"])
+    near = [r["id"] for r in rows if r["route_m"] <= 1000.0 and r["no_direct_path_at_any_site_6m"][0] == "1"]
+    assert near == s["no_direct_path_at_any_site"]["by_band"]["0-3"]["within_1000m_by_route"] == ["C+03-08"]
+    assert s["no_direct_path_at_any_site"]["by_band"]["0-6"]["within_1000m_by_route"] == []
+    assert s["h17"]["verdict"] == "partly" and "C+03-08" in s["h17"]["plain"] and s["h18"]["verdict"] == "not testable"
+    for band, front in s["pareto_front"]["by_band"].items():
+        assert all(a["route_m"] < b["route_m"] and a["index"] > b["index"] for a, b in zip(front, front[1:]))
+    with open(os.path.join(ROOT, "data", "site", "landing_safety.json"), encoding="utf-8") as f:
+        page = json.load(f)
+    pp = {r["id"]: r for r in s["page_pads"]["rows"]}
+    assert list(pp) == [p["id"] for p in page["pads"]] and all(r["route_m"] is not None for r in pp.values())
+    for p in page["pads"]:                                  # the straight line is the one the maps' file gives
+        assert pp[p["id"]]["straight_m"] == pytest.approx(p["pad_to_base_m"], abs=1.0) and pp[p["id"]]["route_m"] >= pp[p["id"]]["straight_m"] - 0.5
+    scans = {x["key"]: x for x in s["berm"]["scans"]}
+    assert scans["1:PAD_A;circle=50"]["wall_m_every_site_own_height"]["0-6"] > 6.1 > scans["1:PAD_A;circle=0"]["wall_m_every_site_own_height"]["0-6"]
+    assert "6.1" in s["berm"]["nasa_berm_heights_m"] and "6.1 m" in s["berm"]["plain"]
+    assert [r["pads_km"] for r in s["engine_description"]["rows"]] == ["0.5", "1", "2", "3", "5"]
+    # closures: every row is its cell of E62; the verdict and the clauses are E62's
+    cells = {x["key"]: x for x in e62["cells"]}
+    assert len(c["rows"]) == 12 and [r["id"] for r in c["rules"]] == ["terrain", "radius_200", "radius_1000", "radius_2000"]
+    for r in c["rows"]:
+        key = (f"{r['pack']};rule=terrain;band=0-6;T=x1" if r["rule"] == "terrain"
+               else f"{r['pack']};rule=radius;R={r['rule'].split('_')[1]};T=x1")
+        x = cells[key]
+        assert r["road_km_h_closed"]["mean"] == round(x["road_km_h_closed"]["mean"], 0)
+        assert r["vehicle_steps"]["mean"] == round(x["direct_path_steps"]["mean"], 1)
+        assert sum(r["vehicle_steps_by_kind"].values()) == pytest.approx(x["direct_path_steps"]["mean"], abs=0.21)
+        if r["rule"] == "terrain":
+            assert r["vehicle_steps_by_kind"]["driving_on_road"] == 0.0
+    h = e62["hypotheses"]["H19"]
+    assert c["h19"]["verdict"] == h["registered_rule_gives"] == "not supported"
+    assert [x["supported"] for x in c["h19"]["clauses"]] == [h[k]["supported"] for k in "abc"] == [True, False, False]
+    assert c["h19"]["plain"].startswith("Not supported: all three parts had to hold and one does.")
+    assert len(c["closing_time_sweep"]) == 36 and len(c["pairs"]) == 9 and len(c["limits"]) == 5
+    assert c["values"]["closing_h_before_and_after"] == 0.75 and c["roads"]["per_pad"]["PAD_A"]["shelter_site"] == "PSR"

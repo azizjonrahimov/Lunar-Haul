@@ -2,6 +2,9 @@
 
     python tools/moonbase/site_data.py write        writes data/site/moon_base_plan.json
     python tools/moonbase/site_data.py check        rebuilds in memory and compares with the file on disk
+    (--only plan | runs | safety; `runs` is data/site/moon_base_runs.json from E63, E63b and E64; `safety` is
+    data/site/landing_safety_runs.json from E61 and E62: pad siting by route distance, wall heights, the two closure
+    rules; its keys are in data/site/landing_safety_runs.README.md)
 
 The file keeps the keys of FRONTEND's stand-in (site/data/mock/moon_base_plan.json: format "lunarhaul-moon-base-plan",
 version 1, documents, phases, dates_differ), so the page's reader (site/lib/pages.mjs moonBasePlan) accepts it as it
@@ -366,6 +369,332 @@ def build_runs() -> dict:
             "marketplace_parts": {"what": e63b["status"], "rows": abl}},
     }
 
+OUT_SAFETY = os.path.join(ROOT, "data", "site", "landing_safety_runs.json")
+SAFETY_FILES = {"E61": "E61_pad_siting.json", "E62": "E62_closures.json"}
+CLOSURE_RULES = [("terrain", "Hide behind the hill", "a place is closed during a landing or lift-off if a stone thrown from "
+                  "the landing circle can fly straight to a 2 m vehicle there (0 to 6 degree launch band); vehicles "
+                  "leave for the shelter before the window opens and no job drives through a closed place"),
+                 ("radius_200", "Keep 200 m away", "the pad is closed; idle vehicles within 200 m drive to the shelter "
+                  "when the window opens"),
+                 ("radius_1000", "Keep a kilometre away", "the pad is closed; idle vehicles within 1,000 m drive to the "
+                  "shelter when the window opens (the rule of our earlier phases)"),
+                 ("radius_2000", "Keep 2 km away", "the same with 2,000 m")]
+
+
+def _load_safety():
+    R = {}
+    for k, name in SAFETY_FILES.items():
+        with open(os.path.join(ROOT, "results", name), encoding="utf-8") as f:
+            R[k] = json.load(f)
+        if not R[k]["complete"]:
+            raise SystemExit(f"results/{name} is not complete")
+    return R
+
+
+def _siting(e61: dict) -> dict:
+    cand = e61["candidates"]
+    bands = cand["bands"]
+    rows = {r["id"]: r for r in cand["rows"]}
+    flag = lambda r, key: "".join("1" if r["state"][b][key] else "0" for b in bands)  # noqa: E731
+    table = [[r["id"], r["xy_m"][0], r["xy_m"][1], r["straight_m"], r["route_m"], r["route_min_m"], r["route_max_m"]]
+             + [r["exposure_index_max_6m"][b] for b in bands]
+             + [flag(r, "every_site_6m"), flag(r, "every_site_own_height")] for r in cand["rows"]]
+    counts = e61["counts"]["6 m at every site"]
+    with open(os.path.join(ROOT, "data", "site", "landing_safety.json"), encoding="utf-8") as f:
+        page = json.load(f)
+    sets = e61["engine_pad_sets"]["sets"]
+    page_pads = []
+    for pd_ in page["pads"]:
+        i = pd_["id"]
+        if i in rows:
+            r = rows[i]
+            page_pads.append({"id": i, "straight_m": r["straight_m"], "route_m": r["route_m"],
+                              "route_min_m": r["route_min_m"], "route_max_m": r["route_max_m"]})
+        elif i in sets["1"]:
+            r = sets["1"][i]
+            page_pads.append({"id": i, "straight_m": r["straight_m"], "route_m": r["route"]["mean_m"],
+                              "route_min_m": r["route"]["min_m"], "route_max_m": r["route"]["max_m"]})
+        else:
+            page_pads.append({"id": i, "straight_m": None, "route_m": None, "route_min_m": None, "route_max_m": None})
+    berm = e61["berm"]
+    scans = []
+    for key, sc in berm["scans"].items():
+        left, circle = key.split(";circle=")
+        pad_set, _, pad = left.rpartition(":")
+        scans.append({"key": key, "pad": pad, "pad_set_km": pad_set or None, "landing_circle_m": float(circle),
+                      "wall_m_every_site_own_height": {b: sc["need"][b]["every_site_own_height_berm_m"] for b in bands},
+                      "wall_m_every_site_6m": {b: sc["need"][b]["every_site_6m_berm_m"] for b in bands},
+                      "wall_m_by_site_own_height_0_6": {k: v["berm_m_own_height"] for k, v in sc["need"]["0-6"].items()
+                                                        if isinstance(v, dict)},
+                      "sites_still_with_a_direct_path_behind_nasa_berms_0_6": {
+                          h: v["0-6"]["sites_with_a_direct_path_own_height"] for h, v in sc["with_nasa_berms"].items()},
+                      "highest_tried_m": sc["highest_tried_m"]})
+    need = {x["key"]: x["wall_m_every_site_own_height"]["0-6"] for x in scans}
+    n3, n6 = counts["0-3"], counts["0-6"]
+    near3, near6 = n3["nearest"][0], n6["nearest"][0]
+    within3 = n3["within_1000m_route_mean"]
+    h17 = e61["hypotheses"]["H17"]
+    verdicts = sorted(set(h17["registered_rule_gives"].values()))
+    if within3 and not n6["within_1000m_route_mean"]:
+        h17_plain = (f"Partly supported. One candidate pad within 1,000 m of the base by road leaves every base site with "
+                     f"no direct path, and only in the 0 to 3 degree band: {near3['id']}, {near3['route_m']:,.0f} m by road "
+                     f"({near3['straight_m']:,.0f} m in a straight line). In the registered 0 to 6 degree band the nearest "
+                     f"such pad is {near6['route_m']:,.0f} m away by road ({near6['id']}).")
+    else:
+        h17_plain = (f"{verdicts[0].capitalize()}. Candidate pads within 1,000 m by road with no direct path at any base "
+                     f"site: {len(within3)} in the 0 to 3 degree band, {len(n6['within_1000m_route_mean'])} in the 0 to 6 "
+                     f"degree band.")
+    a50, b50 = need["1:PAD_A;circle=50"], need["1:PAD_B;circle=50"]
+    a0, b0 = need["1:PAD_A;circle=0"], need["1:PAD_B;circle=0"]
+    tallest = max(float(h) for h in berm["nasa_berm_heights"])
+    berm_plain = (f"A wall at the edge of the baseline pads would have to be {a50:g} m (PAD_A) and {b50:g} m (PAD_B) high to "
+                  f"leave every base site with no direct path in the 0 to 6 degree band, with landings anywhere in a 50 m "
+                  f"circle. NASA's tallest published berm is {tallest:g} m. With every landing on the pad centre "
+                  f"{a0:g} m and {b0:g} m are enough.")
+    used = e61["pads_used_up"]
+    eng = []
+    for c in e61["engine_description"]["cells"]:
+        row = {"pads_km": c["pads_km"], "route_to_base_m": c["route_to_base_m"],
+               "urgent_delay_h": _mlh(c["urgent_delay_cens_h"], 1), "km_per_year": _mlh(c["km_total"], 1)}
+        if c.get("minus_1km_pads"):
+            row["minus_1km_pads_h"] = _pair(c["minus_1km_pads"]["urgent_delay_cens_h"])
+            row["minus_1km_pads_km_ratio"] = round(c["minus_1km_pads"]["km_total"]["ratio"], 3)
+            clean = c.get("minus_1km_pads_seeds_without_a_failed_landing_in_either")
+            if clean:
+                row["minus_1km_pads_h_seeds_without_a_failed_landing"] = _pair(clean["urgent_delay_cens_h"])
+        eng.append(row)
+    return {
+        "experiment": "E61", "bands": bands, "fixed_sites": cand["sites"],
+        "candidates": {
+            "what": "E60's candidate pads (posts of a 100 m grid within 3,000 m of the base that pass the pad slope "
+                    "test). route_m is the mean of the planner's route to the base over the five lighting cases; "
+                    "index_<band> is the largest exposure index among the fixed sites for a 6 m asset (a count over a "
+                    "grid of paths: it ranks, the state is never read from it); the two flag strings have one "
+                    "character per band in the order of `bands`: '1' = no direct path at any fixed site",
+            "columns": ["id", "x_m", "y_m", "straight_m", "route_m", "route_min_m", "route_max_m"]
+                       + [f"index_{b}" for b in bands] + ["no_direct_path_at_any_site_6m", "no_direct_path_at_any_site_own_height"],
+            "rows": table},
+        "pareto_front": {"what": "candidates no other candidate beats on both route distance and the largest exposure "
+                                 "index (6 m asset), per band; sorted by route distance",
+                         "by_band": {b: [{"id": q["id"], "route_m": q["route_m"], "index": q["exposure_index"]}
+                                         for q in v] for b, v in e61["pareto_front_route_against_exposure_index_6m"].items()}},
+        "no_direct_path_at_any_site": {
+            "what": "candidates under which no fixed site has a direct path (6 m asset), per band: how many, by route "
+                    "distance, and the five nearest",
+            "by_band": {b: {"candidates": v["candidates"], "by_route_band": v["by_route_band"],
+                            "within_1000m_by_route": v["within_1000m_route_mean"], "nearest": v["nearest"]}
+                        for b, v in counts.items()}},
+        "pads_used_up": {"what": used["what"], "landers_that_stay": {k: v["stay"] for k, v in used["landers"].items()},
+                         "k": used["k"], "route_m_by_band": used["by_band"]},
+        "page_pads": {"what": "route distance to the base for the pads of data/site/landing_safety.json (that file "
+                              "gives the straight line)", "rows": page_pads},
+        "berm": {"geometry": berm["geometry"], "nasa_berm_heights_m": berm["nasa_berm_heights"],
+                 "what": "the lowest wall at the pad edge that leaves every fixed site with no direct path, on the real "
+                         "terrain; null = the highest wall tried is not enough", "scans": scans,
+                 "flat_ground_rule": berm["flat_ground_rule"], "plain": berm_plain},
+        "engine_description": {"what": "a description, not a test: Phase 2 with the pads at other distances from the "
+                                       "base, marketplace rule, 30 seeds, paired with the 1 km pads",
+                               "rows": eng},
+        "h17": {"verdict": verdicts[0] if len(verdicts) == 1 else verdicts, "rule": h17["registered"], "plain": h17_plain},
+        "h18": {"verdict": e61["hypotheses"]["H18"]["registered_rule_gives"], "rule": e61["hypotheses"]["H18"]["registered"],
+                "plain": "Not testable: the registered rule reads H18 only if H17 holds in the 0 to 6 degree band, and "
+                         "it does not. In its place the file gives the wall heights and a description of the "
+                         "simulation with nearer and farther pads."},
+    }
+
+
+def _closures(e62: dict) -> dict:
+    cells = {c["key"]: c for c in e62["cells"]}
+    packs = sorted({c["pack"] for c in e62["cells"]})
+    ph = {p: f"Phase {p[-1]}" for p in packs}
+    mults = e62["definitions"]["values"]["window_multipliers"]
+
+    def key(pack, rule, mult=1.0):
+        return f"{pack};rule=terrain;band=0-6;T=x{mult:g}" if rule == "terrain" else f"{pack};rule=radius;R={rule.split('_')[1]};T=x{mult:g}"
+
+    def row(c, pack, rule):
+        g = lambda m: c[m]["mean"]  # noqa: E731
+        return {"pack": pack, "rule": rule, "road_km_h_closed": _mlh(c["road_km_h_closed"], 0),
+                "urgent_delay_h": _mlh(c["urgent_delay_cens_h"], 1), "vehicle_steps": _mlh(c["direct_path_steps"], 1),
+                "vehicle_steps_by_kind": {"driving_on_road": round(g("direct_path_steps_driving"), 1),
+                                          "standing_free_to_move": round(g("direct_path_steps_stood_free"), 1),
+                                          "held_in_place_by_the_simulation": round(
+                                              g("direct_path_steps_stood_held") + g("direct_path_steps_stood_in_the_dark")
+                                              + g("direct_path_steps_stood_at_work"), 1)},
+                "of_them_at_the_pad_itself": round(g("direct_path_steps_at_the_pad_itself"), 1),
+                "seeds_with_a_step": c["seeds_with_a_direct_path_step"], "seeds": c["n"],
+                "sheltering_vehicle_h": _mlh(c["sheltering_vehicle_h"], 1), "windows": round(g("windows"), 1),
+                "liftoffs": round(g("liftoffs"), 1)}
+    rules = [r for r, _, _ in CLOSURE_RULES]
+    rows = [row(cells[key(p, r)], p, r) for p in packs for r in rules]
+    sweep = [{"pack": p, "rule": r, "closing_h": cells[key(p, r, m)]["closing_h"],
+              "road_km_h_closed": round(cells[key(p, r, m)]["road_km_h_closed"]["mean"]),
+              "urgent_delay_h": round(cells[key(p, r, m)]["urgent_delay_cens_h"]["mean"], 1),
+              "vehicle_steps": round(cells[key(p, r, m)]["direct_path_steps"]["mean"], 1)}
+             for p in packs for r in rules for m in mults]
+    pairs = []
+    for q in e62["pairs"]:
+        if q["window_mult"] == 1.0:
+            d3 = lambda m, nd: {k: round(q[m][k], nd) for k in ("diff", "lo", "hi")}  # noqa: E731
+            pairs.append({"pack": q["pack"], "a": "terrain", "b": f"radius_{q['radius_m']}",
+                          "urgent_delay_h": _pair(q["urgent_delay_cens_h"]), "road_km_h_closed": d3("road_km_h_closed", 0),
+                          "vehicle_steps": d3("direct_path_steps", 1),
+                          "seeds_with_the_same_landings": q["seeds_with_the_same_landings"]})
+    h = e62["hypotheses"]["H19"]
+    a, b, c = h["a"], h["b"], h["c"]
+    pa = e62["places"]["per_pad"]["PAD_A"]
+    why_t = c["mean_steps_by_what_the_vehicle_was_doing"]["terrain"]
+    clauses = [
+        {"clause": "a", "supported": a["supported"],
+         "plain": f"{ph['MB-1']}: urgent cargo waits {'the same' if a['supported'] else 'not the same within 5 %'} under "
+                  f"both rules, {a['terrain_h']:.1f} h against {a['radius_h']:.1f} h ({100 * a['ratio']:+.1f} %, 90 % "
+                  f"interval {100 * a['ratio_ci90'][0]:+.1f} % to {100 * a['ratio_ci90'][1]:+.1f} %; the bar was 5 %)."},
+        {"clause": "b", "supported": b["supported"],
+         "plain": f"The terrain rule closes {'less' if b['diff_km_h'] < 0 else 'more'} road, not less: "
+                  f"{b['terrain_km_h']:,.0f} kilometre-hours a year against {b['radius_km_h']:,.0f} (95 % interval of "
+                  f"the difference {b['ci95'][0]:+,.0f} to {b['ci95'][1]:+,.0f}). From PAD_A a direct path reaches "
+                  f"{pa['road_km_closed_terrain']['0-6']:.1f} of the {e62['places']['road_km']:.1f} km of road; a "
+                  f"1,000 m circle holds {pa['road_km_closed_radius']['1000']:.1f} km."
+                  if not b["supported"] else
+                  f"The terrain rule closes less road: {b['terrain_km_h']:,.0f} kilometre-hours a year against "
+                  f"{b['radius_km_h']:,.0f} (95 % interval of the difference {b['ci95'][0]:+,.0f} to {b['ci95'][1]:+,.0f})."},
+        {"clause": "c", "supported": c["supported"],
+         "plain": (f"Neither rule keeps every vehicle out of every direct path: {c['mean_steps_terrain']:.1f} "
+                   f"vehicle-steps a year under the terrain rule against {c['mean_steps_radius']:.1f} under the radius "
+                   f"rule, in {c['seeds_with_steps_terrain']} and {c['seeds_with_steps_radius']} of "
+                   f"{e62['definitions']['values']['seeds']} seeds."
+                   + (" Under the terrain rule none of them is a vehicle driving: they are vehicles the simulation "
+                      "holds in place (other duties, the dark) or that became free too late to leave."
+                      if why_t["driving"] == 0 else ""))
+                  if not c["supported"] else "Under both rules no vehicle is at a place with a direct path during a window."}]
+    verdict = h["registered_rule_gives"]
+    cut = {q["pack"]: q for q in e62["descriptions_not_tests"] if q["what"].startswith("terrain rule (0-6) cut at 1,000 m")}
+    lift = {q["pack"]: q for q in e62["descriptions_not_tests"] if "with lift-off windows minus" in q["what"]}
+    q1 = cut["MB-1"]
+    procedure = {
+        "what": "a description, not a test: the terrain rule cut at 1,000 m from the pad (closed iff a direct path and "
+                "within 1,000 m) minus the 1,000 m radius rule",
+        "rows": [{"pack": p, "road_km_h_closed": {k: round(q["road_km_h_closed"][k], 0) for k in ("a_mean", "b_mean", "diff")},
+                  "vehicle_steps": {k: round(q["direct_path_steps"][k], 1) for k in ("a_mean", "b_mean", "diff", "lo", "hi")},
+                  "urgent_delay_h": _pair(q["urgent_delay_cens_h"])} for p, q in cut.items()],
+        "plain": f"Cut at 1,000 m the terrain rule closes the same road as the radius rule "
+                 f"({q1['road_km_h_closed']['a_mean']:,.0f} against {q1['road_km_h_closed']['b_mean']:,.0f} "
+                 f"kilometre-hours in {ph['MB-1']}) and still has {q1['direct_path_steps']['a_mean']:.1f} vehicle-steps "
+                 f"against {q1['direct_path_steps']['b_mean']:.1f}. Most of the difference between the rules is "
+                 f"therefore when vehicles move (they leave before the window opens and no job drives through it), not "
+                 f"what the terrain hides."}
+    liftoffs = {"what": "a description: the radius rule at 1,000 m with lift-off windows minus the same without them "
+                        "(the simulation of our earlier phases closes for landings only)",
+                "rows": [{"pack": p, "road_km_h_closed": {k: round(q["road_km_h_closed"][k], 0) for k in ("a_mean", "b_mean", "diff")},
+                          "vehicle_steps": {k: round(q["direct_path_steps"][k], 1) for k in ("a_mean", "b_mean", "diff")},
+                          "urgent_delay_h": _pair(q["urgent_delay_cens_h"])} for p, q in lift.items()]}
+    v = e62["definitions"]["values"]
+    return {
+        "experiment": "E62",
+        "rules": [{"id": i, "label": lab, "plain": plain} for i, lab, plain in CLOSURE_RULES],
+        "values": {"closing_h_before_and_after": v["closing_h"], "closing_time_is": "assumed (no source prints one); swept at half and double",
+                   "crew_stay_h": v["stay_h"], "band": v["band"], "vehicle_height_m": v["vehicle_height_m"], "seeds": v["seeds"]},
+        "units": {"road_km_h_closed": "kilometres of road closed x hours closed, summed over the year's windows",
+                  "vehicle_steps": "one vehicle at one place with a direct path from the pad during one of its windows "
+                                   "(0 to 6 degree band, 2 m vehicle), whatever rule is running; per simulated year",
+                  "urgent_delay_h": "mean wait of urgent cargo, as in data/site/moon_base_runs.json"},
+        "rows": rows, "pairs": pairs, "closing_time_sweep": sweep,
+        "roads": {"road_km": e62["places"]["road_km"], "per_pad": {
+            pad: {"road_km_with_a_direct_path_2m": x["road_km_closed_terrain"], "road_km_within_radius_m": x["road_km_closed_radius"],
+                  "sites_with_a_direct_path_2m": x["sites_with_a_direct_path_2m"], "shelter_site": x["shelter_0_6"],
+                  "shelter_straight_m": x["shelter_straight_m"]} for pad, x in e62["places"]["per_pad"].items()}},
+        "h19": {"verdict": verdict, "rule": h["registered"], "clauses": clauses,
+                "plain": {"supported": "Supported. ", "not supported": "Not supported: all three parts had to hold and "
+                          + {0: "none does. ", 1: "one does. ", 2: "two do. ", 3: "all do. "}[
+                              len(h.get("clauses_supported", []))]}.get(verdict, verdict + ". ")
+                         + " ".join(x["plain"] for x in clauses)},
+        "procedure_not_terrain": procedure, "liftoffs": liftoffs,
+        "limits": [
+            "The terrain rule exists only in a research tool built on the simulation; the simulation itself and the "
+            "scenarios on this site use the radius rule.",
+            f"The closing time ({v['closing_h']:g} h before and after a touchdown or lift-off) is assumed; no source prints one.",
+            "Under the terrain rule the shelter for landings at PAD_A is the site beyond the 3 km range limit, where "
+            "the map assessed nothing; 'not assessed' is counted as open.",
+            "A vehicle the simulation holds in place (a block of other duty, the dark, a repair) is moved by neither "
+            "rule; such a vehicle can stand on a pad during a landing.",
+            "A direct path is geometry: it says a thrown stone can fly straight there, not what arrives or what it does."],
+    }
+
+
+SAFETY_README = """# data/site/landing_safety_runs.json
+
+Written by `python tools/moonbase/site_data.py write --only safety` from `results/E61_pad_siting.json` (pad siting)
+and `results/E62_closures.json` (the two closure rules). Nothing in it is typed: every number is read from those two
+files, every sentence is formatted from their unrounded values. Do not edit it by hand; rerun the tool
+(`... check` compares the file with what the tool writes). It sits beside `landing_safety.json` (the maps, from E60)
+and uses the same pad and site ids.
+
+The state of a place is "direct path" or "no direct path" (`state_wording`); show `not_modelled` wherever a result
+is shown.
+
+## Top level
+
+| Key | Meaning |
+|---|---|
+| `format`, `version` | `lunarhaul-landing-safety-runs`, 1 |
+| `sources` | the two results files, when they were made, their code stamps |
+| `note`, `state_wording`, `not_modelled` | how to read the numbers; what the state means; what the map leaves out |
+| `siting` | E61, see below |
+| `closures` | E62, see below |
+
+## `siting` (E61)
+
+| Key | Meaning |
+|---|---|
+| `bands`, `fixed_sites` | launch bands (0-3, 0-6, 0-12, 0-20 degrees; 0-6 is the registered one) and the seven fixed sites |
+| `candidates` | `columns` and `rows` (296 candidate pads): id, x, y, straight line and route distance to the base (mean, shortest, longest over the five lighting cases), the largest exposure index among the fixed sites per band (it ranks; the state is not read from it), and two flag strings with one character per band: `'1'` = no direct path at any fixed site (6 m asset; each site's own height) |
+| `pareto_front.by_band` | the candidates nothing beats on both route distance and index, sorted by route distance: `{id, route_m, index}` |
+| `no_direct_path_at_any_site.by_band` | how many candidates leave every site with no direct path, by route distance band, which lie within 1,000 m by road, and the five nearest |
+| `pads_used_up` | a lander left in place uses its pad up: route distance of the k-th nearest candidate with no direct path at any site, per band (`k`, `route_m_by_band`; null = fewer than k exist), and how many landers stay per phase |
+| `page_pads.rows` | route distance for the twelve pads of `landing_safety.json` (which gives the straight line) |
+| `berm` | `scans[]`: per pad and landing circle the lowest wall at the pad edge that leaves every fixed site with no direct path, per band (`wall_m_every_site_own_height`, `wall_m_every_site_6m`; null = the highest wall tried is not enough), the wall per site in the 0-6 band, and the sites that still have a direct path behind NASA's published berm heights; `geometry` (ours, assumed); `nasa_berm_heights_m`; `flat_ground_rule` (for comparison); `plain` (one sentence) |
+| `engine_description.rows` | a description, not a test: Phase 2 with pads at 0.5, 1, 2, 3 and 5 km: urgent delay, kilometres a year, and the difference from the 1 km pads (all seeds; seeds without a failed landing) |
+| `h17`, `h18` | `verdict`, the registered `rule`, and `plain` (one or two sentences) |
+
+## `closures` (E62)
+
+| Key | Meaning |
+|---|---|
+| `rules[]` | `id` (`terrain`, `radius_200`, `radius_1000`, `radius_2000`), `label`, `plain` |
+| `values` | closing time before and after a touchdown or lift-off (assumed), the crew's stay before lift-off, band, vehicle height, seeds |
+| `units` | what `road_km_h_closed`, `vehicle_steps` and `urgent_delay_h` are |
+| `rows[]` | per `pack` (MB-1, MB-2, MB-3 = Phases 1 to 3) and `rule`, at the baseline closing time: `road_km_h_closed`, `urgent_delay_h`, `vehicle_steps` (each `{mean, lo, hi}`), `vehicle_steps_by_kind` (driving on road; standing free to move; held in place by the simulation), `of_them_at_the_pad_itself`, `seeds_with_a_step`, `sheltering_vehicle_h`, `windows`, `liftoffs` |
+| `pairs[]` | the terrain rule minus each radius rule, per pack: `urgent_delay_h` (`diff, lo, hi, ratio, ratio_lo90, ratio_hi90, reading`), `road_km_h_closed` and `vehicle_steps` (`diff, lo, hi`), and on how many seeds the two runs had the same landings |
+| `closing_time_sweep[]` | per pack, rule and closing time (half, baseline, double): the three means |
+| `roads` | km of road in the network; per pad the km with a direct path per band, the km within 200, 1,000 and 2,000 m, the sites with a direct path, and the terrain rule's shelter site with its distance |
+| `h19` | `verdict`, the registered `rule`, `clauses[]` (`clause`, `supported`, `plain`) and `plain` (all of it in one paragraph) |
+| `procedure_not_terrain` | a description: the terrain rule cut at 1,000 m against the 1,000 m radius rule (same road, far fewer vehicle-steps), with `plain` |
+| `liftoffs` | a description: what the lift-off windows add under the radius rule |
+| `limits[]` | five sentences to print with any of the above |
+"""
+
+
+def build_safety() -> dict:
+    """The small file of E61 (pad siting) and E62 (closures) for the Landing Safety page; every number is read."""
+    R = _load_safety()
+    e61, e62 = R["E61"], R["E62"]
+    return {
+        "format": "lunarhaul-landing-safety-runs", "version": 1, "made_by": "tools/moonbase/site_data.py",
+        "sources": {k: {"file": f"results/{SAFETY_FILES[k]}", "made": R[k]["made"], "code": R[k]["code"]} for k in R},
+        "note": "Every number here is read from the two results files. Distances are route distances as the simulation "
+                "drives them unless a key says straight. Simulated runs: one year of each phase, 30 seeds, the same "
+                "seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line says 90 %.",
+        "state_wording": e61["state_wording"], "not_modelled": e61["not_modelled"],
+        "siting": _siting(e61), "closures": _closures(e62),
+    }
+
+
+def _dump_rows(d) -> str:
+    """As _dump, with every innermost list of plain values on one line (the candidate table has 296 rows)."""
+    import re
+    text = json.dumps(d, indent=1, ensure_ascii=False)
+    return re.sub(r"\[\s+((?:[^\[\]{}]|\n)*?)\s+\]", lambda m: "[" + re.sub(r"\s*\n\s*", " ", m.group(1)) + "]", text) + "\n"
+
 
 def _dump(d) -> str:
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
@@ -374,18 +703,21 @@ def _dump(d) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["write", "check"])
-    ap.add_argument("--only", choices=["plan", "runs"])
+    ap.add_argument("--only", choices=["plan", "runs", "safety"])
     a = ap.parse_args()
     bad = 0
-    for name, out, fn in (("plan", OUT, build), ("runs", OUT_RUNS, build_runs)):
+    for name, out, fn in (("plan", OUT, build), ("runs", OUT_RUNS, build_runs), ("safety", OUT_SAFETY, build_safety)):
         if a.only and a.only != name:
             continue
-        text = _dump(fn())
+        text = (_dump_rows if name == "safety" else _dump)(fn())
         if a.cmd == "write":
             os.makedirs(os.path.dirname(out), exist_ok=True)
             with open(out, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
             print(f"{os.path.relpath(out, ROOT)}: {len(text.encode('utf-8')) / 1024:.1f} kB")
+            if name == "safety":
+                with open(out.replace(".json", ".README.md"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(SAFETY_README)
         else:
             with open(out, encoding="utf-8") as f:
                 same = f.read() == text
