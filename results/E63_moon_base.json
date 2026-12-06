@@ -6,7 +6,7 @@
  "missing_cells": [],
  "prior_work": "Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026; NASA's LUNEXT and the Lunar Innovation Park papers; the 2022 policy analysis (NTRS 20220015973). The random-allocation baseline is that of Baima et al. 2024.",
  "code": {
-  "run_e63.py": "4be63f16d68d",
+  "run_e63.py": "1ae6600955a6",
   "rules.py": "9697fa1d61f6",
   "build_pack.py": "ec134a34481d",
   "lunarsim": "384a2d0330957134"
@@ -19,7 +19,7 @@
  "notes": [
   "A Moon Base year has 10 to 13 urgent items on average (by pack and rule), so every interval on the urgent delay is wide.",
   "Landing outcomes and faults come from the operations random stream, which the rules use in a different order: the cargo lost in failed landings differs a little between rules in the same seed (delivered cargo in MB-1: 1,407 to 1,461 kg by rule). Landings, manifests and masses are identical.",
-  "No radio layer, no road closures and no darkness rule in the six rules; the vehicles are idle 99 % of the year or more.",
+  "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules. The night is on, as one night for the whole base, and no vehicle of the packs works in the dark: a job still running when the night begins stands until the night ends. Of the six rules only the marketplace (and the bound, which is the marketplace on a larger fleet) checks, before it awards a job, that the job's planned time ends before the night; the other four do not (results/E63b_marketplace_ablations.json has the marketplace with that check switched off). The vehicles are idle 99 % of the year or more.",
   "The last item of a landing takes what is left of the lander's load and can be heavier than the range its class is drawn from (results/E63b_marketplace_ablations.json, item_masses)."
  ],
  "cells": [
@@ -1944,5 +1944,5 @@
    "verdict": "partly"
   }
  },
- "made": "2026-12-05 14:25:21"
+ "made": "2026-12-06 08:46:46"
 }

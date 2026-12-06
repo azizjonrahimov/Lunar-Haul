@@ -1,0 +1,74 @@
+diff --git a/paper/p3/article/NOTES.md b/paper/p3/article/NOTES.md
+index b6c539b..4cc79d7 100644
+--- a/paper/p3/article/NOTES.md
++++ b/paper/p3/article/NOTES.md
+@@ -82,7 +82,9 @@ Section and table numbers below are those of the extended report (`paper/p3/pape
+    registered as reported and not tested); only the reasons the rows show are given (fleets idle more than 99 % of
+    the year, the excess comes from a few seeds, fewer jobs under the marketplace) and the rest is called
+    unexplained; the haulers table is the stricter one (backlog bounded and nothing set aside); the radio-layer pair
+-   is one sentence, as a description. Limits printed: no radio, closures or darkness rule; landing outcomes from a
++   is one sentence, as a description. Limits printed: no radio and no closures, and (B-141, 6 Dec, corrected: the earlier words "no darkness
++   rule" were not true as a reader takes them) the night is on and only the marketplace checks it before awarding a
++   job; landing outcomes from a
+    random stream that each rule consumes in a different order; wide intervals; the yearly cargo is an upper bound.
+    The heavy crew pallets are given with the measured figure of `results/E63b_marketplace_ablations.json`
+    (`item_masses`: 5 of 384 pallets above 2,000 kg in the third phase, the largest 2,683 kg; PREREG7 section 15.1),
+diff --git a/paper/p3/article/build_article.py b/paper/p3/article/build_article.py
+index bd09ce1..6763ed8 100644
+--- a/paper/p3/article/build_article.py
++++ b/paper/p3/article/build_article.py
+@@ -700,6 +700,15 @@ def article_values(r, V):
+     check(mr["MB-1"]["lo"] > 0 and mr["MB-3"]["lo"] > 0 and mr["MB-2"]["lo"] < 0 < mr["MB-2"]["hi"],
+           "on NASA's numbers the marketplace is slower than random allocation in the first and third packs and level in the second")
+     A["P3A-MB-SEEDS"] = cnt(c63("MB-1", "marketplace")["n"])
++    # B-141: the night is on in these runs and only the marketplace checks it; what the check does is in E63b
++    # (the marketplace with it switched off) and, with the strandings counted, in E65's arm of the same rule
++    e65 = jl("E65_safe_return.json")
++    packs_n = ("MB-1", "MB-2", "MB-3")
++    check("The night is on" in e63["notes"][2] and "only the marketplace" in e63["notes"][2],
++          "the E63 file states that the night is on and that only the marketplace checks it")
++    check(all(len(e65["cells"][f"{pk};nonight"]["seeds_with_a_stranding"]) > len(e65["cells"][f"{pk};base"]["seeds_with_a_stranding"])
++              for pk in packs_n),
++          "without its night check the marketplace has vehicles caught by the night in more seeds, in every phase")
+     runs = B.pd.read_csv(os.path.join(B.RES, "E63_runs.csv"))
+     five = runs[runs["rule"].isin(["inhouse", "random", "pooled_greedy", "batched", "marketplace"])]
+     util = five.groupby(["pack", "rule"])["utilisation"].mean()
+diff --git a/paper/p3/article/part4_results.html b/paper/p3/article/part4_results.html
+index 7232763..5bb6c32 100644
+--- a/paper/p3/article/part4_results.html
++++ b/paper/p3/article/part4_results.html
+@@ -126,12 +126,12 @@
+ 
+ <figure id="fig-nasa" class="full" data-kind="result">
+ <img src="fig/fig14_nasa.svg" alt="Three panels, one for each phase of NASA's Moon Base plan, each a dot plot with intervals of the mean delay of urgent cargo under six allocation rules: in-house fleets, random allocation, two pooled rules, the marketplace, and a bound of twelve haulers without faults. In-house fleets are clearly slowest; random allocation is level with the marketplace or ahead of it.">
+-<figcaption>Six allocation rules on scenarios built from NASA's Moon Base numbers of 2026, one simulated year for each phase (experiment E63; {{P3A-MB-SEEDS}} seeds a cell; dots are means over seeds and bars 95&#8239;% bootstrap intervals). Urgent cargo not delivered by the end of the year counts with its wait up to then, which widens the interval of in-house fleets in the third phase. Perfect information: no radio, no landing closures and no darkness rule in these runs, and the fleets are idle more than 99&#8239;% of the year. The intervals of the rules overlap; the text gives the paired differences.</figcaption>
++<figcaption>Six allocation rules on scenarios built from NASA's Moon Base numbers of 2026, one simulated year for each phase (experiment E63; {{P3A-MB-SEEDS}} seeds a cell; dots are means over seeds and bars 95&#8239;% bootstrap intervals). Urgent cargo not delivered by the end of the year counts with its wait up to then, which widens the interval of in-house fleets in the third phase. Perfect information: no radio and no landing closures in these runs; the night is on, as one night for the whole base, and of the six rules only the marketplace (and the bound, which uses it) checks it before awarding a job; the fleets are idle more than 99&#8239;% of the year. The intervals of the rules overlap; the text gives the paired differences.</figcaption>
+ </figure>
+ 
+ <p>The registered expectation on sharing came out partly supported. In the second and third phases the marketplace's urgent delay was below that of in-house fleets, by {{P3A-MB2-MI}} and {{P3A-MB3-MI}}. The width of the second interval comes from censoring: under in-house fleets two owners have one rover each and cannot move the heaviest items, which then wait to the end of the year; over delivered urgent items only, the delays were {{P3A-MB3-INHOUSE-DELIVERED}} and {{P3A-MB3-MARKET-DELIVERED}}. The clause that the two would be equal within 10&#8239;% in the first phase failed, because sharing already helps there: the marketplace was {{P3A-MB1-RATIO}} below in-house fleets (90&#8239;% interval {{P3A-MB1-RATIO-CI}}). In a description that is not a test, the robots' auction with message loss was also below owners alone on all three scenarios.</p>
+ 
+-<p>The expectation on NASA's rover count is supported: with four haulers of 2,000&nbsp;kg in the third phase the backlog at the landers does not grow ({{P3A-H21-SLOPE}}), and nothing is set aside. Counting the backlog alone is not enough, because cargo too heavy for any pair of the fleet is set aside at landing and enters no backlog. Four haulers of 1,500&nbsp;kg pass the rule as written while {{P3A-H21-1500-SETASIDE}} of the year's cargo is never lifted, and with that cargo counted their backlog grows by {{P3A-H21-1500-GROW}}. [[tab:haulers]] therefore gives the smallest fleet that keeps the backlog bounded and sets nothing aside. By it the third phase needs {{P3A-MB3-NEED}} haulers of 2,000&nbsp;kg, not one, because of the modules and of {{P3A-PALLETS-HEAVY}} pallets above 2,000&nbsp;kg, the largest of {{P3A-PALLET-MAX}}. The four rovers of NASA's plan are therefore about twice what the cargo of our reading needs, and that cargo is itself an upper bound. What more haulers buy is delay, not backlog: {{P3A-MB3-DELAY-2}} with two, {{P3A-MB3-DELAY-4}} with four and {{P3A-MB3-DELAY-8}} with eight. Three limits belong with these numbers. The runs have no radio, no landing closures and no darkness rule. Landing outcomes are drawn from a random stream that each rule consumes in a different order, so the cargo lost in failed landings differs a little between rules on a seed. And with {{P3A-MB-URGENT}} urgent items a year the intervals are wide.</p>
++<p>The expectation on NASA's rover count is supported: with four haulers of 2,000&nbsp;kg in the third phase the backlog at the landers does not grow ({{P3A-H21-SLOPE}}), and nothing is set aside. Counting the backlog alone is not enough, because cargo too heavy for any pair of the fleet is set aside at landing and enters no backlog. Four haulers of 1,500&nbsp;kg pass the rule as written while {{P3A-H21-1500-SETASIDE}} of the year's cargo is never lifted, and with that cargo counted their backlog grows by {{P3A-H21-1500-GROW}}. [[tab:haulers]] therefore gives the smallest fleet that keeps the backlog bounded and sets nothing aside. By it the third phase needs {{P3A-MB3-NEED}} haulers of 2,000&nbsp;kg, not one, because of the modules and of {{P3A-PALLETS-HEAVY}} pallets above 2,000&nbsp;kg, the largest of {{P3A-PALLET-MAX}}. The four rovers of NASA's plan are therefore about twice what the cargo of our reading needs, and that cargo is itself an upper bound. What more haulers buy is delay, not backlog: {{P3A-MB3-DELAY-2}} with two, {{P3A-MB3-DELAY-4}} with four and {{P3A-MB3-DELAY-8}} with eight. Three limits belong with these numbers. The runs have no radio and no landing closures; the night is on, and only the marketplace checks it. Landing outcomes are drawn from a random stream that each rule consumes in a different order, so the cargo lost in failed landings differs a little between rules on a seed. And with {{P3A-MB-URGENT}} urgent items a year the intervals are wide.</p>
+ 
+ <table id="tab-haulers" class="compact">
+ <caption>How many haulers each phase needs: the smallest fleet, of one to {{P3A-MB-NMAX}}, that keeps the backlog at the landers from growing and sets no cargo aside as too heavy, by the payload of the hauler (experiment E64; {{P3A-MB-SEEDS}} seeds a cell; the marketplace rule; scenarios built from NASA's 2026 numbers with assumed job sizes). By the backlog rule alone one hauler of any payload passes in every cell, which is why the set-aside cargo is counted.</caption>
+diff --git a/paper/p3/article/part5_back.html b/paper/p3/article/part5_back.html
+index caf6a1c..534e14c 100644
+--- a/paper/p3/article/part5_back.html
++++ b/paper/p3/article/part5_back.html
+@@ -43,13 +43,13 @@
+ <tr><td>Driving the lost-link return costs little if only unplanned losses trigger it, and hours if every gap does</td><td>A control run in the engine after the results; the near-zero count of the first is partly a property of the engine</td><td>[[sec:res-lostlink]]</td></tr>
+ <tr><td>The safety check takes {{P3A-SAFETY-SHARE}} of one core; one robot's bid takes under a second at the central factor</td><td>Timed in Python on a laptop and scaled by an assumed factor; the bids on one seed</td><td>[[sec:res-fit]]</td></tr>
+ <tr><td>Every owner is better off in the market than alone under every payment rule; first-price bids reward shading</td><td>Tested in {{P3-E46-N-RUNS}} simulated years: the first supported (a test of pooling), the second not supported. The value of time is assumed</td><td>[[sec:res-market]]</td></tr>
+-<tr><td>On NASA's Moon Base numbers the marketplace is faster than random allocation; sharing beats in-house fleets; NASA's four haulers keep up in the third phase</td><td>Tested, {{P3A-MB-SEEDS}} seeds a cell, with perfect information and no radio, closures or darkness rule. The first is not so: random allocation was level or faster (registered as reported, not tested). The second is partly supported, the third supported</td><td>[[sec:res-nasa]]</td></tr>
++<tr><td>On NASA's Moon Base numbers the marketplace is faster than random allocation; sharing beats in-house fleets; NASA's four haulers keep up in the third phase</td><td>Tested, {{P3A-MB-SEEDS}} seeds a cell, with perfect information and no radio or closures. The first is not so: random allocation was level or faster (registered as reported, not tested). The second is partly supported, the third supported</td><td>[[sec:res-nasa]]</td></tr>
+ <tr><td>The messages get through on a real radio; the software runs on a flight processor; two implementations understand each other</td><td>Not tested</td><td>[[sec:limits]]</td></tr>
+ </table>
+ 
+ <h3 id="sec-limits">Limitations</h3>
+ 
+-<p>The results hold for one base on one ridge, one fleet of eight vehicles and one recorded month for the layers under the market. The fleet includes two cargo rovers that nobody has contracted, and the scenario was fixed before we read NASA's Moon Base documents of 2026; [[tab:nasa]] sets NASA's stated needs beside what this paper assumes. Only the dispatch rules and the fleet size were run again on scenarios built from NASA's numbers ([[sec:res-nasa]]), with perfect information, no radio, no landing closures and no darkness rule, wide intervals, and nine assumed choices where NASA's documents are silent; the layers of this paper were not.</p>
++<p>The results hold for one base on one ridge, one fleet of eight vehicles and one recorded month for the layers under the market. The fleet includes two cargo rovers that nobody has contracted, and the scenario was fixed before we read NASA's Moon Base documents of 2026; [[tab:nasa]] sets NASA's stated needs beside what this paper assumes. Only the dispatch rules and the fleet size were run again on scenarios built from NASA's numbers ([[sec:res-nasa]]), with perfect information, no radio and no landing closures, wide intervals, and nine assumed choices where NASA's documents are silent; the layers of this paper were not.</p>
+ 
+ <table id="tab-nasa" class="compact">
+ <caption>NASA's stated needs and plan of 2026 beside what this paper assumes. NASA's values are quoted from its documents as our research notes read them [[cite:126]]; ours are inputs. Our accuracies are 95&#8239;% figures and NASA's are at three standard deviations, so the two are not the same quantity.</caption>

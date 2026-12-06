@@ -431,7 +431,14 @@ def table_e63() -> Dict[str, Any]:
         "order: the cargo lost in failed landings differs a little between rules in the same seed (delivered cargo "
         f"in MB-1: {dk['MB-1'].min():,.0f} to {dk['MB-1'].max():,.0f} kg by rule). Landings, manifests and masses "
         "are identical.",
-        "No radio layer, no road closures and no darkness rule in the six rules; the vehicles are idle "
+        # B-141: this note read "no darkness rule", which is not what the runs have (night_fraction 0.15 in the packs,
+        # no class works in the dark, lunarsim/dispatch.py marketplace night_aware)
+        "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules. The "
+        "night is on, as one night for the whole base, and no vehicle of the packs works in the dark: a job still "
+        "running when the night begins stands until the night ends. Of the six rules only the marketplace (and the "
+        "bound, which is the marketplace on a larger fleet) checks, before it awards a job, that the job's planned "
+        "time ends before the night; the other four do not (results/E63b_marketplace_ablations.json has the "
+        "marketplace with that check switched off). The vehicles are idle "
         f"{math.floor(100 * (1 - busy)):.0f} % of the year or more.",
         "The last item of a landing takes what is left of the lander's load and can be heavier than the range its "
         "class is drawn from (results/E63b_marketplace_ablations.json, item_masses)."]

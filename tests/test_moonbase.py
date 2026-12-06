@@ -212,6 +212,10 @@ def test_the_site_runs_file_is_what_its_generator_writes_from_the_results_files(
         assert (r["haulers"] is None) == (r["set_aside_share"] is not None)
         assert r["haulers"] == e64["smallest_fleet_that_keeps_up_and_lifts_everything"][r["pack"]][str(r["payload_kg"])]
     assert len(d["limits"]) == 3 and all(len(x) > 40 for x in d["limits"])
+    layers = d["limits"][2]                                 # B-141: the night is on; only the marketplace checks it
+    assert "no darkness rule" not in " ".join(d["limits"]) and "The night is on" in layers
+    assert "only the marketplace" in layers and "Without that check the delay of urgent cargo" in layers
+    assert "idle 99 % of the year" in layers and "urgent items on average" in layers
     assert len(d["descriptions_not_tests"]["marketplace_parts"]["rows"]) == 18
     assert "decides nothing" in d["descriptions_not_tests"]["marketplace_parts"]["what"]
 
@@ -340,3 +344,28 @@ def test_the_site_file_of_pad_siting_and_closures_is_what_its_generator_writes()
     assert reg[("MB-1", "terrain")] == round(m["registered_count"]["terrain"], 1) < round(m["terrain"], 1)
     assert "the second count includes them" in c["limits"][2] and "PSR" in c["limits"][2]
     assert c["values"]["closing_h_before_and_after"] == 0.75 and c["roads"]["per_pad"]["PAD_A"]["shelter_site"] == "PSR"
+
+
+def test_only_the_marketplace_checks_the_night_before_it_awards_a_job():
+    """B-141 item 4: the note of the E63 table (and the site's limits) says that the night is on in the packs and
+    that, of the six rules, only the marketplace and the bound check it before awarding a job. Held to the code:
+    the night check of lunarsim/dispatch.py is called by `marketplace` alone, the rules module of the packs has no
+    check of its own, and the six names point where the note says."""
+    import inspect
+    from lunarsim import dispatch as D
+    sys.path.insert(0, os.path.join(ROOT, "tools", "moonbase"))
+    import rules as R
+    users = sorted(name for name, f in inspect.getmembers(D, inspect.isfunction)
+                   if f.__module__ == D.__name__ and name != "_night_ok" and "_night_ok(" in inspect.getsource(f))
+    assert users == ["marketplace"]
+    for word in ("night", "dark", "dusk"):
+        assert word not in inspect.getsource(R.with_teams).lower() + inspect.getsource(R.random_allocation).lower()
+    for fn in (D.inhouse, D.pooled_greedy, D.central_assign, D._greedy):
+        assert "night" not in inspect.getsource(fn).lower()
+    assert R.RULES["marketplace"] is D.marketplace and R.RULES["bound"] is D.marketplace
+    assert inspect.signature(D.marketplace).parameters["night_aware"].default is True
+    for pack in ("MB-1", "MB-2", "MB-3"):
+        sc = json.load(open(os.path.join(ROOT, "data", "scenarios", f"{pack}.json"), encoding="utf-8"))
+        assert sc["night_fraction"] > 0                                   # the night is on
+    note = json.load(open(os.path.join(ROOT, "results", "E63_moon_base.json"), encoding="utf-8"))["notes"][2]
+    assert "The night is on" in note and "only the marketplace" in note and "no darkness rule" not in note

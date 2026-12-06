@@ -37,6 +37,7 @@ RUNS = os.path.join(CACHE, "runs.json")
 EVAL = os.path.join(TB.FIX_CACHE, "eval_runs.json")
 OLD_KEY = "before_2026-12-04_b123"
 LABS = ("hand", "mlp", "linear")
+WATCHDOG_GB = 0.2
 
 
 def _code():
@@ -55,7 +56,7 @@ def _dump(path, obj):
     os.replace(path + ".tmp", path)
 
 
-def cmd_run(max_s, min_free, wait_s):
+def cmd_run(max_s, min_free, wait_s, max_runs=0):
     TB.FIXPOINT = True
     os.makedirs(CACHE, exist_ok=True)
     done = _load(RUNS) if os.path.isfile(RUNS) else {}
@@ -65,20 +66,33 @@ def cmd_run(max_s, min_free, wait_s):
     cells = {lab: (reg, kw) for lab, reg, kw in TB.EVAL_CELLS}
     t, per = time.time(), 20.0
     sc = TB._scenario("3eq", "30")
+    bad = [k for k, v in done.items() if not v["collecting_equals_outcome_run"]]
+    if bad:                                     # LEAD, 6 Dec 2026: stop at the first run that is not its outcome run
+        print(f"NOT EQUAL to the stored outcome run: {bad}; nothing more is run, nothing is applied")
+        return
+    from restamp_pr6 import watchdog            # ends the process when available memory falls under 0.2 GB
+    wd = watchdog("b123_agreement", WATCHDOG_GB)
+    new = 0
+
+    def mem():
+        return f"peak {peak_mb()} MB; lowest available memory {wd.low[0]:.2f} GB"
     for seed in TB.EVAL_SEEDS:
         for lab in LABS:
             key = f"{lab}|30|{seed}"
             if key in done:
                 continue
             if time.time() - t + 1.5 * per > max_s:
-                print(f"time limit: {len(done)}/90 done; rerun")
+                print(f"time limit: {len(done)}/90 done; rerun; {mem()}")
+                return
+            if max_runs and new >= max_runs:
+                print(f"{new} run(s) as asked: {len(done)}/90 done; {mem()}")
                 return
             g = free_gb()
             while g < min_free and time.time() - t < min(wait_s, max_s - 1.5 * per):
                 time.sleep(5.0)
                 g = free_gb()
             if g < min_free:
-                print(f"stopping before {key}: {g:.2f} GB free, under {min_free} GB; {len(done)}/90 done")
+                print(f"stopping before {key}: {g:.2f} GB free, under {min_free} GB; {len(done)}/90 done; {mem()}")
                 return
             reg, kw = cells[lab]
             t1 = time.time()
@@ -94,10 +108,15 @@ def cmd_run(max_s, min_free, wait_s):
             per = max(per, r["wall_s"])
             done[key] = r
             _dump(RUNS, done)
+            new += 1
             print(f"  {key}: agreement {r['agreement'][0]:.4f} (n {r['agreement'][1]}; before {r['old_agreement'][0]:.4f}, "
                   f"n {r['old_agreement'][1]}); urgent {r['agreement_run_urgent_h']:.4f} h, outcome run "
                   f"{r['outcome_run_urgent_h']:.4f} h, equal {r['collecting_equals_outcome_run']} ({r['wall_s']} s)", flush=True)
-    print(f"done: {len(done)}/90; peak {peak_mb()} MB")
+            if not r["collecting_equals_outcome_run"]:
+                print(f"NOT EQUAL to the stored outcome run: {key}; stopped, nothing is applied; {len(done)}/90 done")
+                return
+    wd.set()
+    print(f"done: {len(done)}/90; {mem()}")
 
 
 def _pooled(rows):
@@ -151,10 +170,11 @@ if __name__ == "__main__":
     ap.add_argument("--max-seconds", type=float, default=500.0)
     ap.add_argument("--min-free-gb", type=float, default=0.8)
     ap.add_argument("--wait-seconds", type=float, default=500.0)
+    ap.add_argument("--max-runs", type=int, default=0, help="stop after this many new runs (0: no limit)")
     a = ap.parse_args()
     if a.cmd == "run":
         faulthandler.dump_traceback_later(a.max_seconds + 30.0, exit=True)
-        cmd_run(a.max_seconds, a.min_free_gb, a.wait_seconds)
+        cmd_run(a.max_seconds, a.min_free_gb, a.wait_seconds, a.max_runs)
     elif a.cmd == "report":
         cmd_report()
     else:

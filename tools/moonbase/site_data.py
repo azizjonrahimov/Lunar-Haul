@@ -473,6 +473,20 @@ def build_runs() -> dict:
                  f"the cargo they cannot lift is counted: {100 * share_light:.0f} % of the year's cargo "
                  f"is too heavy for a pair of them, and with it the waiting cargo grows by {s_light['mean']:.1f} kg a "
                  f"day ({s_light['lo']:.1f} to {s_light['hi']:.1f}).")
+    # B-141 item 4: what the marketplace's night check changes in the delay of urgent cargo (E63b), said from the
+    # file: the marketplace with the check off less the full marketplace, in each pack
+    if "night is on" not in e63["notes"][2] or "only the marketplace" not in e63["notes"][2]:
+        raise SystemExit("results/E63_moon_base.json: the note on the layers no longer says that the night is on and "
+                         "that only the marketplace checks it; rebuild it (run_e63.py table --exp E63)")
+    nn = {c["pack"]: _pair(c["minus_full_marketplace"]["urgent_delay_cens_h"]) for c in e63b["cells"]
+          if c["rule"] == "marketplace_no_night"}
+    if sorted(nn) != [p["id"] for p in packs]:
+        raise SystemExit("E63b: the marketplace without its night check is not there for every pack")
+    moved = [ph[k] for k in sorted(nn) if nn[k]["reading"] != "no difference shown"]
+    night_check = ("Without that check the delay of urgent cargo shows no difference in any phase ("
+                   + ", ".join(f"{nn[k]['diff']:+.2f} h" for k in sorted(nn)) + ")." if not moved else
+                   "Without that check the delay of urgent cargo differs in " + ", ".join(moved) + ".")
+    layers, idle = e63["notes"][2].rsplit(" The vehicles are idle", 1)      # the check's sentence goes beside the rule
     m3 = e63b["item_masses"]["MB-3"]
     last = m3["last_item_of_a_landing"]
     limits = [
@@ -481,7 +495,7 @@ def build_runs() -> dict:
         f"{last['max_kg']:,.0f} kg ({last['above_one_vehicle']} of {last['items']} such items in {m3['seeds']} seeds "
         f"were above the {m3['one_vehicle_lifts_kg']:,.0f} kg one rover lifts); with the cargo modules this is why "
         f"Phase 3 needs two rovers of 2,000 kg and not one.",
-        e63["notes"][2] + " " + e63["notes"][0],
+        layers + " " + night_check + " The vehicles are idle" + idle + " " + e63["notes"][0],
     ]
     abl = []
     for c in e63b["cells"]:
