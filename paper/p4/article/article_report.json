@@ -1,18 +1,19 @@
 {
- "words_body": 11989,
- "words_captions": 1591,
- "words_abstract": 250,
+ "words_body": 11990,
+ "words_captions": 1747,
+ "words_abstract": 249,
  "keywords": 6,
  "figures": 14,
  "schematics": 2,
  "result_figures": 11,
- "tables": 7,
+ "tables": 8,
  "table_rows": {
   "tab-params": 10,
   "tab-distances": 10,
   "tab-conditions": 12,
   "tab-design": 6,
   "tab-h17": 4,
+  "tab-closures": 7,
   "tab-outcomes": 4,
   "tab-claims": 12
  },
@@ -49,14 +50,11 @@
   "35",
   "36",
   "21",
-  "39",
-  "38",
-  "27",
   "20",
+  "48",
   "44",
   "46",
   "45",
-  "48",
   "14",
   "15",
   "22",
@@ -74,12 +72,15 @@
   "59",
   "55",
   "54",
+  "27",
+  "38",
+  "39",
   "40"
  ],
  "equations": 6,
  "appendices": [],
  "pending": [],
- "placeholders_used": 313,
+ "placeholders_used": 331,
  "figure_files": {
   "fig-geometry": "fig/fig01_geometry.svg",
   "fig-method": "fig/fig02_method.svg",
@@ -98,12 +99,13 @@
  },
  "layout": {
   "fig-geometry": 2,
-  "tab-conditions": 1,
-  "fig-site": 1,
-  "fig-shares": 1,
-  "fig-route": 2,
-  "fig-engine": 2,
-  "tab-claims": 2
+  "tab-distances": 1,
+  "fig-method": 3,
+  "tab-design": 2,
+  "fig-map": 1,
+  "fig-conditions": 1,
+  "fig-route": 3,
+  "fig-checks": 1
  },
  "float_ids": {
   "Figure 1": "fig-geometry",
@@ -125,8 +127,9 @@
   "Table 3": "tab-conditions",
   "Table 4": "tab-design",
   "Table 5": "tab-h17",
-  "Table 6": "tab-outcomes",
-  "Table 7": "tab-claims"
+  "Table 6": "tab-closures",
+  "Table 7": "tab-outcomes",
+  "Table 8": "tab-claims"
  },
  "pages": 29
 }

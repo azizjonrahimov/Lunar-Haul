@@ -13,7 +13,8 @@ numbers. `article_values` therefore computes the article's values, as {{P3A-...}
 the report's number formats (build_p3.num, unit, pc, ci, sig, dur); each sentence of the article that states a
 direction has a check here, and the build stops if a check fails.
 
-Two result sets are used by the article only, each labelled in the text for what it is:
+Two result sets came after the long text was written, each labelled in the text for what it is (the extended
+report has carried both since 5 December 2026: paper/p2/phase6.py and Section 5.15 of paper/p3):
   results/E54_lost_link_engine.json   the lost-link return driven inside the engine (a control run made after the
                                       results were known; B-123), with its stated limit;
   results/E63_moon_base.json, E64_fleet_sizing.json, E63_runs.csv and E63b_marketplace_ablations.json (the last a
@@ -532,7 +533,7 @@ def article_values(r, V):
     A["P3A-LEDGER-LONG-D"] = unit(longl[0]["lifetime_d"], "days", 1)
     check(led["longest_earth_down_d"] > 14.0, "the longest stretch without Earth is longer than the bundle's lifetime")
 
-    # the lost-link return driven in the engine (a control run after the results; article only)
+    # the lost-link return driven in the engine (a control run after the results)
     eng = jl("E54_lost_link_engine.json")
     check(eng["plain_arm_equals_e50_cache_all_seeds"], "the engine run's plain arm equals the stored run on every seed")
     un, rp = eng["arms"]["unplanned"], eng["arms"]["replay_retry"]
@@ -669,7 +670,7 @@ def article_values(r, V):
     A["P3A-VOT-MINLOW-LO"], A["P3A-VOT-MINLOW-HI"] = musd(lows[0], 2), musd(lows[-1], 0)
 
     # ------------------------------------------------------------------------------------------------ NASA's numbers (E63, E64)
-    # used by the article only: BACKEND's report "B-128 DONE" of 5 December 2026 and PREREG7 sections 13 to 15
+    # the runs on NASA's numbers: BACKEND's report "B-128 DONE" of 5 December 2026 and PREREG7 sections 13 to 15
     e63, e64 = jl("E63_moon_base.json"), jl("E64_fleet_sizing.json")
     check(e63.get("complete") is True and e64.get("complete") is True and not e63["missing_cells"] and not e64["missing_cells"],
           "the two Moon Base results files are complete")

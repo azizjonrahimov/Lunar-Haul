@@ -1011,6 +1011,12 @@ def fig14_closures():
     c = axes[2]
     kinds = [("direct_path_steps_driving", "driving during the window", fs.RED, ""), ("direct_path_steps_stood_free", "standing free at a site", fs.ORANGE, "////"),
              ("direct_path_steps_stood_held", "held by the engine", fs.GREY, ""), ("direct_path_steps_stood_in_the_dark", "unable to drive in the dark", fs.INK, "....")]
+    # the second count (PREREG7 section 19): every fixed site judged by the map's own state; what it adds to the
+    # registered count is drawn as a cross-hatched segment at the end of the bar
+    second = {x["key"]: x for x in fs.need(d, "direct_path_steps_sites_by_E60", "cells", src=E62N)}
+    ADD = dict(fc="white", hatch="xxxx", ec=fs.BLUE, lw=0.5)
+    fmt = lambda v: f"{v:.1f}" if v < 100 else f"{v:,.0f}"          # noqa: E731
+    ends = []
     for y, (key, _w, _c, _h) in zip(ypos, rows):
         left = 0.0
         for kk, _word, col, hatch in kinds:
@@ -1018,17 +1024,33 @@ def fig14_closures():
             c.barh(y, v, 0.62, left=left, color=col, hatch=hatch, edgecolor="white" if hatch else col, lw=0.4, zorder=2)
             left += v
         tot = fs.need(cells[key], "direct_path_steps", src=E62N)
-        if abs(left + float(fs.need(cells[key], "direct_path_steps_stood_at_work", "mean", src=E62N)) - tot["mean"]) > 0.05:
+        work = float(fs.need(cells[key], "direct_path_steps_stood_at_work", "mean", src=E62N))
+        if abs(left + work - tot["mean"]) > 0.05:
             raise SystemExit(f"{E62N}: the kinds of step of {key} do not add up to its total")
-        c.plot([tot["lo"], tot["hi"]], [y, y], color=fs.INK, lw=fs.LW_INT, zorder=3)
-        c.annotate(f"{tot['mean']:.1f}" if tot["mean"] < 100 else f"{tot['mean']:,.0f}", (tot["hi"], y), xytext=(3, 0), textcoords="offset points", fontsize=6.8, va="center")
+        if key not in second:
+            raise SystemExit(f"figure input {E62N} has no second count for cell {key}")
+        s2 = second[key]
+        add = float(fs.need(s2, "added", "mean", src=E62N))
+        if abs(s2["registered_count_mean"] - tot["mean"]) > 1e-6 or abs(tot["mean"] + add - s2["steps"]["mean"]) > 1e-6:
+            raise SystemExit(f"{E62N}: the second count of {key} is not its registered count plus the steps added")
+        if add > 0:
+            c.barh(y, add, 0.62, left=left + work, zorder=2, **ADD)
+            end = s2["steps"]                                       # the interval of the second count
+            label = f"{fmt(end['mean'])} ({fmt(tot['mean'])})"
+        else:
+            end, label = tot, fmt(tot["mean"])
+        ends.append(end["hi"])
+        c.plot([end["lo"], end["hi"]], [y, y], color=fs.INK, lw=fs.LW_INT, zorder=3)
+        c.annotate(label, (end["hi"], y), xytext=(3, 0), textcoords="offset points", fontsize=6.8, va="center")
     c.set_yticks(ypos, [""] * n)
     c.tick_params(axis="y", length=0)
     c.set_ylim(-0.6, n - 0.4)
-    c.set_xlim(0, max(cells[k]["direct_path_steps"]["hi"] for k, *_ in rows) * 1.14)
+    c.set_xlim(0, max(ends) * 1.27)
     c.set_xlabel("steps with a direct path (per run)")
     hnd = [Rectangle((0, 0), 1, 1, fc=col, hatch=hatch, ec="white" if hatch else col, lw=0.4) for _k, _w, col, hatch in kinds]
-    c.legend(hnd, [w for _k, w, _c, _h in kinds], loc="lower right", fontsize=6.6, handlelength=1.3, labelspacing=0.25, borderaxespad=0.2)
+    hnd.append(Rectangle((0, 0), 1, 1, **ADD))
+    c.legend(hnd, [w for _k, w, _c, _h in kinds] + ["added by the second count"], loc="lower right", fontsize=6.6, handlelength=1.3,
+             labelspacing=0.25, borderaxespad=0.2)
     fs.panel_label(c, "c", text="Steps with a direct path")
     return fs.save(fig, os.path.join(FIG, "fig14_closures"))
 

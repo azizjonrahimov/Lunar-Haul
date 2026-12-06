@@ -32,6 +32,7 @@ Wording rules of paper/p4/NOTES.md ("Reframe after E60"), checked here before th
 References: the entries of paper/p4/NOTES.md, cited by their number there ([[cite:8,9]]); article_build renumbers them
 in order of first citation. Each entry prints its reading status.
 """
+import decimal
 import html
 import json
 import math
@@ -60,7 +61,10 @@ num, unit, pc, cnt, MINUS, NB, PCT = B.num, B.unit, B.pc, B.cnt, B.MINUS, B.NB, 
 WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 
 # an entry that names another entry by the report's number: reworded, because the article renumbers its references
-INTERNAL = {"42": [("Cited through [8].", "Cited through Anderson, Saxena and Metzger (2026).")],
+INTERNAL = {"57": [("with a dated revision (its section 9) made before any hypothesis test was run;",
+                    "with a dated revision (its section 9) made before any hypothesis test was run, definitions fixed before each "
+                    "experiment (sections 10 and 17) and descriptions added after results and labelled so (sections 16, 18 and 19);")],
+            "42": [("Cited through [8].", "Cited through Anderson, Saxena and Metzger (2026).")],
             "43": [("Cited through [8].", "Cited through Anderson, Saxena and Metzger (2026).")]}
 
 # outside quotation marks the text may not say these of a place (paper/p4/NOTES.md, "Reframe after E60")
@@ -145,26 +149,23 @@ def reading_status():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# pending values: none since E62 landed. The mechanism stays for a later experiment: a key listed here prints as a
-# visible [[PENDING name]] marker while its file is absent, and the build stops when the file lands without a composer.
+# pending values: none. The mechanism stays for a later result: a key listed here prints as a visible
+# [[PENDING name]] marker until ready(d) says that its value is in the file, and article_build refuses a printed
+# marker unless --allow-pending is given.
 # ---------------------------------------------------------------------------------------------------------
-# key: (experiment, name printed in the marker, what the value is, where it is expected in the file, composer or None)
+# key: (experiment, name printed in the marker, what the value is, where it is expected, ready(d), composer(d, e60))
 PENDING = {}
 
 
 def pending_values(e60, allow_pending):
     V, notes = {}, []
     data = {tag: load(tag, required=False) for tag in {v[0] for v in PENDING.values()}}
-    for key, (tag, name, what, where, compose) in PENDING.items():
+    for key, (tag, name, what, where, ready, compose) in PENDING.items():
         d = data[tag]
-        if d is not None and d.get("complete") is False:
-            d = None
-        if d is None:
+        if d is None or d.get("complete") is False or not ready(d):
             V[key] = f'<span class="pending">[[PENDING&nbsp;{name}]]</span>'
             notes.append(f"{key}: {what} (results/{FILES[tag]}: {where})")
             continue
-        if compose is None:
-            raise SystemExit(f"results/{FILES[tag]} has landed and {key} has no composer yet: {what}. Expected: {where}.")
         V[key] = compose(d, e60)
     return V, notes
 
@@ -316,6 +317,102 @@ def closure_values(d, E):
     A["P4A-CLO-SHELTER-A-M"] = m_(pl["PAD_A"]["shelter_straight_m"])
     check(d["places"]["check_against_E60"]["different"] == [], "the places of the closure runs agree with the map file at every site compared")
 
+    # ---- added after the internal referee's read (reports/referee_phase7_p4.md)
+    # finding 3: two costs of the terrain rule that the first text left out, and the steps at the pad of the window itself
+    p1 = pair("MB-1", 1000)
+    sv = p1["sheltering_vehicle_h"]
+    A["P4A-CLO-SHELTERING-T"], A["P4A-CLO-SHELTERING-R"] = num(sv["a_mean"], 1), num(sv["b_mean"], 1)
+    A["P4A-CLO-SHELTERING-DIFF"] = f"{num(sv['diff'], 1, sign=True)} [{num(sv['lo'], 1)}, {num(sv['hi'], 1)}]"
+    check(sv["lo"] > 0, "vehicle-hours sheltering are higher under the terrain rule, interval above zero")
+    km = p1["km_total"]
+    A["P4A-CLO-KM-DIFF"] = f"{num(km['diff'], 0)}{NB}km"
+    A["P4A-CLO-KM-PCT"] = pc(km["ratio"], 0, sign=True)
+    check(km["lo"] > 0 and km["ratio"] > 0.4, "vehicles drive well over a third more kilometres under the terrain rule")
+    dk = p1["delivered_kg"]
+    check(dk["lo"] <= 0 <= dk["hi"], "deliveries do not differ between the two rules")
+    A["P4A-CLO-ATPAD-T"], A["P4A-CLO-ATPAD-R"] = num(T["direct_path_steps_at_the_pad_itself"]["mean"], 1), num(R1["direct_path_steps_at_the_pad_itself"]["mean"], 1)
+    # finding 18 and finding 2: the second-phase scenario with its 95 % interval
+    q2 = pair("MB-2", 1000)["urgent_delay_cens_h"]
+    A["P4A-CLO-P2-DELAY-DIFF"] = f"{h_(q2['diff'], 2, sign=True)} {ci_h(q2['lo'], q2['hi'])}"
+    A["P4A-CLO-P2-DELAY-REL95"] = f"{pc(q2['ratio'], 1, sign=True)} [{pc(q2['ratio_lo'], 1, sign=True)}, {pc(q2['ratio_hi'], 1, sign=True)}]"
+    A["P4A-CLO-P2-PCT"] = pc(q2["ratio"], 0)
+    check(0.055 < q2["ratio"] < 0.065 and q2["lo"] > 0, "in the second-phase scenario the terrain rule delays urgent cargo by about 6 % more, 95 % interval above zero")
+    # finding 16: the descriptions named in the registration, and the other two scenarios, as rows of a table
+    def row(label, c_):
+        dl_, st_ = c_["urgent_delay_cens_h"], c_["direct_path_steps"]
+        return (f"<tr><td>{label}</td><td>{num(c_['road_km_h_closed']['mean'])}</td><td>{num(dl_['mean'], 1)} [{num(dl_['lo'], 1)}, {num(dl_['hi'], 1)}]</td>"
+                f"<td>{num(st_['mean'], 1)}</td><td>{num(c_['sheltering_vehicle_h']['mean'], 1)}</td></tr>")
+    rows = [("First phase: circle of 1,000&nbsp;m without lift-off windows (description)", cells["MB-1;rule=radius;R=1000;T=x1;no_liftoffs"]),
+            ("First phase: terrain rule in the 0&ndash;3&deg; band (description)", cell("MB-1", "rule=terrain;band=0-3")),
+            ("First phase: terrain rule in the 0&ndash;12&deg; band (description)", cell("MB-1", "rule=terrain;band=0-12")),
+            ("Second phase: circle of 1,000&nbsp;m", cell("MB-2", "rule=radius;R=1000")),
+            ("Second phase: terrain rule, 0&ndash;6&deg;", cell("MB-2", "rule=terrain;band=0-6")),
+            ("Third phase: circle of 1,000&nbsp;m", cell("MB-3", "rule=radius;R=1000")),
+            ("Third phase: terrain rule, 0&ndash;6&deg;", cell("MB-3", "rule=terrain;band=0-6"))]
+    A["P4A-CLO-TABLE-ROWS"] = "\n".join(row(lab, c_) for lab, c_ in rows)
+
+    # ---- the second count of vehicle-steps (PREREG7 section 19; a description added after the referee's read):
+    #      every fixed site judged by E60's own state, whatever the range limit
+    rc = d["direct_path_steps_sites_by_E60"]
+    check("PREREG7 section 19" in rc["registered_in"] and "before this count was computed" in rc["registered_in"],
+          "the second count was written into PREREG7 section 19 before it was computed")
+    check(rc["state_of_the_fixed_sites_by_E60"]["PAD_A"]["no_direct_path"] == [], "by E60's own state every fixed site has a direct path from pad A")
+    rcell = {c_["key"]: c_ for c_ in rc["cells"]}
+
+    def second(key):
+        if key not in rcell:
+            raise SystemExit(f"results/E62_closures.json: no second count for cell {key}")
+        return rcell[key]
+
+    s_t, s_r, s_c = (second(k) for k in ("MB-1;rule=terrain;band=0-6;T=x1", "MB-1;rule=radius;R=1000;T=x1", "MB-1;rule=terrain;band=0-6;limit=1000;T=x1"))
+    m1 = rc["MB-1_terrain_against_radius_1000m"]
+    check(abs(m1["terrain"] - s_t["steps"]["mean"]) < 1e-9 and abs(m1["radius"] - s_r["steps"]["mean"]) < 1e-9, "the summary of the second count reads the two registered cells")
+    check(abs(s_t["registered_count_mean"] - c["mean_steps_terrain"]) < 1e-9 and abs(s_r["registered_count_mean"] - c["mean_steps_radius"]) < 1e-9,
+          "the second count's cells carry the registered count of clause (c)")
+    A["P4A-CLO2-STEPS-TERRAIN"], A["P4A-CLO2-STEPS-RADIUS"], A["P4A-CLO2-STEPS-CUT"] = (num(x["steps"]["mean"], 1) for x in (s_t, s_r, s_c))
+    A["P4A-CLO2-STEPS-DIFF"] = f"{num(m1['diff'], 0, sign=True)} [{num(m1['ci95'][0], 0)}, {num(m1['ci95'][1], 0)}]"
+    A["P4A-CLO2-FOLD"] = num(m1["times_fewer"], 0)
+    A["P4A-CLO-FOLD-REG"] = num(m1["times_fewer_registered_count"], 0)
+    check(m1["ci95"][1] < 0 and 8 < m1["times_fewer"] < 12 < m1["times_fewer_registered_count"], "by the second count the terrain rule has about ten times fewer steps, interval below zero; the registered count gives more than that")
+    check(s_t["steps"]["mean"] > c["mean_steps_terrain"] and m1["radius_added"] == 0 and s_c["steps"]["mean"] == CUT["direct_path_steps"]["mean"],
+          "the second count adds steps under the terrain rule only: none under the 1,000 m circle or the cut rule")
+    A["P4A-CLO2-ADDED"], A["P4A-CLO2-ADDED-SHELTER"], A["P4A-CLO2-ADDED-SENT"] = num(m1["terrain_added"], 1), num(m1["terrain_added_at_the_shelter"], 1), num(m1["terrain_added_sent_there_by_the_rule"], 1)
+    check(m1["terrain_added_at_the_shelter"] > 0.9 * m1["terrain_added"] and m1["terrain_added_sent_there_by_the_rule"] > 0.9 * m1["terrain_added_at_the_shelter"],
+          "nearly all the added steps are vehicles standing at the rule's own shelter, sent there by the rule")
+    fall2_all = s_r["steps"]["mean"] - s_t["steps"]["mean"]
+    fall2_cut = s_r["steps"]["mean"] - s_c["steps"]["mean"]
+    A["P4A-CLO2-PROCEDURE-PCT"] = pc(fall2_cut / fall2_all, 0)
+    check(0.95 < fall2_cut / fall2_all <= 1.0, "by the second count more than 95 % of the fall in steps is reached by the cut rule")
+    check(s_c["steps"]["mean"] > s_t["steps"]["mean"], "by the second count the cut rule still has a few more steps than the full terrain rule")
+    A["P4A-CLO2-T-FREE"] = num(s_t["by_what_the_vehicle_was_doing"]["stood_free"], 1)
+    check(s_t["by_what_the_vehicle_was_doing"]["driving"] == 0 and s_c["by_what_the_vehicle_was_doing"]["stood_free"] > s_t["by_what_the_vehicle_was_doing"]["stood_free"] > 5,
+          "by the second count the terrain rule still has no driving step, and its standing-free steps are close to the cut rule's")
+    rows2 = []
+    for lab, c_ in rows:
+        k2 = second(c_["key"])
+        dl_ = c_["urgent_delay_cens_h"]
+        rows2.append(f"<tr><td>{lab}</td><td>{num(c_['road_km_h_closed']['mean'])}</td><td>{num(dl_['mean'], 1)}&nbsp;[{num(dl_['lo'], 1)},&nbsp;{num(dl_['hi'], 1)}]</td>"
+                     f"<td>{num(c_['direct_path_steps']['mean'], 1)}</td><td>{num(k2['steps']['mean'], 1)}</td><td>{num(c_['sheltering_vehicle_h']['mean'], 1)}</td></tr>")
+    A["P4A-CLO-TABLE-ROWS"] = "\n".join(rows2)
+    # Figure 12c draws what the second count adds on every bar where it adds anything: the caption names those bars
+    s_200, s_2k = second("MB-1;rule=radius;R=200;T=x1"), second("MB-1;rule=radius;R=2000;T=x1")
+    A["P4A-CLO2-ADDED-R2K"] = num(s_2k["added"]["mean"], 1)
+    check(s_2k["added"]["mean"] > 0 and all(x["added"]["mean"] == 0 for x in (s_200, s_r, s_c)),
+          "of the five bars of Figure 12c the second count adds steps to the terrain rule and the 2,000 m circle only")
+    nl = cells["MB-1;rule=radius;R=1000;T=x1;no_liftoffs"]
+    check(nl["road_km_h_closed"]["mean"] < R1["road_km_h_closed"]["mean"] and nl["direct_path_steps"]["mean"] < R1["direct_path_steps"]["mean"],
+          "without lift-off windows the circle closes less road and has fewer steps")
+    b3, b12 = cell("MB-1", "rule=terrain;band=0-3"), cell("MB-1", "rule=terrain;band=0-12")
+    check(b3["road_km_h_closed"]["mean"] < T["road_km_h_closed"]["mean"] < b12["road_km_h_closed"]["mean"], "a narrower band closes less road and a wider band more")
+    check(b3["direct_path_steps"]["mean"] > T["direct_path_steps"]["mean"], "a rule drawn from the 0-3 band leaves more steps by the registered 0-6 definition")
+    # finding 29: constants of the registration that the file carries
+    A["P4A-CLO-R-LO"], A["P4A-CLO-R-HI"] = m_(val["radii_m"][0]), m_(val["radii_m"][2])
+    mb = re.search(r"(\d+) resamples", d["definitions"]["statistics"])
+    if not mb:
+        raise SystemExit("results/E62_closures.json: definitions.statistics names no number of resamples")
+    A["P4A-N-BOOT"] = cnt(int(mb.group(1)))
+    check("lead_factor" in val and val["lead_factor"] > 1, "idle vehicles leave before the window by a lead factor above 1")
+
     if broken:
         raise SystemExit("the article's wording is contradicted by results/E62_closures.json:\n  - " + "\n  - ".join(broken))
     bad = [k for k, v in A.items() if v is None or re.search(r"\b(nan|inf|None)\b", v)]
@@ -410,6 +507,9 @@ def siting_values(d, E):
         if km != "1":
             p, q = c["minus_1km_pads"], c["minus_1km_pads_seeds_without_a_failed_landing_in_either"]
             A[f"P4A-ENG-REL-{t}"] = rel(p["urgent_delay_cens_h"])
+            A[f"P4A-ENG-PCT-{t}"] = pc(abs(p["urgent_delay_cens_h"]["ratio"]), 0)   # the abstract: "raise ... by", unsigned
+            if t == "2K":
+                check(p["urgent_delay_cens_h"]["ratio"] > 0 and p["urgent_delay_cens_h"]["ratio_lo"] > 0, "pads at 2 km raise the delay of urgent cargo, interval above zero")
             A[f"P4A-ENG-REL-{t}-CLEAN"] = rel(q["urgent_delay_cens_h"], 0 if abs(q["urgent_delay_cens_h"]["ratio"]) >= 0.095 else 1)
             A[f"P4A-ENG-N-{t}-CLEAN"] = cnt(q["urgent_delay_cens_h"]["n"])
             A[f"P4A-ENG-KM-REL-{t}"] = pc(p["km_total"]["ratio"], 0, sign=True)
@@ -418,7 +518,8 @@ def siting_values(d, E):
             for pair in (p, q):
                 x = pair["urgent_delay_cens_h"]
                 check(sign * x["lo"] > 0 and sign * x["hi"] > 0, f"pads at {km} km: the delay of urgent cargo is {'lower' if sign < 0 else 'higher'} than with pads at 1 km, interval clear of zero, in both pairings")
-    check(cells["0.5"]["minus_1km_pads"]["urgent_delay_cens_h"]["ratio"] > -0.15, "pads at 0.5 km save less than the 15 % that H18 names")
+    xh = cells["0.5"]["minus_1km_pads"]["urgent_delay_cens_h"]
+    check(xh["ratio_lo"] < -0.15 < xh["ratio"], "pads at 0.5 km: the point estimate is short of the 15 % that H18 names and the interval reaches beyond it")
     check(cells["2"]["minus_1km_pads"]["urgent_delay_cens_h"]["ratio"] > 0.15, "pads at 2 km add more than 15 % to the delay of urgent cargo")
     r2a, r2b = cells["2"]["minus_1km_pads"]["urgent_delay_cens_h"]["ratio"], cells["2"]["minus_1km_pads_seeds_without_a_failed_landing_in_either"]["urgent_delay_cens_h"]["ratio"]
     check(0.15 < r2b <= r2a < 0.30, "pads at 2 km add about a fifth to a quarter to the delay of urgent cargo, in both pairings")
@@ -485,7 +586,10 @@ def siting_values(d, E):
         A[f"P4A-BERM-NASA61-{t}6"] = words(len(w61))
         check(len(w61) > 0, "behind a 6.1 m berm and the 50 m circle some fixed site still has a direct path in the 0-6 band")
     fl = bm["flat_ground_rule"]
-    A["P4A-BERM-FLAT-6"], A["P4A-BERM-FLAT-6-C0"] = m_(fl["wall_m"]["50"]["0-6"], 1), m_(fl["wall_m"]["0"]["0-6"], 1)
+    half_up = lambda x: float(decimal.Decimal(repr(x)).quantize(decimal.Decimal("0.1"), rounding=decimal.ROUND_HALF_UP))    # noqa: E731  (11.85 prints 11.9)
+    A["P4A-BERM-FLAT-6"], A["P4A-BERM-FLAT-6-C0"] = m_(half_up(fl["wall_m"]["50"]["0-6"]), 1), m_(half_up(fl["wall_m"]["0"]["0-6"]), 1)
+    check("after one timing probe" in d["definitions"]["dated"], "the berm geometry was fixed after one timing probe at pad A")
+    check(max(need(t, "0", "0-20") for t in names) > 2.5 > max(need(t, "0", "0-12") for t in names), "a centred landing needs under 2.5 m of berm up to the 0-12 band and more in the 0-20 band")
     A["P4A-BERM-RADIUS-25-6"] = m_(fl["largest_landing_circle_radius_m"]["2.5"]["0-6"], 1)
     A["P4A-BERM-RADIUS-61-6"] = m_(fl["largest_landing_circle_radius_m"]["6.1"]["0-6"], 1)
     A["P4A-BERM-RADIUS-61-3"] = m_(fl["largest_landing_circle_radius_m"]["6.1"]["0-3"], 1)
@@ -789,6 +893,7 @@ def article_values(E):
     A["P4A-WATCH-B3-NEAREST"], A["P4A-WATCH-B3-BODY-NEAREST"] = m_(w0["nearest_m"]), m_(w4["nearest_m"])
     A["P4A-WATCH-B3-LINK"], A["P4A-WATCH-B3-BODY-LINK"] = cnt(w0["with_radio_link_to_base_mast"]), cnt(w4["with_radio_link_to_base_mast"])
     A["P4A-WATCH-B3-CONE"] = cnt(wb["above_the_launch_cone"])
+    A["P4A-WATCH-B3-BODY-CONE"] = cnt(w4["above_the_launch_cone"])
     A["P4A-WATCH-B3-BODY-NOTCONE"] = words(w4["watch_points"] - w4["above_the_launch_cone"])
     for t, p in pads.items():
         v100 = base[p]["sweeps"]["speeds_100-2380"]["watch_points_0_6"]
@@ -951,6 +1056,7 @@ def article_values(E):
     A["P4A-WALLMAP-OK-N"] = words(len(wm) - len(short))
     A["P4A-WALLMAP-BEYOND-N"] = words(len(wl["map"]["rows"]) - len(wm))
     check(len(short) == 3 and all(r_["shadow_shorter_than_two_cells"] for r_ in short), "the three map edges more than one cell short belong to shadows shorter than two cells")
+    check(wl["map"]["pass"] is False, "the file records the wall check on the gridded map as not passed")
     check(all(r_["map_edge_m"] <= r_["equation_5_m"] for r_ in wm), "the map's edge is never beyond the closed form")
     A["P4A-WALLMAP-SHORT-LO"], A["P4A-WALLMAP-SHORT-HI"] = num(min(r_["difference_cells_20m"] for r_ in short), 1), num(max(r_["difference_cells_20m"] for r_ in short), 1)
     bw = K["bowl"]
@@ -983,6 +1089,58 @@ def article_values(E):
     check("No agreement in numbers can be shown" in K["lunext"]["words"], "the comparison with NASA's printed case is in words only")
     A["P4A-N-CHECKS"] = words(len(K))
 
+    # ---- added after the internal referee's read (reports/referee_phase7_p4.md); the finding is named at each block
+    # finding 6: what the landing circle removes at each pad
+    cutA = 1 - sh("A", "0-3") / sh("A", "0-3", var="no_landing_circle")
+    cutB = 1 - sh("B", "0-3") / sh("B", "0-3", var="no_landing_circle")
+    check(0.93 < cutA < 0.97 and 0.42 < cutB < 0.52, "the landing circle removes about 95 % of the 0-3 share at pad A and about half at pad B")
+    A["P4A-CIRCLE-CUT-A3"] = pc(cutA, 0)
+    # finding 5: the two baseline pads against the candidates
+    ib3 = bands.index("0-3")
+    c3 = [C["area_share_no_direct_path"][c_][ib3][hi2][i1k] for c_ in ids]
+    below = sum(1 for v_ in c3 if v_ < sh("A", "0-3"))
+    A["P4A-CAND-BELOW-PADA-3"] = cnt(below)
+    check(below < 0.1 * len(ids), "fewer than a tenth of the candidates have less ground with no direct path than pad A (0-3 band, within 1 km)")
+    check(summ["0-3"]["asset 2 m, within 1000 m"]["median"] > 10 * sh("A", "0-3") and summ["0-3"]["asset 2 m, within 1000 m"]["median"] > sh("B", "0-3"),
+          "the candidates' median 0-3 share within 1 km is above both baseline pads'")
+    # finding 7: candidates within 1,000 m that fail only at the two outlying sites (0-6 band, 6 m asset)
+    outl = {"ISRU", "PSR"}
+    five = []
+    for c_ in near:
+        with_path = {s_ for si_, s_ in enumerate(sites) if not nopath(C["critical_height_m"][c_][ib6][si_], 6.0)}
+        if with_path and with_path <= outl:
+            five.append(c_)
+    A["P4A-CAND-OUTLYING-N"] = Words(len(five))
+    A["P4A-CAND-OUTLYING-MIN"], A["P4A-CAND-OUTLYING-MAX"] = m_(min(dbase[c_] for c_ in five)), m_(max(dbase[c_] for c_ in five))
+    check(len(five) >= 2 and all(dbase[c_] > 500 for c_ in five), "several candidates between 500 and 1,000 m fail the 0-6 condition only at the oxygen plant or the shadowed crater")
+    # finding 4: the one candidate behind 'partly' stands on a slope steeper than the band in which it qualifies
+    brow = [r_ for r_ in C["rows"] if r_[0] == best][0]
+    slope = float(brow[C["columns"].index("slope_plane_deg")])
+    A["P4A-CAND-BEST-SLOPE"] = deg(slope, 1)
+    A["P4A-CAND-BEST-BELOW"] = m_(zb - zc[best])
+    A["P4A-CAND-BEST-ELEV"] = deg(elev(best, 0), 1)
+    check(slope > 3.0 and elev(best, 0) > 3.0, "the one qualifying pad of the 0-3 band stands on a slope steeper than 3 degrees and sees the base above 3 degrees")
+    check("above the local horizontal" in D["launch_elevation"] and "not the local slope" in D["launch_elevation"], "launch elevation is measured from the horizontal, not from the local slope")
+    # finding 8: tall items at sites that count with a low asset height
+    A["P4A-BASE-TALL"], A["P4A-POWER-TALL"] = m_(S["BASE"]["tall_item_m"]), m_(S["POWER"]["tall_item_m"])
+    check(cb < radio["mast_at_BASE_m"] < S["BASE"]["tall_item_m"], "the lowest 0-6 path over the base from pad B passes below the top of the 10 m mast and of a 30 m tower")
+    # finding 1: the shadowed-crater site lies beyond the range limit of pad A's map and has a direct path as a fixed site
+    psr = base["PAD_A"]["fixed_sites"]["PSR"]
+    check(psr["beyond_range_limit"] and all(v_ == 0 for v_ in psr["critical_height_m"].values()), "from pad A the shadowed-crater site is beyond the range limit and its ground is struck in every band")
+    check(all(crit("A", s_, "0-6") == 0 or not nopath(crit("A", s_, "0-6"), 2.0) for s_ in sites), "from pad A every fixed site has a direct path for a 2 m vehicle in the 0-6 band")
+    A["P4A-PSR-DIST-A"] = m_(psr["dist_pad_m"])
+    # finding 15: a state decided by less than the terrain error
+    margin = crit("A", "SCI_1", "0-3") - own["SCI_1"]
+    check(0 < margin < P["terrain error"]["value"], "the science site's state under pad A is decided by less than the terrain error")
+    A["P4A-SCI-MARGIN-A3"] = m_(margin, 2)
+    # finding 29: the published bracket of the bowl check, from the file
+    A["P4A-BOWL-BR-LO"], A["P4A-BOWL-BR-HI"] = num(bw["printed"]["never_a_zone_below"], 3), num(bw["printed"]["always_a_zone_above"], 3)
+    # finding 16: the sweep of the range limit
+    for t in pads:
+        r5 = base[pads[t]]["sweeps"]["range_limit_5000m"]["share"]
+        for b_ in ("0-3", "0-6"):
+            check(abs(float(r5[b_]["2"]["3000"]) - sw(t, "registered_37_points", b_, 3000)) < 0.002, f"the map to 5 km gives the same share within 3 km as the registered map ({b_})")
+
     if broken:
         raise SystemExit("the article's wording is contradicted by results/E60_ejecta_shadow.json:\n  - " + "\n  - ".join(broken))
     bad = [k for k, v in A.items() if v is None or re.search(r"\b(nan|inf|None)\b", v)]
@@ -1009,9 +1167,15 @@ def values(allow_pending):
         raise SystemExit(f"pending keys shadow other keys: {sorted(clash)}")
     A.update(Pv)
     st = reading_status()
-    others = [k for k, v in st.items() if v != "Own work"]
-    A["P4A-REF-N-NOTES"] = cnt(len(st))
-    A["P4A-REF-N-THIN"] = cnt(sum(1 for k in others if st[k] in ("Abstract only", "Title only")))
+    cited = set()
+    for part in PARTS:
+        for m in re.finditer(r"\[\[cite:([^\]|]+)", open(os.path.join(HERE, part), encoding="utf-8").read()):
+            cited.update(k.strip() for k in m.group(1).split(","))
+    unknown = sorted(cited - set(st))
+    if unknown:
+        raise SystemExit(f"citations with no entry in paper/p4/NOTES.md: {unknown}")
+    A["P4A-REF-N"] = cnt(len(cited))
+    A["P4A-REF-N-ABS"] = cnt(sum(1 for k in cited if st[k] in ("Abstract only", "Title only")))
     return A, notes
 
 
@@ -1050,7 +1214,7 @@ def main(argv):
             print(f"{k:34s} {AB.strip_tags(V[k])}".encode("ascii", "replace").decode())      # the console may not be UTF-8
         print(f"{len(V)} values, {len(notes)} pending")
         return 0
-    if "--list-literals" not in argv:
+    if not {"--list-literals", "-h", "--help"} & set(argv):        # a listing or the help text draws no figure
         check_wording()
         if "--no-figures" not in argv:
             figstyle.wait_for_memory(0.4, what="the figure script")
