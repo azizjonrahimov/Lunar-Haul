@@ -182,14 +182,35 @@ def test_packed_site_file_has_both_tables_and_plain_words():
 
 def test_light_map_files_hold_the_same_pixels_as_the_first_set():
     Image = pytest.importorskip("PIL.Image")
-    need = ["flat_5_8_10.png", "flat15_sun_earth.png", "slope_relief.png", "light_flat8_sun_earth.png", "light_relief_mask.png",
-            "light_flat_5_10_15.png"]
-    if not all(os.path.isfile(os.path.join(A.OUT, n)) for n in need):
-        pytest.skip("data/site_atlas map files not built here")
-    a, b, c, l1, l2, l3 = (np.asarray(Image.open(os.path.join(A.OUT, n))) for n in need)
+    # the three cut-1 pictures are working files in the cache (B-133 follow-up); a checkout without the cache skips
+    need = [A.cut1_path(n) for n in A.CUT1] + [os.path.join(A.OUT, n) for n in (
+        "light_flat8_sun_earth.png", "light_relief_mask.png", "light_flat_5_10_15.png")]
+    if not all(os.path.isfile(n) for n in need):
+        pytest.skip("the cut-1 map pictures are not built here (.cache/site_atlas/cut1)")
+    a, b, c, l1, l2, l3 = (np.asarray(Image.open(n)) for n in need)
     assert np.array_equal(l1[..., 0], a[..., 1]) and np.array_equal(l1[..., 1], b[..., 1]) and np.array_equal(l1[..., 2], b[..., 2])
     assert np.array_equal(l2[..., 0], c[..., 1]) and np.array_equal(l2[..., 1], c[..., 2])
     assert np.array_equal(l3[..., 0], a[..., 0]) and np.array_equal(l3[..., 1], a[..., 2]) and np.array_equal(l3[..., 2], b[..., 0])
+
+
+def test_the_layers_file_lists_only_what_the_folder_ships():
+    """B-133 follow-up: `layers` keeps the three cut-1 pictures in the cache; layers.json names them under not_shipped,
+    and every picture it lists as shipped is in data/site_atlas with the size and hash it states."""
+    import json
+    assert os.path.dirname(A.cut1_path("x.png")) == A.OUT and A.CUT1_DIR.replace(os.sep, "/").endswith(".cache/site_atlas/cut1")
+    path = os.path.join(A.OUT, "layers.json")
+    if not os.path.isfile(path):
+        pytest.skip("data/site_atlas not built here")
+    d = json.load(open(path, encoding="utf-8"))
+    assert set(d["files"]) == {"height_u16.png"} == set(d["bytes"])
+    assert set(d["not_shipped"]["files"]) == set(A.CUT1) == set(d["not_shipped"]["bytes"])
+    shipped = dict(d["bytes"], **{k: v for k, v in d["light"]["files"].items()})
+    assert len(shipped) == 4
+    for name, f in shipped.items():
+        p = os.path.join(A.OUT, name)
+        assert os.path.getsize(p) == f["bytes"] and A.sha256(p)[:16] == f["sha256"], name
+    channels = [c for f in d["light"]["files"].values() for c in f["channels"]]
+    assert sorted(channels) == sorted(["flat_5", "flat_8", "flat_10", "flat_15", "sun", "earth", "hillshade", "has_data"])
 
 
 def test_the_ephemeris_file_decodes_to_the_reference_and_equals_the_published_series():

@@ -9,10 +9,12 @@ Made by `tools/site_atlas/atlas.py` (layers, regions, values, robust, when, pack
   LOLA 80 m model covers (to 80 S). `layers.json` has the grid (how a pixel maps to metres and to lat / lon), the
   channel list and scale of every PNG, the sources and the caution. 8-bit channels: 0 = no data, else
   value = (v - 1) / 254 * full_scale. `height_u16.png`: 0 = no data, else height_m = -8000 + 0.25 * value.
-  `layers.json` `light.files`: three more PNGs with the same pixels regrouped, so the page can load less:
-  `light_flat8_sun_earth.png` (RGB: flat below 8 deg, Sun, Earth), `light_relief_mask.png` (grey + alpha: hillshade,
-  has-data) and `light_flat_5_10_15.png` (RGB: the other three slope limits). Load the first two, and the third only
-  when the reader changes the slope limit. The four cut-1 files stay as they were.
+  `layers.json` `light.files`: the three pictures the page draws: `light_flat8_sun_earth.png` (RGB: flat below 8 deg,
+  Sun, Earth), `light_relief_mask.png` (grey + alpha: hillshade, has-data) and `light_flat_5_10_15.png` (RGB: the
+  other three slope limits). Load the first two, and the third only when the reader changes the slope limit.
+  The three full-size pictures of cut 1 (`flat_5_8_10.png`, `flat15_sun_earth.png`, `slope_relief.png`) are no longer
+  written here: `atlas.py layers` keeps them in `.cache/site_atlas/cut1`, the light pictures are cut from them with
+  the same pixels, and `layers.json` `not_shipped` describes them. The folders under `global/` keep their own.
 - `sites.json`: `points[]` (the five published points and our own base), `regions[]`, `landings[]`, `score`,
   `robustness`, `sources`, `definitions`, and since cut 2 `tables`, `regions_table`, `checks`. Per point:
   `id, name, short_name, reference_name, what, what_detail, lat, lon` (lon east), `xy_m` (map metres),

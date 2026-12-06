@@ -61,6 +61,17 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools", "comms"), os.path.join(ROOT, "
 
 CACHE = os.path.join(ROOT, ".cache", "site_atlas")
 OUT = os.path.join(ROOT, "data", "site_atlas")
+# The three full-size pictures of cut 1. Since the page draws the south cap from the light pictures (`light_pack`), they
+# are working files: `layers` writes them into the cache, and data/site_atlas holds only what is shipped.
+CUT1 = ("flat_5_8_10.png", "flat15_sun_earth.png", "slope_relief.png")
+CUT1_DIR = os.path.join(ROOT, ".cache", "site_atlas", "cut1")
+
+
+def cut1_path(name: str) -> str:
+    """Where a cut-1 picture is: the cache, or data/site_atlas in a checkout that still holds the files `layers` wrote
+    there before."""
+    p = os.path.join(CUT1_DIR, name)
+    return p if os.path.isfile(p) else os.path.join(OUT, name)
 DEM = os.path.join(ROOT, ".cache", "comms", "LDEM_80S_80MPP_ADJ.TIF")
 SLOPE = os.path.join(CACHE, "LDSM_80S_80MPP_ADJ.TIF")
 SUN = os.path.join(CACHE, "AVGVISIB_75S_120M_201608.IMG")
@@ -303,10 +314,13 @@ def step_layers(factor: int = FACTOR, log=print) -> Dict:
         return np.where(np.isfinite(a), q, 0).astype(np.uint8)
     files = {}
 
-    def save(name, arr, mode):
-        p = os.path.join(OUT, name)
+    cut1 = {}
+    os.makedirs(CUT1_DIR, exist_ok=True)
+
+    def save(name, arr, mode):                     # a cut-1 picture: into the cache, the light pack is cut from it
+        p = os.path.join(CUT1_DIR, name)
         Image.fromarray(arr, mode).save(p, optimize=True)
-        files[name] = {"bytes": os.path.getsize(p), "sha256": sha256(p)[:16]}
+        cut1[name] = {"bytes": os.path.getsize(p), "sha256": sha256(p)[:16]}
     save("flat_5_8_10.png", np.dstack([u8(layers["flat_5"], 100), u8(layers["flat_8"], 100), u8(layers["flat_10"], 100)]), "RGB")
     save("flat15_sun_earth.png", np.dstack([u8(layers["flat_15"], 100), u8(layers["sun"], 100), u8(layers["earth"], 100)]), "RGB")
     save("slope_relief.png", np.dstack([u8(slope_mean, 50.8), np.where(np.isfinite(zf), np.rint(shade * 254) + 1, 0).astype(np.uint8),
@@ -326,18 +340,25 @@ def step_layers(factor: int = FACTOR, log=print) -> Dict:
                  "edge midpoints (303 km from the pole); the corners beyond 80 S have no data"},
         "encoding": "8-bit channels: 0 = no data, else value = (v - 1) / 254 * full_scale",
         "files": {
-            "flat_5_8_10.png": {"channels": ["flat_5", "flat_8", "flat_10"], "full_scale": 100, "unit": "% of 80 m "
-                                "pixels within 1 km of the web pixel's centre with slope below 5 / 8 / 10 deg"},
-            "flat15_sun_earth.png": {"channels": ["flat_15", "sun", "earth"], "full_scale": 100,
-                                     "unit": "%; sun and earth: long-term average visibility (Mazarico et al. 2011), "
-                                             "mean of 16 bilinear samples of the 120 m map inside the web pixel"},
-            "slope_relief.png": {"channels": ["slope_mean_deg", "hillshade", "has_data"], "full_scale": [50.8, 1, 1],
-                                 "unit": "block-mean 80 m slope, deg (0.2 deg steps); hillshade of the block-mean "
-                                         "heights (light from the upper left of the map, 45 deg high, heights x3); "
-                                         "255 where the pixel has data"},
             "height_u16.png": {"encoding": "16-bit grey: 0 = no data, else height_m = -8000 + 0.25 * value",
                                "unit": "m above the 1737.4 km sphere, block mean of the 80 m model"}},
-        "bytes": files, "limits_deg": list(LIMITS), "default_limit_deg": DEFAULT_LIMIT, "default_weights": list(WEIGHTS),
+        "bytes": files,
+        "not_shipped": {
+            "note": "the three full-size pictures of cut 1, written to .cache/site_atlas/cut1 and not to this folder: "
+                    "the light pictures (key light, added by the pack step) hold the same pixels regrouped, all but "
+                    "the block-mean slope, which no page draws",
+            "files": {
+                "flat_5_8_10.png": {"channels": ["flat_5", "flat_8", "flat_10"], "full_scale": 100, "unit": "% of 80 m "
+                                    "pixels within 1 km of the web pixel's centre with slope below 5 / 8 / 10 deg"},
+                "flat15_sun_earth.png": {"channels": ["flat_15", "sun", "earth"], "full_scale": 100,
+                                         "unit": "%; sun and earth: long-term average visibility (Mazarico et al. 2011), "
+                                                 "mean of 16 bilinear samples of the 120 m map inside the web pixel"},
+                "slope_relief.png": {"channels": ["slope_mean_deg", "hillshade", "has_data"], "full_scale": [50.8, 1, 1],
+                                     "unit": "block-mean 80 m slope, deg (0.2 deg steps); hillshade of the block-mean "
+                                             "heights (light from the upper left of the map, 45 deg high, heights x3); "
+                                             "255 where the pixel has data"}},
+            "bytes": cut1},
+        "limits_deg": list(LIMITS), "default_limit_deg": DEFAULT_LIMIT, "default_weights": list(WEIGHTS),
         "score": "S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3), each in %",
         "caution": "80 m slopes understate roughness at lander scale; the map is a reduced copy (800 m pixels) of "
                    "the layers the site values are read from",
@@ -792,10 +813,12 @@ Made by `tools/site_atlas/atlas.py` (layers, regions, values, robust, when, pack
   LOLA 80 m model covers (to 80 S). `layers.json` has the grid (how a pixel maps to metres and to lat / lon), the
   channel list and scale of every PNG, the sources and the caution. 8-bit channels: 0 = no data, else
   value = (v - 1) / 254 * full_scale. `height_u16.png`: 0 = no data, else height_m = -8000 + 0.25 * value.
-  `layers.json` `light.files`: three more PNGs with the same pixels regrouped, so the page can load less:
-  `light_flat8_sun_earth.png` (RGB: flat below 8 deg, Sun, Earth), `light_relief_mask.png` (grey + alpha: hillshade,
-  has-data) and `light_flat_5_10_15.png` (RGB: the other three slope limits). Load the first two, and the third only
-  when the reader changes the slope limit. The four cut-1 files stay as they were.
+  `layers.json` `light.files`: the three pictures the page draws: `light_flat8_sun_earth.png` (RGB: flat below 8 deg,
+  Sun, Earth), `light_relief_mask.png` (grey + alpha: hillshade, has-data) and `light_flat_5_10_15.png` (RGB: the
+  other three slope limits). Load the first two, and the third only when the reader changes the slope limit.
+  The three full-size pictures of cut 1 (`flat_5_8_10.png`, `flat15_sun_earth.png`, `slope_relief.png`) are no longer
+  written here: `atlas.py layers` keeps them in `.cache/site_atlas/cut1`, the light pictures are cut from them with
+  the same pixels, and `layers.json` `not_shipped` describes them. The folders under `global/` keep their own.
 - `sites.json`: `points[]` (the five published points and our own base), `regions[]`, `landings[]`, `score`,
   `robustness`, `sources`, `definitions`, and since cut 2 `tables`, `regions_table`, `checks`. Per point:
   `id, name, short_name, reference_name, what, what_detail, lat, lon` (lon east), `xy_m` (map metres),
@@ -891,12 +914,13 @@ DEFS = {
 
 
 def light_pack(log=print) -> Dict:
-    """A lighter set of map pictures cut from the ones `layers` wrote (same pixels, same encoding, regrouped): the five
-    channels the page draws in two files, and the three other slope limits in a third."""
+    """A lighter set of map pictures cut from the ones `layers` wrote into the cache (same pixels, same encoding,
+    regrouped): the five channels the page draws in two files, and the three other slope limits in a third."""
     from PIL import Image
-    a = np.asarray(Image.open(os.path.join(OUT, "flat_5_8_10.png")))
-    b = np.asarray(Image.open(os.path.join(OUT, "flat15_sun_earth.png")))
-    c = np.asarray(Image.open(os.path.join(OUT, "slope_relief.png")))
+    missing = [n for n in CUT1 if not os.path.isfile(cut1_path(n))]
+    if missing:
+        raise SystemExit(f"light pack: {', '.join(missing)} not found in {CUT1_DIR}; run `atlas.py layers` first")
+    a, b, c = (np.asarray(Image.open(cut1_path(n))) for n in CUT1)
     files = {}
 
     def save(name, arr, mode, channels, unit):
