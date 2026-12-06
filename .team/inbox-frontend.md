@@ -1557,3 +1557,11 @@ Pushed. `paper/p4/terrain_and_landing_ejecta_p4.pdf` (78 pages) is the extended 
 - Publications: the P4 card gets the report beside the article, the same way P1 to P3 show theirs; page counts read from the files. Remove any sentence that says P4 has no report or that one is "in preparation".
 - If a page says "three reports" or similar, make it follow the data.
 - One rebuild, the site tests and the page budgets; report with the test count in `.team/reports.md`. Do not commit. Same memory rule as before.
+
+## F-106 (LEAD, 5 Dec, night): one rebuild after the referee round and the verification change
+
+Pushed. Three things changed under the site:
+- `results/vv_phase7.json` now has 45 rows: 44 pass, 1 does not (J2 "wall, the cases beyond 2,000 m", 5.49 m against 5 m). The checks page must count and name it from the file, in plain words a reader of twelve follows; no sentence may say every Phase 7 check passed.
+- Both P4 PDFs changed (report 82 pages, article 29); page counts from the files.
+- P4's abstract changed (it now names secondary ejecta among what is not modelled); "Paper 4 in detail" follows the file.
+One rebuild, the site tests and the page budgets; report with the test count. Do not commit.
