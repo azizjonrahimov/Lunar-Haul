@@ -1,3 +1,20 @@
+<h3 id="p4-detail">Paper 4 in detail</h3>
+
+**<!--@paper:p4:title-->**
+
+Azizjon Rahimov, Roatify Research · preprint · <!--@paper:p4:version--> ·
+[Paper source, data and pre-registration](https://github.com/azizjonrahimov/Lunar-Haul/tree/main/paper/p4)
+
+**Abstract.** <!--@paper:p4:abstract-->
+
+**Keywords:** <!--@paper:p4:keywords-->
+
+The spray maps, pads and road closures it studies are on [Landing Safety](../landing-safety/).
+
+#### Proved, tested, assumed: paper 4's own table
+
+<!--@paper:p4:proved-->
+
 <h3 id="p3-detail">Paper 3 in detail</h3>
 
 **<!--@paper:p3:title-->**

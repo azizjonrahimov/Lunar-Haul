@@ -1,13 +1,14 @@
-// F-91: the Publications page. Four cards, newest first; the PDFs are the site's own copies; the fourth paper is an
-// article only (F-100); every number on cards 1 to 3 is in that paper's abstract; the papers' three words (proved, tested, assumed) are
-// explained in one expander and appear nowhere else at Simple depth.
+// F-91: the Publications page. Four cards, newest first; the PDFs are the site's own copies; the fourth paper has its
+// extended report and citation like the others (F-105; it was an article only, F-100); every number on cards 1 to 3 is in
+// that paper's abstract (card 4's wall heights are the data file's, rounded: landing-runs and the test below); the papers'
+// three words (proved, tested, assumed) are explained in one expander and appear nowhere else at Simple depth.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { paperField, pdfFile, pdfDate, stagePapers, PAPER_IDS, ARTICLE_IDS, articleFile, articleFigures, paperFigures } from '../lib/papers.mjs';
+import { paperField, pdfFile, pdfDate, stagePapers, PAPER_IDS, ARTICLE_IDS, ARTICLE_ONLY, articleFile, articleFigures, paperFigures } from '../lib/papers.mjs';
 import { simpleText, banned, BANNED } from './lib/site-text.mjs';
 
 const SITE = fileURLToPath(new URL('..', import.meta.url)), ROOT = join(SITE, '..');
@@ -15,38 +16,48 @@ const page = readFileSync(join(SITE, 'publications', 'index.html'), 'utf8');
 const card = id => { const m = new RegExp(`<article class="pub[^"]*" id="${id}"[\\s\\S]*?</article>`).exec(page); assert.ok(m, `no card ${id}`); return m[0]; };
 const text = s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#8239;/g, ' ').replace(/\s+/g, ' ');
 
-test('four cards, newest first; papers 1 to 3 carry three facts, the PDF, its date and a citation', () => {
+test('four cards, newest first; each carries three facts, the PDF, its date and a citation', () => {
   assert.deepEqual([...page.matchAll(/<article class="pub[^"]*" id="(p\d)"/g)].map(m => m[1]), ['p4', 'p3', 'p2', 'p1']);
-  for (const id of ['p3', 'p2', 'p1']) {
+  for (const id of ['p4', 'p3', 'p2', 'p1']) {
     const c = card(id);
     assert.deepEqual([...c.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]), ['Asks', 'Found', 'Could not show'], id);
     for (const f of ['main', 'sub', 'pdf', 'version']) assert.ok(c.includes(`<!--@paper:${id}:${f}-->`), `${id}: ${f}`);
     assert.ok(c.includes(`popovertarget="cite-${id}"`), `${id}: no Cite button`);
+    assert.ok(c.includes(`<span class="pub-ver details-only"><!--@paper:${id}:version-->`), `${id}: the date is at Details depth (F-105: the page keeps its 350 words)`);
     assert.match(page, new RegExp(`<div class="pub-cite" popover id="cite-${id}">[\\s\\S]*?<!--@paper:${id}:bibtex-->`), `${id}: no citation`);
-    assert.equal((c.match(/<p class="pub-sum">([^<]+)<\/p>/)[1].match(/[.?!](\s|$)/g) || []).length, 2, `${id}: the summary is two sentences`);
+    if (id !== 'p4') assert.equal((c.match(/<p class="pub-sum">([^<]+)<\/p>/)[1].match(/[.?!](\s|$)/g) || []).length, 2, `${id}: the summary is two sentences`);   // card 4 has none: the page keeps its 350 words
   }
 });
 
-// F-100: paper 4 is done as an article only (its long text is the draft written before the experiments): three facts,
-// the article and its date, its figures; no extended report and no citation; the title is the article's
-test('paper 4 is done: three facts, the article only, its title from the article, no extended report and no citation', () => {
+// F-105: paper 4 has its extended report (paper/p4/terrain_and_landing_ejecta_p4.pdf): the article first, the report
+// second, its page count from the file, a citation; nothing says the report is missing or to come; the title is the long
+// text's and the article's alike
+test('paper 4: the article and its extended report, a citation; nothing says the report is to come', () => {
   const c = card('p4');
   assert.match(page, /<p class="lead">Four papers are done\.<\/p>/);
-  assert.doesNotMatch(c, /in preparation|still to come|pub-soon/);
-  assert.deepEqual([...c.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]), ['Asks', 'Found', 'Could not show']);
-  for (const f of ['main', 'sub', 'readline', 'figs']) assert.ok(c.includes(`<!--@paper:p4:${f}-->`), `p4: ${f}`);   // no date line: the page keeps its 350 words
-  assert.doesNotMatch(c, /@paper:p4:pdf|popovertarget|\.pdf/);
-  assert.doesNotMatch(page, /cite-p4|@paper:p4:bibtex/);
-  assert.throws(() => paperField('p4', 'pdf'), /links the article only/);
+  assert.doesNotMatch(c, /in preparation|still to come|pub-soon|readline/i);
+  assert.deepEqual(ARTICLE_ONLY, [], 'no paper is an article only now');
+  assert.ok(PAPER_IDS.includes('p4'), 'the report is staged with the others');
+  assert.equal(pdfFile('p4'), 'paper/p4/terrain_and_landing_ejecta_p4.pdf');
+  assert.match(paperField('p4', 'pdf'), /title="The long text with every table: PDF, \d+ pages, [\d.]+ MB">Extended report</);
+  assert.ok(c.indexOf('@paper:p4:read') < c.indexOf('@paper:p4:pdf'), 'the article comes first');
+  assert.match(page, /<div class="pub-cite" popover id="cite-p4">[\s\S]*?<!--@paper:p4:bibtex-->/);
   assert.doesNotMatch(c, /\bsafe\b/i, 'a place behind a hill is never called safe');
-  assert.equal(pdfFile('p4'), null, 'paper/p4 has a long PDF now: ask LEAD whether the card may link it');
   const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(readFileSync(join(ROOT, 'paper', 'p4', 'article', 'article.html'), 'utf8'))[1].trim();
-  assert.equal(`${paperField('p4', 'main')} ${paperField('p4', 'sub')}`, h1, 'the card\'s title is the article\'s, split after its question mark');
-  assert.match(paperField('p4', 'main'), /\?$/);
+  assert.equal(paperField('p4', 'title'), h1, 'the long text and the article carry one title');
+  assert.equal(`${paperField('p4', 'main')} ${paperField('p4', 'sub')}`, h1, 'split after its question mark');
   // "a wall would need 12 to 17 m": the walls at the two pads for landings within 50 m, NASA's design spray (E61)
   const S = JSON.parse(readFileSync(join(ROOT, 'data', 'site', 'landing_safety_runs.json'), 'utf8')).siting;
   const w = ['PAD_B', 'PAD_A'].map(p => Math.round(S.berm.scans.find(s => s.pad === p && s.pad_set_km === '1' && s.landing_circle_m === 50).wall_m_every_site_own_height['0-6']));
   assert.ok(text(c).includes(`A wall would need ${w[0]} to ${w[1]} m, unless landers hit the pad centre.`), `${w}`);
+});
+
+// "The four tables are below": the number follows the papers whose own table the Details text shows
+test('the expander counts the papers\' tables shown below it', () => {
+  const md = readFileSync(join(SITE, 'content', 'paper.md'), 'utf8'), n = new Set([...md.matchAll(/<!--@paper:(p\d):proved-->/g)].map(m => m[1])).size;
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
+  assert.equal(n, 4);
+  assert.match(page, new RegExp(`The ${words[n]} tables are below, one for each paper\\.`));
 });
 
 test('every number on a card is in that paper\'s abstract', { skip: !existsSync(join(ROOT, 'paper', 'p1', 'paper.html')) && 'papers not built' }, () => {
@@ -71,7 +82,7 @@ test('the PDFs: the date is read from the file, and staging copies every one', (
   const out = mkdtempSync(join(tmpdir(), 'lh-papers-'));
   try {
     const names = stagePapers(out);
-    assert.ok(names.length >= 4);
+    assert.ok(names.length >= 5);
     for (const id of PAPER_IDS) {
       const rel = pdfFile(id); if (!rel) continue;
       const name = rel.split('/').pop();

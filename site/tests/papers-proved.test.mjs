@@ -24,8 +24,8 @@ test('proved table: absent heading, or no table before the next heading, gives n
   assert.equal(provedTable(null), null);
 });
 
-test('the three papers: the field is a table or "(pending)", never an error', () => {
-  for (const id of ['p1', 'p2', 'p3']) {
+test('the four papers: the field is a table or "(pending)", never an error', () => {
+  for (const id of ['p1', 'p2', 'p3', 'p4']) {
     const out = paperField(id, 'proved');
     assert.ok(/^<div class="paper-proved"><table/.test(out) || /\(pending\)/.test(out), `${id}: ${out.slice(0, 80)}`);
   }
@@ -36,7 +36,7 @@ test('/paper/ anchors exist and every paper link on /protocol/ and /network/ poi
   const html = markdown('paper'), page = readFileSync(new URL('../publications/index.html', import.meta.url), 'utf8');
   const ids = new Set([...page.matchAll(/<article class="pub[^"]*" id="(p\d)"/g)].map(m => m[1]));
   assert.deepEqual([...ids].sort(), ['p1', 'p2', 'p3', 'p4']);
-  for (const id of ['p1', 'p2', 'p3']) assert.match(html, new RegExp(`<!--@paper:${id}:proved-->`));
+  for (const id of ['p1', 'p2', 'p3', 'p4']) assert.match(html, new RegExp(`<!--@paper:${id}:proved-->`));   // F-105: paper 4's too
   for (const page of ['communication', 'fault-detection']) {   // F-82: the pages' new addresses (were /protocol/, /network/)
     const src = readFileSync(new URL(`../${page}/index.html`, import.meta.url), 'utf8');
     const targets = [...src.matchAll(/publications\/#(p\d)"/g)].map(m => m[1]);

@@ -43,7 +43,7 @@ function pdfPages(file) {
 // scripts/prepare-data.mjs), so the Publications page gives the file of this checkout and not the one on GitHub's main
 // branch. A paper's folder holds one PDF; version 2 lies in paper/ itself beside version 1.
 const FIXED = { v2: 'paper/lunar_logistics_marketplace_paper_v2.pdf' };
-export const PAPER_IDS = ['p1', 'p2', 'p3', 'r1', 'v3', 'v2'];
+export const PAPER_IDS = ['p1', 'p2', 'p3', 'p4', 'r1', 'v3', 'v2'];   // F-105: p4's extended report
 export function pdfFile(id) {
   if (FIXED[id]) return existsSync(join(ROOT, FIXED[id])) ? FIXED[id] : null;
   const dir = join(ROOT, 'paper', id), pdfs = existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.pdf')) : [];
@@ -54,9 +54,9 @@ export function pdfFile(id) {
 // the card links it first ("Read the paper") and the long PDF second ("Extended report"); until then the long PDF is
 // the paper's only one. Papers 2 to 4 pick theirs up the day the file appears; nothing here names a file.
 export const ARTICLE_IDS = ['p1', 'p2', 'p3', 'p4'];
-// F-100: papers whose long text is not finished (paper 4: paper/p4/paper.html is the draft written before the
-// experiments, with the old title). Their card links the article only and takes its title from the article's <h1>.
-export const ARTICLE_ONLY = ['p4'];
+// F-100: papers whose long text is not finished. Their card links the article only and takes its title from the article's
+// <h1>. Paper 4 was one until its extended report came (F-105, 329ccd3); none is now.
+export const ARTICLE_ONLY = [];
 function articleTitle(id) {
   const html = join(ROOT, 'paper', id, 'article', 'article.html');
   return existsSync(html) ? one(/<h1\b[^>]*>([\s\S]*?)<\/h1>/, readFileSync(html, 'utf8')) : null;
@@ -143,7 +143,7 @@ export function paperField(id, field) {
   if (ARTICLE_ONLY.includes(id) && ['pdf', 'bibtex', 'abstract', 'keywords', 'proved'].includes(field)) throw new Error(`paper ${id}: its long text is not finished; the card links the article only (F-100)`);
   if (field === 'pdf') return paperPdf(id);
   if (field === 'read') return paperRead(id);
-  if (field === 'readline') { const r = paperRead(id); return r ? `<p class="pub-actions">${r.trim()}</p>` : ''; }   // a card with no other buttons (paper 4)
+  if (field === 'readline') { const r = paperRead(id); return r ? `<p class="pub-actions">${r.trim()}</p>` : ''; }   // a card with no other buttons (an ARTICLE_ONLY paper)
   if (field === 'figs') return paperFigs(id);
   if (field === 'version') { const rel = articleFile(id) || pdfFile(id); return rel ? `version of ${pdfDate(join(ROOT, rel))}` : PENDING; }
   const { html } = load(id);

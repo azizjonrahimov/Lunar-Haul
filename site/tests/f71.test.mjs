@@ -58,7 +58,7 @@ test('fresh seeds on /atc/: clean types, the violating one with its kind and wei
 });
 
 test('BibTeX: the dates come from each paper’s byline', () => {
-  for (const id of ['p1', 'p2', 'p3']) {
+  for (const id of ['p1', 'p2', 'p3', 'p4']) {   // F-105: paper 4's long text is done
     const html = readFileSync(R(`paper/${id}/paper.html`), 'utf8'), bib = paperField(id, 'bibtex');
     const by = /Preprint, ([A-Z][a-z]+ \d{4})(?:[,;] revised ([A-Z][a-z]+ \d{4}))?/.exec(html);
     assert.ok(by, id);

@@ -13791,3 +13791,31 @@ site/approach/index.html, site/tests/phase7-checks.test.mjs (new).
   The built folder holds `height_u16.png` and the three light pictures.
 - Files for LEAD: `site/scripts/prepare-data.mjs`, `site/tests/site-finder.test.mjs`.
 - No browser was used and no server was started; 5173 and 4173 answer 000, and 4174 answers 200.
+
+## FRONTEND, 2026-12-05 21:43: F-105 done (Publications links the P4 extended report). Not committed.
+
+- **Tests:** `node --test "tests/*.test.mjs"`: **189/189 pass**. `budgets.py pages --dist site/dist`: pages OK (site 143.3 MB).
+- **Two builds, not one.** After the first, Publications came to 358 words at Simple depth, over the 350 limit. That failed the site-length and site-pages tests (187/189). The fix is below; the second build passed.
+- **P4 card:** it now matches P1 to P3: "Read the paper, 29 pages", then "Extended report" (the button's title reads "PDF, 78 pages, 4.6 MB"), then Cite with a BibTeX popover, then the date.
+  - Page counts are read from the files.
+  - `dist/papers/terrain_and_landing_ejecta_p4.pdf` and the article PDF are byte-identical to `paper/p4/`.
+  - The BibTeX entry takes "Preprint, December 2026" from the long text's byline.
+  - The card's title is the long text's `<h1>`, which is the same as the article's.
+- **papers.mjs:**
+  - `ARTICLE_ONLY` is now `[]`. The paper-4 throws for pdf, bibtex, abstract, keywords and proved are gone.
+  - `PAPER_IDS` gains p4, so the report is staged (11 paper PDFs).
+  - No sentence anywhere said the P4 report was "in preparation"; the only P4 special case was the article-only button line, now replaced.
+- **"Follow the data":**
+  - The "How to read these papers" expander said "The three tables are below". It now says four.
+  - `site/content/paper.md` gains "Paper 4 in detail": title, date, abstract, keywords, a link to Landing Safety, and P4's own "Proved, tested, assumed" table, all read from `paper/p4/paper.html`.
+  - A new test ties the number word to the number of papers whose table the expander shows.
+- **The word fix (please confirm or overrule):** the date line ("version of 6 December 2026") of all four cards now shows at Details depth only, where F-100 had already put P4's. That is 20 words saved; the page is at 338.
+  - The four cards stay alike, and the date is still in the HTML and in each PDF.
+  - The alternative was cutting a sentence from P4's Found box, which I did not want to choose alone.
+  - The old "What changed" note (LuCCI) is 16 words and could go instead, if you prefer.
+- **Not extended to P4:** the test "every number on a card is in the abstract" stays on P1 to P3. P4's card says "12 to 17 m", rounded from the data file, which a test checks. Its abstract gives 11.50 m to 17.25 m.
+- **Tests updated:**
+  - `publications.test.mjs`: the P4 test is rewritten for the report; the card loop covers P4; staging expects at least 5 PDFs; the new test for the number of tables.
+  - `papers-proved.test.mjs` and `f71.test.mjs` include P4.
+- **Files for LEAD:** `site/lib/papers.mjs`, `site/publications/index.html`, `site/content/paper.md`, `site/tests/publications.test.mjs`, `site/tests/papers-proved.test.mjs`, `site/tests/f71.test.mjs`.
+- No browser was used and no server was started; 5173 and 4173 answer 000, and 4174 answers 200.
