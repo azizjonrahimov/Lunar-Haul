@@ -46,7 +46,7 @@ Work on the branch `phase7-moon-base`. Nothing here is on the public site until 
 
 ### Known gaps
 - P4's referee was internal: the three propositions were read line by line and checked by brute force, but by no reader outside the project. Its source audit (`paper/p4/SOURCE_AUDIT.md`) checked the text against our research notes, not against the sources themselves, and leaves ten rows open (pages, initials and two unsourced values).
-- P1's report still has two sentences that call the lost wake-up in the learned-bid recording runs "found and not yet fixed" and print the old agreement figures; a patch with the corrected sentences is being prepared.
+- The lost-link control run in the engine (`results/E54_lost_link_engine.json`, quoted by the P2 and P3 articles) still carries the code stamp of 4 December; it was not one of the sixteen checks. Its 30 seeds are being rerun at the stamped code and compared value by value.
 - NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
 - The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
 - The version 3 paper's siting cost applied an assumed line-of-sight shield to an impact law that describes fast dust returning from any direction, which terrain does not stop; P4 does not reuse it.

@@ -459,6 +459,12 @@ policies, not retrained; its hand bids at 30 % equal E40's auction runs (`gate_h
 diff 0); its means for hand, network and linear equal E40's block-one cells at 30 and 60 %, and its differences equal
 E40's H4 rows; no guard metric worsens at 30 or 60 %; without the fixed point bulk delay rose at 30 %.
 
+- B-123 (6 December 2026): the lost wake-up of the recording run is corrected in `lunarsim/atc/learned.py` and the
+  agreement figures were rerun (`results/ATC_learned_eval_fixpoint.json`: `eval.30.<bid>.heldout_agreement`, the old
+  figures under `heldout_agreement_before_2026-12-04_b123`, and `collecting_run_equals_outcome_run`, 30 of 30 seeds
+  now and 0 of 30 before for each bid). `P1-IMIT-RERUN-SENTENCE` and `P1-LEARNED-ENGINE-LIMIT-SENTENCE` say so, with
+  three checks; the sentence "The cause is found and not yet fixed" is gone. The entries below describe the text as
+  it stood before.
 - New: `P1-LEARNED-EVAL-DEPARTURE-SENTENCE` (4.6; old and new headline values) and
   `P1-LEARNED-ENGINE-LIMIT-SENTENCE` (7, "The learned bids were trained on an earlier engine": not retrained; the
   recording run loses a wake-up, cause found and not fixed; the agreement figures come from recording runs; the

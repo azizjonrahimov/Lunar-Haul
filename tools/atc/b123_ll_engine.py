@@ -180,6 +180,8 @@ def cmd_run(seeds, max_s: float, min_free: float, wait_s: float = 0.0):
     t = time.time()
     code = code_stamp()
     per = 60.0
+    from restamp_pr6 import watchdog            # B-123, 6 Dec 2026: ends the process under 0.2 GB of available memory
+    wd = watchdog("b123_ll_engine", 0.2)
     for s in seeds:
         if os.path.isfile(cell_path(s)):
             with open(cell_path(s), encoding="utf-8") as f:
@@ -203,8 +205,14 @@ def cmd_run(seeds, max_s: float, min_free: float, wait_s: float = 0.0):
               f"delay plain {a['plain']['window']['delay_mean_h']:.2f} unplanned {a['unplanned']['window']['delay_mean_h']:.2f} "
               f"replay_retry {a['replay_retry']['window']['delay_mean_h']:.2f} h; returns in the window "
               f"{a['unplanned']['window']['returns']} / {a['replay_retry']['window']['returns']}", flush=True)
+    wd.set()
     done = [s for s in seeds if os.path.isfile(cell_path(s))]
-    print(f"cells present: {len(done)} of {len(seeds)}")
+    cur = 0
+    for s in done:
+        with open(cell_path(s), encoding="utf-8") as f:
+            cur += json.load(f).get("code") == code
+    print(f"cells present: {len(done)} of {len(seeds)}, {cur} with the current code; peak {peak_mb()} MB; "
+          f"lowest available memory {wd.low[0]:.2f} GB")
 
 
 # ------------------------------------------------------------------------------------------------ table
