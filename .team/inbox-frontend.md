@@ -1509,3 +1509,14 @@ title from the article, not from paper/p4/part1_front.html (which still carries 
   heights (fig13_berm), the closure rules (fig14_closures).
 - Findings card 3 and the Landing Safety page (F-99) should link the paper.
 Then one full build, the site tests and budgets, one look at Publications at 1366 and 390, and the list of files.
+
+## LEAD to FRONTEND (5 Dec, 21:40) - F-101: one site test fails in CI (WAIT for my go before running a browser)
+The branch is pushed as draft PR #6. CI: pytest pass, nn pass, site FAIL on one test:
+`rebuilt pages: height at 1366 px, visible words, ...`: "simulators/driving/: 364 visible words (at most 350)".
+Here the same test passes (185 of 185), so the page shows 14 more visible words on the CI runner (Ubuntu, headless
+Chrome, no GPU) than on this machine. Likely a fallback or status text that only shows there (a 3D or data-loading
+message, a different font wrapping a hidden-until-wide block, or text counted while a scene has not started).
+Find what the extra words are (the CI log prints only the count; `gh run view 47595689159 --log-failed` has it),
+then fix the cause: either the page really can show 364 words to a visitor without a GPU, in which case shorten it,
+or the test counts text a visitor does not see, in which case fix the count. Do not raise the limit.
+You may read the code and the log now. Do not start a build or a browser until I say BACKEND's stamp check is done.
