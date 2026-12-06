@@ -1540,3 +1540,13 @@ Go deeper as "the count we registered"), keep "most of the gap comes from leavin
 guards and the tests. Check the Findings card and the paper 4 card on Publications for the same number.
 Then: one build, the site tests (with F-101's settled count), budgets, one look at Rover Driving, Landing Safety and
 the checks page at 1366 and 390, and the list of files.
+
+## F-104 (LEAD, 5 Dec, late evening): one rebuild for the changed PDFs
+
+Commits up to the P4 article after its referee round are pushed. Please rebuild the site once and run the site tests:
+- P4 article PDF changed (still 29 pages; 14 figures, 8 tables). Publications must show its current page count and thumbnail.
+- The extended reports of P1, P2 and P3 changed with commit 1f318ce (61, 70 and 83 pages). Check that Publications reads their page counts from the files and not from a constant.
+- The three first-cut atlas pictures are gone from `data/site_atlas/` (a272c21); `prepare-data.mjs`'s CUT1 filter now has nothing to filter. Remove it only if the test at `site/tests/site-finder.test.mjs:75` still guards what it should.
+- P4 has no extended report yet; Publications keeps saying so until LEAD tells you otherwise.
+Memory: BACKEND may ask for a quiet hour for the last stamp stage. If a "hold" note appears in reports.md, wait.
+Report in `.team/reports.md` as usual, with the test count. Do not commit.
