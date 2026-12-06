@@ -1871,3 +1871,14 @@ The referee report is `reports/referee_phase7_p4.md` (findings 1, 3, 16, 23 conc
    update the site file if it quotes the check.
 Then update data/site/landing_safety_runs.json with the second count (one key and one plain sentence), since Landing
 Safety prints "8 against 173".
+
+## B-139 (LEAD, 5 Dec, night): one verification row passes by an exclusion its name does not state
+
+A referee read of the P4 report (`reports/referee_phase7_p4_report.md`, finding M3) found this in `results/vv_phase7.json`:
+row J2 "wall, worst case" is named "Three walls (...), every band the wall does not fill, assets of 0, 2 and 4 m: the largest gap to the closed form", reads 4.89 m against a tolerance of 5 m and passes. Its `basis` is "30 cases with a shadow that ends within 2,000 m". `E60.checks.wall.rays` has the 10 m wall at 200 m, 0-3 degrees, 4 m asset at 5.49 m (`within_one_station` false; `rays_pass_one_station` false). So the row passes because the three longest cases are left out, and its name says "every band".
+
+Please, in `lunarsim/vv7.py` (yours):
+1. Make the row's name state its basis (the 30 cases whose region ends within 2,000 m), and say in one line why the limit is 2,000 m if there is a reason fixed before the comparison; if there is none, say that.
+2. Add a row for the three cases left out, with the same tolerance, reporting what is true. If it does not pass, it does not pass: the file then says 44 of 45, and the papers and the site will say so. Do not move a tolerance.
+3. Finding S3 of the same report: "road samples" are 590 and 548 in E60 and 583 in E62 (E60's count includes the nine site and pad points at the ends of the legs). No rerun: tell me in your report whether that reading is right, so the paper can say it in one clause.
+Rerun only the verification file (light), report as usual with the new counts. No change to E60 or E62 results. If memory for the 8x stage becomes free, that stage has priority and this waits.

@@ -372,3 +372,24 @@ out the vehicles the rule parks there. The registered count stays as it is and H
 count is reported as a description: the same vehicle-steps with every fixed site judged by E60's own state for that
 site and pad (`results/E60_ejecta_shadow.json`, `baseline.<pad>.fixed_sites`), whatever the range limit; road samples
 beyond the limit stay not assessed. It decides no hypothesis. Written before the second count was computed.
+
+## 20. After a referee read of the P4 report (5 December 2026, night): four choices that no section names, recorded
+An internal referee of P4's extended report found four choices that the report presented without saying when they
+were made. None decides a hypothesis and none is changed here; this section records what is true of each, and the
+report's table of what was fixed when now carries them.
+1. **Touchdown points and directions of the map.** The number of touchdown points per pad (61) and of compass
+   directions were set after a convergence run on the two baseline pads (`results/E60_ejecta_shadow.json`,
+   `definitions.dated` and `checks.convergence`). That run shows the share of ground with no direct path at 1 to 127
+   touchdown points, so the choice was made with those shares in view. At the 61 used the share within 1,000 m of
+   pad B in the 0-3 degree band is 15.10 %; at 127 it is 14.82 %.
+2. **Ends of the speed sweep.** Section 2 said the swept bands would be fixed in the Definitions block before the
+   first map was computed. Section 10 does not hold the ends of the speed sweep (0.5, 100, 800, 1,000 and
+   2,500 m/s); they were set in the code and the results file gives them the status "assumed". The statement that
+   the result rests on the slowest grains is read from this sweep and is a description.
+3. **Vehicle-steps sorted by what the vehicle was doing.** Section 17.6 defines the count of vehicle-steps, the
+   vehicle-hours and the count at the instant. Sorting the steps by activity (driving in the window, standing free,
+   held by the engine, unable to drive in the dark) is not in it. The definitions block of
+   the results file holds it beside the counters, but it was not registered; it is a description.
+4. **The second pairing in E62.** Paired differences are also given on the seeds in which both cells had the same
+   failed landings and the same landed mass. For E61 that is in the experiment's definitions; for E62 section 17
+   does not name it and the results file calls it a description. It is one.
