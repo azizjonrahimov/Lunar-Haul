@@ -400,3 +400,21 @@ written first as the pattern (with the shared build and figure style), then P2 a
 The Publications page then links the article first and the extended report second.
 **Changed the same day by the owner: 25 to 30 pages each.** The article is now one column, 25 to 30 pages, 10 to 14
 figures, at most 8 tables, 40 to 60 references (`paper/ARTICLE_FORMAT.md`). The rest of the decision stands.
+
+## 17. Addendum, 7 Dec: after the plan's experiments, one question the results left open
+Every experiment of section 5 has run (E60 to E69; E65 and E66 as stretch). The two largest findings on dispatch do
+not meet: in the earlier scenario, at a middle load where vehicles are busy 7 % of the year, the marketplace beats
+simpler rules; on NASA's numbers, where they are idle more than 99 % of the year, random allocation is as fast or
+faster. A planner of a base needs the point between: **how busy must a base be before the choice of dispatch rule
+starts to matter?** That is E70.
+- **E70, the load at which dispatch starts to matter.** The third-phase scenario of the Moon Base pack with its
+  cargo multiplied (the landings a year, not the size of an item), from NASA's cadence upward until the fleet
+  saturates; the marketplace against random allocation and against in-house fleets, 30 seeds a cell, paired. Read:
+  the smallest multiplier at which the marketplace's delay of urgent cargo is below random allocation's with an
+  interval that excludes zero, the utilisation there, and whether the advantage keeps growing. Also read at each
+  multiplier: the backlog (the fleet must not be judged where it cannot keep up at all). The scenario change is the
+  experiment and is said so: no number of it is NASA's plan.
+- **Rules.** Definitions and what the stored runs already show go into PREREG7 before any run (BACKEND proposes, LEAD
+  registers), with a hypothesis only if a bar can be fixed fairly now. Code in `tools/moonbase/`; nothing inside the
+  code stamps changes. One finding for The Moon Base page if the result is plain enough for a reader of twelve.
+- **Papers.** P1 and P3 (reports; the articles only if a sentence fits their limits).
