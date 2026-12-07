@@ -6,7 +6,7 @@
  "missing_cells": [],
  "prior_work": "Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026; NASA's LUNEXT and the Lunar Innovation Park papers; the 2022 policy analysis (NTRS 20220015973). The random-allocation baseline is that of Baima et al. 2024.",
  "code": {
-  "run_e63.py": "4be63f16d68d",
+  "run_e63.py": "1ae6600955a6",
   "rules.py": "9697fa1d61f6",
   "build_pack.py": "ec134a34481d",
   "lunarsim": "384a2d0330957134"
@@ -11183,5 +11183,5 @@
    }
   }
  },
- "made": "2026-12-05 14:25:45"
+ "made": "2026-12-06 15:55:46"
 }

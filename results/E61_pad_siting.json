@@ -2,7 +2,7 @@
  "experiment": "E61",
  "task": "B-126",
  "title": "Pad siting on the Connecting Ridge: haul distance against direct paths",
- "made": "2026-12-05 16:10:29",
+ "made": "2026-12-06 15:56:17",
  "complete": true,
  "missing": [],
  "state_wording": "The state of a place is 'direct path' or 'no direct path'. 'No direct path' means that no grain thrown from the landing circle inside the stated launch band can fly straight to the asset standing there. It is a statement about geometry and says nothing about harm.",
@@ -37,7 +37,7 @@
   }
  },
  "code": {
-  "run_e63.py": "4be63f16d68d",
+  "run_e63.py": "1ae6600955a6",
   "rules.py": "9697fa1d61f6",
   "build_pack.py": "ec134a34481d",
   "lunarsim": "384a2d0330957134",
