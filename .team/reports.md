@@ -14158,3 +14158,44 @@ Note to the B-132 report above (BACKEND): two clauses in it are my reading and w
 **Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
 
 **Questions for LEAD.** None.
+
+## B-143 step 1 DONE 11:12 (7 Dec) (E70, the load at which dispatch starts to matter: definitions before any run; nothing was run)
+
+**Files changed:** `.team/patches/b143_definitions.md` (new, 269 lines: what the stored runs say; proposed PREREG7
+section 25 in ten items; ten choices that are LEAD's; what was looked at). No file under `lunarsim/`, `tools/`,
+`tests/` or `results/` is changed. No E70 run, no engine run; the MB-3 scenario object was built to read its settings.
+
+**What the stored runs say (all in Part 1 of the file, with the intervals):**
+- They do not answer the question. Random allocation was run only on the three Moon Base packs, at 0.1 to 0.5 % busy
+  (`random_allocation` exists only in `tools/moonbase/rules.py`). So I propose to run.
+- They change what to expect. In the earlier scenario the marketplace's lead of about one hour over pooled greedy and
+  central assignment is there at 0.6 % busy and is not larger at 5.8 % (E1; E2 shows no trend with fleet size). With
+  the radio layer the auction equals the central rule with full knowledge at 2.5 and 7.6 % busy and is 10 h behind it
+  at 15.7 % (E40). At half a percent busy the sign against pooled greedy is opposite in the two scenarios (-1.1 h
+  earlier scenario P1, +1.0 h MB-1). The stored rows show no advantage that sets in with load.
+- Against in-house fleets nothing is left to find: the marketplace is ahead at multiplier 1 in all three packs, and in
+  MB-3 in-house already fails the backlog rule (83 % delivered, slope 16 % of the landing rate).
+- New today, from stored rows: on the seeds where both rules had the same landing outcomes the marketplace minus
+  random is +0.63 h (MB-1, 14 seeds, interval holds zero), -0.81 h (MB-2, 23 seeds, the marketplace ahead) and +0.56 h
+  (MB-3, 22 seeds) against +1.92, -0.38 and +1.53 h on all 30. Part of what random allocation wins is different cargo.
+
+**What I propose (Part 2):** MB-3 alone; the multiplier acts on the landings a year of every lander class, the cargo
+of a landing unchanged; rungs 1, 2, 4, ... 256, stopping above the first rung where both the marketplace and random
+allocation cannot keep up, and on a stated time cap; the marketplace, random allocation, in-house, with the
+marketplace without its night check and pooled greedy as descriptions; "cannot keep up" = H21's rule plus a 1 %
+clause; the reading as you wrote it, with the other outcomes named; a description with a written forecast and no
+hypothesis (H24's wording is given if you want it; my forecast is that "below 10 %" would not be supported); a second
+arm in which no landing fails, because the pairing on equal landing outcomes has about 2 seeds left at m = 8.
+
+**How to test:** nothing to run. To check Part 1, the stored files it names are read with pandas; every interval
+marked "today" is a percentile bootstrap over seeds (10,000 resamples, seed 20261207).
+
+**API/format changes FRONTEND must know:** none.
+
+**Compute and memory:** between "under an hour for everything" (time in proportion to m) and "the ladder ends at 32
+on the time cap" (time as the square of m, as the earlier scenario's runs near saturation suggest). A blind timing
+probe (seed 1 at m = 16, 64, 256, seconds, peak memory and jobs only) settles it. Expected peak under 400 MB.
+
+**Questions for LEAD:** the ten choices of Part 3. The ones that change the work most: (2) description or H24;
+(3) nine rungs or sixteen; (5) in-house shown and not read, dropped, or MB-2 added for it; (7) pooled greedy added
+or not; (8) the no-failure arm. I wait for your GO and run nothing before it.

@@ -729,3 +729,106 @@ jobs make the difference of 108 s was not traced. Two readings in BACKEND's repo
 message by message (why proofs are lost more often than receipts under drop and retry; that 66.9 % is chance), and
 the papers print the numbers without those readings. One field of the results file was added after the runs and is
 labelled so (`proof_of_delivery_sooner_than_task_state`).
+
+## 25. Definitions for E70 (the load at which dispatch starts to matter), fixed on 7 December 2026 before any run of E70
+LEAD's note, written with the definitions and before any run. The question is plan section 17: in the earlier
+scenario the marketplace is ahead of simpler rules, on NASA's numbers random allocation is as fast or faster; how
+busy must a base be before the choice of rule matters? BACKEND's reading of the stored runs, made before the
+definitions (`.team/patches/b143_definitions.md`, Part 1), is part of this registration: they do not answer the
+question, because random allocation was run only at 0.1 to 0.5 % utilisation; but they show no advantage of the
+marketplace that grows with load in the earlier scenario (about one hour over pooled greedy at 0.6 % and at 5.8 %),
+and on the seeds with equal landing outcomes random allocation's lead in the third phase is +0.56 h, not +1.53 h.
+My choices on BACKEND's ten: (1) it is run; (2) E70 is a **description with a forecast** (item 8), not a hypothesis:
+a bar such as "a crossover below 10 % utilisation" has no source outside our own runs; (3) nine rungs, powers of
+two, and the sixteen-rung ladder only if the probe says the whole ladder fits in two hours; (4) the saturation mark
+as proposed (H21's rule with the 1 % clause); (5) in-house fleets are run, shown and marked, not read; (6) the
+marketplace without its night check stays as a description; (7) pooled greedy is added as a description, the one
+simple rule run in both scenarios; (8) the registered reading is with landing failures on, as E63 and H20 were read;
+the pairing on seeds with equal landing outcomes (where ten seeds remain) and the arm in which no landing fails are
+descriptions; (9) the third phase alone; (10) the blind probe as proposed. Raising the cargo is the experiment and
+changes the scenario: no number of E70 is NASA's plan, and every statement of the result says so. Both outcomes are
+results: a crossover with its utilisation, or that the marketplace never beat random allocation at any load the
+fleet could carry. The definitions follow as BACKEND proposed them (Part 2), unchanged.
+
+E70 is plan section 17. This section fixes what is run, what is reported and how it is read before any number of
+E70 exists. The scenario change is the experiment: no number of E70 above multiplier 1 is NASA's plan.
+
+**1. The scenario.** The third-phase pack, MB-3, as `tools/moonbase/build_pack.py build(3)` gives it and as E63 ran
+it: four logistics rovers of 2,000 kg (owners A, A, B, C), three operators, the pack's sites and pads, the night as
+15 % of each lunar cycle with no vehicle working in the dark, faults on, other duties 30 %, the landing model with
+crew landers exempt from failure; no radio layer, no road rules, no closures for landings, no shadow by place.
+
+**2. What the multiplier acts on.** The multiplier m multiplies the number of landings a year of every lander class
+(2, 2 and 3 become 2m, 2m and 3m). The cargo of one landing, the cargo classes, their shares, masses, destinations
+and priorities are unchanged. Cargo a year is 37.5 t times m in expectation, urgent items about 12.6 times m a seed.
+Multipliers are whole numbers, so the counts are exact. Landing times are uniform over the year and drawn anew at
+each multiplier: m = 2 is not the landings of m = 1 with seven more. The same seed gives the same landings and
+manifests under every rule at one multiplier; nothing is paired across multipliers. Everything in item 1 stays
+fixed. The pads take any number of landers, as in E63; at high multipliers that is not physical and is said so.
+
+**3. The ladder and where it stops.** Rungs 1, 2, 4, 8, 16, 32, 64, 128, 256, run in rising order. No rung is run
+above the first one at which both the marketplace's cell and random allocation's cell are marked "cannot keep up"
+(item 6). 256 is the ceiling whatever happens: by the stored rows a job takes 2.9 to 3.4 vehicle-hours and the four
+rovers have at most 4 x 8,760 x 0.85 x 0.70 = 20,800 workable hours, which is the jobs of m = 170 to 200; operators,
+charging and team lifts bring it lower. A rung is run only if, by the timing probe of item 10 (rungs between the
+probed ones by interpolation), its 30 seeds of the marketplace and of random allocation fit in six chunks of nine
+minutes; the description rules are left out at a rung before those two are. If the ladder ends this way the report
+says it ended on time and not on saturation.
+
+**4. The rules.** As in E63 (section 14 items 1 and 2): the marketplace with its own night check on, random
+allocation, in-house fleets. Beside them as descriptions: the marketplace with its night check off (E63b's rule),
+and pooled greedy, the one simple rule that was run in both scenarios. Team lifts as in section 14 item 2.
+
+**5. What is reported, per multiplier and rule, seeds 1 to 30.** Mean delay of urgent cargo, censored (section 14
+item 3), the uncensored mean beside it; share within 24 h; utilisation; urgent items a seed and those not delivered;
+delivered share; backlog in kilogram-days, its slope over the last nine months and the slope as a share of the mass
+landed a day; set-aside share; night strandings; jobs; kilometres; failed landings and lost cargo. Pairs by seed:
+the marketplace minus each other rule, mean and 95 % interval (90 % beside it), percentile bootstrap over seeds,
+20,000 resamples, seed 20261207. No correction is made for the number of rungs; the second clause of item 7 is the
+guard against one chance interval.
+
+**6. "Cannot keep up".** A cell is marked when the 95 % interval of its mean backlog slope lies wholly above zero
+(H21's rule) and the mean slope is at least 1 % of the mass landed a day. The second clause is there because with
+eighteen cells in the reading alone one interval in twenty lies above zero by chance, and because at high multipliers a slope of a few
+kilograms a day can be told from zero without meaning anything. A pair is read only at rungs where neither of its
+two cells is marked. In-house fleets are marked at multiplier 1 by the stored rows of E63 (slope 16 % of the landing
+rate, 83 % delivered): the in-house pair has no rung that is read, and that is known now.
+
+**7. The reading.** The crossover multiplier is the smallest m at which the marketplace minus random allocation is
+below zero with its 95 % interval excluding zero and stays so at every larger rung that is read. Then are reported:
+that multiplier, the utilisation of both rules there with intervals, the difference at each rung above it, and
+whether each of those is below the one before ("the advantage keeps growing", a description). If there is no such
+multiplier among the rungs read: "the marketplace never beat random allocation on this base at any load it could
+carry." If the ladder ended on time before saturation: "no crossover up to m = ..., the fleet not yet saturated; not
+settled." If one of the two rules is marked at a lower rung than the other, that is reported as its own result (the
+load each rule carries) and not as a difference in delay. The same is reported the other way round: the rungs at
+which random allocation is ahead with an interval that excludes zero. With rungs a factor of two apart the
+crossover is located to a factor of two. Every outcome named here is a result.
+
+**8. No hypothesis; a forecast, written before any run.** E70 is a description. What BACKEND expects, so that it can
+be held against the result: (a) at multipliers 2 to 8 random allocation stays ahead or equal; (b) a crossover exists
+below saturation, because random allocation ignores priority (Kingman 1962; Cobham 1954); (c) it lies between
+m = 16 and m = 128, and more likely at a utilisation above 10 % than below, from rough arithmetic on stored rows
+(landings are 1,250/m hours apart, a heavy landing's cargo takes the four rovers some eight hours, so queues from
+different landings meet only from m of about 64; the cargo that lands during a night queues earlier, from m of about
+16); confidence is low because the cause of the hours lost at multiplier 1 is not known; (d) the marketplace
+without its night check differs from the full marketplace by less than half an hour at every rung read, with more
+strandings; (e) in-house fleets are marked at every rung.
+
+**9. Limits known in advance.** One pack, one fleet, one year that starts empty. Urgent items a seed by rung: about
+13, 25, 50, 100, 200, 400, 800, 1,600 and 3,200; at multiplier 1 the interval of the difference is 3.4 h wide, and it
+narrows more slowly than one over the square root of m, because items arrive by the landing. The landing-outcome
+stream differs between rules on a seed: at multiplier 1 the two rules share their landing outcomes on 22 of 30
+seeds, and with 4m landings that can fail the number falls to about 16, 9 and 2 or 3 seeds at m = 2, 4 and 8. The pairing
+on seeds with the same landing outcomes is therefore given only where at least ten seeds remain. At every rung a
+second arm is run for the marketplace and random allocation in which no landing fails (every lander class exempt,
+the switch of section 13 item 9 set in the scenario data): there the cargo on the surface is the same under both
+rules on every seed (whether a landing comes down off its pad can still differ). Both are descriptions; the reading
+of item 7 uses the pack as it is. Utilisation counts nights and other duties in its denominator, so a fleet is
+saturated far below 100 %.
+
+**10. Order of work.** First a timing probe that shows no result: seed 1 of the marketplace and of random allocation
+at m = 16, 64 and 256, each stopped at 300 s, printing seconds, peak memory and the number of jobs only; its rows
+are not kept. Then a pin: the E70 tool at multiplier 1 gives E63's stored rows for the marketplace, random
+allocation and in-house fleets on all 30 seeds (delay, delivered mass, kilometres, utilisation equal); if not, the
+work stops and is reported. Then the ladder.
