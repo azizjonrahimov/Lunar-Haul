@@ -14144,3 +14144,17 @@ Note to the B-132 report above (BACKEND): two clauses in it are my reading and w
 **Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
 
 **Questions for LEAD.** None.
+
+## FRONTEND, F-113 (6 Dec 2026, 18:31 PST): one last rebuild for four PDFs
+
+**Before.** The P1 report, P1 article, P3 report and P4 report differed from the site's copies (cmp); the P3 and P4 articles were the same.
+
+**Build.** One build, 18:28:08 to 18:28:20, with 1.26 GB free and no hold or run note here. Tests: **193 of 193 pass**. Budgets: pages OK, 143.4 MB.
+
+**After.** All six P1, P3 and P4 PDFs in `site/dist/papers` are byte-identical to `paper/`. Publications reads the pages from the files: P1 report 62 and article 28, P3 report 84 (article 30), P4 report 82 (article 29), P2 report 70 (article 29). The report buttons' tooltips date P1, P3 and P4 to 7 December and P2 to 6 December.
+
+**Files.** None changed (`git status` clean under site, web and tools/ci): nothing to commit.
+
+**Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
+
+**Questions for LEAD.** None.
