@@ -786,8 +786,114 @@ def check_r() -> List[Dict]:
     return rows
 
 
+# ------------------------------------------------------------------------------------------------ U: E66
+def check_u() -> List[Dict]:
+    """E66 (PREREG7 section 23), custody messages in LRIP, a replay and a description; rows of P1 and P3, the papers
+    that carry E54. The messages are defined for the replay only and are in no schema."""
+    _tools("atc")
+    import run_e66 as E6
+    from .atc import p5 as P5, regimes as G
+    from .atc.lrip import codec as C
+    from .engine import Simulation
+    rows, src, reg = [], "tools/atc/run_e66.py", f"{PRE} section 23"
+    both = ("P1", "P3")
+    # U1: the noting subclass against the engine's own run, and pin 2 on its notes
+    t0 = time.time()
+    sc = P5.build("3eq", k=2.806, team_lift_share=0.10).with_(plume={"keepout_km": 1.0, "standdown_h": 0.75, "shelter": "auto"},
+                                                             horizon_h=24.0 * 20)
+    sc = sc.with_(p5=dict(sc.p5, dispatch_fixpoint=True, roads={"mode": "atc", "single_share": 0.15, "bay_km": 1.0,
+                                                                "log_reservations": True}))
+    runs = []
+    for cls in (Simulation, E6.NoteSim):
+        s = cls(sc, G.mechanism("C_AUCTION"), seed=1, mech_kwargs={"loss": 0.10, "start_year": 2028})
+        runs.append((s, _quiet(s.run)))
+    (_, a), (ns, b) = runs
+    bad = [k for k in sorted(set(a) | set(b)) if not _same(a.get(k), b.get(k))]
+    rows.append(R("U1", "the noting subclass changes nothing", "A run with the subclass that notes each job's items and "
+                  "segments gives the engine's own run", 0.0, float(len(bad) + int(len(a) < 40)), 0.0, "values differing",
+                  f"the scenario of E50 and E54 (three equal owners, the auction, loss 0.10, the road rules), 20 days, "
+                  f"seed 1: {len(a)} values of the run's summary, exact; {len(ns.e66_jobs)} jobs noted of "
+                  f"{ns.metrics.jobs} started. The runner holds every one of its 30 seeds to E54's stored cells in "
+                  "the same way (its first pin)" + (f"; differing: {bad[:5]}" if bad else ""), src,
+                  f"{reg} items 3 and 4 (the first pin); exact", both, technique="recomputation", t0=t0))
+    t0 = time.time()
+    try:
+        H = E6.handoffs({"jobs": ns.e66_jobs, "pads": sorted(ns.roads.pads), "nights": []}, 0.0, 24.0 * 20)
+        wrong, why = sum(h["bad"] for h in H), ""
+    except SystemExit as e:
+        H, wrong, why = [], 1, f"; stopped: {e}"
+    pods = [h for h in H if h["kind"] == "pod"]
+    early = sum(1 for j in ns.e66_jobs for v in j["vehicles"]
+                if (E6._pick_times(j["segs"][v])[0] or j["t"]) < j["t"])
+    rows.append(R("U1", "one pick-up before each delivery", "Every delivered item of that run has exactly one pick-up, "
+                  "before its delivery, at its origin, by the vehicle that delivers it", 0.0,
+                  float(wrong + early + int(len(pods) != len({h['item'] for h in pods})) + int(len(pods) < 20)), 0.0,
+                  "items", f"the same run: {len(pods)} deliveries, each with its pick-up read from the vehicle's "
+                  "segments (the load on board at the origin); no pick-up is before the award" + why, src,
+                  f"{reg} item 4 (the second pin); exact count", both, technique="trace inspection", t0=t0))
+    # U2: the sizes
+    t0 = time.time()
+    ov = sorted({v["signed"] - v["payload"] for v in C.size_table().values()})
+    bits = 16 + 24 + 16 + 16 + 3 + 4 + 4 + 12 + 16 + 32 + 4 + 5
+    rows.append(R("U2", "size of a custody receipt", "The receipt on the air against its fields and the protocol's "
+                  "overhead for a signed message", bits / 8.0 + ov[0], float(E6.SIZE["receipt"]), 0.0, "B",
+                  f"{bits} bits of fields (section 23, item 2) = {bits // 8} B; the codec's signed size less payload is "
+                  f"{ov} B for every message type; the message is in no schema", src, f"{reg} item 2; exact", both, t0=t0))
+    rows.append(R("U2", "size of a proof of delivery", "The proof of delivery against the receipt plus a second signature",
+                  bits / 8.0 + ov[0] + 64.0, float(E6.SIZE["pod"]), 0.0, "B",
+                  "the same fields, signed by the receiver and countersigned by the vehicle (64 B)", src,
+                  f"{reg} item 2; exact", both, t0=t0))
+    # U3: the Earth leg on a link that is always up, against the arithmetic of a daily bundle
+    t0 = time.time()
+    td = np.array([100.0, 40000.0, 86400.0 + 50.0, 2.5 * 86400.0])
+    M = [{"kind": "pod"}] * len(td)
+    E = E6.earth_leg(np.ones(5 * 1440, bool), M, td, 1, 0.0, E6.TRANSPORTS[1], 60.0)
+    lat = 0.010
+    gap = float(np.max(np.abs(E[("own", "14d")] - (td + lat))))
+    want = np.ceil(td / 86400.0) * 86400.0 + lat
+    rows.append(R("U3", "an own bundle leaves at once", "With the Earth link up and no loss a bundle of its own reaches "
+                  "Earth one hop after the message reaches the base", 0.0, gap, 1e-6, "s",
+                  f"four messages at the base at {[float(x) for x in td]} s through lunarsim.atc.dtn.simulate, hop "
+                  f"latency {lat} s", src, "closed form (creation plus one hop); 1e-6 s", both, t0=t0))
+    rows.append(R("U3", "the ledger waits for the day mark", "The same messages with the daily ledger reach Earth one "
+                  "hop after the next 24 h mark", 0.0, float(np.max(np.abs(E[("ledger", "14d")] - want))), 1e-6, "s",
+                  f"expected {[float(x) for x in want]} s", src, "closed form (the next multiple of 86,400 s plus one "
+                  "hop); 1e-6 s", both, t0=t0))
+    # U4: the stored table against itself and against E54's stored rows
+    t0 = time.time()
+    d = _load("results", "E66_custody.json")
+    e54 = _load("results", "E54_dtn.json")
+    c, ld = d["counts"], d["load"]
+    by = c["messages_receipt"]["mean"] * 103 + c["messages_pod"]["mean"] * 167
+    rows.append(R("U4", "bytes a month from the counts", "The stored bytes of custody messages a seed against the "
+                  "stored counts of messages times their sizes", by, ld["bytes_item_messages"]["mean"], 1e-9, "B",
+                  f"results/E66_custody.json: {c['messages_receipt']['mean']:.2f} receipts of 103 B and "
+                  f"{c['messages_pod']['mean']:.2f} proofs of 167 B a seed, {len(d['seeds'])} seeds", src,
+                  "identity; 1e-9 relative", both, mode="rel", technique="recomputation", t0=t0))
+    diff, n = [], 0
+    for cell in d["cells"]:
+        row = next(r for r in e54["rows"] if r["protocol"] == cell["transport"] and r["loss"] == cell["loss"])
+        got = cell["e54_same_cell"]["task_state"]["delay_mean_s"]["mean"]
+        n += 1
+        if round(got, 3) != row["task_state_delay_mean_s"]:
+            diff.append(f"{cell['transport']}@{cell['loss']}")
+        s = cell["site"]["all"]
+        if abs(s["share_delivered"]["mean"] + s["share_lost"]["mean"] + s["share_censored"]["mean"] - 1.0) > 1e-9:
+            diff.append(f"shares {cell['transport']}@{cell['loss']}")
+    ok_pins = d["pins"]["pin1_seeds_equal_to_e54_stored_cells"] == d["pins"]["pin2_seeds_passed"] == len(d["seeds"]) == 30
+    rows.append(R("U4", "E54's record beside it is E54's", "The delay of E54's task-state report that the table prints "
+                  "beside the proof of delivery against E54's own results file, and the shares of each cell",
+                  0.0, float(len(diff) + int(not ok_pins) + int(n != 9)), 0.0, "entries differing",
+                  f"{n} cells of transport and loss: results/E66_custody.json against results/E54_dtn.json (three "
+                  "decimals), delivered + lost + censored = 1 in each cell, both pins passed on all 30 seeds"
+                  + (f"; differing: {diff[:5]}" if diff else ""), src, f"{reg} items 4 and 5; exact", both,
+                  technique="recomputation", t0=t0))
+    return rows
+
+
 def run_phase7_checks() -> List[Dict]:
-    return check_j() + check_d() + check_s() + check_t() + check_c() + check_m() + check_n() + check_r()
+    return (check_j() + check_d() + check_s() + check_t() + check_c() + check_m() + check_n() + check_r()
+            + check_u())
 
 
 if __name__ == "__main__":
