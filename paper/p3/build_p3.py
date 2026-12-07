@@ -2958,6 +2958,71 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
 # ---------------------------------------------------------------------------------------------------------
 # values
 # ---------------------------------------------------------------------------------------------------------
+def values_e66(V, check):
+    """Section 5.12 (B-132): signed custody messages in the protocol, replayed on E54's month (E66; a description registered
+    in paper/atc/PREREG7.md section 23 before any run, with a forecast and no hypothesis). results/E66_custody.json.
+    One paragraph, at E54's headline loss of 0.25; every direction in it has a check here."""
+    p = os.path.join(ROOT, "results", "E66_custody.json")
+    if not os.path.exists(p):
+        raise SystemExit("results/E66_custody.json is missing: the paragraph on E66 quotes it")
+    d = json.load(open(p, encoding="utf-8"))
+    L = 0.25
+
+    def cell(tr):
+        return next(c for c in d["cells"] if c["transport"] == tr and abs(c["loss"] - L) < 1e-9)
+
+    def sec(x, nd=1, sign=False):
+        return f"{num(x, nd, sign)}{NB}s"
+
+    def iv(b, nd=1):
+        return f"[{num(b['ci'][0], nd)}, {num(b['ci'][1], nd)}]"
+
+    def pct(x, nd=1):
+        return f"{num(100 * x, nd)}{PCT}"
+
+    f, m, pins, losses = d["forecast_item7"], d["messages"], d["pins"], d["losses"]
+    dc, fa, fc = f["d_by_cell"], f["a_nothing_sooner_at_the_site"], f["c_nothing_sooner_on_earth"]
+    check(d["status"].startswith("a description") and len(d["seeds"]) == 30 and losses == [0.1, 0.25, 0.4],
+          "E66 is a description on 30 seeds at E54's three losses")
+    check(pins["pin1_seeds_equal_to_e54_stored_cells"] == pins["pin2_seeds_passed"] == len(d["seeds"]),
+          "E66's two pins pass on every seed: its recorded month is E54's, and every delivered item has one pick-up before it")
+    check((m["CUSTODY_RECEIPT_bytes"], m["PROOF_OF_DELIVERY_bytes"]) == (103, 167), "E66: a receipt is 103 B and a proof of delivery 167 B")
+    check(all(dc[f"sf_ll@{l}"]["d_holds"] for l in losses),
+          "E66: with store-and-forward and the lost-link rule the forecast holds at every loss (the proof of delivery as fast as the task-state report, the ledger as fast as a bundle of its own)")
+    check(not any(v["proof_of_delivery_sooner_than_task_state"] for v in dc.values()),
+          "E66: in no cell does a proof of delivery reach the base sooner than the task-state report")
+    check(all(fa[f"sf@{l}"]["difference_life_1h_s"]["ci"][0] > 0 and not dc[f"sf@{l}"]["a_holds"] for l in losses),
+          "E66: without the lost-link rule the proof of delivery is later than the task-state report at every loss")
+    share = f["b_share_of_handoffs_between_different_owners"]
+    check(f["b_holds"] is False and 0.6 < share["ci"][0] and share["ci"][1] < 0.7, "E66: about two of three hand-offs are between different owners")
+    check(all(not dc[f"drop_retry@{l}"]["c_holds"] and dc[f"drop_retry@{l}"]["a_holds"] for l in losses),
+          "E66: under drop-and-retry the bundle of its own is more than an hour ahead of the ledger where both arrive")
+    ll, sf, dr = cell("sf_ll"), cell("sf"), cell("drop_retry")
+    c, ld = d["counts"], d["load"]
+    dll = ll["proof_of_delivery_against_e54_task_state"]["delay_mean_s_difference"]
+    dsf = sf["proof_of_delivery_against_e54_task_state"]["delay_mean_s_difference_life_1h"]
+    led = fc[f"sf_ll@{L}"]["ledger_minus_own_median_s_outside_blackout"]["mean"]
+    check(abs(led) < 60.0, "E66: with the lost-link rule the ledger and a bundle of its own reach Earth within one step of each other at the median")
+    check(abs(ld["item_over_e54_task"]["mean"] - ld["bytes_item_messages"]["mean"] / ld["e54_task_message_bytes"]["mean"]) < 0.01,
+          "E66: the ratio to E54's task messages is the ratio of the two byte counts")
+    V["P3-E66-SENTENCES"] = (
+        f"One more replay on the same month asks what a signed receipt at each hand-off of cargo would add (E66; a description "
+        f"registered before its runs, with no hypothesis [127]; <code>results/E66_custody.json</code>). A custody receipt of "
+        f"{m['CUSTODY_RECEIPT_bytes']}{NB}B when a vehicle takes an item and a proof of delivery of {m['PROOF_OF_DELIVERY_bytes']}{NB}B "
+        f"when it hands it over come to {num(c['messages']['mean'], 1)} messages a seed and "
+        f"{num(ld['bytes_item_messages']['mean'] / 1000.0, 1)}{NB}kB a month for the whole fleet, {num(ld['item_over_e54_task']['mean'], 1)} "
+        f"times the bytes of the award, grant and task-state messages. At a per-hop loss of {num(L, 2)}, with store-and-forward and the "
+        f"lost-link rule, the proof of delivery reaches the base in {sec(ll['site']['pod']['delay_mean_s']['mean'])} and the task-state "
+        f"report that the protocol already sends in {sec(ll['e54_same_cell']['task_state']['delay_mean_s']['mean'])} (difference "
+        f"{sec(dll['mean'], 1, sign=True)} {iv(dll)}), and the daily ledger reaches Earth with the delivery at the same moment as a bundle "
+        f"of its own would (median difference {sec(led)}): on transport a receipt settles nothing sooner, and what it adds is content, the "
+        f"receiver's signature and the item's identity, which the replay does not value. The one number left open beforehand goes the "
+        f"other way: the item's owner and the owner of the vehicle that carries it differ in {pct(share['mean'])} of hand-offs, so a "
+        f"receipt would mark a change of responsibility in two of three. And under store-and-forward the proof of delivery takes the same "
+        f"time as the task-state report only with the lost-link rule: without it the proof is {sec(dsf['mean'], 0)} {iv(dsf, 0)} later at the same lifetime, in "
+        f"no cell sooner (a proof is sent for each item at its hand-over, the report once for each vehicle at the end of its job).")
+
+
 def values_e65(V, check):
     """Section 5.15, On NASA's numbers (B-141): the safe-return rule on the Moon Base scenarios (E65, hypothesis H22; registered in
     paper/atc/PREREG7.md sections 21 and 22 before any run). results/E65_safe_return.json, with
@@ -4759,6 +4824,7 @@ def values(r: R, allow_pending: bool):
 
     values_mb(V, check)                      # Section 5.15, On NASA's numbers (E63, E64, E63b); its row of Table 18 is added in table_pta
     values_e65(V, check)                     # Section 5.15: the safe-return rule on the same scenarios (E65, H22)
+    values_e66(V, check)                     # Section 5.12: custody messages replayed on E54's month (E66, a description)
     T6 = values_p6(r, V, fill, check, fill_await, landed)
     V["P3-REFERENCES"] = references()
     T = {"vehicles": table_vehicles(r, in_fleet)}

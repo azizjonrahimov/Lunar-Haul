@@ -482,3 +482,11 @@ E40's H4 rows; no guard metric worsens at 30 or 60 %; without the fixed point bu
 - Word limits: abstract "above the base's horizon" -> "in view"; conclusion "several owners' vehicles" -> "owners'
   vehicles".
 - 3.10: the evaluation seeds were also used by the two reruns of the first evaluation.
+
+## Section 5.9, custody messages replayed (E66; B-132, 6 December 2026)
+
+| Placeholder | Source | Checks |
+|---|---|---|
+| P1-E66-SENTENCES | `results/E66_custody.json`: `status`, `seeds`, `losses`, `pins`, `messages`, `counts` (`messages`, `messages_pod`), `load` (`bytes_item_messages`, `e54_task_message_bytes`, `item_over_e54_task`), `forecast_item7` (`a_nothing_sooner_at_the_site`, `b_share_of_handoffs_between_different_owners`, `b_holds`, `c_nothing_sooner_on_earth`, `d_by_cell`), and the cells at a loss of 0.25 (`site.pod.delay_mean_s`, `e54_same_cell.task_state`, `proof_of_delivery_against_e54_task_state`, `earth.own_14d.share_arrived`, `earth_pairs.14d.ledger_minus_own_median_s`) | a description on 30 seeds; both pins on every seed; the two sizes; with the lost-link rule the forecast holds at every loss; in no cell is a proof of delivery sooner than the task-state report; without the rule it is later at every loss; most hand-offs are between different owners; under drop-and-retry the own bundle is more than an hour ahead where both arrive; the ledger and the own bundle within one step at the median; the byte ratio |
+
+E66 is a description (PREREG7 section 23): no hypothesis, no verdict. The paragraph says where the registered forecast (section 23, item 7) held, where it did not, and how the one number left open came out.

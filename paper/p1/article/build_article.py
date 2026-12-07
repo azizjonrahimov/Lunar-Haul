@@ -309,6 +309,20 @@ def article_values(r, V):
     A["P1A-E54-RES-ALL"] = num(round(e54["reservations_per_seed"] * len(e54["seeds"])))
     A["P1A-E54-UNCONFIRMED-H"] = h_(r25["sf"]["stuck_hours"], 0)
     A["P1A-E54-DRIVE-LINKED"] = sh(e54["link_shares"]["linked_share_driving_time"])
+    # signed custody receipts replayed on the same month (a description registered before its runs; B-132)
+    cu = jl("E66_custody.json")
+    cdc = cu["forecast_item7"]["d_by_cell"]
+    check(cu["status"].startswith("a description") and len(cu["seeds"]) == len(e54["seeds"])
+          and cu["pins"]["pin1_seeds_equal_to_e54_stored_cells"] == cu["pins"]["pin2_seeds_passed"] == len(cu["seeds"]),
+          "the custody replay is a description on the lost-link replay's seeds, held to its stored month on every seed")
+    check(not any(v["proof_of_delivery_sooner_than_task_state"] for v in cdc.values()),
+          "in no cell of the custody replay does a proof of delivery reach the base sooner than the end-of-job report")
+    check(all(cdc[f"sf_ll@{l}"]["a_holds"] for l in cu["losses"]),
+          "with the lost-link rule a proof of delivery takes the same time as the end-of-job report at every loss")
+    cll = next(c for c in cu["cells"] if c["transport"] == "sf_ll" and abs(c["loss"] - 0.25) < 1e-9)
+    A["P1A-CUST-KB"] = f"{num(cu['load']['bytes_item_messages']['mean'] / 1000.0, 1)}{NB}kB"
+    A["P1A-CUST-POD-S"] = B.secs(cll["site"]["pod"]["delay_mean_s"]["mean"], 1)
+    A["P1A-CUST-TS-S"] = B.secs(cll["e54_same_cell"]["task_state"]["delay_mean_s"]["mean"], 1)
 
     # ---- the re-run on NASA's Moon Base numbers (E63; reported in the companion paper P3, quoted here in one paragraph)
     e63 = jl("E63_moon_base.json")

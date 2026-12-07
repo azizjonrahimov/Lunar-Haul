@@ -708,3 +708,24 @@ implied by E54's stored rows, and for the Earth leg it is the arithmetic of a da
 once. The one number that is open today, the share of hand-offs between different owners, is a property of the
 auction and not of the messages. NASA's "95% (TBR)" delivery (SRD 3.0530) could serve as a bar, but under store and
 forward with a 14-day lifetime the stored rows already put delivery above it.
+
+## 24. After the E66 results (6 December 2026): the reading, and one sentence of section 23 that the runs do not bear out
+E66 was run as section 23 has it, 30 seeds, both pins passing on each; it is a description and has no verdict. Read
+against the forecast of item 7, cell by cell (three transports at three losses):
+- (a) "nothing sooner at the site" holds in six of nine cells: under drop and retry and under store and forward with
+  the lost-link rule the proof of delivery and the task-state report reach the base in the same time within the
+  interval (3.3 s against 3.4 s with the rule at a loss of 0.25). Under store and forward without the rule the proof
+  is LATER, by 108 s [94, 123] at the same lifetime of one hour. In no cell is it sooner.
+- (b) "nobody to settle with" does not hold: the item's owner and the carrier's owner differ in 66.9 % [66.3, 67.6]
+  of hand-offs, which is what three equal owners give by chance.
+- (c) "nothing sooner on Earth" holds in the six store-and-forward cells and not under drop and retry, where the few
+  bundles of their own that arrive (6.0 %) are 10.3 h ahead of the daily ledger at the median.
+- (d) the existing record already does the job: in the three cells of the transport as designed. The price of a
+  receipt at every hand-off is 67.9 kB a month for the fleet.
+One sentence of section 23 was not exact and is corrected here, not there: item 7 (a) said a proof of delivery
+"leaves the same vehicle at the same moment over the same plan as the TASK_STATE". A proof is sent for each item at
+its hand-over (251.6 a seed); the report is sent once for each vehicle at the end of its job (200.7 a seed). Which
+jobs make the difference of 108 s was not traced. Two readings in BACKEND's report are its own and were not traced
+message by message (why proofs are lost more often than receipts under drop and retry; that 66.9 % is chance), and
+the papers print the numbers without those readings. One field of the results file was added after the runs and is
+labelled so (`proof_of_delivery_sooner_than_task_state`).
