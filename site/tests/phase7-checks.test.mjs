@@ -15,7 +15,7 @@ const has = existsSync(R('results/vv_phase7.json'));
 test('Phase 7 checks: every row reads, in its own groups, and the summary agrees', { skip: !has && 'vv_phase7 missing' }, () => {
   const D = J('results/vv_phase7.json'), doc = read(D, COMPONENTS_7);
   assert.ok(doc.ok, doc.error);
-  assert.deepEqual(doc.groups.map(g => g.id), ['J', 'D', 'S', 'T', 'C', 'M', 'N', 'R']);
+  assert.deepEqual(doc.groups.map(g => g.id), ['J', 'D', 'S', 'T', 'C', 'M', 'N', 'R', 'U']);
   assert.ok(!doc.groups.some(g => /^Other/.test(g.label)), 'a row whose letter has no group');
   assert.equal(doc.totals.errors, 0);
   assert.equal(doc.mismatch, '');

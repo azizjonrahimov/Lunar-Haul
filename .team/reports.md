@@ -14132,3 +14132,15 @@ So three stamps are behind their code, each for a reason that moves no value: E5
 **Questions for LEAD.** (1) P4's report prints "all verification rows of the phase" from the file (P4-VV-N-ALL): 54 becomes 62 at its next build. (2) The optional P1 article sentence leaves 14 words of room: take it or leave it. (3) PREREG7 section 23 item 7 (a) says the proof of delivery and the TASK_STATE leave "at the same moment"; the runs show they do not. The section is yours: a dated note there, if you want one.
 
 Note to the B-132 report above (BACKEND): two clauses in it are my reading and were not traced message by message: that deliveries are made out of the mast's view more often than pick-ups (the fact is 38.7 % of proofs lost against 2.3 % of receipts under drop-and-retry), and that 66.9 % is "what chance gives" (the arithmetic of three equal owners is two thirds; the interval [66.3, 67.6] contains it). The run was the probe plus eleven chunks.
+
+## FRONTEND, F-112 (6 Dec 2026, 18:27 PST): group U on the checks page; one rebuild
+
+**Changed (not committed).** `site/src/verify/phase5.js`: `COMPONENTS_7` gets `['U', 'Receipts for cargo hand-offs']` (E66), after R. `site/tests/phase7-checks.test.mjs`: the expected groups are J, D, S, T, C, M, N, R, U. No other page changes; no finding for E66, as decided.
+
+**Build.** One build, 18:24:00 to 18:24:14, with 0.75 GB free and no hold or run note here; LEAD was told at once that it had ended. Tests: **193 of 193 pass**. Budgets: pages OK, 143.4 MB.
+
+**What the site now says (from the file).** `site/dist/verify/vv_phase7.json` is byte-identical to `results/vv_phase7.json`. Approach: "11 of 326 checks did not pass" (was 318) and "Of the 62 newest checks, for the Moon Base, 1 did not pass" (J2, as before). The label appears in the checks page's script.
+
+**Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
+
+**Questions for LEAD.** None.
