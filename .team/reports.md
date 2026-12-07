@@ -14076,3 +14076,19 @@ So three stamps are behind their code, each for a reason that moves no value: E5
 **FRONTEND.** Nothing. The learned-bid card reads results/ATC_learned_eval_fixpoint.json; if it prints the held-out agreement, the figures are now 0.8840, 0.8633 and 0.7072.
 
 **Questions for LEAD.** (1) The P3 report patch for the four places of point 5: yes or no. (2) E54_ledger's ledger_code: renew it with a two-minute replay (no engine), or leave it with this note. (3) The four Moon Base tables with the earlier run_e63.py hash: rebuild them from the stored runs, or leave them.
+
+## B-142 DONE 17:00 (6 Dec) | the P3 report patch on the lost-link return, ledger_code renewed, four Moon Base tables rebuilt
+
+**Diffs, one line each.**
+1. `.team/patches/b142_p3.patch` (applies to HEAD with `git apply --check`; 3 files, 64 lines in, 4 out): paper/p3/build_p3.py gets a composing function e54_engine with ten checks on results/E54_lost_link_engine.json, the control-run sentences after "(Table 15)" in Section 5.12, one clause in the E54 design sentence, a new key P3-E54-ENGINE-LIMIT and a split row in Table 18 (the return driven in the engine: "Tested"; the caution-speed crossing stays "Not yet tested"); paper/p3/part5_back.html gets that key in the Limitations paragraph and a changed future-work clause; paper/p3/PLACEHOLDERS.md documents the key. On the scratch copy the report builds with 228 values, 225 placeholders used, 0 pending, 0 awaited, and the P3 article is unchanged at 11,999 words with all checks passing. No PDF rendered.
+2. results/E54_ledger.json: one line, ledger_code cb193ab24722e912 to 314ff30806b9b3dc; the 18 rows equal the stored ones (replay of 163 s, peak 75 MB, no engine). The file has no date field. Committed by LEAD.
+3. results/E61_pad_siting.json, E62_closures.json, E63b_marketplace_ablations.json, E64_fleet_sizing.json: two leaves each, code.run_e63.py 4be63f16d68d to 1ae6600955a6 and made; 17,286 / 18,030 / 3,070 / 7,450 leaves compared, all others equal; rebuilt from the stored runs in 54 s, no engine run. Committed by LEAD with the site data regenerated (noted: a rebuilt table needs `site_data.py write` with it).
+4. E60's code.tool: not touched, as decided.
+
+**What the P3 report now says (values from the file).** Section 5.12: a control run after the results drove the return in the engine on the same 30 seeds; under the rule as stated no vehicle turned back in any seed and the delay per delivery differed by +0.22 h [-0.03, 0.68]; with every gap of the replay turning the vehicle back and one authorised retry, 61.6 [58.3, 65.3] returns a seed (the replay counts 87.3), delay from 17.7 h to 21.2 h (+3.47 h [2.16, 4.96]), 35.2 [33.7, 36.8] vehicle-hours a seed in returns, 89 % of the cut jobs on the leg from the construction site to the oxygen plant; then the two limits the file's own note states (only road waits are placed on a route; direct view of the mast only, so the second cost is an upper bound).
+
+**How to test.** `git apply --check .team/patches/b142_p3.patch`; after applying, `python paper/p3/build_p3.py --no-pdf` (0 pending, no broken check) and `python paper/p3/article/build_article.py --no-pdf --no-figures` (11,999 words, all checks passed).
+
+**FRONTEND.** Nothing.
+
+**Questions for LEAD.** None.

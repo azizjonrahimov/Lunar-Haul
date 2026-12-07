@@ -376,3 +376,11 @@ One paragraph of Section 5.15, computed by `values_e65` in `build_p3.py`. H22 is
 | P3-E65-REPAIR-H | `data/scenarios/MB-1.json` to `MB-3.json`, every `mttr_h` | one repair time in all classes |
 | P3-E65-OWN-OFF, P3-E65-OWN-ON, P3-E65-OWN-DH | `cells.{pack};nonight` and `;base` `seeds_with_a_stranding`; `results/E63b_marketplace_ablations.json` cell `marketplace_no_night` `minus_full_marketplace.urgent_delay_cens_h` | E65's arm is E63b's stored cell; the check removes most strandings and at least one in every phase; every interval of the delay includes zero and no difference exceeds 0.1 h |
 | P3-E65-REPAIR-COST | `pairs.with one repair time a vehicle.{pack}.urgent_delay_cens_h.ratio` | no stranding left in any phase with the allowance; the lower end of every interval is above 5 % |
+
+## The lost-link return driven in the engine (B-123's control run; B-142, 6 December 2026)
+
+| Placeholder | Source | Checks |
+|---|---|---|
+| P3-E54-ENGINE-LIMIT (7); the sentences after "(Table 15)" in P3-E54-RESULTS-SENTENCE (5.12); one clause in P3-E54-DESIGN-SENTENCE; TABLE:pta (a new row, "Tested") | `results/E54_lost_link_engine.json`: `seeds`, `parameters.t_hold_s`, `parameters.return_speed_factor`, `plain_arm_equals_e50_cache_all_seeds`, `arms.unplanned` (`window.returns`, `returns_per_seed_window`, `window.delay_mean_h.diff`), `arms.replay_retry` (`window.returns`, `window.delay_mean_h`, `window.return_h`, `where.top`), `e54_replay.returns_per_seed`, `note` | the plain arm equals the stored runs; E54's seeds, hold time and half speed; no return in any seed under the rule as stated and a delay interval that includes zero; a delay interval above zero under the replay's reading; fewer returns than the replay counted; most cut jobs on the leg from the construction site to the oxygen plant; the file's own note carries the two limits the text states |
+
+The control run was made after the results (4 December 2026, rerun at the stamped code on 6 December with every value equal). Before this patch the report said in four places that the return is not driven and listed it under "not yet tested"; the article of this paper and the companion paper already reported the run.

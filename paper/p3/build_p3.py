@@ -1753,6 +1753,53 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"as it now stands.")
     fill("P3-DTN-MODEL-SENTENCE", dtn_model, "E54 parameters")
 
+    def e54_engine(kind):
+        """The lost-link return driven inside the engine (results/E54_lost_link_engine.json, B-123; B-142): a control
+        run made after the results, on E54's seeds and month, under two readings of the rule. The article of this
+        paper and the companion paper report the same file with the same checks. kind: 'results' the sentences of
+        Section 5.12, 'limit' the clause of Section 7."""
+        p = os.path.join(ROOT, "results", "E54_lost_link_engine.json")
+        if not os.path.exists(p):
+            raise Pending("results/E54_lost_link_engine.json (B-123) has not landed")
+        d = json.load(open(p, encoding="utf-8"))
+        check(bool(d["plain_arm_equals_e50_cache_all_seeds"]), "the engine lost-link control: its plain arm equals the stored runs on every seed (5.12)")
+        check(d["seeds"] == r.p6("E54", "seeds"), "the engine lost-link control ran on E54's seeds (5.12)")
+        check(abs(_fin(d["parameters"]["t_hold_s"]) - _fin(r.p6("E54", "parameters", "t_hold_s"))) < 1e-9 and d["parameters"]["return_speed_factor"] == 0.5,
+              "the engine lost-link control uses the replay's hold time and retraces at half speed (5.12)")
+        un, rr = d["arms"]["unplanned"], d["arms"]["replay_retry"]
+        check(un["window"]["returns"]["mean"] == 0 and max(un["returns_per_seed_window"]) == 0,
+              "the engine lost-link control: under the rule as stated no vehicle turned back in the month in any seed (5.12)")
+        du, dr = un["window"]["delay_mean_h"]["diff"], rr["window"]["delay_mean_h"]
+        check(du["ci"][0] <= 0 <= du["ci"][1], "the engine lost-link control: under the rule as stated the change in delay includes zero (5.12)")
+        check(dr["diff"]["ci"][0] > 0, "the engine lost-link control: a return after every gap longer than the hold raises the delay per delivery (5.12)")
+        ret = _fin(r.p6("E54", "lost_link_returns_per_seed"))
+        check(abs(_fin(d["e54_replay"]["returns_per_seed"]) - ret) < 1e-9 and rr["window"]["returns"]["mean"] < ret,
+              "the engine lost-link control drives fewer returns than the replay counted (5.12)")
+        top = rr["where"]["top"][0]
+        check(top["job"].startswith("CONSTR>ISRU") and top["share"] > 0.8,
+              "the engine lost-link control: most of the cut jobs are trips from the construction site to the oxygen plant (5.12)")
+        check("only from a road wait at a site out of the mast's view" in d["note"] and "upper bound" in d["note"],
+              "the engine lost-link control's own note says why unplanned losses are rare in the engine and that the second reading is an upper bound (5.12, 7)")
+        if kind == "limit":
+            return (f"a control run made after the results drives it and finds no return in any seed under the rule as stated and "
+                    f"{unit(dr['diff']['mean'], 'h', 2, sign=True)} of delay per delivery when every gap the replay counts turns the vehicle back "
+                    f"(Section 5.12), but the engine places only road waits on a route, so that an unplanned loss of link can hardly arise in it")
+        return (f"A control run made after the results therefore drove the return inside the engine, on the same {cnt(len(d['seeds']))} seeds and the "
+                f"same month, under two readings of the rule (<code>results/E54_lost_link_engine.json</code>). Under the rule as Section 3.8 states "
+                f"it, in which only a loss of link that the vehicle had not filed in its plan sends it back, no vehicle turned back in the month in "
+                f"any seed, and the mean delay per delivery differed from the run without the rule by {unit(du['mean'], 'h', 2, sign=True)} "
+                f"{ci(du['ci'][0], du['ci'][1], 2)}, an interval that includes zero. Under the reading that follows the replay, in which every stretch "
+                f"out of the mast's view longer than {unit(_fin(d['parameters']['t_hold_s']) / 60.0, 'min', 0)} sends the vehicle back, with one "
+                f"authorised retry, the engine drove {num(rr['window']['returns']['mean'], 1)} {ci(*rr['window']['returns']['ci'], 1)} returns a seed "
+                f"(the replay counts {num(ret, 1)}), the delay per delivery rose from {unit(dr['plain_mean'], 'h', 1)} to {unit(dr['mean'], 'h', 1)} "
+                f"({unit(dr['diff']['mean'], 'h', 2, sign=True)} {ci(dr['diff']['ci'][0], dr['diff']['ci'][1], 2)}) and "
+                f"{num(rr['window']['return_h']['mean'], 1)} {ci(*rr['window']['return_h']['ci'], 1)} vehicle-hours a seed went to returns; "
+                f"{pc(top['share'], 0)} of the cut jobs are trips from the construction site to the oxygen plant. Two limits belong with these "
+                f"numbers. The zero of the first reading is partly a property of the engine, which places only the waits of the road layer on a "
+                f"route, not breakdowns, charging or the night, so that an unplanned loss of link is rare by construction. And the engine counts "
+                f"only a direct view of the mast, while the replay also counts relays through other vehicles, so the cost under the second reading "
+                f"is an upper bound on the cost of the replay's rule. ")
+
     def e54_design():
         p = r.p6("E54", "parameters")
         losses = sorted({_fin(x["loss"]) for x in r.p6("E54", "rows")})
@@ -1784,7 +1831,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"for each vehicle of a job; {num(aj['team_jobs_per_seed'], 2)} jobs a seed are team jobs of two vehicles) and "
                 f"{num(r.p6('E54', 'reservations_per_seed'), 0)} single-lane reservations a seed. A message is lost when its lifetime ends undelivered inside "
                 f"the window, and censored, not lost, when it is undelivered at the window's end and its lifetime runs past that end. Two things are approximations: the return of a silent vehicle is "
-                f"applied to the contact plan and is not driven in the engine, and a returning vehicle is given a direct link to the base, which is optimistic "
+                f"applied to the contact plan and is not driven in the engine (a control run made after the results drives it; Section 5.12), and a returning vehicle is given a direct link to the base, which is optimistic "
                 f"when its last link went through another vehicle. E54 also counts the reservations whose holder has no path to the base "
                 f"{unit(p['grace_s'], 's', 0)} after the reservation's timeout: the base cannot confirm that the segment is clear, although in the replay every "
                 f"vehicle left on schedule. Under the rule as it now stands these are the segments marked unconfirmed. The run itself used the rule as first "
@@ -1865,6 +1912,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"count with the ladder in force was not recomputed, and the cost of crossing an unconfirmed segment at caution speed is not priced. The "
                 f"ladder sent a silent vehicle back along its path {num(ret, 1)} times a seed, about {num(ret / days, 1)} a day for the "
                 f"{words(len(r.fleet()))} vehicles; the replay does not drive those returns, each at half speed, and no delay figure contains them (Table 15). "
+                f"{e54_engine('results')}"
                 f"The values of this paragraph were corrected after a code review on 13 November 2026 (a bundle could be counted as delivered after its "
                 f"lifetime; the age of information had a floor of half a step; the return rule in the code was not the one stated in Section 3.8): "
                 f"before, the age of information with the rule was {dur(ol['aoi_mean_s'])} ({dur(ol['aoi_worst_vehicle_s'])} for the worst vehicle), the "
@@ -1872,6 +1920,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"with the rule, and the ladder made {num(sp['lost_link_returns_per_seed'], 1)} returns a seed. The award losses did not change, and under "
                 f"the earlier return rule, kept as a variant, the age of information is {dur(pre['aoi_mean_s'])}.")
     fill("P3-E54-RESULTS-SENTENCE", e54_results, "E54")
+    fill("P3-E54-ENGINE-LIMIT", lambda: e54_engine("limit"), "E54 lost-link return in the engine (B-123)")
 
     def e54_v02(kind="sentence"):
         """5.12 (task B-111, results/E54_dtn.json block `lrip_v02`): the E54 replay repeated at the packet sizes of protocol version 0.2 and
@@ -2633,7 +2682,10 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
              "Serialised sizes times assumed report rates on the traffic model of E53; the conformance vectors test the codec, not a radio", "Sections 3.8, 5.11"],
             ["Hops and reach to the base with 1.0&nbsp;m antennas for the small classes; the report rate tied to motion", N, "Not run; the traffic model gives every rover a 2.5&nbsp;m antenna", "Sections 5.2, 7"],
             ["Position error at eight times the fleet", T if x8 else N, "E50 at eight times the fleet: " + ("in the file" if x8 else "five seeds, not in this version"), "Section 5.8"],
-            ["The lost-link return and the caution-speed crossing of an unconfirmed segment driven inside the engine; ranging and terrain fixes on the lunar surface; a "
+            ["The lost-link return driven inside the engine", T,
+             "A control run made after the results, on E54's seeds: no return under the rule as stated; the cost when every gap of the replay turns the vehicle "
+             "back is an upper bound", "Sections 5.12, 7"],
+            ["The caution-speed crossing of an unconfirmed segment driven inside the engine; ranging and terrain fixes on the lunar surface; a "
              "hopper's navigation in flight", N, "Named as limitations", "Section 7"],
             ["More than three owners; misreports other than bid scaling; a vehicle with a valid key that lies about its position", N,
              "The last is tested in the companion paper [61]", "Section 7"],
