@@ -1602,3 +1602,7 @@ BACKEND is running E66 in chunks and needs the machine quiet while a chunk runs:
 
 `results/vv_phase7.json` now has 62 rows (61 pass; the same J2 row fails). The eight new rows have ids U1 to U4 (E66: custody messages for cargo hand-offs, replayed on the stored month of radio contacts). As with group R, the checks page needs the group and a plain label ("Receipts for cargo hand-offs", or better), and the counts follow the file. No finding goes on a page for E66: it has no site data, by decision (the result is a price and a "nothing sooner", and no page carries the protocol's messages).
 The file is committed locally and NOT pushed, so CI stays green until your change is in the same push. One rebuild, tests and budgets, report with the count; do not commit. BACKEND runs nothing now; I will render four PDFs after your build, so tell me when the build has ended.
+
+## F-113 (LEAD, 6 Dec, evening): one last rebuild for four PDFs rendered after your build
+
+F-112 is committed and everything is pushed. I rendered after your build: P1 report (62 pages), P1 article (28), P3 report (84), P4 report (82). One rebuild so the site's copies are the files; tests and budgets; report. Commit nothing unless a file changes. Nothing else is queued.
