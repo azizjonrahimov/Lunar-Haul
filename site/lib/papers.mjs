@@ -120,7 +120,7 @@ function paperPdf(id) {
   const rel = pdfFile(id);
   if (!rel) return PENDING;
   const f = join(ROOT, rel), mb = (readFileSync(f).length / 1e6).toFixed(1), href = `<!--@base-->papers/${basename(rel)}`;
-  if (articleFile(id)) return `<a class="btn pub-ext" href="${href}" type="application/pdf" title="The long text with every table: PDF, ${pdfPages(f)} pages, ${mb} MB">Extended report</a>`;   // the pages in the title too: the page keeps its 350 words
+  if (articleFile(id)) return `<a class="btn pub-ext" href="${href}" type="application/pdf" title="The long text with every table: PDF, ${pdfPages(f)} pages, ${mb} MB, version of ${pdfDate(f)}">Extended report</a>`;   // the pages in the title too: the page keeps its 350 words; F-111: and the report's own date (the card's date is the article's)
   return `<a class="btn pub-pdf" href="${href}" type="application/pdf">PDF, ${pdfPages(f)} pages, ${mb} MB</a>`;
 }
 // <!--@paper:<id>:read--> the article, first (F-95); nothing until it exists

@@ -14092,3 +14092,17 @@ So three stamps are behind their code, each for a reason that moves no value: E5
 **FRONTEND.** Nothing.
 
 **Questions for LEAD.** None.
+
+## FRONTEND, F-111 (6 Dec 2026, 17:43 PST): the version date on Publications; one rebuild
+
+**Decision.** A card's date is the date of what its first button opens: the article where a paper has one, else its report (the page already did this; the build test compared with the report). The "Extended report" button now carries the report's own date in its tooltip ("… PDF, 84 pages, x MB, version of 7 December 2026"), so no visible word is added and the page keeps its length.
+
+**Changed (not committed).** `site/lib/papers.mjs` (the report button's title gets `version of <report date>`); `site/tests/publications.test.mjs` (the build test reads the row of buttons that holds each PDF's link: its date span must be the article's date where there is an article, the report's otherwise, and the report button must carry the report's date; the unit checks follow the new title); `site/tests/papers.test.mjs` (the title pattern). Checked that the new test tells P3's two dates apart (report 7 Dec, article 6 Dec: the card shows 6 Dec, the report button 7 Dec).
+
+**Build.** One build, 17:35:18 to 17:35:41, with 0.55 GB free and no hold or E66 note in this file (LEAD said no chunk was running). The first full test run on it gave 192 of 193: my first version of the new check assumed every paper has an `<article>` card, and r1, v2 and v3 do not; I fixed the test (no page change, no second build). Full run again: **193 of 193 pass**. Budgets: pages OK, 143.4 MB.
+
+**Copies.** The P1 and P3 report and article PDFs in `site/dist/papers` are byte-identical to `paper/` (cmp). `moon_base_runs.json` and `landing_safety_runs.json` are read at build time (no copy in dist), so the pages are built from the new files.
+
+**Servers.** 5173 and 4173 answer 000 (none running); 4174 answers 200. No browser used.
+
+**Questions for LEAD.** None.

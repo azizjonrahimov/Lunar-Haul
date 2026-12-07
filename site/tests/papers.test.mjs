@@ -43,7 +43,7 @@ test('every paper PDF is a file of this checkout, linked as the site\'s own copy
     if (!rel) continue;
     assert.ok(existsSync(new URL(`../../${rel}`, import.meta.url)), rel);
     assert.ok(page.includes(`<!--@paper:${id}:pdf-->`), `${id}: no PDF button on the page`);
-    const m = /href="<!--@base-->papers\/([^"]+\.pdf)"[^>]*(?:>PDF, (\d+) pages, (\d+\.\d) MB<|PDF, (\d+) pages, (\d+\.\d) MB">Extended report<)/.exec(paperField(id, 'pdf'));
+    const m = /href="<!--@base-->papers\/([^"]+\.pdf)"[^>]*(?:>PDF, (\d+) pages, (\d+\.\d) MB<|PDF, (\d+) pages, (\d+\.\d) MB, version of \d{1,2} [A-Z][a-z]+ \d{4}">Extended report<)/.exec(paperField(id, 'pdf'));
     assert.ok(m, paperField(id, 'pdf')); assert.ok(rel.endsWith('/' + m[1])); assert.ok(+(m[2] || m[4]) > 0 && +(m[3] || m[5]) > 0, id);   // F-95: with an article, the pages and size are in the title
     assert.match(paperField(id, 'version'), /^version of \d{1,2} [A-Z][a-z]+ \d{4}$/);
     n++;

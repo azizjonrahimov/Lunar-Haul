@@ -39,7 +39,7 @@ test('paper 4: the article and its extended report, a citation; nothing says the
   assert.deepEqual(ARTICLE_ONLY, [], 'no paper is an article only now');
   assert.ok(PAPER_IDS.includes('p4'), 'the report is staged with the others');
   assert.equal(pdfFile('p4'), 'paper/p4/terrain_and_landing_ejecta_p4.pdf');
-  assert.match(paperField('p4', 'pdf'), /title="The long text with every table: PDF, \d+ pages, [\d.]+ MB">Extended report</);
+  assert.match(paperField('p4', 'pdf'), /title="The long text with every table: PDF, \d+ pages, [\d.]+ MB, version of \d{1,2} [A-Z][a-z]+ 20\d\d">Extended report</);
   assert.ok(c.indexOf('@paper:p4:read') < c.indexOf('@paper:p4:pdf'), 'the article comes first');
   assert.match(page, /<div class="pub-cite" popover id="cite-p4">[\s\S]*?<!--@paper:p4:bibtex-->/);
   assert.doesNotMatch(c, /\bsafe\b/i, 'a place behind a hill is never called safe');
@@ -100,7 +100,12 @@ test('the build: the PDFs are in dist/papers and the page links them with their 
     const name = rel.split('/').pop();
     assert.equal(statSync(join(DIST, 'papers', name)).size, statSync(join(ROOT, rel)).size, `${name} in dist is not this checkout's file`);
     assert.match(built, new RegExp(`href="[^"]*papers/${name}"`), name);
-    assert.ok(built.includes(`version of ${pdfDate(join(ROOT, rel))}`), `${id}: the version date`);
+    // F-111: the card's date is the date of what its first button opens: the article where there is one, else the report
+    // (the row of buttons that holds this PDF's link also holds the paper's date)
+    const first = articleFile(id) || rel, at = built.indexOf(`papers/${name}"`), row = built.slice(built.lastIndexOf('<p class="pub-actions">', at), built.indexOf('</p>', at));
+    assert.ok(row.startsWith('<p class="pub-actions">'), `${id}: no row of buttons around ${name}`);
+    assert.match(row, new RegExp(`<span class="pub-ver[^"]*">version of ${pdfDate(join(ROOT, first))}</span>`), `${id}: the card's date is not that of ${first}`);
+    if (articleFile(id)) assert.ok(row.includes(`MB, version of ${pdfDate(join(ROOT, rel))}">Extended report<`), `${id}: the report's button carries the report's own date`);
   }
   assert.doesNotMatch(built, /github\.com\/[^"\s]*\.pdf/);
 });
@@ -116,7 +121,7 @@ test('the article first, the extended report second; a paper without an article 
     if (!a) { assert.equal(read, '', id); assert.equal(figs, '', id); if (pdfFile(id)) assert.match(paperField(id, 'pdf'), />PDF, \d+ pages/, id); continue; }
     n++;
     assert.match(read, new RegExp(`href="<!--@base-->papers/${a.split('/').pop()}"[^>]*>Read the paper, \\d+ pages<`), id);
-    if (pdfFile(id)) { assert.match(paperField(id, 'pdf'), /PDF, \d+ pages, [\d.]+ MB">Extended report</, id); assert.ok(c.indexOf(`@paper:${id}:read`) < c.indexOf(`@paper:${id}:pdf`), `${id}: the article comes first`); }
+    if (pdfFile(id)) { assert.ok(paperField(id, 'pdf').includes(`MB, version of ${pdfDate(join(ROOT, pdfFile(id)))}">Extended report<`), `${id}: the report's button carries the report's own date`); assert.ok(c.indexOf(`@paper:${id}:read`) < c.indexOf(`@paper:${id}:pdf`), `${id}: the article comes first`); }
     assert.equal(paperField(id, 'version'), `version of ${pdfDate(join(ROOT, a))}`, `${id}: the date is the article's`);
     const f = paperFigures(id), all = articleFigures(id);
     assert.ok(f.length >= 2 && f.length <= 3, `${id}: ${f.length} figures`);
