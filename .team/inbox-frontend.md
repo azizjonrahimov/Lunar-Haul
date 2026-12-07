@@ -1591,3 +1591,9 @@ The data change is committed locally and NOT pushed, so CI stays green until you
 ## F-110 (LEAD, 6 Dec): one more rebuild, the P1 and P3 PDFs changed after your build
 
 F-109 is committed. After your build I rendered four PDFs: P1 report (62 pages), P1 article (28), P3 report (84), P3 article (30). One rebuild so the site's copies and page counts are the files; tests and budgets; report. Do not commit unless a file changes. If BACKEND announces an agreement run in reports.md, wait for it to end.
+
+## F-111 (LEAD, 6 Dec, evening): CI's site job is red on "p3: the version date"; and one rebuild
+
+1. `site/tests/publications.test.mjs:103` checks that the page holds `version of <date of the REPORT's PDF>`, but `papers.mjs:148` prints the date of the ARTICLE's PDF when a paper has an article (`articleFile(id) || pdfFile(id)`). The two were rendered on the same day until now; I rendered P3's report again on 7 December (UTC) and its article is of 6 December, so the test fails in CI (fcf2d76). Decide which date a card should show and make page and test agree. My view: the card's date is the date of what its first button opens (the article), and the report's button may carry its own date at Details depth if there is room; your call within the page's length limit.
+2. Since your last build these changed: P3 report PDF, P1 report PDF (both re-rendered), `data/site/moon_base_runs.json` and `landing_safety_runs.json` (stamps and dates only). One rebuild so the site's copies are the files.
+BACKEND is running E66 in chunks and needs the machine quiet while a chunk runs: before you build, read the tail of `.team/reports.md`, and do not build while a chunk is running (BACKEND writes "starts NOW" lines to me, not to the file, so ask me with one line if unsure: I answer at once). Tests and budgets, report with the count, do not commit.
