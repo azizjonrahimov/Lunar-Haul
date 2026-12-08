@@ -1,0 +1,53 @@
+{
+ "note": "E70 timing probe, seed 1; no outcome of a run is stored (PREREG7 section 25 item 10)",
+ "runs": [
+  {
+   "m": 16,
+   "rule": "marketplace",
+   "seconds": 0.87,
+   "peak_mb": 121.1,
+   "jobs": 561,
+   "landings": 112
+  },
+  {
+   "m": 16,
+   "rule": "random",
+   "seconds": 0.18,
+   "peak_mb": 121.8,
+   "jobs": 597,
+   "landings": 112
+  },
+  {
+   "m": 64,
+   "rule": "marketplace",
+   "seconds": 2.65,
+   "peak_mb": 123.1,
+   "jobs": 2258,
+   "landings": 448
+  },
+  {
+   "m": 64,
+   "rule": "random",
+   "seconds": 0.79,
+   "peak_mb": 125.6,
+   "jobs": 2450,
+   "landings": 448
+  },
+  {
+   "m": 256,
+   "rule": "marketplace",
+   "seconds": 30.86,
+   "peak_mb": 130.7,
+   "jobs": 6072,
+   "landings": 1792
+  },
+  {
+   "m": 256,
+   "rule": "random",
+   "seconds": 19.36,
+   "peak_mb": 132.0,
+   "jobs": 8829,
+   "landings": 1792
+  }
+ ]
+}

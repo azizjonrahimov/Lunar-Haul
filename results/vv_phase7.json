@@ -1,10 +1,10 @@
 {
  "version": 1,
- "generated": "2026-12-06T18:12:13-0800",
- "commit": "e87ee137613ae191c5dff432068f0d10dbcfa4fe",
+ "generated": "2026-12-07T18:30:08-0800",
+ "commit": "e8f60ffcf25998363d884a63fddc21d90737cd34",
  "summary": {
-  "rows": 62,
-  "passed": 61,
+  "rows": 69,
+  "passed": 68,
   "failed": 1,
   "skipped": 0,
   "bias_flags": 0
@@ -63,7 +63,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.01,
    "tolerance_source": "one station (5 m): the station spacing of the terrain"
   },
   {
@@ -91,7 +91,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.01,
    "tolerance_source": "one station (5 m): the station spacing of the terrain"
   },
   {
@@ -119,7 +119,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.01,
    "tolerance_source": "one station (5 m)"
   },
   {
@@ -147,7 +147,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.0,
+   "runtime_s": 0.01,
    "tolerance_source": "exact count"
   },
   {
@@ -175,7 +175,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "paper/atc/PREREG7.md section 3 (E60, 'a wall: the closed-form shadow'); one station (5 m)"
   },
   {
@@ -203,7 +203,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "one station (5 m)"
   },
   {
@@ -231,7 +231,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "one station (5 m), the tolerance of the row above, not changed for these cases"
   },
   {
@@ -259,7 +259,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "exact count"
   },
   {
@@ -287,7 +287,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.0,
    "tolerance_source": "exact count"
   },
   {
@@ -371,7 +371,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.02,
    "tolerance_source": "Anderson, Saxena and Metzger 2026, p. 6; 0.002: the 1 m station spacing of the search"
   },
   {
@@ -542,7 +542,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 3.61,
+   "runtime_s": 3.88,
    "tolerance_source": ".team/PLAN-phase7.md (Phase 7: opt-in code paths only); exact"
   },
   {
@@ -571,7 +571,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 3.61,
+   "runtime_s": 3.88,
    "tolerance_source": "B-123 (opt-in); exact"
   },
   {
@@ -600,7 +600,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.83,
+   "runtime_s": 0.86,
    "tolerance_source": "the row above must be able to fail; exact"
   },
   {
@@ -629,7 +629,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 1.81,
+   "runtime_s": 1.13,
    "tolerance_source": "paper/atc/PREREG7.md section 17 (the terrain rule is an option of the tool; the engine is not changed); exact"
   },
   {
@@ -657,7 +657,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.1,
+   "runtime_s": 0.11,
    "tolerance_source": "the row above must be able to fail; exact"
   },
   {
@@ -825,7 +825,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.05,
    "tolerance_source": ".team/inbox-backend.md B-130 ('E61's table reproducible from E60's arrays'); exact"
   },
   {
@@ -853,7 +853,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.05,
    "tolerance_source": "exact (the stored numbers)"
   },
   {
@@ -881,7 +881,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.05,
    "tolerance_source": "exact (the stored numbers)"
   },
   {
@@ -965,7 +965,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "paper/atc/PREREG7.md section 17 (the rule reads E60's routine); exact"
   },
   {
@@ -994,7 +994,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.13,
+   "runtime_s": 0.06,
    "tolerance_source": "paper/atc/PREREG7.md section 17 (definition of the terrain rule); exact count"
   },
   {
@@ -1022,7 +1022,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.13,
+   "runtime_s": 0.06,
    "tolerance_source": "exact count"
   },
   {
@@ -1050,7 +1050,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.08,
    "tolerance_source": "the counter is km of closed road x window length; 1e-9 relative"
   },
   {
@@ -1107,7 +1107,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.06,
+   "runtime_s": 0.05,
    "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
   },
   {
@@ -1213,7 +1213,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.02,
+   "runtime_s": 0.03,
    "tolerance_source": "exact geometry; 1e-9 degrees"
   },
   {
@@ -1239,7 +1239,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "float32 weights against a float64 pass; 1e-4 degrees"
   },
   {
@@ -1265,7 +1265,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.05,
+   "runtime_s": 0.07,
    "tolerance_source": "exact"
   },
   {
@@ -1410,7 +1410,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 2.75,
+   "runtime_s": 2.61,
    "tolerance_source": "each of two parts exceeds its percentile in 0.001 of draws: the sum exceeds in at most 0.002 (passes from 0 to 0.002)"
   },
   {
@@ -1439,7 +1439,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 2.75,
+   "runtime_s": 2.61,
    "tolerance_source": "the 99.9th percentile is exceeded in 0.001 of draws; 0.0003 is four sampling errors"
   },
   {
@@ -1468,7 +1468,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.08,
+   "runtime_s": 0.09,
    "tolerance_source": "paper/atc/PREREG7.md section 21 item 4 (the rule); exact count"
   },
   {
@@ -1497,7 +1497,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.23,
+   "runtime_s": 0.31,
    "tolerance_source": "determinism of a seeded run; 1e-12 relative for the CSV round trip"
   },
   {
@@ -1555,7 +1555,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.69,
+   "runtime_s": 0.7,
    "tolerance_source": "paper/atc/PREREG7.md section 23 items 3 and 4 (the first pin); exact"
   },
   {
@@ -1671,7 +1671,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "closed form (creation plus one hop); 1e-6 s"
   },
   {
@@ -1700,7 +1700,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.03,
+   "runtime_s": 0.02,
    "tolerance_source": "closed form (the next multiple of 86,400 s plus one hop); 1e-6 s"
   },
   {
@@ -1729,7 +1729,7 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.05,
    "tolerance_source": "identity; 1e-9 relative"
   },
   {
@@ -1758,8 +1758,211 @@
    "ci99": null,
    "bias_flag": null,
    "exposure": null,
-   "runtime_s": 0.01,
+   "runtime_s": 0.05,
    "tolerance_source": "paper/atc/PREREG7.md section 23 items 4 and 5; exact"
+  },
+  {
+   "name": "The load ladder at one times NASA's landings gives the stored rows of E63 for the third phase",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "values differing",
+   "basis": "the marketplace and random allocation, seeds 1 and 2, five values each (20 values), exact; the runner holds all 30 seeds of all five rules to E63 and E63b in the same way (its pin)",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/run_e70.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "L1",
+   "sub": "the first rung is E63's run",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.14,
+   "tolerance_source": "paper/atc/PREREG7.md section 25 item 10 (the pin); exact"
+  },
+  {
+   "name": "The scenario at four times the load schedules four times the landings of each lander class",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "landings",
+   "basis": "scheduled landings {1: 7, 4: 28} against 7 x m {1: 7, 4: 28} (two medium, two heavy and three crew landers a year in the pack); the cargo of a landing is unchanged",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/run_e70.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "L1",
+   "sub": "landings a year times the multiplier",
+   "technique": "analytic",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.0,
+   "tolerance_source": "paper/atc/PREREG7.md section 25 item 2; exact count"
+  },
+  {
+   "name": "The stored mean utilisation of each cell against the mean of its 30 stored runs",
+   "reference": 0.0,
+   "simulated": 8.326672684688674e-17,
+   "tolerance": 1e-12,
+   "unit": "1",
+   "basis": "63 cells, results/E70_load_ladder.json against results/E70_runs.csv",
+   "passed": true,
+   "rel_error": 8.326672684688674e-05,
+   "source": "tools/moonbase/run_e70.py",
+   "mode": "abs",
+   "error": 8.326672684688674e-17,
+   "skipped": "",
+   "id": "L2",
+   "sub": "utilisation from the rows",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.13,
+   "tolerance_source": "identity; 1e-12"
+  },
+  {
+   "name": "The stored mean of the marketplace minus random allocation at 128 times the load against the 30 paired seeds",
+   "reference": -1.681548268441828,
+   "simulated": -1.6815482684418284,
+   "tolerance": 1e-12,
+   "unit": "h",
+   "basis": "urgent delay, censored; 30 seeds; stored interval -2.35 to -1.01 h",
+   "passed": true,
+   "rel_error": 2.6409542811492933e-16,
+   "source": "tools/moonbase/run_e70.py",
+   "mode": "abs",
+   "error": 4.440892098500626e-16,
+   "skipped": "",
+   "id": "L2",
+   "sub": "the difference at the crossover from the rows",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.14,
+   "tolerance_source": "identity; 1e-12"
+  },
+  {
+   "name": "Each cell's mark recomputed from its stored backlog slope interval and the cargo landed a day: the interval wholly above zero and the slope at least 1 % of the rate",
+   "reference": 0.0,
+   "simulated": 0.0,
+   "tolerance": 0.0,
+   "unit": "marks differing",
+   "basis": "63 cells, two flags each",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/run_e70.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "L3",
+   "sub": "the saturation marks",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.0,
+   "tolerance_source": "paper/atc/PREREG7.md section 25 item 6; exact"
+  },
+  {
+   "name": "The smallest rung read from which every rung read has the marketplace ahead with an interval excluding zero, recomputed from the stored differences",
+   "reference": 128.0,
+   "simulated": 128.0,
+   "tolerance": 0.0,
+   "unit": "multiplier",
+   "basis": "rungs read [1, 2, 4, 8, 16, 32, 64, 128]; the ladder stops above m = 256, where both rules of the reading are marked",
+   "passed": true,
+   "rel_error": 0.0,
+   "source": "tools/moonbase/run_e70.py",
+   "mode": "abs",
+   "error": 0.0,
+   "skipped": "",
+   "id": "L3",
+   "sub": "the crossover by the registered rule",
+   "technique": "recomputation",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.0,
+   "tolerance_source": "paper/atc/PREREG7.md section 25 items 3 and 7; exact"
+  },
+  {
+   "name": "Below saturation the marketplace's utilisation at 64 times the landings is 64 times that at one",
+   "reference": 64.0,
+   "simulated": 62.29296147122777,
+   "tolerance": 0.1,
+   "unit": "ratio",
+   "basis": "0.00293 at m = 1 and 0.18271 at m = 64: the cargo of a landing is the same, so the work a landing makes is the same; the interval of the first is wide (13 urgent items a seed)",
+   "passed": true,
+   "rel_error": 0.026672477012066098,
+   "source": "tools/moonbase/run_e70.py",
+   "mode": "rel",
+   "error": 0.026672477012066098,
+   "skipped": "",
+   "id": "L4",
+   "sub": "utilisation in proportion to the load",
+   "technique": "analytic",
+   "factor": "code verification",
+   "kind": "V",
+   "priority": "P1",
+   "papers": [
+    "P1",
+    "P3"
+   ],
+   "ci99": null,
+   "bias_flag": null,
+   "exposure": null,
+   "runtime_s": 0.0,
+   "tolerance_source": "the cargo a landing makes is fixed (item 2); 10 % relative"
   }
  ]
 }

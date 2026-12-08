@@ -14199,3 +14199,53 @@ probe (seed 1 at m = 16, 64, 256, seconds, peak memory and jobs only) settles it
 **Questions for LEAD:** the ten choices of Part 3. The ones that change the work most: (2) description or H24;
 (3) nine rungs or sixteen; (5) in-house shown and not read, dropped, or MB-2 added for it; (7) pooled greedy added
 or not; (8) the no-failure arm. I wait for your GO and run nothing before it.
+
+## B-143 DONE 19:05 (7 Dec) | E70, the load at which dispatch starts to matter (PREREG7 section 25)
+
+**The marketplace first beats random allocation at 128 times NASA's landings a year, with its vehicles busy 35.3 % of the year (random allocation's 42.5 %); the crossover lies between 64 and 128 times and rests on that one rung, because at 256 times both rules cannot keep up. Item 8's forecast: clauses a, b, c and e held; clause d did not.**
+
+- Reading (results/E70_load_ladder.json `reading`). Marketplace minus random allocation, urgent delay censored, h [95 %], 30 paired seeds:
+  - m = 1: +1.53 [+0.24, +3.64] (this is E63's MB-3 pair; the pin holds)
+  - m = 2, 4, 8, 16, 32, 64: every interval includes zero (-0.27 [-0.73, +0.18] at 64)
+  - m = 128: -1.68 [-2.35, -1.01], the only rung read with the marketplace ahead
+  - m = 256: both rules marked (marketplace slope 6.3 % of the landed rate a day, random 26.6 %), not read
+- Forecast item 8:
+  - (a) random ahead or equal at 2 to 8: held.
+  - (b) a crossover below saturation: held.
+  - (c) between 16 and 128, utilisation above 10 %: held, at the edge (128).
+  - (d) no night check within half an hour of the full marketplace at every rung read: NOT held. It is 0.52 h [0.19, 0.84] slower at 64 and 0.65 h [0.22, 1.07] at 128, with 6.9 and 14.2 more strandings a year (the "more strandings" half held at every rung).
+  - (e) in-house marked at every rung: held.
+- Descriptions, deciding nothing:
+  - No-failure arm: marketplace ahead at 128 (-2.25 [-2.82, -1.71]), random ahead at 1 and 16, equal elsewhere.
+  - Equal-landing-outcome pairing: given only at m = 1 (22 seeds) and m = 2 (12); at 4 and above, fewer than 10 seeds remain, so it is not given.
+  - Pooled greedy: equal to the marketplace except at 128 (-1.80 [-2.54, -1.09]).
+  - The 1 % clause worked as intended: at m = 32 H21's rule alone would have marked four rules whose slopes are under 1 % of the rate.
+- Runs: 1,890 rows (9 rungs x 7 cells x 30 seeds), 7,091 s of runs, peak 169.9 MB, no duplicate rows. Pins equal for all five rules (E63, E63b).
+  - Floors: 0.40 GB, then 0.41 GB (peak 152.5 MB), then 0.42 GB (peak 166.9 MB), as told at the time.
+  - Two slips, both reported at the time: one start without the promised 0.65 GB hold (the wait helper returned 0 on a time-out; fixed, it now returns 1), and one call that outran the tool limit and was ended by its own timeout. The run floor and the watchdog held in both.
+  - Code stamps unchanged: run_e63 1ae6600955a6, rules 9697fa1d61f6, build_pack ec134a34481d, lunarsim 384a2d0330957134, run_e70 ad856c9a4b66. Re-checked now, after the vv7 edit.
+- Files:
+  - new: tools/moonbase/run_e70.py, tests/test_e70_load.py (15 tests), results/E70_load_ladder.json, results/E70_runs.csv, results/E70_probe.json.
+  - changed: lunarsim/vv7.py (check_l, 7 rows), tests/test_vv7.py (69 rows, 68 pass, letters + L), results/vv_phase7.json (regenerated; the 62 earlier rows unchanged apart from run time), tools/moonbase/site_data.py (block `load_ladder`), data/site/moon_base_runs.json and .README.md (written; check passes; every other block equal).
+  - patches: .team/patches/b143_p1.patch (P1 Section 7.1, after the E65 paragraph) and b143_p3.patch (P3 Section 5.15, after the E65 paragraph).
+    - One paragraph each, through `values_e70` with 8 checks (9 in P1) and the placeholder P1-/P3-E70-SENTENCES, documented in PLACEHOLDERS.md.
+    - Both pass `git apply --check` and the `--no-pdf` builds.
+    - P1's paragraph ends by setting this paper's middle load (7 %) beside the crossover, with a caveat; P3's ends by tying it to "a queue almost never forms".
+    - No article sentence: I found no cut to pair with it in either article (11,986 and 11,999 words; unchanged).
+- How to test:
+  - `.venv/Scripts/python -m pytest tests/test_e70_load.py tests/test_vv7.py tests/test_moonbase.py -q -p no:cacheprovider`
+  - `.venv/Scripts/python -m lunarsim.vv7` (69 rows, 68 pass; the one failure is the known wall row)
+  - `.venv/Scripts/python tools/moonbase/site_data.py check`
+  - `.venv/Scripts/python tools/moonbase/run_e70.py status`
+  - `git apply --check .team/patches/b143_p1.patch .team/patches/b143_p3.patch`
+  - Full suite: 939 passed in two parts (701 + 238); `lunarsim verify` 21/21; validate 16/16; budgets schemas 0 problems, pages OK.
+- For FRONTEND:
+  - (1) New verification group letter **L**, proposed label "Load at which dispatch starts to matter" (E70). site/src/verify/phase5.js GROUPS and site/tests/phase7-checks.test.mjs:18 need `'L'` after `'U'`. Until then `node --test site/tests/phase7-checks.test.mjs` FAILS on the group list (checked).
+  - (2) data/site/moon_base_runs.json has a new block `load_ladder`, keys in moon_base_runs.README.md:
+    - `rows[]`: one a rung, with `busy_pct`, `urgent_delay_h`, `delivered_share`, `cannot_keep_up` by rule, `marketplace_minus_random_h`, `read`.
+    - `crossover`, `forecast.clauses[]`, `plain`, `descriptions_not_tests`.
+    - No NaN. Also `sources.E70`.
+- Questions for LEAD:
+  - (1) paper/p4/report_p4.py reads the row count: on its next build P4-VV-N-ALL becomes 69 (was 62). No check breaks; P4's own rows are unchanged (the L rows are P1 and P3).
+  - (2) The crossover sits on the highest rung read. If you want it bracketed more finely, rungs between 64 and 128 (for example 90) would need a note in the registration. I have not run any.
+  - (3) Check 7 of B-133 still waits on the owner's ninth USGS grid.

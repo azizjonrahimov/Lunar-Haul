@@ -832,3 +832,16 @@ at m = 16, 64 and 256, each stopped at 300 s, printing seconds, peak memory and 
 are not kept. Then a pin: the E70 tool at multiplier 1 gives E63's stored rows for the marketplace, random
 allocation and in-house fleets on all 30 seeds (delay, delivered mass, kilometres, utilisation equal); if not, the
 work stops and is reported. Then the ladder.
+
+## 26. After the E70 results (7 December 2026): the reading and the forecast
+E70 was run as section 25 has it; the pins held for all five rules at multiplier 1. **The marketplace first beats
+random allocation at 128 times NASA's landings a year**: mean delay of urgent cargo -1.68 h [-2.35, -1.01] (95 %,
+30 paired seeds), with the marketplace's vehicles busy 35.3 % of the year and random allocation's 42.5 %. From 2 to
+64 times every interval includes zero; at 1 time random allocation is ahead (+1.53 h, E63's pair); at 256 times both
+rules are marked as unable to keep up and the rung is not read. The crossover therefore rests on one rung, the last
+below saturation, and lies between 64 and 128 times. LEAD recomputed the reading independently from
+`results/E70_runs.csv` before accepting it (the same differences; bootstrap intervals agree to 0.02 h).
+Forecast of item 8: (a), (b), (c) and (e) held, (c) at the edge of its range. (d) did not: without its night check
+the marketplace is 0.52 h [0.19, 0.84] slower at 64 times and 0.65 h [0.22, 1.07] at 128, with 6.9 and 14.2 more
+strandings a year; so the night check, which costs nothing at NASA's cadence, starts to pay once the fleet is busy.
+Every statement of the result says that the load is raised for the experiment and is not NASA's plan.

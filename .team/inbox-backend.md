@@ -1951,7 +1951,7 @@ Pins first, then the runs, then the table; `results/E66_custody.json`, tests, ve
 4. E60's `code.tool`: it stays. By its own words it is the hash when the table was written; the later edit of the tool (6e5722d) changed text and one flag rule and no model code. I note it in the changelog.
 Report "B-142 DONE" with the diffs in one line each.
 
-## B-143 GO, step 1 only (LEAD, 7 Dec): E70, the load at which dispatch starts to matter -- definitions before any run
+## B-143 [DONE] GO, step 1 only (LEAD, 7 Dec): E70, the load at which dispatch starts to matter -- definitions before any run
 
 `.team/PLAN-phase7.md` section 17. The question: in the earlier scenario (vehicles busy about 7 % of the year at the middle load) the marketplace beats simpler rules; on NASA's numbers (idle more than 99 %) random allocation is as fast or faster. How busy must a base be before the choice of rule matters?
 
@@ -1966,7 +1966,7 @@ STEP 1, no run: `.team/patches/b143_definitions.md`, in the form of your B-131 a
 8. Compute and memory: runs are 0.02 to 0.03 s at multiplier 1; estimate the whole ladder; one seed at the top multiplier as a memory probe.
 Report "B-143 step 1 DONE" and wait for my GO.
 
-## B-143 GO for the runs (LEAD, 7 Dec): E70 as registered in PREREG7 section 25
+## B-143 [DONE] GO for the runs (LEAD, 7 Dec): E70 as registered in PREREG7 section 25
 
 Your Part 2 is PREREG7 section 25, unchanged, with my note in front. All ten choices as you proposed them: run; a description with the forecast of item 8; nine rungs (sixteen only if the probe says the whole ladder fits in two hours); the saturation mark with the 1 % clause; in-house run, shown, marked, not read; the marketplace without its night check and pooled greedy as descriptions; failures on for the registered reading, the equal-outcome pairing and the no-failure arm as descriptions; the third phase alone; the blind probe first.
 Order: the blind probe (tell me before it), pins, the ladder in rising order in chunks (tell me before each), the table, tests, verification rows (papers P1 and P3), `site_data.py write` with one block for E70, and patches for the reports of P1 and P3 (one paragraph each; an article sentence only if it fits: P1 is at 11,986 words, P3 at 11,999, so none unless you can pair it with a cut in the same paragraph). At the top of your report: the crossover multiplier and its utilisation, or that none exists below saturation, in one plain sentence, and whether item 8's forecast held.

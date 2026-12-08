@@ -891,9 +891,105 @@ def check_u() -> List[Dict]:
     return rows
 
 
+def check_l() -> List[Dict]:
+    """E70 (PREREG7 section 25), the load at which dispatch starts to matter: MB-3 with its landings a year
+    multiplied, a description with a forecast; rows of P1 and P3."""
+    _tools("moonbase", "atc")
+    import pandas as pd
+    import run_e63 as M3
+    import run_e70 as E7
+    rows, src, reg = [], "tools/moonbase/run_e70.py", f"{PRE} section 25"
+    both = ("P1", "P3")
+    # L1: rung 1 is E63's run, and the multiplier multiplies the landings
+    t0 = time.time()
+    s63 = M3.load_runs("E63")
+    bad, n = [], 0
+    for rule in ("marketplace", "random"):
+        for seed in (1, 2):
+            row = E7.run_one(1, rule, "base", seed)
+            b = s63[(s63["pack"] == "MB-3") & (s63["rule"] == rule) & (s63["seed"] == seed)].iloc[0]
+            for k in ("urgent_delay_cens_h", "delivered_kg", "km_total", "utilisation", "jobs"):
+                n += 1
+                if row[k] != float(b[k]):
+                    bad.append(f"{rule} s{seed} {k}")
+    rows.append(R("L1", "the first rung is E63's run", "The load ladder at one times NASA's landings gives the stored "
+                  "rows of E63 for the third phase", 0.0, float(len(bad)), 0.0, "values differing",
+                  f"the marketplace and random allocation, seeds 1 and 2, five values each ({n} values), exact; the "
+                  "runner holds all 30 seeds of all five rules to E63 and E63b in the same way (its pin)"
+                  + (f"; differing: {bad[:5]}" if bad else ""), src, f"{reg} item 10 (the pin); exact", both,
+                  technique="recomputation", t0=t0))
+    t0 = time.time()
+    from .engine import Simulation
+    want, got = {}, {}
+    for m in (1, 4):
+        sim = Simulation(E7.scenario(m), E7.mechanism("random"), seed=3)
+        sim._schedule_demand()
+        got[m] = len(sim.landing_schedule)
+        want[m] = 7 * m
+    rows.append(R("L1", "landings a year times the multiplier", "The scenario at four times the load schedules four "
+                  "times the landings of each lander class", 0.0, float(sum(abs(got[m] - want[m]) for m in got)), 0.0,
+                  "landings", f"scheduled landings {got} against 7 x m {want} (two medium, two heavy and three crew "
+                  "landers a year in the pack); the cargo of a landing is unchanged", src, f"{reg} item 2; exact count",
+                  both, t0=t0))
+    # L2: the stored table against the stored rows
+    t0 = time.time()
+    d = _load("results", "E70_load_ladder.json")
+    runs = pd.read_csv(os.path.join(ROOT, "results", "E70_runs.csv"))
+    ut = {(c["m"], c["rule"], c["arm"]): c for c in d["cells"]}
+    gap = max(abs(runs[runs["cell"] == E7.key(m, r, a)]["utilisation"].mean() - c["utilisation"]["mean"])
+              for (m, r, a), c in ut.items())
+    rows.append(R("L2", "utilisation from the rows", "The stored mean utilisation of each cell against the mean of its "
+                  "30 stored runs", 0.0, float(gap), 1e-12, "1", f"{len(ut)} cells, results/E70_load_ladder.json "
+                  "against results/E70_runs.csv", src, "identity; 1e-12", both, technique="recomputation", t0=t0))
+    a = runs[runs["cell"] == E7.key(128, "marketplace")].set_index("seed")["urgent_delay_cens_h"]
+    b = runs[runs["cell"] == E7.key(128, "random")].set_index("seed")["urgent_delay_cens_h"]
+    p = d["pairs_marketplace_minus"]["random"]["128"]["urgent_delay_cens_h"]
+    rows.append(R("L2", "the difference at the crossover from the rows", "The stored mean of the marketplace minus random "
+                  "allocation at 128 times the load against the 30 paired seeds", float((a - b.loc[a.index]).mean()),
+                  p["diff"], 1e-12, "h", f"urgent delay, censored; {len(a)} seeds; stored interval {p['lo']:.2f} to "
+                  f"{p['hi']:.2f} h", src, "identity; 1e-12", both, technique="recomputation", t0=t0))
+    # L3: the marks and the reading by the registered rules, from the stored values
+    t0 = time.time()
+    wrong = 0
+    for (m, r, arm), c in ut.items():
+        k = c["mark"]
+        h21 = k["backlog_slope_kg_day"]["lo"] > 0
+        share = k["backlog_slope_kg_day"]["mean"] / k["surface_kg_day"]
+        wrong += int(h21 != k["h21_rule_fails"]) + int((h21 and share >= 0.01) != k["cannot_keep_up"])
+    rows.append(R("L3", "the saturation marks", "Each cell's mark recomputed from its stored backlog slope interval and "
+                  "the cargo landed a day: the interval wholly above zero and the slope at least 1 % of the rate",
+                  0.0, float(wrong), 0.0, "marks differing", f"{len(ut)} cells, two flags each", src,
+                  f"{reg} item 6; exact", both, technique="recomputation", t0=t0))
+    rd = d["reading"]
+    read = [int(m) for m in rd["rungs_read"]]
+    hi = {int(m): v["hi"] for m, v in rd["difference_h_by_rung"].items()}
+    cross = next((m for m in read if all(hi[k] < 0 for k in read if k >= m)), None)
+    marked = [m for m in d["rungs"] if all(ut[(m, r, "base")]["mark"]["cannot_keep_up"] for r in E7.READ_RULES)]
+    rd_ok = (cross == rd["crossover_m"]) and (read == [m for m in d["rungs"] if m not in marked]
+                                              and all(not ut[(m, r, "base")]["mark"]["cannot_keep_up"]
+                                                      for m in read for r in E7.READ_RULES))
+    rows.append(R("L3", "the crossover by the registered rule", "The smallest rung read from which every rung read has "
+                  "the marketplace ahead with an interval excluding zero, recomputed from the stored differences",
+                  float(cross if cross is not None else -1), float(rd["crossover_m"] if rd["crossover_m"] else -1)
+                  + (0.0 if rd_ok else 0.5), 0.0, "multiplier",
+                  f"rungs read {read}; the ladder stops above m = {min(marked) if marked else 'none'}, where both "
+                  "rules of the reading are marked", src, f"{reg} items 3 and 7; exact", both,
+                  technique="recomputation", t0=t0))
+    # L4: below saturation the work grows with the load
+    t0 = time.time()
+    u1 = ut[(1, "marketplace", "base")]["utilisation"]["mean"]
+    u64 = ut[(64, "marketplace", "base")]["utilisation"]["mean"]
+    rows.append(R("L4", "utilisation in proportion to the load", "Below saturation the marketplace's utilisation at "
+                  "64 times the landings is 64 times that at one", 64.0, u64 / u1, 0.10, "ratio",
+                  f"{u1:.5f} at m = 1 and {u64:.5f} at m = 64: the cargo of a landing is the same, so the work a "
+                  "landing makes is the same; the interval of the first is wide (13 urgent items a seed)", src,
+                  "the cargo a landing makes is fixed (item 2); 10 % relative", both, mode="rel", t0=t0))
+    return rows
+
+
 def run_phase7_checks() -> List[Dict]:
     return (check_j() + check_d() + check_s() + check_t() + check_c() + check_m() + check_n() + check_r()
-            + check_u())
+            + check_u() + check_l())
 
 
 if __name__ == "__main__":

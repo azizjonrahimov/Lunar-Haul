@@ -2,8 +2,8 @@
 
     python tools/moonbase/site_data.py write        writes data/site/moon_base_plan.json
     python tools/moonbase/site_data.py check        rebuilds in memory and compares with the file on disk
-    (--only plan | runs | safety; `runs` is data/site/moon_base_runs.json from E63, E63b, E64 and E65 (the block
-    `safe_return`; its keys are in data/site/moon_base_runs.README.md); `safety` is
+    (--only plan | runs | safety; `runs` is data/site/moon_base_runs.json from E63, E63b, E64, E65 and E70 (the
+    blocks `safe_return` and `load_ladder`; their keys are in data/site/moon_base_runs.README.md); `safety` is
     data/site/landing_safety_runs.json from E61 and E62: pad siting by route distance, wall heights, the two closure
     rules; its keys are in data/site/landing_safety_runs.README.md)
 
@@ -224,6 +224,7 @@ def build() -> dict:
 OUT_RUNS = os.path.join(ROOT, "data", "site", "moon_base_runs.json")
 RESULT_FILES = {"E63": "E63_moon_base.json", "E63b": "E63b_marketplace_ablations.json", "E64": "E64_fleet_sizing.json",
                 "E65": "E65_safe_return.json"}
+E70_FILE = "E70_load_ladder.json"
 RULES = [("inhouse", "In-house fleets", "each owner moves only its own cargo with its own vehicles"),
          ("random", "Random allocation", "a free vehicle takes any waiting item it can carry, chosen at random"),
          ("pooled_greedy", "Pooled, nearest first", "all vehicles serve all owners; each takes the best next item"),
@@ -369,11 +370,98 @@ def _safe_return(e65: dict, e63b: dict, ph: dict) -> dict:
     }
 
 
+def _neg(r) -> dict:
+    """A pair stored as a minus b, turned to b minus a (no ratio: its baseline would change)."""
+    side = "lower" if -r["lo"] < 0 else "higher" if -r["hi"] > 0 else "no difference shown"
+    return {"diff": round(-r["diff"], 2), "lo": round(-r["hi"], 2), "hi": round(-r["lo"], 2), "seeds": r["n"],
+            "reading": side}
+
+
+def _e70_source() -> dict:
+    with open(os.path.join(ROOT, "results", E70_FILE), encoding="utf-8") as f:
+        e = json.load(f)
+    return {"file": f"results/{E70_FILE}", "made": e["made"], "code": e["code"]}
+
+
+def _load_ladder() -> dict:
+    """E70 (PREREG7 section 25) for the Moon Base page: every number is read from results/E70_load_ladder.json."""
+    with open(os.path.join(ROOT, "results", E70_FILE), encoding="utf-8") as f:
+        e = json.load(f)
+    if not e["pins"]["all_equal"] or e["compute"]["runs"] != 9 * 7 * 30:
+        raise SystemExit("E70: the table is not complete or its pin failed")
+    C = {(c["m"], c["rule"], c["arm"]): c for c in e["cells"]}
+    P = e["pairs_marketplace_minus"]
+    rd = e["reading"]
+    rows = []
+    for m in e["rungs"]:
+        mk, ra, ih = C[(m, "marketplace", "base")], C[(m, "random", "base")], C[(m, "inhouse", "base")]
+        pr = P["random"][str(m)]
+        rows.append({
+            "m": m, "landings_a_year": 7 * m, "cargo_t_a_year": round(37.5 * m, 1),
+            "urgent_items_a_year": round(mk["urgent_items"]["mean"]),
+            "marketplace": {"busy_pct": _mlh({k: 100 * mk["utilisation"][k] for k in ("mean", "lo", "hi")}, 1),
+                            "urgent_delay_h": _mlh(mk["urgent_delay_cens_h"], 1),
+                            "delivered_share": round(mk["delivered_share"]["mean"], 3),
+                            "cannot_keep_up": mk["mark"]["cannot_keep_up"]},
+            "random": {"busy_pct": _mlh({k: 100 * ra["utilisation"][k] for k in ("mean", "lo", "hi")}, 1),
+                       "urgent_delay_h": _mlh(ra["urgent_delay_cens_h"], 1),
+                       "delivered_share": round(ra["delivered_share"]["mean"], 3),
+                       "cannot_keep_up": ra["mark"]["cannot_keep_up"]},
+            "inhouse": {"urgent_delay_h": _mlh(ih["urgent_delay_cens_h"], 1),
+                        "delivered_share": round(ih["delivered_share"]["mean"], 3),
+                        "cannot_keep_up": ih["mark"]["cannot_keep_up"]},
+            "marketplace_minus_random_h": _pair(pr["urgent_delay_cens_h"]), "read": pr["read"]})
+    cross = rd["crossover_m"]
+    u = rd.get("utilisation_at_the_crossover") or {}
+    if cross is None:
+        plain = rd["sentence"]
+    else:
+        d = P["random"][str(cross)]["urgent_delay_cens_h"]
+        top = [m for m in e["rungs"] if m > cross]
+        lo_m = (rd.get("located_between") or [None])[0]
+        plain = (f"At NASA's pace the four rovers are idle more than 99 % of the year, and choosing a rover at random "
+                 f"gets urgent cargo there as fast as the marketplace or faster. The marketplace only pulls ahead when "
+                 f"the base gets {'between ' + str(lo_m) + ' and ' if lo_m else ''}{cross} times as many landings: at "
+                 f"{cross} times the rovers are busy about {100 * u['marketplace']['mean']:.0f} % of the year and the "
+                 f"marketplace is {abs(d['diff']):.1f} hours faster. "
+                 + (f"At {top[0]} times the four rovers cannot keep up under any rule. " if top else "")
+                 + "No number above one times is NASA's plan.")
+    f8 = e["forecast_item8"]
+    nf = e["no_failure_arm_marketplace_minus_random"]
+    return {
+        "experiment": "E70", "registered": e["registered"], "status": e["status"],
+        "not_nasas_plan": e["not_nasas_plan"],
+        "what": "the third phase (four logistics rovers) with its landings a year multiplied by m; the cargo of a "
+                "landing is unchanged. A rung is read only where neither the marketplace nor random allocation "
+                "'cannot keep up' (the waiting cargo grows by at least 1 % of a day's landed cargo a day, interval "
+                "above zero)",
+        "rows": rows,
+        "crossover": {"m": cross, "located_between": rd.get("located_between"),
+                      "busy_pct": {r: _mlh({k: 100 * v[k] for k in ("mean", "lo", "hi")}, 1) for r, v in u.items()},
+                      "is_the_highest_rung_read": rd.get("crossover_is_the_highest_rung_read"),
+                      "first_rung_that_cannot_keep_up": rd["first_rung_marked"], "sentence": rd["sentence"]},
+        "forecast": {"status": "written before any run (PREREG7 section 25 item 8)",
+                     "clauses": [{"id": k, "forecast": f8[k]["forecast"], "held": f8[k]["held"]} for k in "abcde"]},
+        "plain": plain,
+        "descriptions_not_tests": {
+            "no_landing_fails": {"what": "the same pair with every landing successful, so both rules have the same "
+                                         "cargo on every seed",
+                                 "rows": [{"m": int(m), "marketplace_minus_random_h": _pair(v["urgent_delay_cens_h"]),
+                                           "read": v["read"]} for m, v in nf.items()]},
+            "marketplace_without_its_night_check": {
+                "rows": [{"m": int(m), "without_minus_with_h": _neg(v["urgent_delay_cens_h"]),
+                          "more_strandings_a_year": round(-v["night_strandings"]["diff"], 1), "read": v["read"]}
+                         for m, v in P["marketplace_no_night"].items()]},
+            "pooled_greedy": {"rows": [{"m": int(m), "marketplace_minus_pooled_h": _pair(v["urgent_delay_cens_h"]),
+                                        "read": v["read"]} for m, v in P["pooled_greedy"].items()]}},
+    }
+
+
 RUNS_README = """# data/site/moon_base_runs.json
 
 Written by `python tools/moonbase/site_data.py write --only runs` from results/E63_moon_base.json,
-results/E63b_marketplace_ablations.json, results/E64_fleet_sizing.json and results/E65_safe_return.json;
-`site_data.py check --only runs` compares the file (and this README) with what the generator writes. Format
+results/E63b_marketplace_ablations.json, results/E64_fleet_sizing.json, results/E65_safe_return.json and
+results/E70_load_ladder.json; `site_data.py check --only runs` compares the file (and this README) with what the generator writes. Format
 "lunarhaul-moon-base-runs", version 1. The blocks `packs`, `rules`, `dispatch`, `fleet`, `limits` and
 `descriptions_not_tests` are as before (E63, E63b, E64). Intervals are 95 % unless a key says 90.
 
@@ -397,6 +485,19 @@ or would need more than one charge. Tested on top of the marketplace of E63, whi
 | `two_readings` | the two places where a definition can be read two ways (PREREG7 section 22) |
 
 Everything but `h22` is a description and decides nothing; each block says so in `status`.
+
+## load_ladder (E70, a description with a forecast; added by B-143)
+
+The third phase with its landings a year multiplied by m = 1, 2, 4, ... 256 (the cargo of a landing unchanged), to
+find how busy the base must be before the marketplace beats random allocation. No number above m = 1 is NASA's plan.
+
+| key | what |
+|---|---|
+| `rows[]` | one rung: `m`, `landings_a_year`, `cargo_t_a_year`, `urgent_items_a_year`; for `marketplace` and `random`: `busy_pct` (share of the year the vehicles work, %), `urgent_delay_h`, `delivered_share`, `cannot_keep_up`; `inhouse` the same without `busy_pct`; `marketplace_minus_random_h` (as the other pairs, with `reading`); `read` (false where either rule cannot keep up) |
+| `crossover` | `m` (the smallest rung read from which every rung read has the marketplace ahead; null if none), `located_between` (the rung below and the rung), `busy_pct` of both rules there, `is_the_highest_rung_read`, `first_rung_that_cannot_keep_up` by rule, `sentence` |
+| `forecast.clauses[]` | the five clauses written before any run, each with `held` (true, false or null) |
+| `plain` | the finding in a few sentences for the page |
+| `descriptions_not_tests` | `no_landing_fails` (the pair with no failed landing), `marketplace_without_its_night_check` (`without_minus_with_h`, `more_strandings_a_year`), `pooled_greedy`; each a row a rung with `read` |
 """
 
 
@@ -512,7 +613,8 @@ def build_runs() -> dict:
              for pack, v in e63["radio_layer_description"]["by_pack"].items()]
     return {
         "format": "lunarhaul-moon-base-runs", "version": 1, "made_by": "tools/moonbase/site_data.py",
-        "sources": {k: {"file": f"results/{RESULT_FILES[k]}", "made": R[k]["made"], "code": R[k]["code"]} for k in R},
+        "sources": dict({k: {"file": f"results/{RESULT_FILES[k]}", "made": R[k]["made"], "code": R[k]["code"]}
+                         for k in R}, E70=_e70_source()),
         "note": "Every number here is read from the results files. One simulated year of each phase, 30 seeds, "
                 "the same seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line "
                 "says 90 %. Urgent delay is the mean wait of urgent cargo from ready at the lander to delivered; an "
@@ -535,6 +637,7 @@ def build_runs() -> dict:
                   "notes": e64["notes"]},
         "limits": limits,
         "safe_return": _safe_return(e65, e63b, ph),
+        "load_ladder": _load_ladder(),
         "descriptions_not_tests": {
             "radio_layer": {"what": e63["radio_layer_description"]["what"], "rows": radio},
             "marketplace_parts": {"what": e63b["status"], "rows": abl}},

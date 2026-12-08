@@ -44,6 +44,17 @@
     "build_pack.py": "ec134a34481d",
     "lunarsim": "384a2d0330957134"
    }
+  },
+  "E70": {
+   "file": "results/E70_load_ladder.json",
+   "made": "2026-12-07",
+   "code": {
+    "run_e63.py": "1ae6600955a6",
+    "rules.py": "9697fa1d61f6",
+    "build_pack.py": "ec134a34481d",
+    "lunarsim": "384a2d0330957134",
+    "run_e70.py": "ad856c9a4b66"
+   }
   }
  },
  "note": "Every number here is read from the results files. One simulated year of each phase, 30 seeds, the same seeds under every rule; intervals are 95 % (percentile bootstrap over seeds) unless a line says 90 %. Urgent delay is the mean wait of urgent cargo from ready at the lander to delivered; an urgent item never delivered counts as waiting to the end of the year.",
@@ -1226,6 +1237,932 @@
    "plain": "With one repair time (24 h) for every vehicle in the estimate no stranding is left in any phase, and urgent cargo waits 24 to 53 % longer."
   },
   "two_readings": "PREREG7 section 22. (1) Paired by seed: landing times, manifests and masses are the same in both arms, but whether a landing fails comes from the operations stream. The registered reading uses every seed; `same_landing_outcomes_only` in each pair is the same statistic over the seeds where failed landings, off-pad landings and lost cargo are equal in both arms: a description. (2) The percentile is taken for every draw apart (the stricter reading); the percentile of a job's total was not run."
+ },
+ "load_ladder": {
+  "experiment": "E70",
+  "registered": "paper/atc/PREREG7.md section 25 (7 December 2026, before any run of E70)",
+  "status": "a description with a forecast; no hypothesis and no verdict",
+  "not_nasas_plan": "the scenario change is the experiment: no number above m = 1 is NASA's plan",
+  "what": "the third phase (four logistics rovers) with its landings a year multiplied by m; the cargo of a landing is unchanged. A rung is read only where neither the marketplace nor random allocation 'cannot keep up' (the waiting cargo grows by at least 1 % of a day's landed cargo a day, interval above zero)",
+  "rows": [
+   {
+    "m": 1,
+    "landings_a_year": 7,
+    "cargo_t_a_year": 37.5,
+    "urgent_items_a_year": 13,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 0.3,
+      "lo": 0.3,
+      "hi": 0.3
+     },
+     "urgent_delay_h": {
+      "mean": 15.3,
+      "lo": 11.4,
+      "hi": 19.3
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 0.4,
+      "lo": 0.3,
+      "hi": 0.4
+     },
+     "urgent_delay_h": {
+      "mean": 13.8,
+      "lo": 10.0,
+      "hi": 17.8
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 37.5,
+      "lo": 18.6,
+      "hi": 64.9
+     },
+     "delivered_share": 0.831,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": 1.53,
+     "lo": 0.24,
+     "hi": 3.64,
+     "ratio": 0.112,
+     "ratio_lo90": 0.022,
+     "ratio_hi90": 0.262,
+     "seeds": 30,
+     "reading": "higher"
+    },
+    "read": true
+   },
+   {
+    "m": 2,
+    "landings_a_year": 14,
+    "cargo_t_a_year": 75.0,
+    "urgent_items_a_year": 27,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 0.6,
+      "lo": 0.6,
+      "hi": 0.6
+     },
+     "urgent_delay_h": {
+      "mean": 10.5,
+      "lo": 8.0,
+      "hi": 13.3
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 0.7,
+      "lo": 0.6,
+      "hi": 0.8
+     },
+     "urgent_delay_h": {
+      "mean": 10.6,
+      "lo": 8.1,
+      "hi": 13.3
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 49.2,
+      "lo": 24.1,
+      "hi": 79.6
+     },
+     "delivered_share": 0.866,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": -0.08,
+     "lo": -1.16,
+     "hi": 0.93,
+     "ratio": -0.008,
+     "ratio_lo90": -0.09,
+     "ratio_hi90": 0.076,
+     "seeds": 30,
+     "reading": "no difference shown"
+    },
+    "read": true
+   },
+   {
+    "m": 4,
+    "landings_a_year": 28,
+    "cargo_t_a_year": 150.0,
+    "urgent_items_a_year": 53,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 1.2,
+      "lo": 1.2,
+      "hi": 1.2
+     },
+     "urgent_delay_h": {
+      "mean": 11.1,
+      "lo": 9.3,
+      "hi": 13.1
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 1.5,
+      "lo": 1.3,
+      "hi": 1.6
+     },
+     "urgent_delay_h": {
+      "mean": 11.3,
+      "lo": 9.5,
+      "hi": 13.3
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 43.2,
+      "lo": 26.8,
+      "hi": 61.9
+     },
+     "delivered_share": 0.852,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": -0.17,
+     "lo": -0.84,
+     "hi": 0.31,
+     "ratio": -0.015,
+     "ratio_lo90": -0.064,
+     "ratio_hi90": 0.023,
+     "seeds": 30,
+     "reading": "no difference shown"
+    },
+    "read": true
+   },
+   {
+    "m": 8,
+    "landings_a_year": 56,
+    "cargo_t_a_year": 300.0,
+    "urgent_items_a_year": 103,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 2.4,
+      "lo": 2.3,
+      "hi": 2.5
+     },
+     "urgent_delay_h": {
+      "mean": 11.8,
+      "lo": 10.4,
+      "hi": 13.3
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 2.8,
+      "lo": 2.6,
+      "hi": 3.0
+     },
+     "urgent_delay_h": {
+      "mean": 11.9,
+      "lo": 10.5,
+      "hi": 13.5
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 40.2,
+      "lo": 29.6,
+      "hi": 52.0
+     },
+     "delivered_share": 0.864,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": -0.11,
+     "lo": -0.66,
+     "hi": 0.35,
+     "ratio": -0.009,
+     "ratio_lo90": -0.045,
+     "ratio_hi90": 0.025,
+     "seeds": 30,
+     "reading": "no difference shown"
+    },
+    "read": true
+   },
+   {
+    "m": 16,
+    "landings_a_year": 112,
+    "cargo_t_a_year": 600.0,
+    "urgent_items_a_year": 208,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 4.6,
+      "lo": 4.5,
+      "hi": 4.7
+     },
+     "urgent_delay_h": {
+      "mean": 12.3,
+      "lo": 11.3,
+      "hi": 13.2
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 5.7,
+      "lo": 5.5,
+      "hi": 5.9
+     },
+     "urgent_delay_h": {
+      "mean": 12.1,
+      "lo": 11.1,
+      "hi": 13.0
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 50.0,
+      "lo": 40.3,
+      "hi": 59.9
+     },
+     "delivered_share": 0.866,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": 0.15,
+     "lo": -0.14,
+     "hi": 0.43,
+     "ratio": 0.012,
+     "ratio_lo90": -0.008,
+     "ratio_hi90": 0.032,
+     "seeds": 30,
+     "reading": "no difference shown"
+    },
+    "read": true
+   },
+   {
+    "m": 32,
+    "landings_a_year": 224,
+    "cargo_t_a_year": 1200.0,
+    "urgent_items_a_year": 416,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 9.2,
+      "lo": 9.1,
+      "hi": 9.3
+     },
+     "urgent_delay_h": {
+      "mean": 12.9,
+      "lo": 12.0,
+      "hi": 13.9
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 10.9,
+      "lo": 10.6,
+      "hi": 11.1
+     },
+     "urgent_delay_h": {
+      "mean": 12.9,
+      "lo": 12.1,
+      "hi": 13.8
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 47.0,
+      "lo": 39.6,
+      "hi": 54.4
+     },
+     "delivered_share": 0.862,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": -0.01,
+     "lo": -0.31,
+     "hi": 0.3,
+     "ratio": -0.001,
+     "ratio_lo90": -0.021,
+     "ratio_hi90": 0.019,
+     "seeds": 30,
+     "reading": "no difference shown"
+    },
+    "read": true
+   },
+   {
+    "m": 64,
+    "landings_a_year": 448,
+    "cargo_t_a_year": 2400.0,
+    "urgent_items_a_year": 829,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 18.3,
+      "lo": 18.1,
+      "hi": 18.5
+     },
+     "urgent_delay_h": {
+      "mean": 15.3,
+      "lo": 14.4,
+      "hi": 16.1
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 21.7,
+      "lo": 21.2,
+      "hi": 22.1
+     },
+     "urgent_delay_h": {
+      "mean": 15.5,
+      "lo": 14.6,
+      "hi": 16.5
+     },
+     "delivered_share": 1.0,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 55.6,
+      "lo": 49.7,
+      "hi": 61.5
+     },
+     "delivered_share": 0.862,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": -0.27,
+     "lo": -0.73,
+     "hi": 0.18,
+     "ratio": -0.017,
+     "ratio_lo90": -0.041,
+     "ratio_hi90": 0.007,
+     "seeds": 30,
+     "reading": "no difference shown"
+    },
+    "read": true
+   },
+   {
+    "m": 128,
+    "landings_a_year": 896,
+    "cargo_t_a_year": 4800.0,
+    "urgent_items_a_year": 1652,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 35.3,
+      "lo": 35.0,
+      "hi": 35.6
+     },
+     "urgent_delay_h": {
+      "mean": 21.9,
+      "lo": 21.0,
+      "hi": 22.7
+     },
+     "delivered_share": 0.999,
+     "cannot_keep_up": false
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 42.5,
+      "lo": 42.0,
+      "hi": 43.0
+     },
+     "urgent_delay_h": {
+      "mean": 23.5,
+      "lo": 22.4,
+      "hi": 24.6
+     },
+     "delivered_share": 0.998,
+     "cannot_keep_up": false
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 69.6,
+      "lo": 66.0,
+      "hi": 73.2
+     },
+     "delivered_share": 0.857,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": -1.68,
+     "lo": -2.35,
+     "hi": -1.01,
+     "ratio": -0.071,
+     "ratio_lo90": -0.093,
+     "ratio_hi90": -0.048,
+     "seeds": 30,
+     "reading": "lower"
+    },
+    "read": true
+   },
+   {
+    "m": 256,
+    "landings_a_year": 1792,
+    "cargo_t_a_year": 9600.0,
+    "urgent_items_a_year": 3317,
+    "marketplace": {
+     "busy_pct": {
+      "mean": 59.2,
+      "lo": 58.6,
+      "hi": 59.8
+     },
+     "urgent_delay_h": {
+      "mean": 43.5,
+      "lo": 42.0,
+      "hi": 45.2
+     },
+     "delivered_share": 0.901,
+     "cannot_keep_up": true
+    },
+    "random": {
+     "busy_pct": {
+      "mean": 66.2,
+      "lo": 65.5,
+      "hi": 66.8
+     },
+     "urgent_delay_h": {
+      "mean": 144.2,
+      "lo": 134.4,
+      "hi": 154.7
+     },
+     "delivered_share": 0.761,
+     "cannot_keep_up": true
+    },
+    "inhouse": {
+     "urgent_delay_h": {
+      "mean": 459.5,
+      "lo": 440.7,
+      "hi": 477.5
+     },
+     "delivered_share": 0.681,
+     "cannot_keep_up": true
+    },
+    "marketplace_minus_random_h": {
+     "diff": -100.66,
+     "lo": -111.31,
+     "hi": -90.72,
+     "ratio": -0.698,
+     "ratio_lo90": -0.718,
+     "ratio_hi90": -0.677,
+     "seeds": 30,
+     "reading": "lower"
+    },
+    "read": false
+   }
+  ],
+  "crossover": {
+   "m": 128,
+   "located_between": [
+    64,
+    128
+   ],
+   "busy_pct": {
+    "marketplace": {
+     "mean": 35.3,
+     "lo": 35.0,
+     "hi": 35.6
+    },
+    "random": {
+     "mean": 42.5,
+     "lo": 42.0,
+     "hi": 43.0
+    }
+   },
+   "is_the_highest_rung_read": true,
+   "first_rung_that_cannot_keep_up": {
+    "marketplace": 256,
+    "random": 256
+   },
+   "sentence": "The marketplace is ahead of random allocation from 128 times NASA's landings a year, where its vehicles are busy 35.3 % of the year; this is the highest load that was read: above it both rules could not keep up, so whether the advantage keeps growing cannot be read."
+  },
+  "forecast": {
+   "status": "written before any run (PREREG7 section 25 item 8)",
+   "clauses": [
+    {
+     "id": "a",
+     "forecast": "at multipliers 2 to 8 random allocation stays ahead or equal",
+     "held": true
+    },
+    {
+     "id": "b",
+     "forecast": "a crossover exists below saturation",
+     "held": true
+    },
+    {
+     "id": "c",
+     "forecast": "it lies between m = 16 and m = 128, and more likely at a utilisation above 10 % than below",
+     "held": true
+    },
+    {
+     "id": "d",
+     "forecast": "the marketplace without its night check differs from the full marketplace by less than half an hour at every rung read, with more strandings",
+     "held": false
+    },
+    {
+     "id": "e",
+     "forecast": "in-house fleets are marked at every rung",
+     "held": true
+    }
+   ]
+  },
+  "plain": "At NASA's pace the four rovers are idle more than 99 % of the year, and choosing a rover at random gets urgent cargo there as fast as the marketplace or faster. The marketplace only pulls ahead when the base gets between 64 and 128 times as many landings: at 128 times the rovers are busy about 35 % of the year and the marketplace is 1.7 hours faster. At 256 times the four rovers cannot keep up under any rule. No number above one times is NASA's plan.",
+  "descriptions_not_tests": {
+   "no_landing_fails": {
+    "what": "the same pair with every landing successful, so both rules have the same cargo on every seed",
+    "rows": [
+     {
+      "m": 1,
+      "marketplace_minus_random_h": {
+       "diff": 0.47,
+       "lo": 0.12,
+       "hi": 0.92,
+       "ratio": 0.032,
+       "ratio_lo90": 0.011,
+       "ratio_hi90": 0.06,
+       "seeds": 30,
+       "reading": "higher"
+      },
+      "read": true
+     },
+     {
+      "m": 2,
+      "marketplace_minus_random_h": {
+       "diff": -0.09,
+       "lo": -0.38,
+       "hi": 0.13,
+       "ratio": -0.009,
+       "ratio_lo90": -0.031,
+       "ratio_hi90": 0.009,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 4,
+      "marketplace_minus_random_h": {
+       "diff": 0.03,
+       "lo": -0.22,
+       "hi": 0.24,
+       "ratio": 0.003,
+       "ratio_lo90": -0.016,
+       "ratio_hi90": 0.018,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 8,
+      "marketplace_minus_random_h": {
+       "diff": -0.02,
+       "lo": -0.21,
+       "hi": 0.2,
+       "ratio": -0.002,
+       "ratio_lo90": -0.015,
+       "ratio_hi90": 0.014,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 16,
+      "marketplace_minus_random_h": {
+       "diff": 0.19,
+       "lo": 0.04,
+       "hi": 0.35,
+       "ratio": 0.016,
+       "ratio_lo90": 0.006,
+       "ratio_hi90": 0.027,
+       "seeds": 30,
+       "reading": "higher"
+      },
+      "read": true
+     },
+     {
+      "m": 32,
+      "marketplace_minus_random_h": {
+       "diff": 0.17,
+       "lo": -0.01,
+       "hi": 0.36,
+       "ratio": 0.013,
+       "ratio_lo90": 0.001,
+       "ratio_hi90": 0.026,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 64,
+      "marketplace_minus_random_h": {
+       "diff": -0.06,
+       "lo": -0.53,
+       "hi": 0.35,
+       "ratio": -0.004,
+       "ratio_lo90": -0.028,
+       "ratio_hi90": 0.019,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 128,
+      "marketplace_minus_random_h": {
+       "diff": -2.25,
+       "lo": -2.82,
+       "hi": -1.71,
+       "ratio": -0.091,
+       "ratio_lo90": -0.108,
+       "ratio_hi90": -0.074,
+       "seeds": 30,
+       "reading": "lower"
+      },
+      "read": true
+     },
+     {
+      "m": 256,
+      "marketplace_minus_random_h": {
+       "diff": -150.58,
+       "lo": -168.66,
+       "hi": -133.76,
+       "ratio": -0.782,
+       "ratio_lo90": -0.799,
+       "ratio_hi90": -0.763,
+       "seeds": 30,
+       "reading": "lower"
+      },
+      "read": false
+     }
+    ]
+   },
+   "marketplace_without_its_night_check": {
+    "rows": [
+     {
+      "m": 1,
+      "without_minus_with_h": {
+       "diff": -0.04,
+       "lo": -0.12,
+       "hi": 0.01,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "more_strandings_a_year": 0.1,
+      "read": true
+     },
+     {
+      "m": 2,
+      "without_minus_with_h": {
+       "diff": 0.01,
+       "lo": -0.0,
+       "hi": 0.02,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "more_strandings_a_year": 0.1,
+      "read": true
+     },
+     {
+      "m": 4,
+      "without_minus_with_h": {
+       "diff": 0.03,
+       "lo": -0.06,
+       "hi": 0.13,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "more_strandings_a_year": 0.5,
+      "read": true
+     },
+     {
+      "m": 8,
+      "without_minus_with_h": {
+       "diff": -0.17,
+       "lo": -0.49,
+       "hi": 0.03,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "more_strandings_a_year": 1.1,
+      "read": true
+     },
+     {
+      "m": 16,
+      "without_minus_with_h": {
+       "diff": 0.08,
+       "lo": -0.11,
+       "hi": 0.3,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "more_strandings_a_year": 2.2,
+      "read": true
+     },
+     {
+      "m": 32,
+      "without_minus_with_h": {
+       "diff": 0.16,
+       "lo": -0.08,
+       "hi": 0.38,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "more_strandings_a_year": 3.7,
+      "read": true
+     },
+     {
+      "m": 64,
+      "without_minus_with_h": {
+       "diff": 0.52,
+       "lo": 0.19,
+       "hi": 0.84,
+       "seeds": 30,
+       "reading": "higher"
+      },
+      "more_strandings_a_year": 6.9,
+      "read": true
+     },
+     {
+      "m": 128,
+      "without_minus_with_h": {
+       "diff": 0.65,
+       "lo": 0.22,
+       "hi": 1.07,
+       "seeds": 30,
+       "reading": "higher"
+      },
+      "more_strandings_a_year": 14.2,
+      "read": true
+     },
+     {
+      "m": 256,
+      "without_minus_with_h": {
+       "diff": -4.85,
+       "lo": -6.17,
+       "hi": -3.5,
+       "seeds": 30,
+       "reading": "lower"
+      },
+      "more_strandings_a_year": 25.3,
+      "read": false
+     }
+    ]
+   },
+   "pooled_greedy": {
+    "rows": [
+     {
+      "m": 1,
+      "marketplace_minus_pooled_h": {
+       "diff": 0.44,
+       "lo": -0.11,
+       "hi": 1.0,
+       "ratio": 0.03,
+       "ratio_lo90": -0.002,
+       "ratio_hi90": 0.064,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 2,
+      "marketplace_minus_pooled_h": {
+       "diff": -0.51,
+       "lo": -1.47,
+       "hi": 0.22,
+       "ratio": -0.046,
+       "ratio_lo90": -0.115,
+       "ratio_hi90": 0.013,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 4,
+      "marketplace_minus_pooled_h": {
+       "diff": -0.25,
+       "lo": -0.98,
+       "hi": 0.36,
+       "ratio": -0.022,
+       "ratio_lo90": -0.074,
+       "ratio_hi90": 0.024,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 8,
+      "marketplace_minus_pooled_h": {
+       "diff": -0.21,
+       "lo": -0.63,
+       "hi": 0.16,
+       "ratio": -0.018,
+       "ratio_lo90": -0.045,
+       "ratio_hi90": 0.009,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 16,
+      "marketplace_minus_pooled_h": {
+       "diff": 0.06,
+       "lo": -0.24,
+       "hi": 0.31,
+       "ratio": 0.005,
+       "ratio_lo90": -0.015,
+       "ratio_hi90": 0.023,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 32,
+      "marketplace_minus_pooled_h": {
+       "diff": -0.04,
+       "lo": -0.38,
+       "hi": 0.32,
+       "ratio": -0.003,
+       "ratio_lo90": -0.025,
+       "ratio_hi90": 0.02,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 64,
+      "marketplace_minus_pooled_h": {
+       "diff": 0.01,
+       "lo": -0.4,
+       "hi": 0.4,
+       "ratio": 0.001,
+       "ratio_lo90": -0.022,
+       "ratio_hi90": 0.023,
+       "seeds": 30,
+       "reading": "no difference shown"
+      },
+      "read": true
+     },
+     {
+      "m": 128,
+      "marketplace_minus_pooled_h": {
+       "diff": -1.8,
+       "lo": -2.54,
+       "hi": -1.09,
+       "ratio": -0.076,
+       "ratio_lo90": -0.1,
+       "ratio_hi90": -0.052,
+       "seeds": 30,
+       "reading": "lower"
+      },
+      "read": true
+     },
+     {
+      "m": 256,
+      "marketplace_minus_pooled_h": {
+       "diff": -99.85,
+       "lo": -112.56,
+       "hi": -88.3,
+       "ratio": -0.696,
+       "ratio_lo90": -0.719,
+       "ratio_hi90": -0.672,
+       "seeds": 30,
+       "reading": "lower"
+      },
+      "read": false
+     }
+    ]
+   }
+  }
  },
  "descriptions_not_tests": {
   "radio_layer": {
