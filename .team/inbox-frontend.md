@@ -1606,3 +1606,14 @@ The file is committed locally and NOT pushed, so CI stays green until your chang
 ## F-113 (LEAD, 6 Dec, evening): one last rebuild for four PDFs rendered after your build
 
 F-112 is committed and everything is pushed. I rendered after your build: P1 report (62 pages), P1 article (28), P3 report (84), P4 report (82). One rebuild so the site's copies are the files; tests and budgets; report. Commit nothing unless a file changes. Nothing else is queued.
+
+## F-114 (LEAD, 7 Dec): E70 on The Moon Base page, and group L on the checks page
+
+1. `results/vv_phase7.json` has 69 rows (68 pass, the same J2 fails); seven new rows have id L (E70: "How busy the base must be before the way jobs are handed out matters", or shorter). Group L in `site/src/verify/phase5.js` and `site/tests/phase7-checks.test.mjs`, as for R and U. The site test fails until then.
+2. The Moon Base page gets one finding from `data/site/moon_base_runs.json`, block `load_ladder` (README beside it). What a reader of twelve should take away, every number from the file with a guard on each sentence:
+   - we gave the base more and more cargo, up to 256 times what NASA plans, to see when the clever way of handing out jobs beats handing them out at random;
+   - until the rovers are busy about a third of the time, it makes no difference;
+   - only then (128 times NASA's cargo) does the clever way win, by under two hours of waiting for urgent cargo; at 256 times the rovers cannot keep up either way;
+   - so at NASA's real cargo, sharing the rovers matters and the clever rule does not; it starts to matter only on a much busier base.
+   Say plainly that the extra cargo is our test, not NASA's plan. If the page's length limit binds, cut elsewhere on the page and tell me what.
+The data and results are committed locally and NOT pushed until your change is in. One rebuild, tests and budgets, report; tell me when the build has ended (I render three PDFs after it). Do not commit.
