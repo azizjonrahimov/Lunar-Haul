@@ -348,6 +348,14 @@ def article_values(r, V):
     B.values_e65(e65v, check)
     A["P1A-E65-REPAIR-COST"] = e65v["P1-E65-REPAIR-COST"]
     A["P1A-UTIL-MAIN"] = sh(main_u, 0)
+    # the load at which dispatch starts to matter (E70, B-143; a description registered before its runs): the report's
+    # composer runs every check of the paragraph; the article prints the utilisation at the crossover and its load
+    e70v = {"P1-MB-UTIL-MAIN": A["P1A-UTIL-MAIN"]}
+    B.values_e70(e70v, check)
+    _e70 = __import__("json").load(open(os.path.join(B.RES, "E70_load_ladder.json"), encoding="utf-8"))["reading"]
+    check(_e70["crossover_m"] == 128, "E70: the marketplace first beats random allocation at 128 times NASA's landings")
+    A["P1A-E70-M"] = num(_e70["crossover_m"])
+    A["P1A-E70-UTIL"] = sh(_e70["utilisation_at_the_crossover"]["marketplace"]["mean"], 0)
 
     # ---- the verification suite
     d_, rows = B.vv5_load("P1", check)

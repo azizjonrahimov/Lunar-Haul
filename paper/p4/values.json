@@ -57,7 +57,7 @@
  "P4-ROAD-N-ENDS-IN": "eight",
  "P4-VV-FAILED-SENTENCE": " Not passed: row J2 &ldquo;wall, the cases beyond 2,000 m&rdquo;, 5.49 against a tolerance of 5&nbsp;m.",
  "P4-VV-N": "31",
- "P4-VV-N-ALL": "62",
+ "P4-VV-N-ALL": "69",
  "P4-VV-N-PASSED": "30",
  "P4-VV-WALL-SENTENCE": "The wall cases whose region ends beyond 2,000&nbsp;m, those of the 10&nbsp;m wall at 200&nbsp;m in the 0&ndash;3&deg; band, are in [[tab:wallrays]]; one of them differs from the closed form by 5.49&nbsp;m, more than one 5&nbsp;m station and less than the registered tolerance of one 20&nbsp;m cell. The verification table holds these cases in a row of their own, against a tolerance of one station, and that row does not pass; the row before it passes on a basis that leaves them out, with a limit that, as the file says, had no reason fixed before the comparison.",
  "P4-WALL-D": "200&nbsp;m",

@@ -959,6 +959,63 @@ def values_e66(V, check):
         f"no cell sooner (a proof is sent for each item at its hand-over, the report once for each vehicle at the end of its job).")
 
 
+def values_e70(V, check):
+    """Section 7.1 (B-143): the load at which dispatch starts to matter (E70; a description registered in
+    paper/atc/PREREG7.md section 25 before any run, with a forecast and no hypothesis). results/E70_load_ladder.json.
+    One paragraph; every direction in it has a check here."""
+    p = os.path.join(ROOT, "results", "E70_load_ladder.json")
+    if not os.path.exists(p):
+        raise SystemExit("results/E70_load_ladder.json is missing: the paragraph on E70 quotes it")
+    d = json.load(open(p, encoding="utf-8"))
+
+    def hh(x, sign=True, nd=1):
+        return f"{num(x, nd, sign)}{NB}h"
+
+    def pu(x):
+        return f"{num(100 * x, 1)}{PCT}"
+
+    rd, f, P = d["reading"], d["forecast_item8"], d["pairs_marketplace_minus"]
+    check(d["status"].startswith("a description") and d["pins"]["all_equal"] and d["compute"]["runs"] == 1890,
+          "E70 is a description; its pins hold and all 1,890 runs are stored")
+    check(d["rungs"] == [1, 2, 4, 8, 16, 32, 64, 128, 256] and {c["n"] for c in d["cells"]} == {30},
+          "E70 ran nine loads, one to 256 times NASA's landings, each cell on 30 seeds")
+    read = [int(m) for m in rd["rungs_read"]]
+    D = {int(m): v for m, v in rd["difference_h_by_rung"].items()}
+    check(read == [1, 2, 4, 8, 16, 32, 64, 128] and rd["first_rung_marked"] == {"marketplace": 256, "random": 256}
+          and rd["ladder_end"]["reason"] == "saturation",
+          "E70: both rules of the reading fall behind first at 256 times, so loads up to 128 times are read")
+    check(D[1]["lo"] > 0 and all(D[m]["lo"] <= 0 <= D[m]["hi"] for m in (2, 4, 8, 16, 32, 64)) and D[128]["hi"] < 0,
+          "E70: random allocation is ahead at NASA's load, no difference is shown from 2 to 64 times, the marketplace is ahead at 128 times")
+    check(rd["crossover_m"] == 128 and rd["located_between"] == [64, 128] and rd["crossover_is_the_highest_rung_read"] is True,
+          "E70: the crossover is at 128 times, the highest load read")
+    u = rd["utilisation_at_the_crossover"]
+    check(0.30 < u["marketplace"]["mean"] < u["random"]["mean"] < 0.50,
+          "E70: at the crossover the vehicles are busy between 30 and 50 % of the year, less under the marketplace")
+    check([f[k]["held"] for k in "abcde"] == [True, True, True, False, True], "E70: four of the five forecast clauses held; clause d did not")
+    e40u = pd.read_csv(os.path.join(RES, "E40_runs.csv"), usecols=["load", "utilisation"]).groupby("load")["utilisation"].mean()
+    check(float(e40u.loc[LOAD_MAIN]) < 0.5 * u["marketplace"]["mean"],
+          "E70: this paper's middle load keeps its vehicles busy less than half as much of the year as the crossover of E70")
+    nn, st = f["d"]["found_h_no_check_minus_full"], f["d"]["found_strandings_no_check_minus_full"]
+    check(sorted(int(m) for m, x in nn.items() if abs(x) >= 0.5) == [64, 128] and all(nn[m] > 0 and st[m] > 0 for m in ("64", "128"))
+          and all(P["marketplace_no_night"][m]["urgent_delay_cens_h"]["hi"] < 0 for m in ("64", "128")),
+          "E70: without its night check the marketplace is more than half an hour slower at 64 and 128 times, with more strandings")
+    V["P1-E70-SENTENCES"] = (
+        f"A last description on these scenarios asks how busy the base must be before the bid rule pays (E70; registered "
+        f"before its runs, with a forecast and no hypothesis [94]; <code>results/E70_load_ladder.json</code>). The third phase "
+        f"was run with its landings a year multiplied by 1, 2, 4 and so on up to 256, the cargo of each landing unchanged, on the "
+        f"same 30 seeds. No load above one times is NASA's plan, and a load is read only where neither the marketplace nor random "
+        f"allocation falls behind, that is, where neither's waiting cargo grows by 1{PCT} or more of a day's landed cargo each day. "
+        f"The marketplace's urgent wait minus that of random allocation was {hh(D[1]['diff'])} at NASA's load "
+        f"(95{NB}% interval {num(D[1]['lo'], 1, True)} to {hh(D[1]['hi'])}), every interval included zero from 2 to 64 times, "
+        f"and at 128 times it was {hh(D[128]['diff'])} ({num(D[128]['lo'], 1, True)} to {hh(D[128]['hi'])}), with the vehicles "
+        f"busy {pu(u['marketplace']['mean'])} of the year under the marketplace and {pu(u['random']['mean'])} under random "
+        f"allocation. At 256 times both rules fall behind, so the crossover rests on one load, between 64 and 128 times NASA's, "
+        f"and whether the advantage keeps growing cannot be read. Four of the five clauses forecast before the runs held. The "
+        f"fifth did not: without its own night check the marketplace was not within half an hour of the full marketplace at the "
+        f"two highest loads read but {hh(nn['64'], False, 2)} and {hh(nn['128'], False, 2)} slower, with "
+        f"{num(st['64'], 1)} and {num(st['128'], 1)} more strandings a year. On NASA's scenario the bid rule thus pays only well above the load at which this paper's vehicles work, busy {V['P1-MB-UTIL-MAIN']} of the year at its middle load; the two scenarios differ in more than load, so this does not say how random allocation would do in this paper's scenario.")
+
+
 def values_e65(V, check):
     """Section 7.1 (B-141): the safe-return rule on the Moon Base scenarios (E65, hypothesis H22; registered in
     paper/atc/PREREG7.md sections 21 and 22 before any run). results/E65_safe_return.json, with
@@ -2279,6 +2336,7 @@ def values(r: R, allow_pending: bool):
     values_mb(V, check)                      # Section 7.1: the re-run on NASA's numbers, quoted from the companion paper
     values_e65(V, check)                     # Section 7.1: the safe-return rule on the same scenarios (E65, H22)
     values_e66(V, check)                     # Section 5.9: custody messages replayed on E54's month (E66, a description)
+    values_e70(V, check)                     # Section 7.1: the load at which dispatch starts to matter (E70, a description)
     # --- Phase 6: the protocol, E53, E54, the propositions and the proved / tested / assumed table -----------
     p6, st6 = phase6_values(r, V, fill, check)
     e53 = phase6_e53(p6, st6, V, check)
