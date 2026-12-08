@@ -27,7 +27,7 @@ test('the table of rovers needed is the file\'s, row by row; "never" exactly whe
 
 test('the finding against our own marketplace is said plainly at Simple depth, with the reason and "we do not know why yet"', () => {
   const page = `<main>${mbRuns('moonbase')}</main>`, { shown, all, plain } = simpleText(page);
-  assert.match(shown, /Our bidding rule did not\. A random free rover was as fast, or a little faster\./);
+  assert.match(shown, /Our bidding rule did not\. A random free rover was as fast or faster, until we made the base far busier\./);   // F-114
   assert.match(all, /sit idle over 99 ?% of the year/);   // F-108: inside Go deeper now, to make room for the night rule
   assert.match(all, /almost never a queue for a clever rule to sort/);
   // the phase tiles, at Simple depth: the fewest rovers of each size that needs that many
@@ -81,7 +81,7 @@ test('the guards: a file that no longer fits the words stops the build', () => {
 const SR = D.safe_return, sum = (list, f) => list.reduce((n, r) => n + f(r), 0);
 test('the night rule: one line at Simple depth, four points inside Go deeper, every number from safe_return', () => {
   const page = `<main>${mbRuns('moonbase')}</main>`, T = simpleText(page), [shown, all, plain] = [T.shown, T.all, T.plain].map(x => x.replace(/\s+/g, ' '));
-  assert.match(shown, /Our rule for the dark did not pass\. Rovers were still caught out by night, for one night, after a breakdown\./);
+  assert.match(shown, /Our rule for the dark did not pass\. After a breakdown, rovers were still caught out for one night\./);   // F-114: two words shorter
   const more = SR.strandings.seeds_31_to_1030.rows, chk = SR.marketplace_night_check.rows, cost = SR.repair_allowance.rows.map(r => Math.round(r.cost_pct.mean));
   const n = v => v.toLocaleString('en-US');
   assert.ok(all.includes('It did not pass our own test.'));
@@ -109,6 +109,43 @@ test('the night rule guards: a file that no longer fits the words stops the buil
   bad(S => { S.repair_allowance.rows.pop(); }, /no row MB-3/);
   bad(S => { delete S.marketplace_night_check; }, /./);
   const d = clone(); delete d.safe_return; assert.throws(() => moonBaseRuns(d), /no block safe_return/);
+});
+
+// F-114: E70, the base given more and more cargo (load_ladder): one clause at Simple depth, six points inside Go deeper,
+// each number the file's, the extra cargo said to be our test, short sentences, no banned word; each sentence has a guard
+const LL = D.load_ladder;
+test('the busier base: one clause at Simple depth, six points inside Go deeper, every number from load_ladder', () => {
+  const page = `<main>${mbRuns('moonbase')}</main>`, T = simpleText(page), [shown, all, plain] = [T.shown, T.all, T.plain].map(x => x.replace(/\s+/g, ' ').replace(/ ?% /g, ' % '));
+  const X = LL.crossover, top = Math.max(...LL.rows.map(r => r.m)), d = LL.rows.find(r => r.m === X.m).marketplace_minus_random_h;
+  assert.ok(!shown.includes('A much busier base'), 'the six points are inside Go deeper');
+  assert.ok(all.includes(`We gave the base more and more cargo, up to ${top} times what NASA plans. The extra cargo is our test, not NASA's plan.`), all);
+  assert.ok(all.includes(`At NASA's own cargo, the random pick was a little faster. Up to ${X.located_between[0]} times the cargo, we could show no difference.`));
+  assert.ok(all.includes(`Ours pulled ahead at ${X.m} times, when the rovers were busy about a third of the year (${Math.round(X.busy_pct.marketplace.mean)}%). Even then, urgent cargo waited only ${(-d.diff).toFixed(1)}h less.`), all);
+  assert.ok(all.includes(`At ${top} times, the rovers could not keep up under either rule.`));
+  assert.ok(all.includes("So at NASA's real cargo, sharing the rovers matters and our bidding rule does not."));
+  assert.deepEqual(banned(plain), []);
+  const busy = all.slice(all.indexOf('A much busier base') + 'A much busier base'.length, all.indexOf('These runs leave out')).trim();
+  for (const s of busy.split(/(?<=[.?!])\s+/)) assert.ok(s.split(/\s+/).length <= 20, `over 20 words: ${s}`);
+  for (const s of [LL.plain, X.sentence]) assert.ok(page.includes(s.replace(/'/g, '&#39;')), `at Details depth: ${s.slice(0, 40)}`);
+  assert.ok((page.match(/load_ladder/g) || []).length >= 6, 'every number opens its source');
+});
+
+test('the busier-base guards: a file that no longer fits the words stops the build', () => {
+  assert.doesNotThrow(() => moonBaseRuns(clone()));
+  const bad = (f, re) => { const d = clone(); f(d.load_ladder); assert.throws(() => moonBaseRuns(d), re); };
+  const at = (B, m) => B.rows.find(r => r.m === m);
+  bad(B => { at(B, 1).marketplace_minus_random_h.reading = 'no difference shown'; }, /a little faster at NASA/);
+  bad(B => { at(B, 32).marketplace_minus_random_h.reading = 'lower'; }, /now shows a difference/);
+  bad(B => { at(B, 128).marketplace_minus_random_h.diff = -2.5; }, /under two hours/);
+  bad(B => { at(B, 128).marketplace_minus_random_h.reading = 'no difference shown'; }, /under two hours/);
+  bad(B => { B.crossover.busy_pct.marketplace.mean = 55; }, /about a third/);
+  bad(B => { B.crossover.m = null; }, /far busier/);
+  bad(B => { B.crossover.located_between = [32, 128]; }, /far busier/);
+  bad(B => { B.crossover.first_rung_that_cannot_keep_up.random = null; }, /neither rule keeps up/);
+  bad(B => { B.crossover.is_the_highest_rung_read = false; }, /neither rule keeps up/);
+  bad(B => { at(B, 1).inhouse.cannot_keep_up = false; }, /own rovers now keep up/);
+  bad(B => { B.not_nasas_plan = ''; }, /not NASA's plan/);
+  const d = clone(); delete d.load_ladder; assert.throws(() => moonBaseRuns(d), /no block load_ladder/);
 });
 
 test('the build: the three pages carry it', { skip: !existsSync(join(DIST, 'moon-base', 'index.html')) && 'site not built' }, () => {

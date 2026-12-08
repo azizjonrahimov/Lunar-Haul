@@ -492,7 +492,28 @@ export function moonBaseRuns(given = null) {   // given: the file's object, for 
   const need = haul('MB-3', 2000), big = haul('MB-3', 4000), nasa = packs[2].vehicles;
   if (!need.haulers || !big.haulers || Math.abs(nasa / need.haulers - 2) > 0.25) throw new Error('moonBaseRuns: NASA\'s Phase 3 fleet is no longer about twice what the cargo needs; rewrite');
   for (const r of rows) if ((r.haulers === null) !== (typeof r.set_aside_share === 'number')) throw new Error(`moonBaseRuns: ${r.pack} ${r.payload_kg} kg: a "never" needs its set-aside share, and only a "never"`);
-  return { D, packs, pair, cell, rows, haul, idle: +idle[1], urgent: [+urgent[1], +urgent[2]], need, big, nasa, safe: safeReturn(D) };
+  return { D, packs, pair, cell, rows, haul, idle: +idle[1], urgent: [+urgent[1], +urgent[2]], need, big, nasa, safe: safeReturn(D), ladder: loadLadder(D) };
+}
+// F-114: E70, the base given more and more cargo (block load_ladder, B-143). Each sentence has a guard: random a little
+// faster at NASA's cargo, no difference shown up to the rung below the crossover, the marketplace ahead there by under two
+// hours with the rovers busy about a third of the year, both rules unable to keep up on the rung above, owners' own rovers
+// unable to keep up at every rung; and the extra cargo is said to be our test, not NASA's plan
+function loadLadder(D) {
+  const bad = m => { throw new Error(`moonBaseRuns (F-114): rewrite the busier-base finding: ${m}`); }, B = D.load_ladder;
+  if (!B) bad(`${MBR_REL} has no block load_ladder`);
+  if (!/not\s+NASA's plan|no number above m = 1 is NASA's plan/.test(B.not_nasas_plan || '')) bad('the block no longer says the extra cargo is not NASA\'s plan');
+  const rows = B.rows || [], X = B.crossover || {}, at = m => rows.find(r => r.m === m) || bad(`no rung m = ${m}`);
+  const one = at(1), top = Math.max(...rows.map(r => r.m)), cross = X.m && at(X.m), below = X.located_between?.[0];
+  if (!(one.read && one.marketplace_minus_random_h?.reading === 'higher')) bad('random allocation is no longer a little faster at NASA\'s cargo');
+  if (!cross || X.m < 16 || X.located_between?.[1] !== X.m || below !== Math.max(...rows.filter(r => r.m < X.m).map(r => r.m))) bad('there is no crossover on a far busier base');
+  if (!rows.filter(r => r.m > 1 && r.m < X.m).every(r => r.read && r.marketplace_minus_random_h.reading === 'no difference shown')) bad(`a rung below ${X.m} times now shows a difference`);
+  const d = cross.marketplace_minus_random_h, busy = X.busy_pct?.marketplace?.mean;
+  if (!(cross.read && d.reading === 'lower' && d.hi < 0 && -d.diff < 2)) bad('the marketplace is no longer ahead there by under two hours');
+  if (!(busy >= 28 && busy <= 38)) bad(`the rovers are busy ${busy} % there, not about a third of the year`);
+  const up = X.first_rung_that_cannot_keep_up || {};
+  if (!(X.is_the_highest_rung_read === true && up.marketplace === top && up.random === top && top === 2 * X.m && at(top).read === false)) bad('the rung above is no longer the one where neither rule keeps up');
+  if (!rows.every(r => r.inhouse?.cannot_keep_up === true)) bad('owners\' own rovers now keep up at some load');
+  return { B, top, below, cross: X.m, busy, saved: -d.diff };
 }
 // F-108: E65, the rule that refuses any job that might end after dark (block safe_return, B-141). Each sentence of the
 // finding has a guard: the verdict, "for one night" and nothing lost, every stranding left after a repair, the
@@ -562,6 +583,17 @@ export function mbRuns(key, base = '/') {
     `Allowing time for a repair in every job prevents the rest. But urgent cargo then waits ${sN(N.lo, 'repair_allowance.rows: cost_pct.mean, the lowest of the three phases')} to ${sN(N.hi, 'repair_allowance.rows: cost_pct.mean, the highest', '%')} longer.`,
   ];
   const nightDetail = [S.h22.plain, S.strandings.plain, S.marketplace_night_check.plain, S.repair_allowance.plain];
+  // F-114: the busier base (E70), every number from load_ladder
+  const LL = R.ladder, LR = `${MBR_REL}: load_ladder`, E70 = 'from results/E70_load_ladder.json';
+  const lN = (value, key, unit, digits = 0) => num({ value, unit, flag: 'Modelled', digits, source: `${LR}.${key} (${E70})` });
+  const busier = [
+    `We gave the base more and more cargo, up to ${lN(LL.top, 'rows: m, the highest rung')} times what NASA plans. The extra cargo is our test, not NASA's plan.`,
+    'We wanted to see when our bidding rule gets urgent cargo there sooner than a random free rover.',
+    `At NASA's own cargo, the random pick was a little faster. Up to ${lN(LL.below, 'crossover.located_between, the rung below')} times the cargo, we could show no difference.`,
+    `Ours pulled ahead at ${lN(LL.cross, 'crossover.m')} times, when the rovers were busy about a third of the year (${lN(LL.busy, 'crossover.busy_pct.marketplace.mean', '%')}). Even then, urgent cargo waited only ${lN(LL.saved, `rows, m = ${LL.cross}: marketplace_minus_random_h.diff, as hours saved`, 'h', 1)} less.`,
+    `At ${lN(LL.top, 'crossover.first_rung_that_cannot_keep_up')} times, the rovers could not keep up under either rule.`,
+    "So at NASA's real cargo, sharing the rovers matters and our bidding rule does not. It starts to matter only on a much busier base.",
+  ];
   // the phase tiles: for each phase the fewest rovers of each size that is the smallest to need that many (2035: two of
   // 2,000 kg or one of 4,000 kg); a phase that one rover of any size serves says so
   const tile = p => {
@@ -575,8 +607,8 @@ export function mbRuns(key, base = '/') {
     <h2 id="h-runs">What our runs found</h2>
     <ul class="mb-found">
       <li><b>Sharing helps.</b> Shared rovers got urgent cargo there sooner in every phase.</li>
-      <li><b>Our bidding rule did not.</b> A random free rover was as fast, or a little faster.</li>
-      <li><b>Our rule for the dark did not pass.</b> Rovers were still caught out by night, for one night, after a breakdown.</li>
+      <li><b>Our bidding rule did not.</b> A random free rover was as fast or faster, until we made the base far busier.</li>
+      <li><b>Our rule for the dark did not pass.</b> After a breakdown, rovers were still caught out for one night.</li>
     </ul>
     <h3 id="h-need">Rovers needed, with nothing left behind</h3>
     <ul class="mb-tiles">${packs.map(p => `<li><b>${p.year}</b> <span>${tile(p)}</span></li>`).join('')}</ul>
@@ -591,6 +623,9 @@ export function mbRuns(key, base = '/') {
         <h3 id="h-night">The rule for the dark</h3>
         ${night.map(s => `<p>${s}</p>`).join('\n        ')}
         <div class="details-only">${nightDetail.map(s => `<p>${esc(s)}</p>`).join('')}</div>
+        <h3 id="h-busy">A much busier base</h3>
+        ${busier.map(s => `<p>${s}</p>`).join('\n        ')}
+        <div class="details-only">${[LL.B.plain, LL.B.crossover.sentence].map(s => `<p>${esc(s)}</p>`).join('')}</div>
         <p>These runs leave out radio, road rules, landing closures and shadow that differs from place to place. They do have night, one for the whole base. A year has only ${urgent[0]} to ${urgent[1]} urgent loads, so the numbers are rough. The cargo is the most we read in NASA's plan.</p>
         <div class="details-only">${detail.map(s => `<p>${esc(s)}</p>`).join('')}<ul>${D.limits.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Source: ${MBR_REL} (${Object.values(D.sources).map(s => s.file).join(', ')}).</p></div>
         <p><a href="${base}dispatch/">Cargo Dispatch</a> · <a href="${base}findings/">See all findings</a></p>

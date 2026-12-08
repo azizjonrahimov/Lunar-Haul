@@ -23,6 +23,7 @@ export const COMPONENTS_7 = [
   ['C', 'Road closures on landing day'], ['M', 'Later Moon Base runs'], ['N', 'Skyline network'],
   ['R', 'Rule against ending a job after dark'],   // F-108: E65, the safe-return rule (B-141)
   ['U', 'Receipts for cargo hand-offs'],   // F-112: E66, custody messages for cargo hand-offs
+  ['L', 'When the way jobs are handed out matters'],   // F-114: E70, the base given more and more cargo
 ];
 const KINDS = { V: 'verification', Val: 'validation', Cal: 'reproduces calibration data' };
 const MODES = ['rel', 'abs'];

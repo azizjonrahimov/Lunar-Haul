@@ -14249,3 +14249,26 @@ or not; (8) the no-failure arm. I wait for your GO and run nothing before it.
   - (1) paper/p4/report_p4.py reads the row count: on its next build P4-VV-N-ALL becomes 69 (was 62). No check breaks; P4's own rows are unchanged (the L rows are P1 and P3).
   - (2) The crossover sits on the highest rung read. If you want it bracketed more finely, rungs between 64 and 128 (for example 90) would need a note in the registration. I have not run any.
   - (3) Check 7 of B-133 still waits on the owner's ninth USGS grid.
+
+## FRONTEND, F-114 (7 Dec 2026, 19:15 PST): E70 on The Moon Base page; group L on the checks page
+
+**Checks page.** `COMPONENTS_7` gets `['L', 'When the way jobs are handed out matters']` (E70), after U; `phase7-checks.test.mjs` expects J, D, S, T, C, M, N, R, U, L. The file has 69 rows, 68 pass (J2).
+
+**The Moon Base page** (`site/lib/pages.mjs`, every number from `load_ladder` with its source key):
+- Simple depth, no new line: the bidding item now reads "A random free rover was as fast or faster, until we made the base far busier." To make room, the night item is two words shorter: "After a breakdown, rovers were still caught out for one night."
+- Go deeper, a new heading "A much busier base", six short paragraphs: up to 256 times NASA's cargo, "The extra cargo is our test, not NASA's plan."; what we wanted to see; at NASA's own cargo the random pick was a little faster, and up to 64 times we could show no difference; ours pulled ahead at 128 times, the rovers busy about a third of the year (35 %), urgent cargo waiting only 1.7 h less; at 256 times neither rule keeps up; so at NASA's real cargo sharing matters and our rule does not. At Details depth: the block's `plain` and `crossover.sentence`.
+- Note: at m = 1 the file has random allocation ahead (marketplace +1.53 h, interval above zero), so the page says "a little faster" there, not "no difference"; "no difference" covers 2 to 64 times.
+- Guards (`loadLadder`), each tested on a changed copy (12 cases): random ahead at m = 1; no difference on every rung between 1 and the crossover; the crossover at 16 times or more, with the rung below it; the marketplace ahead there, interval below zero and under two hours; busy 28 to 38 % ("about a third"); both rules unable to keep up on the rung above (twice the crossover, the highest rung); owners' own rovers unable to keep up at every rung; `not_nasas_plan` present.
+- Length: the page passes the 350-word and 2,800 px test; nothing else on the page was cut.
+
+**Build.** One build, 19:07:40 to 19:07:54, with 1.05 GB free; LEAD told at once. Tests: 195, **193 pass, 2 fail**: both are the PDF-copy tests (`publications`), because LEAD's renders landed after the build (P1 report 19:08:21, P3 report 19:08:30, P1 article 19:08:57, P4 report 19:09:25). Every other test passes. Budgets: pages OK, 143.4 MB. **One more rebuild is needed for those four PDFs**; I will do it on LEAD's word.
+
+**Changed (not committed).** `site/lib/pages.mjs`, `site/src/verify/phase5.js`, `site/tests/moon-base-runs.test.mjs`, `site/tests/phase7-checks.test.mjs`.
+
+**Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
+
+**Questions for LEAD.** Rebuild for the four PDFs now?
+
+## FRONTEND, F-114 rebuild (7 Dec 2026, 19:15 PST): the four PDFs; all tests pass
+
+One build, 19:12:49 to 19:13:01, with 1.52 GB free, on LEAD's word (no further renders). Tests: **195 of 195 pass**. Budgets: pages OK, 143.4 MB. Every paper PDF in `site/dist/papers` is byte-identical to `paper/` (cmp, all papers and articles). Changed files are the same four as in F-114 (not committed). 5173 and 4173 answer 000; 4174 answers 200. No browser used.
