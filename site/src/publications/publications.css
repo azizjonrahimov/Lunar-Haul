@@ -1,0 +1,89 @@
+/* Publications (F-91): four paper cards, newest first; an expander for the earlier papers and one on how to read them. */
+.pub-hero { padding-bottom: var(--s-4); }
+.pub-hero .lead { margin-bottom: var(--s-4); }
+.pub-jump { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* the paper in preparation is a strip across the top; the three finished papers stand side by side under it */
+.pubs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin: 0; }
+.pub { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface);
+  box-shadow: var(--e-1); scroll-margin-top: 5rem; }
+.pub:target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), var(--e-1); }
+.pub-soon { grid-column: 1 / -1; border-style: dashed; background: none; box-shadow: none; }
+.pub-soon .pub-sum { max-width: var(--measure); }
+.pub-tag { margin: 0; font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); }
+.pub-state { margin-left: var(--s-2); padding: 0.15em 0.6em; border-radius: var(--radius-pill); border: 1px solid var(--line); color: var(--ink-2); letter-spacing: 0.06em; }
+.pub h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; }
+.pub-sub { margin: 0; color: var(--ink-2); font-size: var(--fs-small); line-height: 1.4; }
+.pub-sum { margin: 0; line-height: 1.5; }
+.pub-wait { margin: 0; font-weight: 600; color: var(--ink-2); }
+
+.pub-facts { margin: var(--s-2) 0 0; display: grid; gap: var(--s-2); }
+.pub-facts > div { padding-left: var(--s-3); border-left: 3px solid var(--line); }
+.pub-facts > div[data-tone="found"] { border-left-color: var(--pos); }
+.pub-facts > div[data-tone="not"] { border-left-color: var(--warm); }
+.pub-facts dt { font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+.pub-facts dd { margin: 0; line-height: 1.45; }
+
+.pub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: auto 0 0; padding-top: var(--s-3); }
+.pub-actions .pub-pdf { background: var(--ink); color: var(--bg); border-color: transparent; }
+.pub-actions .pub-pdf:hover { opacity: 0.9; }
+.pub-ext { font-weight: 600; }
+
+/* F-95: two or three of the article's figures on its card; one opens large in a dialog */
+.pub-figs { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.pub-fig { display: block; text-decoration: none; color: var(--ink-2); font-size: var(--fs-micro); font-weight: 600; }
+.pub-fig img { display: block; width: 100%; height: 4.5rem; object-fit: contain; padding: 4px; box-sizing: border-box; background: #fff; border: 1px solid var(--line); border-radius: 6px; transition: border-color 0.15s; }
+.pub-fig:hover img, .pub-fig:focus-visible img { border-color: var(--accent); }
+.pub-big { width: min(64rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-lg, 12px); background: var(--surface); color: var(--ink); }
+.pub-big::backdrop { background: rgba(7, 11, 20, 0.6); }
+.pub-big-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
+.pub-big-head h3 { margin: 0; font-family: var(--font-display); font-size: 1.125rem; }
+.pub-big img { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; }
+.pub-big-say { margin: var(--s-3) 0 var(--s-1); max-width: var(--measure); line-height: 1.5; }
+.pub-ver { color: var(--ink-3); font-size: var(--fs-small); }
+
+.pub-changed { margin-top: var(--s-5); }
+
+/* the earlier papers, inside their expander */
+.pub-old { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+.pub-old li { padding-top: var(--s-3); border-top: 1px solid var(--line); scroll-margin-top: 5rem; }
+.pub-old li:first-child { border-top: 0; padding-top: 0; }
+.pub-old h3 { margin: 0 0 var(--s-1); font-family: var(--font-display); font-size: 1.125rem; }
+.pub-old p { margin: 0 0 var(--s-2); max-width: var(--measure); }
+.pub-old .pub-actions { margin: 0; padding-top: var(--s-1); }
+
+/* how to read the papers: the three words */
+.pub-words { margin: var(--s-3) 0; display: grid; gap: var(--s-2); max-width: var(--measure); }
+.pub-words > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; border-top: 1px solid var(--line); }
+.pub-words dt { font-weight: 700; }
+.pub-words dd { margin: 0; }
+#read .deeper-body > p { max-width: var(--measure); }
+
+/* Details depth: each paper's abstract, keywords and its own table */
+.pub-detail { margin-top: var(--s-6); max-width: none; }
+.pub-detail > :not(.paper-proved) { max-width: 50rem; }
+.pub-detail h3 { scroll-margin-top: 5rem; margin-top: var(--s-6); }
+.pub-detail .paper-proved { overflow-x: auto; }
+
+/* Cite: the browser's popover, in the middle of the window */
+.pub-cite { width: min(42rem, calc(100vw - 2 * var(--s-4))); max-height: calc(100vh - 2 * var(--s-5)); overflow: auto; margin: auto; padding: var(--s-5); border: 1px solid var(--line);
+  border-radius: var(--radius-panel); background: var(--surface); color: var(--ink); box-shadow: var(--e-3); }
+.pub-cite::backdrop { background: rgba(7, 11, 20, 0.45); }
+.pub-cite h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-size: 1.125rem; }
+.pub-cite pre { margin: 0; padding: var(--s-3); border-radius: var(--radius); background: var(--bg-2); font-size: var(--fs-code); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pub-cite-tools { display: flex; gap: var(--s-2); margin: var(--s-3) 0 0; }
+
+@media (max-width: 62rem) { .pubs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) {
+  .pub { padding: var(--s-4); }
+  .pub-jump .btn { flex: 1 1 auto; justify-content: center; }
+  .pub-words > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+/* F-93: a small picture per paper, at the top of its card; beside the text for the wide paper-in-preparation card */
+.pub-pic { margin: calc(-1 * var(--s-2)) 0 0 }
+.pub-pic .pic-svg { height: 7.5rem; width: auto; max-width: 100%; margin: 0 auto }
+@media (min-width: 56.26em) {
+  .pub-soon { position: relative; padding-right: 17rem; min-height: 9rem }
+  .pub-soon .pub-pic { position: absolute; right: var(--s-5); top: 50%; transform: translateY(-50%); margin: 0 }
+}

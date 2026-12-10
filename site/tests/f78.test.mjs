@@ -13,14 +13,14 @@ const value = html => { const m = /<span class="v">([^<]*)<\/span>/.exec(html); 
 
 test('/network/: every key the page uses gives a flagged number; an unknown key throws', { skip: !has('results/table_E56.csv', 'results/E56_integrity.json') && 'E56 missing' }, async () => {
   const { nw } = await import('../lib/network.mjs');
-  const page = readFileSync(join(ROOT, 'site/network/index.html'), 'utf8');
+  const page = readFileSync(join(ROOT, 'site/fault-detection/index.html'), 'utf8');
   const keys = [...new Set([...page.matchAll(/<!--@nw:(\w+)-->/g)].map(m => m[1]))];
   assert.ok(keys.length >= 20, `only ${keys.length} keys on the page`);
   for (const k of keys) {
     const html = nw(k), v = value(html);
     assert.ok(v && /\d/.test(v) && v !== '–', `${k}: ${v}`);
-    assert.match(html, /data-flag="Modelled"/, k);
-    assert.match(html, /Source: (results\/table_E56\.csv|results\/E56_integrity\.json|data\/atc\/protocol\/b96_landscape\.json)/, k);
+    assert.match(html, /data-kind="Modelled"/, k);
+    assert.match(html, /data-src="(results\/table_E56\.csv|results\/E56_integrity\.json|data\/atc\/protocol\/b96_landscape\.json)/, k);
   }
   assert.throws(() => nw('no_such_key'), /network: no number no_such_key/);
 });

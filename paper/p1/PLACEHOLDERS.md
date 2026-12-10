@@ -193,6 +193,9 @@ types.
 | P1-E53-PER-ROVER-1HZ, P1-E53-PER-ROVER-1HZ-BPS, P1-E53-PER-ROVER-01HZ, P1-E53-PER-ROVER-10HZ | load per rover, auth on | E53 `per_rover_kbps` | kbit/s; B/s 1 dp |
 | P1-E53-H13-SENTENCE | H13 as pre-registered, with the verdict | E53 `h13` and the fleet rows | composed |
 | P1-E53-AUTH-SENTENCE | the same link without authentication | E53 fleet rows, auth off | composed |
+| P1-E53-V01-1HZ | the busiest link of 20 rovers at 1 Hz with the sizes of protocol version 0.1, the figure the companion paper quotes (B-138) | E53 `h13.at_1hz_kbps_p95` (the v0.1 block of `results/E53_bitrate.json`) | kbit/s 2 dp; checked: the v0.2 load is above it |
+| P1-MB-SEEDS, P1-MB1-MR, P1-MB2-MR, P1-MB3-MR, P1-MB-UTIL-MAIN | Section 7.1 (B-138): the re-run on NASA's Moon Base numbers, quoted from the companion paper as in the article's Limitations | `results/E63_moon_base.json` `pairs.{pack}.marketplace_minus_random` (`diff`, `lo`, `hi`) and `cells[].n`; `results/E63_runs.csv` `utilisation`; `results/E40_runs.csv` `utilisation` at the main load | hours 1 dp with the 95 % interval; integer; share 0 dp; checked: the file is complete, the marketplace is below in-house fleets on every pack (interval below zero), the interval against random allocation reaches above zero on every pack, the Moon Base fleets are idle more than 99 % of the year, this paper's main load is busy over ten times as much |
+| P1-E65-COST2, P1-E65-COST3, P1-E65-COST3-B, P1-E65-SAME-SEEDS, P1-E65-LEFT30, P1-E65-LEFT1000, P1-E65-MORE-SEEDS, P1-E65-BASE1000, P1-E65-BASE1000-NOREP, P1-E65-REPAIR-H, P1-E65-OWN-OFF, P1-E65-OWN-ON, P1-E65-OWN-DH, P1-E65-REPAIR-COST | Section 7.1 (B-141): the safe-return rule on the Moon Base scenarios (E65, H22 "not supported"); the cost of the registered pair in phases 2 and 3, the strandings left, and three descriptions | `results/E65_safe_return.json` `H22` (`overall`, `per_pack`), `pairs.the registered pair.{pack}` (`urgent_delay_cens_h.ratio`, `ratio_lo`, `ratio_hi`; `same_landing_outcomes_only`), `cells.{pack};sr|base|nonight|sr_repair` (`strandings`, `strandings_with_a_repair`, `seeds_with_a_stranding`), `seeds_31_to_1030`, `pairs.with one repair time a vehicle`; `results/E63b_marketplace_ablations.json` cell `marketplace_no_night` `minus_full_marketplace.urgent_delay_cens_h`; `data/scenarios/MB-*.json` `mttr_h` | per cent 1 dp with the 95 % interval; counts; hours 2 dp; checked: pins pass, verdict per phase and overall, the stranding left in phases 2 and 3, every stranding left has a repair, the marketplace's own check removes most strandings and shows no difference in delay, the repair allowance leaves none and costs over 5 % in every phase |
 | P1-E53-AIRTIME-SENTENCE | load as airtime, scheduled, random access, relayed once | E53 `h13`, `eta` | composed |
 | P1-E53-NMAX-SENTENCE | fleet at which the scheduled 16 kbit/s channel is full | floor(eta x channel / per-rover load); fleet rows | composed |
 | P1-E53-10HZ-SENTENCE | five rovers at 10 Hz; the broadband channel at 80 | E53 fleet rows | composed |
@@ -456,6 +459,12 @@ policies, not retrained; its hand bids at 30 % equal E40's auction runs (`gate_h
 diff 0); its means for hand, network and linear equal E40's block-one cells at 30 and 60 %, and its differences equal
 E40's H4 rows; no guard metric worsens at 30 or 60 %; without the fixed point bulk delay rose at 30 %.
 
+- B-123 (6 December 2026): the lost wake-up of the recording run is corrected in `lunarsim/atc/learned.py` and the
+  agreement figures were rerun (`results/ATC_learned_eval_fixpoint.json`: `eval.30.<bid>.heldout_agreement`, the old
+  figures under `heldout_agreement_before_2026-12-04_b123`, and `collecting_run_equals_outcome_run`, 30 of 30 seeds
+  now and 0 of 30 before for each bid). `P1-IMIT-RERUN-SENTENCE` and `P1-LEARNED-ENGINE-LIMIT-SENTENCE` say so, with
+  three checks; the sentence "The cause is found and not yet fixed" is gone. The entries below describe the text as
+  it stood before.
 - New: `P1-LEARNED-EVAL-DEPARTURE-SENTENCE` (4.6; old and new headline values) and
   `P1-LEARNED-ENGINE-LIMIT-SENTENCE` (7, "The learned bids were trained on an earlier engine": not retrained; the
   recording run loses a wake-up, cause found and not fixed; the agreement figures come from recording runs; the
@@ -473,3 +482,19 @@ E40's H4 rows; no guard metric worsens at 30 or 60 %; without the fixed point bu
 - Word limits: abstract "above the base's horizon" -> "in view"; conclusion "several owners' vehicles" -> "owners'
   vehicles".
 - 3.10: the evaluation seeds were also used by the two reruns of the first evaluation.
+
+## Section 5.9, custody messages replayed (E66; B-132, 6 December 2026)
+
+| Placeholder | Source | Checks |
+|---|---|---|
+| P1-E66-SENTENCES | `results/E66_custody.json`: `status`, `seeds`, `losses`, `pins`, `messages`, `counts` (`messages`, `messages_pod`), `load` (`bytes_item_messages`, `e54_task_message_bytes`, `item_over_e54_task`), `forecast_item7` (`a_nothing_sooner_at_the_site`, `b_share_of_handoffs_between_different_owners`, `b_holds`, `c_nothing_sooner_on_earth`, `d_by_cell`), and the cells at a loss of 0.25 (`site.pod.delay_mean_s`, `e54_same_cell.task_state`, `proof_of_delivery_against_e54_task_state`, `earth.own_14d.share_arrived`, `earth_pairs.14d.ledger_minus_own_median_s`) | a description on 30 seeds; both pins on every seed; the two sizes; with the lost-link rule the forecast holds at every loss; in no cell is a proof of delivery sooner than the task-state report; without the rule it is later at every loss; most hand-offs are between different owners; under drop-and-retry the own bundle is more than an hour ahead where both arrive; the ledger and the own bundle within one step at the median; the byte ratio |
+
+E66 is a description (PREREG7 section 23): no hypothesis, no verdict. The paragraph says where the registered forecast (section 23, item 7) held, where it did not, and how the one number left open came out.
+
+## Section 7.1, the load at which dispatch starts to matter (E70; B-143, 7 December 2026)
+
+| Placeholder | Source | Checks |
+|---|---|---|
+| P1-E70-SENTENCES | `results/E70_load_ladder.json`: `status`, `pins`, `compute.runs`, `rungs`, `cells[].n`, `reading` (`rungs_read`, `difference_h_by_rung`, `first_rung_marked`, `ladder_end`, `crossover_m`, `located_between`, `crossover_is_the_highest_rung_read`, `utilisation_at_the_crossover`), `forecast_item8` (`held` of clauses a to e; clause d's `found_h_no_check_minus_full` and `found_strandings_no_check_minus_full`), `pairs_marketplace_minus.marketplace_no_night` | a description with pins equal and 1,890 runs; nine loads on 30 seeds; both read rules marked first at 256; random ahead at 1, intervals including zero from 2 to 64, marketplace ahead at 128; crossover 128, between 64 and 128, the highest load read; utilisation at the crossover between 30 and 50 %, lower under the marketplace; clauses a, b, c, e held and d did not; without the night check the marketplace is more than half an hour slower only at 64 and 128, with more strandings and an interval wholly on that side |
+
+E70 is a description (PREREG7 section 25): no hypothesis, no verdict. No load above one times is NASA's plan, and the paragraph says so. It gives where the marketplace starts to beat random allocation, how busy the vehicles are there, that the crossover rests on the highest load read, and which forecast clause did not hold. The last sentence sets this paper's middle load (`results/E40_runs.csv`, the mean utilisation at load 30, as P1-MB-UTIL-MAIN) beside it; its check is that the middle load is busy less than half as much of the year as the crossover.

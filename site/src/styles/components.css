@@ -1,0 +1,103 @@
+/* Phase 7 components (F-82), part 1: what every page carries. Tokens only (tokens.css); written down on /design/.
+   Header with three menus and the depth toggle · footer with the honest sentence · buttons and chips · numbers with a
+   source, glossary terms and their popover. The page blocks (hero, cards, stepper, expander, 3D stage frame) are in
+   blocks.css, loaded by the pages that use them (src/blocks.js). */
+
+/* ---- reading depth: Simple by default, Details behind the header toggle (same numbers in both) ---- */
+:root:not([data-depth="details"]) .details-only { display: none !important; }
+:root[data-depth="details"] .simple-only { display: none !important; }
+
+/* ---- header ---- */
+.site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+@media (prefers-reduced-transparency: reduce) { .site-header { background: var(--bg); backdrop-filter: none; } }
+.site-header .bar { display: flex; align-items: center; gap: var(--s-3); min-height: 3.5rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.5em; font-family: var(--font-display); font-weight: 700; font-size: 1.0625rem;
+  color: var(--ink); text-decoration: none; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark { width: 1.35em; height: 1.35em; color: var(--accent); flex: none; }
+.site-header nav { margin-left: auto; }
+.nav { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; }
+.nav a, .nav-menu-btn { font: inherit; color: var(--ink-2); background: none; border: 0; text-decoration: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.2em; padding: 0.4em 0.7em; border-radius: var(--radius-pill); min-height: 2.25rem; }
+.nav a:hover, .nav-menu-btn:hover, .nav-menu-btn[aria-expanded="true"] { color: var(--ink); background: var(--accent-soft); }
+.nav a[aria-current="page"], .nav-menu.has-current > .nav-menu-btn { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: var(--radius-pill) var(--radius-pill) 0 0; }
+.nav-menu { position: relative; }
+.nav-menu-btn .icon { width: 0.95em; height: 0.95em; transition: transform var(--dur-fast); }
+.nav-menu-btn[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.nav-sub { display: none; position: absolute; left: 0; top: calc(100% + 8px); min-width: 13rem; margin: 0; padding: var(--s-2); list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); box-shadow: var(--e-2); z-index: 60; }
+.nav-menu:last-child .nav-sub { left: auto; right: 0; }
+.nav-menu.open > .nav-sub { display: block; }
+.nav-sub a { display: flex; white-space: nowrap; border-radius: var(--radius); box-shadow: none !important; }
+.nav-group { display: none; }
+.nav-home { display: none; }   /* F-92: Home leads the phone menu; on a wide screen the logo is the way home */
+.bar-tools { display: flex; align-items: center; gap: var(--s-2); }
+.depth { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--bg-2); }
+.depth button { font: inherit; font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); background: none; border: 0; cursor: pointer;
+  padding: 0.25em 0.75em; border-radius: var(--radius-pill); min-height: 1.75rem; }
+.depth button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.theme-btn { border: 0; background: none; color: var(--ink-2); padding: 0.4em; border-radius: var(--radius-pill); cursor: pointer;
+  min-width: 2.25rem; min-height: 2.25rem; display: inline-flex; align-items: center; justify-content: center; }
+.theme-btn:hover { color: var(--ink); background: var(--accent-soft); }
+body.instrument [data-theme-toggle] { display: none; }   /* 3D pages are always dark */
+.menu-btn { display: none; }
+.theme-btn .i-dark { display: none; }                     /* dark theme shows the sun (switch to light) */
+:root[data-theme="light"] .theme-btn .i-dark { display: inline; }
+:root[data-theme="light"] .theme-btn .i-light { display: none; }
+@media (max-width: 900px) {
+  .site-header .bar { flex-wrap: wrap; }
+  .menu-btn { display: inline-flex; order: 3; }
+  .bar-tools { margin-left: auto; }
+  .site-header nav { order: 4; flex: 1 0 100%; margin: 0; }
+  .nav { display: none; flex-direction: column; align-items: stretch; margin: 0 0 var(--s-3); }
+  .nav.open { display: flex; }
+  .nav-home { display: block; }
+  .nav a { padding: 0.6em 0.7em; border-radius: var(--radius); box-shadow: none !important; }
+  .nav a[aria-current="page"] { background: var(--accent-soft); box-shadow: none; border-radius: var(--radius); }
+  .nav-menu-btn { display: none; }                         /* the menus fold open as labelled groups */
+  .nav-group { display: block; padding: 0.9em 0.7em 0.2em; font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .nav-sub { display: block; position: static; min-width: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+}
+@media (max-width: 400px) { .depth button { padding: 0.25em 0.55em; } }
+
+/* ---- footer ---- */
+.site-footer { border-top: 1px solid var(--hairline); padding: var(--s-6) 0 var(--s-6);   /* F-84: one step less, for the sixth Systems link */
+  color: var(--ink-2); font-size: var(--fs-small); background: var(--bg-2); }
+.site-footer .honest { max-width: 46rem; margin: 0 0 var(--s-6); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--accent);
+  background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0; color: var(--ink); font-size: 1rem; line-height: 1.5; }
+.foot-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--s-5); margin-bottom: var(--s-6); }
+.foot-cols ul { list-style: none; margin: 0; padding: 0; }
+.foot-cols li { margin: 0 0 var(--s-1); }
+.foot-group { font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 var(--s-2); }
+.site-footer a { color: var(--ink-2); text-decoration: none; }
+.site-footer a:hover { color: var(--ink); text-decoration: underline; }
+.foot-small { margin: 0; max-width: none; color: var(--ink-3); }
+
+/* ---- buttons and chips ---- */
+.btn { border-radius: var(--radius-pill); border-color: var(--line); background: var(--surface); padding: 0.5em 1.1em; min-height: 2.5rem; font-size: 0.9375rem; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn.primary:hover { background: var(--accent); opacity: 0.9; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.chips a { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.4em 0.9em; border: 1px solid var(--line); border-radius: var(--radius-pill);
+  color: var(--ink); text-decoration: none; font-size: 0.9375rem; background: var(--surface); min-height: 2.25rem; }
+.chips a:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---- numbers with a source, glossary terms, and their popover (src/ui/popover.js) ---- */
+.num { white-space: nowrap; }
+.num .v { font-variant-numeric: tabular-nums; font-weight: 650; }
+.num .u { color: var(--ink-2); margin-left: 0.2em; }
+.num[data-src] { cursor: help; border-radius: 3px; }
+.num[data-src]:hover, .num[data-src][aria-describedby] { background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+.flag { display: none !important; }   /* the provenance chip is no longer drawn (pages not yet rebuilt may still carry the markup) */
+.term { font-style: normal; cursor: help; text-decoration: underline dotted var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; border-radius: 3px; }
+.term:hover, .term[aria-describedby] { background: var(--accent-soft); }
+.pop { position: fixed; left: 0; top: 0; z-index: 90; width: max-content; max-width: min(20rem, calc(100vw - 16px)); padding: var(--s-3) var(--s-4);
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-panel); box-shadow: var(--e-3);
+  font: 400 0.875rem/1.45 var(--font-sans); white-space: normal; text-align: left; letter-spacing: 0; text-transform: none; cursor: auto; }
+.pop > span { display: block; margin: 0 0 var(--s-1); }
+.pop > span:last-child { margin-bottom: 0; }
+.pop .pop-title { font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+.pop .pop-more { color: var(--ink-2); font-size: 0.8125rem; }
+.pop a { word-break: break-all; }
+

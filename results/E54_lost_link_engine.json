@@ -1,0 +1,885 @@
+{
+ "experiment": "E54 lost-link return, driven in the engine (B-123, PR #6)",
+ "note": "B-123 (PR #6). E54 applied the lost-link return to the contact plan of recorded runs, so its returns cost the fleet nothing. Here the engine pays: the vehicle holds T_hold = 600 s, retraces at half speed, the job is cut, its undelivered items go back to the pool at the 1 h lease and the vehicle is free at its return site (lunarsim/atc/roads.py RoadLayer.lost_link, lunarsim/engine.py Simulation._abort_job; opt-in Scenario.p5['roads']['lost_link'], off by default: every other run is unchanged, and the plain arm here equals E50's cached run seed by seed). Two readings of the rule (LEAD, 4 Dec 2026). 'unplanned' is the policy: only a loss the vehicle did not file triggers the return (it is still unheard T_hold after its filed exit from the gap). 'replay_retry' is the sensitivity run that follows E54's rule (every isolation longer than T_hold), with one authorised retry: an item returned once is not interrupted again, or a route whose gap is longer than T_hold could never be served. The third reading (every isolation, no retry) is not built: it does not terminate. Link state in the engine: direct view of the BASE mast from the vehicle's route sample at its antenna height, planned at commit; relays through other vehicles are not counted, because their later positions are not known at commit. E54's contact plan did count them, so per job the engine sees at least as much isolation as E54; the cost of 'replay_retry' is therefore an upper bound on the cost of E54's rule, not an equal match. Its count of returns is nevertheless lower than E54's, because a cut job does not go on to its later gaps and the retry is not counted as a return (authorised_jobs). ASSUMED / approximations, all stated in roads.py: a returning vehicle drives on from its last linked route sample to the origin site of that leg (time and km added) and is free there; an item on board is then waiting at its origin again (exact when the return site is its origin; counted in items_not_at_origin otherwise); an isolation under way at commit counts from the commit; hoppers are exempt; the return makes no reservation and the cut job's reservations stay until they run out; empty repositioning drives are outside the road layer and the ladder. LIMIT of the 'unplanned' arm: in this engine the only holds that are placed on a route are the road layer's waits (reservation conflicts, apron slots, crew zones, fix stops), and they are taken at the origin site of a leg; breakdowns (MTTR), charging, the daily km budget and the night are added to a job's duration without a place. So an unplanned loss can arise only from a road wait at a site out of the mast's view, which is rare; the near-zero count is a property of this model as much as of the policy, and a located breakdown model would raise it.",
+ "definitions": {
+  "scope window": "July 2028 (the E50 / E54 window, hours 4368 to 5112 of the run): deliveries with t0 <= t_delivered < t1, returns whose decision falls in it. Directly beside E54's returns a seed.",
+  "scope run": "the whole run, hour 0 to 5112 (213 days): seven times the window's data, same simulation.",
+  "delay_mean_h": "mean of t_delivered - t_ready over the delivered items of the scope, h (run_e50.record). A returned item keeps its first t_ready, so its delay includes the return and the second attempt.",
+  "urgent_delay_mean_h": "the same over priority-1 items; the window holds 3 to 5 of them a seed, so its interval is wide; seeds without an urgent delivery in either arm are left out (n_seeds).",
+  "urgent_wait_cens_h": "the engine's urgent wait (atc_urgent_wait_mean_cens_h, lunarsim/atc/regimes.py summary): mean wait of priority-1 items over the whole run, undelivered ones counted to the horizon.",
+  "delivered": "delivered items in the scope.",
+  "returns": "vehicles turned back by the ladder (a team counts each vehicle); road_ll_returns.",
+  "return_h": "vehicle-hours from the decision to turn back until the vehicle is free at its return site (road_ll_return_h): the hours lost to returns, narrow reading.",
+  "aborted_job_h": "vehicle-hours of the cut jobs from commit to free (road_ll_aborted_job_h): the hours lost to returns, wide reading (the outbound drive of a cut job delivered nothing either).",
+  "reauctioned_items": "items of cut jobs put back in the pool at the lease (road_ll_reauctioned_items).",
+  "authorised_jobs": "replay_retry only: jobs that crossed a gap longer than T_hold on their one authorised retry.",
+  "diff": "arm minus plain, same seed; mean over seeds and the 2.5 % and 97.5 % quantiles of the mean of 20000 bootstrap resamples of the seeds (numpy default_rng(0)), as E54."
+ },
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "window_h": [
+  4368.0,
+  5112.0
+ ],
+ "month": 7,
+ "scenario": "run_e50._scenario(1, t1): three equal operators, k = 2.806, roads atc (single_share 0.15, bay 1 km), dispatch fixed point; C_AUCTION, loss 0.10, start year 2028; E54's scenario",
+ "parameters": {
+  "t_hold_s": 600.0,
+  "return_speed_factor": 0.5,
+  "lease_h": 1.0,
+  "source": "lunarsim/atc/dtn.py DEFAULTS (research note 03 C7), as E54"
+ },
+ "plain_arm_equals_e50_cache_all_seeds": true,
+ "arms": {
+  "unplanned": {
+   "lost_link": {
+    "mode": "unplanned"
+   },
+   "window": {
+    "delay_mean_h": {
+     "n_seeds": 30,
+     "mean": 17.953893255776425,
+     "plain_mean": 17.73118846736259,
+     "diff": {
+      "n": 30,
+      "mean": 0.22270478841383248,
+      "ci": [
+       -0.031941836288667126,
+       0.6833584742310286
+      ]
+     }
+    },
+    "urgent_delay_mean_h": {
+     "n_seeds": 25,
+     "mean": 15.110501214569494,
+     "plain_mean": 13.557111432327345,
+     "diff": {
+      "n": 25,
+      "mean": 1.5533897822421516,
+      "ci": [
+       -0.9630583526158825,
+       5.640801468927085
+      ]
+     }
+    },
+    "delivered": {
+     "n_seeds": 30,
+     "mean": 249.8,
+     "plain_mean": 249.9,
+     "diff": {
+      "n": 30,
+      "mean": -0.1,
+      "ci": [
+       -0.3333333333333333,
+       0.06666666666666667
+      ]
+     }
+    },
+    "urgent_delivered": {
+     "n_seeds": 30,
+     "mean": 5.966666666666667,
+     "plain_mean": 6.133333333333334,
+     "diff": {
+      "n": 30,
+      "mean": -0.16666666666666666,
+      "ci": [
+       -0.5,
+       0.0
+      ]
+     }
+    },
+    "returns": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "aborted_jobs": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "return_h": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "aborted_job_h": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "reauctioned_items": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "authorised_jobs": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "run": {
+    "delay_mean_h": {
+     "n_seeds": 30,
+     "mean": 17.324642928891194,
+     "plain_mean": 17.313370337664885,
+     "diff": {
+      "n": 30,
+      "mean": 0.011272591226307919,
+      "ci": [
+       -0.0222380473946469,
+       0.05265883826880682
+      ]
+     }
+    },
+    "urgent_wait_cens_h": {
+     "n_seeds": 30,
+     "mean": 20.010680983076956,
+     "plain_mean": 19.36540873263612,
+     "diff": {
+      "n": 30,
+      "mean": 0.6452722504408347,
+      "ci": [
+       -0.12518635938940612,
+       2.100633245489907
+      ]
+     }
+    },
+    "urgent_delay_mean_h": {
+     "n_seeds": 30,
+     "mean": 19.809724067056468,
+     "plain_mean": 19.164451816615628,
+     "diff": {
+      "n": 30,
+      "mean": 0.6452722504408347,
+      "ci": [
+       -0.12518635938940612,
+       2.100633245489907
+      ]
+     }
+    },
+    "delivered": {
+     "n_seeds": 30,
+     "mean": 1700.7333333333333,
+     "plain_mean": 1701.5333333333333,
+     "diff": {
+      "n": 30,
+      "mean": -0.8,
+      "ci": [
+       -2.1,
+       0.0
+      ]
+     }
+    },
+    "delivered_kg": {
+     "n_seeds": 30,
+     "mean": 854145.7497699651,
+     "plain_mean": 854654.2967381313,
+     "diff": {
+      "n": 30,
+      "mean": -508.54696816634777,
+      "ci": [
+       -1273.389498139161,
+       0.0
+      ]
+     }
+    },
+    "not_delivered": {
+     "n_seeds": 30,
+     "mean": 9.766666666666667,
+     "plain_mean": 9.166666666666666,
+     "diff": {
+      "n": 30,
+      "mean": 0.6,
+      "ci": [
+       0.0,
+       1.5
+      ]
+     }
+    },
+    "jobs": {
+     "n_seeds": 30,
+     "mean": 1349.5666666666666,
+     "plain_mean": 1350.2666666666667,
+     "diff": {
+      "n": 30,
+      "mean": -0.7,
+      "ci": [
+       -1.7666666666666666,
+       0.0
+      ]
+     }
+    },
+    "km_total": {
+     "n_seeds": 30,
+     "mean": 3016.008807108783,
+     "plain_mean": 3017.3685724944203,
+     "diff": {
+      "n": 30,
+      "mean": -1.359765385636668,
+      "ci": [
+       -3.849209976741046,
+       0.5258869812658759
+      ]
+     }
+    },
+    "road_wait_h": {
+     "n_seeds": 30,
+     "mean": 2.4431077333848563,
+     "plain_mean": 2.4731862754227305,
+     "diff": {
+      "n": 30,
+      "mean": -0.03007854203787398,
+      "ci": [
+       -0.11180759831559801,
+       0.03132469973557666
+      ]
+     }
+    },
+    "rallies": {
+     "n_seeds": 30,
+     "mean": 710.1,
+     "plain_mean": 708.9,
+     "diff": {
+      "n": 30,
+      "mean": 1.2,
+      "ci": [
+       -0.7333333333333333,
+       4.3
+      ]
+     }
+    },
+    "returns": {
+     "n": 30,
+     "mean": 0.13333333333333333,
+     "ci": [
+      0.03333333333333333,
+      0.26666666666666666
+     ]
+    },
+    "aborted_jobs": {
+     "n": 30,
+     "mean": 0.13333333333333333,
+     "ci": [
+      0.03333333333333333,
+      0.26666666666666666
+     ]
+    },
+    "return_h": {
+     "n": 30,
+     "mean": 0.09753801618527784,
+     "ci": [
+      0.020032406224860702,
+      0.19552125469331258
+     ]
+    },
+    "aborted_job_h": {
+     "n": 30,
+     "mean": 0.3044067794453743,
+     "ci": [
+      0.060595617884291644,
+      0.6143704025709819
+     ]
+    },
+    "reauctioned_items": {
+     "n": 30,
+     "mean": 0.13333333333333333,
+     "ci": [
+      0.03333333333333333,
+      0.26666666666666666
+     ]
+    },
+    "authorised_jobs": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "delivered_before_abort": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "items_not_at_origin": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "unmatched_jobs": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "returned_items_not_delivered": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "held_at_end": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "max_returns_of_one_item": 1,
+    "returned_items_delay_mean_h": {
+     "n": 4,
+     "mean": 27.790674033756943,
+     "ci": [
+      3.880266271758728,
+      74.79106366489526
+     ]
+    }
+   },
+   "where": {
+    "definition": "cut jobs over the whole run, all seeds: origin pad > route | return site(s)",
+    "total": 4,
+    "top": [
+     {
+      "job": "PAD_B>DEPOT|PAD_B",
+      "n": 1,
+      "share": 0.25
+     },
+     {
+      "job": "PAD_B>SCI_1|PAD_B",
+      "n": 1,
+      "share": 0.25
+     },
+     {
+      "job": "PAD_B>BASE|BASE",
+      "n": 1,
+      "share": 0.25
+     },
+     {
+      "job": "PAD_B>BASE|PAD_B",
+      "n": 1,
+      "share": 0.25
+     }
+    ]
+   },
+   "returns_per_seed_window": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "replay_retry": {
+   "lost_link": {
+    "mode": "replay_retry"
+   },
+   "window": {
+    "delay_mean_h": {
+     "n_seeds": 30,
+     "mean": 21.197634263909823,
+     "plain_mean": 17.73118846736259,
+     "diff": {
+      "n": 30,
+      "mean": 3.4664457965472337,
+      "ci": [
+       2.157966066124638,
+       4.958849917335536
+      ]
+     }
+    },
+    "urgent_delay_mean_h": {
+     "n_seeds": 25,
+     "mean": 21.823417411825414,
+     "plain_mean": 13.557111432327345,
+     "diff": {
+      "n": 25,
+      "mean": 8.266305979498075,
+      "ci": [
+       3.473104634040206,
+       15.04083232910321
+      ]
+     }
+    },
+    "delivered": {
+     "n_seeds": 30,
+     "mean": 251.83333333333334,
+     "plain_mean": 249.9,
+     "diff": {
+      "n": 30,
+      "mean": 1.9333333333333333,
+      "ci": [
+       0.1,
+       4.2
+      ]
+     }
+    },
+    "urgent_delivered": {
+     "n_seeds": 30,
+     "mean": 6.2,
+     "plain_mean": 6.133333333333334,
+     "diff": {
+      "n": 30,
+      "mean": 0.06666666666666667,
+      "ci": [
+       -0.36666666666666664,
+       0.5
+      ]
+     }
+    },
+    "returns": {
+     "n": 30,
+     "mean": 61.63333333333333,
+     "ci": [
+      58.333333333333336,
+      65.3
+     ]
+    },
+    "aborted_jobs": {
+     "n": 30,
+     "mean": 60.56666666666667,
+     "ci": [
+      57.53333333333333,
+      63.9
+     ]
+    },
+    "return_h": {
+     "n": 30,
+     "mean": 35.21414588087185,
+     "ci": [
+      33.70654071531707,
+      36.80888000197586
+     ]
+    },
+    "aborted_job_h": {
+     "n": 30,
+     "mean": 122.92105732015298,
+     "ci": [
+      115.61991070572098,
+      131.28191078636584
+     ]
+    },
+    "reauctioned_items": {
+     "n": 30,
+     "mean": 89.26666666666667,
+     "ci": [
+      86.0,
+      92.86666666666666
+     ]
+    },
+    "authorised_jobs": {
+     "n": 30,
+     "mean": 65.66666666666667,
+     "ci": [
+      62.46666666666667,
+      69.33333333333333
+     ]
+    }
+   },
+   "run": {
+    "delay_mean_h": {
+     "n_seeds": 30,
+     "mean": 20.835114532336846,
+     "plain_mean": 17.313370337664885,
+     "diff": {
+      "n": 30,
+      "mean": 3.5217441946719616,
+      "ci": [
+       3.0675456272012993,
+       4.043546393406001
+      ]
+     }
+    },
+    "urgent_wait_cens_h": {
+     "n_seeds": 30,
+     "mean": 25.003183004959286,
+     "plain_mean": 19.36540873263612,
+     "diff": {
+      "n": 30,
+      "mean": 5.637774272323174,
+      "ci": [
+       2.120852357159352,
+       8.866062598647261
+      ]
+     }
+    },
+    "urgent_delay_mean_h": {
+     "n_seeds": 30,
+     "mean": 24.852732009632803,
+     "plain_mean": 19.164451816615628,
+     "diff": {
+      "n": 30,
+      "mean": 5.688280193017175,
+      "ci": [
+       2.1533193971534708,
+       8.931138606997848
+      ]
+     }
+    },
+    "delivered": {
+     "n_seeds": 30,
+     "mean": 1704.2666666666667,
+     "plain_mean": 1701.5333333333333,
+     "diff": {
+      "n": 30,
+      "mean": 2.7333333333333334,
+      "ci": [
+       -0.3,
+       6.033333333333333
+      ]
+     }
+    },
+    "delivered_kg": {
+     "n_seeds": 30,
+     "mean": 855245.1502747727,
+     "plain_mean": 854654.2967381313,
+     "diff": {
+      "n": 30,
+      "mean": 590.853536641039,
+      "ci": [
+       -944.4526860181862,
+       2253.754704478456
+      ]
+     }
+    },
+    "not_delivered": {
+     "n_seeds": 30,
+     "mean": 7.2,
+     "plain_mean": 9.166666666666666,
+     "diff": {
+      "n": 30,
+      "mean": -1.9666666666666666,
+      "ci": [
+       -4.433333333333334,
+       0.4
+      ]
+     }
+    },
+    "jobs": {
+     "n_seeds": 30,
+     "mean": 1748.9666666666667,
+     "plain_mean": 1350.2666666666667,
+     "diff": {
+      "n": 30,
+      "mean": 398.7,
+      "ci": [
+       387.96666666666664,
+       409.3666666666667
+      ]
+     }
+    },
+    "km_total": {
+     "n_seeds": 30,
+     "mean": 4508.888504427221,
+     "plain_mean": 3017.3685724944203,
+     "diff": {
+      "n": 30,
+      "mean": 1491.5199319328012,
+      "ci": [
+       1443.75873566496,
+       1538.6014222164422
+      ]
+     }
+    },
+    "road_wait_h": {
+     "n_seeds": 30,
+     "mean": 5.402318291622535,
+     "plain_mean": 2.4731862754227305,
+     "diff": {
+      "n": 30,
+      "mean": 2.9291320161998042,
+      "ci": [
+       2.4837580151284446,
+       3.356714952429619
+      ]
+     }
+    },
+    "rallies": {
+     "n_seeds": 30,
+     "mean": 719.0666666666667,
+     "plain_mean": 708.9,
+     "diff": {
+      "n": 30,
+      "mean": 10.166666666666666,
+      "ci": [
+       -6.6674999999999995,
+       28.033333333333335
+      ]
+     }
+    },
+    "returns": {
+     "n": 30,
+     "mean": 410.43333333333334,
+     "ci": [
+      401.1,
+      419.5
+     ]
+    },
+    "aborted_jobs": {
+     "n": 30,
+     "mean": 405.46666666666664,
+     "ci": [
+      396.3333333333333,
+      414.2674999999999
+     ]
+    },
+    "return_h": {
+     "n": 30,
+     "mean": 241.12833200303257,
+     "ci": [
+      236.13634649770088,
+      245.94742901252593
+     ]
+    },
+    "aborted_job_h": {
+     "n": 30,
+     "mean": 836.8999000953379,
+     "ci": [
+      823.4370836725387,
+      850.1857645693512
+     ]
+    },
+    "reauctioned_items": {
+     "n": 30,
+     "mean": 602.0333333333333,
+     "ci": [
+      594.8666666666667,
+      609.1666666666666
+     ]
+    },
+    "authorised_jobs": {
+     "n": 30,
+     "mean": 448.1,
+     "ci": [
+      439.2,
+      456.8333333333333
+     ]
+    },
+    "delivered_before_abort": {
+     "n": 30,
+     "mean": 1.0,
+     "ci": [
+      0.6333333333333333,
+      1.4
+     ]
+    },
+    "items_not_at_origin": {
+     "n": 30,
+     "mean": 0.03333333333333333,
+     "ci": [
+      0.0,
+      0.1
+     ]
+    },
+    "unmatched_jobs": {
+     "n": 30,
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "returned_items_not_delivered": {
+     "n": 30,
+     "mean": 0.3333333333333333,
+     "ci": [
+      0.13333333333333333,
+      0.6
+     ]
+    },
+    "held_at_end": {
+     "n": 30,
+     "mean": 0.13333333333333333,
+     "ci": [
+      0.03333333333333333,
+      0.26666666666666666
+     ]
+    },
+    "max_returns_of_one_item": 1,
+    "returned_items_delay_mean_h": {
+     "n": 30,
+     "mean": 29.227076392960587,
+     "ci": [
+      27.79291872803829,
+      30.854744041987058
+     ]
+    }
+   },
+   "where": {
+    "definition": "cut jobs over the whole run, all seeds: origin pad > route | return site(s)",
+    "total": 12164,
+    "top": [
+     {
+      "job": "CONSTR>ISRU|CONSTR",
+      "n": 10847,
+      "share": 0.8917
+     },
+     {
+      "job": "PAD_B>BASE|BASE",
+      "n": 138,
+      "share": 0.0113
+     },
+     {
+      "job": "PAD_B>BASE|PAD_B",
+      "n": 123,
+      "share": 0.0101
+     },
+     {
+      "job": "PAD_A>SCI_1|PAD_A",
+      "n": 98,
+      "share": 0.0081
+     },
+     {
+      "job": "BASE>PAD_B|BASE",
+      "n": 84,
+      "share": 0.0069
+     },
+     {
+      "job": "PAD_A>ISRU|PAD_A",
+      "n": 55,
+      "share": 0.0045
+     },
+     {
+      "job": "PAD_A>PSR|PAD_A",
+      "n": 52,
+      "share": 0.0043
+     },
+     {
+      "job": "PAD_B>SCI_1|BASE",
+      "n": 33,
+      "share": 0.0027
+     }
+    ]
+   },
+   "returns_per_seed_window": [
+    61,
+    63,
+    53,
+    57,
+    55,
+    82,
+    55,
+    49,
+    77,
+    70,
+    59,
+    61,
+    58,
+    62,
+    64,
+    76,
+    54,
+    70,
+    46,
+    53,
+    57,
+    58,
+    58,
+    57,
+    53,
+    62,
+    92,
+    62,
+    56,
+    69
+   ]
+  }
+ },
+ "e54_replay": {
+  "returns_per_seed": 87.3,
+  "returns_per_seed_pre_review": 82.13333333333334,
+  "source": "results/E54_dtn.json (the rule applied to the contact plan, window only; no engine time)",
+  "e54_code": "da4448fc4fba4746"
+ },
+ "compute": {
+  "run_s_total": 336.7,
+  "peak_mb": 459.8
+ },
+ "code": "384a2d0330957134+9cada5a94a0d",
+ "made": "2026-12-06"
+}

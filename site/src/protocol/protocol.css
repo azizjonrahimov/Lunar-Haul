@@ -121,7 +121,7 @@
 .pr-k-flown { color: var(--pos); }
 .pr-k-earth { color: var(--link); }
 .pr-k-planned { color: var(--ink-2); }
-.pr-k-sim { color: var(--accent); }
+.pr-k-sim { color: var(--accent-ink); }
 .pr-tilegrid { fill: none; stroke: var(--hairline); stroke-width: 0.5; }
 #fig-map .pr-svg { max-height: 26rem; }
 .pr-ln { display: inline-block; width: 1.4em; height: 0; vertical-align: 0.3em; border-top: 2px solid var(--accent); }

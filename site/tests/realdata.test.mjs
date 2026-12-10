@@ -21,7 +21,7 @@ test('telemetry box: real spacecraft, four detectors, accumulating ones find at 
   assert.match(html, /SMAP satellite/);
   assert.match(html, /Curiosity/);
   assert.match(html, /not lunar rover data/);
-  assert.match(html, /data-flag="Measured"/);
+  assert.match(html, /data-kind="Measured"/);
 });
 
 test('Artemis II box: limb navigation in space, the body from the geometry, Earth discs named', { skip: !have && 'B-97 missing' }, () => {
@@ -33,7 +33,7 @@ test('Artemis II box: limb navigation in space, the body from the geometry, Eart
   const html = b97('artemis');
   assert.match(html, /not navigation on the surface/);
   assert.match(html, /Two of the five usable discs are <b>Earth<\/b>, although the archive labels them Moon/);
-  assert.match(html, /data-flag="Measured"/);
+  assert.match(html, /data-kind="Measured"/);
   assert.match(b97('geometry'), /10<sup>-1[0-9]<\/sup> degrees/);
   assert.throws(() => b97('nope'), /unknown box/);
 });

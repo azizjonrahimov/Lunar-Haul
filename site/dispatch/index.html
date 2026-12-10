@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargo Dispatch · LunarHaul</title>
+<meta name="description" content="How a delivery job on the Moon finds its rover: every free rover answers with a time, and the fastest one that can carry the load gets the job.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/dispatch/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">Systems · Cargo Dispatch</p>
+      <h1 id="h-title">Which rover <em>takes the job?</em></h1>
+      <p class="lead">A lander has set cargo down at the landing pad. It has to reach the cargo depot. Every free rover answers, and one of them gets the job.</p>
+    </div>
+    <div>
+      <div class="stage-wrap">
+        <div class="stage dispatch-stage instrument" id="dispatch" role="group" aria-label="Pick a load and see which rover can bring it to the cargo depot first">
+          <svg id="d-svg" viewBox="0 0 800 500" role="img" aria-label="A map of the base with the landing pad, the cargo depot and three rovers. The rover that wins the job is lit."></svg>
+          <canvas id="d-canvas" class="d-canvas" tabindex="-1" aria-label="The base in 3D: the landing pad, the cargo depot and three rovers. Drag to look around."></canvas>
+          <div class="d-labels" id="d-labels"></div>
+          <p class="d-clock" id="d-clock" hidden></p>
+          <button class="btn d-3d" type="button" id="d-3d" hidden>Try 3D anyway</button>
+          <p class="stage-say" id="d-say" aria-live="polite">Loading the map of the base.</p>
+        </div>
+        <div class="stage-ui d-ctl" data-controls>
+          <span class="visually-hidden" id="d-load-label">The load</span>
+          <span id="d-loads" role="group" aria-labelledby="d-load-label" class="d-loads"></span>
+          <button class="btn" type="button" id="d-busy">Take the winner away</button>
+          <button class="btn primary" type="button" id="d-send">Send it</button>
+        </div>
+      </div>
+      <ol class="d-bids" id="d-bids" aria-label="The rovers' answers"></ol>
+      <p class="small muted details-only d-note">The "road list" minutes come from the study's road list, a simpler layout whose distances differ from the routes drawn on the ground.</p>
+    </div>
+  </section>
+
+  <p class="means"><b>What this means:</b> no one on Earth has to pick. The rovers sort it out among themselves.</p>
+
+  <section class="sec" aria-labelledby="h-how">
+    <h2 id="h-how">How a job finds a rover</h2>
+    <ol class="steps">
+      <li><h3>A job is posted</h3><p>The base says what must move, from where to where, and how heavy it is.</p></li>
+      <li><h3>Rovers answer</h3><p>Each free rover works out how soon it could bring the load. That answer is its bid.</p></li>
+      <li><h3>The best bid wins</h3><p>The fastest rover that can carry the load gets the job. The others stay free.</p></li>
+      <li><h3>The cargo moves</h3><p>The winner drives to the pad, picks up the load and brings it in.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec" aria-labelledby="h-share">
+    <h2 id="h-share">Why share the rovers?</h2>
+    <p>The base will have rovers from several owners. Each owner could use only its own. Or all owners could put their rovers into one pool, so any free rover can take any job. We tried both in our simulation.</p>
+    <!--@facts:dispatch-->
+    <!--@mbruns:dispatch-->
+    <details class="deeper">
+      <summary>Go deeper: what the rovers weigh up <span class="hint">a short read</span></summary>
+      <div class="deeper-body">
+        <p>A bid is more than a driving time. A rover also checks its battery, the slope of the road and whether the Sun is up. A rover that cannot drive in the dark sits out the night.</p>
+        <p>When a rover breaks down on the way, its job goes back to the pool. The next best rover takes it over.</p>
+        <p class="details-only">The pooled rule is the "marketplace" of the papers; the comparison is the in-house rule, on the same landings and the same year. The delays are means over 30 simulated years, with 95 % confidence half-widths shown beside the numbers.</p>
+        <p><a href="<!--@base-->publications/">Read the paper on job sharing</a> · <a href="<!--@base-->findings/">See all findings</a></p>
+      </div>
+    </details>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

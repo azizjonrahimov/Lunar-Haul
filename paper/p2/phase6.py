@@ -1247,6 +1247,67 @@ def add_e54(c):
     GRANT_LIFE_S = 60.0
     words = c.words
 
+    def lle():
+        """The lost-link return driven in the logistics model (results/E54_lost_link_engine.json, B-123): a control run
+        added after the other results were known, on E54's seeds and month, under two readings of the rule. The
+        article of this paper reports it (paper/p2/article/build_article.py, the P2A-LLE values); this is the same
+        file with the same checks."""
+        if getattr(c, "_lle", None) is not None:
+            return c._lle
+        d = _load("E54_lost_link_engine.json")
+        if d is None:
+            raise Pending("results/E54_lost_link_engine.json (B-123) has not landed")
+        e54d = e54()
+        check(bool(d["plain_arm_equals_e50_cache_all_seeds"]), "the plain arm of the engine lost-link control equals the stored runs")
+        check(d["seeds"] == e54d["seeds"], "the engine lost-link control ran on E54's seeds")
+        check(abs(d["parameters"]["t_hold_s"] - e54d["parameters"]["t_hold_s"]) < 1e-9, "the engine lost-link control uses the replay's hold time")
+        check(d["parameters"]["return_speed_factor"] == 0.5, "in the engine lost-link control the vehicle retraces at half speed")
+        un, rr = d["arms"]["unplanned"], d["arms"]["replay_retry"]
+        check(un["window"]["returns"]["mean"] == 0 and max(un["returns_per_seed_window"]) == 0,
+              "under the unplanned reading no vehicle turned back in the month in any seed")
+        du = un["window"]["delay_mean_h"]["diff"]
+        check(du["ci"][0] <= 0 <= du["ci"][1], "under the unplanned reading the delay difference includes zero")
+        dr_ = rr["window"]["delay_mean_h"]
+        check(dr_["diff"]["ci"][0] > 0, "a return after every isolation longer than the hold costs delay")
+        check(rr["window"]["returns"]["mean"] < d["e54_replay"]["returns_per_seed"], "the engine counts fewer returns than the replay")
+        top = rr["where"]["top"][0]
+        check(top["job"].startswith("CONSTR>ISRU") and top["share"] > 0.5,
+              "most cut jobs are trips from the construction site to the oxygen plant")
+        check(0.15 < dr_["diff"]["mean"] / dr_["plain_mean"] < 0.25,
+              "returning after every loss longer than the hold costs about a fifth of the delay per delivery")
+        check("only from a road wait at a site out of the mast's view" in d["note"] and "upper bound" in d["note"],
+              "the control run's own note says why unplanned losses are rare in the engine and that the second reading is an upper bound")
+        c._lle = SimpleNamespace(
+            seeds=len(d["seeds"]), run_d=d["window_h"][1] / 24.0, hold_min=d["parameters"]["t_hold_s"] / 60.0,
+            un_total=un["where"]["total"], un_delay=c.h_(du["mean"], 2, sign=True), un_ci=c.cih(du),
+            rr_returns=num(rr["window"]["returns"]["mean"], 1), rr_returns_ci=c.ci(*rr["window"]["returns"]["ci"], 1, unit=""),
+            plain=c.h_(dr_["plain_mean"]), rr_mean=c.h_(dr_["mean"]), rr_delay=c.h_(dr_["diff"]["mean"], 2, sign=True),
+            rr_ci=c.cih(dr_["diff"]), rr_pct=pc(dr_["diff"]["mean"] / dr_["plain_mean"], 0), top_pct=pc(top["share"], 0))
+        return c._lle
+    c.llef = lle
+    for key, attr in (("P2-LLE-UN-DELAY", "un_delay"), ("P2-LLE-UN-DELAY-CI", "un_ci"), ("P2-LLE-RR-DELAY", "rr_delay"),
+                      ("P2-LLE-RR-DELAY-CI", "rr_ci")):
+        fill(key, lambda attr=attr: getattr(lle(), attr), "B-123")
+
+    def r5():
+        """B-138: one limit of the landing rule R5 as the logistics model runs it, from the closure experiment E62
+        (results/E62_closures.json; registered in PREREG7 [89]). The cell without lift-off windows is rule R5 exactly
+        as Phases 5 and 6 ran it; the article of this paper prints the same three numbers (P2A-R5-...)."""
+        d = _load("E62_closures.json")
+        if d is None:
+            raise Pending("results/E62_closures.json (B-127) has not landed")
+        cell = [x for x in d["cells"] if x["key"] == "MB-1;rule=radius;R=1000;T=x1;no_liftoffs"]
+        terr = [x for x in d["cells"] if x["key"] == "MB-1;rule=terrain;band=0-6;T=x1"]
+        check(len(cell) == 1 and len(terr) == 1, "E62 holds the cell of rule R5 as Phases 5 and 6 ran it and the cell of the rule that leaves before the window")
+        drv, allst = cell[0]["direct_path_steps_driving"]["mean"], cell[0]["direct_path_steps"]["mean"]
+        check(terr[0]["direct_path_steps_driving"]["mean"] == 0 and drv > 0.5 * allst,
+              "under the radius rule most occasions with a direct path are vehicles driving in the window, and none is under the rule that leaves before it")
+        check(d["definitions"]["values"]["band"] == "0-6" and d["definitions"]["values"]["vehicle_height_m"] == 2.0,
+              "E62 counts against a path at 0 to 6 degrees to a 2 m vehicle")
+        return SimpleNamespace(driving=num(drv, 0), steps=num(allst, 0), seeds=cnt(cell[0]["n"]))
+    for key, attr in (("P2-R5-DRIVING", "driving"), ("P2-R5-STEPS", "steps"), ("P2-R5-SEEDS", "seeds")):
+        fill(key, lambda attr=attr: getattr(r5(), attr), "E62")
+
     def retry():
         """B-117 (d) and (e1), results/E54_retry_budget.json: drop and retry on E54's replay at twelve retry budgets,
         a control run after the results. (d) is three tries every 20 s, inside a grant's lifetime."""
@@ -1346,6 +1407,7 @@ def add_e54(c):
     fill("P2-E54-DESIGN-SENTENCE", design_sentence, "E54")
 
     def results_paragraph():
+        g = lle()
         d = e54()
         h = d["h14"]
         dr, sf, ll = row(0.25, "drop_retry"), row(0.25, "sf"), row(0.25, "sf_ll")
@@ -1477,12 +1539,31 @@ def add_e54(c):
                 f"{num(d['parameters']['grace_s'], 0)}{NB}s after the window ended, {cnt(dr['stuck_hours'])}{NB}h "
                 f"of unconfirmed segment in all, although in the replay every one of those vehicles had left its "
                 f"segment on schedule. An unconfirmed segment is the usual case, then, and the delay that entering "
-                f"it at caution speed costs has not been priced. Nor has the rest of the ladder. Along the month's "
+                f"it at caution speed costs has not been priced. Along the month's "
                 f"contact plan vehicles had a radio path to the base mast in {pc(fact.linked, 1)} of their driving "
                 f"time; the replay holds {num(fact.returns, 0)} lost-link returns a seed against "
                 f"{num(fact.jobs, 0)} jobs, and credits {cnt(fact.saved_h)}{NB}h a seed as spent waiting, linked, "
                 f"at the return point; but it applies the return to the contact plan only, and the recorded job "
-                f"still completes. No logistics run of this paper contains the ladder (Section 7). The "
+                f"still completes. A control run, added after the other results were known, puts the return into "
+                f"the logistics model: the vehicle holds for {num(g.hold_min, 0)}{NB}min, retraces at half speed, "
+                f"the job is cut, and its undelivered items go back to the pool at the end of the lease. It ran on "
+                f"the same {cnt(g.seeds)} seeds under two readings of the rule. Under the first, only a loss that "
+                f"the vehicle had not planned for turns it back: no vehicle turned back in the month in any seed, "
+                f"{words(g.un_total)} did in all seeds over the whole run of {num(g.run_d, 0)} days, and the delay "
+                f"per delivery in the month differed by {g.un_delay} {g.un_ci}, an interval that includes zero. "
+                f"The count is near zero partly as a property of the engine: it places a delay on a route only "
+                f"as a wait at the start of a leg, and adds breakdowns, charging and the night to a job's "
+                f"duration without a place, so a loss that was not planned can arise only from a wait at a site "
+                f"that the mast does not see. A model that places breakdowns on the route would raise the count. "
+                f"Under the second, "
+                f"which follows the replay, every loss of the link longer than the hold turns the vehicle back, "
+                f"and an item returned once is not interrupted again. Then {g.rr_returns} vehicles a seed "
+                f"{g.rr_returns_ci} turned back in the month and the delay per delivery rose from {g.plain} to "
+                f"{g.rr_mean}, by {g.rr_delay} {g.rr_ci}; {g.top_pct} of the cut jobs were trips from the "
+                f"construction site to the oxygen plant, which the base mast does not see. The engine counts a "
+                f"vehicle as linked only when it sees the mast directly, where the replay also counted relays "
+                f"through other vehicles, so the second figure is an upper bound for that reading. Entry into "
+                f"an unconfirmed segment at caution speed is in neither run (Section 7). The "
                 f"base's knowledge of a vehicle was {num(ll['aoi_mean_s'], 1)}{NB}s old on average with the rule "
                 f"(worst vehicle {num(ll['aoi_worst_vehicle_s'], 0)}{NB}s) and "
                 f"{num(dr['aoi_mean_s'] / 60.0, 0)}{NB}min without it (worst {num(dr['aoi_worst_vehicle_s'] / 3600.0, 0)}{NB}h), "
@@ -3030,6 +3111,7 @@ def add_front(c):
     fill("P2-P6-DISCUSSION-POSITION", discussion_position, "E50")
 
     def discussion_time_integrity():
+        g = c.llef()
         f = facts()
         d51 = c.e51f()
         s = c.e50f(1)
@@ -3056,11 +3138,16 @@ def add_front(c):
                f"their driving time, and {cnt(x.unconf)} of {cnt(x.n_res)} reservations ended with their holder "
                f"unheard. Under the rule as first written the base released those segments, which is unsafe when "
                f"the holder is silent because it has failed inside one; under the rule as it now stands they "
-               f"are marked unconfirmed and entered only at caution speed. No logistics run contains the "
-               f"lost-link ladder. The fleets of E43 and E50 never turn back, the replay holds "
-               f"{num(x.returns, 0)} returns a month against {num(x.jobs, 0)} jobs, and the nearest thing that "
-               f"was priced, the strict reading of R7, cost {V['P2-R7-ATC-DIFF']} per delivery. The delay cost "
-               f"of the ladder and of caution-speed entry is therefore unknown and probably large.")
+               f"are marked unconfirmed and entered only at caution speed. The fleets of E43 and E50 never "
+               f"turn back, and the replay holds {num(x.returns, 0)} returns a month against {num(x.jobs, 0)} "
+               f"jobs without charging for them. A control run added afterwards made the logistics model pay "
+               f"for the return (Section 5.12). Turning back only after a loss that the vehicle had not planned "
+               f"for cost {g.un_delay} per delivery {g.un_ci}, an interval that includes zero, in an engine "
+               f"that can hardly produce such a loss; turning back after every loss longer than the hold cost "
+               f"{g.rr_delay} {g.rr_ci}, {g.rr_pct} of the delay per delivery and an upper bound for that "
+               f"reading. The strict reading of R7 cost {V['P2-R7-ATC-DIFF']} per delivery. The cost of the "
+               f"return therefore lies between nothing measurable and about a fifth of the delay, depending on "
+               f"which losses count, and the delay cost of caution-speed entry is still unknown.")
         e55 = ""
         try:
             t55, o55 = c.e55rule("test"), c.e55rule("ood")
@@ -3466,9 +3553,16 @@ def add_pta(c):
                 "reservation, which is unsafe if the vehicle has failed inside the segment. The reservation is now kept "
                 f"and the segment marked unconfirmed: {cnt(d54['h14']['stuck_reservations_drop_retry'])} such segments in "
                 "the replay", "3.11, 5.12")
-            add("Entry into an unconfirmed segment at caution speed, and the rest of the lost-link ladder",
+            add("Entry into an unconfirmed segment at caution speed",
                 "Not yet tested; not priced",
                 "No encounter, model-check or logistics run contains the rule as it now stands; its delay cost is unknown", "3.11, 7")
+            g = c.llef()
+            add("Turning back after a loss of the link costs delay",
+                "Tested in a control run added after the results",
+                f"Returning after every loss longer than the hold: {g.rr_delay} {g.rr_ci} per delivery, an upper bound "
+                f"for that reading. Returning only after a loss the vehicle had not planned for: {g.un_delay} {g.un_ci}, "
+                "an interval that includes zero; the near-zero count of returns under this reading is partly a property "
+                "of the engine", "5.12, 7")
             x = c.e54facts
             add("Drop and retry loses a quarter of the reservation grants at a loss of 0.25 per hop",
                 "Calculated from assumed inputs; a shorter budget was run as a control",

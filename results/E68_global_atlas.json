@@ -1,0 +1,4440 @@
+{
+ "registered": {
+  "task": "B-136 / E68: the site atlas for the entire Moon",
+  "prereg": "paper/atc/PREREG7.md section 11",
+  "registered_at": "2026-12-05 00:56:05",
+  "registered_before": "any whole-Moon number: no step of this script other than `register` had been run",
+  "code_at_registration": {
+   "file": "tools/site_atlas/global_atlas.py",
+   "sha256": "532e72d026caae3e87be5f8a366556f7a551fe21b4a4df3bfe1fb8264d6b9427",
+   "git_head": "b1fcb776faacb1bec94b46694abf82c37fc5426c"
+  },
+  "definitions": {
+   "grid": "equirectangular, 0.125 deg (2880 x 1440): web pixel (col, row) centre at lon = (col + 0.5) * 0.125 deg east, lat = 90 - (row + 0.5) * 0.125 deg; 8 x 8 pixels of LDEM_64 (64 pixels per degree, 473.802 m per pixel at the equator)",
+   "slope": "from LDEM_64 on the sphere by central differences: north-south over two rows (947.6 m), east-west over 2k columns with k = round(1 / cos(lat)) capped at a quarter turn (baseline between 0.67 and 1.33 times 947.6 m), chord length 2 R cos(lat) sin(k dlon); across the pole the neighbour is the first row 180 deg away; stored to 0.01 deg. Understated against the 80 m polar map.",
+   "flat": "share (%) of LDEM_64 pixels whose centre lies within 1,000 m (great circle) of the point with slope below the limit (5, 8, 10 or 15 deg; default 8). Near the equator the disc holds about 14 pixels, so the share moves in steps of about 7 points; flat_5km is the same within 5,000 m (about 350 pixels).",
+   "sun": "at and poleward of 65 deg: AVGVISIB_65[N|S]_240M_201608 (Mazarico et al. 2011), % of hourly steps over 18.6 years with any part of the solar disc visible, terrain included; elsewhere 'smooth Moon': % of hourly steps from 2026-01-01 00:00 UTC over 18.6 Julian years (6793.65 d) with any part of the disc above the horizon of a smooth 1737.4 km sphere at surface level (SPICE, DE440, MOON_ME, LT+S; Sun radius from pck00011.tpc), on a 1 deg grid, bilinear in between; no terrain",
+   "earth": "the same for the Earth's disc (equatorial radius from pck00011.tpc), seen from the surface point",
+   "ice": "100 where a mapped permanently shadowed region of at least 1.0 km2 (4-connected pixels of LPSR_65[N|S]_240M_201608; pixel area corrected for the map scale) lies within 10 km (great circle to its nearest pixel centre), falling linearly to 0 at 100 km. Assumed shape and assumed minimum area. Weight 0 by default. It says a cold trap is near, not that ice is there.",
+   "score": "S = (w1 flat + w2 sun + w3 earth + w4 ice) / (w1 + w2 + w3 + w4); default weights 4 : 3 : 3 : 0; 0 to 100",
+   "robustness": "10,000 weightings drawn uniformly on the simplex (Dirichlet(1, 1, 1), numpy default_rng(68)) x slope limits 5, 8, 10, 15 deg = 40,000 scenarios for the named list; rank_probability[k] = share of scenarios with rank k + 1 (ties: the earlier name in the list keeps the better rank). Second table: four weights, Dirichlet(1, 1, 1, 1), the fourth on ice, same seed.",
+   "places_flat": "every place, polar or not, takes flat ground from the global model so that places are compared on one baseline; where E67 has the 80 m value it is given beside it (e67)"
+  },
+  "constants": {
+   "limits_deg": [
+    5.0,
+    8.0,
+    10.0,
+    15.0
+   ],
+   "default_limit_deg": 8.0,
+   "default_weights": [
+    4,
+    3,
+    3,
+    0
+   ],
+   "cycle_start_utc": "2026-01-01 00:00:00",
+   "cycle_years": 18.6,
+   "step_h": 1.0,
+   "smooth_grid_deg": 1.0,
+   "published_maps_from_deg": 65.0,
+   "ice_km": [
+    10.0,
+    100.0
+   ],
+   "ice_min_region_km2": 1.0,
+   "seed": 68,
+   "weightings": 10000
+  },
+  "named_list": [
+   {
+    "kind": "nssdca",
+    "key": "Apollo 11 LM descent stage"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Apollo 15 LM descent stage"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Apollo 17 LM descent stage"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Chang'e 3"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Chang'e 4"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Chang'e 6"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Chandrayaan 3"
+   },
+   {
+    "kind": "nssdca",
+    "key": "SLIM"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Odysseus (IM-1)"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Blue Ghost 1"
+   },
+   {
+    "kind": "nssdca",
+    "key": "Intuitive Machines 2"
+   },
+   {
+    "kind": "e67",
+    "key": "connecting_ridge"
+   },
+   {
+    "kind": "e67",
+    "key": "haworth"
+   },
+   {
+    "kind": "glaser",
+    "key": "whipple"
+   },
+   {
+    "kind": "glaser",
+    "key": "hinshelwood"
+   }
+  ],
+  "named_list_note": "nssdca: the row of that name in the NSSDCA table; e67: the point of that id in data/site_atlas/sites.json; glaser: the 'This study' position of Glaeser et al. 2018, Table 1",
+  "half_step_points": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    90.0
+   ],
+   [
+    0.0,
+    180.0
+   ],
+   [
+    0.0,
+    270.0
+   ],
+   [
+    30.0,
+    0.0
+   ],
+   [
+    30.0,
+    90.0
+   ],
+   [
+    30.0,
+    180.0
+   ],
+   [
+    30.0,
+    270.0
+   ],
+   [
+    -30.0,
+    0.0
+   ],
+   [
+    -30.0,
+    90.0
+   ],
+   [
+    -30.0,
+    180.0
+   ],
+   [
+    -30.0,
+    270.0
+   ],
+   [
+    60.0,
+    0.0
+   ],
+   [
+    60.0,
+    90.0
+   ],
+   [
+    60.0,
+    180.0
+   ],
+   [
+    60.0,
+    270.0
+   ],
+   [
+    -60.0,
+    0.0
+   ],
+   [
+    -60.0,
+    90.0
+   ],
+   [
+    -60.0,
+    180.0
+   ],
+   [
+    -60.0,
+    270.0
+   ],
+   [
+    64.5,
+    0.0
+   ],
+   [
+    64.5,
+    90.0
+   ],
+   [
+    64.5,
+    180.0
+   ],
+   [
+    64.5,
+    270.0
+   ],
+   [
+    -64.5,
+    0.0
+   ],
+   [
+    -64.5,
+    90.0
+   ],
+   [
+    -64.5,
+    180.0
+   ],
+   [
+    -64.5,
+    270.0
+   ],
+   [
+    0.0,
+    82.0
+   ],
+   [
+    0.0,
+    86.0
+   ],
+   [
+    0.0,
+    94.0
+   ],
+   [
+    0.0,
+    98.0
+   ],
+   [
+    0.0,
+    262.0
+   ],
+   [
+    0.0,
+    266.0
+   ],
+   [
+    0.0,
+    274.0
+   ],
+   [
+    0.0,
+    278.0
+   ]
+  ],
+  "checks": {
+   "earth_ever_visible": {
+    "what": "share of the lunar surface from which any part of the Earth's disc is above a smooth horizon at some hourly step of the cycle, against the published share of the surface that can be seen from the Earth",
+    "published": 60.0,
+    "source": "sourcebook",
+    "tolerance": "|ours - 60.0| <= 2.0 points",
+    "note": "the task named 'about 59 percent'; the source we could open says 'about 60%'. No citable source for 59 % was opened (four NASA pages and one search were tried on 5 Dec 2026; the search engine refused the automated browser and was not retried)."
+   },
+   "sun_half": {
+    "what": "smooth-Moon long-term sunlight on the 1 deg grid between 60 S and 60 N",
+    "tolerance": "every cell: |sun - 50| <= 1.0 point"
+   },
+   "half_step": {
+    "what": "smooth-Moon Sun and Earth shares at the HALFSTEP_POINTS with the time step halved (0.5 h)",
+    "tolerance": "largest |difference| <= 0.05 point"
+   },
+   "boundary_65": {
+    "what": "published map minus smooth-Moon value on the web pixels between 65.0 and 65.5 deg, each pole, Sun and Earth: the jump at the boundary",
+    "tolerance": "|mean difference| <= 3.0 points for each of the four"
+   },
+   "seam_80s": {
+    "what": "flat ground at the 8 deg limit: this global layer minus E67's 80 m layer, means in bins of 0.5 deg x 15 deg; 'seam' = the 24 bins 80.0 to 80.5 S, 'inside' = all 480 bins 80 to 90 S",
+    "tolerance": "seam: 0 <= mean difference <= 35 points (the coarse model must not look rougher); inside: Pearson r of the bin means >= 0.5",
+    "note": "the direction is expected: a 948 m baseline understates slope"
+   },
+   "pins": {
+    "what": "six landings: (a) the position on the LROC page against the NSSDCA table; (b) the web pixel that holds the pin; (c) the global model's height at the pin against the elevation on the LROC page (five have one)",
+    "tolerance": "(a) <= 0.001 deg in latitude and in longitude (the table's stated precision); (b) the pixel centre within 0.0625 deg of the pin in latitude and longitude; (c) |difference| <= 100 m"
+   },
+   "skyline_five": {
+    "what": "the 240 m polar maps at E67's five south-pole points against BACKEND's own skyline counts there (any part of the disc, 2.5 m above the ground, 12 lunar months from 14 Nov 2026)",
+    "tolerance": "|map - count| <= 10 points, Sun and Earth, at each point",
+    "note": "set after reading BACKEND's cut-1 report, which set the same counts beside the 120 m maps and saw up to 14 points on a crest; a failure on crest points is expected"
+   },
+   "north_points": {
+    "what": "the north Sun map near the three positions Glaeser et al. (2018, Table 1) quote from Mazarico et al. (2011): the largest map value within 1 km against the quoted value",
+    "tolerance": "|map maximum - quoted| <= 5.0 points at each of the three",
+    "note": "also tests the orientation of the north map"
+   },
+   "apollo15": {
+    "what": "the global model's slope at the Apollo 15 pin against the lunar module's published tilt (about 11 deg)",
+    "source": "apollo15",
+    "tolerance": "ours <= 11 deg (the 948 m baseline cannot show the small crater the pad stood in); the value is reported, not tuned"
+   },
+   "registration": {
+    "what": "heights: the global model against the 80 m polar models on the two cap grids (800 m block means)",
+    "tolerance": "Pearson r >= 0.99 for each cap"
+   },
+   "raster_vs_place": {
+    "what": "flat ground on the web layer against the per-place routine at 40 random web pixels",
+    "tolerance": "largest |difference| <= 1e-6 point"
+   }
+  },
+  "page_note": "With the default weights (flat ground 4, sunlight 3, Earth in view 3) the highest scores on the whole Moon are flat plains on the near side, not the poles. That is what these three criteria reward: a near-side plain is flat, sees the Earth all the time, and has the Sun up half the time like everywhere else away from the poles. The three criteria do not contain the reasons NASA goes to the south pole: ice that may lie in craters the Sun never reaches, and rims that are lit most of the year. Turn on 'ice nearby', or look at the sunlight layer near the poles, to see why the poles matter anyway. Nothing was tuned to make the poles win.",
+  "papers": {
+   "glaser2018": {
+    "cited": "Glaeser, P., Oberst, J., Neumann, G.A., Mazarico, E., Speyerer, E.J., Robinson, M.S. (2018), Illumination conditions at the lunar poles: Implications for future exploration, Planetary and Space Science 162, 170-178, doi:10.1016/j.pss.2017.07.006, Table 1",
+    "url": "https://ntrs.nasa.gov/citations/20170007365",
+    "how": "NASA NTRS record 20170007365, PDF opened on 5 Dec 2026; Table 1 on page 10 of the PDF"
+   },
+   "sourcebook": {
+    "cited": "Heiken, G.H., Vaniman, D.T., French, B.M. (eds.) (1991), Lunar Sourcebook: A User's Guide to the Moon, Cambridge University Press, chapter 3, appendix A3.1, page 59",
+    "url": "https://www.lpi.usra.edu/publications/books/lunar_sourcebook/pdf/Chapter03.pdf",
+    "quote": "Because of these combined librations, we can see about 60% of the lunar surface from the Earth.",
+    "how": "PDF opened on 5 Dec 2026"
+   },
+   "apollo15": {
+    "cited": "Apollo 15 Mission Report, MSC-05161, NASA Manned Spacecraft Center, December 1971, section 7 (lunar module performance), page 7-2",
+    "url": "https://ntrs.nasa.gov/citations/19720021182",
+    "quote": "The vehicle contact velocity and attitude data at touchdown show that the landing was very stable in spite of the relatively high lunar surface slope at the landing point. [...] The vehicle at-rest attitude, as determined from the gimbal angles, was 6.9 degrees pitch up and 8.6 degrees roll to the left, resulting in a vehicle tilt angle on the lunar surface of approximately 11 degrees from the horizontal",
+    "how": "NASA NTRS record 19720021182, PDF opened on 5 Dec 2026 (page 83 of the PDF)"
+   },
+   "nssdca": {
+    "cited": "Williams, D.R., Table of Anthropogenic Impacts and Spacecraft on the Moon, NASA Space Science Data Coordinated Archive, last updated 13 August 2025",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html",
+    "how": "HTML fetched on 5 Dec 2026 and read by this script (nothing typed by hand)"
+   },
+   "wagner2017": {
+    "cited": "Wagner, R.V., et al. (2017), Coordinates of anthropogenic features on the Moon, Icarus 283, 92-103 (the table's reference for the rows it marks as imaged by LRO)",
+    "how": "abstract only (NTRS 20160009148, research note 13); its positions enter through the NSSDCA table"
+   }
+  }
+ },
+ "status": "complete",
+ "made": "2026-12-05 01:47:36",
+ "code": {
+  "file": "tools/site_atlas/global_atlas.py",
+  "sha256": "799d45210346669ad608d8185d41f983330707ff2aef037d8c831d2f08d55d2b",
+  "git_head": "c2fb9860d7afc2349c62c7cd4e3d87a27ce54c3a"
+ },
+ "command": "python tools/site_atlas/global_atlas.py register | slope | flat | sky | polar | ice | web | northcap | places | robust | checks | pack",
+ "grid": {
+  "size": [
+   1440,
+   720
+  ],
+  "pixel_deg": 0.25,
+  "projection": "equirectangular (plate carree) on the 1737.4 km sphere; pixel (col, row) centre at lon = (col + 0.5) * pixel_deg east of the prime meridian (0 to 360), lat = 90 - (row + 0.5) * pixel_deg; the left edge of the picture is longitude 0 (the middle of the near side), the far side is in the middle",
+  "extent_deg": [
+   0.0,
+   -90.0,
+   360.0,
+   90.0
+  ],
+  "pixel_km_at_equator": 7.581,
+  "frame": "MEAN EARTH/POLAR AXIS OF DE421 (the frame of every source)",
+  "covers": "the whole Moon"
+ },
+ "elevation_model": {
+  "name": "LDEM_64",
+  "pixels_per_degree": 64,
+  "pixel_m_at_equator": 473.802,
+  "slope_baseline_m": 947.6,
+  "print_on_page": "Slopes come from a global map with 474 m pixels (slope across about 950 m). That is about six times coarser than the 80 m south-pole map, so ground looks smoother here than it is."
+ },
+ "sources": {
+  "ldem_64": {
+   "file": "ldem_64.img",
+   "label": "ldem_64.lbl",
+   "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_64.img",
+   "what": "LOLA gridded elevation model LDEM_64, product version V3.1 (2019-03-15), data set LRO-L-LOLA-4-GDR-V1.0: simple cylindrical, 64 pixels per degree (473.802 m per pixel), 23040 x 11520, int16, height = DN * 0.5 m above the 1737.4 km sphere, MEAN EARTH/POLAR AXIS OF DE421 (label)",
+   "citation": "Smith, D.E., et al., LRO-L-LOLA-4-GDR-V1.0, NASA Planetary Data System (PDS Geosciences Node); producer LRO LOLA team, D.E. Smith, Goddard Space Flight Center (label)",
+   "bytes": 530841600,
+   "sha256": "1c4958699d4cffd7e777d51421b6044bba300aa0bef286a544309efb082cdbd6",
+   "downloaded": "2026-12-05"
+  },
+  "sun_s": {
+   "file": "AVGVISIB_65S_240M_201608.IMG",
+   "label": "AVGVISIB_65S_240M_201608.LBL",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65S_240M_201608.IMG",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69",
+   "what": "share of hourly time steps over 18.6 years with any part of the solar disc visible; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "bytes": 82432800,
+   "sha256": "4b983fb1340c7b625a36d253e881874271c330083d2fdcc7277dc2f8ac24a438",
+   "downloaded": "2026-12-05"
+  },
+  "earth_s": {
+   "file": "AVGVISIB_65S_240M_201608_EARTH.IMG",
+   "label": "AVGVISIB_65S_240M_201608_EARTH.LBL",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65S_240M_201608_EARTH.IMG",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69",
+   "what": "the same for the Earth disc; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "bytes": 82432800,
+   "sha256": "b194b9a1ce0dacdb00dbdc546b99850656c206ba0e13956178831f72cc65d73e",
+   "downloaded": "2026-12-05"
+  },
+  "sun_n": {
+   "file": "AVGVISIB_65N_240M_201608.IMG",
+   "label": "AVGVISIB_65N_240M_201608.LBL",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65N_240M_201608.IMG",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69",
+   "what": "share of hourly time steps over 18.6 years with any part of the solar disc visible; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "bytes": 82432800,
+   "sha256": "4d96400a8609cfb87004010cc3affbefcb2064c4434750945a93bddc6c64254c",
+   "downloaded": "2026-12-05"
+  },
+  "earth_n": {
+   "file": "AVGVISIB_65N_240M_201608_EARTH.IMG",
+   "label": "AVGVISIB_65N_240M_201608_EARTH.LBL",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65N_240M_201608_EARTH.IMG",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69",
+   "what": "the same for the Earth disc; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "bytes": 82432800,
+   "sha256": "7a91fcd75cad7fd5dbcb79b3ffb5577edb0048f0bc6c0dd8fb54ad4041e77185",
+   "downloaded": "2026-12-05"
+  },
+  "psr_s": {
+   "file": "LPSR_65S_240M_201608.IMG",
+   "label": "LPSR_65S_240M_201608.LBL",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/LPSR_65S_240M_201608.IMG",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69",
+   "what": "permanently shadowed regions: DN +20000 in permanent shadow, -20000 not (label); 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "bytes": 82432800,
+   "sha256": "81eac93985118aefbe9ff5cc605018ae51708ebdcd9b80c895bdc14bfc0bb1ff",
+   "downloaded": "2026-12-05"
+  },
+  "psr_n": {
+   "file": "LPSR_65N_240M_201608.IMG",
+   "label": "LPSR_65N_240M_201608.LBL",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/LPSR_65N_240M_201608.IMG",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69",
+   "what": "permanently shadowed regions: DN +20000 in permanent shadow, -20000 not (label); 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "bytes": 82432800,
+   "sha256": "b693690d9e7d1e31ef22cc90d1fedc06b78c7bf27d0f310e6dce69fa353fe128",
+   "downloaded": "2026-12-05"
+  },
+  "ldem_80n": {
+   "file": "ldem_80n_80m.img",
+   "label": "ldem_80n_80m.lbl",
+   "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80n_80m.img",
+   "what": "LOLA polar elevation model LDEM_80N_80M, product version V2.1 (2016-09-15): north polar stereographic, 80 m, 7600 x 7600, int16, height = DN * 0.5 m, 80 to 90 N (label)",
+   "citation": "Smith, D.E., et al., LRO-L-LOLA-4-GDR-V1.0, NASA Planetary Data System",
+   "bytes": 115520000,
+   "sha256": "dfaa75f2d1337258eaf5e13c0195fcad0d70794911b2daf689026ed12dce2233",
+   "downloaded": "2026-12-05"
+  }
+ },
+ "papers": {
+  "glaser2018": {
+   "cited": "Glaeser, P., Oberst, J., Neumann, G.A., Mazarico, E., Speyerer, E.J., Robinson, M.S. (2018), Illumination conditions at the lunar poles: Implications for future exploration, Planetary and Space Science 162, 170-178, doi:10.1016/j.pss.2017.07.006, Table 1",
+   "url": "https://ntrs.nasa.gov/citations/20170007365",
+   "how": "NASA NTRS record 20170007365, PDF opened on 5 Dec 2026; Table 1 on page 10 of the PDF"
+  },
+  "sourcebook": {
+   "cited": "Heiken, G.H., Vaniman, D.T., French, B.M. (eds.) (1991), Lunar Sourcebook: A User's Guide to the Moon, Cambridge University Press, chapter 3, appendix A3.1, page 59",
+   "url": "https://www.lpi.usra.edu/publications/books/lunar_sourcebook/pdf/Chapter03.pdf",
+   "quote": "Because of these combined librations, we can see about 60% of the lunar surface from the Earth.",
+   "how": "PDF opened on 5 Dec 2026"
+  },
+  "apollo15": {
+   "cited": "Apollo 15 Mission Report, MSC-05161, NASA Manned Spacecraft Center, December 1971, section 7 (lunar module performance), page 7-2",
+   "url": "https://ntrs.nasa.gov/citations/19720021182",
+   "quote": "The vehicle contact velocity and attitude data at touchdown show that the landing was very stable in spite of the relatively high lunar surface slope at the landing point. [...] The vehicle at-rest attitude, as determined from the gimbal angles, was 6.9 degrees pitch up and 8.6 degrees roll to the left, resulting in a vehicle tilt angle on the lunar surface of approximately 11 degrees from the horizontal",
+   "how": "NASA NTRS record 19720021182, PDF opened on 5 Dec 2026 (page 83 of the PDF)"
+  },
+  "nssdca": {
+   "cited": "Williams, D.R., Table of Anthropogenic Impacts and Spacecraft on the Moon, NASA Space Science Data Coordinated Archive, last updated 13 August 2025",
+   "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html",
+   "how": "HTML fetched on 5 Dec 2026 and read by this script (nothing typed by hand)"
+  },
+  "wagner2017": {
+   "cited": "Wagner, R.V., et al. (2017), Coordinates of anthropogenic features on the Moon, Icarus 283, 92-103 (the table's reference for the rows it marks as imaged by LRO)",
+   "how": "abstract only (NTRS 20160009148, research note 13); its positions enter through the NSSDCA table"
+  }
+ },
+ "downloads": {
+  "files": {
+   "ldem_64.img": 530841600,
+   "AVGVISIB_65S_240M_201608.IMG": 82432800,
+   "AVGVISIB_65S_240M_201608_EARTH.IMG": 82432800,
+   "AVGVISIB_65N_240M_201608.IMG": 82432800,
+   "AVGVISIB_65N_240M_201608_EARTH.IMG": 82432800,
+   "LPSR_65S_240M_201608.IMG": 82432800,
+   "LPSR_65N_240M_201608.IMG": 82432800,
+   "ldem_80n_80m.img": 115520000
+  },
+  "total_bytes": 1140958400,
+  "also": "labels (.LBL, about 4 kB each), the NSSDCA page (77,567 bytes), three PDFs for the checks (Glaeser et al. 2018 from NTRS, 4.5 MB; Lunar Sourcebook chapter 3 from LPI, 2.9 MB; Apollo 15 Mission Report from NTRS, 17.4 MB)",
+  "left_out": [
+   "LDEM_128 (2,123,366,400 bytes): beyond the download budget of this machine",
+   "AVGVISIB_75[N|S]_120M and AVGVISIB_85[N|S]_060M (finer polar maps): the coarsest that covers each polar region was asked for; E67 already holds the 75S 120 m pair",
+   "the JP2, TIF and COG copies on PGDA product 69: the IMG files of the LOLA PDS node were used",
+   "SKYV_65[N|S]_240M (sky visibility): not a criterion"
+  ]
+ },
+ "kernels": {
+  "naif0012.tls": "678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b",
+  "pck00011.tpc": "3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1",
+  "de440s.bsp": "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2",
+  "moon_pa_de440_200625.bpc": "60cd55aa401ea2ea97360636f567554bfe4e37bb829f901b4460a455dfaf783f",
+  "moon_de440_250416.tf": "a47c71e9c9f33796bdafb2c9d69a7ee447b6016ecad80f71cd6f3e479f9cf768"
+ },
+ "layers": {
+  "slope": {
+   "slope_area_weighted_deg": {
+    "p10": 0.46,
+    "p25": 1.54,
+    "p50": 4.62,
+    "p75": 9.47,
+    "p90": 15.27,
+    "p99": 26.74
+   },
+   "surface_share_below_limit_pct": {
+    "5": 52.45,
+    "8": 68.88,
+    "10": 76.89,
+    "15": 89.53
+   },
+   "height_min_max_m": [
+    -9114.5,
+    10757.0
+   ],
+   "seconds": 26.8,
+   "peak_mb": 245.8,
+   "at": "2026-12-05 01:25:31",
+   "script_sha256": "d1e4e7e5a0fda46f"
+  },
+  "flat": {
+   "area_weighted_mean_pct": {
+    "flat1km_5": 52.47,
+    "flat1km_8": 68.89,
+    "flat1km_10": 76.89,
+    "flat1km_15": 89.54,
+    "flat5km_5": 52.45,
+    "flat5km_8": 68.88,
+    "flat5km_10": 76.89,
+    "flat5km_15": 89.54
+   },
+   "pixels_in_1km_disc": {
+    "equator": 12,
+    "lat_60": 28,
+    "lat_85": 160
+   },
+   "pixels_in_5km_disc_equator": 348,
+   "seconds": 109.4,
+   "peak_mb": 260.1,
+   "at": "2026-12-05 01:27:21",
+   "script_sha256": "d1e4e7e5a0fda46f"
+  },
+  "sky": {
+   "cycle": {
+    "start_utc": "2026-01-01 00:00:00",
+    "end_utc": "2044-08-07T15:00:00",
+    "epochs": 163048,
+    "step_h": 1.0,
+    "years": 18.6
+   },
+   "radii_km": {
+    "moon": 1737.4,
+    "sun": 695700.0,
+    "earth": 6378.1366,
+    "source": "pck00011.tpc (bodvrd RADII, first axis)"
+   },
+   "kernels": [
+    "naif0012.tls",
+    "pck00011.tpc",
+    "de440s.bsp",
+    "moon_pa_de440_200625.bpc",
+    "moon_de440_250416.tf"
+   ],
+   "frame": "MOON_ME",
+   "correction": "LT+S",
+   "sub_earth_range_deg": {
+    "lat": [
+     -6.863162539696941,
+     6.864380282530906
+    ],
+    "lon": [
+     -8.045012074535546,
+     8.079135662016181
+    ]
+   },
+   "sub_solar_lat_range_deg": [
+    -1.5880324121311804,
+    1.5891706414666418
+   ],
+   "earth_distance_km": [
+    356444.83181875455,
+    406703.5937580862
+   ],
+   "sun_60S_60N_pct": {
+    "min": 50.048451989598156,
+    "max": 50.40601540650606,
+    "mean": 50.18573029846244
+   },
+   "sun_at_pole_rows_pct": [
+    56.30292919876356,
+    54.9944477836111
+   ],
+   "earth_shares": {
+    "ever_any_part_pct": 58.72302832764021,
+    "always_any_part_pct": 42.47692502946797,
+    "ever_centre_pct": 57.89851257817509,
+    "always_centre_pct": 41.652111759314465,
+    "ever_any_part_on_1deg_cells_pct": 58.72778491587088,
+    "never_pct": 41.27697167235979
+   },
+   "half_step": {
+    "points": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      90.0
+     ],
+     [
+      0.0,
+      180.0
+     ],
+     [
+      0.0,
+      270.0
+     ],
+     [
+      30.0,
+      0.0
+     ],
+     [
+      30.0,
+      90.0
+     ],
+     [
+      30.0,
+      180.0
+     ],
+     [
+      30.0,
+      270.0
+     ],
+     [
+      -30.0,
+      0.0
+     ],
+     [
+      -30.0,
+      90.0
+     ],
+     [
+      -30.0,
+      180.0
+     ],
+     [
+      -30.0,
+      270.0
+     ],
+     [
+      60.0,
+      0.0
+     ],
+     [
+      60.0,
+      90.0
+     ],
+     [
+      60.0,
+      180.0
+     ],
+     [
+      60.0,
+      270.0
+     ],
+     [
+      -60.0,
+      0.0
+     ],
+     [
+      -60.0,
+      90.0
+     ],
+     [
+      -60.0,
+      180.0
+     ],
+     [
+      -60.0,
+      270.0
+     ],
+     [
+      64.5,
+      0.0
+     ],
+     [
+      64.5,
+      90.0
+     ],
+     [
+      64.5,
+      180.0
+     ],
+     [
+      64.5,
+      270.0
+     ],
+     [
+      -64.5,
+      0.0
+     ],
+     [
+      -64.5,
+      90.0
+     ],
+     [
+      -64.5,
+      180.0
+     ],
+     [
+      -64.5,
+      270.0
+     ],
+     [
+      0.0,
+      82.0
+     ],
+     [
+      0.0,
+      86.0
+     ],
+     [
+      0.0,
+      94.0
+     ],
+     [
+      0.0,
+      98.0
+     ],
+     [
+      0.0,
+      262.0
+     ],
+     [
+      0.0,
+      266.0
+     ],
+     [
+      0.0,
+      274.0
+     ],
+     [
+      0.0,
+      278.0
+     ]
+    ],
+    "step_h": [
+     1.0,
+     0.5
+    ],
+    "sun_pct": [
+     [
+      50.2416,
+      50.1582,
+      50.0515,
+      50.1355,
+      50.2692,
+      50.1803,
+      50.0834,
+      50.1607,
+      50.2619,
+      50.1785,
+      50.0711,
+      50.1515,
+      50.4017,
+      50.3208,
+      50.2214,
+      50.2981,
+      50.3717,
+      50.2883,
+      50.1846,
+      50.2662,
+      50.4508,
+      50.3766,
+      50.2735,
+      50.3502,
+      50.4158,
+      50.3386,
+      50.2349,
+      50.3116,
+      50.1748,
+      50.1662,
+      50.1521,
+      50.1417,
+      50.1214,
+      50.1282,
+      50.1454,
+      50.149
+     ],
+     [
+      50.241,
+      50.1601,
+      50.0537,
+      50.1352,
+      50.268,
+      50.1901,
+      50.0856,
+      50.161,
+      50.2588,
+      50.1772,
+      50.0711,
+      50.1558,
+      50.402,
+      50.3217,
+      50.2162,
+      50.2968,
+      50.3744,
+      50.295,
+      50.1812,
+      50.2671,
+      50.456,
+      50.376,
+      50.2735,
+      50.3493,
+      50.4146,
+      50.3407,
+      50.2321,
+      50.3106,
+      50.1711,
+      50.1653,
+      50.1549,
+      50.145,
+      50.1242,
+      50.1282,
+      50.1401,
+      50.1469
+     ]
+    ],
+    "earth_pct": [
+     [
+      100.0,
+      53.6376,
+      0.0,
+      53.4843,
+      100.0,
+      54.9286,
+      0.0,
+      54.8151,
+      100.0,
+      54.7189,
+      0.0,
+      54.5631,
+      100.0,
+      54.2993,
+      0.0,
+      54.2656,
+      100.0,
+      54.046,
+      0.0,
+      53.9939,
+      100.0,
+      54.0062,
+      0.0,
+      53.9792,
+      100.0,
+      53.7474,
+      0.0,
+      53.71,
+      100.0,
+      78.2218,
+      32.0906,
+      2.23,
+      2.3091,
+      31.9961,
+      78.223,
+      100.0
+     ],
+     [
+      100.0,
+      53.6397,
+      0.0,
+      53.4843,
+      100.0,
+      54.9317,
+      0.0,
+      54.8099,
+      100.0,
+      54.7213,
+      0.0,
+      54.56,
+      100.0,
+      54.2957,
+      0.0,
+      54.2678,
+      100.0,
+      54.046,
+      0.0,
+      53.9924,
+      100.0,
+      54.0062,
+      0.0,
+      53.9823,
+      100.0,
+      53.7477,
+      0.0,
+      53.7066,
+      100.0,
+      78.223,
+      32.0866,
+      2.2297,
+      2.3097,
+      31.9912,
+      78.2184,
+      100.0
+     ]
+    ],
+    "max_abs_diff_sun": 0.009813061184438254,
+    "max_abs_diff_earth": 0.005213188754233045
+   },
+   "seconds": 267.3,
+   "peak_mb": 179.0,
+   "at": "2026-12-05 01:41:30",
+   "script_sha256": "d1e4e7e5a0fda46f"
+  },
+  "polar": {
+   "jump_at_65": {
+    "sun_n": {
+     "rows": 4,
+     "pixels": 11520,
+     "mean": -5.692039617771903,
+     "mean_abs": 5.692039617771903,
+     "std": 3.7315042065260124,
+     "p05": -11.724302673339844,
+     "p50": -4.861055374145508,
+     "p95": -1.9126733779907226,
+     "published_mean": 44.68196487426758,
+     "smooth_mean": 50.374000549316406
+    },
+    "earth_n": {
+     "rows": 4,
+     "pixels": 11520,
+     "mean": -6.253586941208396,
+     "mean_abs": 6.371825679800685,
+     "std": 13.728314674582977,
+     "p05": -37.08689033985138,
+     "p50": 0.0,
+     "p95": 0.0,
+     "published_mean": 44.70247268676758,
+     "smooth_mean": 50.9560661315918
+    },
+    "sun_s": {
+     "rows": 4,
+     "pixels": 11520,
+     "mean": -6.057732897495023,
+     "mean_abs": 6.057732897495023,
+     "std": 4.175939348545438,
+     "p05": -14.199792671203612,
+     "p50": -4.974773406982422,
+     "p95": -1.878083610534669,
+     "published_mean": 44.274574279785156,
+     "smooth_mean": 50.33230972290039
+    },
+    "earth_s": {
+     "rows": 4,
+     "pixels": 11520,
+     "mean": -6.804465617853239,
+     "mean_abs": 7.086378649230711,
+     "std": 15.851192058229659,
+     "p05": -41.55152521133423,
+     "p50": 0.0,
+     "p95": 0.0,
+     "published_mean": 44.1139030456543,
+     "smooth_mean": 50.91836929321289
+    }
+   },
+   "published_rows": [
+    200,
+    200
+   ],
+   "sun_max_pct": {
+    "north": 58.4936637878418,
+    "south": 63.48092269897461
+   },
+   "seconds": 21.3,
+   "peak_mb": 433.9,
+   "at": "2026-12-05 01:43:19",
+   "script_sha256": "d1e4e7e5a0fda46f"
+  },
+  "ice": {
+   "regions": {
+    "north": {
+     "regions_all": 21230,
+     "regions_counted": 3241,
+     "area_all_km2": 25025.35268584824,
+     "area_counted_km2": 21320.772992944956,
+     "largest_km2": 386.4715295897848,
+     "pixels_counted": 376877,
+     "lowest_latitude_counted_deg": 65.16233285926072,
+     "lowest_latitude_any_deg": 65.01168403923052
+    },
+    "south": {
+     "regions_all": 16016,
+     "regions_counted": 2511,
+     "area_all_km2": 28109.872949403492,
+     "area_counted_km2": 25611.861402283273,
+     "largest_km2": 1069.7157766970656,
+     "pixels_counted": 451658,
+     "lowest_latitude_counted_deg": 65.00007752608714,
+     "lowest_latitude_any_deg": 65.00007752608714
+    }
+   },
+   "min_region_km2": 1.0,
+   "rows_searched_from_deg": 61.20228890440633,
+   "surface_share_pct": {
+    "ice_100": 3.0742844122999577,
+    "ice_above_0": 10.601740832127907
+   },
+   "seconds": 9.6,
+   "peak_mb": 549.8,
+   "at": "2026-12-05 01:43:54",
+   "script_sha256": "d1e4e7e5a0fda46f"
+  },
+  "north_cap": {
+   "grid": {
+    "size": [
+     760,
+     760
+    ],
+    "pixel_m": 800.0,
+    "projection": "north polar stereographic on the 1737.4 km sphere, true at the pole; x = 2R tan((90 - lat)/2) sin(lon), y = -2R tan((90 - lat)/2) cos(lon), lon east; pixel (col, row) centre at x = -304000 + (col + 0.5) * pixel_m, y = 304000 - (row + 0.5) * pixel_m (longitude 0, the near side, is at the bottom of the picture)",
+    "extent_m": [
+     -304000.0,
+     -304000.0,
+     304000.0,
+     304000.0
+    ],
+    "covers": "the square the LOLA 80 m north model covers: to 80 N at the edge midpoints (304 km from the pole), to 75.9 N at the corners"
+   },
+   "encoding": "8-bit channels: 0 = no data, else value = (v - 1) / 254 * full_scale",
+   "files": {
+    "flat_5_8_10.png": {
+     "channels": [
+      "flat_5",
+      "flat_8",
+      "flat_10"
+     ],
+     "full_scale": 100,
+     "unit": "% of 80 m pixels within 1 km of the web pixel's centre with slope below 5 / 8 / 10 deg"
+    },
+    "flat15_sun_earth.png": {
+     "channels": [
+      "flat_15",
+      "sun",
+      "earth"
+     ],
+     "full_scale": 100,
+     "unit": "%; sun and earth: long-term average visibility (Mazarico et al. 2011), mean of 16 bilinear samples of the 240 m map inside the web pixel"
+    },
+    "slope_relief.png": {
+     "channels": [
+      "slope_mean_deg",
+      "hillshade",
+      "has_data"
+     ],
+     "full_scale": [
+      50.8,
+      1,
+      1
+     ],
+     "unit": "block-mean 80 m slope, deg (0.2 deg steps); hillshade of the block-mean heights (light from the upper left of the map, 45 deg high, heights x3); 255 where the pixel has data"
+    },
+    "height_u16.png": {
+     "encoding": "16-bit grey: 0 = no data, else height_m = -8000 + 0.25 * value",
+     "unit": "m above the 1737.4 km sphere, block mean of the 80 m model"
+    }
+   },
+   "bytes": {
+    "flat_5_8_10.png": {
+     "bytes": 1426179,
+     "sha256": "1552d87258167746"
+    },
+    "flat15_sun_earth.png": {
+     "bytes": 1170729,
+     "sha256": "081b315b56bc6498"
+    },
+    "slope_relief.png": {
+     "bytes": 1065536,
+     "sha256": "57b7f180d6e91dd2"
+    },
+    "height_u16.png": {
+     "bytes": 872288,
+     "sha256": "5a58b1bb876def0d"
+    }
+   },
+   "bytes_total": 4534732,
+   "limits_deg": [
+    5.0,
+    8.0,
+    10.0,
+    15.0
+   ],
+   "default_limit_deg": 8.0,
+   "default_weights": [
+    4.0,
+    3.0,
+    3.0
+   ],
+   "score": "S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3), each in %",
+   "differs_from_south_cap": [
+    "the elevation model is the PDS LDEM_80N_80M of 2016 (version V2.1), not the adjusted model of Barker et al. 2023 that the south cap uses",
+    "slope is worked out here from that model by central differences over two pixels (160 m); the south cap reads PGDA's own slope map; slope_rule_vs_pgda_south says how the two rules differ where both exist",
+    "sun and earth come from the 240 m maps (65 to 90 N); the south cap uses the 120 m maps"
+   ],
+   "slope_rule_vs_pgda_south": {
+    "window": "2000 x 2000 pixels about the south pole (160 km across), the adjusted 80 m model of E67",
+    "mean_deg": {
+     "this_rule": 10.031991004943848,
+     "pgda_slope_map": 9.982528686523438
+    },
+    "median_deg": {
+     "this_rule": 8.987627029418945,
+     "pgda_slope_map": 8.93822956085205
+    },
+    "mean_abs_diff_deg": 0.208201602101326,
+    "below_limit_pct": {
+     "5": {
+      "this_rule": 25.562023484946405,
+      "pgda_slope_map": 25.92394696999302
+     },
+     "8": {
+      "this_rule": 44.28347266185104,
+      "pgda_slope_map": 44.58111765419073
+     },
+     "10": {
+      "this_rule": 55.58754450145842,
+      "pgda_slope_map": 55.83844605366127
+     },
+     "15": {
+      "this_rule": 78.55252650047446,
+      "pgda_slope_map": 78.71247122998875
+     }
+    }
+   },
+   "no_data_pixels_80m": 0,
+   "summary_north_of_80": {
+    "flat_pct": {
+     "5": 34.4415578331261,
+     "8": 55.01330760967279,
+     "10": 65.61469446121943,
+     "15": 83.46348746042938
+    },
+    "sun_mean_pct": 28.37814293407615,
+    "sun_max_pct": 62.77518750000066,
+    "earth_mean_pct": 33.953717630056566,
+    "mean_slope_deg": 8.753662109375
+   },
+   "caution": "80 m slopes understate roughness at lander scale; the map is a reduced copy (800 m pixels)",
+   "sources": {
+    "dem": {
+     "file": "ldem_80n_80m.img",
+     "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80n_80m.img",
+     "what": "LOLA polar elevation model LDEM_80N_80M, product version V2.1 (2016-09-15): north polar stereographic, 80 m, 7600 x 7600, int16, height = DN * 0.5 m, 80 to 90 N (label)",
+     "citation": "Smith, D.E., et al., LRO-L-LOLA-4-GDR-V1.0, NASA Planetary Data System"
+    },
+    "sun": {
+     "file": "AVGVISIB_65N_240M_201608.IMG",
+     "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65N_240M_201608.IMG",
+     "what": "share of hourly time steps over 18.6 years with any part of the solar disc visible; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+     "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+    },
+    "earth": {
+     "file": "AVGVISIB_65N_240M_201608_EARTH.IMG",
+     "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65N_240M_201608_EARTH.IMG",
+     "what": "the same for the Earth disc; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+     "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+    }
+   },
+   "seconds": 20.1,
+   "peak_mb": 665.2
+  }
+ },
+ "score_map": {
+  "5": {
+   "area_weighted_quantiles": {
+    "p5": 15.0,
+    "p25": 26.8,
+    "p50": 50.1,
+    "p75": 77.6,
+    "p95": 85.1,
+    "p99": 85.1
+   },
+   "max": 85.14,
+   "max_at": {
+    "lat": 64.9375,
+    "lon": 10.5625,
+    "flat": 100.0,
+    "sun": 50.5,
+    "earth": 100.0,
+    "sun_earth": "smooth Moon"
+   },
+   "mean": 50.57,
+   "surface_within_half_point_of_max_pct": 20.43658,
+   "plateau": {
+    "near_side_share_pct": 100.0,
+    "lat_range_deg": [
+     -80.44,
+     80.31
+    ],
+    "share_between_60S_and_60N_pct": 97.38712,
+    "share_poleward_of_65_pct": 0.21576,
+    "share_poleward_of_80_pct": 9e-05
+   },
+   "top_1_percent_of_surface": {
+    "lowest_score_in_it": 85.11,
+    "near_side_share_pct": 100.0,
+    "share_poleward_of_65_pct": 0.0,
+    "share_poleward_of_80_pct": 0.0
+   },
+   "best_by_zone": {
+    "north_of_80": {
+     "best_score": 84.7,
+     "lat": 80.1875,
+     "lon": 356.5625,
+     "flat": 100.0,
+     "sun": 49.0,
+     "earth": 100.0,
+     "ice": 100.0,
+     "mean_score": 37.7
+    },
+    "south_of_80": {
+     "best_score": 84.8,
+     "lat": -80.4375,
+     "lon": 5.9375,
+     "flat": 100.0,
+     "sun": 49.4,
+     "earth": 100.0,
+     "ice": 95.8,
+     "mean_score": 31.5
+    },
+    "north_65_to_80": {
+     "best_score": 85.0,
+     "lat": 71.3125,
+     "lon": 22.6875,
+     "flat": 100.0,
+     "sun": 50.2,
+     "earth": 100.0,
+     "ice": 65.0,
+     "mean_score": 44.5
+    },
+    "south_65_to_80": {
+     "best_score": 85.1,
+     "lat": -76.8125,
+     "lon": 323.5625,
+     "flat": 100.0,
+     "sun": 50.4,
+     "earth": 100.0,
+     "ice": 92.1,
+     "mean_score": 39.8
+    },
+    "between_60S_and_60N": {
+     "best_score": 85.1,
+     "lat": 59.9375,
+     "lon": 8.4375,
+     "flat": 100.0,
+     "sun": 50.4,
+     "earth": 100.0,
+     "ice": 0.0,
+     "mean_score": 51.7
+    }
+   },
+   "mean_by_side": {
+    "near": 69.3,
+    "far": 31.8
+   }
+  },
+  "8": {
+   "area_weighted_quantiles": {
+    "p5": 15.0,
+    "p25": 41.7,
+    "p50": 55.0,
+    "p75": 85.1,
+    "p95": 85.1,
+    "p99": 85.1
+   },
+   "max": 85.18,
+   "max_at": {
+    "lat": -75.4375,
+    "lon": 347.3125,
+    "flat": 100.0,
+    "sun": 50.6,
+    "earth": 100.0,
+    "sun_earth": "published map"
+   },
+   "mean": 57.14,
+   "surface_within_half_point_of_max_pct": 26.18731,
+   "plateau": {
+    "near_side_share_pct": 100.0,
+    "lat_range_deg": [
+     -82.06,
+     81.94
+    ],
+    "share_between_60S_and_60N_pct": 96.77382,
+    "share_poleward_of_65_pct": 0.13713,
+    "share_poleward_of_80_pct": 0.00023
+   },
+   "top_1_percent_of_surface": {
+    "lowest_score_in_it": 85.11,
+    "near_side_share_pct": 100.0,
+    "share_poleward_of_65_pct": 0.00272,
+    "share_poleward_of_80_pct": 0.0
+   },
+   "best_by_zone": {
+    "north_of_80": {
+     "best_score": 84.9,
+     "lat": 81.3125,
+     "lon": 354.1875,
+     "flat": 100.0,
+     "sun": 50.8,
+     "earth": 99.0,
+     "ice": 91.5,
+     "mean_score": 44.9
+    },
+    "south_of_80": {
+     "best_score": 84.9,
+     "lat": -81.1875,
+     "lon": 27.1875,
+     "flat": 100.0,
+     "sun": 49.7,
+     "earth": 100.0,
+     "ice": 100.0,
+     "mean_score": 39.5
+    },
+    "north_65_to_80": {
+     "best_score": 85.1,
+     "lat": 79.4375,
+     "lon": 4.0625,
+     "flat": 100.0,
+     "sun": 50.5,
+     "earth": 99.9,
+     "ice": 100.0,
+     "mean_score": 51.9
+    },
+    "south_65_to_80": {
+     "best_score": 85.2,
+     "lat": -75.4375,
+     "lon": 347.3125,
+     "flat": 100.0,
+     "sun": 50.6,
+     "earth": 100.0,
+     "ice": 96.0,
+     "mean_score": 47.9
+    },
+    "between_60S_and_60N": {
+     "best_score": 85.1,
+     "lat": 59.9375,
+     "lon": 8.4375,
+     "flat": 100.0,
+     "sun": 50.4,
+     "earth": 100.0,
+     "ice": 0.0,
+     "mean_score": 58.1
+    }
+   },
+   "mean_by_side": {
+    "near": 74.6,
+    "far": 39.7
+   }
+  },
+  "10": {
+   "area_weighted_quantiles": {
+    "p5": 15.1,
+    "p25": 47.6,
+    "p50": 55.1,
+    "p75": 85.1,
+    "p95": 85.1,
+    "p99": 85.1
+   },
+   "max": 85.49,
+   "max_at": {
+    "lat": -82.0625,
+    "lon": 20.1875,
+    "flat": 100.0,
+    "sun": 51.6,
+    "earth": 100.0,
+    "sun_earth": "published map"
+   },
+   "mean": 60.34,
+   "surface_within_half_point_of_max_pct": 28.98669,
+   "plateau": {
+    "near_side_share_pct": 100.0,
+    "lat_range_deg": [
+     -82.06,
+     79.44
+    ],
+    "share_between_60S_and_60N_pct": 96.65414,
+    "share_poleward_of_65_pct": 0.00073,
+    "share_poleward_of_80_pct": 4e-05
+   },
+   "top_1_percent_of_surface": {
+    "lowest_score_in_it": 85.11,
+    "near_side_share_pct": 100.0,
+    "share_poleward_of_65_pct": 0.00324,
+    "share_poleward_of_80_pct": 0.00052
+   },
+   "best_by_zone": {
+    "north_of_80": {
+     "best_score": 84.9,
+     "lat": 81.3125,
+     "lon": 354.1875,
+     "flat": 100.0,
+     "sun": 50.8,
+     "earth": 99.0,
+     "ice": 91.5,
+     "mean_score": 48.4
+    },
+    "south_of_80": {
+     "best_score": 85.5,
+     "lat": -82.0625,
+     "lon": 20.1875,
+     "flat": 100.0,
+     "sun": 51.6,
+     "earth": 100.0,
+     "ice": 100.0,
+     "mean_score": 43.8
+    },
+    "north_65_to_80": {
+     "best_score": 85.1,
+     "lat": 79.4375,
+     "lon": 4.0625,
+     "flat": 100.0,
+     "sun": 50.5,
+     "earth": 99.9,
+     "ice": 100.0,
+     "mean_score": 55.4
+    },
+    "south_65_to_80": {
+     "best_score": 85.2,
+     "lat": -75.4375,
+     "lon": 347.3125,
+     "flat": 100.0,
+     "sun": 50.6,
+     "earth": 100.0,
+     "ice": 96.0,
+     "mean_score": 52.1
+    },
+    "between_60S_and_60N": {
+     "best_score": 85.1,
+     "lat": 59.9375,
+     "lon": 8.5625,
+     "flat": 100.0,
+     "sun": 50.4,
+     "earth": 100.0,
+     "ice": 0.0,
+     "mean_score": 61.2
+    }
+   },
+   "mean_by_side": {
+    "near": 77.0,
+    "far": 43.7
+   }
+  },
+  "15": {
+   "area_weighted_quantiles": {
+    "p5": 29.4,
+    "p25": 55.0,
+    "p50": 60.0,
+    "p75": 85.1,
+    "p95": 85.1,
+    "p99": 85.1
+   },
+   "max": 85.49,
+   "max_at": {
+    "lat": -82.0625,
+    "lon": 20.1875,
+    "flat": 100.0,
+    "sun": 51.6,
+    "earth": 100.0,
+    "sun_earth": "published map"
+   },
+   "mean": 65.4,
+   "surface_within_half_point_of_max_pct": 34.24728,
+   "plateau": {
+    "near_side_share_pct": 100.0,
+    "lat_range_deg": [
+     -85.94,
+     79.44
+    ],
+    "share_between_60S_and_60N_pct": 96.29527,
+    "share_poleward_of_65_pct": 0.00094,
+    "share_poleward_of_80_pct": 9e-05
+   },
+   "top_1_percent_of_surface": {
+    "lowest_score_in_it": 85.11,
+    "near_side_share_pct": 100.0,
+    "share_poleward_of_65_pct": 0.00632,
+    "share_poleward_of_80_pct": 0.00216
+   },
+   "best_by_zone": {
+    "north_of_80": {
+     "best_score": 84.9,
+     "lat": 81.3125,
+     "lon": 354.1875,
+     "flat": 100.0,
+     "sun": 50.8,
+     "earth": 99.0,
+     "ice": 91.5,
+     "mean_score": 54.0
+    },
+    "south_of_80": {
+     "best_score": 85.5,
+     "lat": -82.0625,
+     "lon": 20.1875,
+     "flat": 100.0,
+     "sun": 51.6,
+     "earth": 100.0,
+     "ice": 100.0,
+     "mean_score": 51.1
+    },
+    "north_65_to_80": {
+     "best_score": 85.1,
+     "lat": 79.4375,
+     "lon": 4.0625,
+     "flat": 100.0,
+     "sun": 50.5,
+     "earth": 99.9,
+     "ice": 100.0,
+     "mean_score": 60.9
+    },
+    "south_65_to_80": {
+     "best_score": 85.3,
+     "lat": -78.5625,
+     "lon": 9.1875,
+     "flat": 100.0,
+     "sun": 51.1,
+     "earth": 100.0,
+     "ice": 98.2,
+     "mean_score": 59.0
+    },
+    "between_60S_and_60N": {
+     "best_score": 85.1,
+     "lat": 59.9375,
+     "lon": 8.5625,
+     "flat": 100.0,
+     "sun": 50.4,
+     "earth": 100.0,
+     "ice": 0.0,
+     "mean_score": 66.1
+    }
+   },
+   "mean_by_side": {
+    "near": 80.5,
+    "far": 50.3
+   }
+  },
+  "equal_four_weights_at_8deg": {
+   "max": 87.6,
+   "lat": 79.4375,
+   "lon": 4.0625,
+   "flat": 100.0,
+   "sun": 50.5,
+   "earth": 99.9,
+   "ice": 100.0,
+   "note": "for scale only: flat, sun, earth and ice at equal weight; the best web pixel and where it lies"
+  }
+ },
+ "places": {
+  "count": 94,
+  "landings": 78,
+  "points": 8,
+  "regions": 8,
+  "left_out": [
+   {
+    "name": "Luna 2 booster 3rd stage",
+    "type": "Impact",
+    "date": "13 September 1959",
+    "position": "Unknown"
+   },
+   {
+    "name": "Luna 10",
+    "type": "Impact",
+    "date": "Unknown (1966)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Luna 11",
+    "type": "Impact",
+    "date": "Unknown (1966)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Luna 12",
+    "type": "Impact",
+    "date": "Unknown (1967)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Surveyor 4",
+    "type": "Impact (?)",
+    "date": "17 July 1967",
+    "position": "Unknown (0.5, 358.5)"
+   },
+   {
+    "name": "Lunar Orbiter 4",
+    "type": "Impact",
+    "date": "Unknown (1967)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Luna 14",
+    "type": "Impact",
+    "date": "Unknown (1968-69)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Apollo 10 LM descent stage",
+    "type": "Impact",
+    "date": "Unknown (1969)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Apollo 11 LM ascent stage",
+    "type": "Impact",
+    "date": "Unknown (1969)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Apollo 15 subsatellite",
+    "type": "Impact",
+    "date": "Unknown (1973-)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Apollo 16 LM ascent stage",
+    "type": "Impact",
+    "date": "Unknown (1972-73)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Apollo 16 MS boom",
+    "type": "Impact",
+    "date": "Unknown (1972)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Luna 19",
+    "type": "Impact",
+    "date": "Unknown (1973)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Explorer 35/ IMP-E",
+    "type": "Impact",
+    "date": "Unknown (1973 or later)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Luna 22",
+    "type": "Impact",
+    "date": "Unknown (1976)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Explorer 49/ RAE-B",
+    "type": "Impact",
+    "date": "Unknown (1977 or later)",
+    "position": "Unknown"
+   },
+   {
+    "name": "Hagoromo",
+    "type": "Impact",
+    "date": "Unknown",
+    "position": "Unknown"
+   },
+   {
+    "name": "Ouna",
+    "type": "Impact",
+    "date": "Unknown (2009-)",
+    "position": "Unknown"
+   }
+  ],
+  "file": "data/site_atlas/global/sites_global.json",
+  "top_default_at_8deg": [
+   {
+    "id": "apollo_11_lm_descent_stage",
+    "name": "Apollo 11 LM descent stage",
+    "kind": "landing",
+    "lat": 0.67416,
+    "lon": 23.47314,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_12_lm_ascent_stage",
+    "name": "Apollo 12 LM ascent stage",
+    "kind": "landing",
+    "lat": -3.94,
+    "lon": 338.8,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_12_lm_descent_stage",
+    "name": "Apollo 12 LM descent stage",
+    "kind": "landing",
+    "lat": -3.0128,
+    "lon": 336.5781,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_13_s_ivb",
+    "name": "Apollo 13 S-IVB",
+    "kind": "landing",
+    "lat": -2.555,
+    "lon": 332.1125,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_14_lm_ascent_stage",
+    "name": "Apollo 14 LM ascent stage",
+    "kind": "landing",
+    "lat": -3.42,
+    "lon": 340.33,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_14_lm_descent_stage",
+    "name": "Apollo 14 LM descent stage",
+    "kind": "landing",
+    "lat": -3.64589,
+    "lon": 342.52806,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_14_s_ivb",
+    "name": "Apollo 14 S-IVB",
+    "kind": "landing",
+    "lat": -8.181,
+    "lon": 333.9695,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_15_lm_ascent_stage",
+    "name": "Apollo 15 LM ascent stage",
+    "kind": "landing",
+    "lat": 26.36,
+    "lon": 0.25,
+    "flat": 100.0,
+    "sun": 50.3,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_15_lm_descent_stage",
+    "name": "Apollo 15 LM descent stage",
+    "kind": "landing",
+    "lat": 26.13239,
+    "lon": 3.6333,
+    "flat": 100.0,
+    "sun": 50.3,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_15_s_ivb",
+    "name": "Apollo 15 S-IVB",
+    "kind": "landing",
+    "lat": -1.2897,
+    "lon": 348.1755,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_16_lm_descent_stage",
+    "name": "Apollo 16 LM descent stage",
+    "kind": "landing",
+    "lat": -8.9734,
+    "lon": 15.5011,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_16_s_ivb",
+    "name": "Apollo 16 S-IVB",
+    "kind": "landing",
+    "lat": 1.921,
+    "lon": 335.377,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_17_lm_descent_stage",
+    "name": "Apollo 17 LM descent stage",
+    "kind": "landing",
+    "lat": 20.1911,
+    "lon": 30.7723,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "apollo_17_s_ivb",
+    "name": "Apollo 17 S-IVB",
+    "kind": "landing",
+    "lat": -4.1681,
+    "lon": 347.6693,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "beresheet",
+    "name": "Beresheet",
+    "kind": "landing",
+    "lat": 32.5956,
+    "lon": 19.3496,
+    "flat": 100.0,
+    "sun": 50.3,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "blue_ghost_1",
+    "name": "Blue Ghost 1",
+    "kind": "landing",
+    "lat": 18.562,
+    "lon": 61.81,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "chang_e_1",
+    "name": "Chang'e 1",
+    "kind": "landing",
+    "lat": -1.5,
+    "lon": 52.36,
+    "flat": 100.0,
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "chang_e_3",
+    "name": "Chang'e 3",
+    "kind": "landing",
+    "lat": 44.1214,
+    "lon": 340.4883,
+    "flat": 100.0,
+    "sun": 50.3,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "chang_e_5",
+    "name": "Chang'e 5",
+    "kind": "landing",
+    "lat": 43.0576,
+    "lon": 308.0839,
+    "flat": 100.0,
+    "sun": 50.3,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   },
+   {
+    "id": "hakuto_r_mission_2",
+    "name": "Hakuto-R Mission 2",
+    "kind": "landing",
+    "lat": 60.4445,
+    "lon": 355.412,
+    "flat": 100.0,
+    "sun": 50.4,
+    "earth": 100.0,
+    "ice": 0.0,
+    "score": 85.1,
+    "sun_earth_kind": "smooth Moon"
+   }
+  ],
+  "named": [
+   {
+    "id": "apollo_11_lm_descent_stage",
+    "name": "Apollo 11 LM descent stage",
+    "lat": 0.67416,
+    "lon": 23.47314,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 85.1,
+     "8": 85.1,
+     "10": 85.1,
+     "15": 85.1
+    },
+    "e67": null
+   },
+   {
+    "id": "apollo_15_lm_descent_stage",
+    "name": "Apollo 15 LM descent stage",
+    "lat": 26.13239,
+    "lon": 3.6333,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 77.5,
+     "8": 86.6,
+     "10": 91.0,
+     "15": 96.9
+    },
+    "sun": 50.3,
+    "earth": 100.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 85.1,
+     "8": 85.1,
+     "10": 85.1,
+     "15": 85.1
+    },
+    "e67": null
+   },
+   {
+    "id": "apollo_17_lm_descent_stage",
+    "name": "Apollo 17 LM descent stage",
+    "lat": 20.1911,
+    "lon": 30.7723,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 78.7,
+     "8": 81.1,
+     "10": 82.9,
+     "15": 86.7
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 85.1,
+     "8": 85.1,
+     "10": 85.1,
+     "15": 85.1
+    },
+    "e67": null
+   },
+   {
+    "id": "chang_e_3",
+    "name": "Chang'e 3",
+    "lat": 44.1214,
+    "lon": 340.4883,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.3,
+    "earth": 100.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 85.1,
+     "8": 85.1,
+     "10": 85.1,
+     "15": 85.1
+    },
+    "e67": null
+   },
+   {
+    "id": "chang_e_4",
+    "name": "Chang'e 4",
+    "lat": -45.4561,
+    "lon": 177.5885,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.1,
+    "earth": 0.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 55.0,
+     "8": 55.0,
+     "10": 55.0,
+     "15": 55.0
+    },
+    "e67": null
+   },
+   {
+    "id": "chandrayaan_3",
+    "name": "Chandrayaan 3",
+    "lat": -69.3741,
+    "lon": 32.32,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 97.7,
+     "8": 99.2,
+     "10": 99.6,
+     "15": 100.0
+    },
+    "sun": 48.3,
+    "earth": 100.0,
+    "sun_earth_kind": "published map (terrain), 240 m, bilinear at the point",
+    "ice": 44.8,
+    "psr_km": 59.6,
+    "score": {
+     "5": 84.5,
+     "8": 84.5,
+     "10": 84.5,
+     "15": 84.5
+    },
+    "e67": null
+   },
+   {
+    "id": "slim",
+    "name": "SLIM",
+    "lat": -13.316,
+    "lon": 25.251,
+    "flat": {
+     "5": 0.0,
+     "8": 78.6,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 14.2,
+     "8": 55.6,
+     "10": 77.8,
+     "15": 99.4
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 45.1,
+     "8": 76.5,
+     "10": 85.1,
+     "15": 85.1
+    },
+    "e67": null
+   },
+   {
+    "id": "odysseus_im_1",
+    "name": "Odysseus (IM-1)",
+    "lat": -80.13,
+    "lon": 1.44,
+    "flat": {
+     "5": 21.8,
+     "8": 59.0,
+     "10": 93.6,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 72.9,
+     "8": 84.7,
+     "10": 88.1,
+     "15": 96.0
+    },
+    "sun": 40.5,
+    "earth": 100.0,
+    "sun_earth_kind": "published map (terrain), 240 m, bilinear at the point",
+    "ice": 100.0,
+    "psr_km": 9.1,
+    "score": {
+     "5": 50.9,
+     "8": 65.8,
+     "10": 79.6,
+     "15": 82.2
+    },
+    "e67": {
+     "id": "im1_odysseus",
+     "flat": {
+      "5": 17.4,
+      "8": 38.3,
+      "10": 56.5,
+      "15": 92.1
+     },
+     "sun": 37.0,
+     "earth": 100.0,
+     "slope_at_point_deg": 11.2,
+     "height_m": 2591.9,
+     "note": "E67: flat ground from the 80 m slope map within 1 km; sun and earth from the 120 m maps"
+    }
+   },
+   {
+    "id": "chang_e_6",
+    "name": "Chang'e 6",
+    "lat": -41.6385,
+    "lon": 206.0148,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.1,
+    "earth": 0.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 55.0,
+     "8": 55.0,
+     "10": 55.0,
+     "15": 55.0
+    },
+    "e67": null
+   },
+   {
+    "id": "blue_ghost_1",
+    "name": "Blue Ghost 1",
+    "lat": 18.562,
+    "lon": 61.81,
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 97.6,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "sun_earth_kind": "smooth Moon",
+    "ice": 0.0,
+    "psr_km": null,
+    "score": {
+     "5": 85.1,
+     "8": 85.1,
+     "10": 85.1,
+     "15": 85.1
+    },
+    "e67": null
+   },
+   {
+    "id": "intuitive_machines_2",
+    "name": "Intuitive Machines 2",
+    "lat": -84.7906,
+    "lon": 29.1957,
+    "flat": {
+     "5": 96.8,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 73.0,
+     "8": 94.4,
+     "10": 99.0,
+     "15": 100.0
+    },
+    "sun": 45.6,
+    "earth": 92.3,
+    "sun_earth_kind": "published map (terrain), 240 m, bilinear at the point",
+    "ice": 100.0,
+    "psr_km": 9.8,
+    "score": {
+     "5": 80.1,
+     "8": 81.4,
+     "10": 81.4,
+     "15": 81.4
+    },
+    "e67": {
+     "id": "im2_athena",
+     "flat": {
+      "5": 89.8,
+      "8": 100.0,
+      "10": 100.0,
+      "15": 100.0
+     },
+     "sun": 46.5,
+     "earth": 91.8,
+     "slope_at_point_deg": 2.2,
+     "height_m": 5321.5,
+     "note": "E67: flat ground from the 80 m slope map within 1 km; sun and earth from the 120 m maps"
+    }
+   },
+   {
+    "id": "pt_haworth",
+    "name": "Haworth",
+    "lat": -86.80555,
+    "lon": 338.23425,
+    "flat": {
+     "5": 64.3,
+     "8": 89.5,
+     "10": 93.0,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 43.6,
+     "8": 79.7,
+     "10": 91.8,
+     "15": 100.0
+    },
+    "sun": 46.0,
+    "earth": 61.7,
+    "sun_earth_kind": "published map (terrain), 240 m, bilinear at the point",
+    "ice": 100.0,
+    "psr_km": 2.1,
+    "score": {
+     "5": 58.0,
+     "8": 68.1,
+     "10": 69.5,
+     "15": 72.3
+    },
+    "e67": {
+     "flat": {
+      "5": 62.2,
+      "8": 75.6,
+      "10": 86.9,
+      "15": 100.0
+     },
+     "sun": 41.4,
+     "earth": 60.4,
+     "score": {
+      "5": 55.4,
+      "8": 60.8,
+      "10": 65.3,
+      "15": 70.6
+     },
+     "note": "E67: flat ground from the 80 m slope map within 1 km; sun and earth from the 120 m maps"
+    }
+   },
+   {
+    "id": "pt_connecting_ridge",
+    "name": "Connecting Ridge",
+    "lat": -89.466667,
+    "lon": 223.333333,
+    "flat": {
+     "5": 26.9,
+     "8": 52.4,
+     "10": 63.2,
+     "15": 87.6
+    },
+    "flat_5km": {
+     "5": 14.9,
+     "8": 44.7,
+     "10": 64.1,
+     "15": 80.2
+    },
+    "sun": 68.8,
+    "earth": 57.6,
+    "sun_earth_kind": "published map (terrain), 240 m, bilinear at the point",
+    "ice": 100.0,
+    "psr_km": 6.2,
+    "score": {
+     "5": 48.7,
+     "8": 58.9,
+     "10": 63.2,
+     "15": 73.0
+    },
+    "e67": {
+     "flat": {
+      "5": 26.8,
+      "8": 44.5,
+      "10": 53.5,
+      "15": 84.6
+     },
+     "sun": 70.9,
+     "earth": 58.1,
+     "score": {
+      "5": 49.4,
+      "8": 56.5,
+      "10": 60.1,
+      "15": 72.5
+     },
+     "note": "E67: flat ground from the 80 m slope map within 1 km; sun and earth from the 120 m maps"
+    }
+   },
+   {
+    "id": "pt_whipple_rim",
+    "name": "Whipple rim",
+    "lat": 89.3766,
+    "lon": 126.48,
+    "flat": {
+     "5": 16.6,
+     "8": 28.1,
+     "10": 44.7,
+     "15": 66.8
+    },
+    "flat_5km": {
+     "5": 11.1,
+     "8": 20.8,
+     "10": 29.3,
+     "15": 45.4
+    },
+    "sun": 81.1,
+    "earth": 57.4,
+    "sun_earth_kind": "published map (terrain), 240 m, bilinear at the point",
+    "ice": 100.0,
+    "psr_km": 2.9,
+    "score": {
+     "5": 48.2,
+     "8": 52.8,
+     "10": 59.4,
+     "15": 68.3
+    },
+    "e67": null
+   },
+   {
+    "id": "pt_hinshelwood_rim",
+    "name": "Hinshelwood rim",
+    "lat": 89.6564,
+    "lon": 326.44,
+    "flat": {
+     "5": 64.5,
+     "8": 91.8,
+     "10": 97.1,
+     "15": 100.0
+    },
+    "flat_5km": {
+     "5": 31.9,
+     "8": 51.5,
+     "10": 56.5,
+     "15": 69.9
+    },
+    "sun": 65.8,
+    "earth": 56.5,
+    "sun_earth_kind": "published map (terrain), 240 m, bilinear at the point",
+    "ice": 100.0,
+    "psr_km": 5.8,
+    "score": {
+     "5": 62.5,
+     "8": 73.4,
+     "10": 75.5,
+     "15": 76.7
+    },
+    "e67": null
+   }
+  ]
+ },
+ "robustness": {
+  "names": {
+   "apollo_11_lm_descent_stage": "Apollo 11 LM descent stage",
+   "apollo_15_lm_descent_stage": "Apollo 15 LM descent stage",
+   "apollo_17_lm_descent_stage": "Apollo 17 LM descent stage",
+   "chang_e_3": "Chang'e 3",
+   "chang_e_4": "Chang'e 4",
+   "chang_e_6": "Chang'e 6",
+   "chandrayaan_3": "Chandrayaan 3",
+   "slim": "SLIM",
+   "odysseus_im_1": "Odysseus (IM-1)",
+   "blue_ghost_1": "Blue Ghost 1",
+   "intuitive_machines_2": "Intuitive Machines 2",
+   "pt_connecting_ridge": "Connecting Ridge",
+   "pt_haworth": "Haworth",
+   "pt_whipple_rim": "Whipple rim",
+   "pt_hinshelwood_rim": "Hinshelwood rim"
+  },
+  "three_weights": {
+   "scenarios": 40000,
+   "weightings": 10000,
+   "limits_deg": [
+    5.0,
+    8.0,
+    10.0,
+    15.0
+   ],
+   "seed": 68,
+   "weights": "Dirichlet(1, 1, 1): flat, sun, earth",
+   "rank_probability": {
+    "apollo_11_lm_descent_stage": [
+     0.0,
+     0.0,
+     0.7785,
+     0.0932,
+     0.0251,
+     0.1032,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "apollo_15_lm_descent_stage": [
+     0.7796,
+     0.0928,
+     0.0248,
+     0.1028,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "apollo_17_lm_descent_stage": [
+     0.0,
+     0.0,
+     0.0,
+     0.7785,
+     0.0932,
+     0.0251,
+     0.1032,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "chang_e_3": [
+     0.0,
+     0.7796,
+     0.0928,
+     0.0248,
+     0.1028,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "chang_e_4": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0023,
+     0.0134,
+     0.0704,
+     0.0445,
+     0.0471,
+     0.0614,
+     0.0956,
+     0.0802,
+     0.5851,
+     0.0
+    ],
+    "chang_e_6": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0023,
+     0.0134,
+     0.0704,
+     0.0445,
+     0.0471,
+     0.0614,
+     0.0956,
+     0.0802,
+     0.5851
+    ],
+    "chandrayaan_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.4009,
+     0.3871,
+     0.0754,
+     0.043,
+     0.0837,
+     0.0035,
+     0.0063,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "slim": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3595,
+     0.0687,
+     0.0919,
+     0.154,
+     0.0871,
+     0.0296,
+     0.0357,
+     0.0405,
+     0.0175,
+     0.025,
+     0.0905
+    ],
+    "odysseus_im_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0038,
+     0.3038,
+     0.1572,
+     0.0905,
+     0.0446,
+     0.144,
+     0.096,
+     0.0685,
+     0.0916
+    ],
+    "blue_ghost_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.419,
+     0.3924,
+     0.0712,
+     0.0515,
+     0.0659,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "intuitive_machines_2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.2944,
+     0.1655,
+     0.3464,
+     0.0452,
+     0.1202,
+     0.0076,
+     0.0181,
+     0.0025,
+     0.0
+    ],
+    "pt_connecting_ridge": [
+     0.0,
+     0.0634,
+     0.0485,
+     0.0003,
+     0.0002,
+     0.0,
+     0.001,
+     0.0102,
+     0.0286,
+     0.0376,
+     0.1233,
+     0.4258,
+     0.1122,
+     0.149,
+     0.0
+    ],
+    "pt_haworth": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0078,
+     0.0352,
+     0.2067,
+     0.3251,
+     0.0977,
+     0.2879,
+     0.0395,
+     0.0001
+    ],
+    "pt_whipple_rim": [
+     0.1318,
+     0.0157,
+     0.004,
+     0.0002,
+     0.0,
+     0.0024,
+     0.01,
+     0.0251,
+     0.0284,
+     0.0977,
+     0.0633,
+     0.0617,
+     0.2771,
+     0.05,
+     0.2327
+    ],
+    "pt_hinshelwood_rim": [
+     0.0886,
+     0.0485,
+     0.0515,
+     0.0002,
+     0.0001,
+     0.005,
+     0.0218,
+     0.123,
+     0.0932,
+     0.3175,
+     0.1758,
+     0.0594,
+     0.0154,
+     0.0,
+     0.0
+    ]
+   },
+   "first_by_limit": {
+    "5": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.8791,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.0,
+     "slim": 0.0,
+     "odysseus_im_1": 0.0,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.0,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.1166,
+     "pt_hinshelwood_rim": 0.0043
+    },
+    "8": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.7987,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.0,
+     "slim": 0.0,
+     "odysseus_im_1": 0.0,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.0,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.111,
+     "pt_hinshelwood_rim": 0.0903
+    },
+    "10": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.7469,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.0,
+     "slim": 0.0,
+     "odysseus_im_1": 0.0,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.0,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.1275,
+     "pt_hinshelwood_rim": 0.1256
+    },
+    "15": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.6938,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.0,
+     "slim": 0.0,
+     "odysseus_im_1": 0.0,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.0,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.172,
+     "pt_hinshelwood_rim": 0.1342
+    }
+   },
+   "median_rank": {
+    "apollo_11_lm_descent_stage": 3,
+    "apollo_15_lm_descent_stage": 1,
+    "apollo_17_lm_descent_stage": 4,
+    "chang_e_3": 2,
+    "chang_e_4": 14,
+    "chang_e_6": 15,
+    "chandrayaan_3": 7,
+    "slim": 7,
+    "odysseus_im_1": 10,
+    "blue_ghost_1": 6,
+    "intuitive_machines_2": 9,
+    "pt_connecting_ridge": 12,
+    "pt_haworth": 11,
+    "pt_whipple_rim": 13,
+    "pt_hinshelwood_rim": 10
+   },
+   "best_rank": {
+    "apollo_11_lm_descent_stage": 3,
+    "apollo_15_lm_descent_stage": 1,
+    "apollo_17_lm_descent_stage": 4,
+    "chang_e_3": 2,
+    "chang_e_4": 6,
+    "chang_e_6": 7,
+    "chandrayaan_3": 6,
+    "slim": 5,
+    "odysseus_im_1": 7,
+    "blue_ghost_1": 5,
+    "intuitive_machines_2": 7,
+    "pt_connecting_ridge": 2,
+    "pt_haworth": 8,
+    "pt_whipple_rim": 1,
+    "pt_hinshelwood_rim": 1
+   },
+   "worst_rank": {
+    "apollo_11_lm_descent_stage": 6,
+    "apollo_15_lm_descent_stage": 4,
+    "apollo_17_lm_descent_stage": 7,
+    "chang_e_3": 5,
+    "chang_e_4": 14,
+    "chang_e_6": 15,
+    "chandrayaan_3": 12,
+    "slim": 15,
+    "odysseus_im_1": 15,
+    "blue_ghost_1": 9,
+    "intuitive_machines_2": 14,
+    "pt_connecting_ridge": 14,
+    "pt_haworth": 15,
+    "pt_whipple_rim": 15,
+    "pt_hinshelwood_rim": 13
+   }
+  },
+  "four_weights": {
+   "scenarios": 40000,
+   "weightings": 10000,
+   "limits_deg": [
+    5.0,
+    8.0,
+    10.0,
+    15.0
+   ],
+   "seed": 68,
+   "weights": "Dirichlet(1, 1, 1, 1): flat, sun, earth, ice",
+   "rank_probability": {
+    "apollo_11_lm_descent_stage": [
+     0.0,
+     0.0,
+     0.0219,
+     0.0554,
+     0.1061,
+     0.1387,
+     0.0544,
+     0.0622,
+     0.064,
+     0.4972,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "apollo_15_lm_descent_stage": [
+     0.0231,
+     0.055,
+     0.1061,
+     0.1393,
+     0.0539,
+     0.0621,
+     0.0641,
+     0.4966,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "apollo_17_lm_descent_stage": [
+     0.0,
+     0.0,
+     0.0,
+     0.0219,
+     0.0554,
+     0.1061,
+     0.1387,
+     0.0544,
+     0.0622,
+     0.064,
+     0.4972,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "chang_e_3": [
+     0.0,
+     0.0231,
+     0.055,
+     0.1061,
+     0.1393,
+     0.0539,
+     0.0621,
+     0.0641,
+     0.4966,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "chang_e_4": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0001,
+     0.0008,
+     0.018,
+     0.0093,
+     0.0318,
+     0.0151,
+     0.0415,
+     0.1183,
+     0.7652,
+     0.0
+    ],
+    "chang_e_6": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0001,
+     0.0008,
+     0.018,
+     0.0093,
+     0.0318,
+     0.0151,
+     0.0415,
+     0.1183,
+     0.7652
+    ],
+    "chandrayaan_3": [
+     0.085,
+     0.1506,
+     0.1636,
+     0.0663,
+     0.0746,
+     0.0878,
+     0.3553,
+     0.0044,
+     0.0046,
+     0.007,
+     0.0003,
+     0.0004,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "slim": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0093,
+     0.0178,
+     0.0273,
+     0.098,
+     0.0659,
+     0.0522,
+     0.0646,
+     0.311,
+     0.2006,
+     0.0096,
+     0.1435
+    ],
+    "odysseus_im_1": [
+     0.2381,
+     0.132,
+     0.0908,
+     0.0575,
+     0.0994,
+     0.0944,
+     0.0243,
+     0.0457,
+     0.0277,
+     0.0404,
+     0.0187,
+     0.0467,
+     0.0361,
+     0.0346,
+     0.0137
+    ],
+    "blue_ghost_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0126,
+     0.0471,
+     0.1017,
+     0.0804,
+     0.1153,
+     0.0458,
+     0.0635,
+     0.2546,
+     0.279,
+     0.0,
+     0.0
+    ],
+    "intuitive_machines_2": [
+     0.3675,
+     0.3277,
+     0.0532,
+     0.1285,
+     0.0062,
+     0.0,
+     0.0389,
+     0.0151,
+     0.0402,
+     0.0079,
+     0.0132,
+     0.0007,
+     0.0007,
+     0.0003,
+     0.0
+    ],
+    "pt_connecting_ridge": [
+     0.0,
+     0.0812,
+     0.085,
+     0.1019,
+     0.2153,
+     0.1044,
+     0.0065,
+     0.0005,
+     0.0032,
+     0.0171,
+     0.0802,
+     0.226,
+     0.0407,
+     0.0381,
+     0.0
+    ],
+    "pt_haworth": [
+     0.0,
+     0.0046,
+     0.1296,
+     0.1827,
+     0.1316,
+     0.1334,
+     0.0366,
+     0.0084,
+     0.0541,
+     0.0901,
+     0.1105,
+     0.0289,
+     0.0873,
+     0.0021,
+     0.0
+    ],
+    "pt_whipple_rim": [
+     0.1515,
+     0.038,
+     0.0726,
+     0.0465,
+     0.0396,
+     0.1406,
+     0.0851,
+     0.0029,
+     0.0101,
+     0.0366,
+     0.0294,
+     0.0512,
+     0.1863,
+     0.0319,
+     0.0775
+    ],
+    "pt_hinshelwood_rim": [
+     0.1348,
+     0.1878,
+     0.2223,
+     0.0941,
+     0.0567,
+     0.0136,
+     0.0041,
+     0.0485,
+     0.0288,
+     0.1006,
+     0.0755,
+     0.0238,
+     0.0094,
+     0.0,
+     0.0
+    ]
+   },
+   "first_by_limit": {
+    "5": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.03,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.1464,
+     "slim": 0.0,
+     "odysseus_im_1": 0.0428,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.6186,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.1395,
+     "pt_hinshelwood_rim": 0.0227
+    },
+    "8": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.023,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.0954,
+     "slim": 0.0,
+     "odysseus_im_1": 0.0773,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.5334,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.1226,
+     "pt_hinshelwood_rim": 0.1483
+    },
+    "10": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.0207,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.0668,
+     "slim": 0.0,
+     "odysseus_im_1": 0.2876,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.2962,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.1442,
+     "pt_hinshelwood_rim": 0.1845
+    },
+    "15": {
+     "apollo_11_lm_descent_stage": 0.0,
+     "apollo_15_lm_descent_stage": 0.0185,
+     "apollo_17_lm_descent_stage": 0.0,
+     "chang_e_3": 0.0,
+     "chang_e_4": 0.0,
+     "chang_e_6": 0.0,
+     "chandrayaan_3": 0.0314,
+     "slim": 0.0,
+     "odysseus_im_1": 0.5448,
+     "blue_ghost_1": 0.0,
+     "intuitive_machines_2": 0.0218,
+     "pt_connecting_ridge": 0.0,
+     "pt_haworth": 0.0,
+     "pt_whipple_rim": 0.1997,
+     "pt_hinshelwood_rim": 0.1838
+    }
+   },
+   "median_rank": {
+    "apollo_11_lm_descent_stage": 9,
+    "apollo_15_lm_descent_stage": 7,
+    "apollo_17_lm_descent_stage": 10,
+    "chang_e_3": 8,
+    "chang_e_4": 14,
+    "chang_e_6": 15,
+    "chandrayaan_3": 5,
+    "slim": 12,
+    "odysseus_im_1": 4,
+    "blue_ghost_1": 12,
+    "intuitive_machines_2": 2,
+    "pt_connecting_ridge": 6,
+    "pt_haworth": 6,
+    "pt_whipple_rim": 7,
+    "pt_hinshelwood_rim": 3
+   },
+   "best_rank": {
+    "apollo_11_lm_descent_stage": 3,
+    "apollo_15_lm_descent_stage": 1,
+    "apollo_17_lm_descent_stage": 4,
+    "chang_e_3": 2,
+    "chang_e_4": 6,
+    "chang_e_6": 7,
+    "chandrayaan_3": 1,
+    "slim": 5,
+    "odysseus_im_1": 1,
+    "blue_ghost_1": 5,
+    "intuitive_machines_2": 1,
+    "pt_connecting_ridge": 2,
+    "pt_haworth": 2,
+    "pt_whipple_rim": 1,
+    "pt_hinshelwood_rim": 1
+   },
+   "worst_rank": {
+    "apollo_11_lm_descent_stage": 10,
+    "apollo_15_lm_descent_stage": 8,
+    "apollo_17_lm_descent_stage": 11,
+    "chang_e_3": 9,
+    "chang_e_4": 14,
+    "chang_e_6": 15,
+    "chandrayaan_3": 12,
+    "slim": 15,
+    "odysseus_im_1": 15,
+    "blue_ghost_1": 13,
+    "intuitive_machines_2": 14,
+    "pt_connecting_ridge": 14,
+    "pt_haworth": 14,
+    "pt_whipple_rim": 15,
+    "pt_hinshelwood_rim": 13
+   }
+  },
+  "default_order": {
+   "5": [
+    "apollo_11_lm_descent_stage",
+    "apollo_15_lm_descent_stage",
+    "apollo_17_lm_descent_stage",
+    "chang_e_3",
+    "blue_ghost_1",
+    "chandrayaan_3",
+    "intuitive_machines_2",
+    "pt_hinshelwood_rim",
+    "pt_haworth",
+    "chang_e_4",
+    "chang_e_6",
+    "odysseus_im_1",
+    "pt_connecting_ridge",
+    "pt_whipple_rim",
+    "slim"
+   ],
+   "8": [
+    "apollo_11_lm_descent_stage",
+    "apollo_15_lm_descent_stage",
+    "apollo_17_lm_descent_stage",
+    "chang_e_3",
+    "blue_ghost_1",
+    "chandrayaan_3",
+    "intuitive_machines_2",
+    "slim",
+    "pt_hinshelwood_rim",
+    "pt_haworth",
+    "odysseus_im_1",
+    "pt_connecting_ridge",
+    "chang_e_4",
+    "chang_e_6",
+    "pt_whipple_rim"
+   ],
+   "10": [
+    "apollo_11_lm_descent_stage",
+    "apollo_15_lm_descent_stage",
+    "apollo_17_lm_descent_stage",
+    "chang_e_3",
+    "slim",
+    "blue_ghost_1",
+    "chandrayaan_3",
+    "intuitive_machines_2",
+    "odysseus_im_1",
+    "pt_hinshelwood_rim",
+    "pt_haworth",
+    "pt_connecting_ridge",
+    "pt_whipple_rim",
+    "chang_e_4",
+    "chang_e_6"
+   ],
+   "15": [
+    "apollo_11_lm_descent_stage",
+    "apollo_15_lm_descent_stage",
+    "apollo_17_lm_descent_stage",
+    "chang_e_3",
+    "slim",
+    "blue_ghost_1",
+    "chandrayaan_3",
+    "odysseus_im_1",
+    "intuitive_machines_2",
+    "pt_hinshelwood_rim",
+    "pt_connecting_ridge",
+    "pt_haworth",
+    "pt_whipple_rim",
+    "chang_e_4",
+    "chang_e_6"
+   ]
+  },
+  "inputs": {
+   "apollo_11_lm_descent_stage": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0
+   },
+   "apollo_15_lm_descent_stage": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.3,
+    "earth": 100.0,
+    "ice": 0.0
+   },
+   "apollo_17_lm_descent_stage": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0
+   },
+   "chang_e_3": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.3,
+    "earth": 100.0,
+    "ice": 0.0
+   },
+   "chang_e_4": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.1,
+    "earth": 0.0,
+    "ice": 0.0
+   },
+   "chang_e_6": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.1,
+    "earth": 0.0,
+    "ice": 0.0
+   },
+   "chandrayaan_3": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 48.3,
+    "earth": 100.0,
+    "ice": 44.8
+   },
+   "slim": {
+    "flat": {
+     "5": 0.0,
+     "8": 78.6,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0
+   },
+   "odysseus_im_1": {
+    "flat": {
+     "5": 21.8,
+     "8": 59.0,
+     "10": 93.6,
+     "15": 100.0
+    },
+    "sun": 40.5,
+    "earth": 100.0,
+    "ice": 100.0
+   },
+   "blue_ghost_1": {
+    "flat": {
+     "5": 100.0,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 50.2,
+    "earth": 100.0,
+    "ice": 0.0
+   },
+   "intuitive_machines_2": {
+    "flat": {
+     "5": 96.8,
+     "8": 100.0,
+     "10": 100.0,
+     "15": 100.0
+    },
+    "sun": 45.6,
+    "earth": 92.3,
+    "ice": 100.0
+   },
+   "pt_connecting_ridge": {
+    "flat": {
+     "5": 26.9,
+     "8": 52.4,
+     "10": 63.2,
+     "15": 87.6
+    },
+    "sun": 68.8,
+    "earth": 57.6,
+    "ice": 100.0
+   },
+   "pt_haworth": {
+    "flat": {
+     "5": 64.3,
+     "8": 89.5,
+     "10": 93.0,
+     "15": 100.0
+    },
+    "sun": 46.0,
+    "earth": 61.7,
+    "ice": 100.0
+   },
+   "pt_whipple_rim": {
+    "flat": {
+     "5": 16.6,
+     "8": 28.1,
+     "10": 44.7,
+     "15": 66.8
+    },
+    "sun": 81.1,
+    "earth": 57.4,
+    "ice": 100.0
+   },
+   "pt_hinshelwood_rim": {
+    "flat": {
+     "5": 64.5,
+     "8": 91.8,
+     "10": 97.1,
+     "15": 100.0
+    },
+    "sun": 65.8,
+    "earth": 56.5,
+    "ice": 100.0
+   }
+  },
+  "tied_groups": [
+   {
+    "ids": [
+     "apollo_11_lm_descent_stage",
+     "apollo_15_lm_descent_stage",
+     "apollo_17_lm_descent_stage",
+     "chang_e_3",
+     "blue_ghost_1"
+    ],
+    "names": [
+     "Apollo 11 LM descent stage",
+     "Apollo 15 LM descent stage",
+     "Apollo 17 LM descent stage",
+     "Chang'e 3",
+     "Blue Ghost 1"
+    ],
+    "values": {
+     "flat": {
+      "5": 100.0,
+      "8": 100.0,
+      "10": 100.0,
+      "15": 100.0
+     },
+     "earth": 100.0,
+     "ice": 0.0,
+     "sun_range": [
+      50.2,
+      50.3
+     ]
+    },
+    "first_as_a_group": {
+     "three_weights": 0.7796,
+     "four_weights": 0.0231
+    },
+    "note": "these places have the same flat ground, Earth view and ice value, and sunlight within a tenth of a point (smooth Moon): the order inside the group carries no information; read the group's share of first places instead"
+   },
+   {
+    "ids": [
+     "chang_e_4",
+     "chang_e_6"
+    ],
+    "names": [
+     "Chang'e 4",
+     "Chang'e 6"
+    ],
+    "values": {
+     "flat": {
+      "5": 100.0,
+      "8": 100.0,
+      "10": 100.0,
+      "15": 100.0
+     },
+     "earth": 0.0,
+     "ice": 0.0,
+     "sun_range": [
+      50.1,
+      50.1
+     ]
+    },
+    "first_as_a_group": {
+     "three_weights": 0.0,
+     "four_weights": 0.0
+    },
+    "note": "these places have the same flat ground, Earth view and ice value, and sunlight within a tenth of a point (smooth Moon): the order inside the group carries no information; read the group's share of first places instead"
+   }
+  ]
+ },
+ "checks": {
+  "earth_ever_visible": {
+   "ours_pct": 58.72,
+   "published_pct": 60.0,
+   "difference": -1.28,
+   "passed": true,
+   "also": {
+    "ever_any_part_pct": 58.72,
+    "always_any_part_pct": 42.48,
+    "ever_centre_pct": 57.9,
+    "always_centre_pct": 41.65,
+    "ever_any_part_on_1deg_cells_pct": 58.73,
+    "never_pct": 41.28
+   },
+   "against_59": -0.28,
+   "tolerance": "|ours - 60.0| <= 2.0 points",
+   "what": "share of the lunar surface from which any part of the Earth's disc is above a smooth horizon at some hourly step of the cycle, against the published share of the surface that can be seen from the Earth"
+  },
+  "sun_half": {
+   "min": 50.048,
+   "max": 50.406,
+   "mean": 50.186,
+   "largest_abs_departure": 0.406,
+   "passed": true,
+   "tolerance": "every cell: |sun - 50| <= 1.0 point",
+   "what": "smooth-Moon long-term sunlight on the 1 deg grid between 60 S and 60 N"
+  },
+  "half_step": {
+   "max_abs_diff_sun": 0.00981,
+   "max_abs_diff_earth": 0.00521,
+   "points": 36,
+   "passed": true,
+   "tolerance": "largest |difference| <= 0.05 point",
+   "what": "smooth-Moon Sun and Earth shares at the HALFSTEP_POINTS with the time step halved (0.5 h)"
+  },
+  "boundary_65": {
+   "published_minus_smooth": {
+    "sun_n": {
+     "mean": -5.69,
+     "mean_abs": 5.69,
+     "std": 3.73,
+     "p05": -11.72,
+     "p50": -4.86,
+     "p95": -1.91,
+     "published_mean": 44.68,
+     "smooth_mean": 50.37
+    },
+    "earth_n": {
+     "mean": -6.25,
+     "mean_abs": 6.37,
+     "std": 13.73,
+     "p05": -37.09,
+     "p50": 0.0,
+     "p95": 0.0,
+     "published_mean": 44.7,
+     "smooth_mean": 50.96
+    },
+    "sun_s": {
+     "mean": -6.06,
+     "mean_abs": 6.06,
+     "std": 4.18,
+     "p05": -14.2,
+     "p50": -4.97,
+     "p95": -1.88,
+     "published_mean": 44.27,
+     "smooth_mean": 50.33
+    },
+    "earth_s": {
+     "mean": -6.8,
+     "mean_abs": 7.09,
+     "std": 15.85,
+     "p05": -41.55,
+     "p50": 0.0,
+     "p95": 0.0,
+     "published_mean": 44.11,
+     "smooth_mean": 50.92
+    }
+   },
+   "passed": false,
+   "passed_each": {
+    "sun_n": false,
+    "earth_n": false,
+    "sun_s": false,
+    "earth_s": false
+   },
+   "tolerance": "|mean difference| <= 3.0 points for each of the four",
+   "what": "published map minus smooth-Moon value on the web pixels between 65.0 and 65.5 deg, each pole, Sun and Earth: the jump at the boundary"
+  },
+  "seam_80s": {
+   "flat_pct_by_limit": {
+    "5": {
+     "seam_80_to_80.5S": {
+      "e67_80m": 32.34,
+      "global": 40.21,
+      "difference": 7.87,
+      "bins": 24,
+      "r": 0.978
+     },
+     "inside_80_to_90S": {
+      "e67_80m": 27.83,
+      "global": 33.86,
+      "difference": 6.03,
+      "largest_bin_difference": 19.03,
+      "bins": 480,
+      "r": 0.991,
+      "global_within_5km": 33.72
+     }
+    },
+    "8": {
+     "seam_80_to_80.5S": {
+      "e67_80m": 53.4,
+      "global": 61.06,
+      "difference": 7.66,
+      "bins": 24,
+      "r": 0.98
+     },
+     "inside_80_to_90S": {
+      "e67_80m": 47.23,
+      "global": 53.19,
+      "difference": 5.96,
+      "largest_bin_difference": 18.12,
+      "bins": 480,
+      "r": 0.991,
+      "global_within_5km": 53.1
+     }
+    },
+    "10": {
+     "seam_80_to_80.5S": {
+      "e67_80m": 65.42,
+      "global": 72.1,
+      "difference": 6.69,
+      "bins": 24,
+      "r": 0.984
+     },
+     "inside_80_to_90S": {
+      "e67_80m": 58.53,
+      "global": 63.88,
+      "difference": 5.35,
+      "largest_bin_difference": 14.46,
+      "bins": 480,
+      "r": 0.992,
+      "global_within_5km": 63.67
+     }
+    },
+    "15": {
+     "seam_80_to_80.5S": {
+      "e67_80m": 85.91,
+      "global": 89.4,
+      "difference": 3.5,
+      "bins": 24,
+      "r": 0.984
+     },
+     "inside_80_to_90S": {
+      "e67_80m": 79.77,
+      "global": 83.1,
+      "difference": 3.33,
+      "largest_bin_difference": 16.84,
+      "bins": 480,
+      "r": 0.991,
+      "global_within_5km": 82.83
+     }
+    }
+   },
+   "mean_slope_deg": {
+    "seam": {
+     "e67_80m": 8.56,
+     "global": 7.46
+    },
+    "inside": {
+     "e67_80m": 9.78,
+     "global": 8.9,
+     "r": 0.997
+    }
+   },
+   "bins": "0.5 deg of latitude x 15 deg of longitude; the E67 mean over its 800 m pixels in the bin, the global mean over its 0.125 deg pixels in the bin (weighted by cos latitude)",
+   "passed": true,
+   "passed_each": {
+    "seam_difference_0_to_35": true,
+    "inside_r_at_least_0.5": true
+   },
+   "tolerance": "seam: 0 <= mean difference <= 35 points (the coarse model must not look rougher); inside: Pearson r of the bin means >= 0.5",
+   "what": "flat ground at the 8 deg limit: this global layer minus E67's 80 m layer, means in bins of 0.5 deg x 15 deg; 'seam' = the 24 bins 80.0 to 80.5 S, 'inside' = all 480 bins 80 to 90 S"
+  },
+  "pins": {
+   "landings": [
+    {
+     "name": "Chandrayaan 3",
+     "table": [
+      -69.3741,
+      32.32
+     ],
+     "lroc_page": [
+      -69.3741,
+      32.32
+     ],
+     "d_lat_deg": 0.0,
+     "d_lon_deg": 0.0,
+     "web_pixel": [
+      258,
+      1274
+     ],
+     "pixel_centre": [
+      -69.3125,
+      32.3125
+     ],
+     "pixel_in_the_published_0.25deg_picture": [
+      129,
+      637
+     ],
+     "position_ok": true,
+     "pixel_ok": true,
+     "lroc_elevation_m": 532.0,
+     "model_height_m": 528.5,
+     "d_height_m": -3.5,
+     "height_ok": true
+    },
+    {
+     "name": "SLIM",
+     "table": [
+      -13.316,
+      25.251
+     ],
+     "lroc_page": [
+      -13.316,
+      25.251
+     ],
+     "d_lat_deg": 0.0,
+     "d_lon_deg": 0.0,
+     "web_pixel": [
+      202,
+      826
+     ],
+     "pixel_centre": [
+      -13.3125,
+      25.3125
+     ],
+     "pixel_in_the_published_0.25deg_picture": [
+      101,
+      413
+     ],
+     "position_ok": true,
+     "pixel_ok": true,
+     "lroc_elevation_m": -912.0,
+     "model_height_m": -913.3,
+     "d_height_m": -1.3,
+     "height_ok": true
+    },
+    {
+     "name": "Blue Ghost 1",
+     "table": [
+      18.562,
+      61.81
+     ],
+     "lroc_page": [
+      18.5623,
+      61.8103
+     ],
+     "d_lat_deg": 0.0003,
+     "d_lon_deg": 0.0003,
+     "web_pixel": [
+      494,
+      571
+     ],
+     "pixel_centre": [
+      18.5625,
+      61.8125
+     ],
+     "pixel_in_the_published_0.25deg_picture": [
+      247,
+      285
+     ],
+     "position_ok": true,
+     "pixel_ok": true,
+     "lroc_elevation_m": -3650.0,
+     "model_height_m": -3650.2,
+     "d_height_m": -0.2,
+     "height_ok": true
+    },
+    {
+     "name": "Chang'e 6",
+     "table": [
+      -41.6385,
+      206.0148
+     ],
+     "lroc_page": [
+      -41.6385,
+      206.0148
+     ],
+     "d_lat_deg": 0.0,
+     "d_lon_deg": 0.0,
+     "web_pixel": [
+      1648,
+      1053
+     ],
+     "pixel_centre": [
+      -41.6875,
+      206.0625
+     ],
+     "pixel_in_the_published_0.25deg_picture": [
+      824,
+      526
+     ],
+     "position_ok": true,
+     "pixel_ok": true,
+     "lroc_elevation_m": -5256.0,
+     "model_height_m": -5254.8,
+     "d_height_m": 1.2,
+     "height_ok": true
+    },
+    {
+     "name": "Odysseus (IM-1)",
+     "table": [
+      -80.13,
+      1.44
+     ],
+     "lroc_page": [
+      -80.13,
+      1.44
+     ],
+     "d_lat_deg": 0.0,
+     "d_lon_deg": 0.0,
+     "web_pixel": [
+      11,
+      1361
+     ],
+     "pixel_centre": [
+      -80.1875,
+      1.4375
+     ],
+     "pixel_in_the_published_0.25deg_picture": [
+      5,
+      680
+     ],
+     "position_ok": true,
+     "pixel_ok": true,
+     "lroc_elevation_m": 2579.0,
+     "model_height_m": 2601.8,
+     "d_height_m": 22.8,
+     "height_ok": true
+    },
+    {
+     "name": "Intuitive Machines 2",
+     "table": [
+      -84.7906,
+      29.1957
+     ],
+     "lroc_page": [
+      -84.7906,
+      29.1957
+     ],
+     "d_lat_deg": 0.0,
+     "d_lon_deg": 0.0,
+     "web_pixel": [
+      233,
+      1398
+     ],
+     "pixel_centre": [
+      -84.8125,
+      29.1875
+     ],
+     "pixel_in_the_published_0.25deg_picture": [
+      116,
+      699
+     ],
+     "position_ok": true,
+     "pixel_ok": true
+    }
+   ],
+   "passed": true,
+   "largest_height_difference_m": 22.8,
+   "tolerance": "(a) <= 0.001 deg in latitude and in longitude (the table's stated precision); (b) the pixel centre within 0.0625 deg of the pin in latitude and longitude; (c) |difference| <= 100 m",
+   "what": "six landings: (a) the position on the LROC page against the NSSDCA table; (b) the web pixel that holds the pin; (c) the global model's height at the pin against the elevation on the LROC page (five have one)"
+  },
+  "skyline_five": {
+   "points": [
+    {
+     "id": "mons_mouton",
+     "map_240m": {
+      "sun": 45.6,
+      "earth": 92.3
+     },
+     "skyline_count_any_part_2.5m": {
+      "sun": 47.08,
+      "earth": 92.6
+     },
+     "map_120m_e67": {
+      "sun": 46.5,
+      "earth": 91.8
+     },
+     "d_sun": -1.48,
+     "d_earth": -0.3,
+     "ok": true
+    },
+    {
+     "id": "haworth",
+     "map_240m": {
+      "sun": 46.0,
+      "earth": 61.7
+     },
+     "skyline_count_any_part_2.5m": {
+      "sun": 45.69,
+      "earth": 64.19
+     },
+     "map_120m_e67": {
+      "sun": 41.4,
+      "earth": 60.4
+     },
+     "d_sun": 0.31,
+     "d_earth": -2.49,
+     "ok": true
+    },
+    {
+     "id": "connecting_ridge",
+     "map_240m": {
+      "sun": 68.8,
+      "earth": 57.6
+     },
+     "skyline_count_any_part_2.5m": {
+      "sun": 74.26,
+      "earth": 55.86
+     },
+     "map_120m_e67": {
+      "sun": 70.9,
+      "earth": 58.1
+     },
+     "d_sun": -5.46,
+     "d_earth": 1.74,
+     "ok": true
+    },
+    {
+     "id": "nobile_rim_1",
+     "map_240m": {
+      "sun": 69.1,
+      "earth": 64.9
+     },
+     "skyline_count_any_part_2.5m": {
+      "sun": 80.25,
+      "earth": 64.94
+     },
+     "map_120m_e67": {
+      "sun": 66.5,
+      "earth": 57.9
+     },
+     "d_sun": -11.15,
+     "d_earth": -0.04,
+     "ok": false
+    },
+    {
+     "id": "nobile_rim_2",
+     "map_240m": {
+      "sun": 34.2,
+      "earth": 32.8
+     },
+     "skyline_count_any_part_2.5m": {
+      "sun": 34.51,
+      "earth": 30.81
+     },
+     "map_120m_e67": {
+      "sun": 34.6,
+      "earth": 32.9
+     },
+     "d_sun": -0.31,
+     "d_earth": 1.99,
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "points_within_tolerance": 4,
+   "note": "the counts are 12 lunar months at 2.5 m above the ground; the maps are 18.6 years at ground level: a crest gains most from the 2.5 m",
+   "tolerance": "|map - count| <= 10 points, Sun and Earth, at each point",
+   "what": "the 240 m polar maps at E67's five south-pole points against BACKEND's own skyline counts there (any part of the disc, 2.5 m above the ground, 12 lunar months from 14 Nov 2026)"
+  },
+  "north_points": {
+   "points": [
+    {
+     "name": "Whipple rim",
+     "position": [
+      89.37,
+      126.8
+     ],
+     "quoted_pct": 84.6,
+     "map_max_within_1km_pct": 88.6,
+     "map_at_point_pct": 66.2,
+     "difference": 4.0,
+     "ok": true,
+     "glaeser_this_study": {
+      "position": [
+       89.3766,
+       126.48
+      ],
+      "quoted_pct": 82.9,
+      "map_at_point_pct": 81.1
+     }
+    },
+    {
+     "name": "Hinshelwood rim",
+     "position": [
+      89.65,
+      326.13
+     ],
+     "quoted_pct": 80.6,
+     "map_max_within_1km_pct": 82.5,
+     "map_at_point_pct": 58.9,
+     "difference": 1.9,
+     "ok": true,
+     "glaeser_this_study": {
+      "position": [
+       89.6564,
+       326.44
+      ],
+      "quoted_pct": 72.6,
+      "map_at_point_pct": 65.8
+     }
+    },
+    {
+     "name": "Peary rim",
+     "position": [
+      89.85,
+      110.38
+     ],
+     "quoted_pct": 78.1,
+     "map_max_within_1km_pct": 81.7,
+     "map_at_point_pct": 78.0,
+     "difference": 3.6,
+     "ok": true,
+     "glaeser_this_study": {
+      "position": [
+       89.726,
+       123.11
+      ],
+      "quoted_pct": 69.5,
+      "map_at_point_pct": 66.0
+     }
+    }
+   ],
+   "passed": true,
+   "tolerance": "|map maximum - quoted| <= 5.0 points at each of the three",
+   "what": "the north Sun map near the three positions Glaeser et al. (2018, Table 1) quote from Mazarico et al. (2011): the largest map value within 1 km against the quoted value"
+  },
+  "apollo15": {
+   "published_tilt_deg": 11.0,
+   "pitch_up_deg": 6.9,
+   "roll_left_deg": 8.6,
+   "model_slope_at_pin_deg": 1.05,
+   "model_mean_slope_1km_deg": 0.88,
+   "model_max_slope_1km_deg": 1.2,
+   "passed": true,
+   "note": "the published value is the lander's tilt at rest, not a regional slope: the report speaks of 'the relatively high lunar surface slope at the landing point'; a 474 m pixel cannot show it",
+   "tolerance": "ours <= 11 deg (the 948 m baseline cannot show the small crater the pad stood in); the value is reported, not tuned",
+   "what": "the global model's slope at the Apollo 15 pin against the lunar module's published tilt (about 11 deg)"
+  },
+  "registration": {
+   "north": {
+    "r": 0.99983,
+    "mean_diff_m": 0.3,
+    "rms_diff_m": 17.1,
+    "pixels": 577600,
+    "r_if_east_and_west_were_swapped": -0.03565
+   },
+   "south": {
+    "r": 0.99999,
+    "mean_diff_m": 0.3,
+    "rms_diff_m": 10.6,
+    "pixels": 577600
+   },
+   "passed": true,
+   "tolerance": "Pearson r >= 0.99 for each cap",
+   "what": "heights: the global model against the 80 m polar models on the two cap grids (800 m block means)"
+  },
+  "raster_vs_place": {
+   "pixels": 40,
+   "largest_abs_difference": 2.5922267212763472e-06,
+   "passed": false,
+   "pixel_counts_identical": true,
+   "note": "the two routines count exactly the same pixels (pixel_counts_identical); the layer is kept as 32-bit floats, whose rounding of a percentage is up to about 4e-6 of a point, so the registered 1e-6 was set too tight for the storage; it is reported as it stands",
+   "tolerance": "largest |difference| <= 1e-6 point",
+   "what": "flat ground on the web layer against the per-place routine at 40 random web pixels"
+  }
+ },
+ "checks_passed": "8 of 11",
+ "page_note": "With the default weights (flat ground 4, sunlight 3, Earth in view 3) the highest scores on the whole Moon are flat plains on the near side, not the poles. That is what these three criteria reward: a near-side plain is flat, sees the Earth all the time, and has the Sun up half the time like everywhere else away from the poles. The three criteria do not contain the reasons NASA goes to the south pole: ice that may lie in craters the Sun never reaches, and rims that are lit most of the year. Turn on 'ice nearby', or look at the sunlight layer near the poles, to see why the poles matter anyway. Nothing was tuned to make the poles win.",
+ "what_came_out": {
+  "default_weights_top": "highest score at the 8 deg limit 85.18; 26.18731 % of the surface lies within half a point of it, 100.0 % of that on the near side and 0.00023 % of it poleward of 80 deg",
+  "best_polar": {
+   "north_of_80": {
+    "best_score": 84.9,
+    "lat": 81.3125,
+    "lon": 354.1875,
+    "flat": 100.0,
+    "sun": 50.8,
+    "earth": 99.0,
+    "ice": 91.5,
+    "mean_score": 44.9
+   },
+   "south_of_80": {
+    "best_score": 84.9,
+    "lat": -81.1875,
+    "lon": 27.1875,
+    "flat": 100.0,
+    "sun": 49.7,
+    "earth": 100.0,
+    "ice": 100.0,
+    "mean_score": 39.5
+   }
+  },
+  "best_named": [
+   "Apollo 11 LM descent stage 85.1",
+   "Apollo 15 LM descent stage 85.1",
+   "Apollo 17 LM descent stage 85.1",
+   "Blue Ghost 1 85.1",
+   "Chang'e 3 85.1"
+  ],
+  "places_at_the_top_score": {
+   "score": 85.1,
+   "count": 44,
+   "names": [
+    "Apollo 11 LM descent stage",
+    "Apollo 12 LM ascent stage",
+    "Apollo 12 LM descent stage",
+    "Apollo 13 S-IVB",
+    "Apollo 14 LM ascent stage",
+    "Apollo 14 LM descent stage",
+    "Apollo 14 S-IVB",
+    "Apollo 15 LM ascent stage",
+    "Apollo 15 LM descent stage",
+    "Apollo 15 S-IVB",
+    "Apollo 16 LM descent stage",
+    "Apollo 16 S-IVB",
+    "Apollo 17 LM descent stage",
+    "Apollo 17 S-IVB",
+    "Beresheet",
+    "Blue Ghost 1",
+    "Chang'e 1",
+    "Chang'e 3",
+    "Chang'e 5",
+    "Hakuto-R Mission 2",
+    "Hiten",
+    "Luna 13",
+    "Luna 15",
+    "Luna 16",
+    "Luna 17",
+    "Luna 2",
+    "Luna 21",
+    "Luna 23",
+    "Luna 24",
+    "Luna 5",
+    "Luna 7",
+    "Luna 8",
+    "Lunokhod 1",
+    "Ranger 6",
+    "Ranger 7",
+    "Ranger 8",
+    "Ranger 9",
+    "Surveyor 1",
+    "Surveyor 2",
+    "Surveyor 3",
+    "Surveyor 5",
+    "Surveyor 6",
+    "Surveyor 7",
+    "Yutu Rover"
+   ]
+  },
+  "named_first_place_shares": {
+   "three_weights": {
+    "Apollo 15 LM descent stage": 0.7796,
+    "Whipple rim": 0.1318,
+    "Hinshelwood rim": 0.0886
+   },
+   "four_weights": {
+    "Intuitive Machines 2": 0.3675,
+    "Odysseus (IM-1)": 0.2381,
+    "Whipple rim": 0.1515,
+    "Hinshelwood rim": 0.1348,
+    "Chandrayaan 3": 0.085,
+    "Apollo 15 LM descent stage": 0.0231
+   }
+  },
+  "tied_groups": [
+   {
+    "ids": [
+     "apollo_11_lm_descent_stage",
+     "apollo_15_lm_descent_stage",
+     "apollo_17_lm_descent_stage",
+     "chang_e_3",
+     "blue_ghost_1"
+    ],
+    "names": [
+     "Apollo 11 LM descent stage",
+     "Apollo 15 LM descent stage",
+     "Apollo 17 LM descent stage",
+     "Chang'e 3",
+     "Blue Ghost 1"
+    ],
+    "values": {
+     "flat": {
+      "5": 100.0,
+      "8": 100.0,
+      "10": 100.0,
+      "15": 100.0
+     },
+     "earth": 100.0,
+     "ice": 0.0,
+     "sun_range": [
+      50.2,
+      50.3
+     ]
+    },
+    "first_as_a_group": {
+     "three_weights": 0.7796,
+     "four_weights": 0.0231
+    },
+    "note": "these places have the same flat ground, Earth view and ice value, and sunlight within a tenth of a point (smooth Moon): the order inside the group carries no information; read the group's share of first places instead"
+   },
+   {
+    "ids": [
+     "chang_e_4",
+     "chang_e_6"
+    ],
+    "names": [
+     "Chang'e 4",
+     "Chang'e 6"
+    ],
+    "values": {
+     "flat": {
+      "5": 100.0,
+      "8": 100.0,
+      "10": 100.0,
+      "15": 100.0
+     },
+     "earth": 0.0,
+     "ice": 0.0,
+     "sun_range": [
+      50.1,
+      50.1
+     ]
+    },
+    "first_as_a_group": {
+     "three_weights": 0.0,
+     "four_weights": 0.0
+    },
+    "note": "these places have the same flat ground, Earth view and ice value, and sunlight within a tenth of a point (smooth Moon): the order inside the group carries no information; read the group's share of first places instead"
+   }
+  ],
+  "single_best_pixel_by_limit": {
+   "5": {
+    "score": 85.14,
+    "lat": 64.9375,
+    "lon": 10.5625,
+    "flat": 100.0,
+    "sun": 50.5,
+    "earth": 100.0,
+    "sun_earth": "smooth Moon"
+   },
+   "8": {
+    "score": 85.18,
+    "lat": -75.4375,
+    "lon": 347.3125,
+    "flat": 100.0,
+    "sun": 50.6,
+    "earth": 100.0,
+    "sun_earth": "published map"
+   },
+   "10": {
+    "score": 85.49,
+    "lat": -82.0625,
+    "lon": 20.1875,
+    "flat": 100.0,
+    "sun": 51.6,
+    "earth": 100.0,
+    "sun_earth": "published map"
+   },
+   "15": {
+    "score": 85.49,
+    "lat": -82.0625,
+    "lon": 20.1875,
+    "flat": 100.0,
+    "sun": 51.6,
+    "earth": 100.0,
+    "sun_earth": "published map"
+   }
+  },
+  "reading": "About a quarter of the Moon scores within half a point of the top with the default weights: flat ground on the near side, where the Earth is always in view and the Sun is up half the time. All of that ground is on the near side and nearly all of it lies between 60 S and 60 N. The single best pixel is a tie-break among thousands (tenths of a point of sunlight). Poleward of 80 deg lies 0.00023 % of that ground at the 8 deg limit: a few flat near-side pixels between 80 and 82 deg that score like the plains for the same reason. The lit rims and the cold traps, the reasons for the south pole, do not enter the default score."
+ },
+ "departures_from_the_registration": [
+  "web pictures are 1440 x 720 (0.25 deg), each pixel the mean of the 2 x 2 computing pixels (0.125 deg) inside it: the full grid is 13.5 MB as PNG against a page budget of about 4 MB. Every number in this file is from the 0.125 deg computing grid or from the exact per-place routine.",
+  "ice: only permanently shadowed pixels at and poleward of 65 deg are counted (the square maps reach 55 deg at their corners, at four longitudes only). Decided after the first ice picture showed four lobes, before any place value or ranking existed.",
+  "check raster_vs_place: the registered 1e-6 is tighter than 32-bit storage allows; it fails at 2.6e-6 while the pixel counts are identical. The tolerance was not changed.",
+  "check earth_ever_visible: the task named 'about 59 percent'; the source opened says 'about 60%'. Both differences are given.",
+  "the 1 km disc at a web pixel centre near the equator holds 12 pixels (the registered text says 'about 14', the area ratio; a place off the pixel corners gets 12 to 17)."
+ ],
+ "run": {
+  "stages": {
+   "slope": {
+    "seconds": 26.8,
+    "peak_mb": 245.8,
+    "at": "2026-12-05 01:25:31",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   },
+   "flat": {
+    "seconds": 109.4,
+    "peak_mb": 260.1,
+    "at": "2026-12-05 01:27:21",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   },
+   "sky": {
+    "seconds": 267.3,
+    "peak_mb": 179.0,
+    "at": "2026-12-05 01:41:30",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   },
+   "polar": {
+    "seconds": 21.3,
+    "peak_mb": 433.9,
+    "at": "2026-12-05 01:43:19",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   },
+   "ice": {
+    "seconds": 9.6,
+    "peak_mb": 549.8,
+    "at": "2026-12-05 01:43:54",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   },
+   "web": {
+    "seconds": 5.7,
+    "peak_mb": 124.9,
+    "at": "2026-12-05 01:44:01",
+    "script_sha256": "d1e4e7e5a0fda46f",
+    "bytes_total": 5062009,
+    "size": [
+     1440,
+     720
+    ]
+   },
+   "northcap": {
+    "seconds": 20.1,
+    "peak_mb": 665.2,
+    "at": "2026-12-05 01:45:21",
+    "script_sha256": "d1e4e7e5a0fda46f",
+    "bytes_total": 4534732
+   },
+   "places": {
+    "seconds": 2.0,
+    "peak_mb": 111.2,
+    "at": "2026-12-05 01:45:34",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   },
+   "checks": {
+    "seconds": 19.7,
+    "peak_mb": 223.8,
+    "at": "2026-12-05 01:45:55",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   },
+   "pack": {
+    "seconds": 22.3,
+    "peak_mb": 402.8,
+    "at": "2026-12-05 01:46:17",
+    "script_sha256": "d1e4e7e5a0fda46f"
+   }
+  },
+  "seconds_total": 504.2,
+  "peak_mb": 665.2,
+  "machine": "8 GB RAM, single process, one step at a time"
+ },
+ "files_written": {
+  "data/site_atlas/global/README.md": 5591,
+  "data/site_atlas/global/flat15_sun_earth.png": 1226961,
+  "data/site_atlas/global/flat_5_8_10.png": 2575016,
+  "data/site_atlas/global/height_u16.png": 400927,
+  "data/site_atlas/global/ice_relief_smooth.png": 859105,
+  "data/site_atlas/global/layers_global.json": 9758,
+  "data/site_atlas/global/sites_global.json": 235624,
+  "data/site_atlas/global/north/flat15_sun_earth.png": 1170729,
+  "data/site_atlas/global/north/flat_5_8_10.png": 1426179,
+  "data/site_atlas/global/north/height_u16.png": 872288,
+  "data/site_atlas/global/north/layers.json": 5752,
+  "data/site_atlas/global/north/slope_relief.png": 1065536
+ }
+}

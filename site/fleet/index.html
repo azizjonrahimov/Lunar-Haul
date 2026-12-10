@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet · LunarHaul</title>
+<meta name="description" content="The landers, rovers and hoppers of a Moon base, each at its real size in 3D with a person for scale: turn it, look inside, take it apart.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/vehicles/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div class="v-page">
+      <p class="eyebrow">Fleet</p>
+      <h1 id="h-title">How big is a <em>Moon lander?</em></h1>
+      <p class="lead">Every lander and rover of the base at its real size, with a person for scale. Pick one and turn it around.</p>
+    </div>
+    <div>
+      <div class="stage-wrap instrument v-wrap">
+        <div class="stage v-stage" id="v-stage">
+          <div class="v-view" id="v-view">
+            <canvas id="v-canvas" tabindex="-1" aria-label="3D view of the chosen vehicle. Arrow keys turn it, plus and minus zoom, Home resets the view."></canvas>
+            <div class="v-labels" id="v-labels"></div>
+            <p class="v-fallback" id="v-fallback" hidden></p>
+            <button class="v-rep" type="button" id="v-rep" hidden>Some parts are a stand-in</button>
+          </div>
+        </div>
+        <div class="stage-ui v-ctl" data-controls>
+          <label class="v-sel"><span>Kind</span><select id="v-kind"></select></label>
+          <label class="v-sel"><span>Vehicle</span><select id="v-vehicle"></select></label>
+          <div id="v-modes" class="v-modes"></div>
+          <button class="ui-btn v-end" type="button" id="v-pause" aria-pressed="false">Pause motion</button>
+        </div>
+        <div class="v-story" id="v-story"></div>
+      </div>
+      <ul class="facts v-facts" id="v-facts" aria-live="polite" aria-label="Three facts about the chosen vehicle"></ul>
+      <!-- Details depth: the finer controls, the parts and their properties -->
+      <div class="instrument ui-glass v-controls details-only">
+        <div id="v-more" class="v-row"></div>
+        <div class="v-row v-buttons">
+          <button class="ui-btn" type="button" id="v-scale" aria-pressed="false">Scale: the Apollo rover beside it</button>
+          <div class="v-cam" role="group" aria-label="Camera">
+            <button class="ui-iconbtn" type="button" data-cam="left" aria-label="Turn left">&#x2190;</button>
+            <button class="ui-iconbtn" type="button" data-cam="right" aria-label="Turn right">&#x2192;</button>
+            <button class="ui-iconbtn" type="button" data-cam="up" aria-label="Tilt up">&#x2191;</button>
+            <button class="ui-iconbtn" type="button" data-cam="down" aria-label="Tilt down">&#x2193;</button>
+            <button class="ui-iconbtn" type="button" data-cam="in" aria-label="Zoom in">+</button>
+            <button class="ui-iconbtn" type="button" data-cam="out" aria-label="Zoom out">&#x2212;</button>
+            <button class="ui-btn" type="button" data-cam="home">Reset view</button>
+          </div>
+        </div>
+      </div>
+      <div class="instrument v-panels details-only">
+        <details class="ui-glass v-tree" open>
+          <summary><h2 id="v-tree-h" class="ui-title">Parts</h2></summary>
+          <ul id="v-tree"></ul>
+        </details>
+        <section class="ui-glass v-props" aria-labelledby="v-props-h">
+          <h2 id="v-props-h" class="ui-title">Properties</h2>
+          <div id="v-props"><p class="muted">Pick a part in the list, in the view or on a label.</p></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <p class="means v-page"><b>What this means:</b> a Moon base needs vehicles of very different sizes. Press Compare sizes to see them all in one row.</p>
+
+  <section class="sec v-page" aria-labelledby="h-kinds">
+    <h2 id="h-kinds">How cargo gets to the base</h2>
+    <ol class="steps">
+      <li><h3>A lander brings it down</h3><p>A lander carries cargo from space and sets it on a pad.</p></li>
+      <li><h3>A rover carries it</h3><p>A rover takes the cargo from the pad to where it is needed.</p></li>
+      <li><h3>The base puts it to use</h3><p>A home, power towers and a radio mast are in the list too.</p></li>
+    </ol>
+    <!--@pic:inside-->
+    <p>Hoppers do a different job. They fly in short hops to look at places no rover can reach.</p>
+  </section>
+
+  <section class="sec v-page" aria-labelledby="h-real">
+    <h2 id="h-real">Which shapes are real?</h2>
+    <p>We drew each vehicle from sizes its maker has published. Where a part was never published, we drew a simple stand-in. The heavy hauler is our own idea.</p>
+    <details class="deeper" id="inside">
+      <summary>Go deeper: what Traffic Control adds to each vehicle <span class="hint">a table at Details</span></summary>
+      <div class="deeper-body">
+        <p>To take part in Traffic Control, a vehicle carries two small extra parts: a computer box and a radio unit. Both are our design, not the maker's. The papers call the whole system Lunar ATC.</p>
+        <p>Switch the page to Details to place the two parts on a vehicle. A table there shows the power and memory they need.</p>
+        <div class="details-only atc-old" id="atc-old">
+          <p>The button "Traffic Control parts inside" under the 3D view places the two parts on the chosen vehicle.</p>
+          <p class="prose">What Lunar ATC adds to each kind of vehicle: the software parts, and the computing, memory, radio
+            and power they need, measured on our implementation and scaled to flight hardware (experiment E48, task B-81;
+            exploratory).</p>
+          <div class="atc-table-wrap" id="atc-inside"></div>
+          <p class="small muted">Radio row: the flat-ground law of the engine's radio model, free space up to the breakpoint 4 h<sub>1</sub>h<sub>2</sub>/&lambda; and then the two-ray law (40 log d &minus; 20 log h<sub>1</sub>h<sub>2</sub>), with the smooth-Moon radio horizon. Free space alone gives higher rates; the results file keeps them as an upper bound (<code>link_free_space_upper_bound</code>), not a prediction. The curved-Moon row is a calculation: the same hop over a spherical Moon by ITU-R P.526 (results/E48_sizing.json, revision_b104); no lunar measurement says which is closer.</p>
+          <div id="atc-sizing"></div>
+          <p class="small muted"><!--@lrip2:note--></p>
+        </div>
+      </div>
+    </details>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

@@ -1,0 +1,3478 @@
+{
+ "experiment": "E69",
+ "task": "B-135",
+ "title": "A small skyline network of our own: the terrain skyline at any point near the lunar south pole from an 800 m terrain file",
+ "made": "2026-12-05 11:17:02",
+ "registration": {
+  "file": "paper/atc/PREREG7.md",
+  "section": "12. Addition of 5 December 2026, before any training: E69, a small skyline network of our own",
+  "plan": "experiments/phase7/nn/e69_plan.json (the choices the registration leaves open, fixed before any data)",
+  "plan_content": {
+   "task": "B-135 / E69, the skyline network",
+   "registration": "paper/atc/PREREG7.md section 12 (5 December 2026, before any training)",
+   "written": "2026-12-05 03:20 local time (the file was saved at 03:19:59; this field first said 03:25, an estimate typed in advance, and was corrected at 03:32 with nothing else changed; the first data step, prep, ran at 03:23), before any exact skyline, feature, baseline or network existed (only the registration, the notes and the existing tools had been read; scikit-learn 1.9.1 had been installed for baseline (d))",
+   "purpose": "The registration leaves some choices open. They are fixed here before any data, so that none of them can be tuned on a result. Nothing here changes a registered bar.",
+   "seeds": {
+    "training_points": 6901,
+    "held_out_random_points": 6902,
+    "fold_assignment": 6903,
+    "validation_blocks": 6904,
+    "training_azimuth_offsets": 6905,
+    "network_init_base": 6910,
+    "gradient_boosting": 6920,
+    "test_vectors": 6930
+   },
+   "data": {
+    "training_points": "20,000 points uniform by area on the cap 83.5 S to 90 S (sin(lat) uniform), seed 6901",
+    "held_out": "every point and landing of data/site_atlas/sites.json (positions repeated once only; the IM-2 landing is the same position as the point 'mons_mouton') and 500 random points drawn the same way with seed 6902",
+    "exact_skyline": "the method of tools/comms/earth_link.py horizon_wedge (which tools/illumination uses): straight rays in the polar stereographic map plane at 360 grid bearings (0 = map +Y, towards lon 0; 90 = map +X, towards lon 90 E; local azimuth from north = grid bearing - longitude), the terrain's elevation angle on the 1737.4 km sphere computed exactly at each sample, the largest along the ray; LDEM_80S_80MPP_ADJ only, bilinear heights, samples off the grid ignored; out to 150 km of map distance; observer 2 m and 2.5 m above the bilinear 80 m ground",
+    "step_schedule": "as tools/site_atlas/atlas.py ray_steps (the 80 m model alone): every 40 m to 4 km, then the larger of 80 m and 0.5 % to 150 km. Checked on the first 200 training points against the halved schedule (20 m to 4 km, then the larger of 40 m and 0.25 %); the change is reported, whatever it is",
+    "coarse_file_rule": "block means of the 80 m model, rounded to whole metres (int16), stored as row-wise differences and gzip. The block size is the smallest of 8, 10, 16 pixels (640, 800, 1,280 m) whose file is under 1,000,000 bytes. Decided by file size alone, before any skyline exists",
+    "features": "computed from the shipped (rounded) coarse file and the grid bearing only: no latitude, longitude, map coordinate, azimuth or height above datum is an input"
+   },
+   "split": {
+    "blocks": "30 km squares in the map plane: (floor(X / 30 km), floor(Y / 30 km))",
+    "folds": "the blocks that hold a training point, sorted, shuffled with seed 6903, fold = position mod 5",
+    "validation": "for fold f, one eighth of the blocks of the other four folds (seed [6904, f]) is the validation part: early stopping and the size search read it; the network never trains on it. Baselines (c) and (d) train on all four training folds",
+    "rows": "training and validation rows: every 4th bearing of each point with a random offset 0..3 per point (seed 6905), 90 bearings per point. Test folds and the held-out set: all 360 bearings"
+   },
+   "primary_height": "2.5 m (the height of E67's hour-by-hour series, which is what the page shows). Every table is also given at 2 m (the reference tool's height)",
+   "baselines": {
+    "a": "skyline 0 at every bearing",
+    "b": "the skyline computed on the coarse file alone (same rays, steps of half a coarse cell, observer at the coarse ground + height)",
+    "c": "least squares on the same standardised inputs, same target (exact minus coarse skyline)",
+    "d": "scikit-learn 1.9.1 HistGradientBoostingRegressor(loss='absolute_error', max_iter=300, learning_rate=0.1, max_leaf_nodes=31, min_samples_leaf=200, early_stopping=False, random_state=6920), one per height, same inputs and target; not tuned"
+   },
+   "network": {
+    "form": "inputs standardised with the training rows' mean and standard deviation, two hidden layers of equal width, tanh, two outputs (the correction to the coarse skyline at 2 m and at 2.5 m); skyline = coarse skyline at 2.5 m + output",
+    "training": "PyTorch CPU, one thread, Adam, learning rate 2e-3 with cosine decay over 30 epochs, batch 2048, smooth-L1 loss (beta 0.5 deg) on both outputs; the weights kept are those of the epoch with the lowest validation mean absolute error at 2.5 m; stop after 8 epochs without improvement",
+    "size_search": "hidden widths 24, 48, 72 (three sizes, nothing else is searched), each trained on every fold's training part; the measure is the mean over the five folds of the validation mean absolute error at 2.5 m. The size chosen is the smallest whose measure is within 1 % of the best. Test folds are scored only after this choice is written to disk, and only for the chosen size",
+    "final_model": "the chosen size trained once on all five folds (one eighth of all blocks, seed [6904, 99], as validation part); this is the exported model and the one scored on the held-out set, once"
+   },
+   "decision_rules": {
+    "H24": "supported if the mean over the five folds of (1 - network error / coarse error), mean absolute skyline error at 2.5 m, is at least 20 % and the network is below the coarse terrain in all five folds. The stricter reading (at least 20 % in every fold) is reported too; if the two readings disagree the outcome is 'partly'",
+    "H25": "supported if |both-up share from the network's skyline - from the exact skyline| is at most 5 percentage points at 90 % or more of the held-out points (the 500 random points and the named positions together), 2.5 m, the rule of E67's when series (body up when its centre is above the skyline at its azimuth; skyline linear between bearings; hourly, 12 mean synodic months from 2026-11-14 00:00 UTC; SPICE DE440, MOON_ME, LT+S, from the point). Random and named points are also given separately; if the pooled set and the 500 random points disagree the outcome is 'partly'",
+    "H26": "supported (the network is no better than the coarse terrain at the named places) if the mean over the named positions of the per-place mean absolute skyline error at 2.5 m is not lower for the network than for the coarse terrain. If the mean is lower but the network is worse at half or more of the places, 'partly'. Per-place errors are listed. 'Named crest points' is read as all named positions, because the registration does not say which are crests; IM-1 (80.13 S, outside the trained latitudes, 4 km from the grid's edge) is included and also shown left out"
+   },
+   "not_done_on_purpose": "no input, loss, learning rate, tree setting or block size is varied after results are seen; the held-out set is scored once, after everything else is fixed"
+  },
+  "choice_of_size": "experiments/phase7/nn/e69_choice.json (written before any test fold was scored)"
+ },
+ "status": "every value is computed (from NASA's LOLA elevation model and SPICE ephemerides); none is measured",
+ "definitions": {
+  "skyline": "the elevation angle (degrees above the local horizontal of the 1737.4 km sphere through the observer) of the highest terrain along a ray, per grid bearing; negative where the ground falls away",
+  "grid_bearing": "direction in the south polar stereographic map plane: 0 = +Y (towards longitude 0), 90 = +X (towards 90 E), clockwise seen with +Y up. Azimuth from north (eastward) = grid bearing - longitude, the projection being conformal. Rays are straight in the map plane, distances are map distances (within 0.8 % of ground distance inside 80 S)",
+  "exact_skyline": "largest elevation angle along the ray on LDEM_80S_80MPP_ADJ (bilinear), samples every 40 m to 4 km then the larger of 80 m and 0.5 % to 150 km (698 samples), each sample's angle exact on the sphere (tools/comms/earth_link.py horizon_wedge geometry); samples off the 80 m grid are ignored; observer 2 m and 2.5 m above the bilinear 80 m ground. 'Exact' means exact for this model and rule: a computed value, not a measurement",
+  "coarse_terrain_skyline": "the same rule on the coarse file alone: samples every half cell (400 m) to 150 km (375 samples), observer at the coarse ground + height",
+  "absolute_skyline_error": "|predicted - exact| in degrees over point-bearing pairs (all 360 bearings of every test point)",
+  "p95": "95th percentile of the absolute error over the fold's point-bearing pairs",
+  "hours_error": "|share of hours with the body up from a method's skyline - from the exact skyline|, percentage points, per point, over E67's 8,505 hourly epochs (12 mean synodic months from 2026-11-14 00:00 UTC)",
+  "up": "E67's rule: the body's centre is above the skyline at its bearing (skyline linear between the 360 bearings)",
+  "fold": "30 km squares of the map plane are dealt to five folds; a fold's test points share no square with its training points",
+  "network_output": "coarse skyline at 2.5 m (input 0) + the network's two corrections = the skyline at 2 m and at 2.5 m"
+ },
+ "seeds": {
+  "train": 6901,
+  "held": 6902,
+  "folds": 6903,
+  "val": 6904,
+  "az": 6905,
+  "net": 6910,
+  "gb": 6920,
+  "vectors": 6930
+ },
+ "data": {
+  "elevation_model": {
+   "file": "LDEM_80S_80MPP_ADJ.TIF",
+   "sha256": "82030dcbdd7c4bb0c7d858e9b4b293b9f2cda5a543ba31ec0f42784bd6beee5a",
+   "raw_copy": "ldem80.f32 (float32, little-endian, 7600 x 7600, row 0 = north)",
+   "pixels_without_data": 0
+  },
+  "training_points": {
+   "n": 20000,
+   "seed": 6901,
+   "lat_range": [
+    -89.94549531069211,
+    -83.50043437723382
+   ]
+  },
+  "held_out_random_points": {
+   "n": 500,
+   "seed": 6902,
+   "lat_range": [
+    -89.52473573523672,
+    -83.50267903127073
+   ],
+   "nearest_training_point_m": {
+    "min": 87.57279157510473,
+    "median": 1140.967408889596
+   }
+  },
+  "named_places": {
+   "n": 7,
+   "ids": [
+    "mons_mouton",
+    "haworth",
+    "connecting_ridge",
+    "nobile_rim_1",
+    "nobile_rim_2",
+    "lunarhaul_base",
+    "im1_odysseus"
+   ],
+   "also": {
+    "mons_mouton": [
+     "im2_athena"
+    ]
+   }
+  },
+  "counts": {
+   "training_points": 20000,
+   "bearings_per_point": 360,
+   "heights": [
+    2.0,
+    2.5
+   ],
+   "exact_skyline_values": 14400000,
+   "point_bearing_pairs": 7200000,
+   "rows_the_models_train_on": 1800000,
+   "held_out_points": 507,
+   "ray_samples_per_exact_skyline_value": 698
+  },
+  "exact_skyline_deg": {
+   "2.0 m": {
+    "mean": 5.235937118530273,
+    "mean_abs": 5.563863277435303,
+    "min": -6.309848785400391,
+    "max": 34.107574462890625
+   },
+   "2.5 m": {
+    "mean": 5.203339099884033,
+    "mean_abs": 5.534035682678223,
+    "min": -6.310205936431885,
+    "max": 34.02549743652344
+   }
+  },
+  "target_deg_exact_minus_coarse": {
+   "2.0 m": {
+    "mean": 0.5546139478683472,
+    "mean_abs": 0.5898972153663635,
+    "std": 1.1966097354888916
+   },
+   "2.5 m": {
+    "mean": 0.52201247215271,
+    "mean_abs": 0.56211918592453,
+    "std": 1.1582173109054565
+   }
+  },
+  "step_schedule_check": {
+   "points": 200,
+   "bearings": 360,
+   "heights_m": [
+    2.0,
+    2.5
+   ],
+   "steps": 698,
+   "steps_halved": 1396,
+   "schedule": "40 m to 4 km, then the larger of 80 m and 0.5 % to 150 km",
+   "halved": "20 m to 4 km, then the larger of 40 m and 0.25 % to 150 km",
+   "abs_change_deg": {
+    "mean": 0.004679625053384875,
+    "median": 0.0004413127899169922,
+    "p95": 0.018554210662841686,
+    "p99": 0.08832857608795186,
+    "p99.9": 0.294142024278663,
+    "max": 0.7119296789169312
+   },
+   "share_changed_more_than_0.05_deg": 0.01979861111111111,
+   "share_changed_more_than_0.01_deg": 0.07758333333333334,
+   "mean_signed_change_deg": 0.0045945977548602366,
+   "by_height": {
+    "2.0": {
+     "mean": 0.0049938592689339,
+     "max": 0.6399914026260376
+    },
+    "2.5": {
+     "mean": 0.004365390837835851,
+     "max": 0.7119296789169312
+    }
+   },
+   "seconds": 64.3,
+   "made": "2026-12-05 03:25:12"
+  },
+  "coarse_file": {
+   "rule": "the smallest block of [8, 10, 16] whose file is under 1,000,000 bytes",
+   "candidates": {
+    "8": {
+     "block_px": 8,
+     "cell_m": 640.0,
+     "n": 950,
+     "bytes_delta_gzip": 1174890,
+     "bytes_plain_gzip": 1495130,
+     "bytes_raw": 1805000,
+     "rounding_max_m": 0.5,
+     "height_range_m": [
+      -7242,
+      7007
+     ]
+    },
+    "10": {
+     "block_px": 10,
+     "cell_m": 800.0,
+     "n": 760,
+     "bytes_delta_gzip": 781160,
+     "bytes_plain_gzip": 967828,
+     "bytes_raw": 1155200,
+     "rounding_max_m": 0.49999633789059317,
+     "height_range_m": [
+      -7251,
+      6991
+     ]
+    },
+    "16": {
+     "block_px": 16,
+     "cell_m": 1280.0,
+     "n": 475,
+     "bytes_delta_gzip": 324112,
+     "bytes_plain_gzip": 383343,
+     "bytes_raw": 451250,
+     "rounding_max_m": 0.4999990463256836,
+     "height_range_m": [
+      -7134,
+      6959
+     ]
+    }
+   },
+   "block_px": 10,
+   "cell_m": 800.0,
+   "n": 760,
+   "bytes": 781160,
+   "encoding": "int16 whole metres, row 0 = north (+Y), each row stored as its first value followed by the differences to the previous column (16-bit wrap), little-endian, one gzip stream"
+  },
+  "features": [
+   "coarse_skyline_deg",
+   "angle_0.5_cell_deg",
+   "angle_1_cell_deg",
+   "angle_1.5_cell_deg",
+   "angle_2_cell_deg",
+   "max_angle_2_to_4_cells_deg",
+   "max_angle_4_to_8_cells_deg",
+   "max_angle_8_to_16_cells_deg",
+   "max_angle_16_to_32_cells_deg",
+   "max_angle_32_to_64_cells_deg",
+   "max_angle_beyond_64_cells_deg",
+   "log2_distance_of_max_cells",
+   "log10_1p_relief_m",
+   "ring_angle_deg",
+   "slope_along_deg",
+   "abs_slope_across_deg",
+   "ridge_along_deg",
+   "ridge_across_deg"
+  ]
+ },
+ "split": {
+  "blocks": 164,
+  "block_m": 30000.0,
+  "folds": [
+   {
+    "fold": 0,
+    "blocks": 33,
+    "test_points": 3690,
+    "validation_points": 1968,
+    "training_points": 14342
+   },
+   {
+    "fold": 1,
+    "blocks": 33,
+    "test_points": 3886,
+    "validation_points": 2035,
+    "training_points": 14079
+   },
+   {
+    "fold": 2,
+    "blocks": 33,
+    "test_points": 4082,
+    "validation_points": 2010,
+    "training_points": 13908
+   },
+   {
+    "fold": 3,
+    "blocks": 33,
+    "test_points": 4315,
+    "validation_points": 1986,
+    "training_points": 13699
+   },
+   {
+    "fold": 4,
+    "blocks": 32,
+    "test_points": 4027,
+    "validation_points": 1781,
+    "training_points": 14192
+   }
+  ],
+  "final_model": {
+   "validation_points": 2454,
+   "training_points": 17546
+  },
+  "rows": "training and validation rows: every 4th bearing with a random offset per point; test folds and held-out set: all 360 bearings"
+ },
+ "baselines": {
+  "none": "(a) skyline 0",
+  "coarse": "(b) the skyline computed on the coarse file alone",
+  "linear": "(c) least squares on the same 18 standardised inputs, same target",
+  "boosting": {
+   "what": "(d) scikit-learn HistGradientBoostingRegressor on the same inputs and target, one per height, not tuned",
+   "arguments": {
+    "loss": "absolute_error",
+    "max_iter": 300,
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 200,
+    "early_stopping": false,
+    "random_state": 6920
+   },
+   "threads": 2,
+   "file_bytes_final_models": [
+    513250,
+    513109
+   ],
+   "fit_seconds_per_fold": [
+    [
+     78.6,
+     69.4
+    ],
+    [
+     71.3,
+     66.4
+    ],
+    [
+     77.2,
+     78.5
+    ],
+    [
+     77.1,
+     66.4
+    ],
+    [
+     75.1,
+     65.3
+    ]
+   ]
+  }
+ },
+ "network": {
+  "form": "18 inputs standardised, two hidden layers of equal width, tanh, two outputs (corrections at 2 m and 2.5 m to the coarse skyline at 2.5 m)",
+  "width": 24,
+  "parameters": 1106,
+  "training": {
+   "lr": 0.002,
+   "epochs": 30,
+   "batch": 2048,
+   "beta": 0.5,
+   "patience": 8
+  },
+  "threads": 1,
+  "size_search": {
+   "rule": "the smallest width whose mean validation error (2.5 m, mean over the five folds' validation parts) is within 1 % of the best",
+   "sizes": {
+    "24": {
+     "parameters": 1106,
+     "validation_mae_2.5m_by_fold": [
+      0.33903,
+      0.37578,
+      0.32764,
+      0.30166,
+      0.34299
+     ],
+     "mean": 0.33742,
+     "best_epochs": [
+      24,
+      30,
+      30,
+      24,
+      24
+     ],
+     "seconds": [
+      72.4,
+      67.2,
+      71.3,
+      75.6,
+      64.5
+     ]
+    },
+    "48": {
+     "parameters": 3362,
+     "validation_mae_2.5m_by_fold": [
+      0.33762,
+      0.37599,
+      0.32576,
+      0.29846,
+      0.34055
+     ],
+     "mean": 0.33568,
+     "best_epochs": [
+      24,
+      26,
+      30,
+      22,
+      15
+     ],
+     "seconds": [
+      111.1,
+      90.3,
+      79.6,
+      85.5,
+      58.7
+     ]
+    },
+    "72": {
+     "parameters": 6770,
+     "validation_mae_2.5m_by_fold": [
+      0.33704,
+      0.37318,
+      0.32458,
+      0.29916,
+      0.33875
+     ],
+     "mean": 0.33454,
+     "best_epochs": [
+      24,
+      26,
+      30,
+      22,
+      24
+     ],
+     "seconds": [
+      134.0,
+      108.6,
+      124.9,
+      103.4,
+      107.2
+     ]
+    }
+   },
+   "best_mean": 0.33454,
+   "chosen_width": 24,
+   "written": "2026-12-05 10:45:37",
+   "test_folds_scored_before": false,
+   "held_out_scored_before": false
+  },
+  "final_model": {
+   "hidden": 24,
+   "seed": 7009,
+   "parameters": 1106,
+   "training_rows": 1579140,
+   "validation_rows": 220860,
+   "epochs_run": 30,
+   "best_epoch": 26,
+   "best_val_mae_2.5m": 0.38232,
+   "val_mae_2m_at_best": 0.3953,
+   "train": {
+    "lr": 0.002,
+    "epochs": 30,
+    "batch": 2048,
+    "beta": 0.5,
+    "patience": 8
+   },
+   "seconds": 80.3,
+   "stage": "final",
+   "made": "2026-12-05 11:01:37"
+  },
+  "histories": "experiments/phase7/nn/histories/ (every run of the search and the final model)"
+ },
+ "per_fold": {
+  "2.0 m": [
+   {
+    "fold": 0,
+    "test_points": 3690,
+    "test_rows": 1328400,
+    "network": {
+     "mean": 0.3481,
+     "p95": 1.6341
+    },
+    "none": {
+     "mean": 5.7509,
+     "p95": 16.7938
+    },
+    "coarse": {
+     "mean": 0.5339,
+     "p95": 2.5543
+    },
+    "linear": {
+     "mean": 0.499,
+     "p95": 1.8133
+    },
+    "boosting": {
+     "mean": 0.3581,
+     "p95": 1.7696
+    },
+    "network_below_coarse_pct": 34.8
+   },
+   {
+    "fold": 1,
+    "test_points": 3886,
+    "test_rows": 1398960,
+    "network": {
+     "mean": 0.3695,
+     "p95": 1.7327
+    },
+    "none": {
+     "mean": 6.0781,
+     "p95": 17.5715
+    },
+    "coarse": {
+     "mean": 0.6088,
+     "p95": 2.83
+    },
+    "linear": {
+     "mean": 0.5233,
+     "p95": 1.9586
+    },
+    "boosting": {
+     "mean": 0.3835,
+     "p95": 1.8876
+    },
+    "network_below_coarse_pct": 39.3
+   },
+   {
+    "fold": 2,
+    "test_points": 4082,
+    "test_rows": 1469520,
+    "network": {
+     "mean": 0.3432,
+     "p95": 1.5607
+    },
+    "none": {
+     "mean": 5.2177,
+     "p95": 14.8229
+    },
+    "coarse": {
+     "mean": 0.5289,
+     "p95": 2.5051
+    },
+    "linear": {
+     "mean": 0.5002,
+     "p95": 1.7435
+    },
+    "boosting": {
+     "mean": 0.3495,
+     "p95": 1.7113
+    },
+    "network_below_coarse_pct": 35.1
+   },
+   {
+    "fold": 3,
+    "test_points": 4315,
+    "test_rows": 1553400,
+    "network": {
+     "mean": 0.3928,
+     "p95": 1.8058
+    },
+    "none": {
+     "mean": 5.2554,
+     "p95": 15.5113
+    },
+    "coarse": {
+     "mean": 0.6136,
+     "p95": 2.8355
+    },
+    "linear": {
+     "mean": 0.5436,
+     "p95": 1.9502
+    },
+    "boosting": {
+     "mean": 0.4026,
+     "p95": 1.9465
+    },
+    "network_below_coarse_pct": 36.0
+   },
+   {
+    "fold": 4,
+    "test_points": 4027,
+    "test_rows": 1449720,
+    "network": {
+     "mean": 0.386,
+     "p95": 1.8187
+    },
+    "none": {
+     "mean": 5.5777,
+     "p95": 15.765
+    },
+    "coarse": {
+     "mean": 0.6106,
+     "p95": 2.8632
+    },
+    "linear": {
+     "mean": 0.5367,
+     "p95": 1.9945
+    },
+    "boosting": {
+     "mean": 0.4001,
+     "p95": 1.9662
+    },
+    "network_below_coarse_pct": 36.8
+   },
+   {
+    "fold": "mean of the five folds",
+    "network": {
+     "mean": 0.3679,
+     "p95": 1.7104
+    },
+    "none": {
+     "mean": 5.576,
+     "p95": 16.0929
+    },
+    "coarse": {
+     "mean": 0.5792,
+     "p95": 2.7176
+    },
+    "linear": {
+     "mean": 0.5206,
+     "p95": 1.892
+    },
+    "boosting": {
+     "mean": 0.3788,
+     "p95": 1.8562
+    },
+    "network_below_coarse_pct": 36.4
+   }
+  ],
+  "2.5 m": [
+   {
+    "fold": 0,
+    "test_points": 3690,
+    "test_rows": 1328400,
+    "network": {
+     "mean": 0.3351,
+     "p95": 1.5652
+    },
+    "none": {
+     "mean": 5.7216,
+     "p95": 16.7441
+    },
+    "coarse": {
+     "mean": 0.5157,
+     "p95": 2.4652
+    },
+    "linear": {
+     "mean": 0.4821,
+     "p95": 1.7598
+    },
+    "boosting": {
+     "mean": 0.3446,
+     "p95": 1.6992
+    },
+    "network_below_coarse_pct": 35.0
+   },
+   {
+    "fold": 1,
+    "test_points": 3886,
+    "test_rows": 1398960,
+    "network": {
+     "mean": 0.3581,
+     "p95": 1.682
+    },
+    "none": {
+     "mean": 6.0486,
+     "p95": 17.5199
+    },
+    "coarse": {
+     "mean": 0.5916,
+     "p95": 2.7496
+    },
+    "linear": {
+     "mean": 0.5078,
+     "p95": 1.9133
+    },
+    "boosting": {
+     "mean": 0.3727,
+     "p95": 1.8464
+    },
+    "network_below_coarse_pct": 39.5
+   },
+   {
+    "fold": 2,
+    "test_points": 4082,
+    "test_rows": 1469520,
+    "network": {
+     "mean": 0.3304,
+     "p95": 1.5043
+    },
+    "none": {
+     "mean": 5.1894,
+     "p95": 14.7649
+    },
+    "coarse": {
+     "mean": 0.5118,
+     "p95": 2.423
+    },
+    "linear": {
+     "mean": 0.4829,
+     "p95": 1.6885
+    },
+    "boosting": {
+     "mean": 0.3368,
+     "p95": 1.6516
+    },
+    "network_below_coarse_pct": 35.4
+   },
+   {
+    "fold": 3,
+    "test_points": 4315,
+    "test_rows": 1553400,
+    "network": {
+     "mean": 0.379,
+     "p95": 1.7423
+    },
+    "none": {
+     "mean": 5.2243,
+     "p95": 15.4524
+    },
+    "coarse": {
+     "mean": 0.5945,
+     "p95": 2.7511
+    },
+    "linear": {
+     "mean": 0.5254,
+     "p95": 1.8943
+    },
+    "boosting": {
+     "mean": 0.3893,
+     "p95": 1.8816
+    },
+    "network_below_coarse_pct": 36.2
+   },
+   {
+    "fold": 4,
+    "test_points": 4027,
+    "test_rows": 1449720,
+    "network": {
+     "mean": 0.3738,
+     "p95": 1.7643
+    },
+    "none": {
+     "mean": 5.5469,
+     "p95": 15.7093
+    },
+    "coarse": {
+     "mean": 0.5926,
+     "p95": 2.7883
+    },
+    "linear": {
+     "mean": 0.52,
+     "p95": 1.9469
+    },
+    "boosting": {
+     "mean": 0.3881,
+     "p95": 1.91
+    },
+    "network_below_coarse_pct": 36.9
+   },
+   {
+    "fold": "mean of the five folds",
+    "network": {
+     "mean": 0.3553,
+     "p95": 1.6516
+    },
+    "none": {
+     "mean": 5.5462,
+     "p95": 16.0381
+    },
+    "coarse": {
+     "mean": 0.5612,
+     "p95": 2.6354
+    },
+    "linear": {
+     "mean": 0.5036,
+     "p95": 1.8406
+    },
+    "boosting": {
+     "mean": 0.3663,
+     "p95": 1.7978
+    },
+    "network_below_coarse_pct": 36.6
+   }
+  ]
+ },
+ "per_fold_detail": [
+  {
+   "fold": 0,
+   "heights": {
+    "2.0 m": {
+     "network": {
+      "mean": 0.3481,
+      "p95": 1.6341,
+      "median": 0.0638,
+      "bias": -0.1165
+     },
+     "none": {
+      "mean": 5.7509,
+      "p95": 16.7938,
+      "median": 4.0607,
+      "bias": -5.4166
+     },
+     "coarse": {
+      "mean": 0.5339,
+      "p95": 2.5543,
+      "median": 0.0974,
+      "bias": -0.4972
+     },
+     "linear": {
+      "mean": 0.499,
+      "p95": 1.8133,
+      "median": 0.2648,
+      "bias": -0.0036
+     },
+     "boosting": {
+      "mean": 0.3581,
+      "p95": 1.7696,
+      "median": 0.0472,
+      "bias": -0.152
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.3351,
+      "p95": 1.5652,
+      "median": 0.0614,
+      "bias": -0.1081
+     },
+     "none": {
+      "mean": 5.7216,
+      "p95": 16.7441,
+      "median": 4.0308,
+      "bias": -5.3848
+     },
+     "coarse": {
+      "mean": 0.5157,
+      "p95": 2.4652,
+      "median": 0.095,
+      "bias": -0.4779
+     },
+     "linear": {
+      "mean": 0.4821,
+      "p95": 1.7598,
+      "median": 0.2526,
+      "bias": -0.0014
+     },
+     "boosting": {
+      "mean": 0.3446,
+      "p95": 1.6992,
+      "median": 0.0456,
+      "bias": -0.1426
+     }
+    }
+   }
+  },
+  {
+   "fold": 1,
+   "heights": {
+    "2.0 m": {
+     "network": {
+      "mean": 0.3695,
+      "p95": 1.7327,
+      "median": 0.0819,
+      "bias": -0.1003
+     },
+     "none": {
+      "mean": 6.0781,
+      "p95": 17.5715,
+      "median": 4.2871,
+      "bias": -5.6097
+     },
+     "coarse": {
+      "mean": 0.6088,
+      "p95": 2.83,
+      "median": 0.1446,
+      "bias": -0.5658
+     },
+     "linear": {
+      "mean": 0.5233,
+      "p95": 1.9586,
+      "median": 0.2789,
+      "bias": -0.0111
+     },
+     "boosting": {
+      "mean": 0.3835,
+      "p95": 1.8876,
+      "median": 0.0656,
+      "bias": -0.1363
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.3581,
+      "p95": 1.682,
+      "median": 0.0789,
+      "bias": -0.0955
+     },
+     "none": {
+      "mean": 6.0486,
+      "p95": 17.5199,
+      "median": 4.2539,
+      "bias": -5.5766
+     },
+     "coarse": {
+      "mean": 0.5916,
+      "p95": 2.7496,
+      "median": 0.1414,
+      "bias": -0.5473
+     },
+     "linear": {
+      "mean": 0.5078,
+      "p95": 1.9133,
+      "median": 0.2671,
+      "bias": -0.0119
+     },
+     "boosting": {
+      "mean": 0.3727,
+      "p95": 1.8464,
+      "median": 0.0635,
+      "bias": -0.1319
+     }
+    }
+   }
+  },
+  {
+   "fold": 2,
+   "heights": {
+    "2.0 m": {
+     "network": {
+      "mean": 0.3432,
+      "p95": 1.5607,
+      "median": 0.0716,
+      "bias": -0.0995
+     },
+     "none": {
+      "mean": 5.2177,
+      "p95": 14.8229,
+      "median": 3.7871,
+      "bias": -4.9668
+     },
+     "coarse": {
+      "mean": 0.5289,
+      "p95": 2.5051,
+      "median": 0.0997,
+      "bias": -0.4922
+     },
+     "linear": {
+      "mean": 0.5002,
+      "p95": 1.7435,
+      "median": 0.2809,
+      "bias": 0.0351
+     },
+     "boosting": {
+      "mean": 0.3495,
+      "p95": 1.7113,
+      "median": 0.0494,
+      "bias": -0.1412
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.3304,
+      "p95": 1.5043,
+      "median": 0.0675,
+      "bias": -0.0933
+     },
+     "none": {
+      "mean": 5.1894,
+      "p95": 14.7649,
+      "median": 3.7574,
+      "bias": -4.9363
+     },
+     "coarse": {
+      "mean": 0.5118,
+      "p95": 2.423,
+      "median": 0.0974,
+      "bias": -0.4743
+     },
+     "linear": {
+      "mean": 0.4829,
+      "p95": 1.6885,
+      "median": 0.2677,
+      "bias": 0.0344
+     },
+     "boosting": {
+      "mean": 0.3368,
+      "p95": 1.6516,
+      "median": 0.0472,
+      "bias": -0.1337
+     }
+    }
+   }
+  },
+  {
+   "fold": 3,
+   "heights": {
+    "2.0 m": {
+     "network": {
+      "mean": 0.3928,
+      "p95": 1.8058,
+      "median": 0.0862,
+      "bias": -0.1397
+     },
+     "none": {
+      "mean": 5.2554,
+      "p95": 15.5113,
+      "median": 3.7749,
+      "bias": -4.9905
+     },
+     "coarse": {
+      "mean": 0.6136,
+      "p95": 2.8355,
+      "median": 0.135,
+      "bias": -0.58
+     },
+     "linear": {
+      "mean": 0.5436,
+      "p95": 1.9502,
+      "median": 0.2959,
+      "bias": -0.021
+     },
+     "boosting": {
+      "mean": 0.4026,
+      "p95": 1.9465,
+      "median": 0.0656,
+      "bias": -0.1817
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.379,
+      "p95": 1.7423,
+      "median": 0.082,
+      "bias": -0.1329
+     },
+     "none": {
+      "mean": 5.2243,
+      "p95": 15.4524,
+      "median": 3.7434,
+      "bias": -4.9567
+     },
+     "coarse": {
+      "mean": 0.5945,
+      "p95": 2.7511,
+      "median": 0.1315,
+      "bias": -0.56
+     },
+     "linear": {
+      "mean": 0.5254,
+      "p95": 1.8943,
+      "median": 0.2821,
+      "bias": -0.0208
+     },
+     "boosting": {
+      "mean": 0.3893,
+      "p95": 1.8816,
+      "median": 0.0624,
+      "bias": -0.1738
+     }
+    }
+   }
+  },
+  {
+   "fold": 4,
+   "heights": {
+    "2.0 m": {
+     "network": {
+      "mean": 0.386,
+      "p95": 1.8187,
+      "median": 0.0754,
+      "bias": -0.1214
+     },
+     "none": {
+      "mean": 5.5777,
+      "p95": 15.765,
+      "median": 4.1762,
+      "bias": -5.2455
+     },
+     "coarse": {
+      "mean": 0.6106,
+      "p95": 2.8632,
+      "median": 0.129,
+      "bias": -0.565
+     },
+     "linear": {
+      "mean": 0.5367,
+      "p95": 1.9945,
+      "median": 0.2853,
+      "bias": -0.0032
+     },
+     "boosting": {
+      "mean": 0.4001,
+      "p95": 1.9662,
+      "median": 0.0629,
+      "bias": -0.1577
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.3738,
+      "p95": 1.7643,
+      "median": 0.0726,
+      "bias": -0.1153
+     },
+     "none": {
+      "mean": 5.5469,
+      "p95": 15.7093,
+      "median": 4.1453,
+      "bias": -5.2117
+     },
+     "coarse": {
+      "mean": 0.5926,
+      "p95": 2.7883,
+      "median": 0.126,
+      "bias": -0.5457
+     },
+     "linear": {
+      "mean": 0.52,
+      "p95": 1.9469,
+      "median": 0.2723,
+      "bias": -0.0038
+     },
+     "boosting": {
+      "mean": 0.3881,
+      "p95": 1.91,
+      "median": 0.0605,
+      "bias": -0.1518
+     }
+    }
+   }
+  }
+ ],
+ "where_it_helps_and_where_not": {
+  "test_folds_pooled_2.5m": [
+   {
+    "where": "maker_distance: maker within 2 cells (1.6 km)",
+    "rows": 1615710,
+    "network": 0.8888,
+    "none": 8.6978,
+    "coarse": 1.5212,
+    "linear": 1.0358,
+    "boosting": 0.9466,
+    "network_minus_coarse": -0.6324,
+    "network_helps": true
+   },
+   {
+    "where": "maker_distance: maker 2 to 8 cells (1.6 to 6.4 km)",
+    "rows": 1306510,
+    "network": 0.2835,
+    "none": 7.4623,
+    "coarse": 0.5151,
+    "linear": 0.4088,
+    "boosting": 0.2866,
+    "network_minus_coarse": -0.2316,
+    "network_helps": true
+   },
+   {
+    "where": "maker_distance: maker 8 to 32 cells (6.4 to 25.6 km)",
+    "rows": 1912448,
+    "network": 0.1792,
+    "none": 5.363,
+    "coarse": 0.2443,
+    "linear": 0.3369,
+    "boosting": 0.1775,
+    "network_minus_coarse": -0.0651,
+    "network_helps": true
+   },
+   {
+    "where": "maker_distance: maker beyond 32 cells (25.6 km)",
+    "rows": 2365332,
+    "network": 0.1746,
+    "none": 2.4462,
+    "coarse": 0.1899,
+    "linear": 0.3291,
+    "boosting": 0.1683,
+    "network_minus_coarse": -0.0153,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: on a coarse top (ring angle <= -3 deg)",
+    "rows": 201016,
+    "network": 0.7395,
+    "none": 4.5639,
+    "coarse": 1.1184,
+    "linear": 1.0143,
+    "boosting": 0.7875,
+    "network_minus_coarse": -0.3789,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: ring angle -3 to -1 deg",
+    "rows": 1147296,
+    "network": 0.4496,
+    "none": 4.7838,
+    "coarse": 0.6269,
+    "linear": 0.606,
+    "boosting": 0.4872,
+    "network_minus_coarse": -0.1773,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: ring angle -1 to 1 deg",
+    "rows": 4534024,
+    "network": 0.3014,
+    "none": 5.0372,
+    "coarse": 0.4394,
+    "linear": 0.4384,
+    "boosting": 0.3039,
+    "network_minus_coarse": -0.138,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: ring angle 1 to 3 deg",
+    "rows": 1134696,
+    "network": 0.3732,
+    "none": 7.4266,
+    "coarse": 0.7319,
+    "linear": 0.522,
+    "boosting": 0.383,
+    "network_minus_coarse": -0.3587,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: in a coarse hollow (ring angle > 3 deg)",
+    "rows": 182968,
+    "network": 0.587,
+    "none": 11.8791,
+    "coarse": 1.5341,
+    "linear": 0.8269,
+    "boosting": 0.6101,
+    "network_minus_coarse": -0.9471,
+    "network_helps": true
+   }
+  ],
+  "held_out_random_500_2.5m": [
+   {
+    "where": "maker_distance: maker within 2 cells (1.6 km)",
+    "rows": 39860,
+    "network": 0.9901,
+    "none": 8.6626,
+    "coarse": 1.598,
+    "linear": 1.1312,
+    "boosting": 1.0597,
+    "network_minus_coarse": -0.6079,
+    "network_helps": true
+   },
+   {
+    "where": "maker_distance: maker 2 to 8 cells (1.6 to 6.4 km)",
+    "rows": 34238,
+    "network": 0.2504,
+    "none": 6.9785,
+    "coarse": 0.4501,
+    "linear": 0.3872,
+    "boosting": 0.2512,
+    "network_minus_coarse": -0.1997,
+    "network_helps": true
+   },
+   {
+    "where": "maker_distance: maker 8 to 32 cells (6.4 to 25.6 km)",
+    "rows": 47130,
+    "network": 0.1888,
+    "none": 5.0519,
+    "coarse": 0.2583,
+    "linear": 0.3422,
+    "boosting": 0.1901,
+    "network_minus_coarse": -0.0695,
+    "network_helps": true
+   },
+   {
+    "where": "maker_distance: maker beyond 32 cells (25.6 km)",
+    "rows": 58772,
+    "network": 0.1437,
+    "none": 2.5799,
+    "coarse": 0.1621,
+    "linear": 0.2956,
+    "boosting": 0.1391,
+    "network_minus_coarse": -0.0184,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: on a coarse top (ring angle <= -3 deg)",
+    "rows": 2640,
+    "network": 0.8816,
+    "none": 6.489,
+    "coarse": 1.5756,
+    "linear": 1.3106,
+    "boosting": 0.8929,
+    "network_minus_coarse": -0.694,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: ring angle -3 to -1 deg",
+    "rows": 26808,
+    "network": 0.5047,
+    "none": 4.441,
+    "coarse": 0.6895,
+    "linear": 0.6697,
+    "boosting": 0.5354,
+    "network_minus_coarse": -0.1848,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: ring angle -1 to 1 deg",
+    "rows": 120960,
+    "network": 0.3057,
+    "none": 4.8902,
+    "coarse": 0.4342,
+    "linear": 0.441,
+    "boosting": 0.3138,
+    "network_minus_coarse": -0.1285,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: ring angle 1 to 3 deg",
+    "rows": 25632,
+    "network": 0.3132,
+    "none": 7.7034,
+    "coarse": 0.6314,
+    "linear": 0.4599,
+    "boosting": 0.3315,
+    "network_minus_coarse": -0.3182,
+    "network_helps": true
+   },
+   {
+    "where": "ring_angle: in a coarse hollow (ring angle > 3 deg)",
+    "rows": 3960,
+    "network": 1.1436,
+    "none": 12.3202,
+    "coarse": 2.3895,
+    "linear": 1.3389,
+    "boosting": 1.216,
+    "network_minus_coarse": -1.2459,
+    "network_helps": true
+   }
+  ],
+  "note": "mean absolute skyline error in degrees per method, in fixed bins of two inputs (the distance of the coarse skyline's maker; the ring angle, below 0 on a coarse top). network_helps says whether the network is below the coarse terrain in that bin. The bins were fixed in the code before any result"
+ },
+ "where_it_does_not_help": {
+  "named_places_where_the_network_is_not_better_than_the_coarse_terrain_2.5m": [
+   {
+    "id": "haworth",
+    "network_deg": 0.425,
+    "coarse_deg": 0.406
+   },
+   {
+    "id": "connecting_ridge",
+    "network_deg": 0.746,
+    "coarse_deg": 0.566
+   },
+   {
+    "id": "nobile_rim_1",
+    "network_deg": 1.714,
+    "coarse_deg": 0.867
+   },
+   {
+    "id": "nobile_rim_2",
+    "network_deg": 0.596,
+    "coarse_deg": 0.392
+   },
+   {
+    "id": "lunarhaul_base",
+    "network_deg": 0.48,
+    "coarse_deg": 0.365
+   }
+  ],
+  "named_places_both_up_share_pct": [
+   {
+    "id": "mons_mouton",
+    "exact": 37.11,
+    "network": 36.14,
+    "coarse": 37.7,
+    "network_error_points": 0.97,
+    "coarse_error_points": 0.59
+   },
+   {
+    "id": "haworth",
+    "exact": 27.24,
+    "network": 27.44,
+    "coarse": 27.52,
+    "network_error_points": 0.2,
+    "coarse_error_points": 0.28
+   },
+   {
+    "id": "connecting_ridge",
+    "exact": 33.64,
+    "network": 28.85,
+    "coarse": 29.96,
+    "network_error_points": 4.79,
+    "coarse_error_points": 3.68
+   },
+   {
+    "id": "nobile_rim_1",
+    "exact": 46.2,
+    "network": 24.95,
+    "coarse": 40.42,
+    "network_error_points": 21.25,
+    "coarse_error_points": 5.78
+   },
+   {
+    "id": "nobile_rim_2",
+    "exact": 7.42,
+    "network": 5.98,
+    "coarse": 8.62,
+    "network_error_points": 1.44,
+    "coarse_error_points": 1.2
+   },
+   {
+    "id": "lunarhaul_base",
+    "exact": 49.36,
+    "network": 45.3,
+    "coarse": 50.61,
+    "network_error_points": 4.06,
+    "coarse_error_points": 1.25
+   },
+   {
+    "id": "im1_odysseus",
+    "exact": 39.34,
+    "network": 40.93,
+    "coarse": 42.49,
+    "network_error_points": 1.59,
+    "coarse_error_points": 3.15
+   }
+  ],
+  "bins_where_the_network_is_not_below_the_coarse_terrain": [],
+  "bins_where_the_gain_over_the_coarse_terrain_is_under_10_pct": [
+   {
+    "set": "test_folds_pooled_2.5m",
+    "where": "maker_distance: maker beyond 32 cells (25.6 km)",
+    "network_deg": 0.1746,
+    "coarse_deg": 0.1899
+   }
+  ],
+  "against_boosting": "the network is below gradient boosting on the same inputs by 3.0 % (mean of the five folds, 2.5 m): the gain over the coarse terrain comes mostly from the inputs; a boosted model of 513,109 bytes per height does almost as well as the network of 5,863 bytes",
+  "hours_of_light_bar": "H25's bar is also met by the coarse terrain alone (see hypotheses.H25.coarse_terrain_for_comparison): at random points both bodies are up together in few hours (exact mean 5.67 % of hours), so a 5-point bar is easy there; the Sun-alone and Earth-alone errors are larger (hours_of_light)"
+ },
+ "held_out": {
+  "scored_once_at": "2026-12-05 11:05:43",
+  "random_500": {
+   "2.0 m": {
+    "network": {
+     "mean": 0.3757,
+     "p95": 1.8132,
+     "median": 0.0751,
+     "bias": -0.1181
+    },
+    "none": {
+     "mean": 5.4391,
+     "p95": 16.1352,
+     "median": 3.8571,
+     "bias": -5.1369
+    },
+    "coarse": {
+     "mean": 0.5763,
+     "p95": 2.7189,
+     "median": 0.118,
+     "bias": -0.5394
+    },
+    "linear": {
+     "mean": 0.5278,
+     "p95": 1.9498,
+     "median": 0.2831,
+     "bias": 0.0098
+    },
+    "boosting": {
+     "mean": 0.3887,
+     "p95": 1.987,
+     "median": 0.0579,
+     "bias": -0.1535
+    }
+   },
+   "2.5 m": {
+    "network": {
+     "mean": 0.3633,
+     "p95": 1.7597,
+     "median": 0.0717,
+     "bias": -0.1123
+    },
+    "none": {
+     "mean": 5.4108,
+     "p95": 16.0763,
+     "median": 3.825,
+     "bias": -5.1055
+    },
+    "coarse": {
+     "mean": 0.5601,
+     "p95": 2.6407,
+     "median": 0.1158,
+     "bias": -0.5216
+    },
+    "linear": {
+     "mean": 0.5102,
+     "p95": 1.9035,
+     "median": 0.2692,
+     "bias": 0.0085
+    },
+    "boosting": {
+     "mean": 0.3776,
+     "p95": 1.9335,
+     "median": 0.0556,
+     "bias": -0.1474
+    }
+   }
+  },
+  "named_pooled_rows": {
+   "2.0 m": {
+    "network": {
+     "mean": 0.7366,
+     "p95": 2.2334,
+     "median": 0.4331,
+     "bias": 0.3133
+    },
+    "none": {
+     "mean": 2.2438,
+     "p95": 7.1154,
+     "median": 1.4753,
+     "bias": -0.5375
+    },
+    "coarse": {
+     "mean": 0.7,
+     "p95": 2.7682,
+     "median": 0.3706,
+     "bias": -0.2686
+    },
+    "linear": {
+     "mean": 1.0031,
+     "p95": 3.3313,
+     "median": 0.56,
+     "bias": 0.4804
+    },
+    "boosting": {
+     "mean": 0.906,
+     "p95": 3.4039,
+     "median": 0.4167,
+     "bias": 0.451
+    }
+   },
+   "2.5 m": {
+    "network": {
+     "mean": 0.7116,
+     "p95": 2.174,
+     "median": 0.4005,
+     "bias": 0.3282
+    },
+    "none": {
+     "mean": 2.2632,
+     "p95": 7.0838,
+     "median": 1.5356,
+     "bias": -0.4536
+    },
+    "coarse": {
+     "mean": 0.6643,
+     "p95": 2.7564,
+     "median": 0.328,
+     "bias": -0.2105
+    },
+    "linear": {
+     "mean": 0.975,
+     "p95": 3.3386,
+     "median": 0.5219,
+     "bias": 0.4874
+    },
+    "boosting": {
+     "mean": 0.8556,
+     "p95": 3.3794,
+     "median": 0.369,
+     "bias": 0.4496
+    }
+   }
+  },
+  "named_places": [
+   {
+    "id": "mons_mouton",
+    "name": "IM-2 landing position",
+    "also": [
+     "im2_athena"
+    ],
+    "lat": -84.7906,
+    "lon": 29.1957,
+    "inside_trained_latitudes": true,
+    "ring_angle_deg": -1.07,
+    "ground_m_80m": 5321.5,
+    "ground_m_coarse": 5320.0,
+    "2.0 m": {
+     "network": {
+      "mean": 0.184,
+      "p95": 0.533,
+      "bias": 0.04
+     },
+     "none": {
+      "mean": 1.548,
+      "p95": 3.726,
+      "bias": -1.167
+     },
+     "coarse": {
+      "mean": 0.326,
+      "p95": 1.708,
+      "bias": -0.325
+     },
+     "linear": {
+      "mean": 0.425,
+      "p95": 0.733,
+      "bias": 0.306
+     },
+     "boosting": {
+      "mean": 0.166,
+      "p95": 0.602,
+      "bias": -0.035
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.178,
+      "p95": 0.526,
+      "bias": 0.02
+     },
+     "none": {
+      "mean": 1.535,
+      "p95": 3.725,
+      "bias": -1.148
+     },
+     "coarse": {
+      "mean": 0.318,
+      "p95": 1.663,
+      "bias": -0.318
+     },
+     "linear": {
+      "mean": 0.405,
+      "p95": 0.735,
+      "bias": 0.282
+     },
+     "boosting": {
+      "mean": 0.177,
+      "p95": 0.703,
+      "bias": -0.05
+     }
+    }
+   },
+   {
+    "id": "haworth",
+    "name": "Haworth",
+    "also": [],
+    "lat": -86.80555,
+    "lon": 338.23425,
+    "inside_trained_latitudes": true,
+    "ring_angle_deg": -2.18,
+    "ground_m_80m": 1810.7,
+    "ground_m_coarse": 1795.5,
+    "2.0 m": {
+     "network": {
+      "mean": 0.486,
+      "p95": 1.71,
+      "bias": 0.067
+     },
+     "none": {
+      "mean": 1.35,
+      "p95": 3.431,
+      "bias": -0.378
+     },
+     "coarse": {
+      "mean": 0.451,
+      "p95": 1.556,
+      "bias": -0.052
+     },
+     "linear": {
+      "mean": 0.83,
+      "p95": 2.58,
+      "bias": 0.494
+     },
+     "boosting": {
+      "mean": 0.557,
+      "p95": 1.888,
+      "bias": 0.171
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.425,
+      "p95": 1.621,
+      "bias": 0.127
+     },
+     "none": {
+      "mean": 1.349,
+      "p95": 3.431,
+      "bias": -0.276
+     },
+     "coarse": {
+      "mean": 0.406,
+      "p95": 1.439,
+      "bias": 0.027
+     },
+     "linear": {
+      "mean": 0.809,
+      "p95": 2.591,
+      "bias": 0.536
+     },
+     "boosting": {
+      "mean": 0.51,
+      "p95": 1.917,
+      "bias": 0.242
+     }
+    }
+   },
+   {
+    "id": "connecting_ridge",
+    "name": "Connecting Ridge",
+    "also": [],
+    "lat": -89.466667,
+    "lon": 223.333333,
+    "inside_trained_latitudes": true,
+    "ring_angle_deg": -3.82,
+    "ground_m_80m": 1944.4,
+    "ground_m_coarse": 1905.5,
+    "2.0 m": {
+     "network": {
+      "mean": 0.759,
+      "p95": 1.998,
+      "bias": 0.74
+     },
+     "none": {
+      "mean": 1.254,
+      "p95": 2.6,
+      "bias": 0.794
+     },
+     "coarse": {
+      "mean": 0.581,
+      "p95": 1.901,
+      "bias": 0.269
+     },
+     "linear": {
+      "mean": 1.183,
+      "p95": 3.104,
+      "bias": 1.129
+     },
+     "boosting": {
+      "mean": 1.258,
+      "p95": 3.33,
+      "bias": 1.257
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.746,
+      "p95": 1.996,
+      "bias": 0.725
+     },
+     "none": {
+      "mean": 1.247,
+      "p95": 2.617,
+      "bias": 0.877
+     },
+     "coarse": {
+      "mean": 0.566,
+      "p95": 1.881,
+      "bias": 0.311
+     },
+     "linear": {
+      "mean": 1.18,
+      "p95": 3.05,
+      "bias": 1.102
+     },
+     "boosting": {
+      "mean": 1.175,
+      "p95": 3.34,
+      "bias": 1.174
+     }
+    }
+   },
+   {
+    "id": "nobile_rim_1",
+    "name": "Nobile Rim 1",
+    "also": [],
+    "lat": -85.54419,
+    "lon": 37.6266,
+    "inside_trained_latitudes": true,
+    "ring_angle_deg": -4.31,
+    "ground_m_80m": 6119.0,
+    "ground_m_coarse": 6062.2,
+    "2.0 m": {
+     "network": {
+      "mean": 1.751,
+      "p95": 4.019,
+      "bias": 1.712
+     },
+     "none": {
+      "mean": 2.796,
+      "p95": 5.067,
+      "bias": 1.787
+     },
+     "coarse": {
+      "mean": 0.86,
+      "p95": 2.827,
+      "bias": 0.677
+     },
+     "linear": {
+      "mean": 2.276,
+      "p95": 5.749,
+      "bias": 2.252
+     },
+     "boosting": {
+      "mean": 2.246,
+      "p95": 5.675,
+      "bias": 2.238
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 1.714,
+      "p95": 4.155,
+      "bias": 1.667
+     },
+     "none": {
+      "mean": 2.889,
+      "p95": 5.19,
+      "bias": 1.909
+     },
+     "coarse": {
+      "mean": 0.867,
+      "p95": 2.862,
+      "bias": 0.743
+     },
+     "linear": {
+      "mean": 2.226,
+      "p95": 5.809,
+      "bias": 2.204
+     },
+     "boosting": {
+      "mean": 2.098,
+      "p95": 5.588,
+      "bias": 2.091
+     }
+    }
+   },
+   {
+    "id": "nobile_rim_2",
+    "name": "Nobile Rim 2",
+    "also": [],
+    "lat": -84.20156,
+    "lon": 60.69989,
+    "inside_trained_latitudes": true,
+    "ring_angle_deg": -1.66,
+    "ground_m_80m": 1122.0,
+    "ground_m_coarse": 1100.2,
+    "2.0 m": {
+     "network": {
+      "mean": 0.592,
+      "p95": 1.703,
+      "bias": 0.462
+     },
+     "none": {
+      "mean": 2.256,
+      "p95": 6.833,
+      "bias": -1.738
+     },
+     "coarse": {
+      "mean": 0.412,
+      "p95": 1.561,
+      "bias": -0.181
+     },
+     "linear": {
+      "mean": 0.836,
+      "p95": 3.34,
+      "bias": 0.531
+     },
+     "boosting": {
+      "mean": 0.776,
+      "p95": 3.3,
+      "bias": 0.595
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.596,
+      "p95": 1.76,
+      "bias": 0.467
+     },
+     "none": {
+      "mean": 2.214,
+      "p95": 6.817,
+      "bias": -1.677
+     },
+     "coarse": {
+      "mean": 0.392,
+      "p95": 1.559,
+      "bias": -0.138
+     },
+     "linear": {
+      "mean": 0.844,
+      "p95": 3.388,
+      "bias": 0.526
+     },
+     "boosting": {
+      "mean": 0.804,
+      "p95": 3.391,
+      "bias": 0.63
+     }
+    }
+   },
+   {
+    "id": "lunarhaul_base",
+    "name": "LunarHaul base (BASE of our terrain tile)",
+    "also": [],
+    "lat": -89.439,
+    "lon": 222.761,
+    "inside_trained_latitudes": true,
+    "ring_angle_deg": -4.68,
+    "ground_m_80m": 1957.2,
+    "ground_m_coarse": 1934.1,
+    "2.0 m": {
+     "network": {
+      "mean": 0.534,
+      "p95": 1.226,
+      "bias": 0.002
+     },
+     "none": {
+      "mean": 1.684,
+      "p95": 2.618,
+      "bias": 1.684
+     },
+     "coarse": {
+      "mean": 0.513,
+      "p95": 1.271,
+      "bias": -0.511
+     },
+     "linear": {
+      "mean": 0.525,
+      "p95": 1.437,
+      "bias": -0.466
+     },
+     "boosting": {
+      "mean": 0.468,
+      "p95": 1.134,
+      "bias": -0.23
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.48,
+      "p95": 1.203,
+      "bias": 0.114
+     },
+     "none": {
+      "mean": 1.834,
+      "p95": 2.856,
+      "bias": 1.834
+     },
+     "coarse": {
+      "mean": 0.365,
+      "p95": 1.063,
+      "bias": -0.363
+     },
+     "linear": {
+      "mean": 0.423,
+      "p95": 1.232,
+      "bias": -0.359
+     },
+     "boosting": {
+      "mean": 0.379,
+      "p95": 1.014,
+      "bias": -0.123
+     }
+    }
+   },
+   {
+    "id": "im1_odysseus",
+    "name": "IM-1 Odysseus",
+    "also": [],
+    "lat": -80.13,
+    "lon": 1.44,
+    "inside_trained_latitudes": false,
+    "ring_angle_deg": 0.86,
+    "ground_m_80m": 2591.9,
+    "ground_m_coarse": 2608.6,
+    "2.0 m": {
+     "network": {
+      "mean": 0.85,
+      "p95": 1.91,
+      "bias": -0.831
+     },
+     "none": {
+      "mean": 4.82,
+      "p95": 10.862,
+      "bias": -4.743
+     },
+     "coarse": {
+      "mean": 1.756,
+      "p95": 3.741,
+      "bias": -1.756
+     },
+     "linear": {
+      "mean": 0.945,
+      "p95": 2.274,
+      "bias": -0.884
+     },
+     "boosting": {
+      "mean": 0.871,
+      "p95": 2.229,
+      "bias": -0.839
+     }
+    },
+    "2.5 m": {
+     "network": {
+      "mean": 0.842,
+      "p95": 1.918,
+      "bias": -0.822
+     },
+     "none": {
+      "mean": 4.775,
+      "p95": 10.78,
+      "bias": -4.695
+     },
+     "coarse": {
+      "mean": 1.736,
+      "p95": 3.763,
+      "bias": -1.736
+     },
+     "linear": {
+      "mean": 0.937,
+      "p95": 2.297,
+      "bias": -0.878
+     },
+     "boosting": {
+      "mean": 0.846,
+      "p95": 2.313,
+      "bias": -0.817
+     }
+    }
+   }
+  ],
+  "advantage_on_held_out_seed": {
+   "network_deg": 0.3633,
+   "coarse_deg": 0.5601,
+   "network_below_coarse_pct": 35.1
+  }
+ },
+ "hours_of_light": {
+  "start_utc": "2026-11-14 00:00",
+  "hours": 8505,
+  "months": 12,
+  "synodic_month_h": 708.734132472,
+  "rule": "a body is up when its centre is above the skyline at its bearing; the skyline is linear between the 360 bearings; Sun and Earth from SPICE (naif0012, pck00011, de440s, moon_pa_de440_200625, moon_de440_250416; spkcpo, MOON_ME, LT+S, observer at the point 2.5 m above the 80 m ground), hourly: the rule of E67's `when` series (sun_centre_2.5m, earth_centre_2.5m, both)",
+  "ephemeris_short_cut": {
+   "what": "at the 500 random points the body's position is taken from the Moon's centre (spkpos, LT+S) minus the point's position, as tools/site_atlas/checks.py does; at the named places it is the call from the point itself (spkcpo), as E67",
+   "largest_direction_difference_deg_at_named_places_all_hours": 2.6876924565181398e-05
+  },
+  "methods": [
+   "exact",
+   "network",
+   "none",
+   "coarse",
+   "linear",
+   "boosting"
+  ],
+  "sets": {
+   "held": {
+    "points": 500,
+    "heights": {
+     "2.0 m": {
+      "exact_share_pct_mean": {
+       "sun": 21.39,
+       "earth": 23.14,
+       "both": 5.61
+      },
+      "network": {
+       "sun": {
+        "mean_abs_points": 1.307,
+        "median": 0.376,
+        "p90": 3.537,
+        "max": 26.326,
+        "bias": 0.301,
+        "within_5_points_share": 0.936,
+        "within_5_points_n": 468
+       },
+       "earth": {
+        "mean_abs_points": 1.222,
+        "median": 0.094,
+        "p90": 2.949,
+        "max": 36.061,
+        "bias": 0.332,
+        "within_5_points_share": 0.924,
+        "within_5_points_n": 462
+       },
+       "both": {
+        "mean_abs_points": 0.595,
+        "median": 0.059,
+        "p90": 1.813,
+        "max": 12.451,
+        "bias": 0.132,
+        "within_5_points_share": 0.982,
+        "within_5_points_n": 491
+       }
+      },
+      "none": {
+       "sun": {
+        "mean_abs_points": 28.819,
+        "median": 28.895,
+        "p90": 50.068,
+        "max": 51.746,
+        "bias": 28.774,
+        "within_5_points_share": 0.038,
+        "within_5_points_n": 19
+       },
+       "earth": {
+        "mean_abs_points": 25.553,
+        "median": 22.44,
+        "p90": 53.176,
+        "max": 83.998,
+        "bias": 24.444,
+        "within_5_points_share": 0.1,
+        "within_5_points_n": 50
+       },
+       "both": {
+        "mean_abs_points": 18.365,
+        "median": 17.425,
+        "p90": 31.043,
+        "max": 42.845,
+        "bias": 18.343,
+        "within_5_points_share": 0.07,
+        "within_5_points_n": 35
+       }
+      },
+      "coarse": {
+       "sun": {
+        "mean_abs_points": 2.081,
+        "median": 0.77,
+        "p90": 5.457,
+        "max": 43.198,
+        "bias": 1.921,
+        "within_5_points_share": 0.894,
+        "within_5_points_n": 447
+       },
+       "earth": {
+        "mean_abs_points": 1.837,
+        "median": 0.2,
+        "p90": 5.945,
+        "max": 40.905,
+        "bias": 1.664,
+        "within_5_points_share": 0.892,
+        "within_5_points_n": 446
+       },
+       "both": {
+        "mean_abs_points": 0.929,
+        "median": 0.165,
+        "p90": 2.588,
+        "max": 15.391,
+        "bias": 0.837,
+        "within_5_points_share": 0.96,
+        "within_5_points_n": 480
+       }
+      },
+      "linear": {
+       "sun": {
+        "mean_abs_points": 1.996,
+        "median": 1.24,
+        "p90": 4.169,
+        "max": 35.344,
+        "bias": -0.636,
+        "within_5_points_share": 0.922,
+        "within_5_points_n": 461
+       },
+       "earth": {
+        "mean_abs_points": 1.931,
+        "median": 0.847,
+        "p90": 4.748,
+        "max": 36.296,
+        "bias": -0.495,
+        "within_5_points_share": 0.902,
+        "within_5_points_n": 451
+       },
+       "both": {
+        "mean_abs_points": 0.889,
+        "median": 0.317,
+        "p90": 2.106,
+        "max": 12.522,
+        "bias": -0.275,
+        "within_5_points_share": 0.972,
+        "within_5_points_n": 486
+       }
+      },
+      "boosting": {
+       "sun": {
+        "mean_abs_points": 1.335,
+        "median": 0.3,
+        "p90": 3.651,
+        "max": 28.924,
+        "bias": 0.463,
+        "within_5_points_share": 0.934,
+        "within_5_points_n": 467
+       },
+       "earth": {
+        "mean_abs_points": 1.218,
+        "median": 0.059,
+        "p90": 3.105,
+        "max": 36.155,
+        "bias": 0.401,
+        "within_5_points_share": 0.936,
+        "within_5_points_n": 468
+       },
+       "both": {
+        "mean_abs_points": 0.625,
+        "median": 0.041,
+        "p90": 1.835,
+        "max": 13.11,
+        "bias": 0.182,
+        "within_5_points_share": 0.974,
+        "within_5_points_n": 487
+       }
+      }
+     },
+     "2.5 m": {
+      "exact_share_pct_mean": {
+       "sun": 21.52,
+       "earth": 23.24,
+       "both": 5.67
+      },
+      "network": {
+       "sun": {
+        "mean_abs_points": 1.276,
+        "median": 0.353,
+        "p90": 3.296,
+        "max": 26.808,
+        "bias": 0.285,
+        "within_5_points_share": 0.934,
+        "within_5_points_n": 467
+       },
+       "earth": {
+        "mean_abs_points": 1.184,
+        "median": 0.1,
+        "p90": 2.954,
+        "max": 36.085,
+        "bias": 0.335,
+        "within_5_points_share": 0.932,
+        "within_5_points_n": 466
+       },
+       "both": {
+        "mean_abs_points": 0.58,
+        "median": 0.047,
+        "p90": 1.739,
+        "max": 12.64,
+        "bias": 0.125,
+        "within_5_points_share": 0.982,
+        "within_5_points_n": 491
+       }
+      },
+      "none": {
+       "sun": {
+        "mean_abs_points": 28.706,
+        "median": 28.648,
+        "p90": 50.068,
+        "max": 51.746,
+        "bias": 28.648,
+        "within_5_points_share": 0.038,
+        "within_5_points_n": 19
+       },
+       "earth": {
+        "mean_abs_points": 25.456,
+        "median": 22.328,
+        "p90": 53.176,
+        "max": 83.998,
+        "bias": 24.343,
+        "within_5_points_share": 0.102,
+        "within_5_points_n": 51
+       },
+       "both": {
+        "mean_abs_points": 18.311,
+        "median": 17.384,
+        "p90": 31.037,
+        "max": 42.845,
+        "bias": 18.283,
+        "within_5_points_share": 0.072,
+        "within_5_points_n": 36
+       }
+      },
+      "coarse": {
+       "sun": {
+        "mean_abs_points": 2.024,
+        "median": 0.741,
+        "p90": 5.03,
+        "max": 43.186,
+        "bias": 1.854,
+        "within_5_points_share": 0.896,
+        "within_5_points_n": 448
+       },
+       "earth": {
+        "mean_abs_points": 1.792,
+        "median": 0.212,
+        "p90": 5.534,
+        "max": 41.117,
+        "bias": 1.614,
+        "within_5_points_share": 0.892,
+        "within_5_points_n": 446
+       },
+       "both": {
+        "mean_abs_points": 0.908,
+        "median": 0.165,
+        "p90": 2.528,
+        "max": 15.509,
+        "bias": 0.805,
+        "within_5_points_share": 0.962,
+        "within_5_points_n": 481
+       }
+      },
+      "linear": {
+       "sun": {
+        "mean_abs_points": 1.961,
+        "median": 1.199,
+        "p90": 4.081,
+        "max": 35.967,
+        "bias": -0.612,
+        "within_5_points_share": 0.922,
+        "within_5_points_n": 461
+       },
+       "earth": {
+        "mean_abs_points": 1.874,
+        "median": 0.811,
+        "p90": 4.516,
+        "max": 36.59,
+        "bias": -0.483,
+        "within_5_points_share": 0.912,
+        "within_5_points_n": 456
+       },
+       "both": {
+        "mean_abs_points": 0.878,
+        "median": 0.3,
+        "p90": 2.131,
+        "max": 12.675,
+        "bias": -0.275,
+        "within_5_points_share": 0.972,
+        "within_5_points_n": 486
+       }
+      },
+      "boosting": {
+       "sun": {
+        "mean_abs_points": 1.322,
+        "median": 0.276,
+        "p90": 3.423,
+        "max": 29.794,
+        "bias": 0.45,
+        "within_5_points_share": 0.934,
+        "within_5_points_n": 467
+       },
+       "earth": {
+        "mean_abs_points": 1.175,
+        "median": 0.059,
+        "p90": 2.895,
+        "max": 36.778,
+        "bias": 0.411,
+        "within_5_points_share": 0.942,
+        "within_5_points_n": 471
+       },
+       "both": {
+        "mean_abs_points": 0.617,
+        "median": 0.047,
+        "p90": 1.752,
+        "max": 13.568,
+        "bias": 0.175,
+        "within_5_points_share": 0.972,
+        "within_5_points_n": 486
+       }
+      }
+     }
+    }
+   },
+   "named": {
+    "points": 7,
+    "heights": {
+     "2.0 m": {
+      "exact_share_pct_mean": {
+       "sun": 55.8,
+       "earth": 60.96,
+       "both": 33.8
+      },
+      "network": {
+       "sun": {
+        "mean_abs_points": 8.288,
+        "median": 3.151,
+        "p90": 22.514,
+        "max": 30.5,
+        "bias": -7.579,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       },
+       "earth": {
+        "mean_abs_points": 2.283,
+        "median": 1.258,
+        "p90": 5.712,
+        "max": 7.384,
+        "bias": -2.138,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       },
+       "both": {
+        "mean_abs_points": 5.131,
+        "median": 1.658,
+        "p90": 11.967,
+        "max": 22.528,
+        "bias": -4.362,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       }
+      },
+      "none": {
+       "sun": {
+        "mean_abs_points": 17.709,
+        "median": 17.507,
+        "p90": 30.725,
+        "max": 36.567,
+        "bias": -5.521,
+        "within_5_points_share": 0.0,
+        "within_5_points_n": 0
+       },
+       "earth": {
+        "mean_abs_points": 9.789,
+        "median": 6.208,
+        "p90": 20.085,
+        "max": 37.46,
+        "bias": 3.863,
+        "within_5_points_share": 0.2857,
+        "within_5_points_n": 2
+       },
+       "both": {
+        "mean_abs_points": 12.327,
+        "median": 10.888,
+        "p90": 24.188,
+        "max": 24.386,
+        "bias": -0.828,
+        "within_5_points_share": 0.1429,
+        "within_5_points_n": 1
+       }
+      },
+      "coarse": {
+       "sun": {
+        "mean_abs_points": 4.337,
+        "median": 3.739,
+        "p90": 7.457,
+        "max": 9.841,
+        "bias": -0.151,
+        "within_5_points_share": 0.5714,
+        "within_5_points_n": 4
+       },
+       "earth": {
+        "mean_abs_points": 0.41,
+        "median": 0.506,
+        "p90": 0.865,
+        "max": 0.999,
+        "bias": 0.252,
+        "within_5_points_share": 1.0,
+        "within_5_points_n": 7
+       },
+       "both": {
+        "mean_abs_points": 2.59,
+        "median": 2.293,
+        "p90": 4.515,
+        "max": 5.926,
+        "bias": -0.124,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       }
+      },
+      "linear": {
+       "sun": {
+        "mean_abs_points": 10.553,
+        "median": 4.056,
+        "p90": 28.727,
+        "max": 32.875,
+        "bias": -8.81,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       },
+       "earth": {
+        "mean_abs_points": 2.622,
+        "median": 0.894,
+        "p90": 6.161,
+        "max": 9.971,
+        "bias": -2.504,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       },
+       "both": {
+        "mean_abs_points": 5.844,
+        "median": 2.457,
+        "p90": 14.728,
+        "max": 22.022,
+        "bias": -4.974,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       }
+      },
+      "boosting": {
+       "sun": {
+        "mean_abs_points": 9.515,
+        "median": 1.576,
+        "p90": 28.593,
+        "max": 34.004,
+        "bias": -8.867,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       },
+       "earth": {
+        "mean_abs_points": 2.064,
+        "median": 0.847,
+        "p90": 5.425,
+        "max": 8.642,
+        "bias": -1.822,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       },
+       "both": {
+        "mean_abs_points": 5.286,
+        "median": 1.576,
+        "p90": 14.126,
+        "max": 22.105,
+        "bias": -4.654,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       }
+      }
+     },
+     "2.5 m": {
+      "exact_share_pct_mean": {
+       "sun": 56.65,
+       "earth": 61.2,
+       "both": 34.33
+      },
+      "network": {
+       "sun": {
+        "mean_abs_points": 7.863,
+        "median": 3.304,
+        "p90": 21.159,
+        "max": 28.313,
+        "bias": -7.409,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       },
+       "earth": {
+        "mean_abs_points": 2.115,
+        "median": 1.07,
+        "p90": 5.366,
+        "max": 6.961,
+        "bias": -2.115,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       },
+       "both": {
+        "mean_abs_points": 4.896,
+        "median": 1.587,
+        "p90": 11.37,
+        "max": 21.246,
+        "bias": -4.386,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       }
+      },
+      "none": {
+       "sun": {
+        "mean_abs_points": 18.033,
+        "median": 16.978,
+        "p90": 31.887,
+        "max": 38.236,
+        "bias": -6.376,
+        "within_5_points_share": 0.1429,
+        "within_5_points_n": 1
+       },
+       "earth": {
+        "mean_abs_points": 9.564,
+        "median": 6.032,
+        "p90": 20.056,
+        "max": 37.354,
+        "bias": 3.621,
+        "within_5_points_share": 0.2857,
+        "within_5_points_n": 2
+       },
+       "both": {
+        "mean_abs_points": 12.462,
+        "median": 10.794,
+        "p90": 24.482,
+        "max": 25.456,
+        "bias": -1.356,
+        "within_5_points_share": 0.2857,
+        "within_5_points_n": 2
+       }
+      },
+      "coarse": {
+       "sun": {
+        "mean_abs_points": 4.025,
+        "median": 3.327,
+        "p90": 7.993,
+        "max": 9.806,
+        "bias": -0.716,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       },
+       "earth": {
+        "mean_abs_points": 0.329,
+        "median": 0.165,
+        "p90": 0.792,
+        "max": 0.905,
+        "bias": 0.064,
+        "within_5_points_share": 1.0,
+        "within_5_points_n": 7
+       },
+       "both": {
+        "mean_abs_points": 2.274,
+        "median": 1.246,
+        "p90": 4.517,
+        "max": 5.773,
+        "bias": -0.427,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       }
+      },
+      "linear": {
+       "sun": {
+        "mean_abs_points": 10.14,
+        "median": 3.457,
+        "p90": 27.918,
+        "max": 31.24,
+        "bias": -8.672,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       },
+       "earth": {
+        "mean_abs_points": 2.63,
+        "median": 0.788,
+        "p90": 5.945,
+        "max": 9.571,
+        "bias": -2.462,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       },
+       "both": {
+        "mean_abs_points": 5.763,
+        "median": 2.54,
+        "p90": 14.643,
+        "max": 21.67,
+        "bias": -5.111,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       }
+      },
+      "boosting": {
+       "sun": {
+        "mean_abs_points": 8.976,
+        "median": 1.458,
+        "p90": 26.808,
+        "max": 31.464,
+        "bias": -8.56,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       },
+       "earth": {
+        "mean_abs_points": 1.96,
+        "median": 0.165,
+        "p90": 5.159,
+        "max": 8.383,
+        "bias": -1.96,
+        "within_5_points_share": 0.8571,
+        "within_5_points_n": 6
+       },
+       "both": {
+        "mean_abs_points": 5.241,
+        "median": 1.764,
+        "p90": 13.695,
+        "max": 21.787,
+        "bias": -4.824,
+        "within_5_points_share": 0.7143,
+        "within_5_points_n": 5
+       }
+      }
+     }
+    }
+   }
+  },
+  "made": "2026-12-05 11:11:38",
+  "pooled": {
+   "2.0 m": {
+    "network": {
+     "sun": {
+      "mean_abs_points": 1.404,
+      "within_5_points_share": 0.9329,
+      "within_5_points_n": 473,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.236,
+      "within_5_points_share": 0.9231,
+      "within_5_points_n": 468,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.658,
+      "within_5_points_share": 0.9803,
+      "within_5_points_n": 497,
+      "points": 507
+     }
+    },
+    "none": {
+     "sun": {
+      "mean_abs_points": 28.665,
+      "within_5_points_share": 0.0375,
+      "within_5_points_n": 19,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 25.335,
+      "within_5_points_share": 0.1026,
+      "within_5_points_n": 52,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 18.282,
+      "within_5_points_share": 0.071,
+      "within_5_points_n": 36,
+      "points": 507
+     }
+    },
+    "coarse": {
+     "sun": {
+      "mean_abs_points": 2.112,
+      "within_5_points_share": 0.8895,
+      "within_5_points_n": 451,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.817,
+      "within_5_points_share": 0.8935,
+      "within_5_points_n": 453,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.952,
+      "within_5_points_share": 0.9586,
+      "within_5_points_n": 486,
+      "points": 507
+     }
+    },
+    "linear": {
+     "sun": {
+      "mean_abs_points": 2.114,
+      "within_5_points_share": 0.9191,
+      "within_5_points_n": 466,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.941,
+      "within_5_points_share": 0.9014,
+      "within_5_points_n": 457,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.957,
+      "within_5_points_share": 0.9684,
+      "within_5_points_n": 491,
+      "points": 507
+     }
+    },
+    "boosting": {
+     "sun": {
+      "mean_abs_points": 1.448,
+      "within_5_points_share": 0.931,
+      "within_5_points_n": 472,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.229,
+      "within_5_points_share": 0.9349,
+      "within_5_points_n": 474,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.689,
+      "within_5_points_share": 0.9704,
+      "within_5_points_n": 492,
+      "points": 507
+     }
+    }
+   },
+   "2.5 m": {
+    "network": {
+     "sun": {
+      "mean_abs_points": 1.367,
+      "within_5_points_share": 0.931,
+      "within_5_points_n": 472,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.197,
+      "within_5_points_share": 0.931,
+      "within_5_points_n": 472,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.64,
+      "within_5_points_share": 0.9803,
+      "within_5_points_n": 497,
+      "points": 507
+     }
+    },
+    "none": {
+     "sun": {
+      "mean_abs_points": 28.559,
+      "within_5_points_share": 0.0394,
+      "within_5_points_n": 20,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 25.236,
+      "within_5_points_share": 0.1045,
+      "within_5_points_n": 53,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 18.231,
+      "within_5_points_share": 0.075,
+      "within_5_points_n": 38,
+      "points": 507
+     }
+    },
+    "coarse": {
+     "sun": {
+      "mean_abs_points": 2.052,
+      "within_5_points_share": 0.8935,
+      "within_5_points_n": 453,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.772,
+      "within_5_points_share": 0.8935,
+      "within_5_points_n": 453,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.927,
+      "within_5_points_share": 0.9606,
+      "within_5_points_n": 487,
+      "points": 507
+     }
+    },
+    "linear": {
+     "sun": {
+      "mean_abs_points": 2.074,
+      "within_5_points_share": 0.9191,
+      "within_5_points_n": 466,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.884,
+      "within_5_points_share": 0.9112,
+      "within_5_points_n": 462,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.946,
+      "within_5_points_share": 0.9684,
+      "within_5_points_n": 491,
+      "points": 507
+     }
+    },
+    "boosting": {
+     "sun": {
+      "mean_abs_points": 1.428,
+      "within_5_points_share": 0.931,
+      "within_5_points_n": 472,
+      "points": 507
+     },
+     "earth": {
+      "mean_abs_points": 1.186,
+      "within_5_points_share": 0.9408,
+      "within_5_points_n": 477,
+      "points": 507
+     },
+     "both": {
+      "mean_abs_points": 0.681,
+      "within_5_points_share": 0.9684,
+      "within_5_points_n": 491,
+      "points": 507
+     }
+    }
+   }
+  },
+  "named_places_2.5m": [
+   {
+    "id": "mons_mouton",
+    "name": "IM-2 landing position",
+    "exact": {
+     "sun": 45.19,
+     "earth": 80.95,
+     "both": 37.11
+    },
+    "network": {
+     "sun": 44.37,
+     "earth": 79.88,
+     "both": 36.14
+    },
+    "none": {
+     "sun": 50.17,
+     "earth": 72.43,
+     "both": 36.72
+    },
+    "coarse": {
+     "sun": 45.82,
+     "earth": 81.45,
+     "both": 37.7
+    },
+    "linear": {
+     "sun": 43.54,
+     "earth": 77.58,
+     "both": 34.57
+    },
+    "boosting": {
+     "sun": 44.74,
+     "earth": 80.8,
+     "both": 36.68
+    },
+    "E67_when": {
+     "sun": 45.19,
+     "earth": 80.93,
+     "both": 37.1
+    }
+   },
+   {
+    "id": "haworth",
+    "name": "Haworth",
+    "exact": {
+     "sun": 42.15,
+     "earth": 58.88,
+     "both": 27.24
+    },
+    "network": {
+     "sun": 42.09,
+     "earth": 58.61,
+     "both": 27.44
+    },
+    "none": {
+     "sun": 50.19,
+     "earth": 61.88,
+     "both": 31.49
+    },
+    "coarse": {
+     "sun": 42.5,
+     "earth": 59.05,
+     "both": 27.52
+    },
+    "linear": {
+     "sun": 38.69,
+     "earth": 55.36,
+     "both": 24.17
+    },
+    "boosting": {
+     "sun": 41.36,
+     "earth": 58.85,
+     "both": 26.85
+    },
+    "E67_when": {
+     "sun": 42.15,
+     "earth": 58.91,
+     "both": 27.25
+    }
+   },
+   {
+    "id": "connecting_ridge",
+    "name": "Connecting Ridge",
+    "exact": {
+     "sun": 70.11,
+     "earth": 51.7,
+     "both": 33.64
+    },
+    "network": {
+     "sun": 53.72,
+     "earth": 51.45,
+     "both": 28.85
+    },
+    "none": {
+     "sun": 50.57,
+     "earth": 45.67,
+     "both": 23.96
+    },
+    "coarse": {
+     "sun": 63.33,
+     "earth": 51.68,
+     "both": 29.96
+    },
+    "linear": {
+     "sun": 44.41,
+     "earth": 52.29,
+     "both": 23.68
+    },
+    "boosting": {
+     "sun": 46.41,
+     "earth": 51.53,
+     "both": 25.34
+    },
+    "E67_when": {
+     "sun": 69.81,
+     "earth": 51.68,
+     "both": 33.63
+    }
+   },
+   {
+    "id": "nobile_rim_1",
+    "name": "Nobile Rim 1",
+    "exact": {
+     "sun": 77.84,
+     "earth": 60.07,
+     "both": 46.2
+    },
+    "network": {
+     "sun": 49.52,
+     "earth": 53.11,
+     "both": 24.95
+    },
+    "none": {
+     "sun": 50.18,
+     "earth": 65.87,
+     "both": 33.36
+    },
+    "coarse": {
+     "sun": 68.03,
+     "earth": 59.17,
+     "both": 40.42
+    },
+    "linear": {
+     "sun": 46.6,
+     "earth": 50.5,
+     "both": 24.53
+    },
+    "boosting": {
+     "sun": 46.37,
+     "earth": 51.69,
+     "both": 24.41
+    },
+    "E67_when": {
+     "sun": 77.27,
+     "earth": 60.08,
+     "both": 45.7
+    }
+   },
+   {
+    "id": "nobile_rim_2",
+    "name": "Nobile Rim 2",
+    "exact": {
+     "sun": 33.18,
+     "earth": 25.02,
+     "both": 7.42
+    },
+    "network": {
+     "sun": 29.88,
+     "earth": 23.07,
+     "both": 5.98
+    },
+    "none": {
+     "sun": 50.16,
+     "earth": 62.38,
+     "both": 31.25
+    },
+    "coarse": {
+     "sun": 36.51,
+     "earth": 25.74,
+     "both": 8.62
+    },
+    "linear": {
+     "sun": 29.38,
+     "earth": 24.46,
+     "both": 6.6
+    },
+    "boosting": {
+     "sun": 28.37,
+     "earth": 23.05,
+     "both": 5.66
+    },
+    "E67_when": {
+     "sun": 33.17,
+     "earth": 25.02,
+     "both": 7.42
+    }
+   },
+   {
+    "id": "lunarhaul_base",
+    "name": "LunarHaul base (BASE of our terrain tile)",
+    "exact": {
+     "sun": 88.77,
+     "earth": 51.79,
+     "both": 49.36
+    },
+    "network": {
+     "sun": 84.2,
+     "earth": 47.49,
+     "both": 45.3
+    },
+    "none": {
+     "sun": 50.53,
+     "earth": 45.55,
+     "both": 23.9
+    },
+    "coarse": {
+     "sun": 92.89,
+     "earth": 51.79,
+     "both": 50.61
+    },
+    "linear": {
+     "sun": 91.85,
+     "earth": 51.01,
+     "both": 49.58
+    },
+    "boosting": {
+     "sun": 88.61,
+     "earth": 48.78,
+     "both": 46.8
+    },
+    "E67_when": {
+     "sun": 88.77,
+     "earth": 51.8,
+     "both": 49.38
+    }
+   },
+   {
+    "id": "im1_odysseus",
+    "name": "IM-1 Odysseus",
+    "exact": {
+     "sun": 39.34,
+     "earth": 100.0,
+     "both": 39.34
+    },
+    "network": {
+     "sun": 40.93,
+     "earth": 100.0,
+     "both": 40.93
+    },
+    "none": {
+     "sun": 50.14,
+     "earth": 100.0,
+     "both": 50.14
+    },
+    "coarse": {
+     "sun": 42.49,
+     "earth": 100.0,
+     "both": 42.49
+    },
+    "linear": {
+     "sun": 41.4,
+     "earth": 100.0,
+     "both": 41.4
+    },
+    "boosting": {
+     "sun": 40.8,
+     "earth": 100.0,
+     "both": 40.8
+    }
+   }
+  ]
+ },
+ "hypotheses": {
+  "H24": {
+   "rule": "mean over the five folds of (1 - network / coarse), mean absolute skyline error at 2.5 m, at least 20 %, and the network below the coarse terrain in all five folds; stricter reading: at least 20 % in every fold",
+   "network_deg": [
+    0.3351,
+    0.3581,
+    0.3304,
+    0.379,
+    0.3738
+   ],
+   "coarse_deg": [
+    0.5157,
+    0.5916,
+    0.5118,
+    0.5945,
+    0.5926
+   ],
+   "reduction_pct_by_fold": [
+    35.0,
+    39.5,
+    35.4,
+    36.2,
+    36.9
+   ],
+   "mean_reduction_pct": 36.6,
+   "all_five_folds_lower": true,
+   "at_least_20_pct_in_every_fold": true,
+   "outcome": "supported"
+  },
+  "H25": {
+   "rule": "|both-up share from the network's skyline - from the exact skyline| at most 5 points at 90 % or more of the held-out points (500 random + the named positions), 2.5 m, E67's rule",
+   "pooled": {
+    "mean_abs_points": 0.64,
+    "within_5_points_share": 0.9803,
+    "within_5_points_n": 497,
+    "points": 507
+   },
+   "random_500": {
+    "mean_abs_points": 0.58,
+    "median": 0.047,
+    "p90": 1.739,
+    "max": 12.64,
+    "bias": 0.125,
+    "within_5_points_share": 0.982,
+    "within_5_points_n": 491
+   },
+   "named": {
+    "mean_abs_points": 4.896,
+    "median": 1.587,
+    "p90": 11.37,
+    "max": 21.246,
+    "bias": -4.386,
+    "within_5_points_share": 0.8571,
+    "within_5_points_n": 6
+   },
+   "coarse_terrain_for_comparison": {
+    "mean_abs_points": 0.927,
+    "within_5_points_share": 0.9606,
+    "within_5_points_n": 487,
+    "points": 507
+   },
+   "outcome": "supported"
+  },
+  "H26": {
+   "rule": "supported (the network is no better than the coarse terrain at the named places) if the mean over the named positions of the per-place mean absolute skyline error at 2.5 m is not lower for the network; if it is lower but the network is worse at half or more of the places: partly",
+   "places": 7,
+   "network_mean_deg": 0.712,
+   "coarse_mean_deg": 0.664,
+   "places_where_network_is_not_better": 5,
+   "without_places_outside_the_trained_latitudes": {
+    "places": 6,
+    "network_mean_deg": 0.69,
+    "coarse_mean_deg": 0.486
+   },
+   "outcome": "supported"
+  }
+ },
+ "files": {
+  "skyline_net.onnx": {
+   "bytes": 5863,
+   "sha256": "0ef970aac4e6b30a54704a3f69bbd2f54473f682912b1ca992126b2b0027399e"
+  },
+  "skyline_net_weights.json": {
+   "bytes": 16614,
+   "sha256": "4479485dd04f71e55d1cfd166922303a246f9ee73b20eba9c2f5193f9e0b3f92"
+  },
+  "coarse_terrain_800m.bin": {
+   "bytes": 781160,
+   "sha256": "0e9c32b8895c39a24fc90f54ee47dda98c56378d432aab47fedd619870714df8",
+   "decoded_sha256": "170b0b4e7b0537cf697446db02840bf3f2c439844523836ce22af291b0d256be"
+  },
+  "skyline_test_vectors.json": {
+   "bytes": 30111,
+   "sha256": "5b9e80a10da86ba00eba1e9953ac88f18bac1bc14022e3144d80bff97ab0d8c1"
+  },
+  "skyline_histories.json": {
+   "bytes": 16130,
+   "sha256": "429b831f4d9b35dfb7624365878f1119369a1b4e7be8b8257a0a0bb05e18babc"
+  }
+ },
+ "timing": {
+  "what": "one full skyline (360 bearings, both heights), measured in Python on this machine (one thread); median",
+  "machine": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "python": "3.12.3",
+  "features_numpy_ms": 53.59,
+  "network_onnxruntime_ms": 0.142,
+  "network_numpy_ms": 0.412,
+  "features_plain_python_ms": 442.759,
+  "network_plain_python_ms": 59.733,
+  "exact_skyline_numpy_80m_ms": 119.144,
+  "samples_per_skyline": {
+   "coarse_ray_samples": 135000,
+   "extra_samples": 4680,
+   "network_multiply_adds": 380160
+  },
+  "browser": "NOT measured. For orientation only: one skyline is about 135,000 bilinear ray samples plus 4,680 extra samples and about 0.4 million multiply-adds in the network. The NumPy figure for one point is mostly the overhead of 375 steps of small array calls, and the plain-Python figure is an interpreter running every sample; we would expect a JavaScript engine's compiled loop to be faster than the plain-Python figure by a large factor, but that is an expectation, not a measurement. For a network this small ONNX Runtime Web's start-up and per-call overhead may outweigh its arithmetic, so the JSON weights in plain JavaScript are the simpler route. FRONTEND should measure on the page before any time is shown."
+ },
+ "reference_tool_figures_beside_ours": {
+  "tool": "A. Duyar, NEURON Lunar Navigator (read for method only; no code or data of it is used)",
+  "read_in": "research_notes/Moon Base/13_site_atlas_data_sources.md section 2.10 and 12_site_navigator_reference.md section 3",
+  "its_data_and_split": "20,000 points x 36 bearings (10 deg), 2 m observer, 1.28 km coarse terrain, 164 blocks of 30 km, five folds",
+  "mean_abs_error_deg": {
+   "network": 0.942,
+   "gradient_boosting": 0.955,
+   "coarse_terrain": 1.469,
+   "no_terrain": 5.533
+  },
+  "p95_abs_error_deg_network": 2.932,
+  "sunlight_share_error_points_300_held_out": {
+   "network": 3.18,
+   "coarse_terrain": 7.15,
+   "no_terrain": 27.42
+  },
+  "curated_places_mean_abs_error_deg": {
+   "network": 1.54,
+   "coarse_terrain": 1.4,
+   "places": 7
+  },
+  "network": {
+   "hidden": [
+    48,
+    48
+   ],
+   "parameters": 3121,
+   "file_kb": 68,
+   "inputs_per_azimuth": 14,
+   "ms_per_full_skyline": 0.26
+  },
+  "gradient_boosting": {
+   "file_mb": 2.2,
+   "ms_per_full_skyline": 5.8
+  },
+  "note": "its numbers are on its own data, inputs (which include colatitude and the azimuth) and split: beside ours, not a target"
+ },
+ "limits": [
+  "Trained on points between 83.5 S and the pole; outside it extrapolates (IM-1 at 80.13 S is such a place).",
+  "The target is the skyline of the 80 m model out to 150 km: terrain beyond 150 km and beyond the 80 m grid's edge (a square of +-304 km, 80 S on the axes) is not in it. E67's series at the named places use 250 km and a far-field model.",
+  "The coarse file cannot know sub-cell relief: on crests and rims the skyline depends on where exactly the observer stands and how high above the ground (BACKEND's finding, B-133 cut 2); the network gives an average answer there.",
+  "80 m heights do not show boulders or small craters; a real horizon at lander scale has them.",
+  "Two observer heights only: 2 m and 2.5 m above the ground.",
+  "Computed from an elevation model; nothing here is measured on the Moon. Not for mission planning."
+ ],
+ "code": {
+  "tool": "tools/site_atlas/skyline_nn.py",
+  "tool_sha256": "712d762a458fd332b42287d1dda55c36c0ef5df4b528db949485021e05056c93",
+  "data_functions_stamp": "1eaf3af480939a32",
+  "tests": "tests/test_skyline_nn.py",
+  "tests_sha256": "245dca850fbaaf00f8d10f90f9f4827dfb2d56aef9eb402f7119484f08b42466",
+  "git_head_when_written": "e2790957030689658cba701aa6ff92378dd8b470",
+  "git_note": "the tool and its outputs are new, uncommitted files; nothing under lunarsim/ was created or changed",
+  "versions": {
+   "python": "3.12.3",
+   "numpy": "2.5.3",
+   "torch": "2.14.1+cpu",
+   "onnx": "1.23.2",
+   "onnxruntime": "1.31.0",
+   "scikit-learn": "1.9.1",
+   "spiceypy": "8.3.0"
+  }
+ },
+ "run": {
+  "by_step": {
+   "prep": {
+    "runs": 1,
+    "seconds": 36.3,
+    "peak_mb": 547.9
+   },
+   "points": {
+    "runs": 1,
+    "seconds": 0.3,
+    "peak_mb": 276.7
+   },
+   "converge": {
+    "runs": 1,
+    "seconds": 64.3,
+    "peak_mb": 266.5
+   },
+   "exact": {
+    "runs": 22,
+    "seconds": 1876.8,
+    "peak_mb": 283.4
+   },
+   "features": {
+    "runs": 22,
+    "seconds": 414.6,
+    "peak_mb": 135.0
+   },
+   "assemble": {
+    "runs": 1,
+    "seconds": 11.0,
+    "peak_mb": 868.5
+   },
+   "search": {
+    "runs": 15,
+    "seconds": 1385.3,
+    "peak_mb": 773.9
+   },
+   "cv": {
+    "runs": 5,
+    "seconds": 818.1,
+    "peak_mb": 1325.9
+   },
+   "final_network": {
+    "runs": 1,
+    "seconds": 84.9,
+    "peak_mb": 740.9
+   },
+   "final_boosting": {
+    "runs": 2,
+    "seconds": 132.9,
+    "peak_mb": 1164.9
+   },
+   "heldout": {
+    "runs": 1,
+    "seconds": 12.8,
+    "peak_mb": 477.3
+   },
+   "hours": {
+    "runs": 1,
+    "seconds": 6.1,
+    "peak_mb": 188.8
+   },
+   "export": {
+    "runs": 3,
+    "seconds": 28.5,
+    "peak_mb": 488.7
+   },
+   "results": {
+    "runs": 2,
+    "seconds": 25.8,
+    "peak_mb": 330.3
+   }
+  },
+  "total_seconds": 4897.7,
+  "peak_memory_mb": 1325.9,
+  "peak_memory_note": "peak working set of the one Python process of each step (Windows PeakWorkingSetSize), the memory-mapped 80 m model's touched pages included",
+  "first": "2026-12-05 03:23:22",
+  "last": "2026-12-05 11:16:08",
+  "data_stamps_seen": [
+   "1eaf3af480939a32"
+  ],
+  "note": "seconds are the logged chunks of each step (waits for free memory and the tests are not in it)"
+ },
+ "departures_from_the_registration": [
+  {
+   "what": "No registered bar, split, baseline, outcome or hypothesis was changed.",
+   "decided": "-"
+  },
+  {
+   "what": "The models train on every 4th bearing of each training point (90 of 360, random offset per point: 1.8 million rows); every exact skyline was computed at all 360 bearings and every test fold and the held-out set are scored on all 360.",
+   "reason": "neighbouring bearings of one point are nearly the same row; memory on a shared 8 GB machine",
+   "decided": "2026-12-05 03:20, in the plan, before any data"
+  },
+  {
+   "what": "Skylines are indexed by grid bearing of the polar stereographic map (0 = towards longitude 0), rays straight in the map plane, 150 km of map distance; azimuth from north = grid bearing - longitude.",
+   "reason": "this is the method of tools/comms/earth_link.py and tools/illumination, which the registration names",
+   "decided": "2026-12-05 03:20, in the plan"
+  },
+  {
+   "what": "The hours of light at held-out points use the registered skyline (80 m model, 150 km, 1 deg) as the exact one, with E67's ephemeris and rule. E67's published series at the named places use another exact skyline (0.5 deg, 250 km, a 240 m model beyond the 80 m grid); the two are set side by side in hours_of_light.named_places_2.5m.",
+   "reason": "the registration fixes the E69 skyline's reach and model; E67 fixed its own",
+   "decided": "2026-12-05 03:20"
+  },
+  {
+   "what": "scikit-learn 1.9.1 (with joblib, threadpoolctl, narwhals) was installed into .venv for baseline (d); a dry run showed no other package would change.",
+   "reason": "no gradient boosting was installed",
+   "decided": "2026-12-05 03:18"
+  },
+  {
+   "what": "'Time for one full skyline in the browser' is not measured: the times given are measured in Python.",
+   "reason": "the task asked for Python measurements and no claimed browser time; FRONTEND measures on the page",
+   "decided": "in the task"
+  },
+  {
+   "what": "The plan file's 'written' field first said 03:25 (typed in advance); the file was saved at 03:19:59 and the field was corrected at 03:32. Nothing else in the plan was edited after it was saved.",
+   "reason": "an accurate record",
+   "decided": "2026-12-05 03:32"
+  },
+  {
+   "what": "Process, not method: chunks longer than 180 s were moved to the background by the harness, so 'foreground' was not strictly kept; a small driver script ran the chunks one after another, never two at once. The 0.8 GB free-memory gate held before every chunk up to and including the held-out scoring (in the size search it was checked once per chunk from 09:44, because the figure was counting the tables the chunk already held); for the last light steps (hours, export, results) the coordinator set the gate to 0.4 GB at about 11:10. Claude Code stopped a background command of this task for low system memory twice (after the assemble step had finished: nothing lost; during the hours step: rerun). The test folds peaked at 1.1 to 1.3 GB (boosting baseline).",
+   "reason": "an 8 GB machine shared with other sessions, 0.2 to 1.1 GB free all day",
+   "decided": "2026-12-05, as it happened"
+  },
+  {
+   "what": "'The named crest points' of H26 is read as all seven named positions (the registration does not say which are crests); IM-1 lies outside the trained latitudes and is also shown left out.",
+   "reason": "ambiguity in the registration, resolved before any data",
+   "decided": "2026-12-05 03:20, in the plan"
+  }
+ ],
+ "not_done": [
+  "No time was measured in a browser, in plain JavaScript or in ONNX Runtime Web.",
+  "No JavaScript port: FRONTEND ports the plain-Python reference (ref_sample, ref_features, ref_forward) and checks it against skyline_test_vectors.json.",
+  "No loss-landscape slice (Phase 6 made one for its network); only the training histories are exported.",
+  "No second seed for the final network and no uncertainty on the fold means beyond the five folds themselves.",
+  "The far field beyond 150 km and beyond the 80 m grid is not in the target (registered so).",
+  "Nothing is committed; no existing file was edited."
+ ]
+}

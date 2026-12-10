@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon Base Explorer · LunarHaul</title>
+<meta name="description" content="Fly around a future Moon base in 3D on real NASA terrain. Take a guided tour: a landing, shared rovers, the pad's distance, Earth out of sight.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/world/v2.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="ex-title">
+    <div>
+      <h1 id="ex-title">Fly around <em>the Moon base</em></h1>
+      <p class="lead">Watch one year at the base, on real Moon ground. Take a tour, or look around on your own.</p>
+    </div>
+    <div class="stage-wrap instrument">
+      <div class="stage w2-stage" id="w2-stage">
+        <div class="w2-view" id="w2-view">
+          <picture>
+            <source media="(min-width: 60rem)" srcset="<!--@base-->hero/base-wide-800.webp 800w, <!--@base-->hero/base-wide-1280.webp 1280w" sizes="(min-width: 76rem) 72rem, 100vw" width="1280" height="582">
+            <img class="w2-still" id="w2-still" src="<!--@base-->hero/base-tall-800.webp" srcset="<!--@base-->hero/base-tall-480.webp 480w, <!--@base-->hero/base-tall-800.webp 800w" sizes="100vw" width="800" height="600" fetchpriority="high" alt="The base on the Moon: a lander on its pad, two rovers on the road, the solar towers and the home base under a low Sun.">
+          </picture>
+          <canvas id="w2-canvas" tabindex="-1" aria-label="The base in 3D. Arrow keys turn the view, plus and minus zoom. This moment in words, further down the page, says the same as text."></canvas>
+          <div class="w2-labels" id="w2-labels"></div>
+          <p class="w2-fallback" id="w2-fallback" hidden></p>
+        </div>
+        <p class="stage-say" id="w2-say" aria-live="polite">The base is loading. Then watch a year of its life.</p>
+      </div>
+      <div class="stage-ui w2-ui" data-controls>
+        <div class="w2-uirow">
+          <span class="w2-uilabel" id="w2-tours-l">Tours</span>
+          <span class="w2-btns" id="w2-tours" role="group" aria-labelledby="w2-tours-l"></span>
+          <span class="w2-btns" id="w2-tour-nav" role="group" aria-label="Steps of the tour" hidden>
+            <button class="btn" type="button" id="w2-back">Back</button>
+            <button class="btn primary" type="button" id="w2-next">Next</button>
+            <button class="btn" type="button" id="w2-end">End the tour</button>
+          </span>
+        </div>
+        <div class="w2-uirow">
+          <span class="w2-uilabel" id="w2-shots-l">Look at</span>
+          <span class="w2-btns" id="w2-shots" role="group" aria-labelledby="w2-shots-l"></span>
+          <button class="btn primary w2-playbtn" type="button" id="w2-play" aria-pressed="false">Play</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="means"><b>What this means:</b> a base is a busy place. Landers, rovers, the long night and Earth all shape each day.</p>
+
+  <details class="deeper" id="w2-more">
+    <summary>More controls <span class="hint">speed, time, other years</span></summary>
+    <div class="deeper-body">
+      <div class="w2-controls" id="w2-controls">
+        <div class="w2-row" id="w2-row1"></div>
+        <div class="w2-row w2-time" id="w2-time"></div>
+        <p class="w2-status small" id="w2-status" role="status"></p>
+        <div class="w2-row" id="w2-chips"></div>
+      </div>
+      <h2 class="w2-h">Pick another year</h2>
+      <p class="small">Each button is one year at the base with one thing changed.</p>
+      <div class="w2-gallery" id="w2-gallery" aria-label="Years to watch"></div>
+      <p class="w2-scene"><strong id="w2-scene-title"></strong> <span id="w2-scene-desc"></span></p>
+    </div>
+  </details>
+
+  <details class="deeper" id="w2-words">
+    <summary>This moment in words <span class="hint">the same view as text</span></summary>
+    <div class="deeper-body">
+      <h2 class="w2-h" id="w2-mirror-h">At this moment</h2>
+      <dl class="w2-dl" id="w2-mirror"><dt>Status</dt><dd>Press Start above to load the year.</dd></dl>
+      <h2 class="w2-h" id="w2-head-h">This kind of year, on average</h2>
+      <div class="w2-headline" id="w2-headline"></div>
+      <p class="small">The view shows one year. The numbers here are the average over 20 such years.</p>
+    </div>
+  </details>
+
+  <details class="deeper">
+    <summary>How this picture is made</summary>
+    <div class="deeper-body">
+      <p>The ground is NASA's laser map of the Moon's south pole. The Sun is as low as it really is there.</p>
+      <p>Each year you watch is one run of our computer model. Rovers and landers are drawn larger than life, so you can see them.</p>
+      <p>A ring under each rover shows what it is doing. The colours are listed under More controls.</p>
+      <p class="small">Runs from the Mission Planner open in the <a href="<!--@base-->explore/replay/">replay viewer</a>, which also has a flat map.</p>
+    </div>
+  </details>
+</div></main>
+<!--@footer-->
+</body>
+</html>

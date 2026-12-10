@@ -29,7 +29,7 @@
     "atc_urgent_within24_share": 0.8306,
     "atc_urgent_wait_p95_cens_h": 61.7973,
     "heldout_agreement": 0.884,
-    "heldout_groups": 79074
+    "heldout_groups": 79088
    },
    "mlp": {
     "urgent_mean_h": 13.847,
@@ -56,8 +56,8 @@
     "atc_starved_items": 0.9667,
     "atc_urgent_within24_share": 0.8338,
     "atc_urgent_wait_p95_cens_h": 63.5995,
-    "heldout_agreement": 0.8638,
-    "heldout_groups": 79027
+    "heldout_agreement": 0.8633,
+    "heldout_groups": 79205
    },
    "linear": {
     "urgent_mean_h": 11.773,
@@ -84,8 +84,8 @@
     "atc_starved_items": 0.6667,
     "atc_urgent_within24_share": 0.8625,
     "atc_urgent_wait_p95_cens_h": 52.0655,
-    "heldout_agreement": 0.7028,
-    "heldout_groups": 75423
+    "heldout_agreement": 0.7072,
+    "heldout_groups": 75658
    }
   },
   "60": {
@@ -500,7 +500,7 @@
   }
  },
  "engine": "PREREG change 5 on: Scenario.p5 dispatch_fixpoint (dispatch repeated at the same instant until nothing changes, which implies the wake dedupe), as E40-E43 since their reruns (run_phase5 --fixpoint)",
- "code": "5bf22fa6d5ccfe47+fixpoint",
+ "code": "384a2d0330957134+fixpoint",
  "fixpoint_note": "same evaluation seeds (1-30), loads 30 % and 60 %, guard seeds 1-10, OOD cells and seeds as B-74, same policies (data/policies/atc_bid_v1.json, atc_bid_linear_v1.json). The policies were trained (DAgger, CEM fitness) on the engine without the fixed point and were not retrained. results/ATC_learned_eval.json (27 Oct) and ATC_learned_eval_rerun.json (12 Nov) ran without change 5 and are left as they are.",
  "gate_hand_30_equals_E40_C_AUCTION": {
   "max_abs_diff_h": 0.0,
@@ -570,7 +570,7 @@
   {
    "key": "/eval/30/hand/heldout_groups",
    "no_fixpoint": 79079,
-   "fixpoint": 79074
+   "fixpoint": 79088
   },
   {
    "key": "/eval/30/hand/p5_cargo_util",
@@ -625,12 +625,12 @@
   {
    "key": "/eval/30/linear/heldout_agreement",
    "no_fixpoint": 0.7076,
-   "fixpoint": 0.7028
+   "fixpoint": 0.7072
   },
   {
    "key": "/eval/30/linear/heldout_groups",
    "no_fixpoint": 75715,
-   "fixpoint": 75423
+   "fixpoint": 75658
   },
   {
    "key": "/eval/30/linear/p5_cargo_util",
@@ -705,12 +705,12 @@
   {
    "key": "/eval/30/mlp/heldout_agreement",
    "no_fixpoint": 0.8637,
-   "fixpoint": 0.8638
+   "fixpoint": 0.8633
   },
   {
    "key": "/eval/30/mlp/heldout_groups",
    "no_fixpoint": 79178,
-   "fixpoint": 79027
+   "fixpoint": 79205
   },
   {
    "key": "/eval/30/mlp/p5_cargo_util",
@@ -1523,5 +1523,38 @@
    "fixpoint": -2.409
   }
  ],
- "unchanged_vs_no_fixpoint_rerun": 35
+ "unchanged_vs_no_fixpoint_rerun": 35,
+ "heldout_agreement_before_2026-12-04_b123": {
+  "hand": {
+   "heldout_agreement": 0.884,
+   "heldout_groups": 79074
+  },
+  "mlp": {
+   "heldout_agreement": 0.8638,
+   "heldout_groups": 79027
+  },
+  "linear": {
+   "heldout_agreement": 0.7028,
+   "heldout_groups": 75423
+  },
+  "note": "B-123 (4 Dec 2026): eval.30.<bid>.heldout_agreement and heldout_groups were rerun. Until then they came from a second, collecting run that differed from the outcome run, because the teacher's call (lunarsim/atc/learned.py oracle_assignment) recorded wake deadlines whose WAKE events it had silenced. After the fix the collecting run equals the outcome run in every stored value on all 90 cells (tools/atc/b123_agreement.py); these are the figures from before. No outcome value (urgent wait, guards, OOD) changed."
+ },
+ "collecting_run_equals_outcome_run": {
+  "what": "evaluation seeds at 30 % load on which the collecting run's urgent wait (agreement_run_urgent_h) equals the outcome run's, to the last digit; 'before' is the collecting run of before the learned.py fix",
+  "hand": {
+   "seeds": 30,
+   "equal_now": 30,
+   "equal_before": 0
+  },
+  "mlp": {
+   "seeds": 30,
+   "equal_now": 30,
+   "equal_before": 0
+  },
+  "linear": {
+   "seeds": 30,
+   "equal_now": 30,
+   "equal_before": 0
+  }
+ }
 }

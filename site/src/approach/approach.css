@@ -1,0 +1,56 @@
+/* Our Approach (F-82f): the five-step stepper on the dark stage, and the checks tables. Tokens only. */
+.ap-steps { margin: 0; padding: 0; list-style: none; }
+.ap-steps > li { margin: 0 0 var(--s-4); }
+.ap-pic { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: cover; border-radius: var(--radius); background: #070b14; }
+.ap-cap h2 { font-family: var(--font-display); font-size: 1.25rem; margin: var(--s-2) 0 var(--s-1); }
+.ap-cap p { margin: 0; }
+/* with JavaScript: one step at a time on the stage, its words on a dark band at the foot */
+.stage.ap-steps.on { aspect-ratio: auto; height: 22rem; min-height: 0; max-height: none; }
+.ap-steps.on > li { position: absolute; inset: 0; margin: 0; }
+.ap-steps.on > li[hidden] { display: none; }
+.ap-steps.on .ap-pic { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+.ap-steps.on .ap-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-6) var(--s-5) var(--s-4); color: #fff; background: linear-gradient(to top, rgba(7, 11, 20, 0.92) 55%, rgba(7, 11, 20, 0)); }
+.ap-steps.on .ap-cap h2 { color: #fff; outline-offset: 4px; }
+.ap-steps.on .ap-cap p { color: #d6dce6; max-width: 40rem; }
+.ap-paper { fill: #e9e3d4; }
+.ap-line, .ap-axis { fill: none; stroke: #9aa4b5; stroke-width: 6; stroke-linecap: round; }
+.ap-paper + .ap-line, .ap-line path { stroke: #9a927f; }
+.ap-axis { stroke-width: 3; }
+.ap-box { fill: none; stroke: #6b7280; stroke-width: 3; }
+.ap-tick { fill: none; stroke: #ff8b3d; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.ap-ok { fill: #1d2a1f; stroke: #ff8b3d; stroke-width: 3; }
+.ap-pencil { fill: #ffb25e; stroke: #070b14; stroke-width: 3; stroke-linejoin: round; }
+.ap-run { fill: none; stroke: #9aa4b5; stroke-width: 1.5; opacity: 0.45; }
+.ap-run.bold { stroke: #ff8b3d; stroke-width: 3.5; opacity: 1; }
+.ap-bar { fill: #ff8b3d; }
+.ap-bar2 { fill: #9aa4b5; }
+.ap-down { fill: none; stroke: #ff8b3d; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ap-ctl { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-top: var(--s-3); }
+.ap-ctl[hidden] { display: none; }
+.ap-pills { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.ap-pills button { display: inline-flex; align-items: center; gap: 0.5em; min-height: 2.75rem; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink-2); font: 600 0.9375rem/1 var(--font-sans); cursor: pointer; }
+.ap-pills button:hover { color: var(--ink); border-color: var(--accent); }
+.ap-pills button[aria-current="step"] { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+.ap-pills .n { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--surface-2); font-size: 0.8125rem; }
+.ap-pills [aria-current="step"] .n { background: var(--accent); color: var(--on-accent); }
+.ap-pills button { white-space: nowrap; }
+.ap-files { margin: var(--s-2) 0 0; padding-left: 1.2em; }
+.ap-files li { margin: var(--s-1) 0; }
+.linkish { padding: 0; border: 0; background: none; color: var(--accent-ink); font: inherit; text-decoration: underline; cursor: pointer; }
+.ap-group { margin: var(--s-4) 0; }
+.ap-group h3 { font-size: 1rem; margin: 0 0 var(--s-2); }
+.ap-scroll { overflow-x: auto; max-height: 24rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.ap-table { width: 100%; font-size: var(--fs-small); border-collapse: collapse; }
+.ap-table th, .ap-table td { padding: var(--s-1) var(--s-2); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.ap-table th { position: sticky; top: 0; background: var(--surface-2); }
+.ap-table .mono { font-family: var(--font-mono, ui-monospace, monospace); white-space: nowrap; }
+.ap-st { font-weight: 700; white-space: nowrap; }
+.ap-st.pass { color: var(--good, #2e7d32); }
+.ap-st.fail { color: var(--bad, #c62828); }
+.ap-st.not_run, .ap-st.error { color: var(--ink-2); }
+@media (max-width: 56.25em) {
+  .stage.ap-steps.on { height: 21rem; }
+  .ap-pills .t { display: none; }
+  .ap-pills button { padding: 0 var(--s-2); }
+  .ap-steps.on .ap-cap { padding: var(--s-5) var(--s-3) var(--s-3); }
+}

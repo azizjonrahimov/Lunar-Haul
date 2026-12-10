@@ -1,0 +1,116 @@
+/* F-93: the drawn pictures (lib/pictures.mjs) and the Fleet's rover cutaway. The anatomy kit's drawing rules, with its
+   --anatomy-* colours taken from the site's own tokens, so both themes follow with no script. One style for all. */
+.pic, .rc {
+  --anatomy-paper: var(--surface);
+  --anatomy-face: var(--surface);
+  --anatomy-top: color-mix(in srgb, var(--surface) 92%, var(--ink));
+  --anatomy-shade-0: color-mix(in srgb, var(--surface) 58%, var(--ink));
+  --anatomy-shade-1: color-mix(in srgb, var(--surface) 70%, var(--ink));
+  --anatomy-shade-2: color-mix(in srgb, var(--surface) 80%, var(--ink));
+  --anatomy-shade-3: color-mix(in srgb, var(--surface) 88%, var(--ink));
+  --anatomy-lit-top: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  --anatomy-lit-shade: color-mix(in srgb, var(--accent) 34%, var(--surface));
+  --anatomy-hi: var(--ink);
+  --anatomy-mid: var(--ink-2);
+  --anatomy-lo: var(--ink-3);
+  --anatomy-faint: var(--line);
+  --anatomy-lit: var(--accent);
+  --anatomy-halo: var(--ink);
+  --anatomy-halo-opacity: .18;
+  --anatomy-dot: var(--ink);
+  --anatomy-weight: .7px;
+  --anatomy-mono: var(--font-mono);
+}
+:root[data-theme="dark"] .pic, :root[data-theme="dark"] .rc {
+  --anatomy-top: color-mix(in srgb, var(--surface) 68%, var(--ink));
+  --anatomy-shade-0: color-mix(in srgb, var(--surface) 92%, #000);
+  --anatomy-shade-1: color-mix(in srgb, var(--surface) 86%, var(--ink));
+  --anatomy-shade-2: color-mix(in srgb, var(--surface) 78%, var(--ink));
+  --anatomy-shade-3: color-mix(in srgb, var(--surface) 72%, var(--ink));
+  --anatomy-halo: #000; --anatomy-halo-opacity: .6;
+}
+.iso-svg { display: block; width: 100%; height: auto; overflow: visible }
+.iso-svg path, .iso-svg circle { vector-effect: non-scaling-stroke }
+.iso-fill { fill: var(--anatomy-paper); stroke: none }
+.iso-solid[data-lit] > .iso-fill { fill: var(--anatomy-face) }
+.iso-shade, .iso-top { stroke: none }
+.iso-shade[data-shade="0"] { fill: var(--anatomy-shade-0) }
+.iso-shade[data-shade="1"] { fill: var(--anatomy-shade-1) }
+.iso-shade[data-shade="2"] { fill: var(--anatomy-shade-2) }
+.iso-shade[data-shade="3"] { fill: var(--anatomy-shade-3) }
+.iso-top { fill: var(--anatomy-top) }
+.iso-solid[data-lit] > .iso-top { fill: var(--anatomy-lit-top) }
+.iso-solid[data-lit] > .iso-shade { fill: var(--anatomy-lit-shade) }
+.iso-solid[data-lit] > .iso-edge { stroke: var(--anatomy-lit) }
+.iso-halo { fill: var(--anatomy-halo); stroke: none; filter: blur(6px); opacity: var(--anatomy-halo-opacity); transform: translateY(3px) }
+.iso-line { fill: none; stroke: var(--anatomy-lo); stroke-width: var(--anatomy-weight); stroke-linecap: round; stroke-linejoin: round }
+.iso-line[data-tone="hi"] { stroke: var(--anatomy-hi) }
+.iso-line[data-tone="mid"] { stroke: var(--anatomy-mid) }
+.iso-line[data-tone="lo"] { stroke: var(--anatomy-lo) }
+.iso-line[data-tone="faint"] { stroke: var(--anatomy-faint) }
+.iso-line[data-tone="lit"] { stroke: var(--anatomy-lit); stroke-width: 1.6px }
+.iso-line[data-dashed] { stroke-dasharray: 3 3 }
+.iso-dots circle { fill: var(--anatomy-dot); stroke: none; opacity: .32 }
+.iso-dots[data-tone="hi"] circle { opacity: .85 }
+.iso-dots[data-tone="mid"] circle { opacity: .45 }
+.iso-dots[data-tone="faint"] circle { opacity: .14 }
+.iso-face-text { fill: var(--anatomy-mid); font-family: var(--anatomy-mono); letter-spacing: .04em }
+
+/* owners' colours (the site's Tol palette) tint a part's faces; accent marks the one thing to look at */
+.pic [data-acc="a"] { --acc: var(--tol-blue) }
+.pic [data-acc="b"] { --acc: var(--tol-green) }
+.pic [data-acc="c"] { --acc: var(--tol-purple) }
+.pic [data-acc="accent"], .rc [data-acc="accent"] { --acc: var(--accent) }
+.pic [data-acc="gold"] { --acc: var(--tol-yellow) }
+:is(.pic, .rc) [data-acc="radio"] { --acc: var(--tol-green) }
+:is(.pic, .rc) [data-acc="cpu"] { --acc: var(--tol-purple) }
+:is(.pic, .rc) [data-acc="battery"] { --acc: var(--tol-yellow) }
+:is(.pic, .rc) [data-acc]:not([data-acc=""]) .iso-top { fill: color-mix(in srgb, var(--acc) 42%, var(--anatomy-top)) }
+:is(.pic, .rc) [data-acc]:not([data-acc=""]) .iso-shade[data-shade="0"] { fill: color-mix(in srgb, var(--acc) 50%, var(--anatomy-shade-0)) }
+:is(.pic, .rc) [data-acc]:not([data-acc=""]) .iso-shade[data-shade="1"] { fill: color-mix(in srgb, var(--acc) 46%, var(--anatomy-shade-1)) }
+:is(.pic, .rc) [data-acc]:not([data-acc=""]) .iso-shade[data-shade="2"] { fill: color-mix(in srgb, var(--acc) 42%, var(--anatomy-shade-2)) }
+:is(.pic, .rc) [data-acc]:not([data-acc=""]) .iso-shade[data-shade="3"] { fill: color-mix(in srgb, var(--acc) 38%, var(--anatomy-shade-3)) }
+.pic .pic-wheel .iso-shade { fill: var(--anatomy-shade-0) !important }
+.pic .pic-ground .iso-top { fill: color-mix(in srgb, var(--surface) 82%, var(--ink-3)) }
+:root[data-theme="dark"] .pic .pic-ground .iso-top { fill: color-mix(in srgb, var(--surface) 80%, var(--ink-3)) }
+.pic .pic-road .iso-top { fill: color-mix(in srgb, var(--surface) 64%, var(--ink-3)) }
+.pic .pic-hill .iso-top { fill: color-mix(in srgb, var(--surface) 74%, var(--ink-3)) }
+.pic-spray { fill: none; stroke: var(--accent); stroke-width: 1.1px; stroke-dasharray: 1.5 3; stroke-linecap: round; vector-effect: non-scaling-stroke }
+.pic-link { fill: none; stroke: var(--tol-green); stroke-width: 1.3px; stroke-dasharray: 2 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke }
+.pic-link-end { fill: var(--tol-green) }
+.pic-earth circle { fill: color-mix(in srgb, var(--tol-blue) 70%, var(--surface)); stroke: var(--ink-2); stroke-width: .7px }
+.pic-earth path { fill: none; stroke: color-mix(in srgb, var(--tol-green) 70%, var(--surface)); stroke-width: 2px; stroke-linecap: round }
+
+/* the Moon on a stand (About) */
+.pic-moon-disc { fill: color-mix(in srgb, var(--surface) 80%, var(--ink-3)) }
+.pic-crater { fill: color-mix(in srgb, var(--surface) 62%, var(--ink-3)); stroke: var(--ink-3); stroke-width: .6px }
+.pic-moon-night { fill: var(--ink); opacity: .22 }
+:root[data-theme="dark"] .pic-moon-night { fill: #000; opacity: .45 }
+.pic-moon-rim { fill: none; stroke: var(--ink-2); stroke-width: 1px }
+.pic-meridian { fill: none; stroke: var(--ink-3); stroke-width: 2.4px; stroke-linecap: round }
+.pic-stand { fill: color-mix(in srgb, var(--surface) 70%, var(--ink-3)); stroke: var(--ink-2); stroke-width: .8px; stroke-linejoin: round }
+.pic-moon-shadow { fill: var(--ink); opacity: .12 }
+.pic-flag path:first-child { stroke: var(--ink); stroke-width: 1.4px }
+.pic-flag-cloth { fill: var(--accent); stroke: var(--accent-ink); stroke-width: .6px }
+.pic-flag circle { fill: var(--accent); stroke: var(--surface); stroke-width: 1.2px }
+.pic-tag { font: 600 11px/1 var(--font-sans); fill: var(--ink-2) }
+
+.pic { margin: 0 }
+.pic-svg { display: block; width: 100%; height: auto }
+
+/* where the pictures sit */
+.finding .pic { margin: calc(-1 * var(--s-2)) 0 var(--s-1) }
+.finding .pic-svg { height: 7.5rem; width: auto; max-width: 100%; margin: 0 auto }
+@media (max-width: 56.25em) { .finding .pic-svg { height: 6.5rem } }
+
+/* the rover cutaway (Fleet): a status light, the solar panel's blue, and the key under it */
+.pic-led { fill: var(--pos) }
+.pic .pic-solar .iso-top { fill: color-mix(in srgb, var(--tol-blue) 45%, var(--anatomy-top)) }
+.pic .pic-cargo .iso-top { fill: color-mix(in srgb, var(--warm) 25%, var(--anatomy-top)) }
+.pic-inside { max-width: 40rem; margin: var(--s-4) auto var(--s-5) }
+.pic-key { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-2); font-weight: 600; font-size: var(--fs-small); color: var(--ink-2) }
+.pic-key span { display: inline-flex; align-items: center; gap: .45em }
+.pic-key span::before { content: ""; width: .85em; height: .85em; border-radius: 3px; background: var(--acc); border: 1px solid var(--ink-3) }
+.pic-key [data-key="radio"] { --acc: var(--tol-green) }
+.pic-key [data-key="cpu"] { --acc: var(--tol-purple) }
+.pic-key [data-key="battery"] { --acc: var(--tol-yellow) }

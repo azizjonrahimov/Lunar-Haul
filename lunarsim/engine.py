@@ -264,6 +264,7 @@ class Simulation:
         self.atc = None                     # Phase 5 (B-72): set by a lunarsim.atc.regimes mechanism on its first call
         self.p5 = None
         self.roads = None
+        self._ll_held: List[Cargo] = []     # B-123 opt-in (roads lost_link): items of a cut job until their lease ends
         # B-77 opt-in (Scenario.p5["wake_dedupe"]): the consolidation hold pushes one WAKE per lane deadline instead of
         # one per dispatch call. NOT result-neutral (tools/atc/wake_check.py gate: 0/54 stored rows identical; some
         # repeated calls start jobs), so no results use it; kept for the check and a future, pre-registered fix
@@ -333,6 +334,11 @@ class Simulation:
         """VEHICLE_CLASSES first; then the Phase 5 table (lunarsim/atc/vehicles-p5.json, with the scenario's sweeps)."""
         if cls in VEHICLE_CLASSES:
             return VEHICLE_CLASSES[cls]
+        if self.sc.mb is not None:          # Phase 7 (B-124): the scenario's own vehicle table comes first
+            from . import moonbase as MB
+            c = MB.vehicle_class(cls, self.sc)
+            if c is not None:
+                return c
         from .atc import p5 as P5
         return P5.vehicle_class(cls, self.sc)
 
@@ -347,7 +353,11 @@ class Simulation:
         return self._fly_km(a, b) if getattr(v.cls, "flies", False) else self.world.distance_km(a, b)
 
     def _schedule_demand(self):
-        self.landing_schedule = sample_landings(self.rng, self.sc, self.world.pads)
+        if self.sc.mb is not None:          # Phase 7 (B-124), opt-in: NASA's yearly lander counts by class
+            from . import moonbase as MB
+            self.landing_schedule = MB.landings(self.rng, self.sc, self.world.pads)
+        else:
+            self.landing_schedule = sample_landings(self.rng, self.sc, self.world.pads)
         for t_land, lt, pad in self.landing_schedule:
             self._push(t_land, "LANDING", (lt, pad))
             if self.plume is not None:
@@ -739,6 +749,9 @@ class Simulation:
                 pass
             elif kind == "WAKE":
                 pass
+            elif kind == "RELEASE":             # B-123 opt-in: an item of a cut job is back in the pool (not ready
+                self._ll_held.remove(payload)   # again: ready_kg counted it once)
+                self.waiting.append(payload)
             elif kind == "REPOS":
                 v, pad = payload
                 v.repos_target = None
@@ -797,6 +810,8 @@ class Simulation:
         dt = t - self.t
         if dt > 0:
             kg = sum(c.mass_kg for c in self.waiting if not c.stranded)
+            if self._ll_held:                   # B-123 opt-in: items of a cut job still wait
+                kg += sum(c.mass_kg for c in self._ll_held)
             self.metrics.tonne_days_waiting += kg / 1000.0 * dt / HOURS_PER_DAY
             # vehicles idle recharge
             for v in self.vehicles:
@@ -807,7 +822,8 @@ class Simulation:
     def _landing(self, lt, pad):
         items, self._cid = sample_cargo_manifest(self.rng, lt, self.sc.cargo_owners,
                                                  self.world.pads, self.t,
-                                                 self.sc.common_standard_share, self._cid, pad=pad)
+                                                 self.sc.common_standard_share, self._cid, pad=pad,
+                                                 **self._mb_manifest())
         if self.p5 is not None:             # Phase 5: heavy-lift list, team-share re-draw
             items = self.p5.on_landing(items)
         if self.p3:
@@ -820,10 +836,25 @@ class Simulation:
             self._push(c.t_ready, "READY", c)
         self._mark_stranded(items)
 
+    def _mb_manifest(self) -> dict:
+        """Cargo classes and filler of the Moon Base block (Scenario.mb); {} = the built-in classes."""
+        if self.sc.mb is None:
+            return {}
+        from . import moonbase as MB
+        return MB.manifest_kwargs(self.sc.mb)
+
     def _landing_p3(self, lt, pad, items: List[Cargo]):
         """Landing with the Phase-3 outcome model: miss offset, off-pad fetch distance, failed landings."""
         m = self.metrics
-        rec = self.landing.sample(lt.name, self.rng_ops) if self.landing is not None else None
+        lmodel = getattr(lt, "model", lt.name)      # a Moon Base lander class lands as one of the model's classes
+        rec = self.landing.sample(lmodel, self.rng_ops) if self.landing is not None else None
+        if rec is not None and getattr(lt, "no_failure", False):      # Scenario.mb only: a class exempt from failure
+            for _ in range(1000):                                     # draws from the outcomes that are not failures
+                if not rec["failed"]:
+                    break
+                rec = self.landing.sample(lmodel, self.rng_ops)
+            else:
+                raise RuntimeError(f"{lt.name}: no landing outcome without failure in 1,000 draws")
         px, py = self.sites.xy_km[pad]
         miss = rec["miss_m"] if rec else [0.0, 0.0]
         out = {"t": self.t, "type": lt.name, "pad": pad, "xy_m": [1000.0 * px + miss[0], 1000.0 * py + miss[1]],
@@ -835,8 +866,8 @@ class Simulation:
         if rec is not None:
             m.landing_misses_m.append(rec["miss_r_m"])
             from .lander.classes import CLASSES as LC
-            if rec.get("prop_used_kg") is not None and lt.name in LC:
-                m.prop_residual_kg.append(LC[lt.name].prop_gate_kg - rec["prop_used_kg"])
+            if rec.get("prop_used_kg") is not None and lmodel in LC:
+                m.prop_residual_kg.append(LC[lmodel].prop_gate_kg - rec["prop_used_kg"])
             if rec["failed"]:
                 m.failed_landings += 1
                 lost = self.landing.failure_policy == "lose"
@@ -1080,6 +1111,10 @@ class Simulation:
             return
         if self.roads is not None:          # B-77: single-lane reservations, apron slots, crew zones
             dur += self.roads.apply(self, job, self.t)
+            if self.roads.cfg.get("lost_link") is not None:     # B-123 opt-in: the lost-link ladder may cut the job
+                ab = self.roads.lost_link(self, job, self.t)
+                if ab is not None:
+                    return self._abort_job(job, ab, km, e_wh, demand)
         # battery: if the trip needs more than is in the pack, charge first
         for v in job.vehicles:
             need = e_wh / len(job.vehicles)
@@ -1191,6 +1226,114 @@ class Simulation:
         self.metrics.operator_hours += dur * demand if op_linked_h is None else op_linked_h
         self._push(t_end, "FREE", None)
 
+    def _abort_job(self, job: Job, ab: dict, km_plan: float, e_wh_plan: float, demand: float):
+        """B-123 (opt-in, Scenario.p5["roads"]["lost_link"]; lunarsim/atc/roads.py RoadLayer.lost_link): a committed
+        job cut by the lost-link ladder. Each vehicle is busy until it is back at its return site (ab["vehicles"])
+        and is then free there; the steps of _start_job that follow the road layer (charging first, the daily km
+        budget, faults, the night) apply to the time and the km actually used, energy pro rata of the km. Items
+        unloaded before the decision are delivered at the end of their unloading. The others leave the waiting list
+        now (the vehicle holds the award) and come back with a RELEASE event at the lease, an item on board not before
+        the vehicle is free; their t_ready is unchanged, so their delay counts from first readiness, and
+        c.ll_returns counts their returns. The job is priced for the time used. Trace record kind "ll_abort"; a drive
+        segment of a cut job may carry a sixth element (f0, f1): the fractions of the leg it covers."""
+        m = self.metrics
+        n = len(job.vehicles)
+        info = ab["vehicles"]
+        dur = max(info[v.id]["t_free"] for v in job.vehicles) - self.t
+        km = sum(info[v.id]["km"] for v in job.vehicles)
+        km_empty = sum(info[v.id]["km_empty"] for v in job.vehicles)
+        e_wh = e_wh_plan * km / max(km_plan, 1e-9)       # pro rata of the km driven, the return included
+        for v in job.vehicles:
+            need = e_wh / n
+            if need > v.battery_wh:
+                dur += (need - v.battery_wh) / (v.cls.charge_kw * 1000.0)
+                v.battery_wh = v.cls.battery_wh
+            v.battery_wh = max(0.0, v.battery_wh - need)
+        driving_h = dur
+        if self.p5 is not None:
+            dur += self.p5.day_cap_delay(job, km, self.t)
+        for v in job.vehicles:
+            if self.sc.failures and v.hours_driving + driving_h > v.next_fault_h:
+                dur += v.cls.mttr_h
+                v.hours_failed += v.cls.mttr_h
+                v.next_fault_h = v.hours_driving + driving_h + self.rng_ops.exponential(v.cls.mtbf_h * self.sc.mtbf_mult)
+                m.faults += 1
+        t_end = self.t + dur
+        if self.illum is not None:
+            for v in job.vehicles:
+                if not v.cls.night_ops:
+                    hit = self.illum.first_dark(info[v.id]["segments"])
+                    if hit is not None and hit[0] < t_end - 1e-9:
+                        dur += min(hit[1], max(self.sc.horizon_h, t_end)) - hit[0]
+                        m.night_strandings += 1
+                        break
+        elif self.sc.night_fraction > 0:
+            for v in job.vehicles:
+                if not v.cls.night_ops:
+                    if t_end > self.next_night_start(self.t):
+                        dur += self.sc.night_fraction * LUNAR_CYCLE_H
+                        m.night_strandings += 1
+                        break
+        t_end = self.t + dur
+        for v in job.vehicles:
+            i = info[v.id]
+            self._last_segments[v.id] = i["segments"] + [[i["site"], i["site"], i["t_free"], t_end, 0.0]]
+        if self.atc is not None:
+            self.atc.note_job(self, job, t_end)
+        if self.comms is not None:          # mode "always" only (the option refuses the link rules)
+            self.comms.log_job_passive(self.t, t_end, demand)
+        if self.record_trace:
+            self.trace.append({"kind": "ll_abort", "veh": job.vehicles[0].id, "team": [u.id for u in job.vehicles],
+                               "t0": self.t, "t1": t_end, "segments": self._last_segments[job.vehicles[0].id],
+                               "items": [[c.id, round(c.mass_kg, 1), c.priority, c.cls, c.dest] for c, _ in ab["delivered"]],
+                               "returned": [c.id for c, _ in ab["returned"]], "t_decide": ab["t_decide"]})
+        for v in job.vehicles:
+            v.repos_target = None
+            if self.p3:
+                v.staged_for = None
+            v.busy_until = t_end
+            v.location = info[v.id]["site"]
+            v.km_total += info[v.id]["km"]
+            v.km_empty += info[v.id]["km_empty"]
+            v.hours_driving += driving_h
+            v.hours_busy += dur
+            v.hours_operator += dur * self.operator_demand(v)
+            v.jobs += 1
+            if self.p5 is not None:
+                self.p5.note_km(v, info[v.id]["km"], self.t)
+        price = self.job_cost_usd(job, dur)
+        for v in job.vehicles:
+            share = price / n / 1e6
+            v.revenue_musd += share
+            m.revenue_by_owner[v.owner] = m.revenue_by_owner.get(v.owner, 0.0) + share
+        self.op_jobs.append((t_end, demand))
+        for c, t_del in ab["delivered"]:
+            self.waiting.remove(c)
+            c.t_picked = self.t
+            c.carrier = job.vehicles[0].id
+            c.team_size = n
+            c.t_delivered = t_del
+            self._push(c.t_delivered, "FREE", None)
+            self._record_delivery(c)
+        for c, on_board in ab["returned"]:
+            self.waiting.remove(c)
+            self._ll_held.append(c)
+            c.ll_returns = getattr(c, "ll_returns", 0) + 1
+            self._push(max(ab["t_release"], t_end) if on_board else ab["t_release"], "RELEASE", c)
+        if n > 1:
+            m.team_lifts += 1
+        if len(job.items) > 1:
+            m.bundled_jobs += 1
+        m.jobs += 1
+        m.km_total += km
+        m.km_empty += km_empty
+        m.energy_kwh += e_wh / 1000.0
+        m.veh_hours_busy += dur * n
+        m.operator_hours += dur * demand
+        self.roads.m["ll_aborted_job_h"] += dur * n
+        self.roads.ll_log[-1]["job_h"] = float(dur * n)
+        self._push(t_end, "FREE", None)
+
     def _record_delivery(self, c: Cargo):
         m = self.metrics
         m.delivered_kg += c.mass_kg
@@ -1215,7 +1358,7 @@ class Simulation:
 
     def _finalise(self):
         m = self.metrics
-        for c in self.waiting:
+        for c in (self.waiting + self._ll_held if self._ll_held else self.waiting):   # B-123: held items are backlog
             if c.stranded:
                 m.stranded_kg += c.mass_kg
                 m.stranded_items += 1

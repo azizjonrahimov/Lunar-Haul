@@ -1,0 +1,1902 @@
+{
+ "format": "lunarhaul-moon-base-plan",
+ "version": 1,
+ "as_of": "2026-12-05",
+ "made_by": "tools/moonbase/site_data.py (B-129 part 1)",
+ "note": "NASA's Moon Base plan by phase, and beside it the numbers our Moon Base scenarios (MB-1, MB-2, MB-3) use. Every number is NASA's unless its flag says Inferred or Assumed. NASA's words were recorded in research notes 01 and 06 to 09 (research_notes/Moon Base/); this file copies them from the notes. The landings of each year were counted by eye from picture slides that have no legend; which icon is which lander is inferred.",
+ "flags": {
+  "Spec": "NASA prints this number",
+  "Inferred": "worked out by us from NASA's numbers",
+  "Assumed": "NASA prints no number; ours, with the range we sweep",
+  "Modelled": "the result of a modelling rule of ours"
+ },
+ "documents": {
+  "users_guide": {
+   "title": "Moon Base User's Guide",
+   "id": "NP-2026-04-6806-HQ",
+   "date": "April 2026",
+   "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf"
+  },
+  "ignition_slides": {
+   "title": "Building the Moon Base (Ignition slides)",
+   "date": "24 March 2026",
+   "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf"
+  },
+  "fact_sheet": {
+   "title": "Building the Moon Base (fact sheet)",
+   "date": "24 March 2026",
+   "url": "https://www.nasa.gov/wp-content/uploads/2026/03/building-the-moon-base-1.pdf"
+  },
+  "scan_paper": {
+   "title": "NASA Mission Needs at the Moon: Communications, PNT, and Observability",
+   "date": "28 August 2026",
+   "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf"
+  },
+  "artemis_sheet": {
+   "title": "Going back to the Moon (fact sheet)",
+   "date": "March 2026",
+   "url": "https://www.nasa.gov/wp-content/uploads/2026/03/going-back-to-the-moon.pdf"
+  },
+  "about_page": {
+   "title": "Moon Base: About (web page)",
+   "date": "updated December 2026",
+   "url": "https://www.nasa.gov/reference/moonbase-about/"
+  },
+  "podcast": {
+   "title": "Houston We Have a Podcast: The Moon Base",
+   "date": "14 August 2026",
+   "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/"
+  },
+  "release_26_025": {
+   "title": "NASA Unveils Initiatives to Achieve America's National Space Policy (release 26-025)",
+   "date": "24 March 2026",
+   "url": "https://www.nasa.gov/news-release/nasa-unveils-initiatives-to-achieve-americas-national-space-policy/"
+  }
+ },
+ "phases": [
+  {
+   "phase": 1,
+   "years": [
+    2026,
+    2028
+   ],
+   "name": "Gain Reliable Access, Experiment, and Learn",
+   "landings": {
+    "value": 21,
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "21 LANDINGS"
+   },
+   "cargo_kg": {
+    "value": 4000,
+    "approx": true,
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "~4,000 KG payload to surface"
+   },
+   "relay_coverage_pct": {
+    "value": 50,
+    "op": "",
+    "doc": "scan_paper",
+    "page": "p. 2, Table 2",
+    "quote": "Relay coverage and availability (per Earth day): 50%"
+   },
+   "sites": {
+    "min": 1,
+    "max": 1,
+    "plus": false,
+    "doc": "scan_paper",
+    "page": "Table 1",
+    "quote": "Number of Centralized Lunar Surface Sites: 1"
+   },
+   "crew": {
+    "text": "two crewed landings, in 2028",
+    "doc": "artemis_sheet",
+    "page": "p. 1",
+    "quote": "Artemis IV \"early 2028\", Artemis V \"targeting late 2028\""
+   },
+   "vehicles": {
+    "text": "VIPER, two Lunar Terrain Vehicles, four MoonFall drones, PROMISE",
+    "more": [
+     {
+      "what": "two Lunar Terrain Vehicles",
+      "quote": "two lunar terrain vehicles",
+      "url": "https://www.nasa.gov/news-release/nasa-awards-moon-base-transportation-technology-science-projects/",
+      "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+     },
+     {
+      "what": "four MoonFall drones",
+      "quote": "drone icon x4 in 2028 (counted by eye, slide 17)",
+      "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+      "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.3"
+     },
+     {
+      "what": "PROMISE",
+      "quote": "launch \"late 2028\"",
+      "url": "https://www.nasa.gov/mission/promise/",
+      "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.4"
+     }
+    ],
+    "doc": "ignition_slides",
+    "page": "slide 10",
+    "quote": "VIPER, MoonFall drone, uncrewed LTV, crewed LTV"
+   },
+   "lander_classes": {
+    "text": "500 kg landers and a few of about 3 t; crew landers",
+    "doc": "podcast",
+    "page": "about 66 % of the episode",
+    "quote": "the robotic landers that. We're operating mostly are in the 500 kilogram payload capacity. There's some that have scaled up to like three metric tons"
+   },
+   "position_knowledge_m": {
+    "value": 50,
+    "note": "absolute, 3D, RSS, 3 sigma",
+    "doc": "scan_paper",
+    "page": "p. 3, Table 3",
+    "quote": "Position knowledge, surface: 50 m"
+   },
+   "landings_by_year": {
+    "values": {
+     "2026": 2,
+     "2027": 9,
+     "2028": 10
+    },
+    "doc": "ignition_slides",
+    "page": "slide 17",
+    "quote": "read by eye from a picture slide (lander icons per year)"
+   },
+   "scenario": {
+    "pack": "MB-1",
+    "year": 2028,
+    "file": "data/scenarios/MB-1.json",
+    "landings_in_year": 10,
+    "cargo_kg_in_year": 1333.3,
+    "fleet": [
+     "A:MB_LTV:teleop",
+     "B:MB_LTV:teleop"
+    ],
+    "note": "one year of the phase as our simulator runs it; the values table below gives every number with its source and its flag"
+   }
+  },
+  {
+   "phase": 2,
+   "years": [
+    2029,
+    2032
+   ],
+   "name": "Build and Expand",
+   "landings": {
+    "value": 24,
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "24 LANDINGS"
+   },
+   "cargo_kg": {
+    "value": 60000,
+    "approx": true,
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "~60,000 KG payload to surface"
+   },
+   "relay_coverage_pct": {
+    "value": 90,
+    "op": ">",
+    "doc": "scan_paper",
+    "page": "p. 2, Table 2",
+    "quote": "Relay coverage and availability (per Earth day): > 90%"
+   },
+   "sites": {
+    "min": 3,
+    "max": 3,
+    "plus": false,
+    "doc": "scan_paper",
+    "page": "Table 1",
+    "quote": "Number of Centralized Lunar Surface Sites: 3"
+   },
+   "crew": {
+    "text": "crew twice a year",
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "Semi-annual Crewed Missions"
+   },
+   "vehicles": {
+    "text": "seven rovers, among them a pressurized rover for two people",
+    "doc": "ignition_slides",
+    "page": "slides 20 and 22",
+    "quote": "7 rovers"
+   },
+   "lander_classes": {
+    "text": "robotic landers growing to 5 t; crew landers",
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "Increase CLPS payload mass capability to 5MT"
+   },
+   "position_knowledge_m": {
+    "value": 25,
+    "note": "absolute, 3D, RSS, 3 sigma",
+    "doc": "scan_paper",
+    "page": "p. 3, Table 3",
+    "quote": "Position knowledge, surface: 25 m"
+   },
+   "landings_by_year": {
+    "values": {
+     "2029": 5,
+     "2030": 6,
+     "2031": 7,
+     "2032": 6
+    },
+    "doc": "ignition_slides",
+    "page": "slide 27",
+    "quote": "read by eye from a picture slide (lander icons per year)"
+   },
+   "scenario": {
+    "pack": "MB-2",
+    "year": 2031,
+    "file": "data/scenarios/MB-2.json",
+    "landings_in_year": 7,
+    "cargo_kg_in_year": 15000.0,
+    "fleet": [
+     "A:MB_LOGI:supervised",
+     "A:MB_LOGI:supervised",
+     "A:MB_LTV:supervised",
+     "B:MB_LOGI:supervised",
+     "B:MB_LTV:supervised",
+     "C:MB_PR:supervised"
+    ],
+    "note": "one year of the phase as our simulator runs it; the values table below gives every number with its source and its flag"
+   }
+  },
+  {
+   "phase": 3,
+   "years": [
+    2033,
+    2036
+   ],
+   "name": "Live and Work on the Moon",
+   "landings": {
+    "value": 28,
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "28 LANDINGS"
+   },
+   "cargo_kg": {
+    "value": 150000,
+    "approx": true,
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "~150,000 KG payload to surface"
+   },
+   "relay_coverage_pct": {
+    "value": 99,
+    "op": "",
+    "doc": "scan_paper",
+    "page": "p. 2, Table 2",
+    "quote": "Relay coverage and availability (per Earth day): 99%"
+   },
+   "sites": {
+    "min": 3,
+    "max": 5,
+    "plus": true,
+    "doc": "scan_paper",
+    "page": "Table 1",
+    "quote": "Number of Centralized Lunar Surface Sites: 3-5+"
+   },
+   "crew": {
+    "text": "crew on the Moon all the time",
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "Continuous Crew Presence"
+   },
+   "vehicles": {
+    "text": "four more rovers, and homes for the crew",
+    "doc": "ignition_slides",
+    "page": "slide 30",
+    "quote": "Rovers, habitats, logistics, fission surface power, science; 4 rovers"
+   },
+   "lander_classes": {
+    "text": "robotic landers growing to 8 t; crew landers",
+    "doc": "users_guide",
+    "page": "p. 4",
+    "quote": "Increase CLPS payload mass capability to 8MT"
+   },
+   "position_knowledge_m": {
+    "value": 10,
+    "note": "absolute, 3D, RSS, 3 sigma",
+    "doc": "scan_paper",
+    "page": "p. 3, Table 3",
+    "quote": "Position knowledge, surface: 10 m"
+   },
+   "landings_by_year": {
+    "values": {
+     "2033": 6,
+     "2034": 7,
+     "2035": 7,
+     "2036": 8
+    },
+    "doc": "ignition_slides",
+    "page": "slide 36",
+    "quote": "read by eye from a picture slide (lander icons per year)"
+   },
+   "scenario": {
+    "pack": "MB-3",
+    "year": 2035,
+    "file": "data/scenarios/MB-3.json",
+    "landings_in_year": 7,
+    "cargo_kg_in_year": 37500.0,
+    "fleet": [
+     "A:MB_LOGI:supervised",
+     "A:MB_LOGI:supervised",
+     "B:MB_LOGI:supervised",
+     "C:MB_LOGI:supervised"
+    ],
+    "note": "one year of the phase as our simulator runs it; the values table below gives every number with its source and its flag"
+   }
+  }
+ ],
+ "dates_differ": {
+  "text": "NASA's web pages put the phase boundaries at 2029 and 2032; the year-by-year slides and the SCaN paper use 2026-2028, 2029-2032 and 2033 onward. We use the slides.",
+  "sources": [
+   "about_page",
+   "ignition_slides",
+   "scan_paper"
+  ]
+ },
+ "counts_differ": {
+  "text": "NASA's own numbers disagree in places: the User's Guide prints 21 landings for Phase 1, a news release speaks of up to 30 robotic landings starting in 2027. We use the slides and the User's Guide.",
+  "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 2 (the release of 24 March 2026)",
+  "doc": "release_26_025",
+  "page": "web page",
+  "quote": "an accelerated CLPS cadence, targeting up to 30 robotic landings starting in 2027"
+ },
+ "year_table": {
+  "doc": "ignition_slides",
+  "page": "slides 17, 27 and 36",
+  "quote": "picture slides; the counts were read by eye, the icons have no legend",
+  "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.3",
+  "columns": [
+   "year",
+   "launches",
+   "small_lander",
+   "two_box_lander",
+   "three_box_lander",
+   "lander_with_crew"
+  ],
+  "rows": [
+   [
+    2026,
+    2,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    2027,
+    10,
+    8,
+    1,
+    0,
+    0
+   ],
+   [
+    2028,
+    12,
+    3,
+    3,
+    0,
+    4
+   ],
+   [
+    2029,
+    6,
+    1,
+    3,
+    0,
+    1
+   ],
+   [
+    2030,
+    7,
+    2,
+    2,
+    0,
+    2
+   ],
+   [
+    2031,
+    7,
+    0,
+    3,
+    1,
+    3
+   ],
+   [
+    2032,
+    7,
+    0,
+    2,
+    2,
+    2
+   ],
+   [
+    2033,
+    7,
+    0,
+    1,
+    3,
+    2
+   ],
+   [
+    2034,
+    7,
+    0,
+    2,
+    2,
+    3
+   ],
+   [
+    2035,
+    7,
+    0,
+    2,
+    2,
+    3
+   ],
+   [
+    2036,
+    8,
+    0,
+    2,
+    2,
+    4
+   ]
+  ],
+  "icon_meaning_inferred": {
+   "small_lander": "500 kg class",
+   "two_box_lander": "3 t, later 5 t and 8 t class",
+   "three_box_lander": "heavy class, 15 t or more",
+   "lander_with_crew": "crew lander"
+  },
+  "check": "the icons of each phase add to the printed 21, 24 and 28 landings; the launches of Phase 1 add to 24 where the headline says 25, which NASA does not explain"
+ },
+ "plan_notes": [
+  {
+   "key": "haulers",
+   "text": "Cargo rovers: about 2,000 kg of cargo and carrier on pallets in Phase 2; modules of about 4,000 kg in Phase 3. The Lunar Terrain Vehicle carries 800 kg without crew at full performance and 1,600 kg at reduced performance.",
+   "cites": [
+    {
+     "id": "NTRS_6979",
+     "doc": "D. Gruntz, Moon Base Surface Robotics (NASA Moon Base Surface Mobility Office, 5 Aug 2026), NTRS 20260006979",
+     "where": "slides 14 and 18",
+     "url": "https://ntrs.nasa.gov/citations/20260006979",
+     "quote": "Phase 2: \"Initial logistics rover(s) to transport up to ~2,000kg (cargo+carrier) on surface\"; \"rover handles/moves integrated pallet rather than individual cargo items\". Phase 3: \"Add capability for pressurized cargo module(s) (~4,000 kg) to support habitat\"",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.2"
+    },
+    {
+     "id": "WS25_LM",
+     "doc": "NASA, White Paper Briefing: Lunar Mobility and Logistics (workshop slides, February 2025)",
+     "where": "p.5",
+     "url": "https://www.nasa.gov/wp-content/uploads/2025/02/2025-ia-workshop-wp-lunar-logistics-and-mobility.pdf",
+     "quote": "\"Lunar Terrain Vehicle (uncrewed capability) 800 kg (full performance) 1600 kg (reduced performance)\"; \"capabilities are not available for cargo or assets greater than 1,600 kg\"",
+     "read": "research_notes/Moon Base/08_white_papers_and_add_complete.md section on [WS25-LM]"
+    }
+   ]
+  },
+  {
+   "key": "lander_classes",
+   "text": "Lander classes in NASA's words: 500 kg; three tonnes; five to eight tonnes; 15 to 100 tonnes.",
+   "cites": [
+    {
+     "id": "POD_landers",
+     "doc": "NASA, Houston We Have a Podcast, 'The Moon Base' (Carlos Garcia-Galan, 14 Aug 2026)",
+     "where": "about 66 % of the episode",
+     "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/",
+     "quote": "\"the robotic landers that. We're operating mostly are in the 500 kilogram payload capacity. There's some that have scaled up to like three metric tons, 3,000 ish kilograms ... We want to scale those up to more like five to eight metric tons ... Even just for the robotic landers. Eventually, we also want to have the heavy class ... a derivation of what is taking the crew there ... anywhere from 15 to 100 metric tons\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md sections 3 and 9.1"
+    }
+   ]
+  },
+  {
+   "key": "driving_from_earth",
+   "text": "Driven from Earth, a rover covers about 1 km a day before its autonomous driving is checked out and up to 6 km a day after; one battery charge lasts 10 km.",
+   "cites": [
+    {
+     "id": "NTRS_0972",
+     "doc": "NASA, EHP Integrated Concept of Operations, EHP-10033 Rev D (24 Feb 2026), NTRS 20260000972",
+     "where": "DRM 6, Prep for Crew Arrival and Logistics Transfer Operations",
+     "url": "https://ntrs.nasa.gov/citations/20260000972",
+     "quote": "\"Until autonomous driving systems (e.g., collision avoidance), are fully checked out, remotely-operated driving speeds may be slower (e.g., approximately 1 km/day) than full-capability remote driving speeds.\"; \"Landers are expected to offload cargo.\"; \"Rovers are not required to perform self-loading or offloading.\"; on one charge the pressurized rover drives 18 km of actual path",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md sections 2.6, 5.1, 7.1"
+    },
+    {
+     "id": "LTV_PROGRESS",
+     "doc": "NASA, 'NASA Provides Progress Update on Moon Base Rovers' (October 2026)",
+     "where": "web article",
+     "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+     "quote": "\"remotely operated from Earth, traversing up to 3.7 miles (6 kilometers) a day\"; \"travel up to six miles (10 kilometers) on a single battery charge\"; \"transport up to 176 pounds (80 kilograms) of lunar samples and tools\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    }
+   ]
+  },
+  {
+   "key": "links",
+   "text": "A polar site sees Earth directly 17 to 43 % of the time; one relay satellite raises that to 80 to 86 %.",
+   "cites": [
+    {
+     "id": "ESPER25",
+     "doc": "NASA's LCRNS, SpaceOps 2025, NTRS 20250003321",
+     "where": "section 3.4, Fig. 7",
+     "url": "https://ntrs.nasa.gov/citations/20250003321",
+     "quote": "direct to Earth \"43% best case and 17% worse case\"; \"A single lunar relay ... 80-86%\"",
+     "read": "research_notes/Moon Base/06_challenge_resources_in_depth.md section 3"
+    }
+   ]
+  },
+  {
+   "key": "darkness",
+   "text": "Darkness and cold last 300 hours or more.",
+   "cites": [
+    {
+     "id": "DC1",
+     "doc": "NASA NextSTEP-3 Appendix B, Directed Call 1 'Initial Surface Power' (Amendment 1, 14 Aug 2026)",
+     "where": "Attachment 1",
+     "url": "https://sam.gov/opp/ed98f51edfb6450997c4297dce39928a/view",
+     "quote": "\"periods of extreme cold and darkness lasting 300+ hours or more\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9.1"
+    }
+   ]
+  },
+  {
+   "key": "first_crew",
+   "text": "The first crew on the surface: two people, six or seven days.",
+   "cites": [
+    {
+     "id": "IGN1_s18",
+     "doc": "NASA, Ignition briefing, 'Going back to the Moon' (24 March 2026)",
+     "where": "slide 18",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/1-going-back-to-the-moon.pdf",
+     "quote": "\"LUNAR SURFACE CREW 2\"; \"LUNAR OPS (INCLUDES SURFACE STAY) 7 DAYS / 6 DAYS\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9.1"
+    }
+   ]
+  },
+  {
+   "key": "pallets",
+   "text": "Hauling cargo on pallets is hoped for at the beginning of Phase 2. Landers unload their own cargo; rovers are not required to load themselves.",
+   "cites": [
+    {
+     "id": "POD_pallets",
+     "doc": "NASA, Houston We Have a Podcast, 'The Moon Base' (14 Aug 2026)",
+     "where": "about 70 % of the episode",
+     "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/",
+     "quote": "\"We're gonna have to develop the transportation systems that will take the cargo and potentially standardized pallets that will take that cargo from landing site to where it's needed, and we are starting the development and the design of those things now, which we hope to deploy at the beginning of phase two.\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9"
+    },
+    {
+     "id": "NTRS_0972",
+     "doc": "NASA, EHP Integrated Concept of Operations, EHP-10033 Rev D (24 Feb 2026), NTRS 20260000972",
+     "where": "DRM 6, Prep for Crew Arrival and Logistics Transfer Operations",
+     "url": "https://ntrs.nasa.gov/citations/20260000972",
+     "quote": "\"Until autonomous driving systems (e.g., collision avoidance), are fully checked out, remotely-operated driving speeds may be slower (e.g., approximately 1 km/day) than full-capability remote driving speeds.\"; \"Landers are expected to offload cargo.\"; \"Rovers are not required to perform self-loading or offloading.\"; on one charge the pressurized rover drives 18 km of actual path",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md sections 2.6, 5.1, 7.1"
+    }
+   ]
+  },
+  {
+   "key": "pads",
+   "text": "A landing site with a lander left on it cannot be used again unless the lander is moved.",
+   "cites": [
+    {
+     "id": "NTRS_8640",
+     "doc": "NASA, Moon Base architecture paper (IAC 2026), NTRS 20260008640",
+     "where": "section 4.3",
+     "url": "https://ntrs.nasa.gov/citations/20260008640",
+     "quote": "\"If a lander is decommissioned in place, its landing site becomes unavailable for future use, unless the decommissioned lander can be relocated.\"",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.4"
+    }
+   ]
+  }
+ ],
+ "values": [
+  {
+   "key": "landings_per_year",
+   "unit": "landings",
+   "by_pack": {
+    "MB-1": {
+     "value": 10,
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": 7,
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": 7,
+     "flag": "Spec"
+    }
+   },
+   "used_by": "engine (mb.landers: exact counts)",
+   "old_default": [
+    5,
+    8,
+    11
+   ],
+   "notes": [
+    "read by eye from picture slides; the meaning of each icon is inferred. NASA also says 'up to 30 robotic landings starting in 2027' for Phase 1 against the slides' 21 (note 07 section 2): the pack follows the slides"
+   ],
+   "cites": [
+    {
+     "id": "IGN_years",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base' (24 March 2026)",
+     "where": "slides 17, 27, 36",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "picture slides without a legend; lander icons counted by eye per year: 2028: 3 small-lander, 3 two-box, 4 lander-with-crew; 2031: 3 two-box, 1 three-box, 3 lander-with-crew; 2035: 2 two-box, 2 three-box, 3 lander-with-crew. The counts add to the printed 21, 24 and 28 landings.",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.3"
+    },
+    {
+     "id": "UG_p4",
+     "doc": "NASA, Moon Base Architecture User's Guide (April 2026)",
+     "where": "p.4",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf",
+     "quote": "Phase 1: \"21 LANDINGS\", \"~4,000 KG payload to surface\"; Phase 2: \"24 LANDINGS\", \"~60,000 KG payload to surface\"; Phase 3: \"28 LANDINGS\", \"~150,000 KG payload to surface\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.2, 4.1"
+    }
+   ]
+  },
+  {
+   "key": "cargo_kg_per_year",
+   "unit": "kg",
+   "by_pack": {
+    "MB-1": {
+     "value": 1333.3,
+     "flag": "Inferred",
+     "sweep": [
+      333.3,
+      1333.3
+     ]
+    },
+    "MB-2": {
+     "value": 15000.0,
+     "flag": "Inferred",
+     "sweep": [
+      3750.0,
+      15000.0
+     ]
+    },
+    "MB-3": {
+     "value": 37500.0,
+     "flag": "Inferred",
+     "sweep": [
+      9375.0,
+      37500.0
+     ]
+    }
+   },
+   "used_by": "engine (mb.landers payload_kg)",
+   "old_default": [
+    "3,700 kg of landed cargo (rates x mean payload) and 30 t of regolith lots",
+    "29,700 kg of landed cargo (rates x mean payload) and 500 t of regolith lots",
+    "74,200 kg of landed cargo (rates x mean payload) and 1,500 t of regolith lots"
+   ],
+   "notes": [
+    "the phase's payload to the surface divided by its years (2026 to 2028 (three years on the slides)). NASA's figure is payload to the surface, which includes the vehicles and instruments themselves: as cargo to haul it is an upper bound, hence the sweep down to a quarter",
+    "the phase's payload to the surface divided by its years (2029 to 2032 (four years on the slides)). NASA's figure is payload to the surface, which includes the vehicles and instruments themselves: as cargo to haul it is an upper bound, hence the sweep down to a quarter",
+    "the phase's payload to the surface divided by its years (2033 to 2036 (four years on the slides)). NASA's figure is payload to the surface, which includes the vehicles and instruments themselves: as cargo to haul it is an upper bound, hence the sweep down to a quarter"
+   ],
+   "cites": [
+    {
+     "id": "UG_p4",
+     "doc": "NASA, Moon Base Architecture User's Guide (April 2026)",
+     "where": "p.4",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf",
+     "quote": "Phase 1: \"21 LANDINGS\", \"~4,000 KG payload to surface\"; Phase 2: \"24 LANDINGS\", \"~60,000 KG payload to surface\"; Phase 3: \"28 LANDINGS\", \"~150,000 KG payload to surface\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.2, 4.1"
+    },
+    {
+     "id": "FACT",
+     "doc": "NASA, fact sheet 'Building the Moon Base' (24 March 2026)",
+     "where": "Phase 3",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/building-the-moon-base-1.pdf",
+     "quote": "\"up to 38 tons of cargo per year\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.1"
+    }
+   ]
+  },
+  {
+   "key": "cargo_share_of_lander_capacity",
+   "unit": "1",
+   "by_pack": {
+    "MB-1": {
+     "value": 0.114,
+     "flag": "Inferred"
+    },
+    "MB-2": {
+     "value": 0.4545,
+     "flag": "Inferred"
+    },
+    "MB-3": {
+     "value": 0.7653,
+     "flag": "Inferred"
+    }
+   },
+   "used_by": "engine (mb.landers payload_kg = share x capacity, +/- 20 %)",
+   "old_default": [],
+   "notes": [
+    "yearly cargo over the summed capacity of the year's landers"
+   ],
+   "cites": [
+    {
+     "id": "UG_p4",
+     "doc": "NASA, Moon Base Architecture User's Guide (April 2026)",
+     "where": "p.4",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf",
+     "quote": "Phase 1: \"21 LANDINGS\", \"~4,000 KG payload to surface\"; Phase 2: \"24 LANDINGS\", \"~60,000 KG payload to surface\"; Phase 3: \"28 LANDINGS\", \"~150,000 KG payload to surface\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.2, 4.1"
+    },
+    {
+     "id": "POD_landers",
+     "doc": "NASA, Houston We Have a Podcast, 'The Moon Base' (Carlos Garcia-Galan, 14 Aug 2026)",
+     "where": "about 66 % of the episode",
+     "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/",
+     "quote": "\"the robotic landers that. We're operating mostly are in the 500 kilogram payload capacity. There's some that have scaled up to like three metric tons, 3,000 ish kilograms ... We want to scale those up to more like five to eight metric tons ... Even just for the robotic landers. Eventually, we also want to have the heavy class ... a derivation of what is taking the crew there ... anywhere from 15 to 100 metric tons\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md sections 3 and 9.1"
+    }
+   ]
+  },
+  {
+   "key": "lander_classes_kg",
+   "unit": "kg",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "SMALL": 500,
+      "MEDIUM": 3000,
+      "CREW": 300
+     },
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": {
+      "MEDIUM": 5000,
+      "HEAVY": 15000,
+      "CREW": 1000
+     },
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": {
+      "MEDIUM": 8000,
+      "HEAVY": 15000,
+      "CREW": 1000
+     },
+     "flag": "Spec"
+    }
+   },
+   "used_by": "engine (mb.landers capacity_kg, max_item_kg)",
+   "old_default": [
+    "CLPS 100-500, MK1 2,000-3,000, LARGE 12,000-30,000 (lunarsim/scenario.py)"
+   ],
+   "notes": [
+    "small = '500 kilogram payload capacity'; medium = 'three metric tons' in Phase 1, the CLPS goal of 5 t in Phase 2 and 8 t in Phase 3; heavy = the low end of '15 to 100 metric tons'. Which icon is which class is inferred. The crew lander's cargo is assumed"
+   ],
+   "cites": [
+    {
+     "id": "POD_landers",
+     "doc": "NASA, Houston We Have a Podcast, 'The Moon Base' (Carlos Garcia-Galan, 14 Aug 2026)",
+     "where": "about 66 % of the episode",
+     "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/",
+     "quote": "\"the robotic landers that. We're operating mostly are in the 500 kilogram payload capacity. There's some that have scaled up to like three metric tons, 3,000 ish kilograms ... We want to scale those up to more like five to eight metric tons ... Even just for the robotic landers. Eventually, we also want to have the heavy class ... a derivation of what is taking the crew there ... anywhere from 15 to 100 metric tons\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md sections 3 and 9.1"
+    },
+    {
+     "id": "IGN_s20_30",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slides 20 and 30",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "Phase 2: \"7 rovers\"; \"Increase CLPS payload mass capability to 5MT\". Phase 3: \"4 rovers\"; \"Increase CLPS payload mass capability to 8MT\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.2"
+    }
+   ]
+  },
+  {
+   "key": "crew_lander_cargo_kg",
+   "unit": "kg",
+   "by_pack": {
+    "MB-1": {
+     "value": 300,
+     "flag": "Assumed",
+     "sweep": [
+      0,
+      2000
+     ]
+    },
+    "MB-2": {
+     "value": 1000,
+     "flag": "Assumed",
+     "sweep": [
+      0,
+      2000
+     ]
+    },
+    "MB-3": {
+     "value": 1000,
+     "flag": "Assumed",
+     "sweep": [
+      0,
+      2000
+     ]
+    }
+   },
+   "used_by": "engine (mb.landers CREW capacity_kg)",
+   "old_default": [],
+   "notes": [],
+   "cites": [
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "landing_cargo_spread",
+   "unit": "1",
+   "by_pack": {
+    "MB-1": {
+     "value": 0.2,
+     "flag": "Assumed",
+     "sweep": [
+      0.0,
+      0.5
+     ]
+    },
+    "MB-2": {
+     "value": 0.2,
+     "flag": "Assumed",
+     "sweep": [
+      0.0,
+      0.5
+     ]
+    },
+    "MB-3": {
+     "value": 0.2,
+     "flag": "Assumed",
+     "sweep": [
+      0.0,
+      0.5
+     ]
+    }
+   },
+   "used_by": "engine (mb.landers payload_kg)",
+   "old_default": [],
+   "notes": [],
+   "cites": [
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "job_sizes_kg",
+   "unit": "kg",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "crew supplies and samples": [
+       10,
+       80
+      ],
+      "science payload": [
+       10,
+       150
+      ],
+      "equipment": [
+       100,
+       400
+      ]
+     },
+     "flag": "Assumed",
+     "sweep": "each range scaled by 0.5 to 2"
+    },
+    "MB-2": {
+     "value": {
+      "crew supply pallet": [
+       600,
+       2000
+      ],
+      "power and communications pallet": [
+       600,
+       2000
+      ],
+      "science payload": [
+       50,
+       400
+      ]
+     },
+     "flag": "Assumed",
+     "sweep": "each range scaled by 0.5 to 2"
+    },
+    "MB-3": {
+     "value": {
+      "crew supply pallet": [
+       600,
+       2000
+      ],
+      "pressurized cargo module": [
+       3500,
+       4000
+      ],
+      "power pallet": [
+       600,
+       2000
+      ],
+      "resource and construction pallet": [
+       600,
+       2000
+      ],
+      "science payload": [
+       50,
+       400
+      ]
+     },
+     "flag": "Assumed",
+     "sweep": "each range scaled by 0.5 to 2"
+    }
+   },
+   "used_by": "engine (mb.cargo)",
+   "old_default": [
+    "consumables 60-400, science 10-150, equipment 300-2,000, infrastructure 2,000-6,000, element 6,000-15,000 (lunarsim/scenario.py)"
+   ],
+   "notes": [
+    "NASA prints '10kg' for the first unloading demonstration and '100s of kg' for the Phase 1 gap; pallets come 'at the beginning of phase two'",
+    "pallets of up to about 2,000 kg (cargo and carrier); '0.5 to 1.5 metric tons' of logistics. How a lander's load divides into pallets is ours. The last item of a landing is a crew supply pallet that takes what is left of the lander's load: it can be lighter than the range",
+    "pallets as in Phase 2 and pressurized cargo modules of about 4,000 kg, which take two logistics rovers together. The last item of a landing is a crew supply pallet that takes what is left of the lander's load: it can be lighter than the range or heavier, up to about 2,700 kg in the 30 seeds of E63 (5 of 384 such pallets above 2,000 kg), and one above 2,000 kg takes two rovers"
+   ],
+   "cites": [
+    {
+     "id": "LTV_PROGRESS",
+     "doc": "NASA, 'NASA Provides Progress Update on Moon Base Rovers' (October 2026)",
+     "where": "web article",
+     "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+     "quote": "\"remotely operated from Earth, traversing up to 3.7 miles (6 kilometers) a day\"; \"travel up to six miles (10 kilometers) on a single battery charge\"; \"transport up to 176 pounds (80 kilograms) of lunar samples and tools\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    },
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    },
+    {
+     "id": "UG_p8",
+     "doc": "NASA, Moon Base Architecture User's Guide (April 2026)",
+     "where": "p.8",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf",
+     "quote": "\"Demonstration of capabilities to unload and manipulate cargo (10kg) on the surface\"; \"Unload a limited amount of cargo (100s of kg)\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.1"
+    },
+    {
+     "id": "IGN_s62",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slides 32 and 62",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "Phase 2: \"Deploy initial logistics capabilities: 0.5 to 1.5 metric tons\". Phase 3: \"Up to eight metric tons per 28-day mission\"; \"~8,000 kg of carriers, consumables, and other items to support a 4-crew, 28-day mission\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.1"
+    },
+    {
+     "id": "NTRS_6979",
+     "doc": "D. Gruntz, Moon Base Surface Robotics (NASA Moon Base Surface Mobility Office, 5 Aug 2026), NTRS 20260006979",
+     "where": "slides 14 and 18",
+     "url": "https://ntrs.nasa.gov/citations/20260006979",
+     "quote": "Phase 2: \"Initial logistics rover(s) to transport up to ~2,000kg (cargo+carrier) on surface\"; \"rover handles/moves integrated pallet rather than individual cargo items\". Phase 3: \"Add capability for pressurized cargo module(s) (~4,000 kg) to support habitat\"",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.2"
+    },
+    {
+     "id": "POD_pallets",
+     "doc": "NASA, Houston We Have a Podcast, 'The Moon Base' (14 Aug 2026)",
+     "where": "about 70 % of the episode",
+     "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/",
+     "quote": "\"We're gonna have to develop the transportation systems that will take the cargo and potentially standardized pallets that will take that cargo from landing site to where it's needed, and we are starting the development and the design of those things now, which we hope to deploy at the beginning of phase two.\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9"
+    }
+   ]
+  },
+  {
+   "key": "cargo_class_shares",
+   "unit": "1",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "crew supplies and samples": 0.3,
+      "science payload": 0.4,
+      "equipment": 0.3
+     },
+     "flag": "Assumed",
+     "sweep": "each share +/- 0.15, renormalised"
+    },
+    "MB-2": {
+     "value": {
+      "crew supply pallet": 0.45,
+      "power and communications pallet": 0.3,
+      "science payload": 0.25
+     },
+     "flag": "Assumed",
+     "sweep": "each share +/- 0.15, renormalised"
+    },
+    "MB-3": {
+     "value": {
+      "crew supply pallet": 0.35,
+      "pressurized cargo module": 0.15,
+      "power pallet": 0.2,
+      "resource and construction pallet": 0.15,
+      "science payload": 0.15
+     },
+     "flag": "Assumed",
+     "sweep": "each share +/- 0.15, renormalised"
+    }
+   },
+   "used_by": "engine (mb.cargo)",
+   "old_default": [],
+   "notes": [],
+   "cites": [
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "owners_cargo_shares",
+   "unit": "1",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "A": 0.5,
+      "B": 0.5
+     },
+     "flag": "Assumed",
+     "sweep": "2 equal, 3 equal, 3 unequal (50 / 35 / 15), 5 equal"
+    },
+    "MB-2": {
+     "value": {
+      "A": 0.5,
+      "B": 0.35,
+      "C": 0.15
+     },
+     "flag": "Assumed",
+     "sweep": "2 equal, 3 equal, 3 unequal (50 / 35 / 15), 5 equal"
+    },
+    "MB-3": {
+     "value": {
+      "A": 0.5,
+      "B": 0.35,
+      "C": 0.15
+     },
+     "flag": "Assumed",
+     "sweep": "2 equal, 3 equal, 3 unequal (50 / 35 / 15), 5 equal"
+    }
+   },
+   "used_by": "engine (cargo_owners)",
+   "old_default": [
+    "NASA 3 of 5, two companies 1 of 5 each (P1); eight owners (P2, P3)"
+   ],
+   "notes": [
+    "NASA names no owners' shares. Owners are lettered: no real company is implied"
+   ],
+   "cites": [
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "fleet",
+   "unit": "owner:class:autonomy",
+   "by_pack": {
+    "MB-1": {
+     "value": [
+      "A:MB_LTV:teleop",
+      "B:MB_LTV:teleop"
+     ],
+     "flag": "Inferred",
+     "sweep": "fleet size 1 to 8 and payload class in E64"
+    },
+    "MB-2": {
+     "value": [
+      "A:MB_LOGI:supervised",
+      "A:MB_LOGI:supervised",
+      "A:MB_LTV:supervised",
+      "B:MB_LOGI:supervised",
+      "B:MB_LTV:supervised",
+      "C:MB_PR:supervised"
+     ],
+     "flag": "Inferred",
+     "sweep": "fleet size 1 to 8 and payload class in E64"
+    },
+    "MB-3": {
+     "value": [
+      "A:MB_LOGI:supervised",
+      "A:MB_LOGI:supervised",
+      "B:MB_LOGI:supervised",
+      "C:MB_LOGI:supervised"
+     ],
+     "flag": "Inferred",
+     "sweep": "fleet size 1 to 8 and payload class in E64"
+    }
+   },
+   "used_by": "engine (fleet, mb.vehicles)",
+   "old_default": [
+    [
+     "NASA:LTV",
+     "CoA:LTV",
+     "CoB:MICRO"
+    ],
+    [
+     "NASA:LTV",
+     "NASA:LTV",
+     "CoA:LTV",
+     "CoA:HAUL",
+     "CoB:MICRO",
+     "CoC:LTV"
+    ],
+    [
+     "NASA:LTV",
+     "NASA:LTV",
+     "NASA:HAUL",
+     "CoA:LTV",
+     "CoA:HAUL",
+     "CoB:MICRO",
+     "CoB:LTV",
+     "CoC:LTV",
+     "CoC:HAUL"
+    ]
+   ],
+   "notes": [
+    "two LTVs delivered in 2028, driven from Earth",
+    "by 2031 the slides show three six-wheel rover icons (read as logistics rovers), two open two-seat rovers of 2029 and 2030 (LTVs) and the enclosed rover of 2031; NASA prints '7 rovers' for the phase. Which owner has which vehicle is assumed",
+    "NASA prints '4 rovers' for the phase; four logistics rovers is the pre-registered reading (H21). Which owner has which vehicle is assumed"
+   ],
+   "cites": [
+    {
+     "id": "IGN_years",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base' (24 March 2026)",
+     "where": "slides 17, 27, 36",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "picture slides without a legend; lander icons counted by eye per year: 2028: 3 small-lander, 3 two-box, 4 lander-with-crew; 2031: 3 two-box, 1 three-box, 3 lander-with-crew; 2035: 2 two-box, 2 three-box, 3 lander-with-crew. The counts add to the printed 21, 24 and 28 landings.",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.3"
+    },
+    {
+     "id": "LTV_PROGRESS",
+     "doc": "NASA, 'NASA Provides Progress Update on Moon Base Rovers' (October 2026)",
+     "where": "web article",
+     "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+     "quote": "\"remotely operated from Earth, traversing up to 3.7 miles (6 kilometers) a day\"; \"travel up to six miles (10 kilometers) on a single battery charge\"; \"transport up to 176 pounds (80 kilograms) of lunar samples and tools\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    },
+    {
+     "id": "IGN_s20_30",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slides 20 and 30",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "Phase 2: \"7 rovers\"; \"Increase CLPS payload mass capability to 5MT\". Phase 3: \"4 rovers\"; \"Increase CLPS payload mass capability to 8MT\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.2"
+    },
+    {
+     "id": "NTRS_6979",
+     "doc": "D. Gruntz, Moon Base Surface Robotics (NASA Moon Base Surface Mobility Office, 5 Aug 2026), NTRS 20260006979",
+     "where": "slides 14 and 18",
+     "url": "https://ntrs.nasa.gov/citations/20260006979",
+     "quote": "Phase 2: \"Initial logistics rover(s) to transport up to ~2,000kg (cargo+carrier) on surface\"; \"rover handles/moves integrated pallet rather than individual cargo items\". Phase 3: \"Add capability for pressurized cargo module(s) (~4,000 kg) to support habitat\"",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.2"
+    },
+    {
+     "id": "IGN_s22",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 22 (pressurized rover)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"15,000 kg rover mass\"; \"Cargo mass 3,000 kg\"; \"Max speed 3.5 km/hr\"; \"Traverse slopes up to +/- 15 degrees\"; \"Survives up to 150 hours in shadow\"; \"10-year design life\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.2"
+    }
+   ]
+  },
+  {
+   "key": "vehicle_payload_kg",
+   "unit": "kg",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "MB_LTV": 800
+     },
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": {
+      "MB_LOGI": 2000,
+      "MB_LTV": 800,
+      "MB_PR": 3000
+     },
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": {
+      "MB_LOGI": 2000
+     },
+     "flag": "Spec"
+    }
+   },
+   "used_by": "engine (mb.vehicles capacity_kg)",
+   "old_default": [
+    "LTV 1,500, HAUL 10,000, MICRO 300 (lunarsim/entities.py)"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "WS25_LM",
+     "doc": "NASA, White Paper Briefing: Lunar Mobility and Logistics (workshop slides, February 2025)",
+     "where": "p.5",
+     "url": "https://www.nasa.gov/wp-content/uploads/2025/02/2025-ia-workshop-wp-lunar-logistics-and-mobility.pdf",
+     "quote": "\"Lunar Terrain Vehicle (uncrewed capability) 800 kg (full performance) 1600 kg (reduced performance)\"; \"capabilities are not available for cargo or assets greater than 1,600 kg\"",
+     "read": "research_notes/Moon Base/08_white_papers_and_add_complete.md section on [WS25-LM]"
+    },
+    {
+     "id": "NTRS_6979",
+     "doc": "D. Gruntz, Moon Base Surface Robotics (NASA Moon Base Surface Mobility Office, 5 Aug 2026), NTRS 20260006979",
+     "where": "slides 14 and 18",
+     "url": "https://ntrs.nasa.gov/citations/20260006979",
+     "quote": "Phase 2: \"Initial logistics rover(s) to transport up to ~2,000kg (cargo+carrier) on surface\"; \"rover handles/moves integrated pallet rather than individual cargo items\". Phase 3: \"Add capability for pressurized cargo module(s) (~4,000 kg) to support habitat\"",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.2"
+    },
+    {
+     "id": "IGN_s22",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 22 (pressurized rover)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"15,000 kg rover mass\"; \"Cargo mass 3,000 kg\"; \"Max speed 3.5 km/hr\"; \"Traverse slopes up to +/- 15 degrees\"; \"Survives up to 150 hours in shadow\"; \"10-year design life\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.2"
+    }
+   ]
+  },
+  {
+   "key": "vehicle_speed_kmh",
+   "unit": "km/h",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "MB_LTV": {
+       "top": 10,
+       "modelled_average": 6.0
+      }
+     },
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": {
+      "MB_LTV": {
+       "top": 10,
+       "modelled_average": 6.0
+      },
+      "MB_LOGI": {
+       "top": null,
+       "modelled_average": 6.0
+      },
+      "MB_PR": {
+       "top": 3.5,
+       "modelled_average": 2.1
+      }
+     },
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": {
+      "MB_LOGI": {
+       "top": null,
+       "modelled_average": 6.0
+      }
+     },
+     "flag": "Spec"
+    }
+   },
+   "used_by": "engine (mb.vehicles speed_kmh = 0.6 x top speed)",
+   "old_default": [
+    "LTV 6, HAUL 4, MICRO 3"
+   ],
+   "notes": [
+    "the logistics rover's speed is not printed: assumed 6 km/h"
+   ],
+   "cites": [
+    {
+     "id": "IGN_s11",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 11 (Lunar Terrain Vehicle)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"500 kg maximum rover mass\"; \"Traverse slopes up to +/- 20 degrees\"; \"Survives up to 150 hours in shadow\"; \"Max speed 10 km/hr\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    },
+    {
+     "id": "IGN_s22",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 22 (pressurized rover)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"15,000 kg rover mass\"; \"Cargo mass 3,000 kg\"; \"Max speed 3.5 km/hr\"; \"Traverse slopes up to +/- 15 degrees\"; \"Survives up to 150 hours in shadow\"; \"10-year design life\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.2"
+    },
+    {
+     "id": "REPO",
+     "doc": "LunarHaul repository, earlier defaults",
+     "where": "lunarsim/phases.py, lunarsim/scenario.py, lunarsim/entities.py, lunarsim/atc/vehicles-p5.json",
+     "url": "",
+     "quote": "our own earlier default or modelling rule; not a NASA number",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "vehicle_slope_limit_deg",
+   "unit": "deg",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "MB_LTV": 20
+     },
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": {
+      "MB_LOGI": "not printed",
+      "MB_LTV": 20,
+      "MB_PR": 15
+     },
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": {
+      "MB_LOGI": "not printed"
+     },
+     "flag": "Spec"
+    }
+   },
+   "used_by": "carried in the file; the road list's slope classes are not filtered by it (a stated limit); pad siting (E61) reads it",
+   "old_default": [
+    "none"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "IGN_s11",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 11 (Lunar Terrain Vehicle)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"500 kg maximum rover mass\"; \"Traverse slopes up to +/- 20 degrees\"; \"Survives up to 150 hours in shadow\"; \"Max speed 10 km/hr\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    },
+    {
+     "id": "IGN_s22",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 22 (pressurized rover)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"15,000 kg rover mass\"; \"Cargo mass 3,000 kg\"; \"Max speed 3.5 km/hr\"; \"Traverse slopes up to +/- 15 degrees\"; \"Survives up to 150 hours in shadow\"; \"10-year design life\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.2"
+    }
+   ]
+  },
+  {
+   "key": "vehicle_shadow_survival_h",
+   "unit": "h",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "MB_LTV": 150
+     },
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": {
+      "MB_LOGI": "not printed",
+      "MB_LTV": 150,
+      "MB_PR": 150
+     },
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": {
+      "MB_LOGI": "not printed"
+     },
+     "flag": "Spec"
+    }
+   },
+   "used_by": "carried in the file for the safe-return rule (E65); the engine's night rule is the night_fraction speed rule",
+   "old_default": [
+    "night as a speed multiplier (night_fraction 0.15, night_speed_mult 0.6)"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "IGN_s11",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 11 (Lunar Terrain Vehicle)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"500 kg maximum rover mass\"; \"Traverse slopes up to +/- 20 degrees\"; \"Survives up to 150 hours in shadow\"; \"Max speed 10 km/hr\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    },
+    {
+     "id": "IGN_s22",
+     "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+     "where": "slide 22 (pressurized rover)",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+     "quote": "\"15,000 kg rover mass\"; \"Cargo mass 3,000 kg\"; \"Max speed 3.5 km/hr\"; \"Traverse slopes up to +/- 15 degrees\"; \"Survives up to 150 hours in shadow\"; \"10-year design life\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.2"
+    }
+   ]
+  },
+  {
+   "key": "darkness_h",
+   "unit": "h",
+   "by_pack": {
+    "MB-1": {
+     "value": 300,
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": 300,
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": 300,
+     "flag": "Spec"
+    }
+   },
+   "used_by": "carried in the file (E65)",
+   "old_default": [
+    "120+ h design target in a comment"
+   ],
+   "notes": [
+    "'300+ hours or more'; the User's Guide lists 120+, 150 and 354+ hours for other assets"
+   ],
+   "cites": [
+    {
+     "id": "DC1",
+     "doc": "NASA NextSTEP-3 Appendix B, Directed Call 1 'Initial Surface Power' (Amendment 1, 14 Aug 2026)",
+     "where": "Attachment 1",
+     "url": "https://sam.gov/opp/ed98f51edfb6450997c4297dce39928a/view",
+     "quote": "\"periods of extreme cold and darkness lasting 300+ hours or more\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9.1"
+    }
+   ]
+  },
+  {
+   "key": "km_per_charge",
+   "unit": "km",
+   "by_pack": {
+    "MB-1": {
+     "value": 10,
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": 10,
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": 10,
+     "flag": "Spec"
+    }
+   },
+   "used_by": "engine (mb.vehicles battery_wh = range x energy)",
+   "old_default": [
+    "40 kWh battery (LTV)"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "LTV_PROGRESS",
+     "doc": "NASA, 'NASA Provides Progress Update on Moon Base Rovers' (October 2026)",
+     "where": "web article",
+     "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+     "quote": "\"remotely operated from Earth, traversing up to 3.7 miles (6 kilometers) a day\"; \"travel up to six miles (10 kilometers) on a single battery charge\"; \"transport up to 176 pounds (80 kilograms) of lunar samples and tools\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    }
+   ]
+  },
+  {
+   "key": "km_per_day_from_earth",
+   "unit": "km/day",
+   "by_pack": {
+    "MB-1": {
+     "value": 6,
+     "flag": "Spec",
+     "sweep": [
+      1,
+      6
+     ]
+    },
+    "MB-2": {
+     "value": null,
+     "flag": "Assumed",
+     "sweep": [
+      6,
+      null
+     ]
+    },
+    "MB-3": {
+     "value": null,
+     "flag": "Assumed",
+     "sweep": [
+      6,
+      null
+     ]
+    }
+   },
+   "used_by": "engine (mb.vehicles km_per_day)",
+   "old_default": [
+    "none"
+   ],
+   "notes": [
+    "6 km a day when driven from Earth; about 1 km a day before autonomous driving is checked out",
+    "assumed: no daily limit once autonomy is checked out; the sweep puts the 6 km a day back"
+   ],
+   "cites": [
+    {
+     "id": "LTV_PROGRESS",
+     "doc": "NASA, 'NASA Provides Progress Update on Moon Base Rovers' (October 2026)",
+     "where": "web article",
+     "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+     "quote": "\"remotely operated from Earth, traversing up to 3.7 miles (6 kilometers) a day\"; \"travel up to six miles (10 kilometers) on a single battery charge\"; \"transport up to 176 pounds (80 kilograms) of lunar samples and tools\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+    },
+    {
+     "id": "NTRS_0972",
+     "doc": "NASA, EHP Integrated Concept of Operations, EHP-10033 Rev D (24 Feb 2026), NTRS 20260000972",
+     "where": "DRM 6, Prep for Crew Arrival and Logistics Transfer Operations",
+     "url": "https://ntrs.nasa.gov/citations/20260000972",
+     "quote": "\"Until autonomous driving systems (e.g., collision avoidance), are fully checked out, remotely-operated driving speeds may be slower (e.g., approximately 1 km/day) than full-capability remote driving speeds.\"; \"Landers are expected to offload cargo.\"; \"Rovers are not required to perform self-loading or offloading.\"; on one charge the pressurized rover drives 18 km of actual path",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md sections 2.6, 5.1, 7.1"
+    },
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "sites",
+   "unit": "destinations",
+   "by_pack": {
+    "MB-1": {
+     "value": [
+      "BASE"
+     ],
+     "flag": "Inferred"
+    },
+    "MB-2": {
+     "value": [
+      "BASE",
+      "POWER",
+      "SCI_1"
+     ],
+     "flag": "Inferred"
+    },
+    "MB-3": {
+     "value": [
+      "BASE",
+      "POWER",
+      "SCI_1",
+      "ISRU",
+      "CONSTR"
+     ],
+     "flag": "Inferred"
+    }
+   },
+   "used_by": "engine (mb.cargo dest)",
+   "old_default": [
+    "nine sites: two pads and seven destinations"
+   ],
+   "notes": [
+    "NASA: 1 centralized surface site(s) in this phase. We read it as the number of places cargo goes to inside our one base; NASA's sites may be separate places many kilometres apart, which this base does not model. Which places are active is assumed",
+    "NASA: 3 centralized surface site(s) in this phase. We read it as the number of places cargo goes to inside our one base; NASA's sites may be separate places many kilometres apart, which this base does not model. Which places are active is assumed",
+    "NASA: 3-5+ centralized surface site(s) in this phase. We read it as the number of places cargo goes to inside our one base; NASA's sites may be separate places many kilometres apart, which this base does not model. Which places are active is assumed"
+   ],
+   "cites": [
+    {
+     "id": "SCAN_T1",
+     "doc": "NASA SCaN, Cislunar industry demand signal (28 Aug 2026)",
+     "where": "Table 1",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf",
+     "quote": "\"Number of Centralized Lunar Surface Sites\": 1 (Phase 1), 3 (Phase 2), \"3-5+\" (Phase 3)",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.3"
+    }
+   ]
+  },
+  {
+   "key": "relay_coverage",
+   "unit": "share of each Earth day",
+   "by_pack": {
+    "MB-1": {
+     "value": 0.5,
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": 0.9,
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": 0.99,
+     "flag": "Spec"
+    }
+   },
+   "used_by": "carried in the file; set as comms.relay.coverage by the runs that switch the link rule on",
+   "old_default": [
+    "no link rule (always linked)"
+   ],
+   "notes": [
+    "direct to Earth alone: 17 to 43 % of the time at polar sites; one relay 80 to 86 %"
+   ],
+   "cites": [
+    {
+     "id": "SCAN_T2",
+     "doc": "NASA SCaN, Cislunar industry demand signal (28 Aug 2026)",
+     "where": "Table 2, p.2",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf",
+     "quote": "\"Relay coverage and availability (per Earth day)\": 50% (Phase 1), > 90% (Phase 2), 99% (Phase 3)",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 5.2"
+    },
+    {
+     "id": "ESPER25",
+     "doc": "NASA's LCRNS, SpaceOps 2025, NTRS 20250003321",
+     "where": "section 3.4, Fig. 7",
+     "url": "https://ntrs.nasa.gov/citations/20250003321",
+     "quote": "direct to Earth \"43% best case and 17% worse case\"; \"A single lunar relay ... 80-86%\"",
+     "read": "research_notes/Moon Base/06_challenge_resources_in_depth.md section 3"
+    }
+   ]
+  },
+  {
+   "key": "position_error_m",
+   "unit": "m (3D, 3 sigma)",
+   "by_pack": {
+    "MB-1": {
+     "value": 50,
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": 25,
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": 10,
+     "flag": "Spec"
+    }
+   },
+   "used_by": "carried in the file for the road-rule replays (position margin); the engine drives on true positions",
+   "old_default": [
+    "none in the engine; 10 m to 1 km swept in E50"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "SCAN_T3",
+     "doc": "NASA SCaN, Cislunar industry demand signal (28 Aug 2026)",
+     "where": "Table 3, p.3",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf",
+     "quote": "\"Position knowledge, surface\": 50 m (Phase 1), 25 m (Phase 2), 10 m (Phase 3); values are \"absolute, 3D, RSS, 3 sigma\"",
+     "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 5.3"
+    }
+   ]
+  },
+  {
+   "key": "landers_offload_themselves",
+   "unit": "",
+   "by_pack": {
+    "MB-1": {
+     "value": true,
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": true,
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": true,
+     "flag": "Spec"
+    }
+   },
+   "used_by": "engine (cargo is ready offload_h after touchdown; a rover's load time is the mate time)",
+   "old_default": [
+    "the same"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "NTRS_0972",
+     "doc": "NASA, EHP Integrated Concept of Operations, EHP-10033 Rev D (24 Feb 2026), NTRS 20260000972",
+     "where": "DRM 6, Prep for Crew Arrival and Logistics Transfer Operations",
+     "url": "https://ntrs.nasa.gov/citations/20260000972",
+     "quote": "\"Until autonomous driving systems (e.g., collision avoidance), are fully checked out, remotely-operated driving speeds may be slower (e.g., approximately 1 km/day) than full-capability remote driving speeds.\"; \"Landers are expected to offload cargo.\"; \"Rovers are not required to perform self-loading or offloading.\"; on one charge the pressurized rover drives 18 km of actual path",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md sections 2.6, 5.1, 7.1"
+    }
+   ]
+  },
+  {
+   "key": "crewed_landings_exempt_from_failure",
+   "unit": "",
+   "by_pack": {
+    "MB-1": {
+     "value": true,
+     "flag": "Assumed",
+     "sweep": [
+      true,
+      false
+     ]
+    },
+    "MB-2": {
+     "value": true,
+     "flag": "Assumed",
+     "sweep": [
+      true,
+      false
+     ]
+    },
+    "MB-3": {
+     "value": true,
+     "flag": "Assumed",
+     "sweep": [
+      true,
+      false
+     ]
+    }
+   },
+   "used_by": "engine (mb.landers CREW failure_exempt: the landing outcome of a crew lander is drawn from the outcomes that are not failures)",
+   "old_default": [
+    "every landing can fail (Phase 3 landing model)"
+   ],
+   "notes": [
+    "PREREG7 section 13 item 9: the loss of a crew lander is not a logistics event this model describes; the other classes keep the Phase 5 landing model, where a failed landing loses its cargo"
+   ],
+   "cites": [
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "pads_used_up",
+   "unit": "",
+   "by_pack": {
+    "MB-1": {
+     "value": true,
+     "flag": "Spec"
+    },
+    "MB-2": {
+     "value": true,
+     "flag": "Spec"
+    },
+    "MB-3": {
+     "value": true,
+     "flag": "Spec"
+    }
+   },
+   "used_by": "carried in the file; pad siting (E61) removes a pad whose lander stays",
+   "old_default": [
+    "pads reused without limit"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "NTRS_8640",
+     "doc": "NASA, Moon Base architecture paper (IAC 2026), NTRS 20260008640",
+     "where": "section 4.3",
+     "url": "https://ntrs.nasa.gov/citations/20260008640",
+     "quote": "\"If a lander is decommissioned in place, its landing site becomes unavailable for future use, unless the decommissioned lander can be relocated.\"",
+     "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.4"
+    }
+   ]
+  },
+  {
+   "key": "regolith_lots_t_per_year",
+   "unit": "t",
+   "by_pack": {
+    "MB-1": {
+     "value": 0,
+     "flag": "Assumed",
+     "sweep": [
+      0,
+      30
+     ]
+    },
+    "MB-2": {
+     "value": 0,
+     "flag": "Assumed",
+     "sweep": [
+      0,
+      500
+     ]
+    },
+    "MB-3": {
+     "value": 0,
+     "flag": "Assumed",
+     "sweep": [
+      0,
+      1500
+     ]
+    }
+   },
+   "used_by": "engine (bulk_flows empty)",
+   "old_default": [
+    30,
+    500,
+    1500
+   ],
+   "notes": [
+    "NASA prints no tonnage of regolith hauled by logistics rovers; the old defaults' bulk lots are left out"
+   ],
+   "cites": [
+    {
+     "id": "NONE",
+     "doc": "no source",
+     "where": "-",
+     "url": "",
+     "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+     "read": ""
+    }
+   ]
+  },
+  {
+   "key": "first_crew",
+   "unit": "",
+   "by_pack": {
+    "MB-1": {
+     "value": {
+      "crew": 2,
+      "days": [
+       6,
+       7
+      ]
+     },
+     "flag": "Spec"
+    },
+    "MB-2": null,
+    "MB-3": null
+   },
+   "used_by": "carried in the file",
+   "old_default": [
+    "other_duty_share 0.3"
+   ],
+   "notes": [],
+   "cites": [
+    {
+     "id": "IGN1_s18",
+     "doc": "NASA, Ignition briefing, 'Going back to the Moon' (24 March 2026)",
+     "where": "slide 18",
+     "url": "https://www.nasa.gov/wp-content/uploads/2026/03/1-going-back-to-the-moon.pdf",
+     "quote": "\"LUNAR SURFACE CREW 2\"; \"LUNAR OPS (INCLUDES SURFACE STAY) 7 DAYS / 6 DAYS\"",
+     "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9.1"
+    }
+   ]
+  }
+ ]
+}

@@ -1,14 +1,16 @@
-// /world/ v2 (F-36): one simulated year of the base from a scene package (B-31), chosen from the gallery (B-36) or
-// opened from the run queue (?run=<id>, runs/<id>/scene/). The page side: gallery chips, the loading door, scene
-// shots (Overview, Pads & keep-out, Rover legs, Base, Night), icons or true scale, play and speed, a timeline with
-// landings, nights and Earth set/rise, stat chips, the story card for the current moment and a text mirror. The 3D
-// scene loads on Enter (v2-scene.js); Follow keeps the camera on cargo, a rover, the next lander or the base at night;
-// "Compare with" adds a second scene of the same seed as ghost rovers with its own chips. Without 3D (tier 0) the same
-// controls drive a 2D plan of the package (plan-v2.js). Traces from the browser simulator, the service and trace files
-// open in the trace viewer (/world/trace/). Speed (F-50): the shared time scale; overview 1 h/s, close shots and Follow
-// 5 min/s until the visitor picks a speed, landings at 10 s a second with their last 60 s at real time, quiet time skipped.
+// Moon Base Explorer (/explore/; F-36, rebuilt in F-82c): one year of the base from a scene package (B-31), in 3D on the
+// real terrain. The first screen holds it all: the view, one line that says what is happening, the guided tours
+// (tours.js; they replace the Stories page, ?tour=<id>), five places to look at and Play. "More controls" keeps the
+// rest: speed, the timeline with landings, nights and Earth set/rise, Follow, a second year to compare, a link to this
+// moment, the other years of the gallery (B-36; or ?run=<id> from the run queue). "This moment in words" is the text
+// version. The 3D scene loads on Start (v2-scene.js); without 3D (tier 0) the same controls drive a flat map of the
+// package (plan-v2.js). Speed (F-50): the shared time scale; overview 1 h/s, close shots and Follow 5 min/s until the
+// visitor picks a speed, landings at 10 s a second with their last 60 s at real time, quiet time skipped.
 import './v2.css';
-import { door, segmented, sceneChips, narrative, statChip, timeline, h, reducedMotion, viewPad } from '../ui/index.js';
+import { door, segmented, sceneChips, statChip, timeline, h, reducedMotion, viewPad } from '../ui/index.js';
+import { num } from '../components/num.js';
+import { PLACE } from '../scene/places.js';
+import { TOURS, tourById, tourHtml } from './tours.js';
 import { detectTier } from '../stage/tier.js';
 import { STATE_STYLE } from './states.js';
 import { createTimescale, hoursText, landingX, landingPrefix } from '../ui/timescale.js';
@@ -18,25 +20,24 @@ let Q = null;   // quiet.js once loaded
 
 const $ = id => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL;
-// F-53: Lunar ATC with and without the network (B-80's trace pair), a lazy chunk loaded on a click or with ?view=atc
-function openPair() {
-  $('atc-pair-go').disabled = true;
-  import('./atc-pair.js').then(m => m.mount($('atc-pair-view'), BASE)).then(() => $('atc-pair-go').remove())
-    .catch(e => { $('atc-pair-go').disabled = false; $('atc-pair-view').textContent = `The comparison could not be loaded: ${e.message}`; });
-}
-$('atc-pair-go')?.addEventListener('click', openPair);
-if (new URLSearchParams(location.search).get('view') === 'atc') { openPair(); $('atc-pair').scrollIntoView(); }
+// F-82d: the month with and without the rover network now lives on Traffic Control; the old ?view=atc goes there
+if (new URLSearchParams(location.search).get('view') === 'atc') location.replace(`${BASE}traffic/?view=pair`);
+// a link to something inside a closed "Go deeper" opens it first (the door's "Skip to the text version")
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'), d = a && document.getElementById(a.getAttribute('href').slice(1))?.closest('details'); if (d) d.open = true; });
 const q = new URLSearchParams(location.search);
 // the old entry points (simulator hand-off, service runs, bundled traces, the 2D plan) belong to the trace viewer
-if (q.has('from') || q.has('sample') || q.get('view') === '2d') location.replace(`${BASE}world/trace/${location.search}`);
+if (q.has('from') || q.has('sample') || q.get('view') === '2d') location.replace(`${BASE}explore/replay/${location.search}`);
 
 const fmt = (v, d = 0) => (Number.isFinite(v) ? v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
 const day = t => `day ${Math.floor(t / 24)}, ${String(Math.floor(t % 24)).padStart(2, '0')}:${String(Math.floor((t % 1) * 60)).padStart(2, '0')}`;
-const GROUP_LABEL = { phases: 'Base size and job rule', pads: 'Pad distance', earth: 'Earth link', fleet: 'Fleet' };
+const GROUP_LABEL = { phases: 'Base size, own or shared rovers', pads: 'Pad distance', earth: 'Link to Earth', fleet: 'Fleet' };
+const place = p => PLACE[p] || p.replace('_', ' ');
 // F-50: the default speed per shot (simulated seconds per second) until the visitor picks one
 const SHOT_SPEED = { overview: 3600, pads: 300, legs: 300, base: 300, night: 300 }, CLOSE = 300;
 
-const ui = { scene: q.get('scene') || 'p2-marketplace', run: q.get('run'), shot: 'overview', icons: true, follow: 'none', compare: '' };
+// the year shown first: ?scene=, else the first year of the tour in the address (so a tour link loads one year, not two), else the reference year
+const tour0 = tourById(q.get('tour'));
+const ui = { scene: q.get('scene') || tour0?.steps[0].scene || tour0?.scene || 'p2-marketplace', run: q.get('run'), shot: 'overview', icons: true, follow: 'none', compare: '' };
 // F-40: a moment of the year in the URL hash, written by "Copy link to this moment" (the scene or run stays in the query):
 // #t=812.5021&view=pads&follow=rovers&compare=p2-inhouse&cam=x,y,z,tx,ty,tz (hours; camera position and target in metres)
 const SHOTS = ['overview', 'pads', 'legs', 'base', 'night'], FOLLOWS = ['none', 'cargo', 'rovers', 'landers', 'night'];
@@ -48,10 +49,27 @@ function readHash() {
 let moment = readHash();
 if (moment.follow) ui.follow = moment.follow;
 if (moment.compare) ui.compare = moment.compare;
-const story = narrative({ label: 'What is happening' });
-$('w2-story').append(story.el);
-story.set({ eyebrow: 'A year at the base', title: 'Rovers, landers, night and Earth', html: '<p>Press Enter to load the terrain and the year (about 4 MB), then play it.</p>' });
-const status = m => { $('w2-status').textContent = m; };
+// module state, declared before any await: the buttons of the first screen can be pressed while the gallery loads
+let sc = null, pkg = null, chunks = [], traj = null, tl = null, followSeg = null, gate = null, chips = {}, pkgB = null, chunksB = [], chipsB = null, linkChip = null, linkText = '', followStart = false;
+let lastSlow = 0, lastStory = '', ts = null, motion = null;   // module state is declared before the tier-0 path runs open() at load
+const time = { t: 0, playing: false };
+const shotChips = { set(v) { for (const b of $('w2-shots').children) b.setAttribute('aria-pressed', String(b.dataset.shot === v)); } };
+// Start, from any button pressed before the year is loaded (the door's own button does the same)
+function enterWorld() { const b = gate?.el.querySelector('.ui-door-actions .ui-btn'); if (b && !b.disabled) b.click(); }
+// the line in the stage: what is happening now, in one or two plain sentences; a guided tour writes its step there instead
+let tour = null;   // {t: the tour, i: step index, numbers, landing}
+const sayEl = $('w2-say'); let START_TEXT = sayEl.textContent;
+const story = { set(text) { if (!tour) sayEl.textContent = text; } };
+const status = m => { $('w2-status').textContent = m; if (m && !pkg && !tour) sayEl.textContent = m; };   // before the year is loaded the stage line carries it too
+let whenOpen; const opened = new Promise(r => { whenOpen = r; });   // the first year is loaded and shown
+// the tours and the views, drawn before anything is fetched so the first screen has its buttons at once
+const SHOT_LABEL = { overview: 'Whole base', pads: 'Landing pads', legs: 'Rovers', base: 'Home base', night: 'Night' };
+for (const t of TOURS) $('w2-tours').append(h('button', { class: 'btn', type: 'button', 'data-tour': t.id, onclick: () => startTour(t.id) }, t.label));
+for (const [v, label] of Object.entries(SHOT_LABEL)) $('w2-shots').append(h('button', { class: 'btn', type: 'button', 'data-shot': v, 'aria-pressed': 'false', onclick: () => { if (pkg) { shotChips.set(v); chooseShot(v); } else enterWorld(); } }, label));
+$('w2-play').addEventListener('click', () => { if (pkg) setPlaying(!time.playing); else enterWorld(); });
+$('w2-back').addEventListener('click', () => tour && tour.i > 0 && showStep(tour.i - 1));
+$('w2-next').addEventListener('click', () => { if (!tour || !pkg) return; if (tour.i < tour.t.steps.length - 1) showStep(tour.i + 1); else endTour(); });
+$('w2-end').addEventListener('click', () => endTour());
 
 let gallery = null;
 try { gallery = await (await fetch(BASE + 'scenes/gallery.json')).json(); } catch (e) { status(`Could not load the scene gallery (${e.message}).`); }
@@ -60,21 +78,23 @@ if (gallery && !ui.run) drawGallery();
 headline();
 
 const tierInfo = await detectTier();
-let sc = null, pkg = null, chunks = [], traj = null, tl = null, shotChips = null, followSeg = null, chips = {}, pkgB = null, chunksB = [], chipsB = null, linkChip = null, linkText = '', followStart = false;
-let lastSlow = 0, lastStory = '', ts = null, motion = null;   // module state is declared before the tier-0 path runs open() at load
-const time = { t: 0, playing: false };
 if (tierInfo.tier === 0 && !tierInfo.forced || q.get('view2d') === '1') {
   const mod = await import('./plan-v2.js');
+  $('w2-still').hidden = true;
   sc = mod.createPlanScene({ host: $('w2-view'), canvas: $('w2-canvas') });
-  $('w2-shots').hidden = true;
-  status(`No 3D on this device (${tierInfo.gpu}): the 2D plan shows the same year.`);
+  status('No 3D on this device, so a flat map shows the same year.');
   controls(true);
   await open();
 } else {
-  const gate = door({ title: 'A year at the base', subtitle: 'One simulated year on the real terrain round the base: rovers, landers, the night and Earth.',
-    skip: { href: '#w2-mirror-h', label: 'Skip to the text version' }, enterLabel: 'Enter the 3D world', beforeOpen: () => start(gate) });
+  gate = door({ title: 'A year at the base', subtitle: 'Rovers, landers, the long night and Earth, on the real ground.',
+    skip: { href: '#w2-mirror-h', label: 'Skip to the text version' }, enterLabel: 'Start', see: true, onEnter: () => { $('w2-still').hidden = true; },
+    // good graphics and motion allowed: the year starts by itself (LEAD's review of F-82c); otherwise the visitor presses Start
+    autoEnter: tierInfo.tier >= 2 && !reducedMotion(), beforeOpen: () => start(gate) });
+  if (!(tierInfo.tier >= 2 && !reducedMotion())) START_TEXT = sayEl.textContent = 'Press Start to load the base. Then watch a year of its life.';
   $('w2-view').append(gate.el); gate.ready();
 }
+// a tour from the address (?tour=<id>, also where the old /stories/?s=<id> lands): it begins once the year is loaded
+if (tourById(q.get('tour'))) startTour(q.get('tour'), false);
 
 function drawGallery() {
   const host = $('w2-gallery'); host.replaceChildren();
@@ -93,7 +113,7 @@ function headline() {
   $('w2-scene-title').textContent = e.title; $('w2-scene-desc').textContent = e.description;
   const m = gallery.metrics.filter(k => e.headline?.[k.key]);
   host.replaceChildren(...m.map(k => statChip({ label: k.label, value: e.headline[k.key].mean, unit: k.unit, digits: k.digits, flag: k.flag,
-    source: `${gallery.common.seeds} seeds, mean ± ${fmt(e.headline[k.key].ci95, k.digits)} (95 %); ${e.source || 'data/scenes/gallery.json'}` }).el));
+    source: `${e.source || 'data/scenes/gallery.json'}; mean of ${gallery.common.seeds} seeds ± ${fmt(e.headline[k.key].ci95, k.digits)} (95 %)` }).el));
 }
 
 // ---------- start: the 3D scene, the trajectories, the package ----------
@@ -104,7 +124,7 @@ async function start(gate) {
   sc = await mod.createWorldScene({ canvas: $('w2-canvas'), labelsHost: $('w2-labels'), tier: Math.max(1, tierInfo.tier), fetchFn: fetchFn('catalogue'),
     onStatus: s => status(s === 'lost' ? 'The graphics context was lost; it will come back by itself.' : '') });
   if (import.meta.env.DEV) window.__w2 = { sc, ui, time, get pkg() { return pkg; } };
-  sc.stage.director.bindKeys($('w2-canvas')); $('w2-view').append(viewPad(sc.stage.director));   // F-40: orbit and zoom without a drag
+  sc.stage.director.bindKeys($('w2-canvas')); { const pad = viewPad(sc.stage.director); pad.classList.add('top'); $('w2-view').append(pad); }   // F-40: orbit and zoom without a drag
   { let down = null; const cv = $('w2-canvas');   // F-51: a click (not a drag) on a rover or lander opens Look inside
     cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
     cv.addEventListener('click', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const hit = sc.pickAt?.(e.clientX, e.clientY); if (hit) { picked = hit; openInside(hit); } }); }
@@ -124,36 +144,33 @@ async function open(fetchFn = fetch) {
   } catch (e) { status(`Could not load ${ui.run ? 'run ' + ui.run : 'the scene'} (${e.message}).`); return; }
   pkg.index.landings.sort((a, b) => a.t_h - b.t_h);   // the code below takes the next landing in array order
   motion = Q.motionIndex(pkg, chunks);
-  sc.setPackage(pkg, traj); sc.shots();
+  sc.setPackage(pkg, traj, { siteLabel: name => ({ text: place(name) }) }); sc.shots();
   sc.setNoLink(!!pkg.index.comms && pkg.index.comms.mode !== 'off');   // F-40: legs a rover waits to start for want of an Earth link turn red
   linkChip?.el.remove(); linkChip = null; linkText = '';
   if (ui.compare) { compareSelect.fill?.(); await openCompare(); }
-  if (urgentP90(pkg.index, 0) === null) chips.urgent.el.querySelector('.ui-label').textContent = 'Urgent: 90 % within (whole year)';
+  if (urgentP90(pkg.index, 0) === null) chips.urgent.el.querySelector('.ui-label').textContent = 'Urgent: 9 in 10 arrive within (whole year)';
   const idx0 = pkg.index, L0 = idx0.landings.find(L => L.ok && !nightAt(L.t_h)) || idx0.landings[0];
   time.t = L0 ? Math.max(0, L0.t_h - 0.1) : 0;
   update(true);
-  if (moment.t !== null) { await applyMoment(moment); moment.t = null; drawTimeline(); update(true); status(`The moment from the link: ${day(time.t)}. Press Play to go on.`); return; }
+  if (moment.t !== null) { await applyMoment(moment); moment.t = null; drawTimeline(); update(true); status(`The moment from the link: ${day(time.t)}. Press Play to go on.`); whenOpen(); return; }
   if (L0 && sc.frameAt) { ui.shot = 'pads'; shotChips?.set('pads'); await sc.frameAt(sc.sitePos(L0.pad), 600, 22, 35, true); }
   else await sc.go(ui.shot, true);
   shotSpeed();
   drawTimeline(); update(true); status('');
   if (!reducedMotion()) setPlaying(true);
+  whenOpen();
 }
 
 // ---------- controls ----------
 function controls(plan = false) {
-  shotChips = sceneChips({ label: 'Scenes', scenes: [{ value: 'overview', label: 'Overview' }, { value: 'pads', label: 'Pads & keep-out' }, { value: 'legs', label: 'Rover legs' }, { value: 'base', label: 'Base' }, { value: 'night', label: 'Night' }],
-    value: ui.shot, onChange: v => chooseShot(v) });
-  if (!plan) $('w2-shots').append(shotChips.el);
+  shotChips.set(ui.shot);
   const r1 = $('w2-row1');
-  const play = h('button', { class: 'ui-btn primary', type: 'button', id: 'w2-play', 'aria-pressed': 'false' }, 'Play');
-  play.addEventListener('click', () => setPlaying(!time.playing));
   ts = createTimescale({ value: CLOSE, skip: true, onPlayPause: () => { if (pkg) setPlaying(!time.playing); } });
-  r1.append(play, ts.el,
-    plan ? '' : segmented({ legend: 'Vehicles', options: [{ value: 'icons', label: 'Icons' }, { value: 'true', label: 'True scale' }], value: 'icons', onChange: v => {
+  r1.append(ts.el,
+    plan ? '' : segmented({ legend: 'Vehicles', options: [{ value: 'icons', label: 'Easy to see' }, { value: 'true', label: 'True size' }], value: 'icons', onChange: v => {
       ui.icons = v === 'icons'; sc.setIcons(ui.icons); update(true);
       if (!ui.icons) { const f = sc.followTarget?.('rovers', time.t, pkg.hourly(chunks[pkg.chunkIndex(time.t)], time.t)); if (f) sc.frameAt(f.pos, 45, 18, 35);
-        status(`True scale: vehicles at their real size (an LTV is ${fmt(sc.catalog.entry('LTV').dims.length_m.value, 1)} m long); from the overview they would be dots.`); }
+        status(`True size: an LTV rover is ${fmt(sc.catalog.entry('LTV').dims.length_m.value, 1)} m long. From far away it would be a dot.`); }
       else { sc.go(ui.shot); status(''); }
     } }).el,
     plan ? '' : (followSeg = segmented({ legend: 'Follow', options: [{ value: 'none', label: 'Free' }, { value: 'cargo', label: 'Cargo' }, { value: 'rovers', label: 'Rovers' }, { value: 'landers', label: 'Landers' }, { value: 'night', label: 'Night' }],
@@ -166,7 +183,7 @@ function controls(plan = false) {
     delivered: statChip({ label: 'Delivered so far', value: 0, unit: 't', digits: 1, flag: 'Modelled', source: "Sum of the deliveries up to this moment (the scene package's scene.json → deliveries)", tone: 'cool' }),
     waiting: statChip({ label: 'Waiting now', value: 0, unit: 't', digits: 1, flag: 'Modelled', source: 'Cargo waiting at all sites this hour (scene package hourly series)', tone: 'warm' }),
     trips: statChip({ label: 'Trips done', value: 0, unit: '', digits: 0, flag: 'Modelled', source: 'Jobs finished up to this moment (scene package job list)' }),
-    urgent: statChip({ label: 'Urgent: 90 % delivered within', value: NaN, unit: 'h', digits: 1, flag: 'Modelled', source: "90th percentile of the wait (ready to delivered) of the priority-1 deliveries so far (the scene package's scene.json → deliveries)", tone: 'warm' }),
+    urgent: statChip({ label: 'Urgent: 9 in 10 arrive within', value: NaN, unit: 'h', digits: 1, flag: 'Modelled', source: "90th percentile of the wait (ready to delivered) of the priority-1 deliveries so far (the scene package's scene.json → deliveries)", tone: 'warm' }),
   };
   host.append(...Object.values(chips).map(c => c.el));
   // F-52: what the rings round the rovers mean (the 3D view and the plan use the same colours)
@@ -292,7 +309,7 @@ function seek(t) { time.t = Math.max(0, Math.min(pkg.horizon - 1e-3, t)); tl?.se
 
 // ---------- timeline: landings, nights (bands), Earth set and rise, Earth-link waits ----------
 function drawTimeline() {
-  const idx = pkg.index, ev = idx.landings.map(L => ({ t: L.t_h, kind: 'landing', label: `${L.cls} lands at ${L.pad.replace('_', ' ')}${L.ok ? '' : ' (failed: ' + L.failure_kind + ')'}` }));
+  const idx = pkg.index, ev = idx.landings.map(L => ({ t: L.t_h, kind: 'landing', label: `${L.cls} lander at the ${place(L.pad).toLowerCase()}${L.ok ? '' : ' (failed: ' + L.failure_kind + ')'}` }));
   // Earth set/rise at BASE from the hourly series (upper limb against the geometric horizon)
   let up = null;
   for (const ch of chunks) for (let i = 0; i < ch.hRows; i++) {
@@ -303,7 +320,7 @@ function drawTimeline() {
   for (const w of idx.comms_waits || []) if (w[4] === 'start') ev.push({ t: w[1], kind: 'strand', label: `Rover ${w[0]} waits for Earth (${w[3]})` });
   ev.sort((a, b) => a.t - b.t);
   const el = timeline({ label: 'Time in the year', min: 0, max: pkg.horizon, step: 'any', value: time.t, format: day, events: ev,
-    bands: idx.nights.map(([a, b]) => ({ from: a, to: b })), bandLabel: 'Lunar night', onInput: v => { setPlaying(false); seek(v); } });
+    bands: idx.nights.map(([a, b]) => ({ from: a, to: b })), bandLabel: 'Night', onInput: v => { setPlaying(false); seek(v); } });
   if (tl) tl.el.replaceWith(el.el); else $('w2-time').append(el.el);
   tl = el; ui.events = ev;
 }
@@ -322,7 +339,7 @@ function update(force = false) {
   const trips = idx.jobs.reduce((s, j) => s + (j[1] !== 'reposition' && j[5] <= t ? 1 : 0), 0);
   chips.delivered.set(delivered); chips.waiting.set(waiting); chips.trips.set(trips);
   const u = urgentP90(idx, t); chips.urgent.set(u === null ? idx.summary?.delay_prio1_p90_h : u);
-  if (u !== null) { const lab = Number.isNaN(u) ? 'Urgent: none delivered yet' : 'Urgent: 90 % delivered within', le = chips.urgent.el.querySelector('.ui-label'); if (le.textContent !== lab) le.textContent = lab; }   // F-40: say why there is no value early in the year
+  if (u !== null) { const lab = Number.isNaN(u) ? 'Urgent: none delivered yet' : 'Urgent: 9 in 10 arrive within', le = chips.urgent.el.querySelector('.ui-label'); if (le.textContent !== lab) le.textContent = lab; }   // F-40: say why there is no value early in the year
   const link = linkState(idx, hr);
   if (link !== null && link !== linkText) {
     linkText = link; linkChip?.el.remove();
@@ -348,52 +365,102 @@ function update(force = false) {
 }
 
 function narrate(t, hr) {
+  if (tour) return;
   const idx = pkg.index, act = sc.activeLandings[0], vs = sc.vehicles, count = st => vs.filter(v => v.state === st).length;
+  const last = idx.landings.filter(L => L.t_h <= t && t - L.t_h < 6).pop(), waitE = count('waiting_for_earth');
   let s;
-  const last = idx.landings.filter(L => L.t_h <= t && t - L.t_h < 6).pop();
-  if (act) s = { eyebrow: 'Landing', title: `A ${act.cls}-class lander comes down at ${act.pad.replace('_', ' ')}`, html: `<p>It carries ${fmt(act.cargo_kg)} kg. Rovers stay outside the ${fmt((idx.keepout_windows.find(k => k[2] === act.pad && k[1] >= act.t_h) || [0, 0, 0, 1])[3], 1)} km keep-out ring until the dust settles; the descent replays the recorded ${act.trajectory?.pilot || 'classical'} landing nearest this one (${fmt(act.miss_m, 1)} m from the pad centre).</p>` };
-  else if (last) s = { eyebrow: 'Landed', title: last.ok ? `Down at ${last.pad.replace('_', ' ')}, ${fmt(last.miss_m, 1)} m from the centre` : `A failed landing at ${last.pad.replace('_', ' ')}`, html: `<p>${last.ok ? 'Its cargo now waits on the pad for a rover.' : `It failed (${last.failure_kind}); its cargo is lost.`}</p>` };
-  else if (hr.night > 0.5) s = { eyebrow: 'Lunar night', title: `${count('parked_night')} of ${vs.length} rovers parked`, html: '<p>The sun is below the horizon for days. Rovers without night power park; those with headlights and batteries keep working.</p>' };
-  else if (count('waiting_for_earth')) s = { eyebrow: 'No Earth link', title: `${count('waiting_for_earth')} rover${count('waiting_for_earth') > 1 ? 's' : ''} waiting for Earth`, html: '<p>Supervised rovers need a link to Earth to drive. Earth is below the ridge line now, so they hold until it rises.</p>' };
-  else if (count('standdown')) s = { eyebrow: 'Keep-out', title: 'Holding outside the landing zone', html: '<p>A lander is due; rovers keep out of the plume ring until the stand-down ends.</p>' };
-  else s = chipStory(t, hr, count);
-  const key = s.eyebrow + s.title; if (key === lastStory) return; lastStory = key; story.set(s);
+  if (act) s = `A lander is coming down at the ${place(act.pad).toLowerCase()} with ${fmt(act.cargo_kg)} kg of cargo. The rovers keep clear.`;
+  else if (last) s = last.ok ? `The lander is down at the ${place(last.pad).toLowerCase()}. Its cargo waits there for a rover.` : `A landing at the ${place(last.pad).toLowerCase()} failed. Its cargo is lost.`;
+  else if (hr.night > 0.5) s = `It is night. ${count('parked_night')} of ${vs.length} rovers are parked until the Sun comes back.`;
+  else if (waitE) s = waitE > 1 ? `${waitE} rovers cannot see Earth. They wait for it to rise.` : 'One rover cannot see Earth. It waits for Earth to rise.';
+  else if (count('standdown')) s = 'A lander is due. The rovers wait outside the landing zone.';
+  else s = shotLine(t, hr, count);
+  if (s === lastStory) return; lastStory = s; story.set(s);
 }
 
-function chipStory(t, hr, count) {
-  const idx = pkg.index, place = p => p.replace('_', ' '), inH = h => h > 48 ? `${fmt(h / 24)} days` : h >= 1 ? `${fmt(h, 1)} h` : `${fmt(Math.max(1, h * 60))} min`;   // F-52: minutes under an hour (was "0.0 h")
+// nothing special going on: one line about the place the visitor chose to look at
+function shotLine(t, hr, count) {
+  const idx = pkg.index, inH = h => h > 48 ? `${fmt(h / 24)} days` : h >= 1 ? `${fmt(h)} h` : `${fmt(Math.max(1, h * 60))} min`;   // F-52: minutes under an hour (was "0.0 h")
   if (ui.shot === 'pads') {
-    const n = idx.landings.find(L => L.t_h > t), w = n && idx.keepout_windows.find(k => k[2] === n.pad && k[1] >= n.t_h);
-    return n ? { eyebrow: 'Pads & keep-out', title: `Next landing: a ${n.cls}-class lander at ${place(n.pad)} in ${inH(n.t_h - t)}`,
-      html: `<p>${w ? `While it lands, rovers keep outside a ${fmt(w[3], 1)} km ring round the pad for ${fmt(w[1] - w[0], 1)} h, then go in for its ${fmt(n.cargo_kg)} kg of cargo.` : `It brings ${fmt(n.cargo_kg)} kg of cargo.`}</p>` }
-      : { eyebrow: 'Pads & keep-out', title: 'No landings left this year', html: '<p>Cargo already on the pads waits for a rover.</p>' };
+    const n = idx.landings.find(L => L.t_h > t);
+    return n ? `The next lander comes down at the ${place(n.pad).toLowerCase()} in ${inH(n.t_h - t)}. It brings ${fmt(n.cargo_kg)} kg of cargo.` : 'No more landers come this year. Cargo on the pads waits for a rover.';
   }
   if (ui.shot === 'legs') {
-    const legs = sc.activeLegs?.() || [], v = sc.vehicles.find(q => q.state === 'driving');
-    return { eyebrow: 'Rover legs', title: legs.length ? `${legs.length} leg${legs.length > 1 ? 's' : ''} in use now` : 'No rover on the road right now',
-      html: `<p>${legs.length ? `Bright lines are the legs being driven: ${legs.slice(0, 3).map(place).join('; ')}${legs.length > 3 ? '…' : ''}.` : 'The faint lines are the planned routes between the sites.'}${v ? ` ${v.cls} ${v.id} is driving${v.load > 0 ? ` with ${fmt(v.load)} kg` : ' empty'}.` : ''}</p>` };
+    const v = sc.vehicles.find(q => q.state === 'driving');
+    return v ? `Rover ${v.id} is on the road${v.load > 0 ? ` with ${fmt(v.load)} kg of cargo` : ', empty'}. The bright line is its route.` : 'No rover is on the road right now. The faint lines are their routes.';
   }
   if (ui.shot === 'base') {
     const w = hr.waiting.BASE || { items: 0, kg: 0 };
-    return { eyebrow: 'Base', title: w.items ? `${fmt(w.items)} item${w.items > 1 ? 's' : ''} waiting at the base` : 'Nothing waiting at the base',
-      html: `<p>${w.items ? `${fmt(w.kg)} kg sits on pallets at the habitat until a rover moves it on.` : 'Deliveries to the base have kept up.'} ${count('loading')} rover${count('loading') === 1 ? ' is' : 's are'} loading or unloading somewhere on the base.</p>` };
+    return w.items ? `${fmt(w.kg)} kg of cargo waits at the home base for a rover.` : 'Nothing waits at the home base. The rovers have kept up.';
   }
   if (ui.shot === 'night') {
     const n = idx.nights.find(([, b]) => b > t);
-    return { eyebrow: 'Night', title: n ? `The next night begins in ${inH(n[0] - t)}` : 'No more nights this year',
-      html: '<p>At the pole the sun circles the horizon and dips below the ridges for days at a time. Only rovers with night power keep driving, by headlight.</p>' };
+    return n && n[0] > t ? `The next night begins in ${inH(n[0] - t)}. Only rovers with lights and big batteries drive in the dark.` : 'Only rovers with lights and big batteries drive in the dark.';
   }
-  return { eyebrow: day(t), title: `${count('driving') + count('team_lift')} driving, ${count('loading')} loading`, html: '<p>Rovers carry cargo between the pads, the depot and the base along their planned routes. Cargo waiting at each site stacks up as pallets.</p>' };
+  const moving = count('driving') + count('team_lift');
+  return `${moving === 1 ? 'One rover is' : `${moving} rovers are`} driving and ${count('loading')} ${count('loading') === 1 ? 'is' : 'are'} loading. Cargo moves between the pads and the base.`;
+}
+
+// ---------- guided tours (tours.js) ----------
+// press: the visitor pressed a tour button, so the year loads at once; a tour from the address waits for Start
+async function startTour(id, press = true) {
+  const t = tourById(id); if (!t) return;
+  tour = { t, i: 0, numbers: {}, landing: null };
+  tourUi(press);
+  sayEl.textContent = pkg || press ? `Loading the tour "${t.label}".` : `Press Start to begin the tour "${t.label}".`;
+  if (!pkg && press) enterWorld();
+  await opened;
+  if (t.numbers) try { tour.numbers = (await (await fetch(`${BASE}story-data/${t.numbers}.json`)).json()).numbers || {}; } catch (e) { /* the step then shows a dash */ }
+  if (!tour || tour.t !== t) return;
+  await showStep(0);
+  if (document.activeElement === $('w2-end')) $('w2-next').focus();   // focus waited on End while Next was not ready
+}
+async function showStep(i) {
+  const t = tour.t, s = t.steps[i], scene = s.scene || t.scene;
+  tour.i = i; tourUi();
+  if (scene !== ui.scene && !ui.run && gallery?.scenes.some(x => x.id === scene)) {
+    ui.scene = scene; drawGallery(); headline(); sayEl.textContent = 'Loading this year at the base.';
+    await open();
+    if (!tour || tour.t !== t || tour.i !== i) return;
+  }
+  const idx = pkg.index;
+  ui.follow = s.follow || 'none'; followSeg?.set(ui.follow); sc.clearFollow?.(); followStart = !!s.follow;
+  if (s.shot) { shotChips.set(s.shot); chooseShot(s.shot); }
+  const theLanding = () => tour.landing || (tour.landing = idx.landings.find(L => L.ok && !nightAt(L.t_h)) || idx.landings[0]);
+  if (s.at === 'landing') { const L = theLanding(); if (L) seek(L.t_h - 0.12); }
+  else if (s.at === 'landed') { const L = theLanding(); if (L) seek(L.t_h + 0.03); }
+  else if (s.at === 'earth-wait') { const w = (idx.comms_waits || []).find(x => x[4] === 'start'); if (w) seek(w[1] + 0.2); }
+  if (s.site) {
+    const name = s.site === 'landing' ? theLanding()?.pad : s.site;
+    if (name && sc.frameAt) sc.frameAt(sc.sitePos(name), s.dist || 600, 22, 35);
+  }
+  sayEl.innerHTML = `<b class="w2-step">Step ${i + 1} of ${t.steps.length}.</b> ${tourHtml(s.say, tour.numbers, num)}`;
+  if (!reducedMotion()) setPlaying(true);
+  update(true);
+}
+function endTour() {
+  tour = null; tourUi(true); lastStory = '';
+  ui.follow = 'none'; followSeg?.set('none'); sc?.clearFollow?.();
+  if (pkg) update(true); else sayEl.textContent = START_TEXT;
+}
+// the tour buttons give way to Back, Next and End; focus: moves with them when the visitor pressed a button
+function tourUi(focus = false) {
+  const on = !!tour, tours = $('w2-tours'), nav = $('w2-tour-nav'), was = on ? tours.hidden : nav.hidden;
+  tours.hidden = on; nav.hidden = !on; $('w2-tours-l').textContent = on ? tour.t.label : 'Tours';
+  if (on) { $('w2-back').disabled = tour.i === 0; $('w2-next').textContent = tour.i === tour.t.steps.length - 1 ? 'Finish' : 'Next'; $('w2-next').disabled = !pkg; }
+  if (focus && !was) (on ? ($('w2-next').disabled ? $('w2-end') : $('w2-next')) : tours.firstElementChild)?.focus();
+  const u = new URL(location.href); if (on) u.searchParams.set('tour', tour.t.id); else u.searchParams.delete('tour');
+  if (u.href !== location.href) history.replaceState(null, '', u);
 }
 
 function mirror(t, hr, delivered, waiting, trips) {
   const idx = pkg.index, rows = [
-    ['Scene', ui.run ? `run ${ui.run}` : `${entry().title} (seed ${idx.seed})`], ['Time', day(t)],
-    ['Sun', hr.night > 0.5 ? 'below the horizon (night)' : `azimuth ${fmt(hr.sun_az_deg)}°, 1.5° up`],
-    ['Earth seen from BASE', `${fmt(hr.earth_el_deg, 1)}° up, bearing ${fmt(hr.earth_bearing_deg, 1)}°${hr.earth_el_deg + hr.earth_radius_deg > 0 ? '' : ' (below the horizon)'}`],
+    ['Year shown', ui.run ? `run ${ui.run}` : entry().title], ['Time', day(t)],
+    ['Sun', hr.night > 0.5 ? 'below the horizon (night)' : `bearing ${fmt(hr.sun_az_deg)}°, 1.5° up`],
+    ['Earth seen from the home base', `${fmt(hr.earth_el_deg, 1)}° up, bearing ${fmt(hr.earth_bearing_deg, 1)}°${hr.earth_el_deg + hr.earth_radius_deg > 0 ? '' : ' (below the horizon)'}`],
     ['Delivered so far', `${fmt(delivered, 1)} t`], ['Waiting now', `${fmt(waiting, 1)} t`], ['Trips done', fmt(trips)],
     ...sc.vehicles.map(v => [`${v.cls} ${v.id} (${v.owner})`, `${(sc.STATE_STYLE[v.state] || [0, v.state])[1]}${v.load > 0 ? `, carrying ${fmt(v.load)} kg` : ''}`]),
-    ...Object.entries(hr.waiting).filter(([, w]) => w.items > 0).map(([s, w]) => [`Waiting at ${s.replace('_', ' ')}`, `${fmt(w.items)} items, ${fmt(w.kg)} kg`]),
+    ...Object.entries(hr.waiting).filter(([, w]) => w.items > 0).map(([s, w]) => [`Waiting at the ${place(s).toLowerCase()}`, `${fmt(w.items)} items, ${fmt(w.kg)} kg`]),
   ];
   $('w2-mirror').replaceChildren(...rows.flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]));
 }

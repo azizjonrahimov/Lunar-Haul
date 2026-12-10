@@ -91,14 +91,44 @@
 
 /* Replay */
 .replayhead { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-small); color: var(--ink-2); }
-#map { width: 100%; height: auto; border-radius: var(--radius); display: block; }
+
 .replay-controls input[type=range] { flex: 1 1 12rem; accent-color: var(--accent); }
 .sim-clock { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--fs-small); min-width: 9.5rem; }
-.maplegend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-small); color: var(--ink-2); }
-.maplegend span::before { content: ''; display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--c); margin-right: 0.4em; vertical-align: -0.05em; }
+.maplegend, .m-legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-small); color: var(--ink-2); }
+.maplegend span::before, .m-legend span::before { content: ''; display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--c); margin-right: 0.4em; vertical-align: -0.05em; }
 
 @media (max-width: 960px) {
   .sim-grid { grid-template-columns: minmax(0, 1fr); }
   .sim-rail { position: static; max-height: none; overflow: visible; }
 }
 .replay-controls .ts { flex: 1 1 16rem; }
+
+/* ---- F-82e: the first screen (the base map in the shared dark stage, a strip of numbers, the four ways, Play and Run) ---- */
+.sim .instrument { --s1: var(--tol-blue); --s2: var(--warm); --s3: var(--tol-green); --s4: var(--tol-yellow); --s5: var(--tol-purple);
+  --s6: var(--tol-purple); --s7: var(--tol-cyan); --s8: var(--tol-red); --muted: var(--ink-3); --night: rgba(200, 210, 255, 0.10); }
+.m-stage > canvas { object-fit: fill; }
+.m-strip { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; margin: 0; padding: var(--s-2) var(--s-3); display: grid; gap: 1px 0; border-radius: var(--radius);
+  background: rgba(7, 11, 20, 0.84); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.8125rem; line-height: 1.45; min-width: 9.5rem; }
+.m-strip > div { display: flex; justify-content: space-between; gap: var(--s-4); }
+.m-strip dt { color: #aab5c7; }
+.m-strip dd { margin: 0; color: #edf1f7; font-family: var(--font-num, var(--font-sans)); font-variant-numeric: tabular-nums; font-weight: 600; }
+.m-strip:empty { display: none; }
+.m-ctl { margin: 0; }
+.m-pick { display: inline-flex; flex-wrap: wrap; gap: var(--s-1); }
+.m-time { display: inline-flex; align-items: center; gap: var(--s-2); flex: 1 1 10rem; min-width: 0; }
+.m-time input[type=range] { flex: 1 1 6rem; min-width: 4rem; accent-color: var(--accent); }
+.m-stage .stage-say { max-width: min(26rem, calc(100% - 13rem)); }
+.m-legend { margin: var(--s-2) 0 0; align-items: center; }
+.m-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--s-3) var(--s-5); align-items: start; }
+.m-more { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); }
+.m-kpis { margin-top: var(--s-3); }
+.m-results details.deeper, .m-compare { margin-top: var(--s-3); }
+.m-ways { padding-left: 1.1em; }
+.m-ways li + li { margin-top: var(--s-1); }
+@media (max-width: 40rem) {
+  .m-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); }
+  .m-strip { left: var(--s-3); top: auto; bottom: var(--s-2); display: flex; flex-wrap: wrap; gap: 0 var(--s-3); padding: var(--s-1) var(--s-2); font-size: 0.75rem; min-width: 0; }
+  .m-strip > div { gap: 0.4em; }
+  .m-strip .m-wide { display: none; }
+  .m-ctl .btn { padding: 0.45em 0.8em; }
+}

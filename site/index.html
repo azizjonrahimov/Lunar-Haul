@@ -3,77 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LunarHaul · cargo logistics at a lunar south-pole base</title>
-<meta name="description" content="A verified discrete-event simulator of cargo logistics at a lunar south-pole base, on NASA LOLA terrain: landers, rover fleets, the lunar night, Earth–Moon latency, and four dispatch rules.">
+<title>LunarHaul · how cargo moves around a Moon base</title>
+<meta name="description" content="LunarHaul is a research project: a computer model of a future base near the Moon's south pole, built on NASA terrain data. See how landers and rovers share the work.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
-<script>try { var t = localStorage.getItem('lunarsim.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<!--@boot-->
 <script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
 <script type="module" src="/src/home-hero.js"></script>
 <!--@hero-css-->
 </head>
 <body>
 <!--@header-->
-<main id="main">
-  <section class="hero hero4" data-hero4 aria-labelledby="hero-title">
-    <div class="hero-stage">
-      <img class="hero-still" src="<!--@base-->hero/base-p2-1280.webp" srcset="<!--@base-->hero/base-p2-720.webp 720w, <!--@base-->hero/base-p2-800.webp 800w, <!--@base-->hero/base-p2-1280.webp 1280w" sizes="100vw" width="1280" height="672" fetchpriority="high" alt="The base on NASA terrain near the lunar south pole under a sun 1.5° above the horizon: the habitat, landing pads, rover routes and long shadows.">
-      <canvas class="hero-canvas" aria-hidden="true"></canvas>
-      <div class="hero-labels"></div>
-      <div class="hero-view"></div>
-      <button class="ui-btn hero-pause" type="button" aria-pressed="false" hidden>Pause</button>
-      <div class="hero-copy"><div class="wrap">
-        <h1 id="hero-title">Cargo logistics at a lunar south-pole base, on real terrain</h1>
-        <p>A discrete-event simulator of how landed cargo gets from the pads to where it is needed, with learned landing and driving models on NASA terrain of the Connecting Ridge.</p>
-        <!--@hero-counters-->
-        <nav class="hero-entry" aria-label="Start here">
-          <a class="primary" href="<!--@base-->world/">World in 3D</a>
-          <a href="<!--@base-->stories/">Stories</a>
-          <a href="<!--@base-->vehicles/">Vehicles</a>
-          <a href="<!--@base-->lab/lander/">Lander lab</a>
-          <a href="<!--@base-->lab/rover/">Rover lab</a>
-          <a href="<!--@base-->simulator/">Simulator</a>
-        </nav>
-      </div></div>
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 home-hero" aria-labelledby="hero-title">
+    <div class="home-text">
+      <p class="eyebrow">A research project · Moon base logistics</p>
+      <h1 id="hero-title">How does cargo move around a <em>Moon base?</em></h1>
+      <p class="lead">LunarHaul is a computer model of a future base near the Moon's south pole. It shows how landers and rovers can share the work.</p>
     </div>
-    <div class="wrap"><p id="hero-desc" class="hero-caption">The view: one simulated year of the base's second phase with shared rovers (gallery scene P2), sped up, on NASA's Lunar Orbiter Laser Altimeter terrain of the Connecting Ridge. Landers come down at the two pads and rovers carry the cargo; the sun stays within 1.5° of the horizon, so shadows are long. The 3D view loads after the page on capable graphics; otherwise the still image shows the same scene.</p></div>
+    <div class="home-more">
+      <p class="actions"><a class="btn primary" href="<!--@base-->explore/">Fly around the base</a> <a class="btn" href="<!--@base-->findings/">See what we found</a></p>
+      <!--@counts:home-->
+    </div>
+    <div class="home-pic">
+      <svg class="home-moon" viewBox="0 0 320 104" aria-hidden="true" focusable="false">
+        <defs><clipPath id="moon-disc"><circle cx="160" cy="44" r="38"/></clipPath></defs>
+        <circle cx="160" cy="44" r="38" class="m-night"/>
+        <g clip-path="url(#moon-disc)">
+          <path class="m-day" d="M160 6a38 38 0 0 0 0 76a22 38 0 0 0 0-76z"/>
+          <g class="m-crater"><circle cx="138" cy="30" r="6"/><circle cx="148" cy="52" r="4"/><circle cx="132" cy="50" r="3"/><circle cx="152" cy="20" r="2.5"/><circle cx="141" cy="66" r="3.5"/><circle cx="154" cy="38" r="2"/></g>
+        </g>
+        <path class="m-zoom" d="M155 84L6 103M165 84L314 103"/>
+        <circle class="m-ring" cx="160" cy="79" r="5.5"/>
+        <text class="m-text" x="112" y="47" text-anchor="end">The Moon</text>
+        <text class="m-text" x="150" y="97" text-anchor="end">South pole</text>
+      </svg>
+      <!--@home-lights-->
+      <div class="stage-wrap instrument" data-home>
+        <div class="stage home-stage" role="group" aria-label="The base. Pick a thing to learn what it does.">
+          <div class="home-still">
+            <div class="home-frame">
+              <img class="hero-still" src="<!--@base-->hero/base-tall-800.webp" srcset="<!--@base-->hero/base-tall-480.webp 480w, <!--@base-->hero/base-tall-800.webp 800w" sizes="(min-width: 60rem) 36rem, 100vw" width="800" height="600" fetchpriority="high" alt="The base on the Moon. A lander stands on the landing pad. Two rovers drive on the road to the home base, past the solar towers. The Sun is low and the shadows are long.">
+            <div class="home-marks" aria-hidden="true">
+            <span class="home-mark" data-spot="base" data-at="right" style="--x:50;--y:15;--xn:50;--yn:23;--r:7"><i></i><button type="button" tabindex="-1">Home base</button></span>
+            <span class="home-mark" data-spot="lander" data-at="right" style="--x:49.7;--y:65;--xn:49.6;--yn:76;--r:3.6"><i></i><button type="button" tabindex="-1">Lander</button></span>
+            <span class="home-mark" data-spot="pad" data-at="below" style="--x:49.9;--y:73.5;--xn:49.8;--yn:84.9;--r:4.6"><i></i><button type="button" tabindex="-1">Landing pad</button></span>
+            <span class="home-mark" data-spot="rover" data-at="left" style="--x:40.2;--y:44.5;--xn:35.4;--yn:54.8;--r:3"><i></i><button type="button" tabindex="-1">Rover</button></span>
+            <span class="home-mark" data-spot="rover" data-at="left" style="--x:46.9;--y:34.5;--xn:45.3;--yn:44.2;--r:3"><i></i><button type="button" tabindex="-1">Rover</button></span>
+            <span class="home-mark" data-spot="power" data-at="right" style="--x:48.5;--y:42;--xn:47;--yn:53;--r:5.4"><i></i><button type="button" tabindex="-1">Power station</button></span>
+            <span class="home-mark edge" data-spot="sun" data-at="right" style="--x:1.2;--y:40;--xn:6.5;--yn:40;--r:0"><i></i><button type="button" tabindex="-1">The low Sun</button></span>
+            </div>
+            </div>
+          </div>
+          <canvas class="hero-canvas" tabindex="-1" aria-label="The base in 3D. Drag to look around. The buttons below fly to each place."></canvas>
+          <div class="hero-labels"></div>
+        </div>
+        <p class="stage-say home-say" id="home-say" aria-live="polite">This is the base. Pick a thing to see what it does.</p>
+        <div class="stage-ui" data-controls>
+          <span class="home-spots" id="home-spots" role="group" aria-label="Things at the base"></span>
+          <button class="btn primary" type="button" id="home-3d" hidden>Try 3D anyway</button>
+          <button class="btn" type="button" id="home-pause" aria-pressed="false" hidden>Pause</button>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <div class="wrap">
-    <section aria-labelledby="h-numbers">
-      <h2 id="h-numbers">Three results</h2>
-      <!--@headline-->
-      <p class="prose">Version 2's comparison of dispatch rules still holds: pooling the fleets of several owners cuts the delay of urgent cargo.</p>
-      <!--@figure:delay-by-rule-->
-    </section>
+  <p class="means"><b>What this means:</b> a base needs more than rockets. It needs a plan for who carries what, and when.</p>
 
-    <section class="cards" aria-label="About this project">
-      <div>
-        <h2>What it is</h2>
-        <p>A simulator of surface cargo movement at a south-pole base on real terrain: lander manifests and landing outcomes, rover fleets owned by several organisations, the lunar night, Earth–Moon control latency, and four ways of dispatching the vehicles, from each owner using its own rovers to a pooled marketplace. The landing and driving outcomes it samples come from controllers flown and driven in their own physics models, and the same physics runs in Python and in your browser.</p>
-        <p><a href="<!--@base-->method/">How it works</a></p>
-      </div>
-      <div>
-        <h2>What is new</h2>
-        <p><b>Distance is what costs.</b> At the typical fleet load, each kilometre between pad and base adds <!--@r:standoff_pct--> to the delay of urgent cargo, most of it in the first kilometre. A plume keep-out radius and a stand-down after each landing add no measurable delay at these loads: the fleets absorb the evacuations. Landing dispersion adds <!--@r:dispersion_pct--> per e-fold of the mean miss, only through landings that miss the pad: a 100 m pad absorbs today's 50 m accuracy, a 25 m pad does not.</p>
-        <p><b>A learned lander comes close when it sees what the guidance law sees.</b> Imitation of the classical law, given the altimeter's recent history, lands <!--@r:lander_best--> of <!--@r:lander_n--> dispersed landings in the touchdown box, against <!--@r:lander_classical--> for the law itself; reinforcement learning on the same rewards trades touchdown accuracy for reward.</p>
-        <p><b>Rover autonomy stands in for fleet size.</b> Two autonomous rovers deliver urgent cargo about as fast as six teleoperated ones.</p>
-        <p><a href="<!--@base-->results/">All results, with figures and data</a> · <a href="<!--@base-->changelog/">What changed</a></p>
-      </div>
-      <div>
-        <h2>Try it</h2>
-        <p>Replay a simulated year on the terrain in 3D, fly the lander and drive the rover yourself, read every figure with its data, and run the checks that compare the browser with Python. Nothing needs an account.</p>
-        <p><a class="btn primary" href="<!--@base-->world/">Open the 3D world</a></p>
-        <p><a href="<!--@base-->lab/lander/">Lander lab</a> · <a href="<!--@base-->lab/rover/">Rover lab</a> · <a href="<!--@base-->results/">Results</a> · <a href="<!--@base-->verification/">Verification</a> · <a href="<!--@base-->simulator/">Simulator</a></p>
-      </div>
-    </section>
+  <section class="sec" aria-labelledby="h-how">
+    <h2 id="h-how">How the base works</h2>
+    <ol class="steps">
+      <li><h3>Cargo lands</h3><p>A lander sets cargo down on a pad, well away from the base.</p><p><a href="<!--@base-->fleet/">Meet the vehicles</a></p></li>
+      <li><h3>A rover takes the job</h3><p>Free rovers answer. The fastest one that can carry the load wins.</p><p><a href="<!--@base-->dispatch/">Cargo Dispatch</a></p></li>
+      <li><h3>Rovers share the roads</h3><p>On a narrow road, one rover waits. Before a landing, the road near the pad closes.</p><p><a href="<!--@base-->traffic/">Traffic Control</a></p></li>
+      <li><h3>Rovers stay in touch</h3><p>They pass messages hand to hand. They also watch each other for faults.</p><p><a href="<!--@base-->communication/">Rover Communication</a> · <a href="<!--@base-->fault-detection/">Fault Detection</a></p></li>
+    </ol>
+  </section>
 
-    <section aria-labelledby="h-credits">
-      <h2 id="h-credits">Credits</h2>
-      <p class="prose small muted">Terrain: LOLA 5 m digital elevation model, PGDA product 90 (Barker et al. 2021), NASA Goddard Space Flight Center; averaged here to 16–20 m posts for the web. Polar lighting geometry after NASA Scientific Visualization Studio item 4893. Vehicles and landers in the 3D views are parametric, representative models. Typeface: Source Sans 3 (Adobe, SIL Open Font License). Icons: Lucide (ISC). 3D: three.js (MIT).</p>
-    </section>
-  </div>
-</main>
+  <section class="sec" aria-labelledby="h-try">
+    <h2 id="h-try">Try it yourself</h2>
+    <p class="chips"><a class="btn" href="<!--@base-->simulators/landing/">Land a lander</a> <a class="btn" href="<!--@base-->simulators/driving/">Drive a rover</a> <a class="btn" href="<!--@base-->dispatch/">Send a rover to a job</a></p>
+  </section>
+</div></main>
 <!--@footer-->
 </body>
 </html>

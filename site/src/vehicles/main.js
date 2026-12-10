@@ -7,16 +7,21 @@
 // astronaut, a 1 m bar and the key dimensions as measured lines), Inside (the vehicle's preset cut, with a movable
 // section), Exploded and X-ray (the shell see-through); the part list says what each part does, its size, source and
 // whether it is published or schematic (kit-data.js), and hovering a row outlines the part, and the other way round.
+// F-82e: the Fleet page of the Phase 7 site. The viewer is the same; the page round it is new: the vehicle is picked
+// with two lists inside the stage, three facts of the chosen vehicle stand under it as cards, the 3D view starts by
+// itself on good graphics when motion is allowed, and the part list, the properties and the finer controls show at
+// Details depth.
 import './vehicles.css';
+import '../styles/pictures.css';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { segmented, sceneChips, narrative, statChip, door, tooltip, h, reducedMotion } from '../ui/index.js';
+import { segmented, narrative, door, tooltip, h, reducedMotion } from '../ui/index.js';
 import { detectTier } from '../stage/tier.js';
 import { loadCatalog } from '../catalog.js';
 import { buildVehicle, createMaterials, GROUPS, astronaut } from '../models/index.js';
 import { STORIES, CHIPS, render, para, nightText } from './stories.js';
 import { createFlows } from './flows.js';
-import { num } from '../components/num.js';
+import { num, srcAttrs, esc } from '../components/num.js';
 import { KIT, SOURCES, ATC_LAYER, published, tagOf } from './kit-data.js';
 
 const $ = id => document.getElementById(id);
@@ -27,22 +32,25 @@ const q = new URLSearchParams(location.search);
 { const v = q.get('view') === 'whole' ? 'own' : q.get('view'); if (VIEWS.includes(v)) ui.view = v; ui.atc = q.get('atc') === '1'; ui.compare = q.get('compare') === '1'; ui.light = q.get('light') === 'lunar' ? 'lunar' : 'studio'; }
 // F-51 part 4: ?embed=1 is the look-inside panel of /world/ and the stories: no site chrome or pickers, 3D starts itself
 const EMBED = q.get('embed') === '1';
-if (EMBED) document.documentElement.classList.add('v-embed');
+if (EMBED) { document.documentElement.classList.add('v-embed'); document.body.classList.add('instrument'); }
 // F-51: the kit's own models join the catalogue's (each a lazy chunk, kit-data.js load()); rockets get a group
 const VGROUPS = { landers: [...GROUPS.landers, 'griffin', 'blue_ghost'], rockets: ['centaur_v'], rovers: [...GROUPS.rovers, 'clv1', 'pegasus', 'flex', 'eagle', 'viper', 'lrv', 'mapp'],
   hoppers: ['moonfall', 'micro_nova'], atc: ['atc_computer', 'atc_radio'], base: GROUPS.base };
 const ATC_GROUPS = ['landers', 'rockets', 'rovers', 'hoppers'];   // the vehicles the "Lunar ATC inside" layer applies to
 if (q.get('v')) { const g = Object.keys(VGROUPS).find(k => VGROUPS[k].includes(q.get('v'))); if (g) Object.assign(ui, { group: g, id: q.get('v') }); }
 
-const gate = door({ title: 'The LunarHaul fleet', subtitle: 'Vehicle catalogue and 3D models, built in your browser at true scale.', skip: { href: '#v-tree-h', label: 'Skip to the parts list' },
-  enterLabel: 'Enter the 3D view', autoEnter: EMBED, beforeOpen: () => start3D() });
+// 3D starts by itself on good graphics when motion is allowed (and in the look-inside panel); otherwise behind a button
+let tierInfo;
+try { tierInfo = await detectTier(); } catch (e) { tierInfo = { tier: 0, gpu: 'unknown graphics', forced: false }; }
+const gate = door({ title: 'The fleet in 3D', subtitle: 'Every vehicle, built in your browser at its real size.', skip: { href: '#v-facts', label: 'Skip to the facts' },
+  enterLabel: tierInfo.tier >= 2 ? 'Show it in 3D' : 'Try 3D anyway', autoEnter: EMBED || (tierInfo.tier >= 2 && !reducedMotion()), beforeOpen: () => start3D() });
 $('v-view').append(gate.el);
 const story = narrative({ label: 'Vehicle story' });
 $('v-story').append(story.el);
 
-let catalog, mats, stage, flows, vehicle, explode, refs = null, tierInfo, stopFlow = null;
+let catalog, mats, stage, flows, vehicle, explode, refs = null, stopFlow = null;
 try {
-  [catalog, tierInfo] = await Promise.all([loadCatalog(undefined, { fetchFn: url => gate.fetch(url, { label: 'catalogue' }) }), detectTier()]);
+  catalog = await loadCatalog(undefined, { fetchFn: url => gate.fetch(url, { label: 'catalogue' }) });
 } catch (e) { gate.fail(`Could not load the vehicle catalogue (${e.message}).`); throw e; }
 mats = createMaterials(catalog.doc.materials);
 
@@ -50,21 +58,23 @@ mats = createMaterials(catalog.doc.materials);
 // a kit-only vehicle has no catalogue entry: a stand-in with its title (no stat chips; its numbers are in the part list)
 const entryOf = id => KIT[id]?.load ? { id, name: KIT[id].title, kind: 'kit', dims: {} } : catalog.entry(id);
 const nameOf = id => entryOf(id).name.replace(/\s*\(.*\)\s*$/, '');
-const count = g => `${VGROUPS[g].length} ${g === 'base' ? 'elements' : g === 'atc' ? 'parts, our design' : VGROUPS[g].length === 1 ? 'stage' : 'vehicles'}`;
-const groupChips = sceneChips({ label: 'Vehicle groups', scenes: [['landers', 'Landers'], ['rockets', 'Rockets'], ['rovers', 'Rovers'], ['hoppers', 'Hoppers'], ['atc', 'Lunar ATC'], ['base', 'Base']].map(([value, label]) => ({ value, label, note: count(value) })),
-  value: ui.group, onChange: g => { ui.group = g; drawVehicleChips(); choose(VGROUPS[g][0]); } });
-$('v-groups').append(groupChips.el);
-let vehicleChips;
+// two lists inside the stage: the kind, then the vehicles of that kind
+const KINDS = [['landers', 'Landers'], ['rockets', 'Rockets'], ['rovers', 'Rovers'], ['hoppers', 'Hoppers'], ['atc', 'Traffic Control parts'], ['base', 'Base']];
+const kindSel = $('v-kind'), vehicleSel = $('v-vehicle');
+kindSel.replaceChildren(...KINDS.map(([value, label]) => h('option', { value }, label))); kindSel.value = ui.group;
+kindSel.addEventListener('change', () => { ui.group = kindSel.value; drawVehicleChips(); choose(VGROUPS[ui.group][0]); });
+vehicleSel.addEventListener('change', () => choose(vehicleSel.value));
+const vehicleChips = { set(id) { if (kindSel.value !== ui.group) { kindSel.value = ui.group; drawVehicleChips(); } vehicleSel.value = id; } };
 function drawVehicleChips() {
-  vehicleChips = sceneChips({ label: 'Vehicles', scenes: VGROUPS[ui.group].map(id => ({ value: id, label: shortName(id) })), value: ui.id, onChange: id => choose(id) });
-  $('v-vehicles').replaceChildren(vehicleChips.el);
+  vehicleSel.replaceChildren(...VGROUPS[ui.group].map(id => h('option', { value: id }, shortName(id)))); vehicleSel.value = ui.id;
 }
-const SHORT = { CLPS: 'Nova-C (CLPS class)', MK1: 'Blue Moon MK1', LARGE: 'Starship HLS', LTV: 'LTV', HAUL: 'HAUL (concept)', MICRO: 'MICRO', habitat: 'Habitat', pad: 'Landing pad', solar_tower: 'Solar tower', comms_mast: 'Comms mast', cargo_pallet: 'Cargo pallet' };
+const SHORT = { CLPS: 'Nova-C class', MK1: 'Blue Moon MK1', LARGE: 'Starship HLS', LTV: 'Mid-size rover', HAUL: 'Heavy hauler (our idea)', MICRO: 'Small rover', habitat: 'Habitat', pad: 'Landing pad', solar_tower: 'Solar tower', comms_mast: 'Comms mast', cargo_pallet: 'Cargo pallet' };
 const shortName = id => SHORT[id] || KIT[id]?.short || id;
 drawVehicleChips();
 
 $('v-modes').append(
-  segmented({ legend: 'View', options: [{ value: 'own', label: 'On its own' }, { value: 'cutaway', label: 'Inside' }, { value: 'exploded', label: 'Exploded' }, { value: 'xray', label: 'X-ray' }], value: ui.view, onChange: v => { ui.view = v; ui.section = 0; $('v-section').value = '0'; if (ui.compare) choose(ui.id); else applyView(); } }).el,
+  segmented({ legend: 'View', hideLegend: true, options: [{ value: 'own', label: 'On its own' }, { value: 'cutaway', label: 'Inside' }, { value: 'exploded', label: 'Taken apart' }, { value: 'xray', label: 'See-through' }], value: ui.view, onChange: v => { ui.view = v; ui.section = 0; $('v-section').value = '0'; if (ui.compare) choose(ui.id); else applyView(); } }).el);
+$('v-more').append(
   h('label', { class: 'v-section', id: 'v-section-l', hidden: ui.view !== 'cutaway' }, h('span', { class: 'ui-label' }, 'Section'),
     h('input', { type: 'range', id: 'v-section', min: '-0.45', max: '0.45', step: '0.01', value: '0', 'aria-describedby': 'v-section-h', oninput: e => { ui.section = +e.target.value; cut(); } }),
     h('span', { id: 'v-section-h', class: 'small muted' }, 'moves the cut through the vehicle')),
@@ -80,7 +90,7 @@ async function start3D() {
     onStatus: st => { if (st === 'lost') story.set({ eyebrow: 'WebGL', title: 'The 3D view paused', html: '<p>The graphics context was lost; it will come back by itself.</p>' }); } });
   flows = createFlows(stage.scene);
   if (import.meta.env.DEV) window.__stage = stage;   // console access while developing
-  stage.director.bindKeys($('v-canvas'));
+  $('v-canvas').tabIndex = 0; stage.director.bindKeys($('v-canvas'));
   stage.director.limits({ maxPolar: 88 });
   await choosing;   // a kit model (or the whole line-up) may still be loading
   if (ui.compare) mountCompare(); else { mount(); applyView(true); applyFollow(); }
@@ -120,7 +130,7 @@ function compare() { return (choosing = compareNow()); }
 async function compareNow() {
   const gen = ++chooseGen;
   ui.compare = true; $('v-compare').setAttribute('aria-pressed', 'true'); writeUrl();
-  story.set({ eyebrow: 'Compare sizes', title: 'Every vehicle at true scale', html: '<p>Loading the models…</p>' });
+  story.set({ eyebrow: 'Compare sizes', title: 'Every vehicle at its real size', html: '<p>Loading the models…</p>' });
   const list = await Promise.all(COMPARE.map(async id => ({ id, v: await make(id, 'simple') })));
   if (gen !== chooseGen) return;
   if (stage) { setXray(false); clearExtras(); stage.setCut('off'); stage.clearSubject(); flows.clear(); stage.director.autoRotate(0); }
@@ -138,8 +148,12 @@ async function compareNow() {
   for (const p of placed) { p.mark = new THREE.Object3D(); p.mark.position.copy(p.anchor); merged.add(p.mark); }
   lineup = { row: merged, placed };
   if (stage) mountCompare();
-  story.set({ eyebrow: 'Compare sizes', title: 'Every vehicle at true scale', html: `<p>${placed.length} vehicles on one line, smallest first, with a 1.8 m astronaut at the small end. A ${fmtM(placed.at(-1).h)} ${shortName(placed.at(-1).id)} stands next to a ${fmtM(placed[0].h)} ${shortName(placed[0].id)}. Zoom in on the small end; pick a vehicle in the list to open it.</p>` });
-  drawCompareTable(); drawProps(null); $('v-chips').replaceChildren(); $('v-rep').hidden = true;
+  story.set({ eyebrow: 'Compare sizes', title: 'Every vehicle at its real size', html: `<p>${placed.length} vehicles in one row, smallest first, with a person at the small end. The tallest is ${shortName(placed.at(-1).id)}. The smallest is ${shortName(placed[0].id)}. Zoom in on the small end. Pick a name to open that vehicle.</p>` });
+  drawCompareTable(); drawProps(null); $('v-rep').hidden = true;
+  const mdl = 'measured on the 3D models built from the published sizes', big = placed.at(-1), small = placed[0];
+  $('v-facts').innerHTML = fact(`<span class="num"${srcAttrs('Modelled', 'the vehicles in the row: every lander, rocket, rover and hopper of the page')}><span class="v">${placed.length}</span></span>`, 'Vehicles in the row, smallest first.')
+    + fact(num({ value: big.h, unit: 'm', digits: big.h < 10 ? 1 : 0, flag: 'Modelled', source: mdl }), `Height of the tallest, ${shortName(big.id)}.`)
+    + fact(num({ value: small.h, unit: 'm', digits: 2, flag: 'Modelled', source: mdl }), `Height of the smallest, ${shortName(small.id)}.`);
 }
 // F-52: the line-up never moves, so it is drawn as one mesh per material (1,811 draw calls -> a few dozen); each
 // vehicle keeps an empty marker at its callout point
@@ -166,7 +180,8 @@ function mountCompare() {
   // the whole line from the front, a little above, filling the width
   const box = new THREE.Box3().setFromObject(lineup.row), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), cam = stage.camera;
   const hfov = 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect), d = Math.max(size.x / 2 / Math.tan(hfov / 2), size.y / 2 / Math.tan(cam.fov * Math.PI / 360)) * 1.08;
-  stage.director.shot('compare', { position: [c.x, c.y + size.y * 0.15, c.z + d], target: c.toArray() });
+  const lift = EMBED ? 0 : size.y * 0.14;   // F-82e: the controls lie over the foot of the stage
+  stage.director.shot('compare', { position: [c.x, c.y + size.y * 0.15 - lift, c.z + d * 1.12], target: [c.x, c.y - lift, c.z] });
   stage.director.limits({ minDistance: 1, maxDistance: d * 3 });
   stage.director.go('compare', { instant: true });
 }
@@ -175,13 +190,14 @@ function drawCompareTable() {
     h('button', { type: 'button', class: 'v-part', onclick: () => choose(p.id) }, shortName(p.id), h('span', { class: 'v-tag pub' }, 'open')),
     h('p', { class: 'v-meta small' }, `Height ${fmtM(p.h)} · width ${fmtM(p.w)} · length ${fmtM(p.l)}, as drawn${p.v.root.userData.representative ? ' (parts schematic)' : ''}`))));
 }
-$('v-scale').before(h('button', { class: 'ui-btn', type: 'button', id: 'v-compare', 'aria-pressed': 'false', onclick: () => (ui.compare ? choose(ui.id) : compare()) }, 'Compare sizes'));
+$('v-pause').before(h('button', { class: 'ui-btn', type: 'button', id: 'v-compare', 'aria-pressed': 'false', onclick: () => (ui.compare ? choose(ui.id) : compare()) }, 'Compare sizes'));
 
 // put the current vehicle on the stage: subject, explode, callouts, camera shots, scale references
 function mount() {
   stage.setSubject(vehicle.root, { cutTargets: vehicle.cutTargets });
   explode = stage.explode(vehicle.explode);
-  for (const p of pickLabels(vehicle.parts)) stage.labels.add({ id: p.name, text: p.label.replace(/ \(.*\)$/, ''), object: p.object, anchor: p.anchor, onSelect: select });
+  // a phone's stage has room for the measured lines only; the parts are named in the list at Details depth
+  if (EMBED || !matchMedia('(max-width: 40rem)').matches) for (const p of pickLabels(vehicle.parts)) stage.labels.add({ id: p.name, text: p.label.replace(/ \(.*\)$/, ''), object: p.object, anchor: p.anchor, onSelect: select });
   frame(); placeRefs(); atcLayer();
 }
 // 4-6 callouts: one per distinct part group, biggest first
@@ -197,13 +213,14 @@ function frame() {
   const box = new THREE.Box3().setFromObject(vehicle.root), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), r = box.getBoundingSphere(new THREE.Sphere()).radius;
   const cam = stage.camera, vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), hx = Math.hypot(size.x, size.z) / 2;
   const d = (Math.max(size.y / 2 / Math.tan(vf), hx / Math.tan(hf)) + hx) * 1.15, dir = (az, el) => new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-  const shot = (name, az, el, k) => { const p = c.clone().addScaledVector(dir(az, el), d * k); stage.director.shot(name, { position: p.toArray(), target: c.toArray() }); };
+  if (!EMBED) c.y -= size.y * 0.12;   // F-82e: the controls lie over the foot of the stage, so the vehicle sits a little higher in the frame
+  const shot = (name, az, el, k) => { const p = c.clone().addScaledVector(dir(az, el), d * k * (EMBED ? 1 : 1.08)); stage.director.shot(name, { position: p.toArray(), target: c.toArray() }); };
   shot('home', 0.6, 0.28, 1); shot('cutaway', 0.25, 0.22, 1); shot('exploded', 0.6, 0.32, 1.35);
   stage.director.limits({ minDistance: r * 0.4, maxDistance: d * 4 });
 }
 // F-51: the four views; the story text of the old Whole view serves On its own, Cutaway's serves Inside
-const VIEW_NAME = { own: 'on its own', cutaway: 'inside', exploded: 'exploded', xray: 'X-ray' };
-const XRAY_TEXT = '<p>X-ray: the outer shell is drawn see-through and everything inside stays solid, so the layout reads at a glance. Hover a part in the list to find it.</p>';
+const VIEW_NAME = { own: 'on its own', cutaway: 'inside', exploded: 'taken apart', xray: 'see-through' };
+const XRAY_TEXT = '<p>The outer shell is drawn see-through and everything inside stays solid, so you can see how it is laid out.</p>';
 const LUNAR_SUN = { az: 200, el: 1.5 };
 function setLight() {
   if (!stage) return;
@@ -222,7 +239,7 @@ function applyView(instant = false) {
   const v = ui.view, e = entryOf(ui.id), s = STORIES[ui.id] || KIT[ui.id]?.story || {}, key = v === 'own' ? 'whole' : v;
   writeUrl(); $('v-section-l').hidden = v !== 'cutaway';
   story.set({ eyebrow: `${shortName(ui.id)} · ${VIEW_NAME[v]}`, title: KIT[ui.id]?.title || nameOf(ui.id),
-    html: (v === 'xray' ? XRAY_TEXT : para(render(s[key] || s.whole || '', catalog, ui.id))) + (e.representative && v === 'own' ? `<p class="small">${e.representative_note || ''}</p>` : '') });
+    html: (v === 'xray' ? XRAY_TEXT : para(render(s[key] || s.whole || '', catalog, ui.id))) + (e.representative && v === 'own' ? `<p class="small details-only">${e.representative_note || ''}</p>` : '') });
   if (!stage) return;
   // tier 1 (F-51 part 4): no turntable and no explode animation; the cut is drawn on demand, so it costs a still frame
   cut(); if (tier === 1) explode.set(v === 'exploded' ? 1 : 0); else explode.to(v === 'exploded' ? 1 : 0); setXray(v === 'xray');
@@ -303,15 +320,28 @@ function applyFollow() {
 }
 
 // ---------- chips, tree, properties ----------
+// F-82e: three facts of the chosen vehicle as cards under the stage. A catalogue vehicle shows catalogue quantities
+// (each with its kind and source); a vehicle with a model of its own shows the sizes its maker published (kit-data).
+const fact = (big, label) => `<li class="fact"><span class="big">${big}</span><span class="label">${esc(label)}</span></li>`;
+const FACTS = {
+  lander: [['How tall it stands.', 'dims.height_m'], ['Cargo it can land.', 'capacity_kg'], ['How wide its body is.', 'dims.diameter_m'], ['How far its legs reach across.', 'dims.leg_span_m']],
+  rover: [['How long it is.', 'dims.length_m'], ['Cargo it can carry.', 'capacity_kg'], ['Its top speed.', 'speed_kmh']],
+};
+const WORD = { height: 'How tall it is.', length: 'How long it is.', width: 'How wide it is.', diameter: 'How wide it is.', mass: 'What it weighs.', wheelbase: 'From front wheels to back wheels.' };
 function drawChips(e) {
-  const box = $('v-chips'); box.replaceChildren();
-  for (const [label, path, opts, tone] of CHIPS[e.kind] || []) {
+  const out = [];
+  for (const [label, path] of FACTS[e.kind] || []) {
     try {
-      if (path.night) { const qv = e[path.night]; box.append(statChip({ label, text: nightText(qv.value), flag: qv.flag, source: qv.source }).el); continue; }
-      box.append(statChip({ label, tone, ...catalog.q(e.id, path, opts) }).el);
-    } catch (err) { /* this element has no such quantity */ }
+      const raw = catalog.q(e.id, path, { digits: 2 });
+      out.push(fact(num(path === 'capacity_kg' ? (raw.value >= 1000 ? catalog.q(e.id, path, { scale: 1e-3, unit: 't', digits: 1 }) : catalog.q(e.id, path, { digits: 0 })) : path === 'speed_kmh' ? catalog.q(e.id, path, { digits: 0 }) : raw), label));
+    } catch (err) { /* this vehicle has no such quantity */ }
   }
-  if (e.kind === 'base') for (const [k, qv] of Object.entries(e.dims).slice(0, 3)) box.append(statChip({ label: k.replace(/_m$|_deg$/, '').replace(/_/g, ' '), ...catalog.q(e.id, `dims.${k}`, { digits: 1 }) }).el);
+  if (e.kind === 'base') for (const k of Object.keys(e.dims)) { const name = k.replace(/_m$|_deg$/, '').replace(/_/g, ' '); out.push(fact(num(catalog.q(e.id, `dims.${k}`, { digits: 2 })), `${name[0].toUpperCase()}${name.slice(1)}.`)); }
+  if (e.kind === 'kit') for (const d of KIT[e.id]?.dims || []) {
+    const src = (d.src || []).map(id => SOURCES[id]?.label).filter(Boolean).join('; ') || 'project research notes: vehicles and their insides';
+    out.push(fact(`<span class="num"${srcAttrs(published(d.conf) ? 'Spec' : 'Assumed', src)}><span class="v">${esc(d.text)}</span></span>`, WORD[d.label.toLowerCase()] || `${d.label}.`));
+  }
+  $('v-facts').innerHTML = out.slice(0, 3).join('');
 }
 // F-51: one row per part or part group: its name with a published / schematic / our design tag (a button that selects
 // it), what it does, its size and sources; hovering or focusing a row outlines the part in the view
@@ -388,17 +418,22 @@ function placeRefs() {
   refs = [lrv]; refs.forEach(r => stage.scene.add(r.root)); stage.invalidate();
 }
 // F-51 part 3: the Lunar ATC layer, for rovers, landers, rockets and hoppers (deep link &atc=1)
-$('v-scale').after(h('button', { class: 'ui-btn', type: 'button', id: 'v-atc', 'aria-pressed': String(ui.atc), onclick: e => { ui.atc = !ui.atc; e.currentTarget.setAttribute('aria-pressed', String(ui.atc)); writeUrl(); atcLayer(); drawTree(); } }, 'Lunar ATC inside (our design)'));
+$('v-scale').after(h('button', { class: 'ui-btn', type: 'button', id: 'v-atc', 'aria-pressed': String(ui.atc), onclick: e => { ui.atc = !ui.atc; e.currentTarget.setAttribute('aria-pressed', String(ui.atc)); writeUrl(); atcLayer(); drawTree(); } }, 'Traffic Control parts inside (our design)'));
 $('v-scale').addEventListener('click', e => { ui.scale = !ui.scale; e.currentTarget.setAttribute('aria-pressed', String(ui.scale)); placeRefs(); });
 $('v-pause').addEventListener('click', e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(v)); stage?.pause(v); });
 for (const b of document.querySelectorAll('[data-cam]')) b.addEventListener('click', () => {
   const d = stage?.director; if (!d) return;
   ({ left: () => d.nudge(-20), right: () => d.nudge(20), up: () => d.nudge(0, -10), down: () => d.nudge(0, 10), in: () => d.zoom(1.25), out: () => d.zoom(0.8), home: () => applyView() })[b.dataset.cam]();
 });
-tooltip($('v-rep'), 'Where the real shape is unpublished (legs, an elevator, a concept vehicle), the model shows a labelled representative shape at the catalogue’s dimensions. The part list marks which parts.');
+tooltip($('v-rep'), 'Where the real shape was never published (legs, an elevator, a vehicle that is only an idea), the model shows a simple stand-in at the right size. At Details depth the part list marks which parts.');
 
 if (ui.compare) compare(); else choose(ui.id);
 if (tier === 0 && !tierInfo.forced) {
-  $('v-fallback').hidden = false; $('v-fallback').textContent = `No 3D view on this device (${tierInfo.gpu}); the numbers and parts list below describe each vehicle.`;
+  $('v-fallback').hidden = false; $('v-fallback').textContent = 'No 3D view on this device. The story and the three facts describe each vehicle.';
   gate.open();
 } else gate.ready();   // Enter starts the 3D view
+
+// F-82e: "what Traffic Control adds to each vehicle" (the old /atc/ page's section 3) loads when its block is opened
+let inside = null;
+$('inside')?.addEventListener('toggle', () => { if ($('inside').open) inside ||= import('./deep-inside.js').catch(e => console.error(e)); });
+if (location.hash === '#inside' && $('inside')) { $('inside').open = true; requestAnimationFrame(() => $('inside').scrollIntoView()); }

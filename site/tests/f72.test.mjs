@@ -31,9 +31,9 @@ test('/atc/: R1 with the slope term, and the uphill runs', { skip: !existsSync(R
   assert.ok(res.includes(`on Mars from ${D.threshold['mars:following'].first_slope_with_gap_below_d0_deg}°`), res);
   const rest = D.cells.filter(c => c.rule === 'slope_term' && c.gap_below_d0 > 0);
   if (rest.length) assert.ok(res.includes(`${(D.d0_m - Math.min(...rest.map(c => c.min_gap_m))).toFixed(2)} m`), 'the remaining shortfall');
-  assert.match(e45up('result'), /data-flag="Modelled"/); assert.match(e45up('result'), /data-flag="Assumed"/);
+  assert.match(e45up('result'), /data-kind="Modelled"/); assert.match(e45up('result'), /data-kind="Assumed"/);
   assert.throws(() => e45up('nope'), /unknown key/);
-  assert.match(readFileSync(new URL('../atc/index.html', import.meta.url), 'utf8'), /<!--@e45u:rule-->[\s\S]*<!--@e45u:result-->/);
+  assert.match(readFileSync(new URL('../traffic/index.html', import.meta.url), 'utf8'), /<!--@e45u:rule-->[\s\S]*<!--@e45u:result-->/);
 });
 
 test('/protocol/: an overlap is an event in the accounts, not a safety measure', { skip: !existsSync(R('results/E50_overlaps.json')) && 'B-102 missing' }, () => {
@@ -42,7 +42,7 @@ test('/protocol/: an overlap is an event in the accounts, not a safety measure',
   assert.ok(t.includes(`${Math.round(Math.min(...sh))} to ${Math.round(Math.max(...sh))} %`), t);
   assert.match(t, /not a safety measure/); assert.match(t, /does not change how far ahead/); assert.match(t, /no overlap, with or without a margin/);
   assert.doesNotMatch(t, /violation/i, 'the count is never called a violation');
-  assert.match(readFileSync(new URL('../protocol/index.html', import.meta.url), 'utf8'), /<!--@e50ov:lead-->/);
+  assert.match(readFileSync(new URL('../communication/index.html', import.meta.url), 'utf8'), /<!--@e50ov:lead-->/);
 });
 
 test('one robot\'s bid and the measured memory, wherever the site sizes the on-robot computation', () => {

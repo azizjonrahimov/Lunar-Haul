@@ -1,4 +1,4 @@
-/* /lab/lander */
+/* Landing Simulator (F-7; the first screen and the blocks of F-82e are at the end) */
 .l-controls { margin-top: var(--s-2); }
 .l-controls select, .l-controls input[type=number], .rw-grid select, #rw-preset { font: inherit; font-size: var(--fs-small); padding: 0.35em 0.5em; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--bg); color: var(--ink); min-height: 2.25rem; }
 .lbl { font-size: var(--fs-small); color: var(--ink-2); }
@@ -8,7 +8,6 @@
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .l-grid { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--s-5); align-items: start; margin-top: var(--s-3); }
 @media (max-width: 900px) { .l-grid { grid-template-columns: minmax(0, 1fr); } }
-.l-side { width: 100%; height: min(56vh, 30rem); min-height: 16rem; border-radius: var(--radius); background: #060608; }
 .l-score-box { display: flex; flex-direction: column; gap: 0.1rem; padding: var(--s-3) var(--s-4); border: 1px solid var(--hairline); border-radius: var(--radius); margin-bottom: var(--s-4); }
 .l-score { font-family: var(--font-mono); font-size: clamp(2.4rem, 2rem + 2vw, 3.4rem); font-weight: 700; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .l-score.neg { color: var(--tol-red); }
@@ -73,3 +72,33 @@
   .l3-left, .l3-right, .l3-phases { position: static; width: auto; align-items: stretch; }
   .l3-below { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- F-82e: the first screen (the side view in the shared dark stage, a short strip of flight numbers, two rows of buttons) ---- */
+.l-strip { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; margin: 0; padding: var(--s-2) var(--s-3); display: grid; gap: 1px 0; border-radius: var(--radius);
+  background: rgba(7, 11, 20, 0.84); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.8125rem; line-height: 1.45; }
+.l-strip > div { display: flex; justify-content: space-between; gap: var(--s-4); }
+.l-strip dt { color: #aab5c7; }
+.l-strip dd { margin: 0; color: #edf1f7; font-family: var(--font-num, var(--font-sans)); font-variant-numeric: tabular-nums; font-weight: 600; }
+.l-strip:empty { display: none; }
+.l-ctl { margin: 0; }
+.l-pick { display: inline-flex; flex-wrap: wrap; gap: var(--s-1); }
+.l-pick + .l-pick { margin-right: auto; margin-left: var(--s-3); }
+.l-ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.l-who { margin-top: var(--s-4); }
+#l-seed { width: 6rem; }
+.lander-stage .stage-say { max-width: min(26rem, calc(100% - 13rem)); }
+@media (max-width: 40rem) {
+  .lander-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); }
+  .l-strip { left: var(--s-3); top: auto; bottom: var(--s-2); display: flex; flex-wrap: wrap; gap: 0 var(--s-3); padding: var(--s-1) var(--s-2); font-size: 0.75rem; }
+  .l-strip > div { gap: 0.4em; }
+  .l-pick + .l-pick { margin-left: 0; }
+  .l-ctl .btn { padding: 0.45em 0.8em; }
+}
+/* the 3D replay keeps its dark frame inside the light page */
+.l3-frame { margin-top: var(--s-3); padding: var(--s-2); border-radius: var(--radius-lg); box-shadow: var(--e-2); }
+.l3-frame .l3-stage { margin-top: 0; }
+@media (min-width: 901px) { .l3-frame .l3-stage { height: clamp(420px, 60vh, 560px); } }
+.l3-frame .l3-controls[hidden] { display: none; }
+.l-score-box { max-width: 22rem; }
+.l-cards + .h3 { margin-top: var(--s-5); }
+details.deeper .l-mc { margin-top: var(--s-3); }

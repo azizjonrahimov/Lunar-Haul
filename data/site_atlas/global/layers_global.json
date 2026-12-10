@@ -1,0 +1,185 @@
+{
+ "task": "B-136 / E68: the site atlas for the entire Moon",
+ "made": "2026-12-05",
+ "computing_grid": {
+  "size": [
+   2880,
+   1440
+  ],
+  "pixel_deg": 0.125,
+  "note": "every layer is worked out on this grid (8 x 8 pixels of LDEM_64) and kept in the cache; a web pixel is the mean of the 2 x 2 computing pixels inside it. For flat ground that is the mean of the shares within 1 km of each of their centres. The full grid is 13.5 MB as PNG, over the page budget: `web --web-factor 1` writes it."
+ },
+ "grid": {
+  "size": [
+   1440,
+   720
+  ],
+  "pixel_deg": 0.25,
+  "projection": "equirectangular (plate carree) on the 1737.4 km sphere; pixel (col, row) centre at lon = (col + 0.5) * pixel_deg east of the prime meridian (0 to 360), lat = 90 - (row + 0.5) * pixel_deg; the left edge of the picture is longitude 0 (the middle of the near side), the far side is in the middle",
+  "extent_deg": [
+   0.0,
+   -90.0,
+   360.0,
+   90.0
+  ],
+  "pixel_km_at_equator": 7.581,
+  "frame": "MEAN EARTH/POLAR AXIS OF DE421 (the frame of every source)",
+  "covers": "the whole Moon"
+ },
+ "elevation_model": {
+  "name": "LDEM_64",
+  "pixels_per_degree": 64,
+  "pixel_m_at_equator": 473.802,
+  "slope_baseline_m": 947.6,
+  "print_on_page": "Slopes come from a global map with 474 m pixels (slope across about 950 m). That is about six times coarser than the 80 m south-pole map, so ground looks smoother here than it is."
+ },
+ "encoding": "8-bit channels: 0 = no data, else value = (v - 1) / 254 * full_scale",
+ "files": {
+  "flat_5_8_10.png": {
+   "channels": [
+    "flat_5",
+    "flat_8",
+    "flat_10"
+   ],
+   "full_scale": 100,
+   "unit": "% of LDEM_64 pixels within 1 km of the web pixel's centre with slope below 5 / 8 / 10 deg (about 14 pixels near the equator: steps of about 7 points)"
+  },
+  "flat15_sun_earth.png": {
+   "channels": [
+    "flat_15",
+    "sun",
+    "earth"
+   ],
+   "full_scale": 100,
+   "unit": "%; sun and earth: long-term share of time with any part of the disc in view; published maps (terrain) at and poleward of 65 deg, smooth Moon elsewhere (see sun_earth_source)"
+  },
+  "ice_relief_smooth.png": {
+   "channels": [
+    "ice",
+    "hillshade",
+    "smooth_moon"
+   ],
+   "full_scale": [
+    100,
+    1,
+    1
+   ],
+   "unit": "ice: 100 where a mapped permanently shadowed region (>= 1 km2) is within 10 km, linear to 0 at 100 km; hillshade of the block-mean heights (light from the north-west, 45 deg high, heights x6; 64 grey levels); smooth_moon: 255 where sun and earth are smooth-Moon values, 1 where they come from the published polar maps"
+  },
+  "height_u16.png": {
+   "optional": "not needed to draw the map; not counted in bytes_map",
+   "size": [
+    720,
+    360
+   ],
+   "encoding": "16-bit grey: 0 = no data, else height_m = -10000 + 1 * value",
+   "unit": "m above the 1737.4 km sphere, block mean of LDEM_64; same projection, 0.5 deg pixels"
+  }
+ },
+ "sun_earth_source": {
+  "published": "|lat| >= 65 deg: AVGVISIB_65[N|S]_240M_201608[_EARTH], mean of 16 bilinear samples per web pixel; terrain included; surface level",
+  "smooth_moon": "|lat| < 65 deg: computed on a smooth sphere, no terrain; label these pixels 'smooth Moon'",
+  "rows_published": [
+   [
+    0,
+    99
+   ],
+   [
+    620,
+    719
+   ]
+  ],
+  "no_blending": "the two meet at 65 deg with a visible step; see results file, check boundary_65"
+ },
+ "ice_present": true,
+ "south_cap": "south of 80 S the finer file stays E67's: data/site_atlas/layers.json (800 m pixels from the 80 m model). This global file keeps the global model everywhere; the two are compared in the results file (check seam_80s), not blended.",
+ "north_cap": "north/layers.json (same shape as E67's south cap), when present",
+ "bytes": {
+  "flat_5_8_10.png": {
+   "bytes": 2575016,
+   "sha256": "4d444d365906b538"
+  },
+  "flat15_sun_earth.png": {
+   "bytes": 1226961,
+   "sha256": "d0e894f312519a9a"
+  },
+  "ice_relief_smooth.png": {
+   "bytes": 859105,
+   "sha256": "ee1c54c7d9159b15"
+  },
+  "height_u16.png": {
+   "bytes": 400927,
+   "sha256": "e958e490bd7d4e1d"
+  }
+ },
+ "bytes_total": 5062009,
+ "bytes_map": 4661082,
+ "limits_deg": [
+  5.0,
+  8.0,
+  10.0,
+  15.0
+ ],
+ "default_limit_deg": 8.0,
+ "default_weights": [
+  4.0,
+  3.0,
+  3.0,
+  0.0
+ ],
+ "weights_order": [
+  "flat",
+  "sun",
+  "earth",
+  "ice"
+ ],
+ "score": "S = (w1 flat + w2 sun + w3 earth + w4 ice) / (w1 + w2 + w3 + w4), each in %",
+ "caution": "474 m pixels: slopes are understated; one pixel cannot show a boulder field or a small crater",
+ "page_note": "With the default weights (flat ground 4, sunlight 3, Earth in view 3) the highest scores on the whole Moon are flat plains on the near side, not the poles. That is what these three criteria reward: a near-side plain is flat, sees the Earth all the time, and has the Sun up half the time like everywhere else away from the poles. The three criteria do not contain the reasons NASA goes to the south pole: ice that may lie in craters the Sun never reaches, and rims that are lit most of the year. Turn on 'ice nearby', or look at the sunlight layer near the poles, to see why the poles matter anyway. Nothing was tuned to make the poles win.",
+ "sources": {
+  "ldem_64": {
+   "file": "ldem_64.img",
+   "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_64.img",
+   "what": "LOLA gridded elevation model LDEM_64, product version V3.1 (2019-03-15), data set LRO-L-LOLA-4-GDR-V1.0: simple cylindrical, 64 pixels per degree (473.802 m per pixel), 23040 x 11520, int16, height = DN * 0.5 m above the 1737.4 km sphere, MEAN EARTH/POLAR AXIS OF DE421 (label)",
+   "citation": "Smith, D.E., et al., LRO-L-LOLA-4-GDR-V1.0, NASA Planetary Data System (PDS Geosciences Node); producer LRO LOLA team, D.E. Smith, Goddard Space Flight Center (label)"
+  },
+  "sun_s": {
+   "file": "AVGVISIB_65S_240M_201608.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65S_240M_201608.IMG",
+   "what": "share of hourly time steps over 18.6 years with any part of the solar disc visible; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+  },
+  "earth_s": {
+   "file": "AVGVISIB_65S_240M_201608_EARTH.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65S_240M_201608_EARTH.IMG",
+   "what": "the same for the Earth disc; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+  },
+  "sun_n": {
+   "file": "AVGVISIB_65N_240M_201608.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65N_240M_201608.IMG",
+   "what": "share of hourly time steps over 18.6 years with any part of the solar disc visible; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+  },
+  "earth_n": {
+   "file": "AVGVISIB_65N_240M_201608_EARTH.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_65N_240M_201608_EARTH.IMG",
+   "what": "the same for the Earth disc; 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+  },
+  "psr_s": {
+   "file": "LPSR_65S_240M_201608.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/LPSR_65S_240M_201608.IMG",
+   "what": "permanently shadowed regions: DN +20000 in permanent shadow, -20000 not (label); 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+  },
+  "psr_n": {
+   "file": "LPSR_65N_240M_201608.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/LPSR_65N_240M_201608.IMG",
+   "what": "permanently shadowed regions: DN +20000 in permanent shadow, -20000 not (label); 240 m, polar stereographic true at the pole, 6420 x 6420, 65 to 90 deg on the axes (label: to 55.2 deg at the corners), MEAN EARTH/POLAR AXIS OF DE421",
+   "citation": "Mazarico, E., et al. (2011), Illumination conditions of the lunar polar regions using LOLA topography, Icarus 211, 1066-1081, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016; PGDA product 69, https://pgda.gsfc.nasa.gov/products/69"
+  }
+ },
+ "seconds": 5.7,
+ "peak_mb": 124.9
+}

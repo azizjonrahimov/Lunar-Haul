@@ -12011,3 +12011,2264 @@ Sentences this would change (no printed value moves):
   holds from x0.2 to x5. The efficiency loss of the auction against the marketplace depends strongly on the value of time (about
   0 at x0.2, 13-36 % at x1, 100-220 % at x5). No printed value moves. Clauses 1 and 2 (the deviations) were not swept: that is the
   full design.
+
+## F-82a DONE 18:13 (FRONTEND, 4 Dec) | the map of the work for the Phase 7 site | no code changed yet
+**Where each current section goes** (K = kept on the page, G = behind "Go deeper", D = download only, X = dropped)
+| old page | its sections | new home |
+|---|---|---|
+| / | hero; three results; what it is; what is new; try it; credits | Home: K hero as the diorama with one sentence; K three numbers; "what it is" becomes four steps; "what is new" moves to Findings; K entry chips; credits to the footer and About |
+| /world/ | 3D year; text version; 20-seed table; with/without the network | Moon Base Explorer: K the 3D view and the text twin (collapsed); G the 20-run table; the with/without pair moves to Traffic Control (G) |
+| /stories/ (5) | list; one stage per story | Explorer: K as "Guided tours" (`/explore/?tour=<id>`), same story data |
+| /world/trace/ | trace viewer | unlisted tool at `/explore/replay/`, opened by Mission Planner's "Watch this year in 3D" (question 1) |
+| /atc/ | 1 three parts; 2 what Earth still does; 3 inside each vehicle; 4 how the market works; 5 safety program (sandbox) | 1 and 5: Traffic Control (K, the narrow road and the pad ring are the two scenes; the 12-encounter sandbox G); 4: Cargo Dispatch (K, the main scene); 2: Rover Communication (K as the Earth-link switch); 3: Fleet (G; sizing table D) |
+| /protocol/ | 8 problems | Rover Communication: K "behind the hill" (main scene, relay), K "what a rover says", K "what time is it"; G "where am I", "catching up on the map", "who has flown what"; "a rover breaks down" to Cargo Dispatch (G); "is that report true" to Fault Detection (K) |
+| /network/ | finding; training; two minutes of data; against simple tests; real data; where it runs | Fault Detection: K the drifting dot and three numbers; G all six (the loss landscape first) |
+| /vehicles/ | viewer; parts; properties | Fleet: K turntable, three facts, person for scale, the four view modes, compare sizes; parts and properties show at Details depth |
+| /lab/, /lab/lander/, /lab/rover/ | hub; fly it, recorded descents, telemetry, reward rules, Monte Carlo, policies, constants; same pattern for the rover | X the hub (the Simulators menu replaces it). Landing / Driving Simulator: K fly or drive it, the 3D replay, a short telemetry strip; G reward rules, Monte Carlo, policies, learned driver, tables, constants |
+| /simulator/ | scenario, fleet, environment, results, compare | Mission Planner: K with a short intro; advanced fields at Details depth; v2 stays at its old address |
+| /results/ | every figure and table, the hypothesis table | Findings: six cards; each card's figure G; tables and the hypothesis table D (CSV/JSON links), shown at Details depth only |
+| /paper/ | P1 to P3 with claim tables; v2, v3, R-1 | Publications: three cards (title, two sentences, PDF); earlier papers in one expander; the claim tables stay in the papers (X from the page) |
+| /method/, /verification/, /verify/, /data/ | method text and pipeline; 240+ check rows; downloads | Our Approach: five steps with one picture each (real terrain, model the vehicles, run many years, check the code twice, publish everything); "All checks" expander loads the rows on demand, JSON/CSV links; data list as downloads |
+| /about/, /changelog/ | who, why, how made, motion, credits, contact; versions | About: K who, why, credits, the glossary; G how the site is made, motion and accessibility, what changed |
+| /research/earth-sky/ | 4 figures | Rover Communication: figure 1 (Earth's path over the skyline) as a "Go deeper" block and a tour stop; figures 2 to 4 D, with the paper link |
+
+**Redirects** (each old address serves a small page: `<meta http-equiv="refresh">`, a canonical link, a plain link, and a script that keeps `?query` and `#anchor`):
+/world/ → /explore/ · /world/trace/ → /explore/replay/ · /stories/ → /explore/?tour= (the `?s=<id>` becomes `?tour=<id>`) · /atc/ → /traffic/ (anchors `#market`, `#inside` go to /dispatch/, /fleet/) · /protocol/ → /communication/ · /network/ → /fault-detection/ · /vehicles/ → /fleet/ (keeps `?v=&view=`) · /lab/ → /simulators/landing/ · /lab/lander/ → /simulators/landing/ · /lab/rover/ → /simulators/driving/ · /simulator/ → /simulators/mission/ (/simulator/v2/ and /simulator/engine/ stay where they are: the built v2 page and the engine files) · /results/ → /findings/ · /paper/ → /publications/ · /method/, /verification/, /verify/, /data/ → /approach/ (`#checks`, `#data`) · /changelog/ → /about/#changes · /research/earth-sky/ → /communication/#earth-sky.
+Repo links found: only the schema `$id`s (`…/Lunar-Haul/schemas/…`, files not pages, untouched) and one test URL to `/simulator/engine/sim.js` (stays). Papers and README are searched again in F-82b before the old pages go.
+
+**Components** (`site/src/styles/` tokens + `site/src/ui/`): header with two menus (Systems, Simulators, About make three; see question 2) · footer with the honest sentence · hero (headline, one line, figure slot) · fact card (one number, one line) · finding card · glossary term (tooltip on first use, list on About) · source popover (replaces the flag chip; `num()` still throws on a number with no source) · depth toggle (Simple / Details, localStorage in try/catch) · stepper (four or five steps) · expander ("Go deeper", lazy content) · 3D stage frame (still image first, GPU tier, reduced motion, pause) · hotspot · scene controls (segmented, slider, switch) · redirect page. Tests: page height at 1366 px and word count (default depth), reading grade per page, no banned word in default text, every old address redirects.
+
+**Questions for LEAD**
+1. /world/trace/: keep it as the unlisted `/explore/replay/` (Mission Planner needs it), or drop it?
+2. The brief says "header with the two menus", the nav has three (Systems, Simulators, About). I build three.
+3. The length and reading tests: I count the text a visitor sees at Simple depth with every "Go deeper" closed. Text inside a closed expander is checked for banned words and grade too, but not counted in the 350 words. Details-only text is exempt from the grade. Say if you want it stricter.
+4. The name "Lunar ATC": I use "Traffic Control" in headings and name "Lunar ATC" once on that page as the papers' name for it.
+5. New page budgets: I add entries at measured + 25 % (the file's own rule) and list them in the report for your word.
+Nothing needed from BACKEND yet.
+
+## F-82b DONE 19:15 (FRONTEND, 4 Dec) | the design system, navigation, depth, sources, glossary, honest line, redirects, tests
+
+**What is in place.** Every page now has the new header (Explore · Systems ▾ · Fleet · Simulators ▾ · Findings · About ▾, the Simple/Details switch, the theme button) and the new footer with the honest sentence, word for word. Dark is the default theme, light is kept. Flag chips are gone from every page: a number carries its kind and source as attributes and a small "Where this comes from" note opens on hover, focus or tap. The build still stops on a number with no source (`num()`, `dateNum()`, `pv()`, `srcAttrs()` throw). The 12 pages that map one to one are at their new addresses with their old content (rebuilt in F-82c to f); every old address is a small redirect page that keeps `?query` and `#anchor`. One page is built to the new rules as the pattern for the rest: **/dispatch/** (Cargo Dispatch).
+
+**Files changed** (all under `site/` unless said)
+- New: `lib/site-map.mjs` (pages, nav, redirects, the one list everything reads), `lib/glossary.mjs`, `content/glossary.json` (27 terms), `src/styles/components.css`, `src/styles/blocks.css`, `src/blocks.js`, `src/ui/popover.js`, `dispatch/index.html`, `src/dispatch/{main.js,bids.js,dispatch.css}`, `tests/site-map.test.mjs`, `tests/site-pages.test.mjs`, `tests/site-length.test.mjs`, `tests/lib/site-text.mjs`.
+- Rewritten: `src/styles/tokens.css` (colour, type, space, radii, elevation, motion; dark default, light under `data-theme="light"`), header/footer/boot in `lib/pages.mjs`, `src/components/num.js` (no chip; `srcAttrs`), `src/main.js` (depth switch; the popover and the figure tools load on first use).
+- Moved (plain file moves, no git): `world/`→`explore/`, `world/trace/`→`explore/replay/`, `atc/`→`traffic/`, `protocol/`→`communication/`, `network/`→`fault-detection/`, `vehicles/`→`fleet/`, `lab/lander/`→`simulators/landing/`, `lab/rover/`→`simulators/driving/`, `simulator/`→`simulators/mission/`, `results/`→`findings/`, `paper/`→`publications/`, `method/`→`approach/`. Deleted: `lab/index.html`, `changelog/index.html`, `data/index.html` (their text now sits on /about/#changes and /approach/#data). Data folders under `public/` keep their old paths.
+- Edited: `vite.config.js` (markers `<!--@boot-->`, `<!--@honest-->`, `<!--@facts:name-->`, `<!--@glossary-->`; redirect pages written at build and served in dev), `src/styles/base.css`, `src/home-hero.css`, `lib/results-atc.mjs`, `src/components/date-num.js`, `src/ui/chip.js`, page links in 404, home, the moved pages, `content/*.md`, `about/index.html`, `approach/index.html`, `design/index.html` + `src/design/*` (the Phase 7 tokens and components written down), `404.html`.
+- Older tests pointed at the moved pages and the new number markup (`data-kind` in place of the chip): `tests/f71…f81`, `papers-proved`, `protocol-data`, `realdata`, `results-atc`. No assertion was dropped; one was added (a date with no source is refused).
+- `tools/ci/budgets.json`: page keys renamed to the new paths; entries for the three deleted pages removed; one new entry (below).
+
+**Tests.** `node --test site/tests/*.test.mjs`: 114 of 114 pass (12 of them new). `tools/ci/budgets.py pages`: OK. The new tests:
+- `site-map`: 14 pages exist; nav reaches every page; every old address redirects to a real page and keeps query and anchor (the redirect script is run against a fake `location`); the honest sentence is in the footer verbatim; a number without a source is refused and has no chip; glossary rules; the Dispatch bids follow the road graph and the catalogue.
+- `site-pages` (built HTML): every page has the honest sentence, the new nav, no unreplaced marker; every redirect page exists; each rebuilt page: ≤ 350 words at Simple depth, reading grade ≤ 8, sentences ≤ 20 words, none of the banned words (also inside "Go deeper"), no chip.
+- `site-length` (headless Chrome at 1366 px): each rebuilt page ≤ 2,800 px tall (Home 2,400), ≤ 350 visible words including text written by scripts, no banned word, no console error, no sideways scroll; `/vehicles/?v=MK1` really lands on `/fleet/?v=MK1`.
+- A page is held to the length and reading rules once it has `rebuilt: true` in `lib/site-map.mjs`. Today: 1 of 14 (/dispatch/: 2,426 px, 305 visible words, grade 2.1, longest sentence 18 words). The test prints the pages still to do, so the count cannot be missed.
+
+**How to check** (`cd site && npm run build && npx vite preview --port 4173`)
+1. http://localhost:4173/dispatch/ : pick a load, "Take the winner away", "Send it". Point at a number in the three fact cards (the note names the file), Tab to a dotted word (its meaning opens; Esc closes). Switch Simple/Details in the header (the "±" and the technical note appear; reload keeps the choice). Theme button: light and dark. 390 px: no sideways scroll, the menu lists all pages.
+2. Old addresses: /vehicles/?v=MK1 → /fleet/?v=MK1, /atc/#market → /dispatch/, /atc/#sandbox → /traffic/#sandbox, /data/ → /approach/#data, /changelog/ → /about/#changes, /paper/#p2 → /publications/#p2, /lab/ → /simulators/landing/. All checked in the browser.
+3. http://localhost:4173/design/ : "Phase 7: tokens" and "Phase 7: components", then the contrast table: 230 of 230 pairs pass (it now also checks text on the card and footer surfaces, both themes).
+4. Checked in the gstack browser at 1366 px, no console error and no sideways scroll: /, /explore/, /dispatch/, /traffic/, /communication/, /fault-detection/, /fleet/, the three simulators, /findings/, /publications/, /approach/, /about/, /design/, /verification/, /research/earth-sky/, 404. /account/ logs one refused connection to the local service on :8800, as before. Frame time with the new header: Explorer 16.7 ms, Landing 16.7 ms, Driving 19.2 ms, Mission Planner 16.5 ms (headless, this machine while two other sessions run).
+
+**Budgets.** No existing budget was raised. Two pages went over when the new shared CSS arrived; I brought them back under by moving page-only styles out of the shared sheet and loading the popover and figure tools on first use. One new entry, at measured + 25 %:
+| page | JS | CSS | data | lazy | fonts |
+|---|---|---|---|---|---|
+| dispatch/index.html, measured | 6.6 | 7.7 | 9.4 | 1.3 | 100.4 |
+| dispatch/index.html, budget | 9 | 10 | 12 | 2 | 126 |
+Close to their limit, for your eye: simulators/landing CSS 10.0 of 10, communication CSS 10.7 of 12, fault-detection CSS 9.3 of 10.
+
+**Redirects still pending** (the old page is still served until its content moves): /stories/ (F-82c), /research/earth-sky/ (F-82d), /verification/ (F-82f). F-82g ends with none pending; the test prints the list on every run.
+
+**Reference look** (gstack browser): NASA "Moon Base" and "Moon Base Phases", and the Science Museum's "Space stories". What I take: one full-width scene with one big title and one short paragraph; jump links to the three phases right under the hero; story cards with a picture and a five-word title; large lead type. What I leave: their logos, their type, their photos, and the length (NASA's phases page is 4,500 words and 23,000 px).
+
+**Notes**
+- Rules LEAD added are in the tests: banned words are checked at Simple depth and inside "Go deeper"; `.details-only` text is left out of that check; a code can appear only in the source note.
+- The Systems menu takes more items without change (it is a list in `lib/site-map.mjs`); the nav test compares the menu with the page list, so a new page cannot be left out of the menu.
+- The home page and the 12 moved pages still carry their old words (tested, modelled, codes). That is the work of F-82c to f; the rebuilt-page test will hold each one as it is done.
+- Repo search for links to old site addresses in README, papers and docs: none found.
+- CI: the length test needs Chrome (GitHub's ubuntu runner has it at `/usr/bin/google-chrome`); with `CI` set and no browser it fails, it does not skip.
+
+**Needs from BACKEND:** nothing yet.
+**Questions for LEAD:** none. Next: F-82c (Home and the Explorer), after re-reading the inbox for F-83 to F-87.
+
+## F-82c DONE 20:06 (FRONTEND, 4 Dec) | Home and the Moon Base Explorer rebuilt; guided tours replace Stories; first-screen rule in the tests
+
+**Files changed** (all under `site/` unless said)
+- Home: `index.html` (rewritten), `src/home-hero.js`, `src/home-hero-3d.js`, `src/home-hero.css` (rewritten), `lib/pages.mjs` (`facts('home')`).
+- Explorer: `explore/index.html` (rewritten), `src/world/v2.js`, `src/world/v2.css`, `src/world/tours.js` (new), `src/world/plan-v2.js`, `src/world/v2-scene.js` (`setPackage(..., { siteLabel })`: plain place names, a name can be a button).
+- Shared: `src/scene/places.js` (new: the one list of plain place names), `src/styles/blocks.css`, `lib/site-map.mjs`, `scripts/prepare-data.mjs` (comments only).
+- Dispatch, your point 2 only: `dispatch/index.html`, `src/dispatch/main.js`, `src/dispatch/dispatch.css` (the buttons now sit at the foot of the stage).
+- Tests: `tests/site-length.test.mjs` (first-screen rule), `tests/site-map.test.mjs` (tours).
+- Deleted: `stories/index.html`, `src/stories/stories.js`, `src/stories/stage.js`, `src/stories/stories.css` (the page is now a redirect).
+- `tools/ci/budgets.json` (page entries; see Budgets).
+
+**What is there**
+- Home: the question "How does cargo move around a Moon base?", one sentence on what LunarHaul is, one stage, six buttons (Landing pad, Lander, Rover, Home base, Power station, The Sun: press one, get one sentence), "What this means", four steps that link to the Systems pages, three numbers with their source, "Try it yourself". First paint is the still. On graphics tier 2 or better a "Watch it in 3D" button loads the base on the real terrain (the second-phase year playing, every place named on the ground, slow turn, drag to look, Pause); the six buttons then also fly the camera or follow a lander or a rover. Tiers 0 and 1, Save-Data: the still stays and the buttons still give their sentences.
+- Explorer: "Fly around the Moon base". First screen: the 3D view (520 px tall at 1366), one line that says what is happening, five tours, five places to look at, Play. Everything else is under "Go deeper": More controls (speed, timeline, follow, compare, link to this moment, the 14 years of the gallery), This moment in words (the text version), One month with and without the rover network (the old trace pair), How this picture is made.
+- Tours (`src/world/tours.js`): A landing, Sharing rovers, Pad distance, Earth out of sight, A month alone. Four steps each, one or two sentences a step, Back / Next / End. A step moves the year and the camera and, where needed, loads another year. Numbers come from the resolved story files (`story-data/<id>.json`) and carry "Where this comes from". Address: `/explore/?tour=<id>`; the old `/stories/?s=<id>` lands there. The landing-pilot story (`learned-landing`) opens the landing tour; its subject belongs to the Landing Simulator page (F-82e).
+- Place names everywhere on these two pages (3D labels, flat map, text): Home base, Landing pad, Second pad, Power station, Oxygen plant, Building site, Cargo depot, Science site, Dark crater.
+
+**Tests** (`cd site && npm run build`, then `node --test site/tests/*.test.mjs` from the repo root): 115 of 115 pass.
+- New rule from your review, in `site-length`: on each rebuilt page the buttons of the main figure (inside `[data-controls]`) end within 850 px at 1366 wide and within 780 px at 390 wide, and the page does not scroll sideways at either width.
+- Measured: `/` 2,220 px tall, 214 visible words, controls end at 839 px (1366) and 683 px (390). `/explore/` 1,621 px, 137 words, 776 px and 705 px. `/dispatch/` 2,136 px, 294 words, 803 px and 766 px.
+- Reading: `/` grade 2.5, longest sentence 14 words; `/explore/` grade 1.8, 16 words; `/dispatch/` grade 2.3, 18 words; the 20 tour steps grade 2.1.
+- New test for the tours: every old story id opens a tour, every step is at most two sentences of at most 20 words with no banned word, every number exists in the story file with a source, every year a tour names is in the gallery.
+- Rebuilt pages: 3 of 14 (Home, Explorer, Dispatch).
+
+**How to check** (`cd site && npm run build && npx vite preview --port 4173`)
+1. http://localhost:4173/ : press the six buttons; on a machine with a real GPU press "Watch it in 3D", then the buttons again (the camera flies), then Pause. To force it elsewhere: `/?tier=2`.
+2. http://localhost:4173/explore/ : press a tour button (it loads the base and starts), Next, Back, End the tour; point at a number in a step.
+3. http://localhost:4173/stories/?s=sharing-rovers : lands on `/explore/?tour=sharing-rovers`, says "Press Start to begin the tour", and loads that tour's year, not the default one.
+4. Both pages at 390 px: the button rows scroll sideways and stay in the first screen.
+
+**What I checked in the gstack browser, and what I did not**
+- Seen working: Home at 1366 (dark and light) and 390; Home in 3D with `?tier=2` (labels on the ground, Home base / Rover / Lander / The Sun buttons, Pause shown); Explorer at 1366 and 390; the landing tour steps 1 to 3 (it uses a landing in daylight); the sharing tour steps 1 to 3 from the old story address, with the year changing at step 3 and the source note opening on the number; keyboard focus moving to Next when a tour starts. No console error from these pages (three 400 errors in the shared console belong to another session's tab, requests to nasa.gov).
+- Not clicked through in the browser: the tours Pad distance, Earth out of sight and A month alone (their texts, numbers and years are covered by the source test only); step 4 of the two tours I ran; reduced motion.
+- Frame time: I cannot show 60 fps from here. The test browser draws with software graphics (SwiftShader, no GPU): the Explorer runs at about 333 ms a frame while the year plays and 16.4 ms when paused; Home in 3D at the forced tier ran at about 667 ms a frame. The 16.7 ms figures in my F-82b report were taken in this same browser and were most likely idle frames, so please do not read them as proof either. This needs one look on a machine with a GPU.
+
+**Budgets.** No budget was raised. `stories/index.html` entry removed (the page is a redirect). `index.html`: lazy list renamed to the chunks the build now makes (measured JS 3.1 of 5, CSS 7.0 of 10, data 3,155.9 of 3,315, lazy 261.7 of 275, lazy CSS 3.6 of 5). `explore/index.html`: the first year loaded now depends on the address, so that year moved from the base list into the variants (plain, `?view=atc`, five `?tour=`); measured JS 22.3 of 25, CSS 11.8 of 15, data 4,262.5 of 4,420 (heaviest: `?view=atc`), lazy 260.3 of 265. A tour's later years load on Next, like a pick from the gallery, and are not in the at-load lists; a tour link loads its own first year instead of the default one so that it stays inside the old limit.
+
+**Not done yet, so nobody is surprised**
+- `/dispatch/` is still the flat map. Your points 1, 3 and 4 (3D on the terrain, every place labelled, the "Send it" film) are my next step, before the other Systems pages. Point 2 is done and tested.
+- The home still has no labels on it; without 3D the six buttons give sentences only.
+- Home no longer carries the credits block or the "delay by rule" figure. The terrain credit is on About; the figure belongs to Findings (F-82f).
+- Redirects still pending: `/research/earth-sky/` (F-82d), `/verification/` (F-82f).
+
+**Needs from BACKEND:** nothing.
+**Questions for LEAD**
+1. Rover labels in the 3D view still read "LTV 1", "HAUL 3". Keep the class codes, or use plain names (for example "Rover 1", "Hauler 3")?
+2. The trace pair "One month, with and without the rover network" sits under "Go deeper" on the Explorer for now. Should it move to Traffic Control in F-82d?
+
+## B-123 PAUSED 21:12 (clean stop for B-133 cut 1; steps 1 to 3 done, step 4 half checked and nothing stamped, step 5 not written)
+**Where I stopped, in one line:** the code and its tests are final and pass (64 of 64 in the nine test files below), `results/E54_lost_link_engine.json` exists, 7 of 16 reproduction checks passed, no cache or results file has been re-stamped, the learned-bid table has not been rebuilt.
+
+**Files changed.** `lunarsim/atc/learned.py` (the patch), `lunarsim/atc/roads.py` (opt-in `lost_link`), `lunarsim/engine.py` (`_abort_job`, event `RELEASE`, held items), `lunarsim/atc/regimes.py` (a segment may carry a sixth element), `tools/atc/train_bid.py` (the fixed-point table keeps the old agreement block). New: `tests/test_learned_collect_fixpoint.py`, `tests/test_roads_lost_link.py`, `tools/atc/b123_ll_engine.py`, `tools/atc/b123_agreement.py`, `tools/atc/restamp_pr6.py`, `results/E54_lost_link_engine.json`. No existing results file changed.
+
+**Step 1 (learned.py).** The test fails on the old code (fixed point, 60 days: 367 jobs against 365, urgent wait 3.43 h against 2.00 h) and passes after the patch. The stored agreement figures did come from collecting runs with the defect, so I reran them: 90 runs (hand, mlp, linear x seeds 1-30, 30 % load). All 90 collecting runs now equal their outcome runs in every stored value (0 of 90 did before). Values that move, pooled held-out agreement at 30 %: hand 0.8840 -> 0.8840 (groups 79,074 -> 79,088), mlp 0.8638 -> 0.8633 (79,027 -> 79,205), linear 0.7028 -> 0.7072 (75,423 -> 75,658). No outcome value moves. NOT yet written into `results/ATC_learned_eval_fixpoint.json`: that happens after the bid_fixpoint cache is stamped (`b123_agreement.py apply`, then `train_bid.py --fixpoint table`; the old figures stay in the file under a dated key).
+
+**Step 2 (e2).** `Scenario.p5["roads"]["lost_link"] = {"mode": "unplanned" | "replay_retry", "t_hold_s": 600, "return_speed_factor": 0.5, "lease_h": 1.0}`, default None. Counters `road_ll_returns`, `road_ll_return_h`, `road_ll_reauctioned_items` plus six more (docstring of roads.py). 13 tests: default off identical and the abort path never entered; hand-built cases for each mode; the authorised retry; items unloaded before the decision are delivered; release at the lease with `t_ready` unchanged; conservation in whole runs of both modes; repeatable.
+
+**Step 3 (runs), 30 seeds, paired, E54's scenario.** The plain arm equals E50's cached run on all 30 seeds. 767 s of compute in all, peak 461 MB.
+| | unplanned (the policy) | replay_retry (the sensitivity run) |
+|---|---|---|
+| returns a seed, July window | 0 in every seed | 61.6 [58.3, 65.3] (E54's replay: 87.3; 82.1 before review) |
+| returns a seed, whole run (213 days) | 0.13 [0.03, 0.27] | 410 [401, 420] |
+| mean delay, window, against plain | +0.22 h [-0.03, +0.68] | +3.47 h [+2.16, +4.96] (17.7 -> 21.2 h) |
+| urgent delay, window (25 seeds with urgent cargo) | +1.6 h [-1.0, +5.6] | +8.3 h [+3.5, +15.0] |
+| urgent wait, whole run | +0.65 h [-0.13, +2.10] | +5.64 h [+2.12, +8.87] (19.4 -> 25.0 h) |
+| deliveries, window | -0.1 [-0.3, +0.1] | +1.9 [+0.1, +4.2] |
+| hours lost to returns, window (decision to free) | 0 | 35.2 [33.7, 36.8] vehicle-h |
+| the same, whole cut jobs (commit to free) | 0 | 122.9 [115.6, 131.3] vehicle-h |
+Two things to read with it. (a) In replay_retry 89 % of the cut jobs are CONSTR -> ISRU: ISRU itself is out of the BASE mast's direct view, so every first trip there turns back and the authorised retry delivers (448 authorised jobs a seed over the run). (b) The near-zero count of the unplanned arm is partly a property of the engine: only road waits are placed on a route, and at the origin site of a leg; breakdowns, charging and the night have no place. Both are in the file's note.
+
+**Step 4 (re-stamp).** New stamps: E50 `5bf22fa6d5ccfe47` -> `f1230ae4f4331ae5`, E54 `c3c3b2880e33888c` -> `3d6bd29e77914de3`. Checks passed (fresh seed-1 cell equal to the stored one, leaf by leaf): e50_m1 (322 leaves), e50b, e54 (1,577 leaves, link file included), e54_retry, e50_near, b117c (both engines), bid_fixpoint. Not yet run: e50_ovl, e50_m4, e50_m8, b117a, b117b, b117h, b117gj1, e51_m4, e46_vot. Nothing is stamped. Until the stamp, every E50 / E54 build tool refuses its cache (old stamp against new code); the results files are untouched and consistent with each other.
+
+**How to test.** `.venv/Scripts/python -m pytest tests/test_roads_lost_link.py tests/test_learned_collect_fixpoint.py tests/test_roads.py tests/test_atc_regimes.py tests/test_atc_auction.py tests/test_atc_learned.py tests/test_p5.py tests/test_e50_build.py tests/test_e50_near_staged.py -q -p no:cacheprovider` (64 passed, 3 min 36 s). `python tools/atc/restamp_pr6.py plan` lists checks, families and fields and writes nothing.
+
+**FRONTEND.** Nothing changes by default. Only with the opt-in: a trace record of kind `ll_abort`, and drive segments with a sixth element `[f0, f1]` (the part of the leg covered).
+
+**Remaining on return:** the nine checks (memory has been the limit: under 0.8 GB free most of the evening, and e50_m8 needs 1.5 GB), the stamp, the learned-bid table, the full test suite, the P2 / P3 sentences.
+
+**Questions for LEAD**
+1. Labels. The 15 Nov draft called replay_retry "the control" and unplanned "exploratory"; the 4 Dec task calls unplanned "the policy" and replay_retry "the sensitivity run". The results file uses the 4 Dec wording. Confirm.
+2. If e50_m8 cannot be checked for lack of memory, the tool leaves the 8x cells and the three results files behind them (E50_near_base, E50_overlaps, phase6_family) on the old stamp and stamps the rest; `stamp` can be run again later for the remainder. Is a two-part stamp acceptable, or should nothing be stamped until the 8x check has run?
+3. The rebuilt `ATC_learned_eval_fixpoint.json` will carry the new agreement figures (old ones kept under `heldout_agreement_before_2026-12-04_b123`). Say if you would rather keep the file as it is and only report them.
+
+## F-82c changes + /dispatch/ in 3D DONE 21:11 (FRONTEND, 4 Dec) | LEAD's three changes to Home and the Explorer; /dispatch/ is the 3D reference scene (rules 1 to 4)
+- **Files changed**
+  - Home: `site/index.html`, `site/src/home-hero.js`, `home-hero-3d.js`, `home-hero.css`; new stills `site/public/hero/base-wide-1280.webp`, `base-wide-800.webp`, `base-tall-800.webp`, `base-tall-480.webp`; the three old `base-p2-*.webp` deleted.
+  - Explorer: `site/explore/index.html`, `site/src/world/v2.js`, `v2.css`, `site/src/ui/door.js` (new option `see`).
+  - Dispatch: `site/dispatch/index.html`, `site/src/dispatch/main.js`, `dispatch.css`, new `site/src/dispatch/scene3d.js`.
+  - Shared: `site/src/world/v2-scene.js`, new `site/src/scene/diorama.js`, `site/src/scene/places.js` (rover names), `tools/ci/budgets.json`.
+- **Home (your change 1): the still now shows the base.**
+  - It is a frame of the 3D scene: a lander on the landing pad in front, two rovers on the road, the solar towers, the home base behind, long shadows. Two crops of the same moment and camera: 1280 x 582 for wide screens, 800 x 600 for phones.
+  - The names are on the picture as real text (Home base, Lander, Landing pad, Rover, Rover, Power station, The low Sun). Each name is a button. Pressing a name, or its button under the stage, puts a ring round that thing and says what it does. Checked at 1366 and 390 px.
+  - The Sun is not in the picture: with the Sun in view the base is a black silhouette (I tried it). It is marked at the left edge, on the side the light comes from.
+  - The picture can be taken again: in a dev server, `window.__hero.still('wide')` or `('tall')` returns the image and the mark positions. The moment and camera are `STILL` in `home-hero.js`.
+  - Found and fixed on the way: Home never showed a lander standing on a pad (it loads no landing recordings, and the scene only placed a lander from its recording). A landed lander now stands on its pad without one. The descent itself is still not shown on Home.
+- **Home and all scenes (your change 2): 3D starts by itself** on tier 2 or better when motion is allowed. It opens on the still's own moment and view, so it fades in over the same picture. Tier 1 gets "Try 3D anyway". With reduced motion on tier 2+ the button says "Show it in 3D" (the scene opens paused). Tier 0 and Save-Data keep the picture.
+  - In 3D, rovers carry plain names ("Rover", "Hauler", "Small rover"); the class code follows at Details depth (your answer 1). Buildings, rovers and landers are drawn larger than life (a fixed size on screen), and the pins over rovers are off.
+- **Explorer (your change 3):** the same still sits behind the loading card from first paint; the card is over a thin veil. On tier 2+ with motion allowed the year loads and starts by itself (checked: door opened after 17 s on software graphics). "Skip to the text version" stays. Lower tiers keep the Start button.
+- **/dispatch/ as the reference scene**
+  1. **3D:** the base on the real terrain at one daylight moment (the lander standing on the pad), the Fleet's rover models, the pad, the base, the low Sun and long shadows, a slow drift (0.5 degrees a second), orbit by drag. The flat map is the first paint and stays for tier 0 and 1, Save-Data, and if 3D fails.
+  2. **First screen:** unchanged layout; controls end at 834 px (1366) and 766 px (390).
+  3. **Names:** Landing pad, Home base, Oxygen plant, Building site on the ground (every place a rover or the route touches), in 3D and on the flat map. The three rovers differ by model (shape and size), by ring colour (blue, yellow, red; a colour-blind-safe set) and by their label; the same colour dots are in the list under the stage.
+  4. **The film:** "Send it" resets the scene, then the three answers pop up one after another ("45 min", "too heavy", "busy"), the winner's label lights and the others dim, its route lights up on the ground, the rover drives it, picks the load up beside the pad and brings it to the base, while "Moon clock" counts the minutes. About 8 s by its own timing; "Play it again" replays; "Take the winner away" plays it again with the next rover. Under reduced motion it cuts to the end state.
+  - The other Systems scenes can reuse `sc.addActor`, `sc.addPath`, `sc.addProp` (in `v2-scene.js`) and `scene/diorama.js`.
+- **Tests:** build clean; `node --test "site/tests/*.test.mjs"`: 115 of 115 pass. Home 2,220 px and 228 words; Explorer 1,621 px and 137 words; Dispatch 2,166 px and 303 words.
+- **Budgets:** `budgets.py pages`: OK.
+  - `index.html` and `explore/index.html`: the data lists name the new still; no limit changed (Home 3,165.2 of 3,315; Explorer 4,297.8 of 4,420).
+  - **`dispatch/index.html`: new categories, set at measured + 25 %. This needs your word**, because the page's data limit was 12 kB before: data 3,004.6 kB measured, limit 3,760 (terrain pack, P2 index and routes, one month of P2); lazy JS 262.2 kB, limit 330; lazy CSS 3.1 kB, limit 4. All of it loads after first paint and only where 3D runs.
+  - `simulators/landing/` CSS went 0.1 kB over its limit from two rules I had added to the shared `ui.css`; I moved them to the Home and Explorer stylesheets, so that limit is untouched.
+- **How to check:** `cd site && npm run build && npx vite preview --port 4173`, then `http://localhost:4173/` (the local base is `/`), `/explore/`, `/dispatch/`. Add `?tier=2` or `?tier=1` to force a tier. Restart the preview after every build: it does not see new files.
+- **What I checked in the browser:** Home still at 1366 and 390 px with a mark pressed; Home 3D starting by itself at `?tier=2` (dev server); Explorer card over the still at `?tier=1` and auto-start at `?tier=2` (dev server); Dispatch at `?tier=2` on the built site: all three loads' answers, the film to "Delivered" for the small box and the big machine, "Take the winner away" replay; Dispatch flat map at 390 px with `?tier=1`. No console errors on any of these.
+- **Not checked:** reduced motion (code path only); light theme on these three pages after the changes; Home and Explorer auto-start on the built site (only on the dev server; the tests load the built pages without 3D); keyboard orbit in the Dispatch scene.
+- **Frame time (software graphics, not a GPU):** Dispatch 3D at 1366 px drew about 1 frame a second (mean 1,060 ms) while drifting. On this renderer the 8 s film took about 15 s of wall time. Nothing here shows 60 fps; it needs the owner's GPU.
+- **What I need from BACKEND:** nothing now.
+- **Questions for LEAD**
+  1. Dispatch's times and its line on the ground come from two sources, as in the Explorer: the minutes use the road list (`data/site_graph.json`, where the pad joins the base by way of the cargo depot: 2.25 km), the drawn route is the terrain route of the scene package (pad to base direct: 0.98 km). The simulation does the same. Is that acceptable on a page for a 12-year-old, or should BACKEND give one road set for both? The page says nothing about it yet.
+  2. The Dispatch budget above.
+  3. A stale preview of mine (started 18:52) was still on port 4173 until 21:05 and served the old build; if you reviewed on it after 20:06 you may have seen old pages. It is stopped now; no server of mine is running.
+- **Next:** F-89, then F-88, as you ordered; the rest of F-82 after that.
+
+## F-89 DONE 21:46 (FRONTEND, 4 Dec) | the site's default look: warm light "paper" theme, one orange accent, ten components; Home, Explorer and Dispatch restyled; Dispatch's route fixed per your answer 1
+- **Correction to my last report first.** I wrote that no server of mine was running. That was wrong: my check (`Get-NetTCPConnection`) does not see these servers. A dev server of mine (port 5173, from 20:12) and a preview (4173, from 21:07) were still up until tonight. Both are stopped now, checked by asking each port: 5173 and 4173 give no answer, your 4174 answers 200 and I did not touch it. From now on I check with a request, not with that command.
+- **Files changed**
+  - Tokens and shared styles: `site/src/styles/tokens.css`, `base.css`, `components.css`, `blocks.css`; new `site/src/styles/tool.css` and `site/src/tool.js` (tool-page blocks).
+  - Default theme: `site/vite.config.js` (`data-theme="light"`), `site/lib/pages.mjs` (boot script, fact tones, counts row), `site/src/main.js`, `site/tests/site-pages.test.mjs` (the default it asserts), the `color-scheme` meta of 17 pages.
+  - Pages: `site/index.html`, `site/src/home-hero.css`, `home-hero-3d.js`; `site/explore/index.html`; `site/dispatch/index.html`, `site/src/dispatch/main.js`, `scene3d.js`, `dispatch.css`; `site/design/index.html`, `site/src/design/main.js`, `design.css`.
+  - Small colour changes: `site/src/world/v2-scene.js`, `site/src/stage/post.js`, `site/src/ui/ui.css`, `site/src/world/v2.css`, `site/src/protocol/protocol.css` (accent text uses the darker orange).
+  - `tools/ci/budgets.json`: Home's data list names `hero/base-tall-800.webp` (Home now uses one crop). No limit changed.
+- **The look**
+  - Light is the default: warm off-white page (`#F3F0E9`), white cards with 18 px corners and a soft shadow, near-black text (`#17130D`), thin hairlines. Our own values, picked for contrast, not taken from the reference's files.
+  - One accent, a warm orange. Two tokens, because the bright orange fails 4.5:1 as small text on the paper: `--accent` `#C8480A` for fills and large type (white on it: 4.8:1), `--accent-ink` `#A63B06` for kickers and links (5.7:1). Green `--pos`, orange-brown `--warm`, red `--neg` carry meaning.
+  - Dark stays on the theme button, with the same orange (`#FF8B3D`). The stored choice has a new key (`lunarhaul.theme`), so everyone sees the new default once, the owner included.
+  - Type: Sora carries it (headlines at weight 700 to 750, tight tracking; big numbers in Sora too). No new font. One phrase of each headline is in the accent (`<em>` inside `h1`). Kickers are small, upper case, tracked.
+  - 3D scenes sit in a dark frame inside the light page: class `instrument` on the stage (Dispatch) or on its wrap when the controls belong to the frame (Home, Explorer). The Explorer's body is no longer dark, so it has the theme button again.
+- **The ten components** (all on /design/, with the tokens)
+  1. Pill stepper `.pillnav` (tool.css). 2. Counts row `.counts`. 3. Numbered step cards: `.steps` restyled (kicker "Step 1", title, two lines, ghost numeral; optional line icon). 4. Hero: text left, picture right. 5. Floating panels `.tool-stage` + `.fpanel` (tool.css). 6. Value chip `.vchip`. 7. Hour bar `.hourbar` with `.hb-both/.hb-sun/.hb-earth/.hb-none` (tool.css). 8. "What did not work" box `.didnt`. 9. Status strip `.statusbar` (tool.css). 10. Fact card coloured by meaning: `data-tone="good|caution|bad"`.
+  - In use now: 2, 3, 4 on Home; 3 and 10 on Dispatch. 1, 5, 6, 7, 8, 9 are built and shown on /design/; their first real use is the Base Site Finder.
+- **Home** is the reference's composition in our words: kicker, headline with "Moon base?" in orange, the line, two buttons, then the three numbers as a counts row; on the right a small Moon (drawn by us in SVG) with a ring on its south pole and two dotted lines down to the base in its dark frame. The sentence and the buttons sit under the picture, inside the frame. The "Three things we learned" section is gone: the same three numbers are the counts row, so the page still has three numbers. Home is now 1,813 px tall (was 2,220).
+- **Dispatch, your answer 1**
+  - Flat map: the lit route is the road the minutes use (pad, cargo depot, base), and "Cargo depot" is named. The map is now fitted to the places the job touches, so the names do not collide (they did at 390 px).
+  - 3D: **the scene package has no road between the pad and the cargo depot.** P2 has `DEPOT->BASE` (455 m) but no `PAD_A@1<->DEPOT` and no `ISRU<->DEPOT`; it has only the direct legs. So I cannot draw the road of the minutes in 3D. As you ruled, the 3D film shows no time on or beside the lit route: the answers pop up before the route lights, then the labels go back to names, the Moon clock is off, and the last line says "Delivered. The list below shows how long each rover would take." The times are in the list. **Needs BACKEND: one road set**, either terrain routes for the legs of `data/site_graph.json` in the scene package, or a site graph that matches the terrain routes.
+- **Checks folded in from last time (your note)**
+  - Light theme: Home, Explorer, Dispatch and /design/ at 1366 px; Home, Explorer, Dispatch at 390 px. Dark theme: Home and Dispatch at 1366 px. About (not yet rebuilt) looks right in the new theme.
+  - 3D on the built site (`?tier=2`): Home starts by itself (12 s on software graphics); Dispatch starts by itself and the film runs to "Delivered". The Explorer's auto-start was checked on the dev server last time, not again on the built site.
+  - Reduced motion (headless Chrome with the setting on, built site): Home and Dispatch do not start 3D by themselves and offer "Show it in 3D"; the Explorer keeps its Start button; the Dispatch film cuts to its end state at once.
+  - Keyboard: with the Dispatch canvas focused, one Left arrow turns the view 10 degrees (slow on software graphics: about 15 s). The stage shows a focus ring.
+  - Contrast table on /design/, both themes and the dark frames: **243 of 243 pairs pass.** Five failed on the first run (three old "flag" colours on the paper page); I darkened those.
+- **Tests:** build clean; `node --test "site/tests/*.test.mjs"`: 115 of 115 pass. Home 1,813 px, 233 words, controls end at 756 px (1366) and 704 px (390). Explorer 1,621 px, 137 words, 776 / 704. Dispatch 2,162 px, 305 words, 833 / 765.
+- **Budgets:** `budgets.py pages`: OK, no limit raised. One warning: `simulators/landing/` CSS is 13 bytes under its 10 kB limit. Any further change to the shared stylesheet will break it. I ask for 11 kB there, or I move that page's rules when it is rebuilt in F-82e.
+- **Screenshots** (in my scratch folder, not in the repo): `D:\Temp\claude\s\496123490575\scratchpad\h2.png` (Home, 1366, light), `D:\Temp\claude\s\496123490575\scratchpad\h3.png` (Home, 390), `D:\Temp\claude\s\496123490575\scratchpad\h4.png` (Home lower half, dark), `D:\Temp\claude\s\496123490575\scratchpad\h5.png` (Home with 3D running), `D:\Temp\claude\s\496123490575\scratchpad\d1.png` and `d3.png` (Dispatch, light and dark), `D:\Temp\claude\s\496123490575\scratchpad\d2.png` (Dispatch map, 390), `D:\Temp\claude\s\496123490575\scratchpad\e1.png` and `e2.png` (Explorer, 1366 and 390), `D:\Temp\claude\s\496123490575\scratchpad\ds1.png` and `ds2.png` (/design/).
+- **Not done / known gaps**
+  - Home's still was rendered before the colour change: the picture has a thin blue route line and blue rings from the old accent. It needs one more capture on a machine with a GPU, or I retake it on software graphics if you want it now.
+  - In 3D the rovers' state rings keep their own colours (blue for driving and so on). Those are data colours, not the accent; I left them.
+  - Pages not yet rebuilt take the new theme from the tokens. I looked at About only.
+  - Frame time: software graphics only again (about 1 frame a second in the Dispatch scene). No fps figure is printed anywhere.
+- **How to check:** `cd site && npm run build && npx vite preview --port 4173`, then `/`, `/explore/`, `/dispatch/`, `/design/`. The theme button is in the header. If a page still opens dark, an old choice is not the cause any more (new key); reload once.
+- **What I need from BACKEND:** the one road set for Dispatch (above). For F-88: BACKEND told me the site-atlas files are in `data/site_atlas/`; I will build on them, not on a mock.
+- **Questions for LEAD**
+  1. The 11 kB CSS limit for `simulators/landing/` (above).
+  2. Home lost the "Three things we learned" cards to the counts row. Say if you want the cards back as well; the page has room (1,813 of 2,400 px), but then the numbers show twice.
+- **Next:** F-88, the Base Site Finder.
+
+## B-133 CUT 1 DONE 21:52 (the south-pole site atlas, E67: layers, points, regions, landings, score, 40,000 scenarios, hourly series)
+**Files changed (all new; no engine code path touched, nothing in lunarsim/):**
+- `tools/site_atlas/atlas.py` (steps: layers, regions, values, robust, when, pack; `--max-seconds`, 0.8 GB memory gate),
+  `tools/site_atlas/sites_src.json` (positions with the document each comes from and whether I opened it),
+  `tests/test_site_atlas.py` (7 tests).
+- `data/site_atlas/` (4.6 MB): `README.md` (the keys), `layers.json` + 4 PNGs, `sites.json`, `regions_cells.json`,
+  `when/<id>.json` x 6. Written to `data/` because `site/**` is FRONTEND's; their `prepare-data.mjs` stages `data/**`.
+
+**How to test:** `.venv/Scripts/python -m pytest tests/test_site_atlas.py -q -p no:cacheprovider` (7 passed, 3 s).
+Rebuild: `.venv/Scripts/python tools/site_atlas/atlas.py layers` (27 s, peak 400 MB), then `regions`, `values` (10 s),
+`robust`, `when` (14 s, peak 571 MB), `pack`. Whole build under 90 s, single process. The map layer was checked
+against the per-site routine at 40 random web pixels: largest difference 4e-6 points.
+
+**Downloads (once, sha256 in `sites.json` "sources"):** AVGVISIB_75S_120M_201608.IMG and ..._EARTH.IMG (LOLA PDS node,
+Mazarico et al. 2011; the 60 m maps stop at 85 S and two of the five points lie north of it, so the 120 m maps to
+75 S are used for every site); LDSM_80S_80MPP_ADJ.TIF (PGDA, slope of the 80 m model); eight of the nine USGS region
+archives (McClernan 2024, doi:10.5066/P1MEQ6UK), of which only the 1 km grid files are kept.
+
+**Results (definitions in `sites.json` "definitions").**
+The five points, flat within 1 km under 8 deg / long-term Sun / long-term Earth / score at 4 : 3 : 3, beside the
+reference's Table 4 (note 12):
+| point | ours | reference | first in (of 40,000) |
+|---|---|---|---|
+| Mons Mouton (IM-2 position) | 100.0 / 46.5 / 91.8 / 81.5 | 100.0 / 46.5 / 91.8 / 81 | 83.4 % |
+| Haworth | 75.6 / 41.4 / 60.4 / 60.8 | 78.9 / 41.4 / 60.4 / 62 | 0.0 % |
+| Connecting Ridge | 44.5 / 70.9 / 58.1 / 56.5 | 45.2 / 70.9 / 58.1 / 57 | 15.9 % |
+| Nobile Rim 1 | 34.6 / 66.5 / 57.9 / 51.2 | 35.0 / 66.5 / 57.9 / 51 | 0.7 % |
+| Nobile Rim 2 | 43.0 / 34.6 / 32.9 / 37.5 | 43.5 / 34.6 / 32.9 / 38 | 0.0 % |
+Sun and Earth agree to 0.1 point; flat ground is lower by 0.0 to 3.3 points (Haworth), the ranking is the same. Not
+tuned; the likely cause is which 80 m pixels count as "within 1 km" (ours: pixel centre within 1,000 m of the exact
+point, 489 pixels). Our own base (89.439 S, 222.761 E): 54.5 / 73.4 / 53.3 / 59.8 (shown, not ranked).
+Regions (means over each USGS 1 km grid's extent; eight of nine): Slater Plain 34.2, Mons Mouton 34.1, Haworth 32.9,
+Nobile Rim 2 32.6, de Gerlache Rim 2 31.6, Malapert Massif 30.1, Peak near Cabeus B 23.4, Nobile Rim 1 21.6. First
+in the 40,000 scenarios: Malapert Massif 40.1 %, Slater Plain 33.2 %, Mons Mouton 18.2 %, de Gerlache Rim 2 5.2 %,
+Haworth 3.3 %. A region's mean hides its best ground: the best 1 km cell scores 66 to 78 in every region.
+Hour by hour, 14 Nov 2026 00:00 UTC + 12 mean synodic months (8,505 h), centre of the body above our skyline, 2.5 m:
+| point | Sun | Earth | both | longest night | longest Earth blackout | longest both-up |
+|---|---|---|---|---|---|---|
+| Mons Mouton | 45.2 % | 80.9 % | 37.1 % | 458 h | 138 h | 375 h |
+| Haworth | 42.1 % | 58.9 % | 27.2 % | 421 h | 288 h | 354 h |
+| Connecting Ridge | 69.8 % | 51.7 % | 33.6 % | 429 h | 322 h | 347 h |
+| Nobile Rim 1 | 77.3 % | 60.1 % | 45.7 % | 306 h | 276 h | 408 h |
+| Nobile Rim 2 | 33.2 % | 25.0 % | 7.4 % | 517 h | 499 h | 168 h |
+| our base | 88.8 % | 51.8 % | 49.4 % | 229 h | 321 h | 347 h |
+Set beside the long-term maps under the maps' own rule (any part of the disc): Mons Mouton Sun 47.1 against 46.5,
+Earth 92.6 against 91.8; Nobile Rim 2 34.5 against 34.6 and 30.8 against 32.9; but on the two crest points our year
+at 2.5 m is far sunnier than the map at ground level: Nobile Rim 1 80.2 against 66.5, our base 92.0 against 73.4
+(the project's exact tool with the 5 m tile gave 89.3 % at the base for 2028-2031, and its own check already showed
+this gap to the map). These are observations; cut 2 fixes the tolerances first and compares the map's way.
+Landings (measured positions read at LROC): IM-1 Odysseus 80.13 S, 1.44 E, published 2,579 m and 12 deg local slope;
+our 80 m model gives 2,592 m and 11.2 deg at that pixel. IM-2 Athena 84.7906 S, 29.1957 E, "within a 20-meter
+diameter crater"; our 80 m pixel says 2.2 deg and 100 % flat within 1 km: the plain example of what 80 m cannot see.
+
+**What is missing, and why (nothing was worked around):**
+1. Mons Mouton Plateau (the ninth region): USGS serves that archive, and the small file with NASA's own outlines
+   (A3_9regions-lonlat-simplified.zip, 637 kB), only behind a captcha. I did not pass it. If the owner downloads either
+   by hand into `.cache/site_atlas/usgs_regions/`, `atlas.py regions` picks it up. `sites.json` names it in
+   `regions_missing`.
+2. Region outlines are the extents of the USGS 1 km grids (rectangles of 17 to 31 km), not NASA's own outlines; every
+   region says so in `outline_kind`.
+3. Positions confirmed by me at the primary source: Mons Mouton / IM-2 (LROC image 1408), Nobile Rim 2
+   (Pena-Asensio et al., arXiv:2406.19863v2, -84.20156, 60.69989), the nine region names (NASA Release 24-136,
+   28 Oct 2024), IM-1 (LROC image 1360). NOT confirmed: Connecting Ridge (the publisher's page and ADS refused the
+   automated browser; a library record seen through a search gives 89 28' S, 136 40' W, 1,947 m, and our model gives
+   1,944 m there), Haworth and Nobile Rim 1 (ICES-2024-211: the university repository answers 403). Each carries
+   `source.confirmed: false` with the reason. PREREG7 says a site with no primary source is left out: LEAD to decide
+   whether "cited, not opened by us" stays on the page with that label or comes off.
+4. Landings: only IM-1 and IM-2. The NSSDCA coordinate table was last updated on 6 March 2017 and has no polar
+   landing; planned missions have no measured position.
+
+**API / format changes FRONTEND must know:** all in `data/site_atlas/README.md`. Since the first build: `regions[]`,
+`regions_missing[]`, `landings[]` are filled; new file `regions_cells.json`; points gained `slope_at_point_deg`;
+`source` gained `quote`, `confirmed_on`, `why_not`. No key was renamed.
+
+**Questions for LEAD:**
+1. Item 3 above: keep the three unconfirmed points with the label, or remove them until someone reads the papers?
+2. Can the owner fetch the two captcha-gated USGS files (and the ICES-2024-211 and Koebel PDFs) by hand?
+3. PREREG7 section 8 says discs of 2 km swept 1 to 5 km; the late change says 1 km with 2 km second. I give 1 km and
+   2 km; say if the 1 to 5 km sweep is still wanted in cut 2.
+Next: B-133 cut 2 (the nine checks with tolerances fixed first, 5 m values, results/E67_site_atlas.json).
+
+## F-88 DONE 22:15 (FRONTEND, 4 Dec) | the Base Site Finder at /site-finder/, end to end on BACKEND's real site-atlas files
+- **Files changed**
+  - New page: `site/site-finder/index.html`; `site/src/finder/main.js` (the page), `core.js` (its arithmetic, no DOM), `cap3d.js` (the 3D dome, loaded only where 3D starts), `finder.css`.
+  - `site/lib/site-map.mjs`: the page is listed (rebuilt: true); "Explore" is now a menu (Moon Base Explorer, Base Site Finder; The Moon Base joins it in F-83). The top navigation still has six items.
+  - `site/scripts/prepare-data.mjs`: one line stages `data/site_atlas/` to `public/site_atlas/` (the README is left out). `site/.gitignore`: `public/site_atlas/`.
+  - Tests: new `site/tests/site-finder.test.mjs` (6 tests); `site/tests/site-map.test.mjs` now expects fifteen pages.
+  - `tools/ci/budgets.json`: a new entry for `site-finder/index.html` (below). No other limit changed.
+- **What the page is** (one address, five steps in a pill stepper; each step has its own link: `#where`, `#when`, `#sure`, `#sources`; the Back button works)
+  - **Start:** headline "Where should a Moon base go?", the three needs in one sentence, two buttons, a counts row (5 places, 12 months, 40,000 ways), our own drawing (low Sun, a lander on the lit rim, the dark crater floor, Earth low over the far rim), three numbered step cards, three fact cards filled from the data (good: 83 in 100; caution: 19 days; bad: 7 %).
+  - **Where:** the south-pole cap with floating panels. Left: "Colour the map by" (Flat ground, Sunlight, Can see Earth, Score) with a colour key, and "What matters most?" with the three sliders (4 : 3 : 3 from the data). Right: the places, best first; the list and the numbers in the pins reorder as a slider moves, and one sentence names the best place. Foot: the picked place's card with "Open dossier". Pins: the five places (their rank inside the dot), our base (a ring, listed but not ranked), the IM-1 Odysseus lander (a diamond). Dashed boxes: the 8 regions. A status strip under the map.
+  - The map is a flat picture first. On a graphics card of tier 2 or better, with motion allowed, it becomes a 3D dome by itself: the height model on the sphere, heights times 5, drag to turn, pinch or buttons to zoom, arrow keys and plus/minus on the keyboard. Zoomed in close, the colours give way to the plain grey ground, as in the clip. It draws only when something changes.
+  - **Dossier** (a sheet over the page): "One point, four layers" (the ground, flat ground, sunlight, Earth in view; each with the 1 km circle, the first with a 2 km bar and an arrow to the pole), the slope bar chart, the three shares with value chips ("under 8°", "long-term"), the longest night and the longest time without Earth ("these 12 months"), the first month hour by hour, and "See all 12 months".
+  - **When:** hour-by-hour bars for all six points, "One month earlier / later" over the twelve months, and "One place, 12 months". The last column counts the days with the Sun and Earth both up.
+  - **How sure:** one chart: how often each place came first in the 40,000 weightings, and its worst place. Then a dark "What our map cannot see" box: both landers here ended on their sides on ground our map calls gentle.
+  - **Sources:** the files with links, the three limits, the positions we have not checked, and the credit to A. Duyar's NEURON Lunar Navigator with a link to his repository.
+- **Data: real files only; there is no mock.** The build stops if `data/site_atlas/` is missing. Nothing on the page is marked "sample data", as you ruled. The status strip says what is still open: "the positions of 3 places are not yet checked by us; 1 of 9 regions is missing". Each such place also says "Position not yet checked by us" on its card and in its dossier.
+- **Nothing copied from the reference.** Its name appears only in the credit. Layout idea and the three-part question follow it; the code, words, drawing, colours and map pictures are ours.
+- **Checks** (built site; my own script `D:\Temp\claude\s\496123490575\scratchpad\finder-check.mjs`, headless Chrome)
+  - Words at Simple depth, per step, at 1366 px: Start 202, Where 203, When 146, How sure 196, Sources 339 (limit 350). Reading grade 3 or lower in every step. No banned word in any step, in "Go deeper" or in the dossier.
+  - First screen: controls end at 466 / 695 / 375 px at 1366 px (limit 850) and 434 / 748 / 461 px at 390 px (limit 780) for Start / Where / When. No sideways scroll at either width.
+  - 3D on the built site with `?tier=2`: starts by itself. With reduced motion it does not start and offers "Show it in 3D"; the button works. One Left arrow on the focused canvas turns the dome.
+  - Light and dark, 1366 and 390: looked at Start, Where, When, How sure and the dossier. No console error.
+  - Frame time: software graphics only: about 100 ms a frame while the dome turns (28 frames in 2.7 s). No fps figure is printed.
+- **Tests:** build clean; `node --test "site/tests/*.test.mjs"`: 121 of 121 pass (was 115). The new ones check the page's score against the data's own scores and ranking, the map projection against every point, every month's hour counts against the data, the 16-bit height picture, and the three counts written in the page.
+- **Budget, new entry, measured + 25 %:** JS 16 kB (12.9), CSS 15 (11.4), data 5,375 kB (4,298), lazy JS 185 (146). `budgets.py pages`: OK. Start loads 16 kB of data. The three layer pictures (3.4 MB) load when Where opens; the height picture (0.84 MB) and three.js only where 3D starts; the six hour files (48 kB) when When opens.
+- **Screenshots** (in my scratch folder, not in the repo)
+  - 1366, light: `D:\Temp\claude\s\496123490575\scratchpad\r-start-1366-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-where3d-1366-light.png` (3D), `D:\Temp\claude\s\496123490575\scratchpad\r-when-1366-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-dossier-1366-light.png`
+  - 1366, dark: `D:\Temp\claude\s\496123490575\scratchpad\r-where-1366-dark.png` (flat map, Earth layer), `D:\Temp\claude\s\496123490575\scratchpad\r-sure-1366-dark.png`
+  - 390, light: `D:\Temp\claude\s\496123490575\scratchpad\r-start-390-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-when-390-light.png`, `D:\Temp\claude\s\496123490575\scratchpad\r-dossier-390-light.png`
+  - 390, dark: `D:\Temp\claude\s\496123490575\scratchpad\r-where-390-dark.png`
+- **Not done / known gaps**
+  - The 8 regions are drawn as boxes only. Their own scores, their ranking and the cell-by-cell colouring (`regions_cells.json`) are not on the page.
+  - The nine checks are not in the data yet. "How sure" says "Still to come: nine checks", in the dark box.
+  - The 5 m values are not in the data, so there is no "5 m terrain" chip.
+  - The dossier's four pictures are coarse: one square is 800 m, so the 1 km circle covers about five squares. The page says so.
+  - The slope limit is fixed at 8 degrees on the page. The data has 5, 8, 10 and 15; "How sure" uses all four.
+  - On a phone the pins show numbers; only the picked pin shows its name.
+  - Not looked at on a real phone or a real graphics card.
+- **Servers:** my dev server (5173) ran from 21:58 to 22:05 and is stopped. I started no preview: the screenshots came from your file server on 4174, read only. Checked by request at 22:15: 5173 and 4173 give no answer, 4174 answers 200.
+- **How to check:** `cd site && npm run build`, then `http://localhost:4174/site-finder/`. Add `?tier=2#where` to force 3D, `?tier=1#where` for the flat map.
+- **What I need from BACKEND**
+  1. Plain words for each point's `what`. One now reads "the measured landing position of IM-2 Athena": "measured" is on our list of words a visitor must not meet, so I show `what` at Details depth only.
+  2. A lighter map pack, if it is cheap: the page uses five channels (flat under 8°, sun, earth, hillshade, has-data) of the nine in three pictures, 3.4 MB. Two 8-bit pictures with only those would be about 2 MB.
+  3. The nine checks and the 5 m values (cut 2), when they exist; and the ninth region.
+- **Questions for LEAD**
+  1. Regions: do you want a second ranking (the 8 regions, with their own "how sure") on the Where step, or do the boxes do?
+  2. Three points have unchecked positions, pending your decision with BACKEND. If they go, the page follows the data with no change; the counts row on Start is written from the data.
+  3. "The Moon Base" is not in the Explore menu yet: that page comes in F-83. Say if you want a placeholder sooner.
+- **Next:** the rest of F-82 (F-82d first).
+
+## F-82d part 1 of 3 DONE 22:53 (FRONTEND, 4 Dec) | Traffic Control (`/traffic/`) rebuilt as a 3D scene page; Rover Communication and Fault Detection follow
+
+**Files changed**
+- New: `site/src/traffic/model.js` (the arithmetic, no DOM), `site/src/traffic/main.js`, `site/src/traffic/scene3d.js` (lazy), `site/src/traffic/traffic.css`, `site/tests/traffic.test.mjs` (5 tests).
+- Rewritten: `site/traffic/index.html`.
+- Changed: `site/lib/pages.mjs` (fact cards `traffic`), `site/lib/site-map.mjs` (`traffic/` is `rebuilt: true`), `site/src/world/v2-scene.js` (one small addition: `setLanders({ hidden, lift })`), `site/src/world/v2.js` and `site/explore/index.html` (the month pair left the Explorer), `tools/ci/budgets.json` (page entries), `site/src/finder/main.js` (your F-88 answer 2: the dossier line now reads "We have not yet checked this spot's position at its original source.").
+- Not touched: `site/src/atc/*` (the old page's script `main.js`, `bid.js`, `sizing.js`, `e48-robot.js` are no longer loaded by any page; the sizing table is due on Fleet in F-82e, so I left the files).
+
+**What the page is**
+- Headline "Who goes first on a narrow road?", one stage (520 px tall at 1366), two scenes behind a two-way switch:
+  1. **Narrow road.** Two rovers reach a one-lane stretch from both ends. The visitor picks who gets there first (Rover, Hauler, Both at once); the film plays at once. The one that asked first drives through; the other pulls off beside its entry and waits; the lines under the stage say who waits, for how long and why. On "Both at once" the hauler goes first because it carries a load (the priority rule of the traffic design: loaded before empty).
+  2. **A landing.** The ring round the landing pad at its true radius (1 km). A warning goes out; the rover inside drives out with time to spare; the hauler outside stops at the line; the ring closes (red); the lander comes down.
+- 3D by LEAD's four scene rules, with Dispatch as the pattern: the real terrain, the Fleet's rover models (blue ring: Rover; red ring and a crate: Hauler), a name on every place either scene touches plus "Narrow road", low Sun, slow drift, orbit by drag. Films: 7.5 s and 8.5 s, replayable. The flat map is the first paint and the fallback (round marker: Rover; square: Hauler).
+- Below: "What this means", three step cards ("Three rules of the road"), three fact cards, the dark "What did not work" box, two "Go deeper" blocks. "Lunar ATC" is named once in the text as the papers' name.
+- The month "with and without the rover network" moved here from the Explorer ("Go deeper"). `/explore/?view=atc` now goes to `/traffic/?view=pair`, which opens it.
+- The old page's encounter table, findings and encounter player sit inside the second "Go deeper" as a Details-only block (they carry codes and technical words). Sections 2, 3 and 4 of the old page are gone from here, as mapped in F-82a (Rover Communication, Fleet, Cargo Dispatch).
+
+**Where each number comes from (no number is typed in)**
+- Road lengths, the ring's radius (1 km), how long it stays closed (1 h) and the landing: the P2 scene package (`scenes/P2/scene.json`, `routes.bin`). Speeds and rover lengths: the catalogue.
+- Waiting times: worked out in the page (`model.js`): distance over speed, under rules R3 and R5 of `lunarsim/atc/safety.py`. These are not results of the simulation, and the popover on each says so.
+- The 30 minutes of warning: `T_LEAD_S` in `lunarsim/atc/encounter.py`; a test reads that file and compares.
+- Fact cards, from `results/E44_bounds.json` at build time: 300,000 meetings; 58 times a rover came too close (all in the encounters where the rover ahead had broken down; the build fails if that stops being true); 390 times the rovers got stuck.
+- **The scene's setup, not data:** which road (building site to oxygen plant), which part of it is narrow (36 % to 63 % of its length) and where the rovers start. The page says this under "Go deeper: how sure are we?" ("Where the narrow stretches lie is our guess").
+
+**Checks (on the built site, read from your server on 4174)**
+- 1366 px, Simple depth: page 2,295 px tall, 310 words, controls end at 833 px (limit 850), no sideways scroll. 390 px: controls end at 769 px (limit 780), no sideways scroll.
+- Light and dark at both widths; flat map (`?tier=0`) and 3D (`?tier=2`); no console errors.
+- Reduced motion (headless Chrome with the setting on): no 3D by itself, button "Show it in 3D" works, Play cuts to the moment that matters (road: the wait; landing: the lander down).
+- Old addresses followed in the browser: `/atc/#sandbox` opens `/traffic/#sandbox` with the block open; `/explore/?view=atc` opens the month pair here.
+- Details depth: the encounter table (12 kinds) and the player load when the block is opened.
+- `node --test "site/tests/*.test.mjs"`: 126 of 126 pass. `budgets.py pages`: OK.
+- **Frame time, software graphics only, no GPU figure:** about 970 ms a frame at 22:50, with the machine at 84 % processor load from other work. Cargo Dispatch measured 971 ms in the same minute (it had about 100 ms on a quiet machine), so I read this as the machine, not the scene. Not measured on a GPU; 60 fps is not claimed anywhere.
+
+**Budgets (new numbers, measured + 25 %)**
+- `traffic/index.html`: JS 13 (measured 10.2), CSS 11 (8.7), data 3,825 (3,057.7: terrain pack, P2 index, routes and one month, plus the month pair in the `?view=pair` variant), lazy 352 (281.4), lazy CSS 8 (6.1), fonts 126 as Dispatch (100.4).
+- `explore/index.html`: its `?view=atc` variant is removed (the pair moved); limits unchanged.
+
+**Screenshots** (scratchpad, not in the repo): `D:\Temp\claude\s\496123490575\scratchpad\t-flat-1366.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-1366.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-ring-end.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-390.png`, `D:\Temp\claude\s\496123490575\scratchpad\t-3d-390-ring.png`.
+
+**Open points**
+1. On a phone the 3D view names only the current scene's places (the stage is 357 px wide); a desktop names all six.
+2. The month pair still prints the site codes on its two maps (PAD A, CONSTR) and names "Lunar ATC" in its right-hand title. It did so on the Explorer too. I can map the codes to the plain names in F-82g.
+3. The lander in the landing film is the package's own model lowered onto the pad by the page. The recorded descents are 1.1 MB, so I did not load them here.
+4. In P2 the home base lies 976 m from the pad, just inside the 1 km ring. The picture shows this as it is.
+
+**Servers:** I started none. I read the built site from your file server on 4174 and left it running. 5173 and 4173 answer nothing (checked 22:53). The browser tab is parked at about:blank; theme key back to light, depth key removed.
+
+**What I need from BACKEND**
+- `data/stories/month-without-earth.json` (and its resolved copy) links to `world/?view=atc`. It still arrives (two redirects), but the address should become `traffic/?view=pair`.
+- Still open from Dispatch: B-134 (one road set for the scene package and the road list).
+
+**Questions for LEAD**
+1. The fact cards show 58 and 390, the two things that went wrong, beside the 300,000. Is that the right weight, or do you want one card to say what went right (no rule broken in the head-on meetings, 10,000 of them)?
+2. Is "Rover" and "Hauler" right for the two vehicles here, or should they be "Rover 1" and "Rover 2" as on the Explorer?
+
+**Next:** Rover Communication (`/communication/`).
+
+## F-82d part 2 of 3 DONE 23:28 (FRONTEND, 4 Dec) | Rover Communication (`/communication/`) rebuilt as a scene page; the Earth-sky view folded in; Traffic Control's cards as LEAD answered
+
+**Files changed**
+- New: `site/src/comm/model.js` (pure: height map, line of sight, where the relay rovers must stand, the message's way), `main.js` (page, flat map, film), `scene3d.js` (lazy 3D scene), `comm.css`, `deep-protocol.js` (loads the old protocol script when its block opens); `site/tests/comm.test.mjs` (5 tests).
+- Rewritten: `site/communication/index.html`.
+- Deleted: `site/research/earth-sky/index.html` (its figures now live in the "Go deeper" block `#earth-sky`).
+- Changed: `site/lib/site-map.mjs` (`communication/` is `rebuilt: true`, 6 of 15; the Earth-sky redirect is on, its `pending` key and unlisted entry gone), `site/lib/pages.mjs` (`facts('communication')`, and the Traffic cards), `site/src/world/v2-scene.js` (`pos(x, y, lift)` and `addRibbon(points)`; `addPath` draws as before), `site/findings/index.html` (its Earth-sky link), `site/content/paper.md` (the Earth-horizon study has the anchor `#r1`), `site/traffic/index.html` and `site/tests/traffic.test.mjs` (cards), `tools/ci/budgets.json`.
+
+**Traffic Control, LEAD's answer applied**: three cards: 300,000 meetings played out; 10,000 head-on meetings with no rule broken (read from the file, and the build stops if that type ever shows a break); 390 jams. The dark box now carries both failures in plain words with their numbers (390 jams, 58 times too close to a broken-down rover), from the same file.
+
+**What the page is**
+- Headline "How do rovers talk behind a hill?" One scene: a message must go from the home base to the oxygen plant. The straight line fails (it runs into the ground and the ground hides it there). Three rovers on the road pass it hand to hand, four hops. Film: 7 seconds, replayable; under reduced motion it cuts to the end.
+- Controls on the first screen: three rover buttons (take one away and the rover before the gap keeps the message "until a way opens"), a switch "Link to Earth: on / off" (the message never uses it), "Send a message".
+- Three numbers (Earth-link study, `data/stories/resolved/earth-horizon.json`): Earth in view from the base 59 % of the time; urgent cargo delivered when rovers wait for Earth 43 %; the same with Earth always in view 96 %.
+- "Go deeper: where Earth stands in the sky" (`#earth-sky`): figure 1 with a plain text at both depths; its long caption, figures 2 to 4 and the sources at Details depth; links to the study (`publications/#r1`) and the tour.
+- "Go deeper: what the rovers must agree on": plain text; at Details depth the whole old page (eight questions, figures, markers) unchanged, loaded only when the block is opened. Old anchors (`#radio`, `#time`, ...) open the block.
+
+**Where the scene's numbers come from (nothing typed in)**
+- The road: `BASE->ISRU` of the P2 scene package. The ground: `terrain/hero/height_20m.png` (LOLA, 20 m).
+- "Who sees whom" is worked out in the page: a straight line between two antennas 2.5 m above the ground (the height the Earth-link study uses), with the Moon's curve. The straight line base to plant is blocked: the ground stands 27 m above it, 520 m from the base. The three rover places are the farthest points of the road still in sight of the one before (270 m, 620 m and 760 m along the road).
+- This is the page's own test, not the engine's link budget (`lunarsim/atc/radio.py`). The numbers carry the flag Modelled and say so in their source line. The test file checks it on a wall, on the Moon's curve and on the real road, and checks the map against the heights the scene package gives its nine sites (all within 1.5 m).
+- Scene setup, not data: that rovers stand at just those three places; that the link to Earth is on at the start.
+
+**Checks**
+- 1366 px, Simple depth: page 2,174 px tall, 327 visible words, controls end at 803 px, stage 520 px. 390 px: controls end at 761 px. No sideways scroll. Light and dark. Flat (`?tier=0`) and 3D (`?tier=2`). No console errors, also with both blocks open at Details depth.
+- Reduced motion (headless Chrome): no 3D by itself, "Show it in 3D" works, Send cuts to the end state, taking a rover away shows who keeps the message.
+- `/research/earth-sky/` lands on `/communication/#earth-sky` with the block open and the chart drawn.
+- `node --test "tests/*.test.mjs"`: 131 of 131 pass. `budgets.py pages`: OK.
+- Frame time: about 1.2 s a frame on this machine's software renderer, processor at 82 % load (not a GPU figure; no fps is printed on the page).
+
+**Budgets** (`communication/index.html`, new entry at measured + 25 %; the old entry was for the old text page)
+- JS 14 (measured 10.5), CSS 11 (8.6), data 3,867 (3,093.5: the terrain pack, the P2 index, routes and one month, as on Traffic Control), lazy 368 (293.7), lazy CSS 15 (11.4), fonts 126 (100.4). Variants: `#earth-sky` (the six Earth-sky data files and its helper), the protocol block at Details depth (the old page's data and chunks).
+- Removed: the `research/earth-sky/index.html` entry (the page is gone).
+
+**Screenshots** (scratchpad): `D:\Temp\claude\s\496123490575\scratchpad\comm-dark-full.png` (whole page, dark, film ended), `D:\Temp\claude\s\496123490575\scratchpad\comm-3d.png` (1366, 3D, before Send), `D:\Temp\claude\s\496123490575\scratchpad\comm-3d-390.png` and `D:\Temp\claude\s\496123490575\scratchpad\comm-flat-390.png` (phone), `D:\Temp\claude\s\496123490575\scratchpad\comm-earthsky.png` (the Earth-sky block).
+
+**Open points**
+1. The "hill" is the brow of the ridge the base stands on. The road is nearly straight, so the hops lie close to the blocked line; the label "Hill in the way" marks where it stops.
+2. At the scene's hour Earth is in fact 5 degrees below the level line at the base (the package's hourly table). The switch starts "on" because your brief says the switch turns the link off. The line to Earth points at Earth's true bearing; how steeply it is drawn is not data.
+3. Phone: the rover names are not on the 3D stage (the buttons below carry them in the same colours); only the two end places are named.
+4. Inside figure 1 the chart's own labels still say "dark spot" and "grid bearing". The plain text above explains them; I can reword the chart in F-82g.
+5. All eight questions stay in the Details block here for now. My F-82a map sends "Is that report true?" to Fault Detection and "A rover breaks down" to Cargo Dispatch; I will link or move them when Fault Detection is built.
+6. The old page's hero illustration (`illustrations/protocol-*.webp`) is no longer used by any page.
+
+**Servers**: none of mine was started (5173 and 4173 answer nothing; your 4174 answers 200 and was used for every check). Browser tab parked at about:blank; theme key light, depth key removed.
+
+**What I need from BACKEND**
+- `data/stories/earth-horizon.json` links to `research/earth-sky/`. The redirect carries it; the link should become `communication/#earth-sky`.
+- Does the engine's radio model agree that these four hops (270 m, 350 m, 140 m and 460 m, clear lines) hold a link, and that base to plant does not? If it gives a different answer I will take its answer.
+
+**Questions for LEAD**
+1. Is "Link to Earth: on" the right start, given that Earth is below the skyline at that hour of the scene?
+2. The cards show what waiting for Earth costs (43 % against 96 %). Should one card instead show what the rover network gains (the month without Earth: 0 hours of hand coordination against 8.7)?
+
+**Next:** Fault Detection (`/fault-detection/`).
+
+## F-82d part 2, LEAD's answers applied 23:39 (FRONTEND, 4 Dec) | Rover Communication: Earth switch, cards, side view
+
+- **Earth switch** starts in the state that is true at the scene's hour. The page reads the top of Earth's disc from the package's hourly table (-4.2 degrees) and compares it with the base's skyline (-1.9 to -0.9 degrees; the test reads `comms/horizons_dark_sample.json` and compares). So it starts "Link to Earth: off", and the line under the stage says "Earth is below the skyline right now. The message does not need it." Switched on: "on, as when Earth is up."
+- **Cards**: 59 % (Earth in view from the home base); 43 % (urgent cargo delivered in a year when rovers wait for Earth; "with Earth always in view it is nearly all", and the build stops if that is ever under 90 %); 8.7 h (hand work through Earth in the darkest month; "with rovers that talk to each other it was zero", and the build stops if that is ever not zero). Sources: the two resolved story files.
+- **Flat fallback** is now a side view: the real ground under the straight line from the home base to the oxygen plant (height map, every 10 m, drawn past both ends), the straight line running into the hill, the rovers and their links between antenna tops, and a note "Side view. Heights drawn 2 times taller." (3 on a phone; the number is worked out from the drawing). A stretch keeps straight lines straight. The rovers stand on the road, up to 20 m to the side of the line; a test checks that no link dips more than 1 m into the drawn ground and that the hill stands more than 20 m above the straight line.
+- Files: `site/src/comm/main.js`, `model.js` (`profile`, `project`, `earthState`), `comm.css`, `site/communication/index.html`, `site/lib/pages.mjs`, `site/tests/comm.test.mjs` (7 tests).
+- Checks: 133 of 133 site tests pass; `budgets.py pages`: OK (JS 11.1 of 14). Flat view looked at on 1366 px and 390 px, switch on and off, no console errors. No server of mine; tab parked.
+- Screenshots: `D:\Temp\claude\s\496123490575\scratchpad\comm-flat-end.png`, `D:\Temp\claude\s\496123490575\scratchpad\comm-flat-390.png`.
+
+## F-82d part 3 of 3 DONE 00:05 (FRONTEND, 5 Dec) | Fault Detection rebuilt as a scene page; F-82d is complete
+
+**Files changed**
+- New: `site/src/fault/model.js` (the check's arithmetic, pure), `main.js` (flat top view, slider, film, result lines), `scene3d.js` (lazy 3D scene), `fault.css`, `deep-network.js` (lazy wrapper for the old page's script), `site/tests/fault.test.mjs` (5 tests).
+- Rewritten: `site/fault-detection/index.html`. Changed: `site/lib/pages.mjs` (`facts('fault-detection')` and `fault-detection-didnt`), `site/lib/site-map.mjs` (`rebuilt: true`, now 7 of 15), `site/src/network/landscape.js` (its readout and legend get `details-only`), `tools/ci/budgets.json` (the page's entry).
+
+**What the page is**
+- Headline "Is that rover where it says it is?". Scene: the Mid-size rover and the Heavy hauler stand 65 m apart on the real road from the home base to the building site. The hauler's reported place (a ring, "Its report") slides away from it. The other rover compares the report with the real distance and raises a flag when the two differ by more than the limit. The visitor drags the drift speed (1 to 50 cm each second) and presses Start; the film runs 6.5 s; under reduced motion it cuts to its end.
+- At the default 20 cm each second: flag after 54 s, with the report 11 m off. Below about 1.8 cm each second: "Ten minutes pass and no flag."
+- Three cards: 90 % of faulty reports caught by the network; 63 % of slow drifts caught by the best of the five methods; 14 false alarms a day for each pair once conditions changed (target one). Dark box: the best method missed 37 % of slow drifts; every method raised far more false alarms when conditions changed; none is good enough yet to stop a rover on its own.
+- "Go deeper" 1: the loss landscape (picture at both depths with a plain text; its technical text, legend and readout at Details). "Go deeper" 2: a plain summary; at Details the old page's sections (what it found, two minutes of data, the bars, real data, where it runs, sources). The old script loads only when a block is opened.
+
+**Where the numbers come from**
+- The check is the study's simplest method (`chi2_step`): misfit = measured distance minus distance to the reported place; flag when misfit squared over spread squared passes 19.1057 (one false alarm per pair-day). Noise figures, the limit, the drift range and the ten-minute watch are read from `results/E56_integrity.json` and `lunarsim/nn/faults.py`; the test compares each constant with those files.
+- The page shows the expected course with no random noise, and says so in each number's source line. Scene setup, not data: both rovers stand still and have just fixed their place; the drift points straight away from the checking rover.
+- Cards: `site/public/network/e56.json` (from `results/table_E56.csv`). The build throws if the false alarms no longer rise well past the target, if there are not five methods, or if any method stays under 5 a day when conditions change.
+
+**Checks**
+- 1366 px, Simple depth: 2,317 px tall, 318 visible words, stage 520 px, controls end at 803 px. 390 px: controls end at 729 px. No sideways scroll at either width.
+- Light and dark; flat (`?tier=0`) and 3D (`?tier=2`); no console errors, also with both blocks open at Details depth (landscape, inside, bars and the anatomy slot all mount).
+- Reduced motion (headless Chrome): Start cuts to the end; the slider cuts to the end; "Show it in 3D" works.
+- `node --test "tests/*.test.mjs"`: 138 of 138 pass. `budgets.py pages`: OK.
+- Frame time: about 0.77 s per frame on the software renderer during the film. This is not a GPU figure.
+
+**Budgets (new entry at measured + 25 %)**
+- `fault-detection/index.html`: JS 11 (measured 8.7), CSS 11 (8.5), data 3916 (3132.1), lazy 344 (274.5), lazy CSS 11 (8.2), fonts 126 (100.4). Data is the terrain pack plus the P2 scene index, routes and one month, as on Traffic Control. Variant "a Go deeper block open" carries the old page's five data files and four lazy scripts.
+
+**Open points**
+1. I moved the rovers to 65 m apart (short-range radio, limit 11 m). At 185 m the limit is 17 m but the drift was too small to see on the stage.
+2. On the phone's 3D stage the names are short ("Checks", "Hauler") and the flag line has no name; the red bar stays.
+3. The hauler's own ring (pink) and its flagged report ring (red) are close in colour. The label and the larger size tell them apart. Say if the hauler should take another colour here.
+4. Rover Communication still holds all eight protocol questions; "Is that report true?" there could now link to this page (F-82g).
+
+**Servers**: none of mine running (5173 and 4173 answer nothing). Your 4174 is untouched. The browser tab is parked at about:blank.
+
+**What I need from BACKEND**: nothing new. (Still open from part 2: the two story links and B-134.)
+
+**Questions for LEAD**
+1. The scene shows a drift straight away from the checking rover. A drift to the side shows far later (the test covers it). Should the page say that at Simple depth, or is Details enough?
+2. Next is F-82e (Fleet). Going on with it unless you say otherwise.
+
+## F-82e part 1 DONE 00:32 (FRONTEND, 5 Dec) | Fleet rebuilt round the same 3D viewer; the three simulators wait behind F-91 and F-92
+
+**Files changed**: `site/fleet/index.html` (rewritten), `site/src/vehicles/main.js`, `site/src/vehicles/vehicles.css` (rewritten), new `site/src/vehicles/deep-inside.js`, `site/lib/site-map.mjs` (`rebuilt: true`, 8 of 15), `tools/ci/budgets.json` (Fleet entry).
+
+**What the page is**
+- Headline "How big is a Moon lander?". One stage: the chosen vehicle on a slow turntable with a person, a 1 m bar and its measured lines. Controls over the foot of the stage: two lists (kind, vehicle), four views (On its own, Inside, Taken apart, See-through), Compare sizes, Pause motion.
+- Three facts of the chosen vehicle as cards under the stage, each with its source (lander: height, cargo, width; rover: length, cargo, top speed; a maker's vehicle: the sizes its maker published). Compare sizes shows: how many in the row, the tallest, the smallest.
+- 3D starts by itself on good graphics when motion is allowed; "Show it in 3D" under reduced motion; "Try 3D anyway" on weaker graphics. The lists and the facts work before 3D starts.
+- Under it: "What this means", "How cargo gets to the base" (three steps and one line on hoppers), "Which shapes are real?", and "Go deeper: what Traffic Control adds to each vehicle" (the old /atc/ page's section 3: its table and notes at Details, loaded when opened; "Lunar ATC" named once).
+- Details depth: light and follow choices, the section slider, the Apollo rover for scale, "Traffic Control parts inside", camera buttons, the part list and the properties.
+- The look-inside panel (`?embed=1`) of the Explorer still shows the vehicle, its views and its part list. Old links `?v=&view=&compare=&atc=&light=` work as before.
+
+**Checks**
+- 1366 px: 2,023 px tall, 342 visible words, stage 520 px, controls end at 800 px. 390 px: controls end at 754 px. No sideways scroll. Reading grade 3.2, longest sentence 20 words.
+- 3D (`?tier=2`), no 3D (`?tier=0`), Details depth with the block open, embed panel: no console errors. Reduced motion (headless Chrome): the button shows, the lists work before it, 3D starts on press.
+- `node --test "tests/*.test.mjs"`: 138 of 138. `budgets.py pages`: OK.
+- Frame time: about 0.42 s per frame on the software renderer (not a GPU figure).
+
+**Budgets**: Fleet keeps its limits (JS 100, CSS 15, lazy 170, fonts 150). Two change because of the new block: data 25 → 40 (measured 31.4 with `atc/E48_sizing.json`), lazy CSS new at 3 (measured 2.1). Say if you want the others reset to measured + 25 %.
+
+**Open points**
+1. The story card and the cards both carry numbers (the story's sentence repeats height, width, cargo). I kept the story because it is the plain text of the vehicle. Say if the story should lose its numbers at Simple depth.
+2. 342 words is close to the limit of 350; a vehicle with more labels could pass it (the test reads the default, Blue Moon MK1).
+3. Some vehicles have only two published sizes, so they show two cards (VIPER).
+4. Not looked at in the dark theme yet; I will in F-82g, or sooner if you want.
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: none beyond point 1. Going to F-91 (Publications), then F-92, then the simulators.
+
+## B-134 DONE 00:41 (one road set: the scene package carries a terrain route for every road-list edge)
+**Files changed:** `lunarsim/scene.py` (opt-in: `build(..., roads=True)`, `--roads`, and `--add-roads PKG...` for
+packages already written; off by default and then byte-identical, tested), `tests/test_scene_roads.py` (4 tests),
+the 14 packages in `data/scenes/` (`routes.bin` and `scene.json` only; no chunk file changed) and
+`data/scenes/gallery.json` (15 leaves, all `gz_bytes` / `total_gz_bytes`, by `experiments/phase4/gallery.py index`).
+No engine code path changed; `lunarsim/engine.py` untouched by this task.
+
+**How to test:** `.venv/Scripts/python -m pytest tests/test_scene_roads.py tests/test_scene.py tests/test_gallery.py tests/test_ci_budgets.py tests/test_stories.py -q -p no:cacheprovider`
+(57 passed). `python tools/ci/budgets.py pages` OK, `schemas` 45 files, 0 problems. To redo:
+`.venv/Scripts/python -m lunarsim.scene --add-roads data/scenes/<pkg> ...` (running it twice changes nothing; it gives
+the same bytes as building with `--roads`, tested).
+
+**What was missing.** `data/driving/routes-v1.json` has a planned terrain route for every road-list edge in both
+directions and five lightings, except pad to pad. But a package carried only the routes its own run drove, so each
+lacked 6 to 20 of the 24 directed edges (P1: 19, among them DEPOT->PAD_B@1 and back; P2: 10; P3: 6; the full lists
+are in my session log). Now every package has all of them: routes appended after the run's routes, so no route
+index of the run moves. Packages grow by 18 to 34 kB gzip each; all 14 together 2.61 -> 2.98 MB (budget 4 MB).
+
+**API / format FRONTEND must know.** `scene.json` gains `roads`: `{note, lighting[], items[]}`, one item per directed
+edge: `a, b, leg` (routes-v1 key), `road_km, slope` (the road list's values), `engine_km, engine_flat_km,
+engine_path` (what the engine uses between the two sites without terrain; time = engine_flat_km / speed), `routes`
+(lighting -> index into `routes.items`; that item's `length_m` is the engine's length in a terrain run), and for pad
+to pad `routes: {}` with `straight_m`. The schema allows the extra key; nothing else in the index changed.
+
+**The two road sets are two layouts, and the page mixes them** (lengths in km, standoff 1):
+| edge | road list (slope) | engine without terrain | terrain routes, by lighting and direction |
+|---|---|---|---|
+| DEPOT - PAD_A | 1.695 (flat) | 1.695 | 1.378 to 1.521 |
+| DEPOT - PAD_B | 2.084 (moderate) | 2.084 | 0.951 to 1.044 |
+| PAD_A - PAD_B | 1.950 (flat) | 1.950 | none (straight line 1.797) |
+| BASE - DEPOT | 0.552 (flat) | 0.552 | 0.408 to 0.455 |
+| BASE - POWER | 1.015 (moderate) | 1.015 | 0.751 |
+| BASE - CONSTR | 0.832 (flat) | 0.832 | 0.266 |
+| DEPOT - ISRU | 1.967 (moderate) | 1.967 | 1.568 to 1.714 |
+| BASE - ISRU | 1.565 (moderate) | 1.565 | 1.210 to 1.259 |
+| POWER - SCI_1 | 1.919 (steep) | 1.919 | 1.662 to 1.882 |
+| ISRU - SCI_1 | 1.980 (moderate) | 1.980 | 1.405 to 1.513 |
+| PSR - SCI_1 | 2.035 (steep) | 2.035 | 2.066 to 2.132 |
+| ISRU - PSR | 3.770 (steep) | 4.015 via SCI_1 | 3.152 to 3.748 |
+1. A time worked out as "road-list distance / rover speed" beside a terrain route is a time for a different road:
+   DEPOT - PAD_B is 2.08 km in the road list and about 1.0 km on the terrain. Beside a terrain route, show the
+   terrain length (and, for a time, the driving table's, not length / speed).
+2. "Distance / speed" also leaves out the slope: the engine's time without terrain is `engine_flat_km / speed`
+   (moderate x 1/0.75, steep x 1/0.5), and it leaves out the empty-speed, autonomy, team and night factors.
+3. The road list's ISRU - PSR edge (3.77 km, steep) is never driven by the engine without terrain: going by SCI_1
+   (4.01 km) is quicker, so that is the path and the length it uses.
+
+**Does an engine value depend on the difference?** One, by design and unchanged: in a terrain run a pad to pad leg
+has no planned route and no driving-table row, so the engine times it from the road list (1.95 km, flat) while the
+pads of the terrain layout are 1.797 km apart in a straight line at standoff 1. Every other leg of a terrain run
+comes from the driving table. I changed nothing here; say if a pad to pad terrain route is wanted (it needs a
+route-planning run and would move terrain results, so it is a new experiment, not a fix).
+
+**Note for B-123 (the one stamp).** The E50 / E54 code stamp hashes every `lunarsim/**/*.py` outside FP_EXCLUDE.
+This task changed `lunarsim/scene.py`, and your agent's new `lunarsim/atc/ejecta.py` is in the hash too, so the
+stamp value has moved again and will move with every edit there. The seven checks already passed ran at the
+earlier code. Proposal: I run the nine remaining checks now; when `ejecta.py` is final, tell me, I rerun the cheap
+seed-1 check (e50_m1) at that code and stamp once. Until then nothing is stamped.
+
+**Questions for LEAD:** (1) the pad to pad leg above: leave as is? (2) the stamp timing above: agreed?
+
+## F-91 DONE 00:52 (FRONTEND, 5 Dec) | Publications rebuilt: four cards, the site's own PDFs, Cite popovers
+
+**Files changed**: `site/publications/index.html` (rewritten), new `site/src/publications/main.js` and `publications.css`, `site/content/paper.md` (now the Details-depth text of P1 to P3), `site/lib/papers.mjs` (local PDFs; fields `main`, `sub`, `version`), `site/scripts/prepare-data.mjs` (stages the PDFs), `site/.gitignore` (`public/papers/`), `site/lib/site-map.mjs` (`rebuilt: true`, 9 of 15), tests: new `publications.test.mjs`, changed `papers.test.mjs`, `papers-proved.test.mjs`, `site-pages.test.mjs`, `lib/site-text.mjs`.
+
+**What the page is**
+- Headline "The research, paper by paper". Four jump buttons (Paper 4 to Paper 1): they are the first-screen controls.
+- Paper 4 is a strip across the top: "in preparation", its title, two sentences on the question, "Results still to come." No PDF, no Cite. A test fails if `paper/p4` gets a PDF, so the card is not linked without your word.
+- Papers 3, 2, 1 side by side (one column on a phone). Each: title, two-sentence summary, three facts (Asks, Found, Could not show), the PDF button with page count and size, Cite, "version of 5 December 2026".
+- The dark box "What changed": the LuCCI line.
+- "Earlier papers" (R-1, the version 3 draft, version 2 with its correction in plain words) and "How to read these papers" (what a simulation is; proved, tested, assumed).
+- Details depth: subtitles, and under the cards each paper's abstract, keywords, P1's numbers and the paper's own proved/tested/assumed table.
+
+**The PDFs**: the build copies six PDFs from `paper/` into `papers/` of the site (P1, P2, P3, R-1, v3, v2; 15 MB). No link goes to GitHub. Page count, size and the version date are read from each file at build time (the date is the PDF's own creation date). Old links `publications/#p1`, `#p2`, `#p3`, `#r1` still land on the right paper; `#r1` opens the expander.
+
+**Checks**
+- 1366 px: 1,798 px tall, 334 visible words, controls end at 282 px. 390 px: controls end at 310 px. No sideways scroll. Reading grade 2.3, longest sentence 19 words.
+- Looked at: desktop and 390 px, light and dark, Cite open, both expanders open, Details depth. No console errors.
+- `node --test "tests/*.test.mjs"`: 144 of 144. `budgets.py pages`: OK, no budget changed (JS 2.6 of 5, CSS 8.6 of 10; PDFs are not page weight).
+
+**Your corrections wanted (drafts)**
+- P4: "Every landing throws Moon soil outward, low and fast. Which places does a hill hide from that throw?"
+- P3: "Every vehicle needs a radio, a computer and a way to pay. This paper sizes and prices them." Asks: "Does it fit, and is the pay fair?" Found: "It fits. Every owner did better than working alone." Could not show: "A price fair to all. One owner did better with no payments."
+- P2: "Rovers of several companies will share the roads, with no traffic rules yet. This paper writes ten and checks them." Asks: "Do the rules keep rovers apart, and what do they cost?" Found: "Ten of twelve kinds of meeting broke no rule. Delay rose 1.4 % at most." Could not show: "Safety in every case. A rover stopped dead on a one-lane road beats one rule."
+- P1: "Earth can direct rovers only while it is in view. This paper lets the robots share out jobs themselves." Asks: "Does sharing still help when robots decide, not Earth?" Found: "Yes. Waiting for Earth kept urgent cargo 89.9 hours longer. The robots' auction did not." Could not show: "That learned bidding beats hand-made rules. A tuned hand rule won at the main load."
+- Dark box: "Our papers said no standard covers what two rovers tell each other. NASA has a project for that layer, called LuCCI. Papers 1 and 3 now say so."
+- A test holds every number on a card to that paper's abstract.
+
+**Open points**
+1. Word limit: with full titles and the labels "What it asks / found / could not show" the page had 431 words. I show each title up to its colon (the rest at Details and in the citation) and shortened the labels to "Asks / Found / Could not show". 16 words of room are left.
+2. The three words (proved, tested, assumed) are allowed in one block only, marked `data-explains-words`; the word test skips that block and a new test holds the block to those three words.
+3. The earlier papers' PDFs are also served by the site, unchanged files. Say if they should stay on GitHub instead (saves 10 MB).
+4. No "what this means" line on this page; the words went to the cards.
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: none. Going to F-92 (Home as the leading page), then the Cargo Dispatch route note, then the simulators.
+
+## F-92 DONE 00:58 (FRONTEND, 5 Dec) | Home is the leading page: checked everywhere, three gaps fixed; your two F-91 wordings applied
+
+**What I checked, and what I found**
+| Check | Before | Now |
+|---|---|---|
+| The root address opens Home | yes, no redirect or first-visit script | unchanged |
+| The logo goes Home on every page | yes on all 22 built pages with a header | unchanged; a test holds it |
+| "Home" in the footer | yes, first link | unchanged; a test holds it |
+| Tool pages and the site finder | header is sticky, so the logo stays in view when scrolled (checked on the site finder at 390 px, 1,400 px down) | unchanged |
+| The phone menu lists Home first | **no: Home was not in the menu at all** | Home is its first item (hidden on a wide screen, where the logo does it) |
+| The 404 page offers Home first | yes, as a plain link; its list was old | a "Go to Home" button first, then today's pages |
+| Redirects with no better target | all 19 old addresses have a real target; none is left over | unchanged; a test holds each target to a page that exists |
+| Home's browser title | "LunarHaul · how cargo moves around a Moon base" | kept: it leads with the site's name. Say if you want the bare name |
+| The old simulator page (/simulator/v2/) | **no way back to the site** | a "Home" link in its top bar |
+
+**Other reading of "leading page"**: I found no page that opens somewhere else on first visit, no start-page setting and no stored "last page". Nothing more to report there.
+
+**F-91 follow-up**: P4's second sentence and the third sentence of the dark box are in. To keep room I took the two small hints off the expander titles: 345 of 350 words.
+
+**Files changed**: `site/lib/pages.mjs` (header), `site/src/styles/components.css`, `site/404.html`, `web/index.html` (one link), `site/publications/index.html` (wording), new `site/tests/home-leading.test.mjs`.
+
+**Checks**: `node --test "tests/*.test.mjs"`: 148 of 148. `budgets.py pages`: OK. Looked at: phone menu open on the site finder, the 404 page, the old simulator page. No console errors.
+
+**For F-82e part 2**: when the Simulators hub page goes, its address needs a target; I will send it to the Landing Simulator unless you want Home.
+**One thing seen, not changed**: in my test browser the open phone menu lets the page text show through faintly (the header's see-through background). It may be the software renderer. I will look on F-82g.
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: none. Next: the Cargo Dispatch route (B-134), then the simulators.
+
+## Cargo Dispatch route DONE 01:13 (FRONTEND, 5 Dec) | B-134 follow-up: the line and its time are one road
+
+**Files changed**: new `site/lib/dispatch-data.mjs`, `site/scripts/prepare-data.mjs` (stages `dispatch/roads.json`), `site/.gitignore`, `site/src/dispatch/bids.js`, `main.js`, `scene3d.js`, `dispatch.css`, `site/dispatch/index.html` (one Details line), `tools/ci/budgets.json` (Dispatch's data list: `dispatch/roads.json` in place of `world/site_graph.json`; no limit changed), new `site/tests/dispatch.test.mjs`.
+
+**What changed**
+- The build cuts one small file (12 kB) from the scene package P2: for every edge of the road list, both ways, the terrain route at the scene's lighting (Sun at 70 degrees, so the "90" routes), its length, and the road-list length.
+- The flat map now shows the base as it lies on the terrain, with the real routes. The 3D film draws the same routes. Both take them from that one file.
+- Every time is that route's length over the rover's speed, said as "about": small rover about 36 min, mid-size about 48 min, heavy hauler about 58 min. The winner keeps its time on its label while it drives, and the clock is back ("Moon time: 36 min").
+- Details depth: each answer also shows "road list: 45 min" (59, 80), and one line under the list says where those come from.
+- A test holds that the road list never names another winner than the terrain routes, in all 24 cases the page can show.
+
+**One thing you should see (open point)**: on the terrain, the road from the landing pad to the cargo depot runs right past the home base. The job goes pad, depot, base (the road list has no pad-to-base road), so the rover drives past the base to the depot and comes 0.4 km back. It is what the engine does in a terrain run, and the picture now shows it. I named the depot in the scene and the last line says "Delivered by way of the cargo depot." Options: (a) leave it, (b) end the job at the cargo depot, (c) ask BACKEND whether cargo may leave the pad road at the base. I would take (a) for now.
+**Not used**: BACKEND's point that a true driving time comes from the driving table and the slope. The page follows your note (length over speed, "about").
+
+**Checks**: 1366 px: 2,162 px tall, 309 visible words, controls end at 833 px. 390 px: controls end at 765 px. Flat map (`?tier=0`), 3D film (`?tier=2`) and Details depth looked at; no console errors. `node --test "tests/*.test.mjs"`: 153 of 153. `budgets.py pages`: OK (Dispatch JS 8.5 of 9 kB).
+
+**Servers**: none of mine running. Tab parked at about:blank.
+**What I need from BACKEND**: nothing.
+**Questions for LEAD**: the open point above. Next: F-82e part 2, the three simulators.
+
+## Cargo Dispatch: the job ends at the cargo depot, DONE 01:15 (FRONTEND, 5 Dec) | LEAD's answer of 01:20 folded in
+- The job is now landing pad to cargo depot: one road, no place passed twice. Words changed ("It has to reach the cargo depot", "Delivered to the cargo depot"); the home base keeps its name on the ground.
+- The three times from the same road file: about 28 min (small rover), about 44 min (mid-size), about 52 min (heavy hauler). Road list at Details: 34, 54, 72 min. Same winner in all 24 cases (tested).
+- Files: `site/src/dispatch/main.js`, `site/dispatch/index.html`, `site/tests/dispatch.test.mjs`. 153 of 153 tests; flat map looked at, no console errors. Nothing needed from BACKEND; no question.
+
+## F-82e part 2, 1 of 3: Landing Simulator DONE 01:39 (FRONTEND, 5 Dec) | the Driving Simulator and the Mission Planner come next
+**Files changed**: `site/simulators/landing/index.html` (rewritten), `site/src/lander/lab.js`, `lab3d.js`, `lab.css` (the engine files env.js, physics.js, classical.js, classes.js untouched), `site/lib/pages.mjs` (`facts('landing')`), `site/lib/site-map.mjs` (rebuilt: true), `tools/ci/budgets.json`.
+**The page now**: "The last 500 metres". The first screen is the side view in the dark stage. A short strip shows Time, Height, Speed down, Speed across and Fuel left, plus four more at Details depth. Under it: the lander (Small 2 t, Medium 9 t, Large 60 t), the pilot (Learned pilot, Classic autopilot), New start and Replay. The line over the stage says who is flying and how it ended. "What this means: a computer pilot can learn to land. The classic autopilot is still a little safer." Then three numbers from the landing tables: 500 landings each, 469 safe for the classic autopilot, 445 for the best learned pilot. The build stops if the learned pilot ever catches up, because the sentence would then be wrong. Next comes the 3D replay in its dark frame, with its controls shown once it is open, and "How a pilot learns" with the dark box (the pilot paid to hover hovered until time ran out). Under "Go deeper": the start number and the two settings, where every landing came down (the two charts in plain words), the score and the pilot paid to hover. At Details depth only: the full pilot list, the reward rules with the chalkboard, the pilots' cards, the constants and the failure table.
+**Checks**: 1366 px: 2,745 px tall, 270 visible words, controls end at 803 px. 390 px: controls end at 698 px, no sideways scroll. Details depth with every expander open: no console error. 3D replay opened on the test machine. `node --test "tests/*.test.mjs"`: 153 of 153. `budgets.py pages`: OK.
+**Budget**: `simulators/landing` CSS goes from 10 to 16.3 kB (measured 13.0 + 25 %), as you asked in your F-89 review. JS stays at 130 (measured 123.8).
+**Servers**: none of mine. Tab parked at about:blank.
+**What I need from BACKEND**: nothing. **Questions for LEAD**: none. The Simulators hub already has no page of its own; its old addresses go to the Landing Simulator.
+
+## B-133 CUT 2 DONE 01:44 (E67: twelve checks, the 5 m values, the disc sweep, both tables, the results file)
+**Files changed (mine):** `tools/site_atlas/checks.py` (new: fix, fine, sweep, trace, sample, horizons, published, inout,
+results), `tools/site_atlas/published_points.json` (new: the values the checks compare with, each with its source),
+`tools/site_atlas/atlas.py` (far-field model, ground-level and 2 m variants, hours to sunset, the two tables, the lighter
+map files, page-ready lists), `tools/site_atlas/sites_src.json` (`what` in plain words, `what_detail`, the IM-2 point's
+name), `tests/test_site_atlas.py` (7 more tests, 14 in all).
+**Generated for LEAD to commit:** `results/E67_site_atlas.json` (new, 127 kB), `data/site_atlas/`: `sites.json`,
+`layers.json`, `README.md`, `when/*.json` rebuilt; new `points_detail.json`, `light_flat8_sun_earth.png`,
+`light_relief_mask.png`, `light_flat_5_10_15.png`. My part of the folder is 7.6 MB (4.6 MB before; the other 9.6 MB in
+`data/site_atlas/global/` is B-136's).
+**Downloaded once** into `.cache/site_atlas/pgda/` (whole files, one at a time, 6 s apart; checksums in the code):
+`LDEM_60S_240MPP_ADJ.TIF` (219 MB), nine 5 m slope tiles `<tile>_final_adj_5mpp_slp.tif` (Site01, Haworth, Site06, DM2,
+Site04, Site07, DM1, LM7, SL2; 41 to 142 MB each), `AVGVISIB_65S_240M_201608_EARTH.TIF` (23 MB).
+
+**How to test:** `.venv/Scripts/python -m pytest tests/test_site_atlas.py tests/test_global_atlas.py -q -p no:cacheprovider`
+(34 passed). The full suite (`pytest tests`) takes over ten minutes on this machine and was still
+running when this was written; its result follows below as an addendum. A first partial run stopped at one failure
+that is not in my files (question 4).
+To rebuild, in this order (each a few seconds unless noted): `python tools/site_atlas/checks.py fix` (writes the
+tolerances into the results file; never rewrites them), `atlas.py when` (27 s, peak 574 MB), `atlas.py robust`,
+`checks.py fine`, `sweep`, `trace`, `sample` (191 s, peak 573 MB), `horizons` (two web requests to JPL, cached),
+`published`, `inout`, `results`, then `atlas.py pack`. `results` refuses to run if a tolerance in the code differs
+from the one fixed in the file.
+
+**The twelve checks** (nine asked for; 1b, 2b and 10 added). Tolerances were written into the results file at 01:16
+on 5 Dec, before the steps marked "blind" ran. Four were not blind and say so in the file: 5, 8 and 9 (values seen in
+cut 1) and 1 / 2 (I printed the six values in the rebuild before writing the tolerance down; 1b / 2b are the fair
+versions and were fixed before any random point was computed).
+| # | What | Tolerance | Result | |
+|---|---|---|---|---|
+| 1 | Sun: our skyline count (ground level, any part of the disc) against the map, six named points | each within 5 points, mean within 3 | mean 6.3, worst 15.4 (Connecting Ridge 55.4 against 70.9) | **fails** |
+| 2 | Earth: the same | the same | mean 3.9, worst 10.5 (Haworth 49.9 against 60.4) | **fails** |
+| 1b | Sun at 500 random points, 83.5 S to the pole | r >= 0.97, bias within 3, mean difference within 4 | r 0.9959, bias -0.28, mean 0.65 (reference tool: 0.9965, +0.72, 0.80) | passes |
+| 2b | Earth at the same 500 points | the same | r 0.9851, bias -1.59, mean 2.49 (reference: 0.9965, +0.99, 1.20) | passes |
+| 3 | Sun and Earth direction against JPL Horizons, 4 epochs, Connecting Ridge point | 0.001 deg | 0.0000007 deg | passes |
+| 4 | 5 m slope at the 20 best points of Peña-Asensio et al. (six tiles), which the paper chose as under 5 deg | 18 of 20 under 5 deg | 20 of 20 (largest 4.72 deg) | passes |
+| 5 | Height at the IM-1 position against the published 2,579 m | 20 m | 2,592 m (+13 m) | passes |
+| 6 | The IM-1 pin: round trip, web pixel, and the height test failing at mirrored positions | see file | round trip exact; 344 m from its pixel centre; the four wrong positions are 589 to 6,479 m off in height | passes |
+| 7 | Score inside NASA's regions against outside (equal weights, 8 deg) | AUC >= 0.55 | **AUC 0.46**: inside scores lower (median 31.5 against 34.6) | **fails** |
+| 8 | 80 m slope at the IM-1 position against the published 12 deg | 2.5 deg | 11.2 deg (mean within 100 m: 12.0) | passes |
+| 9 | Our five points against the reference's Table 4 | flat within 2, Sun and Earth within 0.5, score within 1 | Sun and Earth equal to 0.1 at all five; flat within 0.7 at four; Haworth flat 75.6 against 78.9 | **fails** (Haworth) |
+| 10 | Earth map against the numbers printed by Peña-Asensio et al. at 20 points | (a) 240 m pixel equal at 17 of 20; (b) our 120 m reading within 2.5 points at 18 of 20 | (a) equal at 3 (the zeros); (b) 20 of 20, mean 0.61, worst 1.93, r 0.999 | **fails** on (a) |
+Seven pass, five fail. Nothing was tuned. What each failure means:
+- **1 and 2 (named points).** The named points sit on crests and rims, where the answer depends on the height above
+  the ground more than on anything else. Our base: 64.9 % of hours with Sun at ground level, 90.7 % at 2 m, 92.0 % at
+  2.5 m; the map says 73.4 %. Connecting Ridge: 55.4 / 72.7 / 74.3 against 70.9. Haworth: 34.9 / 43.9 / 45.7 against
+  41.4. Our ground-level skyline is on the 80 m model, the map's on a coarser one, so on a crest the two "ground
+  levels" are not the same surface. At random points the same method agrees with the map (1b, 2b). So: the maps and
+  our counts agree in general, and at a crest no single number is right without saying the height. This goes on the
+  page as a caution (README).
+- **7.** NASA's regions are rough ground: median flat share 9.5 % inside against 49.4 % outside, while Sun and Earth
+  are higher inside (30 against 24, 39 against 24). With eight regions the score is lower inside. The ninth, Mons
+  Mouton Plateau, is more than half of the nine regions' area by the figures in note 13 and has the highest Earth
+  share of the nine there; it counts as
+  "outside" here because its grid is the one behind the captcha. The check cannot be settled until that file is in
+  hand. I did not look for a way round it.
+- **9 (Haworth flat 75.6 against 78.9): traced, as you asked.** Not the disc edge rule, not the slope product (it is
+  the 3 x 3 Horn slope of the 80 m heights to 0.0004 deg), not the centre's interpolation. The reference publishes
+  two values per point: one from a 40 m lattice with bilinear slope, one from "all pixels". Ours on its lattice rule
+  gives its lattice values at all five points (75.27 against 75.3, 44.16 / 44.2, 35.49 / 35.5, 42.68 / 42.7, 100 /
+  100): the data and the map coordinates agree. Its "all pixels" values, flat share and mean slope alike, come out
+  to rounding at all five points if the 80 m grid is read half a pixel off in both axes (a pixel's coordinates
+  taken at its upper-left corner instead of its centre): 78.86 against 78.9, 45.23 / 45.2, 35.04 / 35.0, 43.51 /
+  43.5, 100 / 100; mean slope 4.812 / 4.81, 9.115 / 9.11, 9.777 / 9.78, 8.337 / 8.34, 3.313 / 3.31. I cannot see
+  its code, so I say only that this offset reproduces its table; ours keeps the pixel-centre rule. At Haworth the
+  flat share changes by up to 4 points for a 40 m move of the centre, which is why this point shows it.
+- **10 (a).** The paper's digital numbers are not the nearest pixels of `AVGVISIB_65S_240M_201608_EARTH`: no
+  non-zero printed value occurs within four pixels of its point. The paper used another edition or a resampled
+  copy; I did not look for it. Our 120 m reading agrees with the printed values to 0.61 points on average.
+
+**Other results.**
+- **Far field (your point 3).** Cut 1 stopped a sight line at the 80 m grid's edge. Now the 240 m model carries on
+  to 250 km. It raises no skyline bearing at any of the six points (Nobile Rim 2, 150.5 km from the edge, included):
+  at 150 km the Moon's curve has already dropped 6.5 km. Every hourly share is unchanged to 0.001 points.
+- **5 m against 80 m flat ground** (below 8 deg, within 1 km; `flat_5m` per point): Haworth 72.8 against 75.6;
+  Connecting Ridge 39.2 / 44.5; Nobile Rim 1 35.0 / 34.5; Nobile Rim 2 41.2 / 43.0; our base 46.6 / 54.5; IM-2
+  point: no 5 m tile ("80 m only"). Below 5 deg at 5 m: 51.7, 22.4, 14.5, 17.7, 22.9 %. The 5 m map shows a little
+  less flat ground; it is itself about 90 % interpolated (Barker et al. 2021).
+- **Disc sweep, 1 to 5 km**: the order of the five points is the same at every radius. Scores at 1 / 2 / 5 km:
+  IM-2 point 81.5 / 76.1 / 75.0; Haworth 60.8 / 57.3 / 56.9; Connecting Ridge 56.5 / 49.6 / 53.7; Nobile Rim 1 51.1 /
+  43.3 / 41.6; Nobile Rim 2 37.5 / 26.3 / 26.1; our base 59.8 / 49.8 / 52.4. Histograms within 1 and 2 km are in
+  `points_detail.json`.
+- **Both tables.** All five: IM-2 point 81.5 (first in 83.4 % of scenarios), Haworth 60.8 (0.0 %), Connecting Ridge
+  56.5 (15.9 %), Nobile Rim 1 51.2 (0.7 %), Nobile Rim 2 37.5 (0.0 %). Confirmed only (two points: the IM-2 point
+  and Nobile Rim 2): 81.5 against 37.5, the first in 100 %. Our base (59.8) is a separate row in neither table.
+- **Hours to sunset / Earthset from 14 Nov 2026 00:00 UTC** (`when.at_start`): e.g. Connecting Ridge: Sun up, sets
+  in 1,955 h; Earth down, rises in 61 h.
+- **Product numbers (your point 1).** The note is right: the 5 m tiles are product 78 (Barker et al. 2021), the 80 m
+  and 240 m models and the 80 m slope are product 90 (Barker et al. 2023), the long-term maps product 69. Our terrain
+  pack already credits 78 (`data/terrain/connecting_ridge/meta.json`, `lunarsim/terrain.py`,
+  `experiments/phase3/build_terrain.py`, `site/verify/refs.json`, paper v3). Wrong for the 5 m tile: `paper/atc/PREREG7.md`
+  line 23 (already corrected by its section 10.1), `paper/p1/SOURCE_AUDIT.md` line 33 (quotes it),
+  `site/.terrain-dev/meta.json` and `site/scripts/make_dev_terrain.py` (url `products/90` for the Site01 tile:
+  FRONTEND's). My own `atlas.py` docstring said "product 81" for the 80 m model: corrected to 90. I found no "product
+  90" in `README.md`, `site/src` or `tools/illumination`.
+- **The IM-2 point (your point 4).** Renamed "IM-2 landing position (Mons Mouton Plateau region)"; the id stays
+  `mons_mouton`; `reference_name` keeps "Mons Mouton" for the comparison table. I could check only half of the
+  statement: the point is outside the USGS grid of the region called Mons Mouton (`in_regions` is empty). That it is
+  inside Mons Mouton Plateau rests on the reference tool's outline; the file says so.
+
+**Where note 13 and what I found differ:** (a) "the 240 m map's nearest pixel should return the printed number
+exactly": it does not (check 10); (b) "about 491 pixels" within 1 km: 487 to 493 by point; (c) the 250 km reach
+running off the grid is true and changes nothing; (d) the wrong product credit is in four files, not in the README or
+the site's credits. The rest I checked agrees: the tile table (the four tiles whose headers I printed have the extents listed),
+Table 3 of Peña-Asensio et al. (read by me in the arXiv full text), the reference's lattice values.
+
+**API / format changes FRONTEND must know** (all additions; nothing removed; details in `data/site_atlas/README.md`):
+- `sites.json` points: `what` is now one plain sentence, `what_detail` the exact wording; `short_name`,
+  `reference_name`, `confirmed`, `in_regions[]`, `flat_5m`, `flat_by_radius_km`, `when.at_start`. The point
+  `mons_mouton` has a new `name`.
+- `sites.json`: `tables {all_five, confirmed_only, not_confirmed}`, `regions_table[]` (ordered, with `first_pct`,
+  `top3_pct`, `median_rank`, `worst_rank`), `checks[]` (`id, title, plain, tolerance, set, run, pass`),
+  `checks_summary`. Five checks fail: please show them as they are.
+- `layers.json` `light.files`: `light_flat8_sun_earth.png` (1.18 MB) + `light_relief_mask.png` (0.53 MB) are the
+  five channels the page draws (1.7 MB against 3.4 MB); `light_flat_5_10_15.png` (1.24 MB) holds the other slope
+  limits. Same pixels and encoding as the cut-1 files (tested). `site/scripts/prepare-data.mjs` copies the whole
+  folder: once the page reads the light files, filter out the three cut-1 map PNGs (keep `height_u16.png`), or the
+  page data grows by 2.9 MB.
+- `when/<id>.json`: `share_pct` has more rules (`*_0m`, `*_any_part_2m`, `*_80m_grid_only`), plus `at_start`,
+  `far_field`. `points_detail.json` is new (disc sweep, histograms, 5 m values).
+**For B-136 (the whole-Moon files):** only additions to `sites.json` and `when/*.json`; one point's `name` changed.
+`tests/test_global_atlas.py` still passes.
+
+**Not done, and why:** the ninth region and NASA's own outlines (the two files behind the captcha; names and page
+sent earlier); the three unconfirmed positions (sources refused the browser); the 5 m near field in the hourly
+skylines (80 m only; at our base the earlier 5 m tool gave 89.3 % for 2028 to 2031 against 88.8 % here for 2026 to
+2027); 5 m values for whole regions; the 2022 list of 13 regions (no primary source for outlines found); part 6
+(logistics terms: after E60 / E61). The scene packages have no README file: the undriven ISRU - PSR edge is stated in
+each package's own `roads.note` and `engine_path`, so I changed no code for your B-134 answer 2 (it would move the
+stamp).
+
+**Questions for LEAD:** (1) Check 7 fails with eight regions; rerun when the owner has the ninth grid, and leave the
+failure in the file until then: agreed? (2) The page caution about height on a crest (checks 1 and 2): do you want
+the page's "when" numbers to stay at 2.5 m (our assumption everywhere else) with the ground-level figure beside
+them? Both are in the files. (3) After FRONTEND moves to the light files, shall `atlas.py layers` stop writing the
+three cut-1 map PNGs (2.9 MB of duplicate pixels in the repo)? B-136 writes files of the same names for its own
+folders, so it would be told. (4) Not mine: `tests/test_ci_budgets.py` fails on `simulators/landing/index.html`
+(css 13.0 kB gzip against a budget of 10): FRONTEND's stylesheet in progress.
+
+## F-82e part 2, 2 of 3: Driving Simulator DONE 01:49 (FRONTEND, 5 Dec) | the Mission Planner comes next
+**Files changed**: `site/simulators/driving/index.html` (rewritten), `site/src/rover/lab.js`, `lab3d.js`, `lab3d-scene.js` (labels only), `lab.css` (the engine files env.js, physics.js, expert.js, terrain.js, tables.js, driver.js untouched), `site/lib/pages.mjs` (`facts('driving')`), `site/lib/site-map.mjs` (rebuilt: true), `tools/ci/budgets.json`.
+**The page now**: "Drive a rover from Earth". The first screen is the map of the drive (home base to the dark crater) in the dark stage. A strip shows Moon time, Driven, Speed, Slope ahead and Help from Earth, plus six more at Details depth. The buttons: Built-in driver, You, Learned driver, Back to start, Drive. With "You", the keys and touch buttons appear and the line says "Your commands arrive 4 s late". Route, light, ground and who is in charge sit under "Go deeper", in plain words. "What this means: steering from Earth is slow. A rover that drives itself is about three times quicker, but it needs help now and then." Then three numbers from the driving table for that drive: 2.5 h steered from Earth with 4 s delay, 0.8 h driving itself, and 2.5 calls for help when it drives itself. That last card says the rate is our own guess: it is the Assumed hazard model, and its source popover says so. The build stops if the ratio leaves 2.5 to 3.5 or if the rover that drives itself stops needing more help. Next come the height profile and, at Details depth, the comparison with the driving table. Then the 3D drive in its dark frame, with plain names on the labels and in its story, and "Can a rover learn to drive?" with the dark box: the learned driver still needs help far more often. At Details depth only: the grid, wheel and throttle, the learned driver's card text and the rover table. The flag chips are gone and the sources sit in the popover.
+**Checks**: 1366 px: 2,752 px tall, 327 visible words, controls end at 803 px. 390 px: controls end at 714 px, no sideways scroll. Details depth with every expander open and the 3D drive open: no console error, no flag chip. `node --test "tests/*.test.mjs"`: 153 of 153. `budgets.py pages`: OK.
+**Budget**: `simulators/driving` CSS goes from 10 to 12.5 kB (measured 10.0 + 25 %). Everything else is unchanged.
+**Servers**: none of mine. Tab parked at about:blank. **From BACKEND**: nothing. **Questions**: none. I have read your F-88b and F-90 notes; both come after the Mission Planner.
+
+**Addendum to B-133 cut 2 (01:51):** the full suite `.venv/Scripts/python -m pytest tests -q -p no:cacheprovider` ended with 811 passed, 1 skipped, in 19 min 59 s (the page-budget test passes now: FRONTEND raised the budget).
+
+## F-82e part 2, 3 of 3: Mission Planner DONE 02:03 (FRONTEND, 5 Dec) | F-82e part 2 is complete; F-90 comes next
+**Files changed**: `site/simulators/mission/index.html` (rewritten), `site/src/simulator/v3.js` (page code only; the engine web/sim.js, formats.js, api.js and worker.js are untouched), `site/src/simulator/v3.css`, `site/lib/site-map.mjs` (rebuilt: true).
+**The page now**: "A year of cargo at the base". There are no tabs and no side rail. The first screen is the base map in the dark stage. It plays the first year of the run at one day a second (the speed picker is under "Go deeper"), with plain place names. A strip shows Day, Delivered, Waiting, Trips and Landings; a phone shows the first three. Over the foot of the map are the four ways of sharing (Separate fleets, Nearest free rover, Hourly matching, Marketplace), Play, a day slider and Run. The page opens on three years with the marketplace, as before.
+"Go deeper: change the base" holds the phase, a ready-made fleet (plain names), years to run, night and signal delay. At Details depth it also holds soil, the marketplace switches, the rover-by-rover fleet, drivers, other work, reliability, the handling interface, "run until precise", "Run in Python" and save or load.
+"What this means: the same rovers can be quick or slow. It depends on how they share the jobs. Try all four ways."
+Three numbers from the visitor's own run: time to deliver 9 of 10 urgent items, urgent items delivered within a day, and rover trips a year. The other seven, and the ± ranges, are at Details depth. The charts and the per-year table sit under "Go deeper".
+"Which way is quickest?" has a Compare button and four cards. The differences and the full table are at Details depth. "Go deeper: the four ways" gives four plain lines, with the old method text at Details depth.
+"Watch another year": saved years and "Open this year in 3D" (/explore/replay/). Trace files and the GitHub run are at Details depth. The engine checks, the Python link and the v2 link are in a Details-only expander.
+**Old addresses**: /simulator/v2/ answers 200 and /simulator/ redirects to /simulators/mission/.
+**Checks**: 1366 px: 2,473 px tall, 201 visible words, controls end at 803 px. 390 px: controls end at 758 px, no sideways scroll. Dark theme at Details depth, every expander open, Compare run (four cards, 0.5 s): no console error, no flag chip. Play runs (day 25 after 25 s). `node --test "tests/*.test.mjs"`: 153 of 153; findings, approach and about are still marked not rebuilt. `budgets.py pages`: OK. Mission JS is 42.0 of 55 and CSS 13.4 of 15, so no budget changed.
+**Servers**: none of mine. Tab parked at about:blank. **From BACKEND**: nothing. **Questions**: none. Next I start F-90 on the real files in data/site_atlas/global/. I will read PREREG7 section 11 and your note first, and carry F-88b's twelve checks after it.
+
+## F-90 + F-88b (Base Site Finder: the whole Moon, both poles, the checks) DONE 02:46 | site/site-finder/index.html, site/src/finder/{main.js,core.js,finder.css}, new site/src/finder/globe.js, site/scripts/prepare-data.mjs, site/tests/site-finder.test.mjs, new site/tests/site-finder-moon.test.mjs, tools/ci/budgets.json (site-finder entry) | how to check: /site-finder/#where (or ?view=moon / ?view=north), 1366 and 390, light and dark, Simple and Details | from BACKEND: nothing blocking | questions for LEAD: below
+
+What is in it (F-90):
+- Where gains a view switch Whole Moon / South pole / North pole and a "Find a place" search (all 94 whole-Moon places plus the south list; a hit in another view opens that view).
+- Whole Moon: a globe you can turn (three.js, lazy chunk finder-globe; drag, wheel after focus, pinch, arrow keys, + and -), coloured by the picked layer, every landing as a pin (the 15 named places carry names, the rest are small dots whose name shows when picked). Without WebGL the flat 2:1 map shows and answers clicks the same way. Zooming close over a pole (|lat| >= 70) hands over to that pole's map; coming back steps out again.
+- Click anywhere on the globe: a card with the spot's flat ground, sunlight, Earth, ice nearby and score, read from the layers, and one line on whether Sun and Earth there are for a Moon without hills (between 65 S and 65 N) or from NASA's maps. No dossier for a spot; a dossier for the named places (marks, slope classes, the without-hills line, the distance to lasting shadow with "that does not say ice is there").
+- North pole: the north cap as the south (layers, 3D on tier 2, pins), places on its square only.
+- Same instruments everywhere: five layer buttons (new: Ice nearby), the slope choice 5/8/10/15 (light_flat_5_10_15 loads only when it is needed), four sliders (new: Ice nearby, at 0) with one line: "Some crater floors never see the Sun, and ice may last there. 'Ice nearby' means such ground is close, not that ice was found."
+- Ties: places whose scores agree to a tenth of a point share one rank and one row ("44 places tie", rank 1, next row 45); picking the row lists them and turns their pins orange; the card says "The order inside a tie means nothing." No rank numbers on the whole-Moon pins.
+- Near the ranking (whole Moon): "44 places tie for first: flat plains on the near side, not the poles. The poles matter for ice in craters that never see the Sun, and for rims lit most of the year." and a button "Add ice to what matters" (sets Ice nearby to 5 and turns the globe to the south pole; the top becomes "IM-2 landing position and Intuitive Machines 2 tie for first", the same spot).
+- Caution line under the switch on the whole Moon: one square is about half a kilometre; away from the poles Sun and Earth are for a Moon without hills; that makes a step at 65 degrees; "We left the step in."
+- How sure: dark box gains "Three things the whole-Moon map got wrong" (11 checks, 8 as hoped; boundary_65 about 6 points against 3, skyline_five at Nobile Rim 1 69 % against 80 %, raster_vs_place a few millionths). A new expander "the whole Moon" with both first-place charts from tied_groups/rank_probability (a tie counts as one row; "These charts compare the named places only").
+- Sources gain the whole-Moon heights, the north heights, the north Sun/Earth maps and the lasting-shadow maps.
+- Plain names on the page: short_name where the data has one ("IM-2 landing position"), and for the lander parts "LM descent stage" -> "lander", "LM ascent stage" -> "lander's top half", "S-IVB" -> "rocket stage" (also inside the "what" line); the full name is shown at Details depth. Card eyebrow follows outcome (hit the Moon / astronauts landed / lander / rover).
+
+F-88b (with it, as you asked):
+- How sure lists all twelve south checks ("As hoped" / "Not as hoped" + the plain line; title and tolerance at Details depth). Dark box "What the south-pole map got wrong", four plain lines for the five failures: ridge tops (base Sun 65 % at ground, 91 % two metres up; ground-level counts differ from NASA's maps by up to 15 points), the eight regions we hold score lower than the ground around them (ninth missing), Haworth flat 3 points below the other tool's table (corner of a square), the Earth map at 20 spots matches within 2 points at our size but not square by square at the coarser one.
+- When: the caution at Simple depth, word for word; ground-level and 2.5 m Sun shares per place at Details depth; the "how we know" expander now says "seen from 2.5 metres above the ground".
+- Ranking panel switch "Places / NASA's regions" (regions_table, marks averaged over each box, region pins at their centres, "1 of 9 regions could not be loaded"); "Go deeper: NASA's landing regions" chart with each region's first place share and top three.
+- 5 m figure "flat on the 5 m map" in the card where flat_5m has a tile; the slope choice; the flat pole map fills the stage's width; on a phone the picked pin and its two nearest carry names where they fit; pin names keep off the panels on desktop.
+- Light map files: the south cap now loads light_flat8_sun_earth + light_relief_mask (+ light_flat_5_10_15 for other limits); prepare-data.mjs leaves the three cut-1 pictures out of public/site_atlas (and clears that folder first so a dropped file goes); the test now checks they are absent and that the light files carry every channel.
+
+Checks: npm run build; node --test "tests/*.test.mjs": 160 of 160 (new: 6 whole-Moon tests: scores match the data, ice at 0 changes nothing, 44 tie at the top and no tied_group is split, ice moves the top to the south pole, north/globe projections round-trip, the dark box names exactly E68's failed checks with their numbers, staged files equal the data; plus 1 F-88b test tying the south dark-box lines to E67 and the base's hour shares). Budgets: OK. site-finder js 18.6 kB -> budget 23.3, data 9,180 kB at the heaviest view (?view=north variant) -> 11,475, lazy 148.4 under 185, site total 130.8 MB. Browser (gstack, LEAD's 4174): Where south/moon/north, the tie, a globe click, Add ice, search "Apollo 11", the pole handover by keyboard, regions switch, When, How sure; 1366 and 390, light and dark, Simple and Details; no console errors; no sideways scroll. Start page 1,416 px, controls end at 466 px. Tab parked, settings cleared, no server of mine running.
+
+Questions for LEAD:
+1. The 3D globe draws on any WebGL device (it is light: one sphere, no lights); the pole caps keep the tier-2 rule. Fine?
+2. The south list now reads "IM-2 landing position" (short_name) where it said "Mons Mouton". Keep, or would you rather the page used reference_name?
+3. "lander's top half" for the LM ascent stages: or would you prefer "ascent stage"?
+
+## F-90 follow-up (LEAD's 03:00 answers) DONE 02:51 | site/src/finder/main.js, site/site-finder/index.html | how to check: /site-finder/#where opens on Whole Moon; press South pole, reload: South pole stays; /site-finder/?view=south#where, open IM-2's dossier | from BACKEND: nothing | questions for LEAD: none
+- The Where step opens on Whole Moon; the visitor's last view is kept in localStorage (lunarhaul.finderView, guarded); a ?view= address wins over it.
+- The line under the switch on the whole Moon now starts "The pole views are finer: press South pole or North pole."
+- IM-2's dossiers (south and whole-Moon) say "In the region NASA calls Mons Mouton Plateau." (read from the data's full name).
+- LM ascent stages: "lander's top half" at Simple, "ascent stage" at Details (list, pins, card, dossier, How sure charts; re-drawn when the depth switch changes).
+- Checks: 160 of 160 tests, budgets OK, no console errors; tab parked, settings cleared. F-82f next.
+
+## F-82f Findings, Our Approach, About DONE 03:15 | site/findings/index.html, site/approach/index.html, site/about/index.html, site/src/{findings,approach,about}/*, site/lib/pages.mjs (findings, findingsFigure, approachText), site/lib/site-map.mjs, site/vite.config.js, tools/ci/budgets.json; deleted site/verification/index.html, site/src/verify/{main.js,checks.worker.js,verify.css}, site/verify/refs.json | how to check: /findings/, /approach/ (press the steps; open All checks), /about/ (press the dates; arrow keys), /verification/ now lands on /approach/#checks with the list open | from BACKEND: nothing | questions for LEAD: 3 below
+- **Findings** (2,311 px, 333 words): the figure is the pad-distance choice. A slider moves the pad over the distances the study tried (0.5 to 5 km, drawn to scale), with two numbers: how much longer urgent cargo waits than at 0.5 km (from the 35 % per km fit) and the spray hits on the base per landing (results/E20_fit.json siting). Then the six cards of PLAN-phase7 section 9, in plain words. Cards 1, 2 and 4 carry the page's three numbers (63 % less waiting with shared rovers; 35 % longer wait per km; 10,000 head-on meetings with no rule broken). Cards 3 (hills) and 6 (fleet by year) are dashed and say "We are running this study now. We will show what comes out, even if it fails." A dark box gives what did not work: jams; the learned landing pilot. Build guards stop the build if the data stops fitting a sentence. F-85 will add one figure per card behind Go deeper; for now Go deeper says in plain words where the numbers come from.
+- **Our Approach** (1,852 px, 173 words): five steps as a stepper, one picture each (NASA hillshade, our base drawing, three drawings: guess written first, many years, check and share). Without JavaScript the steps are a plain list. **All checks**: the dark box counts at build time "10 of 264 checks did not pass" and names the parts in plain words. The expander loads the three check files only when opened and shows them in 15 tables (238 passed, 10 did not pass, 16 not run), with a CSV of every row made in the browser and the three JSON files to download. **Data downloads** links the repo's data and results folders.
+- **About** (1,443 px, 195 words): "What changed, and when" is a six-date timeline (dates from git: 6 Oct, 15 Oct, 22 Oct, 27 Oct, 11 Nov, 4 Dec), opening on the newest change. It also has the honest sentence, who makes it, credits, and the glossary in a "Words we use" expander. #changes is the timeline, so /changelog/ lands on it.
+- The /verification/ redirect is switched on (pending key and old page removed). src/verify/phase5.js stays: the new page, lib/pages.mjs and two tests use it.
+- Budgets: approach JS 5 to 8.3 and data 252 (measured 6.6 and 201.8, + 25 %, the check files counted as if All checks is always opened); verification entry removed; findings and about fit their old budgets.
+- Checks: 160 of 160 site tests (the length test now measures all three pages: controls end at 796/559, 703/712 and 407/436 px), budgets OK, 1366 and 390, light and dark, Details, no console errors; tab parked, settings cleared.
+- Questions: (1) Findings card 2 links to Traffic Control for the pads, which is the closest page today; should it point to The Moon Base (F-83) once that exists? (2) The old /verification/ ran some checks live in the browser (engine parity, lander and rover ports). The new list shows the recorded results only. The parity fixtures (verify/lander_parity.json, rover_driver_parity.json, 1.8 MB) are still staged but no page reads them: drop them from prepare-data? (3) About names "Azizjon Rahimov at Roatify Research", as the old About did. Keep?
+
+## B-124 DONE 03:25 (the Moon Base scenario pack MB-1, MB-2, MB-3)
+**Files changed (mine):** `lunarsim/moonbase.py` (new), `lunarsim/scenario.py` (field `mb`; `sample_cargo_manifest` takes
+`classes` and `filler`, default unchanged), `lunarsim/engine.py` (three opt-in places: landing schedule, manifest, class
+lookup; the landing model is asked for the class a Moon Base lander lands as), `lunarsim/config.py`, `lunarsim/formats.py`,
+`lunarsim/schemas/scenario-v1.schema.json`, `tools/moonbase/build_pack.py` (new), `tests/test_moonbase.py` (new, 14 tests),
+`tools/atc/restamp_pr6.py` (`--resume`, `--start-limit` for cells longer than one chunk).
+**Generated for LEAD to commit:** `data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json` (30 to 38 kB each).
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase.py -q -p no:cacheprovider` (14 passed);
+`python -m lunarsim validate data/scenarios/*.json` (12 of 12 valid); `python tools/ci/budgets.py schemas` (48 files, 0
+problems); the existing tests on scenarios, formats, the Phase 3 and Phase 5 engine paths and budgets: 120 passed.
+Rebuild: `python tools/moonbase/build_pack.py write`; the table below: `... table`; one seed of each: `... run --seed 1`
+(MB-1 1.8 s, MB-2 and MB-3 0.1 s; peak 365 MB).
+
+**What the block is.** `Scenario.mb` (absent = every earlier run unchanged; `scenario_to_dict` does not write it). It
+holds NASA's lander classes with the exact number of landings in the year (times uniform over the year: a Poisson
+process conditioned on its count, so only the count stops being a draw), pallet-sized cargo classes, the pack's own
+vehicle table (same format as `vehicles-p5.json`, every parameter with flag, confidence and source), a `values` table
+(each value: flag Spec / Inferred / Assumed, source ids, what uses it, our old default, the sweep for assumed
+values) and a `sources` block (22 entries: document, place, URL, the exact quote, the note and section that read it).
+The validator refuses a value whose source id does not exist and an assumed value without a sweep. The lander
+counts are marked as read by eye from picture slides, the icon meanings as inferred.
+
+**The table (short form; all 23 rows with flags are in each file's `mb.values`):**
+| Value | MB-1 (2028) | MB-2 (2031) | MB-3 (2035) | Flag | Our old default (P1 / P2 / P3) |
+|---|---|---|---|---|---|
+| landings_per_year | 10 | 7 | 7 | Spec | 5 / 8 / 11 |
+| cargo_kg_per_year | 1333.3 | 15000.0 | 37500.0 | Inferred | 3,700 kg of landed cargo (rates x mean payload) and 30 t of regolith lots / 29,700 kg of landed cargo (rates x mean payload) and 500 t of regolith lots / 74,200 kg of landed cargo (rates x mean payload) and 1,500 t of regolith lots |
+| lander_classes_kg | {"SMALL": 500, "MEDIUM": 3000, "CREW": 300} | {"MEDIUM": 5000, "HEAVY": 15000, "CREW": 1000} | {"MEDIUM": 8000, "HEAVY": 15000, "CREW": 1000} | Spec | CLPS 100-500, MK1 2,000-3,000, LARGE 12,000-30,000 (lunarsim/scenario.py) |
+| crew_lander_cargo_kg | 300 | 1000 | 1000 | Assumed |  |
+| vehicle_payload_kg | {"MB_LTV": 800} | {"MB_LOGI": 2000, "MB_LTV": 800, "MB_PR": 3000} | {"MB_LOGI": 2000} | Spec | LTV 1,500, HAUL 10,000, MICRO 300 (lunarsim/entities.py) |
+| vehicle_speed_kmh | {"MB_LTV": {"top": 10, "modelled_average": 6.0}} | {"MB_LTV": {"top": 10, "modelled_average": 6.0}, "MB_LOGI": {"top": null, "modelled_average": 6.0}, "MB_PR": {"top": 3.5, "modelled_average": 2.1}} | {"MB_LOGI": {"top": null, "modelled_average": 6.0}} | Spec | LTV 6, HAUL 4, MICRO 3 |
+| vehicle_slope_limit_deg | {"MB_LTV": 20} | {"MB_LOGI": "not printed", "MB_LTV": 20, "MB_PR": 15} | {"MB_LOGI": "not printed"} | Spec | none |
+| vehicle_shadow_survival_h | {"MB_LTV": 150} | {"MB_LOGI": "not printed", "MB_LTV": 150, "MB_PR": 150} | {"MB_LOGI": "not printed"} | Spec | night as a speed multiplier (night_fraction 0.15, night_speed_mult 0.6) |
+| km_per_day_from_earth | 6 | None | None | Spec/Assumed | none |
+| sites | ["BASE"] | ["BASE", "POWER", "SCI_1"] | ["BASE", "POWER", "SCI_1", "ISRU", "CONSTR"] | Inferred | nine sites: two pads and seven destinations |
+| relay_coverage | 0.5 | 0.9 | 0.99 | Spec | no link rule (always linked) |
+| position_error_m | 50 | 25 | 10 | Spec | none in the engine; 10 m to 1 km swept in E50 |
+| regolith_lots_t_per_year | 0 | 0 | 0 | Assumed | 30 / 500 / 1500 |
+Position error and relay coverage are carried in the file and stated as not read by the engine: the runs that
+switch the link rule on set `comms.relay.coverage` from it, and the road-rule replays take the position margin
+from it. Slope and shadow limits are carried for E61 and E65; the road list is not filtered by a vehicle's slope
+limit (a limit to state).
+
+**Smoke check, not a result** (20 seeds of each pack, one dispatch rule only, no comparison between rules, so no
+hypothesis was looked at): the landings are 10 / 7 / 7 in every seed; landed cargo is 1,389 / 15,434 / 38,411 kg a
+year on average (targets 1,333 / 15,000 / 37,500; the excess is the last crate of a landing, which may overfill
+by up to 15 % as in the old manifests); 3 to 4 % of landings fail under the existing landing model (17 of 480);
+nothing lands on the heavy list; the 4 t modules of MB-3 are carried by two logistics rovers together (64 team
+lifts in 20 seeds).
+
+**What I propose, for you to answer (all marked Assumed in the files, each with a sweep):**
+1. **Cargo to haul.** NASA's "payload to surface" (4,000 / 60,000 / 150,000 kg a phase) includes the vehicles and
+   instruments themselves. I take it divided by the phase's years as the yearly cargo, as the plan says, and call it
+   an upper bound, with a sweep down to a quarter. Each lander carries the same share of its class capacity (11 %,
+   45 %, 77 %), plus or minus 20 %.
+2. **Which icon is which lander.** Small = "500 kilogram"; two-box = "three metric tons" in 2028, the CLPS goal of
+   5 t in 2031 and 8 t in 2035; three-box = 15 t (the low end of "15 to 100"); crew lander = 300 kg of haulable
+   cargo in 2028 and 1,000 kg later (no source: swept 0 to 2,000).
+3. **Job sizes.** 2028: 10 to 400 kg items. 2031: pallets of 600 to 2,000 kg (cargo and carrier) and science
+   payloads of 50 to 400 kg. 2035: the same plus modules of 3,500 to 4,000 kg. Sweep: each range times 0.5 to 2.
+4. **Owners.** Two owners with equal cargo in 2028 (one LTV each); three owners 50 / 35 / 15 % in 2031 (A: two
+   logistics rovers and an LTV; B: one of each; C: the pressurized rover) and in 2035 (A two logistics rovers, B
+   one, C one). Lettered, no company implied. Sweep: 2 equal, 3 equal, 3 unequal, 5 equal.
+5. **Sites.** NASA's 1 / 3 / "3-5+" centralized sites are read as the number of places cargo goes to inside our one
+   base (BASE; plus POWER and SCI_1; plus ISRU and CONSTR). NASA may mean places far apart; the files say so.
+6. **Fleet of 2031.** Three logistics rovers, two LTVs, one pressurized rover (six of NASA's "7 rovers": the
+   seventh icon is 2032). 2035: four logistics rovers of 2,000 kg (H21's reading), no LTV.
+7. **Driving from Earth.** 2028: teleoperated, 6 km a day (sweep to 1 km a day, the figure before autonomy is
+   checked out). 2031 and 2035: supervised autonomy with no daily limit (assumed; the sweep puts 6 km back).
+8. **No regolith lots.** NASA prints no tonnage of regolith hauled by logistics rovers, so the packs have landed
+   cargo only (the old defaults had 30 / 500 / 1,500 t a year of lots).
+9. **Landing model.** The packs keep the Phase 5 choice (classical landing, a failed landing loses its cargo; 3 to
+   4 % of landings). Say if crewed landings should be exempt.
+
+**API / format changes FRONTEND must know:** three new files in `data/scenarios/` with a new top-level key `mb`
+(the site's scenario list will show them if it lists that folder); fleet class ids starting `MB_` are classes of
+the file's own table. Nothing existing changed. For B-129 the "Moon Base numbers table" is `mb.values` joined with
+`mb.sources` (each source has its URL).
+
+**The code stamp** moved with this hook, as agreed: now `eaffba6b8956a8cf` (E50) / `727c84e39ce4e98f` (E54). The
+sixteen checks run once after "EJECTA FINAL". My choice on timing: I do not wait for B-127's hook, because B-126
+needs the ejecta module's final form first and B-127 comes after it (more than a day in practice); the families
+are stamped after "EJECTA FINAL", and B-127 gets its own check as you wrote.
+**Not done here:** the dated Definitions block in `paper/atc/PREREG7.md` (yours; section 10 already holds it; if you
+want the nine proposals above fixed there before E63, they are ready to paste).
+
+**Correction to B-124 DONE (03:25):** the `sources` block has 23 entries, not 22. The quotes in it are copied from research notes 01 and 06 to 09 as LEAD's readers recorded them (each entry names its note and section); I did not reopen the NASA documents for this task.
+
+## B-129 PART 1 DONE 03:51 (moon_base_plan.json) and the one change to B-124 (crew landings exempt from failure)
+**Files changed (mine):** `tools/moonbase/site_data.py` (new), `tools/moonbase/build_pack.py`, `lunarsim/moonbase.py`,
+`lunarsim/engine.py` (one opt-in block in the landing), `lunarsim/schemas/scenario-v1.schema.json`, `tests/test_moonbase.py`
+(now 16 tests).
+**Generated for LEAD to commit:** `data/site/moon_base_plan.json` (61 kB); `data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json`
+rewritten (crew landers carry `"failure_exempt": true`; a new values row `crewed_landings_exempt_from_failure`, Assumed,
+sweep true / false; one note corrected from "note 07 section 3" to "section 2").
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase.py -q -p no:cacheprovider` (16 passed);
+`python tools/moonbase/site_data.py check`; `python tools/ci/budgets.py schemas` (0 problems); `python -m lunarsim validate
+data/scenarios/*.json` (12 of 12).
+
+**The crew exemption (PREREG7 section 13 item 9).** A lander class with `failure_exempt` draws its landing outcome again
+while the outcome is a failure (so its outcome comes from the non-failed outcomes of its landing class; it can still land
+off the pad). Only the Moon Base block can set it. Test: 40 seeds of MB-2, no crew landing fails; with the flag removed
+(the sweep) some do. The code stamp moved once more with it: now 384a2d0330957134 / da4448fc4fba4746.
+
+**moon_base_plan.json: what FRONTEND must read.**
+- WHERE: I wrote it to `data/site/moon_base_plan.json`. FRONTEND's reader (`site/lib/pages.mjs`, `moonBasePlan`) looks for
+  `site/data/moon_base_plan.json`, which is under `site/**` and not mine to write. Either the reader points at
+  `data/site/`, or `prepare-data` copies the file: FRONTEND's choice, one line either way.
+- SHAPE: the keys of FRONTEND's stand-in, unchanged (format `lunarhaul-moon-base-plan`, version 1, `documents`, three
+  `phases` with `landings`, `cargo_kg`, `relay_coverage_pct`, `sites`, `crew`, `vehicles`, `landings_by_year`,
+  `dates_differ`), no `mock` key. I checked the reader's guards in Python (three phases, every cited document known,
+  page and quote present, the yearly landings add to 21, 24, 28). I did not run the site build: that is FRONTEND's.
+- NEW per phase: `lander_classes` (text, document, page, quote), `position_knowledge_m` (50 / 25 / 10 m, 3 sigma),
+  `scenario` (our pack for the phase: MB-1 2028, MB-2 2031, MB-3 2035, landings and cargo in that year, the fleet).
+- NEW at the top: `flags` (what Spec, Inferred, Assumed, Modelled mean, in plain words); `year_table` (2026 to 2036:
+  launches and the four lander icons, counted by eye, with the inferred meaning of each icon); `counts_differ` (21
+  landings against "up to 30 robotic landings starting in 2027"); `plan_notes` (eight lines of PLAN 14.5, each with
+  its sources written out); `values` (25 rows: `key`, `unit`, `by_pack` {MB-1, MB-2, MB-3: value, flag, sweep},
+  `used_by`, `old_default`, `notes`, `cites` [{id, doc, where, url, quote, read}]).
+- The Phase 1 vehicles line has `more`: the separate sources for "two", "four" and PROMISE, because slide 10 names the
+  vehicles without counts.
+**Differences from the stand-in:** the lander classes of Phases 2 and 3 cite the User's Guide p. 4 ("5MT", "8MT"), where
+note 01 places them; the document titles are shortened (no presenter name).
+**Left out, and why:** three lines of PLAN 14.5 for which I did not find NASA's words in notes 01 and 06 to 09 by
+search: the relay build-up of 75, 85, 95, 98 %; "no relay satellite launched by November 2026"; and the upper figure of
+"300 to 350 hours" of darkness (the file has "300+ hours or more", Directed Call 1). If you give me the note and
+section, I add them.
+**Questions for LEAD:** none beyond the path above.
+
+## 2026-12-05 03:59 FRONTEND: F-83 The Moon Base (/moon-base/), first under Systems
+- Page `site/moon-base/index.html`, script `site/src/moonbase/{main.js,plan.js,scene3d.js,moonbase.css}`. Nav: first item of the Systems menu (the header has no room for a sixth top item at 1366 next to Simple/Details); site map entry `moon-base/` rebuilt: true; footer lists it under Systems.
+- Opens with five sentences (note 01 section 1, made plain). One stage: a slider with three stops (Phase 1 2026-28, Phase 2 2029-32, Phase 3 2033-36); with each step the places, landers, rovers, cargo and the radio mast grow, and three numbers change: landings 21/24/28, cargo about 4,000/60,000/150,000 kg, radio relay in reach 50/over 90/99 % of each day. The phase line also gives main sites (1, 3, 3-5+), the vehicles and the crew, each with its own popover. Every popover names the NASA document, its date, the page and NASA's words, with the URL.
+- 3D on tier 2 (button otherwise, as Dispatch): our base on the real ground at the diorama moment, Fleet models, places named, slow drift, drag to orbit; phase 1 frames the pad, science site and dark crater (VIPER there), later phases the base. VIPER is drawn with the kit's VIPER-sized MICRO (VIPER's own model is a separate Fleet kit that addActor cannot build); the pressurized rover and MoonFall drones are counted in words, not drawn. Flat fallback: a hand-drawn plan with a legend (not to scale; the page says the map is our own drawing of one site and NASA has not said where each part goes).
+- "What NASA has not decided yet": who moves which cargo -> Cargo Dispatch; how vehicles share a road -> Traffic Control; what happens on landing day -> Traffic Control until Landing Safety exists (link has id mb-landing-day); what rovers say to each other -> Rover Communication.
+- Says plainly: "This is NASA's published plan as of December 2026. Dates differ between NASA documents; we use the year-by-year slides." No NASA insignia, no NASA images.
+- DATA: `site/data/moon_base_plan.json` (B-129) does not exist yet, so the page reads a marked stand-in, `site/data/mock/moon_base_plan.json` ("mock": true), written from note 01 sections 2, 3 and 5; the real file wins as soon as it is there (lib/pages.mjs moonBasePlan(), inlined at build time, guards: format "lunarhaul-moon-base-plan" version 1, three phases, yearly landings must add to each phase's total, every value needs doc + page + quote). Proposed keys for BACKEND: top `format, version, as_of, documents{key:{title,id?,date,url}}, phases[3]{phase, years[2], name, landings{value,doc,page,quote}, cargo_kg{value,approx,doc,page,quote}, relay_coverage_pct{value,op(""|">"),doc,page,quote}, sites{min,max,plus,doc,page,quote}, crew{text,doc,page,quote}, vehicles{text,doc,page,quote}, landings_by_year{values{year:n},doc,page,quote}}, dates_differ{text,sources[]}`. While the stand-in is used, Details depth adds one line saying so and each popover says "[read from site/data/mock/..., a stand-in until the plan file is ready]". Section 14.5 numbers (LTV 800 kg, lander classes, links 17-43 %) are not on the page: the page keeps to three numbers.
+- Engine (`site/src/world/v2-scene.js`, opt-in, other pages unchanged): `setSitesShown(names)`; actor `show(v)` and `ring(v)`; `addActor(..., {iconPx})` gives an actor its own far-view size, measured by its largest side (only when iconPx is passed).
+- Also: the two parity fixtures are no longer copied by prepare-data (rmSync); public/verify now holds only the three verify JSONs.
+- Checks: 1366 and 390, light and dark, no console errors, no sideways scroll. Length test: 1,782 px, 255 words; controls end at 718 (1366) / 701 (390); reading grade 3.3, longest sentence 17 words. Site tests 160/160 (site-map test now expects 16 pages). Budget `moon-base/index.html` new at measured + 25 %: js 8.0, css 10.9, data 3,787, lazy 328, lazy css 3.9, fonts 126 KB; `budgets.py pages` OK.
+- Not committed (LEAD handles git). New files: site/moon-base/, site/src/moonbase/, site/data/mock/moon_base_plan.json.
+
+## 2026-12-05 04:22 FRONTEND: F-84 frame, Landing Safety (/landing-safety/), against a marked sketch
+- Page `site/landing-safety/index.html`, script `site/src/landing/{main.js,landing.css}`; Systems menu and footer after Traffic Control; site map entry rebuilt: true.
+- One map on the real hill shading (3 km around the base, north up). The pad is a lamp: warm light where a low throw can reach a 2 m rover, dark where it cannot. Three modes in the controls: **Move pad** (drag; it snaps to the nine places a pad can stand, worked out in advance; arrow keys too; the buildings in the throw turn orange and the words name them), **Landing day** (rule switch "Behind the hill" / "A kilometre away", with the 1 km ring; Play: rovers drive to where they wait, the lander comes down, the dust settles, the roads reopen; a bar instead of a countdown in digits; reduced motion jumps to the end), **Watch** (a spot at least 300 m out that sees the pad and no straight throw reaches, with the sight line). Two numbers: pad to home base (km) and road closed on landing day under the chosen rule (km).
+- Wording per your section 14 note: never "safe" for a place; "the spray cannot reach in a straight throw"; "Stones can still bounce or fall back, so a rover behind a hill is better off, not out of danger"; NASA engineers and others came first, our part is the landing-day plan (which roads close, where to wait, where to watch from) and how close a pad can sit (split into two sentences for the 20-word rule). Go deeper names what the map leaves out, no damage claim, "No one has yet recorded the speed or angle of stones thrown by a landing on the Moon", SCALPSS/Blue Ghost 2025 and ground trials 2026, and who came first (Kennedy berm layout, Batcheldor and Mantovani, Anderson, Saxena and Metzger).
+- DATA: a stand-in, plainly marked on the stage ("A sketch: the full map is still being made.") and in every popover. `site/data/mock/landing_safety.json` is made by `site/scripts/mock-landing-safety.py` (vacuum arcs at 0.5 to 3 degrees, at most 2,380 m/s, on the 20 m height map with the Moon's curve; no landing circle, terrain error, stand-off or bounce). It is not E60 and the page does not read results/**. The build reads `site/data/landing_safety.json` instead the moment BACKEND writes it (lib/pages.mjs landingSafety(); guards: format "lunarhaul-landing-safety" v1, every grid n rows of n 0/1, PAD_A present). Proposed keys for B-129: `window{x0,y0,size,n}, asset_heights_m, sites, roads[[x,y]...], pads[{id, xy_m, pad_to_base_m, grid[n strings, row 0 north, '1' = a direct path reaches a 2 m asset], assets_in_throw{site:bool}, roads_closed_km{hill,km}, rovers[{at, hill:[path], km:[path]}], watch_xy_m}]`. Question: which band and asset height should the light show (I used 0-3 degrees, 2 m)? And note: in the sketch, the hill rule closes more road than the kilometre rule for PAD_A (9.6 vs 6.8 km, because it looks out to 3 km), so the "What this means" line does not claim fewer roads close.
+- Not yet: the 3D version of the map (it needs the real light texture to drape on the terrain; the flat map stays as the fallback). Once your data is final I will add it with the Systems scene rules.
+- Links now point here: Findings card 2 ("Landing Safety") and The Moon Base's "What happens on landing day".
+- Shared change: the footer's top padding is one step smaller (3 rem to 2 rem) on every page, because the sixth Systems link pushed the Driving Simulator to 2,805 px (limit 2,800); it is 2,789 now.
+- Checks: 1366 and 390, light and dark, no console errors, no sideways scroll, pad by keyboard. Length test: 1,673 px, 218 words; controls end at 724 (1366) and 436 (390; the controls come first on phones, like tabs over the map); grade 3.0, longest sentence 20 words. Site tests 160/160 (site-map test now 17 pages). Budget `landing-safety/index.html` at measured + 25 %: js 8.3, css 10.9, data 191 (the hill shading), fonts 35.1 KB; `budgets.py pages` OK.
+- Not committed. New files: site/landing-safety/, site/src/landing/, site/scripts/mock-landing-safety.py, site/data/mock/landing_safety.json.
+
+## 2026-12-05 04:35 FRONTEND: F-82g quality pass over every page (and The Moon Base now reads BACKEND's plan file)
+- Every page (Home, 16 listed, Account) at 1366 and 390, light and dark: no sideways scroll anywhere; no console errors except Account, which calls its API on localhost:8800 when served locally (not running here; the live site uses VITE_API_BASE). Elements past the right edge at 390 are all inside rows that scroll sideways on purpose (Home spots, Explore tours, Site Finder steps). A first-screen contact sheet of all 17 pages in both themes at 390 shows the same header, hero and stage pattern throughout and nothing clipped.
+- Old addresses: all 19 land on their page in the browser (world/, world/trace/, stories/, atc/, protocol/, network/, vehicles/, lab/ x3, simulator/, results/, paper/, method/, data/ -> approach/#data, verification/ and verify/ -> approach/#checks, changelog/ -> about/#changes, research/earth-sky/ -> communication/#earth-sky); the query and anchor carry over (simulator/?seed=3#x -> simulators/mission/?seed=3#x).
+- Links: every href/src inside site/dist (1,212) resolves to a file; none broken. External links not fetched.
+- Keyboard: on every page each visible control has a name, every input a label, every main image alt text, and the skip link is there. Buttons out of the Tab order: Explore's tour toolbars (roving, one Tab stop each, correct) and Home's scene markers, which repeat the keyboard row of places under the scene (Landing pad, Lander, Rover, Home base, Power station, The Sun), so nothing is mouse-only. Checked by real Tab presses on the two new pages: the Landing Safety pad takes focus (ring shows) and moves with the arrow keys; the Moon Base slider is reached by Tab and moves with the arrows.
+- Budgets: `budgets.py pages` OK (site 128.7 MB of 900), `budgets.py schemas` 48 files, 0 problems; site tests 160/160.
+- The Moon Base: BACKEND wrote B-129 part 1 to `data/site/moon_base_plan.json` with the stand-in's keys, so the reader now looks there first (then site/data/, then the mock). It passes the guards; the values on the page are unchanged (21/24/28 landings, about 4,000/60,000/150,000 kg, 50/over 90/99 %); the popovers now cite data/site/moon_base_plan.json and the stand-in line is gone. The mock stays in site/data/mock/ as the fallback; say if you would rather the build fail without the real file.
+- Suggestion, not done: About's "What changed, and when" ends at 4 Dec; a 5 Dec item (The Moon Base and Landing Safety pages) could go in when you commit them.
+- Not committed.
+
+## B-128 ESTIMATE 10:14 (E63 and E64: compute, and the definitions the registration leaves open; no 30-seed run yet)
+**Compute.** E63: 18 cells x 30 seeds = 540 runs, about 1 minute. E64: 120 cells x 30 seeds = 3,600 runs, about 2 to
+3 minutes. Peak 122 MB, one process. Far under the 2 h line; the runs are short because a Moon Base year has 7 to 10
+landings.
+**Files (mine, new):** `tools/moonbase/rules.py` (the random-allocation rule; team lifts for the simple rules),
+`tools/moonbase/run_e63.py` (both experiments: `list`, `time`, `run`, `table`), `tests/test_moonbase_rules.py`
+(7 tests, pass). Nothing under `lunarsim/` changed, so the code to be stamped is still 384a2d03 / da4448fc.
+**What I have seen, so you can judge it:** the `time` command ran seed 1 of every E63 cell and of 27 E64 cells and
+printed each run's urgent delay, backlog slope and team lifts. One seed, no intervals, no comparison computed. After
+seeing them I changed one thing: cargo set aside (item 7 below), because a fleet too light for the cargo showed
+"delivered 1.00" (a gap in the measurement, not a preference about a result).
+
+**Definitions I chose where PREREG7 is silent. Please confirm or change them and date them in PREREG7 before I run.**
+1. **The six rules are plain allocation rules with perfect information** (the engine's mechanisms; no radio model,
+   no message loss), as in E1 of the first study. The question of E63 is the allocation rule under NASA's numbers.
+   In-house = `dispatch.inhouse`; pooled greedy; batched = `dispatch.central_assign`; marketplace =
+   `dispatch.marketplace`; random = a free vehicle, taken in random order, picks uniformly among the waiting items
+   it can carry alone (its own random stream, so demand and faults are the same under every rule).
+2. **Team lifts for all rules.** The marketplace pairs two rovers for the 3.5 to 4 t modules of MB-3. The four simple
+   rules get the same pairing for items no single vehicle can carry (in-house: both rovers must belong to the item's
+   owner). Without it their rovers would simply have less to carry. Consequence to expect: under in-house fleets
+   owners B and C (one rover each) can never move their own modules; that cargo stays as backlog and is counted.
+3. **"Mean delay of urgent cargo" is the censored mean** of the earlier family (an urgent item not delivered by the
+   end of the year counts as waiting until then); the uncensored mean is reported beside it. Share within 24 h over
+   the same items. Cost per kilogram is the engine's (fleet and operators over delivered kilograms).
+4. **The unlimited-fleet bound** = the marketplace on twelve vehicles of the pack's largest hauler, no other duties,
+   no faults, one operator a vehicle (E1's "unconstrained fleet").
+5. **E64 cells.** Payload 800, 1,500, 2,000, 3,000, 4,000 kg (the task's three, plus H21's 2,000 and 4,000) x fleet
+   size 1 to 8 x pack; the vehicle is the pack's hauler (MB-1: the LTV as the pack has it, driven from Earth at 6 km
+   a day; MB-2, MB-3: the logistics rover) with only its payload changed; owners in turn; the marketplace rule.
+6. **Backlog at the landers** = mass ready at a pad and not yet picked up. Kilogram-days = its integral over the
+   year. Slope = least-squares line through daily samples over the last nine months, per seed; the interval is the
+   bootstrap interval of the mean slope over the 30 seeds (20,000 resamples). H21 reads the 2,000 kg, n = 4 cell of
+   MB-3, with 1,500 and 4,000 beside it.
+7. **Cargo set aside.** In this scenario family an item heavier than the largest pair of the fleet goes to a
+   "heavy-lift" list at landing and is in no delay and no backlog. So four rovers of 1,500 kg "keep up" in MB-3 only
+   with what they can lift (a 3,000 kg pair cannot take a 3.5 to 4 t module). I report the share of cargo set aside
+   in every cell, H21's verdict by its registered rule as written, and the table "how many haulers each phase needs"
+   twice: by the backlog rule alone, and by the backlog rule AND nothing set aside. I propose the second as the
+   answer shown on the site.
+**Questions for LEAD:** the seven items above; and whether E63 should also carry, as a description, the radio-layer
+pair of the earlier papers (owners alone on the Moon against the robots' auction, with message loss): about one more
+minute of compute, but a second set of definitions.
+
+## 2026-12-05 10:18 FRONTEND: F-93 the walk-through, the pictures, Home's live still (and E60's rewording of Landing Safety and Findings card 3)
+**1. Walk-through as a 12-year-old** (every page in menu order, 390 and 1366). Per page: purpose after 10 s | first press | unknown words | bare numbers | broken.
+- Home: how cargo moves round a base | Fly around the base | none | none | none. Explore: watch a year | Start | "Ready · 1 kB loaded" -> fixed: the loading card (ui/door.js, every 3D page) says "Ready"; only downloads over 1 MB give their size. Site Finder: where a base goes | Start | "IM-2 landing position" -> fixed: Simple depth names it Mons Mouton (Details keeps the full name).
+- The Moon Base: NASA's plan by phase | the phase slider | "VIPER, Lunar Terrain Vehicles, MoonFall drones, PROMISE", "pressurized", "relay" -> fixed in the say line: "an ice-hunting rover (VIPER), rovers astronauts can drive, flying drones and a nuclear-powered rover" (from research note 01), "a closed rover two people can live in"; strip label "Radio satellite in reach".
+- Dispatch, Communication, Landing Simulator, Driving Simulator, Approach, About: nothing unknown found. Traffic: "Lunar ATC" -> "Our papers call these rules Lunar ATC: traffic control for the Moon." Fault Detection: "a small network" -> "a small neural network" (glossary now underlines it). Fleet: "a representative shape: the real ones are unpublished" -> "our best guess: the real ones have not been shown". Mission Planner: "Co. A/B/C" -> "Company A/B/C"; the four ways' one-line meanings were jargon ("carrier", "rover-to-job matching every hour") -> plain ("Hourly matching: once an hour, the base pairs free rovers with waiting jobs", ...). Findings: "8 bits each landing" -> "8 stones each landing". Publications: "a project for that layer" -> "a project for this".
+- Nothing looked broken or empty on any page (contact sheets earlier in F-82g; this pass's shots below).
+- Not fixed: the "h" after hours in the big number tiles (Home, Dispatch, Communication, Driving). Writing "hours" overflows the tiles at 390; each tile's label says "wait" or "time".
+**2. Pictures**, one style: built at build time with the anatomy kit (lib/pictures.mjs, `<!--@pic:name-->`), coloured from the site tokens (src/styles/pictures.css), so both themes follow with no script and no JS ships. Findings: one per card (sharing, distance, hill, road rules, without Earth, fleet groups of 1/2/4). Publications: one per paper (hill, rover + mast + coins, narrow road, rovers relaying behind a ridge). About: the Moon on a stand with the south pole flagged. Fleet: an isometric cutaway of a small cargo rover with its lid lifted: battery, computer and radio inside, wired in a row, the radio's cable up to the mast; a three-word colour key under it. Approach's five steps: already drawn, step 1 read at 390. The hill picture shows the spray going past a small hill (E60), not a hill that shields.
+**3. Home's live still**: code done and inert until its data exists. A slow pan of the still (picture and names together) and the rovers' lights moving along the roads, at places sampled from the 3D scene (`window.__hero.lights()` in dev writes them; build inlines `public/hero/lights.json` when present; a few kB, no fetch). Off under reduced motion, paused off screen and in hidden tabs, stopped when 3D starts. **Not done: the capture itself** (needs a dev server, which memory did not allow); until then Home is unchanged.
+**E60 rewording** (your 10:40 note): Landing Safety now asks "Can a hill do the job of a kilometre?" ("Near our pads, mostly no."); rule buttons "Close what the spray can reach" / "Close everything within a kilometre"; a "Why so little shade?" section with the dark "What did not work" box (two plain lines: hills hide very little, no watch place; a lander that lands exactly or a built wall would help more); "What this means: on this ground, a hill is no shortcut. Distance still does most of the work." No numbers yet: they come with data/site/landing_safety.json, with the band and height choices and the Watch mode's labelled low-throw places. Findings card 3 uses your sentence and links to Landing Safety. Site map job line updated.
+**Checks**: build OK; site tests 158/160 on the run, the 2 failures fixed (a 404 for the absent lights file, one 21-word sentence) and those two tests rerun: 4/4; `budgets.py pages` OK after raising publications css to 12.8 (measured 10.2 + 25 %). Heights at 1366: Findings 2,596, Publications 2,057, Fleet 2,476, About 1,680 (all under 2,800); Fleet 290 words.
+Screenshots (in my scratchpad): D:\Temp\claude\s\496123490575\scratchpad\f93-find-1366-l.png, f93-find-390-d.png, f93-pub-1366-d.png, f93-pub-390-l.png, f93-about-1366-l.png, f93-about-390-d.png, f93-fleet-1366-l.png, f93-fleet-390-d.png, f93-ls-1366-l.png, f93-ls-1366-d.png; picture sheets pp-light.png and pp-dark.png. Viewed by me: Findings 1366 light, Publications 390 light, Fleet both, About 390 dark, Landing Safety 1366 dark, both sheets.
+- Not committed.
+
+## 2026-12-05 10:29 FRONTEND: Landing Safety reads the final E60 file (step 1 of 3 from your 10:45 and 11:00 notes)
+- **Reader** (lib/pages.mjs `landingSafety()`): reads `data/site/landing_safety.json`. `vite build` throws if it is missing; only the dev server falls back to the old sketch, and only then does the page show the "A sketch" tag. The page gets a compact copy of 68 kB, not 399 kB. It holds the 11 pads inside the window, with every grid for every throw and height packed as bits. C-20-07 is not offered: it shows as a dotted ring at the map's west edge. It shows six sites (the dark crater is outside). Watch uses the eight nearest places "to the lander body" per throw, plus the full counts. Rovers: the file has them for 0–3 and 0–6 only; at 0–12 the page shows none and says no road near the pad is out of reach (shelter count 0). The file's `words.not_modelled` list is shown at Details under "what the map leaves out".
+- **Two choices**: Throw (Low, up to 3° / NASA's design, up to 6° (the default) / High, up to 12°) and Standing there (a rover 2 m / a solar array 6 m / a mast 20 m). They change the lit ground, which sites are hit, the closed roads, the rovers and the watch places.
+- **Your point 8, the finding**: the strip now shows both road numbers side by side: 59.0 km (what the spray can reach) and 36.7 km (everything within a kilometre) at the first pad and design throw. The third number is the share of ground within 1 km with no direct path (0.3 %). Pad-to-base left the strip to stay at three numbers. "What this means: on this ground, a hill is no shortcut. Closing what the spray can reach shuts more road than the kilometre rule." The dark box adds: "So closing what it can reach shuts more road than a kilometre ring, not less." The day line no longer says "only roads in the light close".
+- **Watch**: at the design throw, both of our pads say "No place to watch from", matching the file. At 0–3 the second pad shows its eight places as eyes. At 0–6 the same places show as dashed rings marked "only at a low throw", with the line "The rings would work only if no stone left above 3 degrees."
+- Shared road stretches are drawn once (one path, de-duplicated), and so are the closed ones. Site names near the map's edge stay on the map.
+- **Checks**: build OK; site tests 160/160; `budgets.py pages` OK. Landing Safety is 1,824 px tall at 1366 with 305 visible words, the lowest control ends at 723 px (1366) and 467 px (390), grade 2.7, longest sentence 19 words. No console errors. Live numbers read from the page: 59.0 / 36.7 / 0.3 % at PAD_A at 0–6; at PAD_B at 0–3, 29.0 / 12.4 / 15 % with 8 watch eyes.
+- Screenshots: D:\Temp\claude\s\496123490575\scratchpad\ls2-1366-l.png, ls2-390-d.png, ls2-watch.png (all viewed).
+- Next: the 3D version (the lit and dark ground draped on the terrain), then capturing Home's moving lights. Both need a dev server, so one at a time within the memory gate. Not committed.
+
+## 2026-12-05 11:51 FRONTEND: Landing Safety in 3D, and Home's moving lights (steps 2 and 3 of your 10:45 note)
+**Landing Safety 3D** (site/src/landing/scene3d.js, a lazy chunk; the same pattern as Rover Communication):
+- What it shows: the base on the real terrain at the scenes' daylight moment. The page's lit and dark map is laid over the ground as one mesh, following it on the terrain's own 20 m grid, so the spray's reach sits on the hills. Also shown: the chosen pad, with the Fleet's `pad` and `MK1` lander models; the pads a visitor can pick, as rings; the closed roads, as ribbons along the ground; the kilometre ring; up to three LTVs on landing day; the watch places, as eyes with a sight line to the lander (or as rings for the low throw only). The six places carry their names, and places in reach turn orange.
+- How it stays in step: the page owns every state and sends it to the view on each change. The map, the 3D view and the numbers always agree.
+- Picking a pad: a click or tap on the ground (not a drag) picks the nearest pad. Tested: the first pad's 59.0 km became 45.6 km and the words followed. In 3D the hint says "Click or tap near a ring to move the pad"; the flat map keeps "Drag the pad".
+- When it opens: by itself on good graphics when motion is allowed; otherwise behind "Try 3D anyway", as on the other Systems pages. The flat map is the first paint and the fallback.
+- Two traps, fixed: the drape's faces pointed down and were culled. A polygon offset also flips under the stage's reversed depth buffer, so the drape is lifted 3.5 m instead of offset.
+- On phones one finger scrolls the page (no orbit), a tap still picks, and the camera frames the base above the words box.
+**Home's moving lights**:
+- Captured `public/hero/lights.json` (5 kB) on the dev server with `__hero.lights()`. Before capturing, I changed it to set the stage to the still's own 800×600 size, as `still()` does.
+- Four rovers over 6 hours (LTV0, LTV1, HAUL3, MICRO4). Their starting points land on the still's "Rover" marks.
+- The build inlines the file (no fetch). Tested on the built site at 390: the stage turns alive, all four lights move, the 40 s pan runs, no sideways scroll, no console errors (WebGL warnings only). By code, both stop under reduced motion; I did not test that in the browser.
+**Checks**:
+- Build OK; site tests 160/160; `budgets.py pages` OK after raising landing-safety's js_gzip_kb to 10.5 (measured 8.4 + 25 %).
+- Landing Safety: 1,824 px at 1366 px, 308 words, lowest control at 723 px (1366) and 467 px (390).
+**Screenshots** in D:\Temp\claude\s\496123490575\scratchpad\ (all viewed):
+- ls3d-move-1366-l.png, ls3d-day-1366-l.png, ls3d-watch-1366-l.png and ls3d-390-d.png. Taken before the last tweaks: the drape is now a little lighter, and in 3D the hint says "Click or tap".
+- home-390-l.png.
+- Not committed. Next: F-94.
+
+## FRONTEND, 05 Dec 2026 12:09: F-94, the skyline network in the Site Finder (done)
+
+- Port: site/src/finder/skyline.js. It has ref_sample, ref_features and ref_forward, line for line in plain JS, plus the coarse-file decoder, the map projection and the up-rule (grid bearing = azimuth + longitude, linear between bearings). The network runs from skyline_net_weights.json.
+- Test: site/tests/skyline.test.mjs, checked against skyline_test_vectors.json.
+  - All 20 vectors: inputs within 3.3e-14 (limit 1e-9); skyline within 1.2e-6 deg (limit 1e-4).
+  - Full 360-bearing skyline: within 5.3e-5 deg at 2 m and 2.5 m.
+  - It also checks the projection both ways, the up-rule, and how the page turns the Sun and Earth directions from one named place to another, against that place's own series. Elevation agrees within 0.012 deg and azimuth within 0.11 deg, up to 120 km apart; the series are rounded to 0.01 and 0.1 deg.
+- Page, south-pole view: a click on any spot (flat map, or the 3D cap: a click without a drag) shows that spot's hour bars for the first month.
+  - The skyline comes from the network at 2.5 m.
+  - The Sun and Earth directions come from the nearest named place's window series (the series the page already loads), turned to the spot.
+  - A click within 1.2 km of a named place opens that place instead. North of 83.5 S the card says the network never saw that ground and shows no hours.
+  - The terrain file (781 kB) and the weights load only on the first click.
+- Card text, as asked: "This skyline is a small network's best guess from a coarse map. On average it is off by about a third of a degree."
+  - Named places add: "Its skyline and hours are the exact ones, from the fine map. Click anywhere else on the map for the hours of that spot."
+  - The head line on the south view now ends "...or any other spot near the south pole for its hours."
+- Dark box, new heading "What the skyline network gets wrong", with the two limits.
+  - The ridge-top limit, in your words.
+  - "At Nobile Rim 1 its guess of sunlit hours was off by 28 points." The 28 is read from skyline_card.json (77.84 against 49.52).
+- "Go deeper: the skyline at any spot" (How sure step) holds three things.
+  - The training chart from skyline_histories.json: the error on held-back ground per round, five thin lines plus the final model.
+  - A table of the five tries plus the average: Network, Coarse map alone, Straight-line fit, Tree method, Flat horizon (mean error in degrees, from errors_per_fold_deg_2.5m).
+  - The gain line, split in two to stay within 20 words: "Most of the gain comes from what the network is fed, not from the network. It beats a plain tree method by 3 %." The 3 is worked out from the file's average row.
+- Speed, measured in headless Chrome on this machine (8 threads), one full skyline (360 bearings, both heights): first skyline 23 ms, then a median of 12.5 ms over 10 spots (11.8 to 19.9 ms). Earlier runs under more load gave 18 to 41 ms. The first click took 122 ms in all, with the terrain loading from the local server. Node gives 26 to 30 ms. There is no speed claim on the page. The card carries the last time as data-skyline-ms (not shown) so it can be read again.
+- Checked at 1366 and 390, light and dark, flat map and 3D cap. The ring lands within 1 px of the click. No sideways scroll; the table fits at 390. No console errors, only WebGL driver warnings. The Where step is 1,671 px tall at 1366.
+- Tests: 166/166; budgets.py pages OK. No budget changed: the network code loads only on the first click.
+- Files: site/src/finder/skyline.js (new), site/tests/skyline.test.mjs (new), plus edits to site/src/finder/main.js, cap3d.js, core.js (fromSphere), finder.css and site/site-finder/index.html.
+
+## FRONTEND, 05 Dec 2026 12:17: second walk-through at 390 px (Landing Safety 3D, Site Finder click-for-hours, Home) and known gaps
+
+Walk-through at 390 px, light and dark, built site on :4174:
+- Every page: scroll width 390 (no sideways scroll); no console errors (only WebGL driver warnings). The chips on Home and the step pills on the Site Finder scroll sideways inside their own strips, as built.
+- Home: 229 words; controls end at 704 px; the lights move; nothing wrong found.
+- Landing Safety: 308 words. FIXED: "Try 3D anyway" sat at the foot of the stage, ending at 1,113 px, past the 780 px line. On phones it now sits over the map's empty top-left corner and ends at 539 px; 1366 is unchanged (732 px). The phone 3D view starts from it (canvas 356 x 639), with the click hint and the three numbers below. Re-shot after the lighter drape and the click hint, so the earlier "screenshots predate the tweaks" note is closed.
+- Site Finder: 210 words on the Where step. FIXED: on a phone the card starts 170 px below the map, so a tap showed the ring but not the hours. After a tap on a spot, phones now scroll just far enough to show the card (instantly under reduced motion): the ring stays on screen and the card is at 491 to 723 px. The Go deeper chart and table fit 390 in both themes.
+- Tests 166/166, budgets.py pages OK, no budget changed. Files: site/src/landing/landing.css, site/src/finder/main.js.
+
+Known gaps (open, my own list):
+1. Hours for a picked spot cover the first month only. The Sun and Earth directions exist only in each named place's 709-hour window, so the When step (12 months, the table) cannot take a picked spot. A full year needs directions for the year from BACKEND (or a compact Sun and Earth path). Your call.
+2. The skyline speed is measured only in headless Chrome on this desktop. No real phone has been timed. If a speed claim is ever wanted, it needs a phone measurement first.
+3. A picked spot borrows the Sun and Earth directions from the nearest named place, turned to the spot. The test checks this up to 120 km apart. The far corners of the trained area are up to about 190 km from a named place. The geometry is exact; only Earth's shift (about 0.03 deg) grows with distance. I have not added a test pair that far apart.
+4. In the 3D cap the picked spot's ring uses the coarse ground height. When the cap is tilted low, the ring can sit a few pixels off the textured ground near steep rims. On the views checked it lands within 1 px of the click.
+5. Pins on the Site Finder have the same phone issue the spot had: the card for a picked pin is below the map. I left pins as they were; the same showCard() could be used if you want.
+
+## FRONTEND, 05 Dec 2026 12:21: LEAD's answers on the known gaps (gaps 3 and 5 done; gap 1 waits for B-137)
+- Gap 5: tapping a pin on a phone now uses showCard(), like a tapped spot. The pin stays on screen and its card comes into view (491 to 784 px at 390). The list rows and the desktop layout are unchanged: at 1366 the card sits over the map and nothing scrolls.
+- Gap 3, until B-137: site/tests/skyline.test.mjs gains the far pair Haworth to Nobile Rim 2, 189.4 km apart, about the farthest a spot of the trained area lies from a named place. Moved directions agree with Nobile Rim 2's own series within 0.016 deg in elevation and 0.117 deg in azimuth (the series are rounded to 0.01 and 0.1 deg).
+- Gap 1: waiting for BACKEND's B-137 file. When it lands, a picked spot works out its own directions for the whole year, and the When step can take it.
+- Tests 166/166, budgets.py pages OK. Files: site/src/finder/main.js, site/tests/skyline.test.mjs.
+
+## FRONTEND, 05 Dec 2026 12:54: F-95, Publications follows the articles (paper 1 live; papers 2 to 4 automatic)
+- Article found by pattern, not by name: lib/papers.mjs articleFile(id) takes paper/<id>/article/*_article.pdf (more than one stops the build). For P1 that is working_together_without_earth_article.pdf, 28 pages, 1.3 MB.
+- A paper with an article: the card links "Read the paper, 28 pages" first (dark button) and "Extended report, 61 pages" second. The page counts are read from the PDFs; each size is in the button's tooltip. "version of ..." is the article's date. Both PDFs and the figure PNGs are staged into public/papers/ by stagePapers.
+- A paper without one (P2, P3 today): unchanged, its long PDF is the only one ("PDF, 70 pages, 1.7 MB"). P4's card gains an empty slot (<!--@paper:p4:figs--><!--@paper:p4:readline-->) that fills when its article appears. Its "in preparation" text stays yours to change.
+- Thumbnails: two or three per card, from paper/<id>/article/fig/*.png, numbered as in article.html. P1 shows figures 1 (the system), 6 (what waiting for Earth costs, by year) and 9 (learned bids against the hand-made rule), matching the card's Found and Could not show lines. Each has a plain caption written in site/content/paper-figures.json, with no numbers in it. A click opens the figure large in a dialog with its caption; without script the link opens the PNG. A paper with an article but no entry in that file gets its first schematic and first two results, each captioned with the first sentence of its own caption, so P2 to P4 show something on day one. The plain captions can follow.
+- Words: the page was at 356 visible words (limit 350), so the thumbnails carry no visible label (their alt text says "Figure n: ..."), the dialog's text is written by the script, and the sizes moved into tooltips.
+- Tests: new checks in site/tests/publications.test.mjs: article first, extended second, the date from the article, 2 or 3 figures that exist in the article, plain captions within 20 words and free of the Simple-depth words, no read button or figures without an article, and the files in dist. The papers.test.mjs pattern also accepts the extended-report label. 168/168; budgets.py pages OK; Publications is 2,122 px tall at 1366.
+- Checked at 1366 and 390, light and dark, with the dialog opened; no console errors; no sideways scroll.
+- The coming text change to the P1 article needs nothing from me beyond a rebuild: same file name, and the page count and date are read from the file.
+- Files: site/lib/papers.mjs, site/publications/index.html, site/src/publications/main.js and publications.css, site/content/paper-figures.json (new), site/tests/publications.test.mjs and papers.test.mjs.
+
+## B-128 DONE 14:14 (E63: six dispatch rules on the Moon Base pack, H20; E64: fleet sizing, H21)
+**First, the finding against our own marketplace.** On NASA's numbers random allocation is as fast as the
+marketplace or faster. Mean delay of urgent cargo, marketplace minus random, paired over 30 seeds: MB-1 +1.9 h
+(95 % interval +0.4 to +3.8; random 14.4 h), MB-2 -0.4 h (-1.8 to +1.2; equal), MB-3 +1.5 h (+0.3 to +3.6; random
+13.8 h). Pooled greedy and batched assignment are also level with or ahead of the marketplace. Only in-house fleets
+are clearly worse. What the run rows show about why, and no further: (1) the fleets are idle more than 99 % of the
+year (22 to 37 jobs a year for 2 to 6 vehicles), so a queue almost never forms and there is little for a cleverer
+rule to decide; (2) the marketplace's higher mean comes from a few seeds: it is slower in 17 seeds and faster in 13
+in MB-1 and in MB-3, and its largest single-seed excess is 20 h (MB-1) and 28 h (MB-3) against at most 2.3 h the
+other way; (3) it runs fewer jobs (2.2 fewer a year in MB-1, 1.3 bundled jobs a year), which fits an item held back
+to be bundled, but the rows do not record which decision made an item wait. Beyond that it is unexplained. The
+marketplace does drive fewer kilometres in MB-2 (-3.2 km a year, -5.9 to -0.5); its cost per kilogram is not
+distinguishable from random's on any pack.
+
+**H20 (registered rule, clause by clause): "partly".**
+- (a) MB-2: supported. Marketplace minus in-house -4.96 h (-6.90 to -3.27); 13.8 h against 18.8 h.
+- (a) MB-3: supported. -22.2 h (-49.3 to -3.8); 15.3 h against 37.5 h. The width comes from censoring: under
+  in-house fleets owners B and C have one rover each and can never move an item above 2,000 kg, so their 3.5 to 4 t
+  modules and, in 2 of 30 seeds, one urgent crew pallet of 2.2 t wait to the end of the year (25 of 30 seeds end
+  with mass never picked up, 6.7 t on average). Over delivered urgent items only: 20.4 h against 15.3 h.
+- (b) MB-1: NOT supported. The two are not equal within 10 %: the marketplace is 23 % below in-house (90 % interval
+  -32 % to -14 %; 16.3 h against 21.1 h). Sharing helps already with two owners and two LTVs.
+| Pack | In-house | Random | Pooled greedy | Batched | Marketplace | Bound (12 haulers) |
+|---|---|---|---|---|---|---|
+| MB-1 urgent delay, h | 21.1 [17.4, 25.3] | 14.4 [11.1, 18.2] | 15.4 [12.0, 19.1] | 15.4 [12.0, 19.0] | 16.3 [12.7, 20.3] | 13.2 [9.6, 17.1] |
+| MB-2 | 18.8 [13.9, 24.3] | 14.2 [9.7, 19.3] | 13.7 [9.1, 18.9] | 13.9 [9.5, 19.0] | 13.8 [9.3, 18.9] | 13.9 [9.5, 18.9] |
+| MB-3 | 37.5 [18.7, 64.1] | 13.8 [10.0, 17.8] | 14.8 [11.0, 18.9] | 14.6 [10.9, 18.5] | 15.3 [11.4, 19.3] | 13.0 [9.5, 16.7] |
+| MB-1 within 24 h | 0.70 | 0.82 | 0.82 | 0.82 | 0.81 | 0.85 |
+| MB-2 | 0.76 | 0.84 | 0.83 | 0.83 | 0.83 | 0.84 |
+| MB-3 | 0.73 | 0.83 | 0.82 | 0.83 | 0.82 | 0.84 |
+| MB-1 cost, $ per kg | 65,900 | 69,900 | 64,600 | 64,600 | 63,400 | 395,000 |
+| MB-2 | 15,900 | 16,300 | 17,600 | 17,600 | 15,800 | 32,000 |
+| MB-3 | 5,600 | 4,500 | 4,500 | 4,400 | 4,300 | 13,200 |
+The marketplace is within reach of the bound in MB-2 (-0.05 h, -0.77 to +0.41) and 3.2 h and 2.3 h above it in MB-1
+and MB-3. The intervals are wide everywhere: a Moon Base year has 9 to 14 urgent items.
+**The radio-layer pair, a description, not a test** (E40's settings; owners alone on the Moon against the robots'
+auction with 10 % message loss): the auction is lower on all three packs, 15.5 h against 24.8 h (MB-1), 14.8 against
+25.6 (MB-2), 14.8 against 44.9 (MB-3); paired differences -9.3 h (-14.2 to -5.3), -10.8 h (-16.3 to -6.0), -30.1 h
+(-57.0 to -11.5).
+
+**H21: supported, by the registered rule and by the second reading.** MB-3, four haulers of 2,000 kg: backlog slope
+over the last nine months +0.24 kg a day (95 % interval -0.17 to +0.67), nothing set aside, urgent delay 15.3 h.
+Beside it: **four haulers of 1,500 kg fail when the set-aside cargo is counted**: a pair of them lifts 3,000 kg, so
+33 % of the year's cargo (the modules and the heaviest pallets) is set aside at landing; the backlog of what they
+can lift is flat (+0.11 kg a day, -0.11 to +0.36), which passes the rule as written, but with the set-aside cargo
+counted the backlog grows by 34.5 kg a day (27.2 to 41.9). Four of 4,000 kg: +0.17 (-0.19 to +0.54), nothing set
+aside.
+**How many haulers each phase needs** (the stricter table: backlog bounded AND nothing set aside; marketplace rule):
+| Payload | MB-1 (2028) | MB-2 (2031) | MB-3 (2035) |
+|---|---|---|---|
+| 800 kg | 1 | never (a third of the cargo is too heavy for a pair) | never (59 %) |
+| 1,500 kg | 1 | 2 | never (33 %) |
+| 2,000 kg | 1 | 1 | 2 |
+| 3,000 kg | 1 | 1 | 2 |
+| 4,000 kg | 1 | 1 | 1 |
+By the backlog rule alone every cell passes, even one 800 kg rover in MB-3 (it sets aside 88 % of the cargo): that
+table is in the file and should not be shown without the set-aside share. What more haulers buy is delay, not
+backlog: in MB-3 at 2,000 kg the urgent delay is 27 h with one, 19 h with two, 15 h with four, 14 h with eight.
+So NASA's four rovers in Phase 3 are about twice what the cargo of our reading needs; the yearly cargo is itself an
+upper bound (PREREG7 13.1).
+
+**Limits to print with these numbers.** (1) Landing outcomes and faults come from the operations random stream,
+which the rules use in a different order, so the cargo lost in failed landings differs a little between rules in
+the same seed (delivered cargo in MB-1: 1,407 to 1,461 kg by rule); landings, manifests and masses are identical.
+(2) In MB-3 the last item of a landing can be a crew supply pallet of up to about 2.3 t (it takes what is left of
+the lander's load): 1 of 134 such pallets in ten seeds was above 2,000 kg. The values table says 600 to 2,000 kg:
+that row of B-124 should say "up to about 2,300 kg for the last item", or the generator should cap it. Your choice;
+it decides whether one 2,000 kg rover is enough in MB-3 (today: two, because of those pallets and the modules).
+(3) No radio, no closures, no darkness rule in E63 and E64; vehicles idle over 99 % of the time.
+**Files (mine):** `tools/moonbase/rules.py`, `tools/moonbase/run_e63.py`, `tests/test_moonbase_rules.py` (8 tests).
+**Results for LEAD to commit:** `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`, `results/E63_runs.csv`
+(720 rows), `results/E64_runs.csv` (3,600 rows). Both JSON files carry the definitions, the prior-work note, the
+code hashes and "complete": true.
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase_rules.py -q -p no:cacheprovider`;
+rebuild the tables from the rows: `python tools/moonbase/run_e63.py table --exp E63` (and `E64`); rerun from
+nothing: delete the two CSV files, then `python tools/moonbase/run_e63.py run --exp E63` (24 s of runs) and
+`--exp E64` (100 s). Peak 122 MB (the radio cells about 365 MB).
+**For FRONTEND (B-129 part 4, card data, not yet written as a site file):** E63 `cells[]` (pack, rule, each outcome
+as mean, lo, hi), `pairs`, `hypotheses.H20`; E64 `smallest_fleet_that_keeps_up_and_lifts_everything` (the table
+above) and `cells[]` with `set_aside_share`.
+**Questions for LEAD:** (a) limit 2 above: reword the values row or cap the last item? (b) Do you want the
+marketplace's ablations (no bundling, no anticipation, no night rule) on the three packs as a description, to see
+which part costs the hours against random? About one minute of compute; it is outside the registration.
+
+**Two corrections to B-128 DONE (14:14):** a Moon Base year has 10 to 13 urgent items on average (not "9 to 14"); and in the delay series of MB-3 at 2,000 kg, the 27 h with one rover is over the cargo one rover can lift (it sets aside a third), so the series to quote starts at two rovers: 19 h, 15 h with four, 14 h with eight.
+
+## B-128 FOLLOW-UP and B-129 PART 4 DONE 14:27 (the reworded row, the ablations E63b, the site file of the runs)
+**For FRONTEND (F-96): `data/site/moon_base_runs.json` is there** (30 kB, format `lunarhaul-moon-base-runs` version 1,
+written by `tools/moonbase/site_data.py write`; every number is read from the three results files, none typed).
+Keys: `packs[]` (id, phase, year, landings, cargo_kg, vehicles); `rules[]` (id, label, plain);
+`dispatch.cells[]` (pack, rule, `urgent_delay_h` / `within_24h` / `cost_per_kg_usd` each {mean, lo, hi});
+`dispatch.pairs[]` (pack, a "marketplace", b "inhouse" | "random" | "bound", diff, lo, hi in hours, ratio with its
+90 % interval, `reading` "lower" | "higher" | "no difference shown"); `dispatch.finding_against_our_marketplace`
+(one sentence); `dispatch.h20` (verdict, rule, clauses[] with plain sentences, plain);
+`fleet.how_many_haulers.rows[]` (pack, payload_kg, haulers or null, set_aside_share given exactly where haulers is
+null: that is the "never" with its share); `fleet.h21` (verdict, verdict_with_set_aside_counted, cells[], plain);
+`fleet.notes[]`; `limits[]` (three sentences to print); `descriptions_not_tests.radio_layer` and
+`.marketplace_parts` (both say they decide nothing).
+**The row (LEAD's answer a), with one number corrected.** The largest last item is 2,683 kg, not "about 2,300": over
+the 30 seeds of MB-3, 5 of 384 crew supply pallets are above 2,000 kg (the three I had seen were in two seeds). The
+row of MB-3 now reads "... The last item of a landing is a crew supply pallet that takes what is left of the lander's
+load: it can be lighter than the range or heavier, up to about 2,700 kg in the 30 seeds of E63 (5 of 384 such pallets
+above 2,000 kg), and one above 2,000 kg takes two rovers"; MB-2's says it can be lighter (none above 2,000 kg there,
+20 to 1,996 kg). PREREG7 15 says "about 2,300": please correct it to the measured figure. The generator is as it was
+run: only the note text of `data/scenarios/MB-2.json`, `MB-3.json` and `data/site/moon_base_plan.json` changed.
+**E63b, the marketplace with one part switched off (a description after the results; it decides nothing):**
+`results/E63b_marketplace_ablations.json` and `results/E63b_runs.csv` (540 rows, 15 s of runs). Urgent delay minus
+the full marketplace, paired over 30 seeds:
+| Part switched off | MB-1 | MB-2 | MB-3 | Seeds identical to the full marketplace |
+|---|---|---|---|---|
+| bundling | +0.03 h (-0.47 to +0.57) | 0.00 (-0.05 to +0.08) | -0.01 (-0.28 to +0.37) | 8, 13, 12 of 30 |
+| return loads | 0 | 0 | 0 | 30, 29, 30 |
+| night rule | -0.01 (-0.02 to 0.00) | +0.08 (0.00 to +0.23) | -0.04 (-0.12 to +0.01) | 27, 29, 26 |
+| priority weights | 0 | -0.02 (-0.09 to +0.03) | +0.16 (+0.06 to +0.27) | 30, 19, 15 |
+| consolidation | 0 | 0 | 0 | 30, 30, 30 (the packs have no bulk class) |
+| anticipation | **-0.51 (-1.19 to -0.01)** | -0.12 (-2.01 to +1.46) | -0.12 (-0.51 to +0.21) | 0, 1, 2 |
+No single part explains the hours lost to random allocation. Anticipation (a vehicle sent ahead to a pad before a
+landing) costs half an hour in MB-1, a quarter of the 1.9 h gap, and without it the marketplace also drives 5 km a
+year less; bundling, which I had suspected from the job counts, changes nothing. Without anticipation the marketplace
+is still behind random in MB-1 (+1.41 h, 0.00 to +3.14) and MB-3 (+1.41 h, +0.13 to +3.51). So the gap is in the
+auction's choice of vehicle and item itself, and that the rows cannot show: it stays unexplained.
+**Notes now inside the result files** (LEAD's answer a): `results/E63_moon_base.json` and `E64_fleet_sizing.json` have
+a `notes` list, computed from the rows (10 to 13 urgent items a year; the delay series starts at two rovers; the
+random-stream limit; idle 99 % or more), and E64 has `set_aside_share_where_never`. I rebuilt both tables from the
+same run rows and compared them with the committed files: `cells`, `pairs`, `hypotheses` and both haulers tables
+are identical; only `notes`, the new key, `made`, the code hash of the runner and the wording of `definitions`
+changed (the definitions text used to carry the tool's usage lines; it is now the paragraph it names).
+**Files (mine):** `tools/moonbase/run_e63.py` (experiment E63b, `item_masses`, notes), `tools/moonbase/site_data.py`
+(`build_runs`; `write` and `check` now cover both site files, `--only plan|runs`), `tools/moonbase/build_pack.py`
+(the note; a dead line removed), `tests/test_moonbase.py` (17), `tests/test_moonbase_rules.py` (9).
+**For LEAD to commit:** `data/site/moon_base_runs.json` (new), `data/site/moon_base_plan.json`,
+`data/scenarios/MB-2.json`, `MB-3.json`, `results/E63b_marketplace_ablations.json`, `results/E63b_runs.csv`,
+`results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase.py tests/test_moonbase_rules.py -q -p no:cacheprovider`
+(26 passed); `python tools/moonbase/site_data.py check`; `python -m lunarsim validate data/scenarios/MB-*.json`;
+`python tools/ci/budgets.py schemas`.
+
+## B-137 DONE 15:36 (a compact 12-month Sun and Earth ephemeris for the site)
+**Files (new, mine):** `tools/site_atlas/ephemeris.py` (`write`, `check`; the reference `direction_at` and
+`radius_at`); one test added to `tests/test_site_atlas.py` (15 pass).
+**For LEAD to commit:** `data/site_atlas/ephemeris_12mo.json` (180.5 kB, under the 250 kB asked),
+`data/site_atlas/ephemeris_12mo_test_vectors.json` (7 kB), `data/site_atlas/README_ephemeris.md` (the keys).
+**What the file is.** For each of the 8,505 hours from 14 Nov 2026 00:00 UTC (E67's window): the apparent unit
+vectors to the Sun and to the Earth from the Moon's centre in the mean-Earth frame, and both distances. Eight arrays
+of unsigned 16-bit integers (little-endian, base64), each with its own `offset` and `scale`: value = offset +
+scale * q. A range per component, not a fixed +-1, keeps the north-south component, which sets the elevation at
+the pole, far finer than the 16 bits would otherwise give. Also in the file: `radii_km` (Moon, Sun, Earth),
+`observer_height_m` 2.5, the arithmetic at a surface point in one line (`at_a_surface_point`), E67's rule (centre
+above the skyline; any part = elevation + radius), the kernels with SHA-256. Sources: JPL DE440 and the lunar frame
+kernels from NAIF, as E67 (tools/comms/earth_link.py); solar radius 695,700 km (IAU 2015 B3).
+**API for FRONTEND.** `direction_at(lat, lon, hour, body="sun"|"earth", height_m=0.0) -> (azimuth, elevation)`:
+P = (1737.4 + h/1000) * up; V = km * unit - P; azimuth = atan2(V.east, V.north), elevation = asin(V.up/|V|); a
+fraction of an hour reads linearly between two hours; `height_m` is above the 1,737.4 km sphere and may be left 0
+(under 0.001 deg per 5 km, Earth only). `radius_at` gives the disc's angular radius. The test-vector file has 20
+vectors at the six named places in the first month (all six places, both bodies), each with the reference values to
+6 decimals and the two values E67's series prints, four more that E67 does not print (fraction of an hour, last
+hour, 75 S, below the sphere), and `places.by_id` (lat, lon, observer height). A port passes at 0.00001 deg.
+**How close (printed by `check`, also in the README):** against SPICE asked at the surface points themselves, 720
+samples over the year: elevation within 0.00013 deg, azimuth within 0.0012 deg of arc. Against E67's first-month
+series, every hour, both bodies, six places: elevation within 0.0051 deg and azimuth within 0.050 deg, that is
+E67's own rounding (0.005 and 0.05). Against E67's up/down hours over the 12 months through the published skyline:
+23 of 102,060 place-hours differ, none where the body is more than 0.02 deg from the skyline (the published skyline
+is rounded to 0.01 deg).
+**How to test:** `python tools/site_atlas/ephemeris.py check` (no SPICE needed; 3 s);
+`.venv/Scripts/python -m pytest tests/test_site_atlas.py -q -p no:cacheprovider`. `write` needs the kernels in
+`.cache/comms/kernels` and E67's `.cache/site_atlas/when.json` (for the six places' heights); 1 s, light.
+**Questions for LEAD:** none. Note: I did not touch `data/site_atlas/README.md` (atlas.py writes it); the
+ephemeris has its own README beside it.
+
+**B-123 status (same hour):** fifteen of the sixteen reproduction checks are "equal True" at the final code
+384a2d03 / da4448fc (e50_ovl 88.7 s, b117gj1 147.4 s, b117c 44.7 s, bid_fixpoint 53.4 s, e50_m1 64.3 s, e50b 47.8 s,
+e54 111.8 s, e54_retry 11.9 s, e50_near 79.0 s, b117h 253.4 s, b117a 409.6 s, b117b 473.9 s, e46_vot 497.8 s,
+e51_m4 135.6 s with the highest peak, 700 MB, e50_m4 488.4 s in two resumed chunks; the others peak at 300 to
+530 MB). The 8x cell (e50_m8) waits for 1.5 GB; free memory was 0.57 to 1.14 GB all afternoon. Nothing is stamped.
+The full suite passes at this code: 73 files (347 + 240 + 205 + 71 by parts, the Moon Base files 26 after today's
+additions).
+
+**Small fix (15:38), LEAD 16:05:** `tools/moonbase/site_data.py` writes its sentences from the unrounded values of the results files; `data/site/moon_base_runs.json` rewritten: one line changed (Phase 3 against random now reads "+0.3 to +3.6"). `python tools/moonbase/site_data.py check` passes. To commit: those two files.
+
+## F-96 DONE and the Publications rebuild (P2, P3) 15:45
+**F-96, the Moon Base runs** (every number read from data/site/moon_base_runs.json at build time, each opening its key
+as its source; small counts are written as words and still open their source):
+- **The Moon Base** gets a section "What our runs found": "Sharing helps" (shared rovers got urgent cargo there sooner in
+  every phase) and "Our bidding rule did not" (a random free rover was as fast, or a little faster; the rovers sit idle
+  over 99 % of the year). Then "Rovers needed, with nothing left behind" as three phase tiles: 2028 one of any size;
+  2031 two of 1,500 kg or one of 2,000 kg; 2035 two of 2,000 kg or one of 4,000 kg. Its "Go deeper" holds the full
+  table by rover size ("never" where no fleet lifts everything; the share too heavy at Details depth), "NASA plans four
+  rovers in Phase 3, about twice what this cargo needs; more rovers shorten the wait, they do not move more cargo", the
+  hours urgent cargo waits (own rovers, random, our bidding rule, three phases), "no queue for a clever rule to sort",
+  "We switched off one part of our bidding rule at a time. No single part explains the hours it loses to the random pick.
+  We do not know why yet.", the limits in plain words, and at Details depth the file's finding, H20 and H21 sentences,
+  two notes, the three limits and the ablation note. No word like "wins".
+- **Findings**, card 6: "In 2028 one rover of any size is enough. By 2035 it takes two of 2,000 kg. NASA plans four.
+  Our runs leave out radio, road closures and darkness." It links The Moon Base; the "study running" text and the dashed
+  border are gone. A first version with more on the card was 374 visible words; this one is 338.
+- **Dispatch**, under the comparison: "On NASA's own plan for the Moon Base, the rule matters little. Our bidding did no
+  better than handing each job to a random free rover. Sharing the rovers is what matters."
+- **Guards** stop the build if the file stops fitting the words: sharing not ahead of owners alone in some phase, the
+  marketplace ahead of random anywhere, random faster nowhere, Phase 1 needing more than one rover, NASA's fleet no
+  longer about twice the need, the limit sentences or the delay-not-backlog note gone, a "never" without its share.
+- **First version too long**: the full table and limits on the page made The Moon Base 414 words (472 in the browser).
+  They went into the section's "Go deeper"; the page is now 274 words (329 in the browser), 2,256 px tall at 1366.
+**Publications**: P2 (29 pages) and P3 (30 pages) now link "Read the paper" first, with thumbnails and plain captions in
+site/content/paper-figures.json (P2: figures 3, 5, 6, the rules, the kinds of meeting, where the rules failed; P3:
+figures 1, 8, 12, inside a vehicle, the radio load, each owner alone and sharing; each figure looked at first). To stay
+within 350 words, "Extended report" now carries its page count in its tooltip, as it did its size, and the lead reads
+"Three papers are done. A fourth is coming." (348 words).
+**Checked**: site tests 173/173 (new tests/moon-base-runs.test.mjs: the tables against the file, the Simple-depth
+wording, the card's counts and sources, eight guards); budgets.py pages OK. Browser: The Moon Base, Findings, Dispatch
+and Publications at 1366 and 390, light and dark (Go deeper open, a P3 figure open large): no console error, no sideways
+scroll. The browser is stopped.
+**For LEAD to commit** (all mine): site/lib/pages.mjs, site/lib/papers.mjs, site/vite.config.js,
+site/moon-base/index.html, site/findings/index.html, site/dispatch/index.html, site/publications/index.html,
+site/src/moonbase/moonbase.css, site/src/dispatch/dispatch.css, site/content/paper-figures.json,
+site/tests/moon-base-runs.test.mjs (new), site/tests/papers.test.mjs, site/tests/publications.test.mjs.
+
+## F-97 DONE 15:54 (a full year of hours at a picked spot in the Site Finder)
+- **Port**: site/src/finder/ephemeris.js, a line-for-line JS of decode, _vector_km, direction_at and radius_at in
+  tools/site_atlas/ephemeris.py, plus yearStates (E67's rule: a body's centre above the skyline 2.5 m up) and
+  yearSummary (Sun and Earth shares, longest run without each, the twelve months as when/<id>.json counts them).
+  tests/ephemeris.test.mjs: the 20 vectors and the 4 extra within the file's 1e-5 deg (worst 5.0e-7 deg, azimuth,
+  elevation and radius); at the six named places, through their own published skylines, the whole year against E67:
+  23 of 51,030 place-hours differ, each within 0.009 deg of the skyline (the README's own 23); month lengths, shares
+  (within 0.1 point) and longest night and Earth blackout (within 2 h) equal E67's.
+- **The page**: a click on the south-pole map now takes the Sun's and Earth's directions at the spot itself for all
+  8,505 hours (no borrowing from the nearest named place; moveDirection is no longer used by the page). The card says
+  "Sun up 18% of the year; longest dark spell 117 days." and "Earth in view 39% of the year; longest time without it
+  17 days.", then twelve thin hour bars, one per lunar month, labelled by start day, with the usual key; at Details
+  depth one line on where the directions come from. The ephemeris (185 kB) and its 2.7 kB chunk load on the first click
+  only, beside the terrain and the weights. In the browser: the skyline 34.5 ms, the year 13.5 ms (data-skyline-ms and
+  data-year-ms on the card); no speed claim on the page.
+- **A check of the chain** (node, not a test): the network's year at the named places themselves comes within 1 to 5
+  points of the exact Sun share at Haworth, Mons Mouton, Nobile Rim 2 and the base, and is far off on the ridge tops
+  (Connecting Ridge -16, Nobile Rim 1 -28 points), which is the limit the dark box already states.
+- **Checked**: site tests 176/176; budgets.py pages OK (site-finder CSS 12.3 of 15 kB). Browser at 1366 and 390, light
+  and dark, a spot clicked: no console error, no sideways scroll; in dark the month bars got a thin outline so the dark
+  hours stay visible on the dark card. The browser is stopped.
+- **Not done**: the When step does not yet take a picked spot (LEAD's earlier note said it could, F-97 does not ask).
+**For LEAD to commit** (mine): site/src/finder/ephemeris.js (new), site/tests/ephemeris.test.mjs (new),
+site/src/finder/main.js, site/src/finder/finder.css. (tools/moonbase/run_e61.py in the tree is not mine.)
+
+## F-97b DONE 16:00 (how far off a picked spot's year can be, said on the card)
+- Directly under the two year lines, visible at Simple depth: "On a sharp ridge top this guess can be far off. At the
+  two we checked, it missed the Sun's share by more than ten points. At four other places it was within five." The
+  first sentence keeps "best guess"; the shares stay whole per cent.
+- The sentence is built in site/src/finder/ephemeris.js (YEAR_LIMIT from RIDGE_MISS = 10, OTHERS_WITHIN = 5 and
+  RIDGES = connecting_ridge, nobile_rim_1). tests/ephemeris.test.mjs now computes the network's year at the six named
+  places (the skyline the page would draw there, the ephemeris, E67's rule) against the exact year in sites.json: the
+  two ridge tops must miss by more than 10 points (16.1 and 27.7), the four others stay within 5 (0.8, 0.1, 3.3,
+  4.6), and the sentence must read as above. If the network or the data change and that stops being true, the build fails.
+- Checked: site tests 177/177; budgets.py pages OK; the card at 1366 and 390 with a spot clicked: the sentence shows, no
+  console error, no sideways scroll. The browser is stopped.
+**For LEAD to commit** (mine): site/src/finder/ephemeris.js, site/src/finder/main.js, site/src/finder/finder.css,
+site/tests/ephemeris.test.mjs. (results/E61_runs.csv and tools/moonbase/run_e61.py in the tree are not mine.)
+
+## F-98 DONE 16:08 (the When step takes a picked spot)
+- A spot picked on the south-pole map keeps its year (the network's skyline, the ephemeris, E67's rule), stored in the
+  shape of a when/<id>.json file, so the When step's months, bars and "both up" counts work on it unchanged. The spot's
+  card gains "See all 12 months"; the step's place list gains "Your spot" (header "Your spot, 89.25° S, 31.4° E: 12
+  months from 14 Nov 2026"), and the "All places" month view gains a "Your spot" row after the six named places.
+  Named places keep their exact series.
+- Under each month bar of the one-place view (named places and the spot alike): how long until the Sun and Earth are
+  next up from the start of that month, e.g. "Sun up at the start · Earth up after 5 days", or "... not up again in these
+  months"; the note under the table says what the line means. (The step had no date picker or next sunrise before; the
+  months are the step's way of picking a time, so I added the line there rather than a new control.)
+- Wherever the spot is shown (one-place or All places), a note under the table: "Your spot's skyline is a small
+  network's best guess from a coarse map. On average it is off by about a third of a degree." followed by the card's
+  ridge-top sentence (the same YEAR_LIMIT from ephemeris.js that F-97b's test guards). Hidden when no spot is shown.
+- core.js: nextUp and nextText; days() now says "1 hour", not "1 hours" (seen in the browser).
+- tests/finder-when.test.mjs (4): nextUp and nextText; at the six named places the next sunrise and Earth from the first
+  hour equal E67's at_start hours_to_change; a spot's year has the shape of a when file (its months tile the 8,505
+  hours with E67's month lengths, its counts agree); the note's two sentences and its hidden default.
+- Checked: site tests 181/181; budgets.py pages OK (site-finder JS 22.1 of 23.3 kB, CSS 12.3 of 15). One browser look,
+  1366 light and 390 dark: spot picked, "See all 12 months", then "All places": the rows, the next-up lines and the note
+  show, no console error, no sideways scroll. The browser is stopped.
+**For LEAD to commit** (mine): site/src/finder/main.js, site/src/finder/core.js, site/src/finder/finder.css,
+site/site-finder/index.html, site/tests/finder-when.test.mjs (new). (paper/p4/article/, results/E61_* and
+tools/moonbase/run_e61.py in the tree are not mine.)
+
+## B-126 DONE 16:12 | E61 pad siting: H17 stays "partly" with route distance, H18 not testable; berm heights, used-up pads, engine description
+**Files changed (all new, all BACKEND's or generated for LEAD to commit):** tools/moonbase/run_e61.py; tests/test_moonbase_e61.py (9 tests);
+results/E61_pad_siting.json (558 kB), results/E61_runs.csv (150 rows). Nothing under lunarsim/ changed: the code stamp is still
+384a2d03 / da4448fc, so the fifteen passed checks of B-123 stand.
+**How to test:** `.venv/Scripts/python -m pytest tests/test_moonbase_e61.py -q -p no:cacheprovider` (9 pass, 4 s). Rebuild:
+`python tools/moonbase/run_e61.py routes` (231 s), `pads` (15 s), `berm` (about 7 min, resumable), `engine` (9 s), `table`. Peak memory 324 MB.
+**Verdicts by the registered rules.** H17: "partly" in all three readings (6 m at every site; own height at every site; 6 m at
+sites inside the range limit), now read with route distance. H18: not testable (H17 is not supported at 0-6 degrees).
+**1. Routes (PREREG7 10.6).** Route = the expert planner's route to BASE (the planner behind the engine's driving table), five
+lighting cases; the table gives mean, shortest, longest and the straight line. Check: for the engine's ten pads my lengths equal
+route.length_m of data/driving/driving-v1.json in all 50 pad-lighting cases (largest difference 0.0 m). C+03-08: 929 m by route
+(854 m straight), under 1,000 m in every lighting. Routes are 3 to 9 % longer than the straight line near the base, up to 30 % far out.
+**2. Siting table, 296 candidates** (6 m asset at every site; counts by route distance):
+- 0-3 degrees: 152 candidates have no direct path at any site; 1 within 1,000 m (C+03-08), 1 between 1,000 and 1,500 m (C+07+09,
+  1,233 m), 6 between 1,500 and 2,000 m.
+- 0-6 degrees: 65; none nearer than 2,299 m by route (C-20-07; 2,119 m straight). Own-height reading: 106, the same nearest pad.
+  Inside-the-range-limit reading: nearest C+03-15 at 1,681 m.
+- 0-12 degrees: 9, nearest 2,670 m (C-13-17). 0-20 degrees: none (5 in the range-limit reading, from 3,910 m).
+- Pareto front (route against the largest exposure index, 6 m asset) per band is in the file: 12 points at 0-6, from C-01+00
+  (100 m, index 0.378) through C+03-08 (929 m, 0.000011) to C-20-07 (2,299 m, 0).
+**3. Pads used up (PREREG7 10.9; reported, not tested).** Landers that stay (all but the crewed ones): 6 in MB-1, 4 in MB-2, 4 in
+MB-3, 14 over the three years. Route distance of the k-th nearest pad with no direct path at any site, k = 1, 2, 4, 6, 14:
+0-3 degrees 929, 1,233, 1,638, 1,702, 2,496 m; 0-6 degrees 2,299, 2,357, 2,441, 2,496, 2,727 m. So the one pad that gives H17 its
+"partly" serves one lander that stays; the second is already beyond 1,000 m. Not modelled: a parked lander is not added to the
+fixed assets, and neighbouring posts are 100 m apart.
+**4. Berm heights (instead of H18).** OUR geometry, assumed and written in the tool before the scans: a ring wall whose inner face
+is 8 m outside the landing circle (NASA's berm-face-to-lander distance, NTRS 20260000624 p. 8), 5 m thick, added to the 5 m terrain;
+E60's own routine (331 touchdown points) is asked again at each height (0.25 m steps to 20 m, then 1 m); the registered terrain
+error lowers the wall top by 0.5 m. Height needed for no direct path at each site's own height (0-3 / 0-6 / 0-12 degrees):
+| pad, landing circle 50 m | BASE | DEPOT | POWER | CONSTR | ISRU | SCI_1 | PSR | every site |
+| PAD_A (1 km) | 12.25 / 17.0 / 28.0 | 12.0 / 17.25 / 28.0 | 11.5 / 15.25 / 23.0 | 12.0 / 16.75 / 27.0 | 6.25 / 10.75 / 21.0 | 0 / 4.75 / 14.5 | 2.75 / 6.75 / 16.75 | 12.25 / 17.25 / 28.0 |
+| PAD_B (1 km) | 0 / 0 / 13.75 | 0 / 3.75 / 13.0 | 0 / 6.0 / 15.5 | 0 / 0 / 14.0 | 5.5 / 9.75 / 19.5 | 0 / 0 / 19.0 | 7.25 / 11.5 / 22.0 | 7.25 / 11.5 / 22.0 |
+| C+03-08 | 0 / 0 / 13.5 | 0 / 0 / 16.25 | 0 / 0 / 12.5 | 0 / 0 / 13.0 | 0 / 1.75 / 12.0 | 0 / 0 / 12.75 | 0 / 4.0 / 14.75 | 0 / 4.0 / 16.25 |
+(metres; 0 = no berm needed.) Beside it: the 0.5 km pads need 8.25 m (PAD_A) and 3.75 m (PAD_B) at 0-6; with a 100 m circle both
+1 km pads need 24 m; with a landing at the pad centre (circle 0) they need 1.75 and 1.25 m at 0-6 and 2.25 and 1.75 m at 0-12.
+What it says: with the registered 50 m circle, NASA's berms (2.5 m; 6.1 m for extended arrays) do not give "no direct path" at
+0-6 degrees on either 1 km pad (PAD_A: 6 of 7 sites still have a path behind 6.1 m; PAD_B: 2 of 7); at C+03-08 a 4 m berm does;
+with a landing at the pad centre NASA's 2.5 m berm does at every site up to 0-12 degrees on both pads. The height is set by how
+far the farthest touchdown point is from the wall: on flat ground (2 x circle radius + 8 m) x tan(band) + 0.5 m = 11.85 m at 0-6
+for a 50 m circle; read the other way a 6.1 m berm serves a landing circle of 22.6 m radius at 0-6 (49.4 m at 0-3, 9.2 m at 0-12)
+and a 2.5 m berm one of 5.5 m. The flat-ground rule is in the file beside the terrain numbers and a test reproduces it with the
+scan on flat ground. All scans are monotone (a higher berm never opens a path).
+Limits to say with it: the wall acts at the 5 m station that falls on it (up to 5 m beyond its face); vertical faces; no pit
+(NASA's 0.8 m pit is read as 2.5 + 0.8 = 3.3 m, assumed, also in the file); "no direct path" is geometry, not a dose.
+**5. Engine comparison: a DESCRIPTION, not a test of H18.** MB-2, marketplace rule of E63, 30 seeds paired, the engine's five pad
+distances against the 1 km pads (the 1 km cell is E63's MB-2 marketplace cell, the same 30 rows):
+| pads | route to BASE | urgent delay minus 1 km (h) | same, seeds without a failed landing | km | energy |
+| 0.5 km | 544, 522 m | -1.19 [-2.33, -0.38] (-8.6 %) | -0.48 [-0.56, -0.42] (-3.5 %, n 22) | -18.3 (-34 %) | -4.2 kWh (-40 %) |
+| 2 km | 2,507, 2,236 m | +3.47 [2.02, 5.39] (+25 %) | +2.88 [1.82, 4.37] (+18 %, n 25) | +45.3 (+85 %) | +18.2 kWh (+176 %) |
+| 3 km | 3,511, 3,308 m | +4.60 [3.16, 6.45] (+33 %) | +4.30 [3.28, 5.73] (+30 %, n 25) | +86.3 (+161 %) | +31.4 kWh (+304 %) |
+| 5 km | 5,320, 5,411 m | +6.95 [5.23, 8.95] (+50 %) | +6.61 [5.25, 8.40] (+44 %, n 23) | +142.9 (+267 %) | +46.7 kWh (+452 %) |
+Read with section 2: the nearest pad with no direct path at 0-6 degrees is 2.3 km away by route, which is the distance of the
+"2 km" set: about +3 h of urgent delay (+18 to +25 %) and +85 % kilometres against the 1 km pads. Halving the distance to 0.5 km
+saves 3.5 to 8.6 % of the urgent delay, under the 15 % of H18's bar (said as a description; H18 is not tested).
+What I could NOT do as the task text says: run the engine on C+03-08 itself. The engine drives only to pads that have a row in the
+driving table and a key in sites.json (LEAD's data files; a new table is a long table build and would touch data). C+03-08 lies
+between the 0.5 km and 1 km sets by distance; where its delay lies is not measured. Why the two pairings differ: the landed cargo
+is the same in every pad set for all 30 seeds, but which landing fails is drawn from the run's own random stream (seeds with a
+failed landing: 8, 2, 4, 4, 6 of 30 for 0.5, 1, 2, 3, 5 km) and a failed landing loses its cargo; the second column keeps the
+seeds with none in either run.
+**API/format changes FRONTEND must know:** none yet. results/E61_pad_siting.json has candidates.rows (id, xy_m, straight_m, route_m,
+route_min_m, route_max_m, slope_deg, exposure_index_max_6m per band, state per band) and
+pareto_front_route_against_exposure_index_6m per band; the site file for these (B-129 rest) is not built yet.
+**Questions for LEAD:** (a) Do you want the engine run on C+03-08 itself? It needs a driving-table row and a pads key for it: I can
+build a separate table file under a new name with the existing table tool and pass it by path, without touching sites.json, if the
+engine's SiteMap can take the pad from the scenario; otherwise it needs a new key in sites.json (your file). Say which, or leave
+the description as it is. (b) The berm geometry (face 8 m outside the landing circle, 5 m thick) is mine; if PREREG7 should carry
+it as a dated definition, the text is in results/E61_pad_siting.json definitions.berm and definitions.dated (it records that one
+timing probe of the berm at PAD_A existed before the geometry was fixed). (c) B-127 next changes lunarsim/ and so moves the stamp:
+do I wait for the 8x cell of B-123 first (free memory was 1.3 to 1.4 GB at 16:12, the closest today), or start B-127 now and re-check
+all sixteen after it?
+Correction to B-126, section 1 (my sentence on route length was written before I measured it; these are the measured numbers):
+the route is longer than the straight line by a median 7 % for the 78 candidates within 1,000 m (0 to 19 %), 10 % for the 57
+between 1,000 and 2,000 m (4 to 17 %) and 13 % for the 161 between 2,000 and 3,000 m (7 to 42 %); lighting moves a route's
+length by a median 10 % of its mean (longest minus shortest; up to 45 %).
+
+## B-127 DONE 17:23 | tools/moonbase/closures.py (new), tools/moonbase/run_e62.py (new), tests/test_moonbase_closures.py (new, 13 tests); generated for LEAD to commit: data/moonbase/closure_places-v1.json (47 kB), results/E62_closures.json, results/E62_runs.csv (1,440 rows) | nothing under lunarsim/ changed, so the code stamps of B-123 do not move
+How to test: `.venv/Scripts/python -m pytest tests/test_moonbase_closures.py -q -p no:cacheprovider` (13 pass, 4 s; all Moon Base tests: 48 pass). Rebuild: `python tools/moonbase/run_e62.py places` (15 s), `run` (48 cells x 30 seeds, 100 s, peak 291 MB), `table`.
+The two points LEAD asked to be said: (1) the terrain rule exists only in the tool's class (ClosureSim extends the engine's Simulation through hooks it already has: sim.plume, job_plan, _reposition, _plume_start, _schedule_demand, _start_job); no scenario file on disk carries it and the stock engine does not know it. (2) It is pinned to the engine: with the radius rule and no lift-off windows the class gives the engine's own summary, all 84 values equal, on MB-1, MB-2 and MB-3 (first test). Both are in the results file under definitions (where_the_rule_lives, pinned_by), with "PREREG7 section 17 (7fd62f4)" under registered_in.
+H19 (MB-1, closing 0.75 h before and after, terrain rule at 0-6 degrees against the 1,000 m radius, 30 seeds paired): the registered rule gives NOT SUPPORTED; one clause of three holds.
+ (a) urgent delay equal within 5 %: holds. 16.33 h against 16.24 h, +0.09 h [-0.21, 0.46], ratio +0.6 %, 90 % interval [-0.9 %, +2.6 %]. On the 27 seeds with the same landings in both cells: -0.08 h [-0.30, 0.09].
+ (b) road-hours closed lower under the terrain rule: fails, as section 17 said in advance. 1,094 km h against 528 km h, +566 [551, 581]. From PAD_A all 590 places within the 3 km range limit have a direct path for a 2 m vehicle (58.2 km of road against 36.2 km within 1,000 m); from PAD_B 45.1 km against 12.2 km.
+ (c) no vehicle-step with a direct path under either rule in every seed: fails. Steps occur in 30 of 30 seeds under both rules: 7.8 per run under the terrain rule, 173.0 under the radius rule (difference -165 [-190, -141]).
+What the steps are (MB-1, per run). Radius rule: 146.0 driving on road inside the window (the engine starts the evacuation when the window opens, and work in hand drives on), 18.5 standing free at a site (sites beyond 1,000 m with a direct path), 5.6 held busy by the engine, 2.7 unable to drive in the dark. Terrain rule: 0 driving, 0.13 standing free (it became free too late to reach the shelter), 5.1 held busy with no movement record (the scenario's other-duty blocks: 30 % of a vehicle's time in 48 h blocks, during which the engine keeps it where it stood), 2.5 unable to drive in the dark, 0.03 at work. 2.2 of the 7.8 are at the pad of the window itself (5.1 of 173 under the radius rule). No rule moves a vehicle the engine holds busy; the engine's own evacuation skips it. So the task's test "no vehicle inside an exposed place during a window" holds for every move the rule commits (checked sample by sample in the tests: no vehicle on closed road in a window, every wait at a place open for that pad), not for vehicles held by a duty block, the dark or a late job.
+The description that explains (c): the terrain rule cut at 1,000 m closes the same road as the 1,000 m radius (525 against 528 km h) with the same delay (+0.00 h [-0.01, 0.02]) and has 19.5 steps against 173.0. So most of the fall in steps comes from the procedure (vehicles leave before the window opens, jobs do not drive through it), not from the terrain; what the terrain adds at this site is the sites beyond 1,000 m (standing free 10.3 -> 0.13 per run) at the price of twice the road-hours.
+Other packs, same comparison: MB-2 delay +0.88 h [0.18, 1.90] (+6.2 %, 90 % [2.1 %, 10.3 %]: not equal within 5 %), road-hours 782 against 380, steps 17.6 against 253.3; MB-3 delay -0.63 h [-2.74, 0.65], road-hours 783 against 382, steps 12.7 against 224.0.
+Sweeps: road-hours grow one for one with the closing time (x0.5, x1, x2); the delay does not move with it (MB-1 terrain 16.40, 16.33, 16.34 h). The 2,000 m radius closes about what the terrain rule closes (1,042 against 1,094 km h in MB-1) and has 382 steps. 200 m: 43 km h, 44 steps.
+Descriptions (not tests): bands 0-3 and 0-12 at the baseline closing time: 918 and 1,179 km h in MB-1 (0-6: 1,094); under 0-3 the steps counted against the registered 0-6 definition rise to 20.3. Lift-off windows (radius rule with them minus without, the engine as it is): road-hours 375 -> 528 km h, steps 115 -> 173, delay -0.16 h [-0.44, 0.01] in MB-1. Against no closures at all (E63's marketplace cell): MB-2 terrain +1.29 h [0.38, 2.46] (+9.3 %), radius +0.41 h [-0.01, 1.13]; MB-1 and MB-3 not distinguishable.
+Vehicle-hours sheltering (the engine's stand-down hours plus road waits): 33.1 against 12.1 in MB-1, 86.9 against 18.1 in MB-2, 45.2 against 15.4 in MB-3. The engine's counter holds the drives to the shelter and back and the holds of jobs, not the time standing at the shelter, so it hardly moves with the closing time; said in definitions.sheltering.
+Limits the paper must carry: the shelter of PAD_A under the terrain rule is PSR, 3,111 m away in a straight line, because every other site has a direct path; PSR lies beyond the 3 km range limit, where E60 assessed nothing, and section 17 counts "not assessed" as open. Mean lead before a window: 1.9 h (MB-1), 5.6 h (MB-2), 2.0 h (MB-3). Time along a leg is taken as even over its 100 m samples. The engine books fault recovery and night hibernation at a job's last stop; a vehicle's place in those hours is that convention. The road samples file has no PAD_A <-> PAD_B leg: a drive between the pads is placed at its two ends only. Road samples use 127 touchdown points; the sites agree with E60's 331 points in 12 of 12 comparisons (check_against_E60 in the places file). Failed landings are drawn from the run's own stream at touchdown, so two cells of one seed can lose different landers; every pair is given on all 30 seeds and on the seeds with the same landings (definitions.pairing).
+API/format FRONTEND must know: none (no engine or schema change). results/E62_closures.json keys: definitions (registered_in, where_the_rule_lives, pinned_by, window, place, radius, terrain, counters, sheltering, closing, stay, cells, pairing, h19, said_in_advance, values {closing_h, window_multipliers, stay_h, radii_m, band, vehicle_height_m, lead_factor, seeds, tost}, statistics); hypotheses.H19 {registered, a {supported, ratio, ratio_ci90, diff_h, ci95_h, terrain_h, radius_h}, b {supported, diff_km_h, ci95, terrain_km_h, radius_km_h}, c {supported, seeds_with_steps_terrain, seeds_with_steps_radius, mean_steps_terrain, mean_steps_radius, mean_steps_by_what_the_vehicle_was_doing, diff_steps, ci95_steps}, description_on_seeds_with_the_same_landings, registered_rule_gives, clauses_supported}; places (per pad: sites with a direct path per band, shelter, road km closed by each rule); cells[] (key, pack, rule, band, radius_m, limit_m, window_mult, ascents, registered, closing_h, n, then {n, mean, lo, hi} for urgent_delay_cens_h, road_km_h_closed, direct_path_steps and the other counters); pairs[] (pack, window_mult, radius_m, terrain minus radius: diff, lo, hi, ratio, 90 % bounds, and the same on seeds with the same landings); descriptions_not_tests[]. This is the shape the P4 article expects; for its figure, cells[] filtered on window_mult 1 gives road-hours, urgent delay and steps with intervals per pack and rule.
+Questions for LEAD: (1) data/moonbase/closure_places-v1.json must be committed for the three tests that read it (they skip without it, the pinning test does not need it). (2) A finding outside this task: under rule R5 as Phases 5 and 6 ran it, the evacuation starts when the window opens, so vehicles drive inside the radius during the window (146 of 173 steps here). Do P2/P3 need a limits sentence? I change nothing there. (3) The other-duty block keeps a vehicle where it stood, also on a pad during a landing (2.2 steps per run in MB-1 under either rule): a limit of the engine to state, or a follow-up task (it would change lunarsim/, so after the stamp). (4) B-123: the 8x cell ran two of its stages (rec 448 s, nav 418 s) when 2.0 GB showed at 16:57; memory then fell to 0.9 GB and it waits again, the finished stages are kept.
+Correction to B-127, question (3): steps at the pad of the window itself are 2.2 per run under the terrain rule and 5.1 under the radius rule in MB-1 (not "2.2 under either rule"); the figures in the body of the report are right.
+
+## B-129 REST DONE 17:32 (the site file of E61 and E62) | tools/moonbase/site_data.py (a third output, `--only safety`), tests/test_moonbase.py (one test added); generated for LEAD to commit: data/site/landing_safety_runs.json (86.7 kB), data/site/landing_safety_runs.README.md (keys)
+How to test: `.venv/Scripts/python tools/moonbase/site_data.py check` (all three site files are what the tool writes) and `.venv/Scripts/python -m pytest tests/test_moonbase.py tests/test_moonbase_closures.py tests/test_moonbase_e61.py -q -p no:cacheprovider` (40 pass, 11 s). Rebuild after a results file changes: `python tools/moonbase/site_data.py write --only safety`.
+What FRONTEND must read: data/site/landing_safety_runs.json, format "lunarhaul-landing-safety-runs", version 1; the keys are in the README beside it; it uses the pad and site ids of data/site/landing_safety.json. Nothing in it is typed, every sentence is formatted from the unrounded values of results/E61_pad_siting.json and results/E62_closures.json.
+ siting (E61): candidates {columns, rows}: the 296 candidate pads with straight line and route distance to the base (mean, shortest, longest over the five lighting cases), the largest exposure index among the fixed sites per band, and two flag strings (one character per band, '1' = no direct path at any fixed site); pareto_front.by_band; no_direct_path_at_any_site.by_band (counts by route distance, the five nearest); pads_used_up; page_pads.rows (route distance for the twelve pads of landing_safety.json, which has the straight line only: PAD_A 1,022 m, PAD_B 1,110 m, C+03-08 929 m); berm (per pad and landing circle the lowest wall per band, per site in the 0-6 band, the sites still reached behind NASA's 2.5, 3.3 and 6.1 m berms, the flat-ground rule, one sentence); engine_description.rows (pads at 0.5 to 5 km, a description); h17 and h18 {verdict, rule, plain}.
+ closures (E62): rules[] (terrain "Hide behind the hill", radius_1000 "Keep a kilometre away", radius_200, radius_2000) with a plain line each; rows[] per phase and rule at the baseline closing time: road_km_h_closed, urgent_delay_h, vehicle_steps {mean, lo, hi}, vehicle_steps_by_kind (driving on road, standing free, held in place by the simulation), of_them_at_the_pad_itself; pairs[] (terrain minus each radius); closing_time_sweep[]; roads (km with a direct path per pad and band, km within each radius, the shelter site); h19 {verdict, rule, clauses[], plain}; procedure_not_terrain (the 1,000 m-cut description with its sentence); liftoffs; limits[] (five sentences to print with it).
+ For the page's switch "keep a kilometre away / hide behind the hill" the three numbers are in closures.rows for MB-1: road closed 528 against 1,094 km h a year, urgent delay 16.2 against 16.3 h, vehicle-steps 173.0 against 7.8.
+B-129 as a whole: part 1 (moon_base_plan.json) and part 4 (moon_base_runs.json) were reported earlier; part 3 (E61's Pareto points) is in this file; part 2 (the exposure textures per baseline pad and for movable pads, the fixed sites' states) is what LEAD's agent wrote as data/site/landing_safety.json from E60 (states on a 60 m grid for twelve pads, three bands, three heights): I built no second texture set. If the page still needs the 8-bit index itself on the 20 m grid, say so and I add it from .cache/ejecta.
+Questions for LEAD: (1) the sentences in h17.plain, berm.plain, h19.clauses[].plain, procedure_not_terrain.plain and limits[] are mine: correct the wording as you wish and I put it into the tool. (2) The landing_safety.json README says "route distances come later (E61)": they are in siting.page_pads.rows here; I did not touch that file or its tool.
+
+## F-99 and F-100 DONE 17:51 (Landing Safety says what the runs found; Publications, paper 4 is done)
+**F-99, Landing Safety** (site/lib/pages.mjs landingRuns + lsRuns, marker <!--@lsruns:landing-->): a section "What our
+runs found" replaces "What this means" and "Why so little shade?" (whose credits now sit under one Go deeper, "What the
+map leaves out"). Simple depth, every number read from data/site/landing_safety_runs.json with its key as its source:
+- "We had three ideas about hills. Two did not hold, and one held only for the flattest spray." The three are the pad
+  that hides the base (H17, partly), the rover that watches from cover (E60's watch points: none at 0-6, read from
+  data/site/landing_safety.json words.watch_points) and closing roads by the map (H19, not supported). This is how the
+  P4 abstract counts them too; H18 (not testable) is under Go deeper at Details depth.
+- A hill rarely hides the base (one pad within 1 km by road, 0-3 only; nearest at 0-6: 2.3 km). Nor a rover watching.
+  A wall would need 17 m and 12 m (landings within 50 m); NASA's tallest is 6.1 m; on the centre under 2 m would do.
+  Closing by the map: no wait in Phase 1, twice the road; 8 against 173 times a year a rover stood in a straight throw;
+  most of that gap comes from leaving before the landing (procedure_not_terrain), not from the hills.
+- The limit: "No straight throw does not mean safe; bouncing stones and returning dust are left out."
+- Go deeper: why the landing spot decides the wall, the wall table (2 pads x 0/50/100 m), the closure table (wait,
+  road, rovers in the throw, both rules, 3 phases, intervals at Details depth), "In Phase 2 it made urgent cargo wait
+  0.9 h longer" (MB-2 reads 'higher'; LEAD's brief said "waits the same", true for Phase 1 only, so the page says
+  Phase 1), the closing time (45 min, our guess), and at Details depth H17/H18/berm/H19 plain, the five limits and
+  not_modelled. Link to paper 4.
+- 18 guards (tests/landing-runs.test.mjs checks each one fails on a changed file).
+**F-100, Publications**: "Four papers are done."; paper 4's card has Asks / Found / Could not show in LEAD's meaning,
+three figures with plain captions (fig04_map, fig13_berm, fig14_closures; I looked at each), and the article only
+("Read the paper, 29 pages"). Its title is read from paper/p4/article/article.html (ARTICLE_ONLY in papers.mjs; asking
+for p4's long PDF, abstract, keywords or citation now stops the build). The main title ends after its question mark.
+To keep 350 words: the paper 4 card has no date line, "What changed" is one sentence, and the paper 1 and 2 summaries
+are shorter (same meaning). Findings card 3 links paper 4 (one link, no other change: its text still fits).
+- Checked: site tests 185/185; budgets.py pages OK. Landing Safety 347 words, 1,966 px; Findings 340; Publications
+  350 words (exactly at the limit: any word added there needs one taken away), 2,650 px. Browser at 1366 light and
+  390 dark, both pages, Go deeper open: no console error, no sideways scroll, the three thumbnails load. The browser is
+  stopped; 5173 and 4173 answer nothing, your 4174 answers 200.
+**For LEAD to commit** (mine): site/lib/pages.mjs, site/lib/papers.mjs, site/vite.config.js,
+site/landing-safety/index.html, site/src/landing/landing.css, site/publications/index.html,
+site/content/paper-figures.json, site/tests/landing-runs.test.mjs (new), site/tests/publications.test.mjs.
+
+## B-130 DONE 18:16 (verification rows for Phase 7) | lunarsim/vv7.py (new), tests/test_vv7.py (new); generated for LEAD to commit: results/vv_phase7.json (44 rows, 37 kB)
+How to test: `.venv/Scripts/python -m lunarsim.vv7` (writes results/vv_phase7.json, 44 rows pass, 6 s) and `.venv/Scripts/python -m pytest tests/test_vv7.py -q -p no:cacheprovider` (5 tests, 12 s). Whole suite: 889 pass, run in four parts because one run does not fit ten minutes on this machine (the subset "vv or verification or moonbase or ejecta or formats or budget" 220; files 1 to 40 405; files 41 to 60 233; the last four files 31). `python tools/ci/budgets.py schemas`: 48 files, 0 problems.
+The code stamp does not move: tools/atc/run_e50.py FP_EXCLUDE has "lunarsim/vv". Fingerprint printed before the file existed and after: e50 384a2d0330957134, e54 da4448fc4fba4746, both times. Nothing else under lunarsim/ was touched.
+Rows (id, what, reference):
+ J1 (5) the ejecta map on a sphere with no relief: no cell without a direct path (0 of the map, 4 bands, 5 heights, 3 variants); reach with speeds capped at 40 and 60 m/s against the closed form on a sphere, within one 5 m station (205 against 205.46 m; 460 against 462.61 m; worst of eight cases 4.97 m), never beyond it.
+ J2 (4) a thin wall: 10 m at 200 m, 0-12 degrees, 2 m asset: 250 against 251.74 m (equation 5); worst of 30 cases 4.89 m, within one station; never beyond; a wall that fills the band lets nothing pass.
+ J3 (8) an ideal bowl in the set-up of Anderson et al. 2026 at radius 65 and 630 m: the zone threshold (0.121 and 0.100) lies inside their printed bracket 0.077 to 0.164; a zone at 0.164, none at 0.077; the containment ratio equals tan(theta)/2 + 0.9/(2r) within 0.002 at 5 and 20 degrees. The bowl is ideal (assumed), their crater profiles were not used: the row says so.
+ D1 (3) every Phase 7 engine option absent equals the stored run of the code before Phase 6 (results/vv6_g1_reference_0210c22.json, 144 summary values, 0 differ); lost_link null the same; lost_link replay_retry changes 72 values and adds 10 keys (the row that shows the comparison can fail).
+ D2 (2) the closure tool with the radius rule and no lift-offs equals the engine (MB-1, seed 1, 84 summary values, 0 differ); the terrain rule on changes 28 of 75 numbers.
+ S1-S3 (5) the scenario pack: MB-1 52 entries, MB-2 86, MB-3 68 (values, landers, cargo, vehicle parameters), 23 sources: none without a source that exists or an Assumed mark; all 23 Assumed values carry a sweep range; a copy with a source removed and an unknown source id is counted and refused by the validator.
+ T1-T2 (5) E61's table from E60's stored arrays: 2,368 state flags, the exposure index and the straight-line distance of 296 candidates, 0 differ; the four fronts (52 points) found again; within 1,000 m by road one candidate in the 0-3 band (C+03-08), none in 0-6.
+ C1-C4 (5) E62: the places file against E60 at 12 site-pad pairs (0 differ); under the terrain rule 0 vehicle-steps driving on closed road (MB-1 seed 1, 14 windows); no plan differs from its record; doubling the closing time doubles the closed kilometre-hours (ratio 2 within 1e-9); one stored run computed again (76 numbers, all but the wall-clock time).
+ M1 (2) E63 and E64: one stored run of each computed again (43 and 45 numbers), 0 differ at 1e-12.
+ N1-N3 (5) E69: the skyline march on a smooth sphere gives the dip of the horizon at 2 and 2.5 m within 2e-5 degrees; a wall on the sphere within 1e-9; the shipped network from its JSON weights (a forward pass written in vv7, not imported) gives its 20 test vectors within 1.2e-6 degrees; the five shipped files have the SHA-256 of the results file.
+What FRONTEND must know: results/vv_phase7.json has the keys and the row keys of results/vv_phase6.json (version, generated, commit, summary, rows; a test compares the two key sets). The site copies vv_phase5 and vv_phase6 by name (site/scripts/prepare-data.mjs lines 131-135, site/lib/pages.mjs CHECK_FILES): vv_phase7 needs the same two lines there. The rows of E69 have an empty "papers" list (no article names E69); J, T, C carry P4, D1 P1 to P4, S and M P3 (E63 also P1).
+Limits, said plainly: rows T, C1, C4, M and N3 compare stored files with each other or with a run now; they show the files agree and the runs repeat, not that the model is right. J3 compares an ideal bowl with values printed for real craters.
+Questions for LEAD: (1) E67 and E68 have no rows here (the task named E60 to E64 and E69; E67's checks are in tools/site_atlas/checks.py and its own results file): say if you want them added. (2) 8x cell: stage three of the 8x check is done (m8 s1 mrec_dr, 471 s, 17:58 to 18:06); three stages done, next "m8 s1 mnav_dr", waits for 1.5 GB.
+
+## B-139 DONE 18:27 (E62: the second count of vehicle-steps; one flag in E60) | tools/moonbase/closures.py, tools/moonbase/run_e62.py, tools/moonbase/site_data.py, tests/test_moonbase_closures.py (3 tests added), tests/test_moonbase.py (lines added); generated for LEAD to commit: results/E62_closures.json (597 kB), results/E62_runs.csv (1,440 rows, 11 new columns), results/E60_ejecta_shadow.json (3 lines), data/site/landing_safety_runs.json (91.1 kB) and its README, results/vv_phase7.json (rebuilt: one row now compares 87 numbers)
+How to test: `.venv/Scripts/python -m pytest tests/test_moonbase.py tests/test_moonbase_closures.py tests/test_moonbase_e61.py tests/test_vv7.py tests/test_ejecta.py -q -p no:cacheprovider` (77 pass, 20 s); `python tools/moonbase/site_data.py check`; `python tools/ci/budgets.py schemas` (0 problems). Rebuild: `python tools/moonbase/run_e62.py run` (98 s, peak 294 MB) then `... table`.
+1. THE SECOND COUNT (PREREG7 section 19, 4a68631). The movement records are not kept, so all 1,440 runs were repeated with the count added. Nothing registered moved: every one of the 80 earlier CSV columns (all but the wall-clock time) is equal row for row to the file before, and in results/E62_closures.json only `made`, the two code hashes and the new key differ (the copies before the change are in the scratchpad; the new block uses a bootstrap generator of its own so no earlier interval moves). H19: not supported, clause a only, as before.
+ Key: `direct_path_steps_sites_by_E60` at the top level of results/E62_closures.json, with: `what` (the definition), `registered_in`, `state_of_the_fixed_sites_by_E60` (per pad: the sites with and without a direct path, 2 m asset, 0-6 degrees), `cells[]` for all 48 cells (`key`, `steps {mean, lo, hi}`, `by_what_the_vehicle_was_doing` {driving, stood_in_the_dark, stood_at_work, stood_held, stood_free}, `registered_count_mean`, `added {mean, lo, hi}`, `added_at_the_shelter {mean, lo, hi}`, `added_sent_there_by_the_rule_mean`, `removed_mean`, `vehicle_h`, `seeds_with_a_step`), `pairs[]` (the 27 registered pairs terrain minus radius, and per pack four descriptions marked `description: true`; each with `direct_path_steps_sites_by_E60` and `direct_path_vehicle_h_sites_by_E60` as {a_mean, b_mean, diff, lo, hi, ...} and `on_seeds_with_the_same_landings`), `MB-1_terrain_against_radius_1000m` {terrain, radius, diff, ci95, registered_count {terrain, radius}, terrain_added, terrain_added_at_the_shelter, terrain_added_sent_there_by_the_rule, radius_added, times_fewer, times_fewer_registered_count}, `plain` (one sentence).
+ Result, closing 0.75 h, terrain 0-6 against radius 1,000 m, 30 seeds: MB-1 17.4 against 173.0 steps a run (difference -155.5, 95 % interval -179.0 to -132.2; registered count 7.8 against 173.0), so 9.9 times fewer, not 22. MB-2 40.5 against 253.3 (-212.8 [-241.4, -186.3]; registered 17.6). MB-3 26.1 against 224.0 (-197.9 [-228.7, -167.3]; registered 12.7). Steps in 30 of 30 seeds under both rules, as before.
+ How many of the added steps are vehicles standing at the shelter: MB-1 9.5 of 9.7 a run (9.1 of them sent there by the rule before that window, from its evacuation record; the other 0.5 stood there already); MB-2 21.1 of 22.9 (18.0 sent); MB-3 13.0 of 13.4 (12.0 sent). The rest of the added steps are vehicles at PSR during a window of PAD_B (PSR has a direct path from PAD_B too, 4,282 m away, and is not PAD_B's shelter, which is BASE).
+ The split under the terrain rule in MB-1 becomes: 0 driving, 9.2 standing free (0.13 before), 5.5 held, 2.7 in the dark, 0.03 at work. The radius rule at 1,000 m gains nothing (no vehicle is at PSR in a window: 173.0 both ways); the 2,000 m radius rule, whose own shelter is also PSR, gains 7.3 (389.8 against 382.5).
+ Rule used for a site: E60's critical height at that site for the 0 to 6 degree band at most 2 m, or unknown (the same reading the places file uses); for PSR it is 0.0 in every band, so the asset height does not matter. At the 12 site-pad pairs within the range limit E60 and the places file agree, so only PSR changes. No step is removed (`removed_mean` 0 in every cell).
+2. KEYS ALREADY IN THE FILE (for the writer; MB-1, x1, terrain minus radius 1,000 m is the element of `pairs[]` with pack "MB-1", window_mult 1.0, radius_m 1000): sheltering vehicle-hours `pairs[].sheltering_vehicle_h` {a_mean 33.13, b_mean 12.12, diff +21.01, lo 18.01, hi 24.11}; kilometres driven `pairs[].km_total` {170.41, 106.06, diff +64.35 [55.03, 74.42], ratio 0.61}; deliveries `pairs[].delivered_kg` (diff +1.99 kg [-4.33, 9.06]); steps at the pad of the window itself `cells[].direct_path_steps_at_the_pad_itself.mean`: 2.20 (cell "MB-1;rule=terrain;band=0-6;T=x1") and 5.07 ("MB-1;rule=radius;R=1000;T=x1"); the 0-3 and 0-12 degree cells "MB-1;rule=terrain;band=0-3;T=x1" (917.8 km h, 20.3 steps) and "MB-1;rule=terrain;band=0-12;T=x1" (1,179.0 km h, 7.73 steps), their pairs in `descriptions_not_tests[]` ("terrain rule at 0-3 degrees minus terrain rule at 0-6"); the radius cell without lift-offs "MB-1;rule=radius;R=1000;T=x1;no_liftoffs" (375.0 km h, 114.73 steps); `definitions.values.lead_factor` 1.25 (assumed).
+3. E60, ONE FLAG. results/E60_ejecta_shadow.json, three lines, no rerun, 700,108 -> 700,297 bytes; a comparison of the parsed file before and after shows no other difference:
+ `checks.wall.what`: "... against equation (5) of the paper (equation (6) for asset 0 m)" -> "... against equation (4) of the article (with h = 0 for an asset of 0 m)" (the article numbers the edge formula 4 and has no separate equation for h = 0).
+ `checks.wall.map.note`: now "... the map's edge is never beyond the closed form; it is at most one cell short of it in 6 of the 9 rows whose shadow ends inside the test map and 1.01 to 1.46 cells short in 3 (0-12 degrees at 6 m; 0-20 degrees at 2 m; 0-20 degrees at 4 m), each a shadow shorter than two cells, which does not show on the map" (written from the rows).
+ `checks.wall.map.pass`: true -> false.
+ Not changed: the row key `equation_5_m` (57 times; paper/p4/article/build_article.py and figures.py read it). The site files do not quote this check (data/site/landing_safety.json and landing_safety_runs.json: no change from it).
+4. THE SITE FILE. data/site/landing_safety_runs.json gains `closures.vehicle_steps_sites_by_e60` {what, rows[] per phase and rule (vehicle_steps {mean, lo, hi}, registered_count, added, added_standing_at_the_shelter, added_sent_there_by_the_rule), plain}: "Counting the vehicles parked at the shelter as well, the terrain rule has 17.4 vehicle-steps a year in Phase 1 against 173.0 under the 1,000 m radius rule (95 % interval of the difference -179.0 to -132.2), about 10 times fewer; the registered count, which leaves them out, gives 7.8 against 173.0. Of the 9.7 steps added, 9.5 are vehicles standing at the rule's own shelter." FRONTEND: wherever Landing Safety prints "8 against 173", print this sentence or the row beside it. I also corrected `closures.limits[2]`, which said the map "assessed nothing" at the shelter: it now says the rule counts PSR as open because places beyond the limit are not assessed, that the landing map evaluated the site and gives it a direct path, and that the second count includes the vehicles parked there. `closures.rows`, `pairs` and `h19` are unchanged.
+Questions for LEAD: (1) tools/atc/run_e60.py (your agent's file, which I did not touch) would write the old flag, note and "equation (5)" again on a rerun of the checks stage: lines 420 and 434-437. The change is: the text; the note built from the rows; `"pass": bool(all(r.get("within_one_cell", True) for r in maprows))`. Say if I should make it. (2) The verification row vv7 D2 and C2 are unaffected; results/vv_phase7.json was rebuilt only because C4's basis counts the numbers compared (87 now). (3) 8x cell: three stages done, the fourth waits for 1.5 GB (1.19 now).
+
+## B-139 FOLLOW-UP DONE 18:30 (E60's tool writes the corrected wall check) | tools/atc/run_e60.py (text and one flag rule; no model code, no rerun, results untouched)
+`wall_map_verdict(rows)` builds the note and the flag of `checks.wall.map` from the rows (pass = never beyond the closed form and at most one cell short in every row whose shadow ends inside the test map; the old rule let a row more than one cell short pass if its shadow was shorter than two cells); `WALL_EQUATION` holds "equation (4) of the article (with h = 0 for an asset of 0 m)"; `wall_as_written_now` applies both when the table is built from the cached checks (.cache/ejecta/checks.json was made before the change and is not touched), so `run_e60.py table` and a rerun of the checks stage both give the text now in the file.
+How to test: the tool's verdict on the stored rows equals the stored note and flag, and the block of the file before B-139 passed through `wall_as_written_now` equals the block now in the file (both checked, True); `.venv/Scripts/python -m pytest tests/test_ejecta.py -q -p no:cacheprovider` 29 pass. The model stamp is unchanged (code.stamp equals run_e60.code_stamp()), so tools/atc/e60_site_data.py still accepts the file.
+Said as asked: `code.tool` in results/E60_ejecta_shadow.json is e27652e0a5bb, "sha256 prefix of tools/atc/run_e60.py when this table was written"; the tool on disk is now 08a4481df61d. The file was not rewritten, so the recorded hash is still true to its wording; the next `table` run records the new one.
+
+## F-101, F-102 and F-103 DONE 18:40 (one build)
+**F-101, the driving page counted 364 words in CI**: a timing race in the length test, not text only the runner shows.
+The test counted each page 1.5 s after load. The driving page's 3D section (its story line, five chips, the door or the
+no-WebGL line, the route line) is written only after 2.9 MB of ground loads in a worker: done within 1.5 s on the CI
+runner, not on this busy machine. So visitors did see those words.
+- The test now waits until a page's word count is the same three times 0.5 s apart (up to 8 s more); its timeout is
+  480 s; the limit is still 350. On a page over the limit, the assert message now prints the text counted, so a CI log
+  shows which words.
+- lab3d.js: the 3D story line, the door subtitle and the no-WebGL line are shorter.
+- Settled at 1366 (counted every second for 10-16 s): 299 words with WebGL (the door), 283 with WebGL taken away
+  before load (the fallback line, as a runner with no GPU), 299 with ?tier=0. Settled within 2 s in all three.
+- One thing I could not explain from here: CI's old 364 is about 30 words more than the old text gives by my count.
+  If CI fails again, the new message will show the text.
+**F-102, Phase 7 checks**: results/vv_phase7.json is staged (prepare-data), read with its own seven groups (COMPONENTS_7
+in src/verify/phase5.js: J landing spray map, D every Phase 7 option off, S Moon Base sources, T pad siting table,
+C road closures on landing day, M later Moon Base runs, N skyline network; its D, S, T, C and M mean other things than
+in Phases 5 and 6, so each file keeps its own list), listed in "All checks" and the CSV, offered as a download
+("Moon Base"), and counted in the "did not pass" line: now 10 of 308 (was of 264). All 44 Phase 7 rows pass.
+**F-103, Landing Safety**: Simple depth leads with the honest count from closures.vehicle_steps_sites_by_e60: "Both left
+rovers in a straight throw: 17 times a year against 173." "Most of that gap comes from leaving before the landing" is
+kept (its guard now measures the gap with the honest count; still true in all three phases). Under Go deeper: "The
+count we registered gave 8 against 173. It left out rovers the map rule parks just past the map's edge, where a
+straight throw does reach." The closures table's third row is the honest count; at Details depth the file's own
+sentence is added. Five new guards (the second count missing, adding nothing, the added rovers not at the shelter, its
+registered_count not matching closures.rows, the map rule leaving more rovers). The Findings card and the paper 4 card
+give no such count, and the paper 4 article already has both.
+- Checked: one build; site tests 188/188; budgets.py pages OK. Driving 299 words, 2,789 px; Landing Safety 347 words,
+  1,966 px; Our Approach 175 words. Browser at 1366 and 390 on Rover Driving, Landing Safety and the checks list
+  (opened): no console error, no sideways scroll. Everything is closed: browser stopped, the preview server stopped,
+  5173 and 4173 answer nothing, your 4174 answers 200.
+**For LEAD to commit** (mine): site/tests/site-length.test.mjs, site/src/rover/lab3d.js, site/lib/pages.mjs,
+site/tests/landing-runs.test.mjs, site/src/verify/phase5.js, site/scripts/prepare-data.mjs, site/src/approach/main.js,
+site/approach/index.html, site/tests/phase7-checks.test.mjs (new).
+
+## B-138 DONE 18:52 (as patch files; nothing under paper/ is changed in this checkout)
+**Files (new, outside paper/):** `.team/patches/b138_p1.patch`, `.team/patches/b138_p2.patch`, `.team/patches/b138_p3.patch`, and one more that P2 needs, `.team/patches/b138_p2_article.patch`. All are `git diff` format against HEAD 6e5722d (the three report folders are the same at d94e3f8). Made on a scratch copy outside the repository (HEAD's text from `git show`, LF line ends); `git apply --check` passes for all four on this checkout (check only, nothing applied). P4 is not touched. The patches hold source files only; `paper.html`, `values.json` and the PDFs come from your builds.
+**How to apply and test (LEAD):** `git apply .team/patches/b138_p2.patch` then `git apply .team/patches/b138_p2_article.patch` (in that order: the article patch cites entry 111, which the first adds), `git apply .team/patches/b138_p3.patch`, `git apply .team/patches/b138_p1.patch`; then `python paper/p2/build_p2.py --no-pdf`, `python paper/p3/build_p3.py --no-pdf`, `python paper/p1/build_p1.py --no-pdf` and each `build_article.py --no-pdf --no-figures`, one at a time. In the scratch copy all six built: P2 267 values, 0 pending; P3 213 values, 0 pending, abstract 298 words, conclusion 249; P1 324 values, abstract 300, conclusion 250; the three articles "all checks passed". The articles of P1 and P3 come out byte-identical to the ones in the repository; P2's article differs only in the sentence below. No existing value changes in any report (the sentence-level diff of each built report shows only the lines listed here).
+
+**P2 (b138_p2.patch: phase6.py, part2_related.html, part5_back.html, PLACEHOLDERS.md, NOTES.md).**
+- New loader `lle()` in `paper/p2/phase6.py` reads `results/E54_lost_link_engine.json` with the article's checks and four more. Values and keys: `arms.unplanned.window.delay_mean_h.diff` +0.22 h [-0.03, 0.68]; `arms.replay_retry.window.delay_mean_h` 17.7 h to 21.2 h, `diff` +3.47 h [2.16, 4.96], 20 % of the plain mean; `arms.replay_retry.window.returns` 61.6 a seed [58.3, 65.3]; `arms.unplanned.where.total` four over 213 days (`window_h[1]/24`); `arms.replay_retry.where.top[0]` CONSTR>ISRU 89 %; `parameters.t_hold_s` 10 min. Checks: `plain_arm_equals_e50_cache_all_seeds`; seeds and hold time equal E54's; `return_speed_factor == 0.5`; unplanned returns 0 in the month in every seed; unplanned interval includes 0; replay_retry interval above 0; its share between 15 and 25 % ("about a fifth"); fewer returns than the replay (87.3); top job starts with CONSTR>ISRU and is over half; the file's own note holds "only from a road wait at a site out of the mast's view" and "upper bound".
+- 5.12: "Nor has the rest of the ladder." and "No logistics run of this paper contains the ladder (Section 7)." are gone; in their place the control run: what the engine pays, the two readings, +0.22 h with an interval that includes zero, why the count is near zero in this engine (delays are placed only as waits at the start of a leg), +3.47 h under the second reading with 89 % of the cut jobs on the route to the oxygen plant, why that is an upper bound, and "Entry into an unconfirmed segment at caution speed is in neither run (Section 7)."
+- 6.1: "No logistics run contains the lost-link ladder ... The delay cost of the ladder and of caution-speed entry is therefore unknown and probably large." becomes: the replay holds 87 returns without charging for them; the control run made the model pay; +0.22 h (interval includes zero, in an engine that can hardly produce such a loss) against +3.47 h, 20 % of the delay and an upper bound; the cost of the return lies between nothing measurable and about a fifth of the delay, and the cost of caution-speed entry is still unknown.
+- 6.5 (future work): "the lost-link ladder and caution-speed entry inside the logistics model, whose delay cost is unknown" becomes caution-speed entry, and the return in a model that places breakdowns on the route.
+- 7 (the paragraph "The cost of the rules is measured under favourable conditions"): "No logistics run contains the lost-link ladder of Section 3.11 ..." becomes "The runs of E43 and E50 do not contain ..." plus the control run's two numbers (placeholders P2-LLE-UN-DELAY, -CI, P2-LLE-RR-DELAY, -CI), "the near-zero count of such returns is partly a property of the engine", and "Entry into an unconfirmed segment at caution speed is in no run."
+- Section 8 table: the row "Entry into an unconfirmed segment at caution speed, and the rest of the lost-link ladder" keeps only the caution-speed entry; a new row "Turning back after a loss of the link costs delay / Tested in a control run added after the results" with both numbers.
+- 7.1 (item 2): "None of it is in this version, and no result of it is printed here." becomes: the road rules were not re-run on those scenarios, no result of E63 or E64 is printed, and one result of E62 is, the limit of rule R5 as the logistics model runs it: 96 of 115 occasions a year over 30 seeds. Keys: `results/E62_closures.json` cell "MB-1;rule=radius;R=1000;T=x1;no_liftoffs", `direct_path_steps_driving.mean`, `direct_path_steps.mean`, `n` (placeholders P2-R5-DRIVING, P2-R5-STEPS, P2-R5-SEEDS; the article prints the same three numbers). Checks: one cell of each kind; driving more than half; cell "MB-1;rule=terrain;band=0-6;T=x1" has 0 driving; `definitions.values.band == "0-6"` and `vehicle_height_m == 2.0`.
+- References (item 3): entry [111] in `paper/p2/NOTES.md` with the article's wording, cited in 2 (the lunar-policy paragraph, "[2, 111]", where the article cites the same notes).
+**P2 article (b138_p2_article.patch; your call, but its printed text is false once the report patch is in).** `part4_results.html`: "A control run, added after the other results were known and not in the extended report, makes the engine pay" loses "and not in the extended report". `mbnotes2` becomes 111 in four citations and the key goes (`EXTRA_REFS = {}`); the article's reference list comes out byte-identical. The builder's docstring and the article's NOTES.md say the same.
+
+**P3 (b138_p3.patch: build_p3.py, part4_results.html, part5_back.html, PLACEHOLDERS.md).**
+- New function `values_mb` in `paper/p3/build_p3.py`: the article's computations and checks for its section 4.8, on `results/E63_moon_base.json`, `E63_runs.csv`, `E64_fleet_sizing.json`, `E63b_marketplace_ablations.json`, plus: both files complete, six rules in E63, every cell 30 seeds (E64 calls them `runs`), the packs' years and cargo a year from `data/scenarios/MB-*.json` (`mb.year`, `mb.values.cargo_kg_per_year.value`), and an exact-table check for the sentence on the smallest fleets. Keys documented in PLACEHOLDERS.md (new table at the end).
+- New section "5.15 On NASA's numbers" after 5.14 (so no section number moves), five paragraphs: the scenarios and what was registered; marketplace less random allocation +1.9 h [0.4, 3.8], -0.4 h [-1.8, 1.2], +1.5 h [0.3, 3.6] (`pairs.{pack}.marketplace_minus_random`), idle more than 99 %, 21 to 37 jobs for two to six vehicles, slower in 17 of 30 seeds, largest excess 20 h against 2.3 h, 2.2 jobs fewer, E63b as a description (six parts, 27 % of the gap, 0.03 h); H20 partly supported (-4.96 h [-6.90, -3.27], -22.2 h [-49.3, -3.8], delivered-only 20.4 h and 15.3 h, 23 % below, 90 % interval 14 to 32 %); H21 supported (+0.24 kg a day [-0.17, 0.67]; 1,500 kg: 33 % never lifted, 34.5 kg a day [27.2, 41.9]); the smallest fleets in words (the article's table: no new numbered table, because Tables 16 to 18 come later in the report); 5 of 384 pallets, 2,683 kg; 19, 15 and 14 h with two, four and eight haulers; the three limits. Every number equals the article's.
+- 5 (opening paragraph): "... and Section 5.15 gives the re-run on scenarios built from NASA's numbers (E63 and E64)."
+- 6.1 (the market): added "Nor does joining pay because of how the marketplace chooses a vehicle. On scenarios built from NASA's numbers (Section 5.15) the fleets are idle almost all year, random allocation was as fast as the marketplace or faster, and what paid was pooling the vehicles, not the rule that assigns them; why the marketplace was slower in a few seeds is unexplained." The conclusion is at 249 of 250 words, so the sentence is not there.
+- 7.1: "It is not in this version, and no result of it is printed here." becomes "Section 5.15 reports it. Its runs have perfect information, with no radio, no landing closures and no darkness rule, and its cargo is an upper bound; the layers of this paper were not re-run on those scenarios."
+- Table 18: one new tested row (the article's claims row, "Section 5.15"). Data availability: one sentence naming PREREG7 [127], the four results files and the three scenario files.
+- Fixed text taken from the article without a file behind it: "Nine choices that NASA's documents leave open", "a bound of twelve haulers without faults", the fleets "two terrain vehicles, then six vehicles, then four logistics rovers".
+
+**P1 (b138_p1.patch: build_p1.py, part4_results.html, part5_back.html, PLACEHOLDERS.md).**
+- 7.1: "It is not in this version, and no result of it is printed here." becomes the article's Limitations paragraph: reported in the companion paper [44]; full-information rules only, no radio; over 30 seeds the marketplace below in-house fleets in every phase and not faster than random allocation, +1.9 h (95 % interval +0.4 to +3.8 h), -0.4 h (-1.8 to +1.2 h), +1.5 h (+0.3 to +3.6 h); idle more than 99 % against 7 % at this paper's middle load; pooling is what counts. New function `values_mb` in `paper/p1/build_p1.py` with the article's checks (file complete; `marketplace_minus_inhouse.hi < 0` and `marketplace_minus_random.hi > 0` on every pack; one seed count; utilisation under 1 %; the main load of `results/E40_runs.csv` over ten times busier). Placeholders P1-MB-SEEDS, P1-MB1-MR to P1-MB3-MR, P1-MB-UTIL-MAIN.
+- 5.8: after the H13 sentence, "These loads are for version 0.2 of the protocol; the companion paper [44] quotes version 0.1, whose shorter heartbeat gives 7.86 kbit/s for the 20 rovers at one report a second." (P1-E53-V01-1HZ, `results/E53_bitrate.json` `h13.at_1hz_kbps_p95`, the v0.1 block; the check that version 0.2 is above it was already there; P3's report prints 7.86 kbit/s).
+**API/format changes FRONTEND must know:** none.
+**Questions for LEAD:** (1) P3's article builder still says in two comments and in its NOTES.md section 3 that the Moon Base results are "used by the article only"; no printed text depends on it, so I left it; say if you want a patch. (2) The PDFs are yours to rebuild after the builds. (3) The 8x cell: free memory is 1.0 GB, still under 1.5 GB.
+
+## B-133 FOLLOW-UP DONE 18:55 (`atlas.py layers` no longer writes the three cut-1 map pictures into data/site_atlas)
+**Why now:** the condition you set is met: `site/scripts/prepare-data.mjs` leaves the three files out of the site and the page reads `layers.json` `light.files` (site/src/finder/main.js `source()` looks there first; it asks for flat_N, sun, earth, hillshade and has_data, all in the light pictures; the block-mean slope channel is drawn by no page).
+**Files changed:** `tools/site_atlas/atlas.py` (`CUT1`, `CUT1_DIR` = `.cache/site_atlas/cut1`, `cut1_path()`; `step_layers` writes `flat_5_8_10.png`, `flat15_sun_earth.png`, `slope_relief.png` there; `light_pack` reads them from there, or from data/site_atlas in a checkout that still has them, and stops with a plain message if neither has them; `layers.json` `files` and `bytes` list `height_u16.png` only, and a new key `not_shipped` holds the three with their channels, sizes and hashes; README text), `tests/test_site_atlas.py` (the same-pixels test reads through `cut1_path`; one new test: the layers file lists only what the folder ships, and each shipped picture has the stated size and hash). Generated by `layers` then `pack` (14 s, peak 400 MB): `data/site_atlas/layers.json` and `data/site_atlas/README.md`; every other file of the folder came out byte-identical, and the three pictures written to the cache equal the tracked ones byte for byte.
+**How to test:** `.venv/Scripts/python -m pytest tests/test_site_atlas.py -q -p no:cacheprovider` (16 pass).
+**For LEAD (git):** `data/site_atlas/flat_5_8_10.png`, `flat15_sun_earth.png` and `slope_relief.png` (3.4 MB together) are still tracked and nothing writes or needs them now; they are yours to `git rm` with the commit of the two generated files. I did not delete them. B-136's folders (`global/`, `global/north/`) keep their own and are untouched.
+**API/format changes FRONTEND must know:** none that needs a change: `layers.json` `light.files` and `height_u16.png` are as before; `files` no longer names the three cut-1 pictures, which the site test at `site/tests/site-finder.test.mjs:75` only used to assert that they are absent from the built site (it still passes, on an empty list). The `CUT1` filter in `prepare-data.mjs` has nothing left to filter once the three files are removed.
+
+## FRONTEND, 2026-12-05 20:46: F-104 done (one rebuild for the changed PDFs). Not committed.
+
+- One build, then `node --test "tests/*.test.mjs"`: **188/188 pass**. `budgets.py pages --dist site/dist`: pages OK (site 138.9 MB).
+- **P4 article**: the card reads "Read the paper, 29 pages" from the file; `dist/papers/terrain_and_landing_ejecta_article.pdf` is byte-identical to `paper/p4/article/`. The card shows 3 of the article's 14 figures (fig04_map, fig13_berm, fig14_closures), and the thumbnail test passed against the current PNGs. There is still no extended-report button and no citation, so the card keeps showing the article only (F-100), and nothing was changed there.
+- **P1 to P3 extended reports**: the page counts come from the files (`pdfPages()` in `site/lib/papers.mjs` reads the PDF's /Pages /Count; there is no constant). The built page shows 61, 70 and 83 pages. All three PDFs in `dist/papers` are byte-identical to `paper/`.
+- **Atlas CUT1 filter removed** from `site/scripts/prepare-data.mjs`; the folder is now copied whole, still without `.md` files. The old guard at `site-finder.test.mjs:75` no longer checked anything: it looped over `layers.files`, which now holds `height_u16.png` only. It now checks three things:
+  - `layers.not_shipped.files` names exactly the three cut-1 pictures;
+  - none of the three is in `data/site_atlas/` or in `dist/site_atlas/`;
+  - every PNG in `dist/site_atlas/` is listed in `layers.files` or `layers.light.files`.
+  The built folder holds `height_u16.png` and the three light pictures.
+- Files for LEAD: `site/scripts/prepare-data.mjs`, `site/tests/site-finder.test.mjs`.
+- No browser was used and no server was started; 5173 and 4173 answer 000, and 4174 answers 200.
+
+## FRONTEND, 2026-12-05 21:43: F-105 done (Publications links the P4 extended report). Not committed.
+
+- **Tests:** `node --test "tests/*.test.mjs"`: **189/189 pass**. `budgets.py pages --dist site/dist`: pages OK (site 143.3 MB).
+- **Two builds, not one.** After the first, Publications came to 358 words at Simple depth, over the 350 limit. That failed the site-length and site-pages tests (187/189). The fix is below; the second build passed.
+- **P4 card:** it now matches P1 to P3: "Read the paper, 29 pages", then "Extended report" (the button's title reads "PDF, 78 pages, 4.6 MB"), then Cite with a BibTeX popover, then the date.
+  - Page counts are read from the files.
+  - `dist/papers/terrain_and_landing_ejecta_p4.pdf` and the article PDF are byte-identical to `paper/p4/`.
+  - The BibTeX entry takes "Preprint, December 2026" from the long text's byline.
+  - The card's title is the long text's `<h1>`, which is the same as the article's.
+- **papers.mjs:**
+  - `ARTICLE_ONLY` is now `[]`. The paper-4 throws for pdf, bibtex, abstract, keywords and proved are gone.
+  - `PAPER_IDS` gains p4, so the report is staged (11 paper PDFs).
+  - No sentence anywhere said the P4 report was "in preparation"; the only P4 special case was the article-only button line, now replaced.
+- **"Follow the data":**
+  - The "How to read these papers" expander said "The three tables are below". It now says four.
+  - `site/content/paper.md` gains "Paper 4 in detail": title, date, abstract, keywords, a link to Landing Safety, and P4's own "Proved, tested, assumed" table, all read from `paper/p4/paper.html`.
+  - A new test ties the number word to the number of papers whose table the expander shows.
+- **The word fix (please confirm or overrule):** the date line ("version of 6 December 2026") of all four cards now shows at Details depth only, where F-100 had already put P4's. That is 20 words saved; the page is at 338.
+  - The four cards stay alike, and the date is still in the HTML and in each PDF.
+  - The alternative was cutting a sentence from P4's Found box, which I did not want to choose alone.
+  - The old "What changed" note (LuCCI) is 16 words and could go instead, if you prefer.
+- **Not extended to P4:** the test "every number on a card is in the abstract" stays on P1 to P3. P4's card says "12 to 17 m", rounded from the data file, which a test checks. Its abstract gives 11.50 m to 17.25 m.
+- **Tests updated:**
+  - `publications.test.mjs`: the P4 test is rewritten for the report; the card loop covers P4; staging expects at least 5 PDFs; the new test for the number of tables.
+  - `papers-proved.test.mjs` and `f71.test.mjs` include P4.
+- **Files for LEAD:** `site/lib/papers.mjs`, `site/publications/index.html`, `site/content/paper.md`, `site/tests/publications.test.mjs`, `site/tests/papers-proved.test.mjs`, `site/tests/f71.test.mjs`.
+- No browser was used and no server was started; 5173 and 4173 answer 000, and 4174 answers 200.
+
+## B-139 DONE 22:25 (verification row J2 states its basis; the three cases it left out have a row of their own, which does not pass: 44 of 45)
+**Files changed:** `lunarsim/vv7.py`, `tests/test_vv7.py`; regenerated `results/vv_phase7.json` (`python -m lunarsim.vv7`, 6 s, light). Nothing in E60 or E62, no engine file, nothing the B-123 stamp covers (`lunarsim/vv*` is outside it).
+**How to test:** `.venv/Scripts/python -m pytest tests/test_vv7.py -q -p no:cacheprovider` (6 pass, one of them new). I ran this file only, not the whole suite.
+**What the file says now:** summary rows 45, passed 44, failed 1.
+1. **J2 "wall, worst case"** (same label, same numbers: 4.89 m against 5 m, passes). Name: "Three walls (10 m at 200 m, 30 m at 500 m, 5 m at 300 m), assets of 0, 2 and 4 m, the 30 cases whose region with no direct path ends within 2,000 m of the launch point: the largest gap to the closed form". Basis: 30 of the 33 cases in which the wall does not fill the band (it fills it in 3 more), and this sentence on the limit: "The 2,000 m limit has no reason fixed before the comparison: it was written into this file after E60's own wall check had shown the longer cases, one of them above the tolerance". That is the plain truth: I set the limit in B-130 with E60's result already on disk; my code comment gave E60's curvature explanation, which is an explanation after the fact.
+2. **New row J2 "wall, the cases beyond 2,000 m"**: FAILS, 5.49 m against the same 5 m. The three cases are the 10 m wall at 200 m in the 0 to 3 degree band: asset 0 m 3.20 m (closed form 4353.20 m, last station 4350 m), asset 2 m 4.70 m (4314.70, 4310), asset 4 m 5.49 m (4275.49, 4270). Two of the three are inside one station; one is 0.49 m over. All three are far inside the 20 m cell of the map (PREREG7 section 3 words the wall check as "within one grid cell"; the rows use the stricter 5 m station, and I did not change that). The basis says that E60's file puts the excess down to the curvature the plane form leaves out and that this row does not test that explanation.
+3. **J2 "wall, never beyond"** now covers all 33 cases, the three long ones among them: still 0, passes. So the long cases fall short of the closed form, never beyond it, and each region is one stretch from the wall.
+4. Two small corrections in the same rows, text only: "against equation (5)" in J2 "wall 10 m at 200 m" now reads "the closed form for a wall (equation (4) of the P4 article)", as E60's file does; and the tolerance source of J1 "plane, the map" and J2 "wall 10 m at 200 m" cited PREREG7 section 2 for words that stand in section 3 (Outcomes).
+Every other row is identical in every field but its run time (compared row by row against the stored file).
+**Finding S3 (road samples), your reading is right in substance, with two corrections:** the engine's samples file has 592 samples on the route network between the sites and the two pads: 583 on the roads and 9 at the ends of the legs (the seven sites and the two pad points). E62's 583 is the road samples of the whole network, without the nine and without a range limit (`places.road_samples`; `places.places` is 592). E60's 590 and 548 are the samples within the 3,000 m range limit of PAD_A and of PAD_B, counted out of all 592, so they include eight of the nine end points, not nine: PSR is beyond 3,000 m of both pads. Without the end points E60's counts are 582 and 540. One clause for the paper: "E60 counts the samples within 3,000 m of each pad, the eight site and pad points there included (590 and 548 of 592); E62 counts the 583 samples on the roads, whatever the distance."
+**Consequences outside my files (not touched):**
+- `paper/p4/report_p4.py:710` has `check(n_pass == len(mine) ... and VV["summary"]["failed"] == 0, "every verification row of this paper passes")`: the P4 report build stops on the new file until that check and the sentence around `{{P4-VV-N-PASSED}}` are changed to 44 of 45 with the failing row named. The report already says the same thing from E60's side (`P4-WALL-N-STATION`, and its check that `rays_pass_one_station` is False), so the two now agree.
+- The stored P4 Table of verification rows prints "wall, worst case ... every band the wall does not fill" and "against equation (5)": both change with the next build.
+- FRONTEND: the checks page reads the file and counts rows that did not pass; `site/tests/phase7-checks.test.mjs` compares counts with the file and has no fixed 44, so I expect it to pass, but I did not build the site. Any sentence on the site that says every Phase 7 check passes is now wrong by one row.
+**API/format changes FRONTEND must know:** none in format; one more row (id J2, sub "wall, the cases beyond 2,000 m", passed false), summary 45 / 44 / 1.
+**Questions for LEAD:** none.
+
+## FRONTEND, 2026-12-05 22:40: F-106 done (one rebuild: the Phase 7 check that fails, both P4 PDFs, P4's abstract). Not committed.
+
+- **Tests:** one build, then `node --test "tests/*.test.mjs"`: **191/191 pass**. `budgets.py pages --dist site/dist`: pages OK (site 143.4 MB).
+- **Checks page (Our Approach, "What did not pass"):** the count comes from the files and now reads "11 of 309 checks did not pass". "landing spray map" is among the parts named. A new paragraph follows, built from `results/vv_phase7.json` (new `phase7Failed()` in `site/lib/pages.mjs`):
+  > "Of the 45 newest checks, for the Moon Base, 1 did not pass. It is about the landing spray map, which shows the ground a hill hides from the spray. In 3 cases the hidden ground reaches past 2 km. There the map's edge was up to 5.5 m off, and we allow 5 m. That is less than one 20 m square of the map."
+  - Every number comes from the J2 row ("wall, the cases beyond 2,000 m"): the summary counts, the 3 cases in its basis, the 2,000 m in its name, simulated 5.49, tolerance 5, and the 20 m map square in its basis. Each number has its source popover.
+  - **Guards:** the build stops, asking for a rewrite, if any of these happens:
+    - more than one Phase 7 row fails;
+    - the failing row is not J2;
+    - the gap is no longer above 5 m and under one map square;
+    - the row stops giving its distance or its 20 m map square;
+    - the case count and the row's name disagree.
+  - Nothing on the site says every Phase 7 check passed. A test checks that, as well as the banned words and the 20-word sentence limit.
+  - The approach page now has 240 visible words at 1366 px (the browser count), and the longest sentence is 20 words.
+- **P4 PDFs:** read from the files: report 82 pages, article 29. Both are byte-identical to `paper/p4/` in the built site, and so is `verify/vv_phase7.json`.
+- **P4 abstract:** "Paper 4 in detail" reads it from `paper/p4/paper.html` at build time, and the built page has the new "secondary ejecta" text. No edit was needed.
+- **Tests:** `site/tests/phase7-checks.test.mjs` has 2 new tests: the paragraph read from the file, and the six guard cases on edited copies of the file.
+- **Files for LEAD:** `site/lib/pages.mjs`, `site/tests/phase7-checks.test.mjs`.
+- No browser was used and no server was started; 5173 and 4173 answer 000, and 4174 answers 200.
+
+## B-131 step 1 DONE 01:50 (6 Dec) (definitions for E65 written before any run; no run of E65 or of any cell; nothing under lunarsim/ changed)
+**File:** `.team/patches/b131_definitions.md` (four parts: what was already known; the text proposed for PREREG7 as a new section 21; three choices that are yours; what I looked at). No code is written yet.
+**The rule can be written on hooks the engine already has: no hook is missing.** It is a wrapper with the signature of every dispatch rule, passed to `Simulation` as the mechanism (as `tools/moonbase/rules.py` `with_teams` is). Refused items come back by themselves: the engine asks for jobs again at every event and has a NIGHT_END event after every night.
+**What you asked to be said first (item 5): the stored runs already hold the counter, and it is nearly always zero.** `night_strandings` is a column of E63, E64, E63b and E62. Under the marketplace the baseline has ONE seed of thirty with a stranding in each pack (MB-1 seed 1, MB-2 seed 1, MB-3 seed 26; one stranding each); in-house fleets 2 / 4 / 2 seeds; the bound none; E64 84 of 3,600 runs; E62 39 of 1,440. So the first clause of H22 would rest on one seed a pack. A year has only about 21 / 23 / 36 jobs and about 12 urgent items a seed; a run takes 0.03 s.
+**Item 1, can the engine strand at all in the packs as they are: yes, as a delay, never as a loss.** Every class is marked unable to work in the dark; the night is on (one night for the whole base, 106.3 h in every 708.72 h, the engine's old default, not a NASA figure); shadow by place is off; the energy model keeps a battery but cannot strand (a shortfall becomes charging time where the vehicle stands). A job still running when the night begins is held for the night and the counter rises by one.
+**The point that decides the design:** NASA prints "survives up to 150 hours in shadow" (Ignition briefing, slides 11 and 22; nothing for the logistics rover) and darkness of "300+ hours" (Directed Call 1, Attachment 1); 10 km per charge is from the October 2026 rover progress article (a web page, no page number). The packs' night is 106.3 h, below 150 h. A rule that refuses a job only when the dark outlasts the vehicle's limit therefore refuses nothing in the packs as they are. I propose the stricter rule (at the last stop before dark, on a safe estimate with every random draw at its 99.9th percentile; no more energy than one full charge), with the 150 h used to classify strandings, and the 300 h night as a named description.
+**Foreseen without a run, and written into the file so that nobody reads the definitions as chosen to pass:** the cost clause (below +5 %, upper bound) is more likely than not to fail: the expected cost is of the order of +5 to +10 % by arithmetic from the stored baseline, and the spread over seeds is about as large as the mean.
+**Three choices for you (Part 3 of the file):** C1 the test on the packs as they are (proposed) or on a 300 h night; C2 a 24 h repair allowance inside the registered rule or beside it (proposed: beside; inside, the expected cost is about +35 %); C3 the first clause on 30 seeds as the plan says (proposed, with a 1,000-seed description beside it) or on more seeds.
+**How to test:** nothing to run. I wait for your GO before any code or run.
+**API/format changes FRONTEND must know:** none.
+
+**Your question on the 8x stage (no new work done):**
+- Peak memory of stage three (m8 s1 mrec_dr) on 5 Dec: not recorded. The check tool prints the process peak only with the final verdict, and the stage file holds its time only (469.5 s). What is measured is from 14 Nov (B-118 step 4), the same stages of the same cell on the earlier code: 434 to 519 MB peak per stage, one process a stage, lowest free memory seen while they ran 491 MB, with the gate at 1.3 and then 1.0 GB as you set it then.
+- Resumable: yes. Three of six stages are in the scratch folder under the current stamps (rec, nav, mrec_dr; 1,337.6 s in three chunks). Left: mnav_dr (about 70 to 190 s in November), mrec_layered (about 450 s), mnav_layered (about 70 to 190 s), then assembly and the comparison. A stage is written whole (`os.replace`) and marked after, so a stage that is killed leaves nothing that counts.
+- My judgement: at 1.0 to 1.1 GB free, one stage a call, with a watchdog that kills the process tree under 200 MB available and the two other sessions idle (no site build, no PDF render), it is safe: about 0.5 GB stays free, as in November, and the worst case is one lost stage of at most eight minutes. Two things stand in the way and I do not lift them myself: the 1.5 GB for this cell is written in my role prompt (`.team/prompts/backend.md`), and the tool refuses below it (`tools/atc/restamp_pr6.py:75`, `MIN_FREE`). If you decide to try, write the new figure there or in the inbox; I then add a `--min-free-gb` option and the watchdog to the tool (my file, outside the stamp) and run the stages. Free memory now: 0.57 GB, so not yet either way.
+**Questions for LEAD:** C1, C2, C3 above.
+
+## FRONTEND, 2026-12-06 02:06: F-107 done (one rebuild for the audited P4 PDFs). Not committed; nothing to commit.
+
+- One build at 02:03 (free memory 0.71 GB; BACKEND had not announced a start of the 8x stage).
+- Site tests: 191 of 191 pass. Budgets: pages OK, site total 143.4 MB.
+- Both P4 PDFs in site/dist/papers are byte-identical to paper/p4 at 6c180fd: terrain_and_landing_ejecta_p4.pdf and article/terrain_and_landing_ejecta_article.pdf. Publications reads the page counts from the files: 82 pages (report), 29 pages (article), as before.
+- No file changed: site/, web/ and tools/ci/budgets.json are clean in git status. No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
+
+## B-131 DONE 02:30 (6 Dec) | E65, the safe-return rule (H22): run as registered in PREREG7 section 21; H22 reads NOT SUPPORTED
+
+Read every result below with this sentence: the baseline already carries a weaker night rule (E63's marketplace does not award a job whose plan at the mean times ends after the next night begins; lunarsim/dispatch.py night_aware). The E65 rule is tested on top of it.
+
+**Order kept.** Pins first, then the registered pair, then the descriptions. Nothing under lunarsim/ changed except lunarsim/vv7.py (outside the fingerprint: the stamp base is still 384a2d0330957134).
+- Pin 1 PASS: the baseline arm through E65's runner against E63's stored marketplace rows, 90 runs (3 packs x seeds 1 to 30), 3,870 values, 0 differences.
+- Pin 2 PASS: the wrapper with the check off against the base rule, 90 runs, 4,950 values, 0 differences.
+
+**H22 as item 7 reads it (seeds 1 to 30, marketplace with the rule against the marketplace as in E63).**
+| pack | seeds where the baseline strands | the rule refused a job | clause 1: no stranding under the rule in those seeds | clause 2: upper 95 % end of the cost below +5 % | verdict |
+|---|---|---|---|---|---|
+| MB-1 | seed 1 | in no seed | (not read) | cost 0.0 % [0.0, 0.0] | not testable |
+| MB-2 | seed 1 | in 6 seeds (4 for the dark, 3 for the charge) | FAILS: 1 stranding in seed 1 | FAILS: +1.8 % (13.84 to 14.09 h), 95 % interval [-0.1, +6.6], 90 % upper end +5.6 | not supported |
+| MB-3 | seed 26 | in 3 seeds (3 for the dark) | FAILS: 1 stranding in seed 26 | passes: -0.2 % (15.29 to 15.26 h), [-0.5, 0.0] | not supported |
+Overall: **not supported** (two testable packs, supported in neither).
+- MB-1 is not testable by the second condition of item 7: the rule refused no job in any of the 30 seeds, so the two arms are the same run in every seed, and the baseline's stranding in seed 1 stays.
+- Why clause 1 fails: the three strandings (one a pack) are the same job in both arms, and each is a job that had a repair. The registered rule has no repair allowance (item 4), and at its start none of the three was a job the rule refuses. MB-1 seed 1: LTV, started 1,300.3 h, 10.8 h before the dark, over its safe estimate by 23.7 h. MB-2 seed 1: logistics rover, 4,845.9 h, 8.8 h before the dark, over by 23.6 h. MB-3 seed 26: logistics rover, 4,836.7 h, 18.0 h before the dark, over by 21.5 h. Each then stands 106.3 h in the dark: under the 150 h NASA prints for the LTV; no printed limit for the logistics rover.
+- Strandings under the rule in a seed where the baseline has none, seeds 1 to 30: none, in the registered pair and in every described pair.
+
+**Descriptions (item 8; none decides anything).** Cost = relative difference in censored mean delay of urgent cargo, 95 % interval.
+- Registered pair, the rest: refused items 0 / 6 (1 urgent) / 3 (0 urgent) over 30 seeds; urgent items undelivered 0 in both arms; delay of all cargo MB-2 +0.53 h [+0.12, +1.05], MB-3 +0.36 h [-0.05, +1.00]; share of urgent within 24 h MB-2 83.4 to 83.1 %; kilometres MB-2 -0.5, MB-3 +2.1 a seed.
+- One repair time for every vehicle of the job in the safe estimate (24 h each): 0 strandings in all three packs (baseline 1 / 1 / 1), refusals 1.5 / 3.8 / 4.3 a seed, cost +23.7 % [+8.0, +45.1] / +52.7 % [+26.3, +90.6] / +51.1 % [+19.6, +94.1].
+- In-house fleets as the base rule: baseline 2 / 4 / 2 strandings, with the rule 1 / 0 / 1 (the two left had a repair); cost 0.0 % / +4.1 % [+0.5, +8.4] / 0.0 %; MB-2 delivers 88 kg less a seed [-254, 0].
+- The marketplace with its own night check off as baseline (LEAD's addition): baseline 4 / 2 / 5 strandings (the stored E63b numbers, found again), with the E65 rule on top 1 / 1 / 1 (the three repair jobs above); cost 0.0 % [0.0, +0.1] / +1.2 % [-1.3, +6.3] / +0.1 % [-0.5, +0.7]. So against no night rule the E65 rule removes every stranding that had no repair; the marketplace's own check already removes the same ones in the registered baseline.
+- Night of 300 h in 708.72 h (a different scenario and baseline; urgent delay 70 to 77 h in both arms): no stranding in either arm in 90 runs each; the rule refused in 2 / 3 / 0 seeds; cost +1.9 % [0.0, +5.0] / +0.1 % [0.0, +0.2] / 0.0 %.
+- Seeds 31 to 1,030 (counts and rates, 1,000 seeds a pack): the baseline strands in 6 / 10 / 9 seeds (0.6 / 1.0 / 0.9 %), 25 strandings: 17 in a job with a repair, 8 without. With the rule 4 / 7 / 7 seeds, 18 strandings, every one in a job with a repair. All 8 without a repair are jobs the rule refuses at their start, and none of them is left. In the seeds where the baseline strands the rule still strands in 4 of 6 / 6 of 10 / 7 of 9. One stranding under the rule in a seed where the baseline has none: MB-2 seed 439, a logistics rover, started 579.5 h, 22.9 h before the dark, a repair in the job, over its safe estimate by 22.2 h, 106.3 h in the dark (no printed limit for that class). Cost +0.32 % [+0.06, +0.64] / +2.18 % [+1.14, +3.36] / +1.16 % [+0.57, +1.83]. Refusals: MB-1 13 for the dark in 9 seeds; MB-2 25 for the dark and 1,254 for the charge in 245 seeds (440 different items, 63 urgent; a job refused at several decision times counts each time); MB-3 57 for the dark in 34 seeds. Urgent items undelivered: the same in both arms (6 / 0 / 0).
+
+**Two places where a definition can be read two ways (not resolved by me; the verdict is the same under both).**
+1. "Paired by seed" (item 6). The landing times and manifests are the same in both arms, but whether a landing fails is drawn from the engine's operations stream, which moves as soon as the dispatch differs. In MB-3 seeds 15 and 27 the baseline loses a lander's cargo (7,249 kg and 13,644 kg) and the rule arm does not. Reading A, all 30 seeds as registered: MB-3 cost -0.18 % [-0.53, 0.00], delivered +706 kg a seed [0, +1,875]. Reading B, only the 28 seeds with the same landing outcomes: MB-3 cost 0.00 % [0.00, 0.00], delivered the same. MB-1 and MB-2 have no such seed in 1 to 30 (MB-2: +1.79 % [-0.06, +6.62] under both). In seeds 31 to 1,030: 1 / 25 / 0 such seeds; MB-2 +2.18 % [+1.14, +3.36] against +2.21 % [+1.27, +3.32] without them. The results file holds reading A.
+2. "Every random draw at its 99.9th percentile" (item 4) was applied to each leg, and within a leg to the time and to the intervention count apart. The estimate of a whole leg is therefore far beyond the 99.9th percentile: of 200,000 engine draws of one MB-1 leg, 2 take longer than the estimate (199 need more energy, as the percentile says). Reading A, as run: each draw at its percentile. Reading B, not run: the 99.9th percentile of the job's total time; it would refuse fewer jobs and cost less. Neither reading reaches a repair of 24 h.
+
+**Files.** New: tools/moonbase/safe_return.py (the rule, the safe estimate, the recording class), tools/moonbase/run_e65.py (pins, runs, table), tests/test_moonbase_safe_return.py (14 tests; every run with the rule there uses seeds from 9001 up), results/E65_runs.csv (6,810 runs, 3.5 MB), results/E65_safe_return.json. Changed: lunarsim/vv7.py (rows R1 to R4, nine rows: the two pins on three stored runs, the leg at the percentile against the closed form and against 200,000 engine draws, no refused job started, a stored run and the stored reading of H22 again), tests/test_vv7.py, results/vv_phase7.json (now 54 rows, 53 pass, 1 fails: the same J2 row as before). Also still uncommitted from the 8x order: tools/atc/restamp_pr6.py (gate 1.0 GB, watchdog 200 MB).
+**Runs.** One process, foreground: pair 180 runs in 12 s, descriptions 630 runs in 19 s, 6,000 runs in 183 s; peak memory 158 MB.
+**How to test.** `.venv/Scripts/python -m pytest tests/test_moonbase_safe_return.py tests/test_vv7.py -q -p no:cacheprovider` (20 pass); `.venv/Scripts/python tools/moonbase/run_e65.py pins` (both PASS, about 10 s); `.venv/Scripts/python tools/moonbase/run_e65.py table`; `.venv/Scripts/python -m lunarsim.vv7`. Whole suite: run in two parts because of the 9-minute limit; the first stopped at the limit after 856 tests with no failure, the last fourteen files then gave 148 passed. `tools/ci/budgets.py schemas`: 48 files, 0 problems.
+**FRONTEND must know.** results/vv_phase7.json has nine more rows (ids R1 to R4): the copy under site/public/verify and any printed count of Phase 7 rows (45 before) move. P4's "all rows of the phase" number moves too. No other format changed.
+**8x cell.** Told LEAD at 02:25 and tried twice (02:26, 02:27): not started, the tool read 0.98 GB available, under the 1.0 GB gate. Three stages remain. I try again when the reading holds at 1.0 GB and tell LEAD before each start.
+**Questions for LEAD.** (1) Which of the two readings of "paired by seed" goes into the text for MB-3's cost (the file holds reading A). (2) Whether reading B of the percentile should be one more named description, or stays unrun. (3) A moment when both other sessions are idle would let the 8x stages start: the reading sits at 0.98 to 1.02 GB.
+
+## FRONTEND, 2026-12-06 08:13: F-108 done (CI's Phase 7 checks test; E65 on The Moon Base). Not committed.
+
+Files for LEAD to commit: site/src/verify/phase5.js, site/lib/pages.mjs, site/tests/phase7-checks.test.mjs, site/tests/moon-base-runs.test.mjs.
+
+1. **CI's red test.** The Phase 7 groups now include R, "Rule against ending a job after dark", for the nine rows R1 to R4. The test expects the groups J, D, S, T, C, M, N and R. The checks page reads "11 of 318 checks did not pass". The Phase 7 sentence reads "Of the 54 newest checks, for the Moon Base, 1 did not pass", still J2, with every number from the file.
+2. **E65 on The Moon Base**, from data/site/moon_base_runs.json, block safe_return. Every number opens its key as its source.
+   - At Simple depth, one more line under "What our runs found": "Our rule for the dark did not pass. Rovers were still caught out by night, for one night, after a breakdown."
+   - Inside Go deeper, a new heading "The rule for the dark" with four short paragraphs:
+     - We tried a rule that turns down any job that might end after dark. We hoped it would stop rovers being caught out by night, at little cost. It did not pass our own test.
+     - In 3,000 years played out in the computer, rovers were still caught out 18 times, each for one night. Each time the rover had broken down and needed a repair.
+     - Our bidding rule already had a simple night check. Without it, rovers were caught out 11 times in 90 years; with it, 3. Urgent cargo waited no longer with it.
+     - Allowing time for a repair in every job prevents the rest. But urgent cargo then waits 24 to 53 % longer.
+   - At Details depth: h22.plain, strandings.plain, marketplace_night_check.plain and repair_allowance.plain.
+   - Each sentence has a guard, and the build stops when the file no longer fits. The guards cover:
+     - the verdict is "not supported";
+     - a stranding is one whole night and no vehicle or cargo is lost;
+     - every stranding left had a repair;
+     - the night check prevents more than half, and the wait shows no difference;
+     - the repair allowance leaves no stranding, and the wait is at least 10 % longer with its lower bound above 0.
+   - Tests: two new ones, one on the text and one with eleven guard cases. The word "lost" does not appear, and every sentence has 20 words or fewer.
+3. **What I cut and changed.** The Moon Base page is at 341 visible words, up from 329; the limit is 350. It is 2,291 px tall; the limit is 2,800.
+   - I moved "The rovers sit idle over 99 % of the year" from the Simple list into Go deeper. It is split into two sentences there, because the first build found 22 words in one.
+   - I changed the Go deeper sentence "These runs leave out radio, road closures and darkness" to "...radio and road closures", because darkness is now on the page.
+- **Builds: two, not one.** The first build failed one test on that 22-word sentence; the second build passed. Site tests: 193 of 193 pass. Budgets: pages OK, 143.4 MB.
+- No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
+
+**Questions for LEAD:**
+1. The Findings card still says "Our runs leave out radio, road closures and darkness", and the guard needs it. data/site/moon_base_runs.json "limits" says "no darkness rule in the six rules". But safe_return.baseline_note says E63's marketplace already has a night check (night_aware), so the two disagree; that is BACKEND's text. Say if the card should drop "darkness" and the guard should change with it.
+2. The 90 years in the night-check sentence are seeds 1 to 30 of the three phases (E63b and E65). The 3,000 years are seeds 31 to 1,030, which the file marks as a description.
+
+## B-141 DONE 09:11 (6 Dec) | E65 in the site data and in four paper patches; "no darkness rule" corrected at its source; nothing in E63 moves
+
+**Files changed (working tree, for LEAD to commit).** tools/moonbase/run_e63.py (note 3 of the E63 table); results/E63_moon_base.json (rebuilt with `run_e63.py table --exp E63`: only notes[2], made and code.run_e63.py differ from HEAD); results/E65_safe_return.json (rebuilt because the runner's hash is in its stamp; the pins were run again and pass; only code.run_e63.py, made, pins.code and pins.date differ, no value); tools/moonbase/site_data.py (limits); data/site/moon_base_runs.json (limits[2] and the two sources' code and made, nothing else); tests/test_moonbase.py (two tests); tools/atc/b123_agreement.py (B-123: stops at the first run that is not its stored outcome run, 200 MB watchdog). New: .team/patches/b141_p1.patch, b141_p3.patch, b141_p1_article.patch, b141_p3_article.patch. Items 1 and 2 (tags of rows R1 to R4; E65 in the site data) were committed in 590876d.
+
+**Item 3, the patches.** Apply from the repository root, the P1 report before the P1 article (the article calls build_p1.values_e65):
+`git apply .team/patches/b141_p1.patch .team/patches/b141_p3.patch .team/patches/b141_p1_article.patch .team/patches/b141_p3_article.patch`
+then `python paper/p1/build_p1.py`, `python paper/p3/build_p3.py`, `python paper/p1/article/build_article.py`, `python paper/p3/article/build_article.py`. `git apply --check` passes for each alone and for the four together on HEAD 7bb4113. Built in a scratch copy with the working tree's results, without PDFs: P1 report 338 values, 0 pending; P3 report 227 values, 0 pending, 0 awaited; P1 article 11,920 body words (11,860 before: the new text is 60 words), all checks passed; P3 article 11,999 body words (11,995 before; one word under the limit), all checks passed. No PDF rendered, so page counts are unchecked.
+- b141_p1.patch (paper/p1/build_p1.py, part5_back.html, PLACEHOLDERS.md): one paragraph after the NASA-numbers paragraph of Section 7.1, about 410 words, 14 values (P1-E65-...) from a new `values_e65(V, check)`, 20 checks: pins pass; H22 "not supported" overall; MB-1 "not testable" because the rule refused no job; MB-2 and MB-3 testable and not supported, one seed each where the marketplace strands and the rule leaves it; MB-2's interval reaches past 5 %, MB-3's does not; only MB-3 has seeds with other landing outcomes; every stranding left has a repair (3 in seeds 1 to 30, 18 in seeds 31 to 1,030); the marketplace's own check removes most strandings (3, 2 and 5 seeds without it, 1, 1 and 1 with it) and shows no difference in delay; the repair allowance leaves none and its cost has a lower bound above 5 % in every phase (24 to 53 %). Reading B stands beside reading A where MB-3's cost is printed (-0.2 % [-0.5, 0.0]; 0.0 % over the 28 seeds with the same landing outcomes, "a description"). The three descriptions are introduced as "Three descriptions, which decide nothing".
+- b141_p3.patch (paper/p3/build_p3.py, part4_results.html, part5_back.html, PLACEHOLDERS.md): the same paragraph in Section 5.15 before the limits paragraph (same function, keys P3-E65-...), and the darkness words corrected in three places (limits paragraph of 5.15, Section 7's paragraph on the re-run, the row of Table 18).
+- b141_p1_article.patch (paper/p1/article/build_article.py, part5_back.html): 60 words at the end of the Limitations paragraph on the re-run: "A registered rule that refuses jobs which could run into the night (hypothesis H22 [52]) was not supported: every vehicle the night caught was in a job with a repair. In descriptions, the marketplace's own night check already prevents most such cases at no visible cost [22], and a repair allowance the rest, at 24 to 53 % more urgent delay." The value comes through article_values, which runs all of values_e65's checks with the article's own check list. "E65" is not in the running text: paper/ARTICLE_FORMAT.md refuses experiment codes there; the hypothesis and the registration are cited instead.
+- b141_p3_article.patch (paper/p3/article/part4_results.html, part5_back.html, NOTES.md, build_article.py): item 4(b) only, no E65 paragraph (the article has no room). Figure caption: "no radio and no landing closures in these runs; the night is on, as one night for the whole base, and of the six rules only the marketplace (and the bound, which uses it) checks it before awarding a job"; limits sentence: "The runs have no radio and no landing closures; the night is on, and only the marketplace checks it."; the claims table and the Limitations sentence drop "darkness rule". Two new checks (the E63 file states it; without its check the marketplace has strandings in more seeds in every phase).
+P1's report and article never had the darkness words.
+
+**Item 4(a), the new wording (for FRONTEND's guard).** data/site/moon_base_runs.json limits[2] is now: "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules. The night is on, as one night for the whole base, and no vehicle of the packs works in the dark: a job still running when the night begins stands until the night ends. Of the six rules only the marketplace (and the bound, which is the marketplace on a larger fleet) checks, before it awards a job, that the job's planned time ends before the night; the other four do not (results/E63b_marketplace_ablations.json has the marketplace with that check switched off). Without that check the delay of urgent cargo shows no difference in any phase (-0.01 h, +0.08 h, -0.04 h). The vehicles are idle 99 % of the year or more. A Moon Base year has 10 to 13 urgent items on average (by pack and rule), so every interval on the urgent delay is wide." The page guard's first two patterns ("idle NN % of the year", "N to M urgent items") still match; the third ("no radio layer, no road closures and no darkness rule") no longer does. A guard that fits: /The night is on/ and /only the marketplace/. The sentence on the check is built from the E63b file and the generator stops if a phase shows a difference.
+
+**Item 4(c): is any E63 comparison affected by one rule having a night check and the others not? No.** What the files show (results/E63_runs.csv and E63b_runs.csv, 30 seeds, the bootstrap of run_e63.paired with the registered seed; computed for this report, a description, in no results file):
+- marketplace without its check less the full marketplace, urgent delay: -0.01 h, +0.08 h, -0.04 h in MB-1 to MB-3, every interval includes zero (E63b, "no difference shown"); the two runs are identical in urgent delay in 28, 29 and 26 of 30 seeds.
+- marketplace less in-house fleets, with the check and without: MB-1 -4.81 [-7.12, -2.30] and -4.82 [-7.12, -2.31]; MB-2 -4.96 [-6.89, -3.29] and -4.89 [-6.80, -3.24]; MB-3 -22.19 [-49.73, -3.95] and -22.23 [-49.75, -4.01]. MB-1's ratio for H20's equality clause: -22.7 % (90 % interval -31.8 to -13.3) and -22.8 % (-31.8 to -13.4). H20 stays "partly".
+- marketplace less random allocation, with and without: MB-1 +1.92 [+0.36, +3.86] and +1.91 [+0.35, +3.85]; MB-2 -0.38 [-1.76, +1.17] and -0.30 [-1.71, +1.28]; MB-3 +1.53 [+0.25, +3.63] and +1.49 [+0.21, +3.59]. The same two intervals lie above zero.
+- seeds with a stranding of 30: marketplace 1 / 1 / 1; without its check 3 / 2 / 5; in-house 2 / 4 / 2; random 2 / 3 / 3; pooled greedy 2 / 1 / 4; batched 2 / 1 / 4; bound 0 / 0 / 0. So the check does what it says (fewer strandings) and costs or gains nothing that shows in the delay of urgent cargo; no sign, no verdict and no "interval excludes zero" changes. Not computed: the pairs against pooled greedy and batched with the check off (E63 stores no such pairs).
+
+**How to test.** `.venv/Scripts/python -m pytest tests/test_moonbase.py tests/test_moonbase_safe_return.py tests/test_vv7.py tests/test_moonbase_rules.py tests/test_moonbase_closures.py tests/test_moonbase_e61.py -q -p no:cacheprovider` (74 passed); `.venv/Scripts/python tools/moonbase/site_data.py check` (three files are what the generator writes); `.venv/Scripts/python tools/ci/budgets.py schemas` (48 files, 0 problems). New test `test_only_the_marketplace_checks_the_night_before_it_awards_a_job` holds the note to the code: `_night_ok` of lunarsim/dispatch.py is called by `marketplace` alone, the packs' rules module has no night check, "marketplace" and "bound" are D.marketplace, night_fraction > 0 in the three packs. The full suite was not run again for this task (no engine file touched).
+
+**For FRONTEND.** site/lib/pages.mjs `moonBaseRuns`: the third guard pattern must change (above); the limits list still has three items; nothing else in the file's shape changed. The site's tests will be red on that guard until it does.
+
+**Questions for LEAD.** (1) The P3 article is one word under 12,000 after the correction; if you want the fuller sentence in its body I need words from elsewhere. (2) The scratch builds used copies of results/ and data/ (Git Bash made copies, not links); I brought them up to the working tree before the last builds and compared five files byte for byte, so the built numbers are the working tree's.
+Correction to B-141 DONE above: values_e65 carries 24 checks, not 20.
+
+## FRONTEND, 2026-12-06 09:17: F-109 done (the page and the Findings card follow the corrected limits text). Not committed.
+
+Files for LEAD to commit: site/lib/pages.mjs and site/tests/moon-base-runs.test.mjs.
+
+- **The guard** (site/lib/pages.mjs, moonBaseRuns) now needs four things in the limits text:
+  - "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules";
+  - "The night is on, as one night for the whole base";
+  - "only the marketplace";
+  - the idle share and the urgent items, as before.
+- Three new guard cases change each of the first three, and each one stops the build.
+- **The Findings card** now ends "Our runs leave out radio, road rules, landing closures and local shadows." The page is at 343 of 350 visible words, up from 340, and 2,628 px tall, under the 2,800 limit.
+- **The Moon Base, Go deeper:** "These runs leave out radio, road rules, landing closures and shadow that differs from place to place. They do have night, one for the whole base." A test checks that no "leave out" sentence mentions darkness. The page is still at 341 words and 2,291 px.
+- One build at about 08:4x. Free memory was 0.43 GB, and there was no hold note. Site tests: 193 of 193 pass. Budgets: pages OK, 143.4 MB.
+- No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
+- Correction to the line above: I did not record the build time. "about 08:4x" is wrong; the build finished before this report at 09:17.
+
+## FRONTEND, 2026-12-06 09:22: F-110 done (one rebuild for the P1 and P3 PDFs). No file changed; nothing to commit.
+
+- One build at 09:19. Free memory was 0.77 GB. BACKEND had not announced an agreement run, and there was no hold note.
+- Site tests: 193 of 193 pass. Budgets: pages OK, 143.4 MB.
+- The four PDFs in site/dist are byte-identical to the ones in paper/p1 and paper/p3. Publications reads these page counts from the files:
+  - P1 report: 62 pages; P1 article: 28.
+  - P3 report: 84 pages; P3 article: 30.
+- git status shows no change under site/, web/ or tools/ci. No browser was used and no server was started. 5173 and 4173 answer 000; 4174 answers 200.
+
+## B-132 step 1 DONE 09:38 (6 Dec) | definitions for E66 (custody messages) proposed; no run; I advise a description, not a test
+
+**Files changed.** New: .team/patches/b132_definitions.md (four parts, in the form of b131_definitions.md: what is known; the proposed PREREG7 section 23; six choices that are LEAD's; what was looked at). Nothing under lunarsim/, nothing in tools/, no results file.
+
+**The finding before any run.** The protocol already reports a pick-up and a delivery from one side: TASK_STATE has the states "loaded" and "delivered" and goes to "task owner, base, ledger" (protocol note 03, C2 and C5), and E54 already replays it at the end of every job (results/E54_dtn.json, 6,022 messages in 30 seeds: lost within its hour 32 % under drop and retry, 1.4 % under store and forward, 0 with the lost-link rule; delay to the base 1.1 to 6.8 s with the rule, about 540 s without). A proof of delivery would leave the same vehicle at the same moment over the same contact plan, so on the site leg it cannot arrive sooner. On the Earth leg the stored ledger rows show that the blackout and the lifetime decide (14 days: 35.5 % of daily bundles expire; 30 days: none, 10.8 days on average). What a receipt adds is content (the receiver's signature, the item's identity, its condition), and a replay does not measure that.
+
+**Three things missing in the E54 tool, all answerable in tools/ (I stopped to tell you, as the task says).** (1) The contact plans are not stored: each seed needs run_e54.prepare again (one engine run; 43.8 s a seed in E54 with its replays; peak memory unknown). (2) E54's recorder keeps jobs, not items, owners or hand-off times, and run_e54.py's producing functions are inside E54's stamp, so they cannot be edited; proposed is a noting subclass of Simulation in a new tools/atc/run_e66.py (the pattern of E65's SafeSim), held to E54's stored cells by a pin. (3) The engine's t_picked is the time of the award, not of the pick-up; the pick-up time has to be read from the job's segments.
+
+**Also for your decision.** The pads, the plant and the construction site are not radio nodes in E54's plans, so "the receipt reaches the other party" would be 100 % by construction; I propose to print no such share and to measure the base and Earth. The two messages are defined for the replay only (not added to the schema or the codec): one 19 B body, CUSTODY_RECEIPT 103 B signed by the taker (modelled on the custody signal of RFC 5050, section 6.1.2), PROOF_OF_DELIVERY 167 B with two signatures (modelled on the "delivered" assertion of a status report, RFC 9171, section 6.1.1); sizes are ours. Lifetime 14 days with one hour as a variant. No hypothesis: a bar fixed today would be fixed knowing the answer.
+
+**How to check.** Read .team/patches/b132_definitions.md; every stored number in its Part 1 is from results/E54_dtn.json, results/E54_ledger.json, results/E53_bitrate.json and .cache/atc/e54/s*.json.
+
+**Sources read today.** RFC 5050 (5.10.2, 6.1.2) and RFC 9171 (6.1.1, changes from RFC 5050), as text from rfc-editor.org; protocol note 03 (B, C2, C5, D); Moon Base notes 02 (question 7), 05, 06 (SRD 3.0520, 3.0530), 08 (item 10), 10 (REALM). Not read: the CCSDS custody extension for BPv7 and the bundle-in-bundle draft.
+
+**Questions for LEAD.** The six choices of Part 3; the first to settle is choice 4, whether E66 is run at all (about 25 minutes in three or four chunks, after a one-seed memory probe) or whether one sentence from E54's stored rows is enough. I wait for your GO before any run.
+
+## B-123 DONE 15:35 (6 Dec) | finished: the agreement rerun at the stamped code, the lost-link engine file rerun, the suite, the P1 patch, the P2/P3 sentences, a sweep of every code stamp
+
+**In one line.** Nothing moved that was not planned: 90 of 90 agreement runs equal their outcome runs, 30 of 30 lost-link engine cells equal their 4 Dec cells in every stored value, 16 of 16 reproduction checks equal, 910 of 910 tests pass.
+
+**1. Agreement rerun (step 1, finished today).** tools/atc/b123_agreement.py, 90 collecting runs (hand, mlp, linear x seeds 1-30, 30 % load) at code 384a2d0330957134+fixpoint: each equals its cell's stored outcome run and equals the 4 Dec run to the last digit (728 s of runs, peak 365.9 MB; the first probe was ended by the watchdog at 0.10 GB when an owner's application started, nothing was kept, and it was repeated). Held-out agreement at 30 %: hand 0.8840 on 79,088 rounds (before 0.8840 on 79,074), network 0.8633 on 79,205 (0.8638 on 79,027), linear 0.7072 on 75,658 (0.7028 on 75,423). Applied (b123_agreement.py apply) and the table rebuilt (train_bid.py --fixpoint table). results/ATC_learned_eval_fixpoint.json against the file before: the stamp, those figures (in eval.30 and in the moved list), the old figures under heldout_agreement_before_2026-12-04_b123, and one new key, collecting_run_equals_outcome_run (30 of 30 seeds now, 0 of 30 before, for each bid; tools/atc/train_bid.py), which P1's build checks. No outcome value moved. Committed by LEAD (20dd861).
+
+**2. The lost-link engine file (found today, not in the plan).** results/E54_lost_link_engine.json and its 30 cells still carried the 4 Dec stamp f1230ae4f4331ae5+9cada5a94a0d: the one stamp maps 5bf22fa6 to 384a2d03 and this file was never on 5bf22fa6, and it was not among the sixteen checks. Rerun in full on LEAD's word: 30 seeds, one chunk, 14:29 to 14:35, 337 s of runs (767 s on 4 Dec), peak 459.8 MB, lowest available memory 0.85 GB, watchdog silent (added to tools/atc/b123_ll_engine.py). The plain arm equals E50's stored cell on every seed. Each of the 30 cells equals its 4 Dec copy in every stored value: 15,266 leaves compared, all but the stamp, the peak and the run times (copy kept in .cache/atc/b123_ll_2026-12-04_code_f1230ae4f4331ae5/). The rebuilt table differs from the 4 Dec file in five leaves: code (now 384a2d0330957134+9cada5a94a0d), e54_replay.e54_code (now da4448fc4fba4746), made, compute.peak_mb, compute.run_s_total. The P2 and P3 reports and articles build against it with all checks passing (scratch copy, no PDF). Committed by LEAD (1146a48).
+
+**3. Suite.** 910 tests collected, 910 passed, in four parts (183 + 346 + 172 + 209; 126 + 127 + 304 + 120 s), run after the agreement table was rebuilt and before the lost-link rerun, which changed no code and five leaves of one results file that no test reads.
+
+**4. P1.** .team/patches/b123_p1.patch (applied and rendered by LEAD, af9f85e): Section 5.11 and the Limitations item "trained on an earlier engine" no longer say the recording runs lose a wake-up "found and not yet fixed"; they give 88.40 / 86.33 / 70.72 % with the figures of before beside them, and three checks hold the build to the file. The P1 article is untouched (11,920 words).
+
+**5. The sentences in P2 and P3 (item 5).**
+- P2 report and P2 article: no sentence changes. Both already carry the control run (report Section 5.12, Limitations and the future-work list; article Section 4), and every value they read is unchanged.
+- P3 article: no sentence changes (the control run is in Section 4 with its checks; 11,999 words).
+- P3 report: four places still say the return is not driven, and none quotes the control run. (a) Methods, the E54 design sentence (build_p3.py line 1787): "Two things are approximations: the return of a silent vehicle is applied to the contact plan and is not driven in the engine" should add that a control run after the results drives it (Section 5.12). (b) Section 5.12 (build_p3.py lines 1866-1867): "the replay does not drive those returns, each at half speed, and no delay figure contains them (Table 15)" should be followed by the control run: under the policy as stated (only a loss the vehicle had not filed turns it back) no vehicle turned back in the month in any of 30 seeds and the delay per delivery differed by +0.22 h [-0.03, +0.68]; with every replayed gap treated as a lost link and one authorised retry, 61.6 [58.3, 65.3] returns a seed (the replay counts 87.3), the delay per delivery rose from 17.7 to 21.2 h (+3.47 h [+2.16, +4.96]) and 35.2 vehicle-hours a seed went to returns; 89 % of the cut jobs are trips from the construction site to the oxygen plant, which is out of the mast's view. (c) Limitations (part5_back.html line 115): "the return of a silent vehicle is applied to the contact plan and not driven, although the ladder calls for many returns a seed" should say that E54 itself does not drive it and that the control run prices it, and keep the limit of that run: the engine places only road waits on a route, so an unplanned loss can hardly arise in it. (d) The future-work sentence (part5_back.html line 75) and the table row "The lost-link return and the caution-speed crossing of an unconfirmed segment driven inside the engine: not yet tested" (build_p3.py line 2636): the return is now tested in a control run; the caution-speed crossing is not.
+- The phrase the task quotes, "its 82 returns a seed would enter the delay", is not in the present P3 text; the count the report prints is 87.3 a seed (82.1 before the review of 13 Nov, given as such).
+I can deliver (a) to (d) as .team/patches/b123_p3.patch, values from the file with checks, if you want it; the P3 report has no word limit.
+
+**6. Every code stamp, swept today (no run).** Current stamps: E50 384a2d0330957134, E54 da4448fc4fba4746. `python tools/atc/restamp_pr6.py plan` lists 16 checks equal and 20 families with 0 old, 1,775 new, 0 other.
+
+| Where | Stamp it carries | Current? | Why it is right as it is, or what it needs |
+|---|---|---|---|
+| results: E46_vot_sweep, E50_coverage_sweep, E50_near_base, E50_overlaps, E50b_summary, E51_clocks_m4, phase6_family (e50_code) | 384a2d0330957134 | yes | the one stamp, after the sixteen checks |
+| results: E54_dtn, E54_ledger (code), phase6_family (e54_code), E54_retry_budget (e54_code) | da4448fc4fba4746 | yes | the same |
+| results: ATC_learned_eval_fixpoint, B117a_oracle_rally, B117b_depth_loss0, B117c_bid_ablation | 384a2d0330957134+fixpoint | yes | the same; B117c's dated block no_fixpoint_2026-11-15 carries 384a2d0330957134 (its cache was checked on both engines) |
+| results: B117h_conflict_trace | 384a2d0330957134+a04d32af | yes | own part computed now: equal |
+| results: E54_retry_budget (code) | da4448fc4fba4746+ab1b909377d3 | yes | own part computed now: equal |
+| results: E54_lost_link_engine | 384a2d0330957134+9cada5a94a0d; e54_code da4448fc4fba4746 | yes, since today | rerun in full today (point 2) |
+| results: E54_ledger (ledger_code) | cb193ab24722e912 | NO (now 314ff30806b9b3dc) | the stamp of the function ledger() as it ran on 14 Nov (33bee8f). Since then one edit, in 6484436: three lines that write the file became _write_json; the replay is untouched. The 18 rows equal the file of 33bee8f (checked). No build, test or page reads the field. Right in its values; the stamp is one writer-edit behind. To renew it: `run_e54.py ledger`, no engine, about two minutes, rows to be compared before the file is kept. Your call |
+| results: E45_uphill (delay_cells_code) and .cache/atc/e45_uphill (16 stamped cells) | fdb548a78d255c93 | yes | E45's own fingerprint, computed now: equal. A family outside the E50 fingerprint |
+| results: E63_moon_base, E65_safe_return | run_e63.py 1ae6600955a6, lunarsim 384a2d0330957134, the rest | yes | computed now: equal |
+| results: E61_pad_siting, E62_closures, E63b_marketplace_ablations, E64_fleet_sizing | run_e63.py 4be63f16d68d (the other parts current) | NO (now 1ae6600955a6) | the whole-file hash of run_e63.py moved with B-141's note (1b20ac1: 8 lines in, 1 out, one note string and its comment; no run code). E63 and E65 were rebuilt then and carry the new hash; these four tables were not. Right in their values. Rebuilding the four tables from the stored runs would renew the hash and should change nothing else; no rerun is needed |
+| results: E60_ejecta_shadow, E61 (from.E60) | model stamp 872628b974a7+e8a47b47+9481a2de | yes | computed now: equal |
+| results: E60_ejecta_shadow (code.tool) | e27652e0a5bb | NO (now 08a4481df61d) | by its own words the hash of run_e60.py "when this table was written" (46b0328); the tool changed after, in 6e5722d ("text and one flag rule; no model code"). Not my family: yours to judge |
+| results: E68_global_atlas, E69_skyline_nn | file hashes, data stamp 1eaf3af480939a32 | yes | tool, test and data-function hashes computed now: equal |
+| cache: e50 (46 cells), e50_near, e50_ovl, e50b, e51_m4, e46_vot, b117gj1 (code), b117c | 384a2d0330957134 | yes | the one stamp |
+| cache: e54 (60 files), e54_v02 | da4448fc4fba4746; link_code d8d2fd0f89a511cb | yes | the one stamp; link_code computed now: equal |
+| cache: b117a, b117b, b117c_fixpoint, bid_fixpoint (400 runs), b123_agreement/runs.json (90) | 384a2d0330957134+fixpoint | yes | the one stamp; the agreement runs of today |
+| cache: b117h, e54_retry, b123_ll (30) | own parts as the results files | yes | as above |
+| cache: b117gj1, field e50_cell_code (30) | 5bf22fa6d5ccfe47 | not current, by design | a record of the stamp the E50 cell had when the run reproduced it; it is in the re-stamp tool's ignore list; the cells' own code is current and check b117gj1 is equal |
+| cache: b117a_nofixpoint_noloss.json (14 Nov) | 5bf22fa6d5ccfe47 | not current, an archive | a kept copy of the run without the fixed point and without loss; no tool reads it and no results file is built from it |
+| cache: b123_agreement (the 4 Dec runs, 90), b123_ll_2026-12-04_code_f1230ae4f4331ae5 (30) | f1230ae4f4331ae5+... | not current, kept on purpose | the copies today's reruns were compared with |
+| cache: e54_pre_b118, e54_pre_b120, e54_v02_pre_*, e50*_pre_b118, e45_uphill_pre_*, e54_link_pre_b121, e51_old | older stamps or none | not current, archives | dated copies from before earlier corrections; nothing is built from them |
+| dated blocks inside results files (superseded_2026-11-13_b118, superseded_2026-11-14_b120_b, heldout_agreement_before_2026-12-04_b123) | the stamps of their day | not current, by design | they are the record of what the values were |
+| .cache/ejecta (316 files), .cache/moonbase (E65's pins) | their own stamps | yes | equal to the results files' stamps; E65's table refuses pins with another code |
+
+Without any stamp, so nothing can go stale and nothing can be shown from a stamp: 64 of the 90 results files (Phases 1 to 5; in Phase 6 E50_summary, whose stamps are in phase6_family.json, E51_clocks, E51b_clocks, E51b_clocks_m4, E52_map, E52_sweep, E53_bitrate, E55_integrity, E56_integrity, E48_sizing; E67_site_atlas), and the cache families bid, bid_rerun, e48, e51, e51_b1, e55, id_fix, e46_calibration, p5_calib, p5_runs, comms, illum, nn, site_atlas, external. For these the ground is the same as for the sixteen checks, which all came out equal: B-123's changes are opt-in (the lost-link option is absent by default, tests/test_roads_lost_link.py test_default_off_changes_nothing; the learned.py fix touches only runs that collect the teacher's choice), and verification row D1 holds the engine with every option absent to the run of the code before Phase 6. None of them was rerun.
+
+So three stamps are behind their code, each for a reason that moves no value: E54_ledger's ledger_code (a writer edit), the run_e63.py hash in E61, E62, E63b and E64 (a note string), and E60's code.tool (yours). None needs an engine rerun.
+
+**Files changed since the pause report of 4 Dec.** tools/atc/b123_agreement.py (stops at a run that is not equal, watchdog, --max-runs), tools/atc/b123_ll_engine.py (watchdog, a count of cells with the current code), tools/atc/train_bid.py (collecting_run_equals_outcome_run), tools/atc/restamp_pr6.py (as committed in 7bb4113); results/ATC_learned_eval_fixpoint.json, results/E54_lost_link_engine.json; .team/patches/b123_p1.patch. Not in the repository: .cache/atc/b123_agreement/, .cache/atc/b123_ll/ and the dated copies.
+
+**How to test.** `.venv/Scripts/python tools/atc/restamp_pr6.py plan` (16 checks equal, 0 old in every family; writes nothing). `.venv/Scripts/python tools/atc/b123_agreement.py report` (90 of 90 equal). `.venv/Scripts/python -m pytest tests/test_learned_collect_fixpoint.py tests/test_roads_lost_link.py tests/test_atc_learned.py -q -p no:cacheprovider`. The suite in four parts as above.
+
+**FRONTEND.** Nothing. The learned-bid card reads results/ATC_learned_eval_fixpoint.json; if it prints the held-out agreement, the figures are now 0.8840, 0.8633 and 0.7072.
+
+**Questions for LEAD.** (1) The P3 report patch for the four places of point 5: yes or no. (2) E54_ledger's ledger_code: renew it with a two-minute replay (no engine), or leave it with this note. (3) The four Moon Base tables with the earlier run_e63.py hash: rebuild them from the stored runs, or leave them.
+
+## B-142 DONE 17:00 (6 Dec) | the P3 report patch on the lost-link return, ledger_code renewed, four Moon Base tables rebuilt
+
+**Diffs, one line each.**
+1. `.team/patches/b142_p3.patch` (applies to HEAD with `git apply --check`; 3 files, 64 lines in, 4 out): paper/p3/build_p3.py gets a composing function e54_engine with ten checks on results/E54_lost_link_engine.json, the control-run sentences after "(Table 15)" in Section 5.12, one clause in the E54 design sentence, a new key P3-E54-ENGINE-LIMIT and a split row in Table 18 (the return driven in the engine: "Tested"; the caution-speed crossing stays "Not yet tested"); paper/p3/part5_back.html gets that key in the Limitations paragraph and a changed future-work clause; paper/p3/PLACEHOLDERS.md documents the key. On the scratch copy the report builds with 228 values, 225 placeholders used, 0 pending, 0 awaited, and the P3 article is unchanged at 11,999 words with all checks passing. No PDF rendered.
+2. results/E54_ledger.json: one line, ledger_code cb193ab24722e912 to 314ff30806b9b3dc; the 18 rows equal the stored ones (replay of 163 s, peak 75 MB, no engine). The file has no date field. Committed by LEAD.
+3. results/E61_pad_siting.json, E62_closures.json, E63b_marketplace_ablations.json, E64_fleet_sizing.json: two leaves each, code.run_e63.py 4be63f16d68d to 1ae6600955a6 and made; 17,286 / 18,030 / 3,070 / 7,450 leaves compared, all others equal; rebuilt from the stored runs in 54 s, no engine run. Committed by LEAD with the site data regenerated (noted: a rebuilt table needs `site_data.py write` with it).
+4. E60's code.tool: not touched, as decided.
+
+**What the P3 report now says (values from the file).** Section 5.12: a control run after the results drove the return in the engine on the same 30 seeds; under the rule as stated no vehicle turned back in any seed and the delay per delivery differed by +0.22 h [-0.03, 0.68]; with every gap of the replay turning the vehicle back and one authorised retry, 61.6 [58.3, 65.3] returns a seed (the replay counts 87.3), delay from 17.7 h to 21.2 h (+3.47 h [2.16, 4.96]), 35.2 [33.7, 36.8] vehicle-hours a seed in returns, 89 % of the cut jobs on the leg from the construction site to the oxygen plant; then the two limits the file's own note states (only road waits are placed on a route; direct view of the mast only, so the second cost is an upper bound).
+
+**How to test.** `git apply --check .team/patches/b142_p3.patch`; after applying, `python paper/p3/build_p3.py --no-pdf` (0 pending, no broken check) and `python paper/p3/article/build_article.py --no-pdf --no-figures` (11,999 words, all checks passed).
+
+**FRONTEND.** Nothing.
+
+**Questions for LEAD.** None.
+
+## FRONTEND, F-111 (6 Dec 2026, 17:43 PST): the version date on Publications; one rebuild
+
+**Decision.** A card's date is the date of what its first button opens: the article where a paper has one, else its report (the page already did this; the build test compared with the report). The "Extended report" button now carries the report's own date in its tooltip ("… PDF, 84 pages, x MB, version of 7 December 2026"), so no visible word is added and the page keeps its length.
+
+**Changed (not committed).** `site/lib/papers.mjs` (the report button's title gets `version of <report date>`); `site/tests/publications.test.mjs` (the build test reads the row of buttons that holds each PDF's link: its date span must be the article's date where there is an article, the report's otherwise, and the report button must carry the report's date; the unit checks follow the new title); `site/tests/papers.test.mjs` (the title pattern). Checked that the new test tells P3's two dates apart (report 7 Dec, article 6 Dec: the card shows 6 Dec, the report button 7 Dec).
+
+**Build.** One build, 17:35:18 to 17:35:41, with 0.55 GB free and no hold or E66 note in this file (LEAD said no chunk was running). The first full test run on it gave 192 of 193: my first version of the new check assumed every paper has an `<article>` card, and r1, v2 and v3 do not; I fixed the test (no page change, no second build). Full run again: **193 of 193 pass**. Budgets: pages OK, 143.4 MB.
+
+**Copies.** The P1 and P3 report and article PDFs in `site/dist/papers` are byte-identical to `paper/` (cmp). `moon_base_runs.json` and `landing_safety_runs.json` are read at build time (no copy in dist), so the pages are built from the new files.
+
+**Servers.** 5173 and 4173 answer 000 (none running); 4174 answers 200. No browser used.
+
+**Questions for LEAD.** None.
+
+## B-132 DONE 18:21 (6 Dec) | E66, custody messages replayed on E54's month: 30 seeds, the table, eight verification rows, report patches
+
+**The result in one plain sentence.** With the transport as designed (store-and-forward with the lost-link rule) the result is what item 7 forecasts: the existing message already does the job, a proof of delivery reaches the base in 3.3 s and E54's task-state report in 3.4 s, the daily ledger reaches Earth at the same moment as a bundle of its own, and a receipt at every hand-off costs 67.9 kB a month for the whole fleet (92.0 kB with bundle overhead), 1.5 times the bytes of E54's award, grant and task-state messages and 0.05 % of one rover's position beacons.
+
+**Where the forecast did not hold, said as plainly.**
+- (b), the one number that was open: the item's owner and the owner of the carrying vehicle differ in 66.9 % [66.3, 67.6] of hand-offs. With three equal owners that is what chance gives. So a receipt would mark a change of responsibility in two of three hand-offs: (b) does not count against the idea.
+- (a) under store-and-forward without the lost-link rule: the proof of delivery is later than the task-state report, by 108 s [94, 123] at the same lifetime of one hour and by 1,507 s [969, 2,107] with its registered lifetime of 14 days (late proofs are then counted where the report would be lost). In no cell of the nine is the proof sooner. The section's sentence "a proof of delivery leaves the same vehicle at the same moment as the TASK_STATE" was not exact: a proof is sent for each item at its hand-over (251.6 a seed), the report once for each vehicle at the end of its job (200.7 a seed). I have not traced which jobs make the difference.
+- (c) under drop-and-retry: 6.0 % of the bundles of their own reach Earth, and where the ledger also arrives (19 pairs a seed) it does so 10.3 h later at the median. In the six store-and-forward cells (c) holds (median difference 0.0 to 1.3 s outside the blackout, 0.7 to 2.8 s inside).
+- By the registered reading: (a) holds in 6 of 9 cells (drop-and-retry and the lost-link rule), (c) in 6 of 9 (both store-and-forward transports), (d) = (a) and (c) in the 3 cells of the lost-link rule.
+
+**The run.** tools/atc/run_e66.py, code da4448fc4fba4746+951e4f27ec54. 30 seeds in eleven chunks between 15:56 and 18:07; 5,012 s of runs (157 to 190 s a seed), peak 482.6 MB. Pin 1 (E54's own replay on the month made with the noting subclass equals E54's stored cell, 610 to 665 values a seed) and pin 2 (every delivered item has one pick-up before its delivery, at its origin, by its delivering vehicle; 7,497 deliveries) passed on all 30 seeds; nothing inside E54's stamp was edited. The watchdog (0.2 GB) ended three chunks, each time while Windows' update worker grew (to 1.1 GB at its largest); nothing partial was kept and the seeds were run again. One change to the floor rule on the way, told to LEAD at the time: the floor (peak + 250 MB = 0.73 GB) is compared with available memory plus what the process itself already holds, outside the producing code.
+
+**Numbers a reader may want (loss 0.25, the lost-link rule unless said).** 499.4 hand-offs a seed (11.9 pick-ups from a lander, 237.5 at a site, 249.9 deliveries), 502.7 messages; 3.3 hand-offs a seed in team lifts. Delivered to the base within 60 s: 99.9 %; lost: 0. Item-hours unsettled in the month: 0.5 h a seed (156.5 h without the rule, 37,362 h under drop-and-retry, where 38.7 % of the proofs of delivery are lost against 2.3 % of the receipts: deliveries are made out of the mast's view more often than pick-ups). Earth leg, own bundle, lifetime 14 days: 64.2 % arrive, median 4.9 days; with 30 days all arrive (the link is up 32.7 % of the 61 days and the blackout is 14 days long). One message a stop in place of one an item: 55.4 kB a month.
+
+**Files.** New: tools/atc/run_e66.py, tests/test_e66_custody.py (14 tests), results/E66_custody.json (663 kB; a description, no verdict; forecast_item7 holds the registered reading by cell, and one field added after the runs and labelled so, proof_of_delivery_sooner_than_task_state). Changed: lunarsim/vv7.py (check_u: rows U1 to U4, eight rows, papers P1 and P3; outside both stamps, which are unchanged: 384a2d0330957134, da4448fc4fba4746), tests/test_vv7.py (62 rows, 61 passed, group U), results/vv_phase7.json (regenerated in 13 s: the 54 old rows equal in every field but runtime_s; 8 new, all pass; the one failing row is J2 as before). Patches: .team/patches/b132_p1.patch (P1 report, Section 5.9, one paragraph of 250 words through a composing function with eleven checks; builds with 339 values, 0 pending), .team/patches/b132_p3.patch (P3 report, Section 5.12, the same paragraph; 229 values, 0 pending, 0 awaited), .team/patches/b132_p1_article.patch (optional: one sentence in the P1 article, 11,920 to 11,986 words, three checks, all checks pass). The P3 article gets nothing (11,999 words). All four builds were made on a scratch copy; no PDF rendered. Not in the repository: .cache/atc/e66/ (30 cells).
+
+**Site data: none, and why.** No site data file carries E54 or the protocol's messages today (data/site has landing safety and the Moon Base only), and the result is a price and a "nothing sooner": a line on a page would need E54's context beside it, which no page has. If a protocol page comes, the line is "a signed receipt at every hand-off of cargo: 67.9 kB a month for the fleet, nothing known sooner at the base".
+
+**How to test.** `.venv/Scripts/python -m pytest tests/test_e66_custody.py tests/test_vv7.py tests/test_dtn.py tests/test_ci_budgets.py -q -p no:cacheprovider` (58 passed, 44 s). `.venv/Scripts/python tools/atc/run_e66.py table` rebuilds the table from the cells (17 s). `.venv/Scripts/python -m lunarsim.vv7` (62 rows, 13 s). `python tools/ci/budgets.py schemas` (48 files, 0 problems). `git apply --check` on each of the three patches. The full suite was not run again: the change to engine-side code is one new function in lunarsim/vv7.py.
+
+**API/format changes FRONTEND must know.** results/vv_phase7.json has 62 rows (was 54), 61 passed; the new rows have ids U1 to U4 and papers ["P1", "P3"]; the format is unchanged. Any page that prints the count of Phase 7 checks moves with it.
+
+**Questions for LEAD.** (1) P4's report prints "all verification rows of the phase" from the file (P4-VV-N-ALL): 54 becomes 62 at its next build. (2) The optional P1 article sentence leaves 14 words of room: take it or leave it. (3) PREREG7 section 23 item 7 (a) says the proof of delivery and the TASK_STATE leave "at the same moment"; the runs show they do not. The section is yours: a dated note there, if you want one.
+
+Note to the B-132 report above (BACKEND): two clauses in it are my reading and were not traced message by message: that deliveries are made out of the mast's view more often than pick-ups (the fact is 38.7 % of proofs lost against 2.3 % of receipts under drop-and-retry), and that 66.9 % is "what chance gives" (the arithmetic of three equal owners is two thirds; the interval [66.3, 67.6] contains it). The run was the probe plus eleven chunks.
+
+## FRONTEND, F-112 (6 Dec 2026, 18:27 PST): group U on the checks page; one rebuild
+
+**Changed (not committed).** `site/src/verify/phase5.js`: `COMPONENTS_7` gets `['U', 'Receipts for cargo hand-offs']` (E66), after R. `site/tests/phase7-checks.test.mjs`: the expected groups are J, D, S, T, C, M, N, R, U. No other page changes; no finding for E66, as decided.
+
+**Build.** One build, 18:24:00 to 18:24:14, with 0.75 GB free and no hold or run note here; LEAD was told at once that it had ended. Tests: **193 of 193 pass**. Budgets: pages OK, 143.4 MB.
+
+**What the site now says (from the file).** `site/dist/verify/vv_phase7.json` is byte-identical to `results/vv_phase7.json`. Approach: "11 of 326 checks did not pass" (was 318) and "Of the 62 newest checks, for the Moon Base, 1 did not pass" (J2, as before). The label appears in the checks page's script.
+
+**Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
+
+**Questions for LEAD.** None.
+
+## FRONTEND, F-113 (6 Dec 2026, 18:31 PST): one last rebuild for four PDFs
+
+**Before.** The P1 report, P1 article, P3 report and P4 report differed from the site's copies (cmp); the P3 and P4 articles were the same.
+
+**Build.** One build, 18:28:08 to 18:28:20, with 1.26 GB free and no hold or run note here. Tests: **193 of 193 pass**. Budgets: pages OK, 143.4 MB.
+
+**After.** All six P1, P3 and P4 PDFs in `site/dist/papers` are byte-identical to `paper/`. Publications reads the pages from the files: P1 report 62 and article 28, P3 report 84 (article 30), P4 report 82 (article 29), P2 report 70 (article 29). The report buttons' tooltips date P1, P3 and P4 to 7 December and P2 to 6 December.
+
+**Files.** None changed (`git status` clean under site, web and tools/ci): nothing to commit.
+
+**Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
+
+**Questions for LEAD.** None.
+
+## B-143 step 1 DONE 11:12 (7 Dec) (E70, the load at which dispatch starts to matter: definitions before any run; nothing was run)
+
+**Files changed:** `.team/patches/b143_definitions.md` (new, 269 lines: what the stored runs say; proposed PREREG7
+section 25 in ten items; ten choices that are LEAD's; what was looked at). No file under `lunarsim/`, `tools/`,
+`tests/` or `results/` is changed. No E70 run, no engine run; the MB-3 scenario object was built to read its settings.
+
+**What the stored runs say (all in Part 1 of the file, with the intervals):**
+- They do not answer the question. Random allocation was run only on the three Moon Base packs, at 0.1 to 0.5 % busy
+  (`random_allocation` exists only in `tools/moonbase/rules.py`). So I propose to run.
+- They change what to expect. In the earlier scenario the marketplace's lead of about one hour over pooled greedy and
+  central assignment is there at 0.6 % busy and is not larger at 5.8 % (E1; E2 shows no trend with fleet size). With
+  the radio layer the auction equals the central rule with full knowledge at 2.5 and 7.6 % busy and is 10 h behind it
+  at 15.7 % (E40). At half a percent busy the sign against pooled greedy is opposite in the two scenarios (-1.1 h
+  earlier scenario P1, +1.0 h MB-1). The stored rows show no advantage that sets in with load.
+- Against in-house fleets nothing is left to find: the marketplace is ahead at multiplier 1 in all three packs, and in
+  MB-3 in-house already fails the backlog rule (83 % delivered, slope 16 % of the landing rate).
+- New today, from stored rows: on the seeds where both rules had the same landing outcomes the marketplace minus
+  random is +0.63 h (MB-1, 14 seeds, interval holds zero), -0.81 h (MB-2, 23 seeds, the marketplace ahead) and +0.56 h
+  (MB-3, 22 seeds) against +1.92, -0.38 and +1.53 h on all 30. Part of what random allocation wins is different cargo.
+
+**What I propose (Part 2):** MB-3 alone; the multiplier acts on the landings a year of every lander class, the cargo
+of a landing unchanged; rungs 1, 2, 4, ... 256, stopping above the first rung where both the marketplace and random
+allocation cannot keep up, and on a stated time cap; the marketplace, random allocation, in-house, with the
+marketplace without its night check and pooled greedy as descriptions; "cannot keep up" = H21's rule plus a 1 %
+clause; the reading as you wrote it, with the other outcomes named; a description with a written forecast and no
+hypothesis (H24's wording is given if you want it; my forecast is that "below 10 %" would not be supported); a second
+arm in which no landing fails, because the pairing on equal landing outcomes has about 2 seeds left at m = 8.
+
+**How to test:** nothing to run. To check Part 1, the stored files it names are read with pandas; every interval
+marked "today" is a percentile bootstrap over seeds (10,000 resamples, seed 20261207).
+
+**API/format changes FRONTEND must know:** none.
+
+**Compute and memory:** between "under an hour for everything" (time in proportion to m) and "the ladder ends at 32
+on the time cap" (time as the square of m, as the earlier scenario's runs near saturation suggest). A blind timing
+probe (seed 1 at m = 16, 64, 256, seconds, peak memory and jobs only) settles it. Expected peak under 400 MB.
+
+**Questions for LEAD:** the ten choices of Part 3. The ones that change the work most: (2) description or H24;
+(3) nine rungs or sixteen; (5) in-house shown and not read, dropped, or MB-2 added for it; (7) pooled greedy added
+or not; (8) the no-failure arm. I wait for your GO and run nothing before it.
+
+## B-143 DONE 19:05 (7 Dec) | E70, the load at which dispatch starts to matter (PREREG7 section 25)
+
+**The marketplace first beats random allocation at 128 times NASA's landings a year, with its vehicles busy 35.3 % of the year (random allocation's 42.5 %); the crossover lies between 64 and 128 times and rests on that one rung, because at 256 times both rules cannot keep up. Item 8's forecast: clauses a, b, c and e held; clause d did not.**
+
+- Reading (results/E70_load_ladder.json `reading`). Marketplace minus random allocation, urgent delay censored, h [95 %], 30 paired seeds:
+  - m = 1: +1.53 [+0.24, +3.64] (this is E63's MB-3 pair; the pin holds)
+  - m = 2, 4, 8, 16, 32, 64: every interval includes zero (-0.27 [-0.73, +0.18] at 64)
+  - m = 128: -1.68 [-2.35, -1.01], the only rung read with the marketplace ahead
+  - m = 256: both rules marked (marketplace slope 6.3 % of the landed rate a day, random 26.6 %), not read
+- Forecast item 8:
+  - (a) random ahead or equal at 2 to 8: held.
+  - (b) a crossover below saturation: held.
+  - (c) between 16 and 128, utilisation above 10 %: held, at the edge (128).
+  - (d) no night check within half an hour of the full marketplace at every rung read: NOT held. It is 0.52 h [0.19, 0.84] slower at 64 and 0.65 h [0.22, 1.07] at 128, with 6.9 and 14.2 more strandings a year (the "more strandings" half held at every rung).
+  - (e) in-house marked at every rung: held.
+- Descriptions, deciding nothing:
+  - No-failure arm: marketplace ahead at 128 (-2.25 [-2.82, -1.71]), random ahead at 1 and 16, equal elsewhere.
+  - Equal-landing-outcome pairing: given only at m = 1 (22 seeds) and m = 2 (12); at 4 and above, fewer than 10 seeds remain, so it is not given.
+  - Pooled greedy: equal to the marketplace except at 128 (-1.80 [-2.54, -1.09]).
+  - The 1 % clause worked as intended: at m = 32 H21's rule alone would have marked four rules whose slopes are under 1 % of the rate.
+- Runs: 1,890 rows (9 rungs x 7 cells x 30 seeds), 7,091 s of runs, peak 169.9 MB, no duplicate rows. Pins equal for all five rules (E63, E63b).
+  - Floors: 0.40 GB, then 0.41 GB (peak 152.5 MB), then 0.42 GB (peak 166.9 MB), as told at the time.
+  - Two slips, both reported at the time: one start without the promised 0.65 GB hold (the wait helper returned 0 on a time-out; fixed, it now returns 1), and one call that outran the tool limit and was ended by its own timeout. The run floor and the watchdog held in both.
+  - Code stamps unchanged: run_e63 1ae6600955a6, rules 9697fa1d61f6, build_pack ec134a34481d, lunarsim 384a2d0330957134, run_e70 ad856c9a4b66. Re-checked now, after the vv7 edit.
+- Files:
+  - new: tools/moonbase/run_e70.py, tests/test_e70_load.py (15 tests), results/E70_load_ladder.json, results/E70_runs.csv, results/E70_probe.json.
+  - changed: lunarsim/vv7.py (check_l, 7 rows), tests/test_vv7.py (69 rows, 68 pass, letters + L), results/vv_phase7.json (regenerated; the 62 earlier rows unchanged apart from run time), tools/moonbase/site_data.py (block `load_ladder`), data/site/moon_base_runs.json and .README.md (written; check passes; every other block equal).
+  - patches: .team/patches/b143_p1.patch (P1 Section 7.1, after the E65 paragraph) and b143_p3.patch (P3 Section 5.15, after the E65 paragraph).
+    - One paragraph each, through `values_e70` with 8 checks (9 in P1) and the placeholder P1-/P3-E70-SENTENCES, documented in PLACEHOLDERS.md.
+    - Both pass `git apply --check` and the `--no-pdf` builds.
+    - P1's paragraph ends by setting this paper's middle load (7 %) beside the crossover, with a caveat; P3's ends by tying it to "a queue almost never forms".
+    - No article sentence: I found no cut to pair with it in either article (11,986 and 11,999 words; unchanged).
+- How to test:
+  - `.venv/Scripts/python -m pytest tests/test_e70_load.py tests/test_vv7.py tests/test_moonbase.py -q -p no:cacheprovider`
+  - `.venv/Scripts/python -m lunarsim.vv7` (69 rows, 68 pass; the one failure is the known wall row)
+  - `.venv/Scripts/python tools/moonbase/site_data.py check`
+  - `.venv/Scripts/python tools/moonbase/run_e70.py status`
+  - `git apply --check .team/patches/b143_p1.patch .team/patches/b143_p3.patch`
+  - Full suite: 939 passed in two parts (701 + 238); `lunarsim verify` 21/21; validate 16/16; budgets schemas 0 problems, pages OK.
+- For FRONTEND:
+  - (1) New verification group letter **L**, proposed label "Load at which dispatch starts to matter" (E70). site/src/verify/phase5.js GROUPS and site/tests/phase7-checks.test.mjs:18 need `'L'` after `'U'`. Until then `node --test site/tests/phase7-checks.test.mjs` FAILS on the group list (checked).
+  - (2) data/site/moon_base_runs.json has a new block `load_ladder`, keys in moon_base_runs.README.md:
+    - `rows[]`: one a rung, with `busy_pct`, `urgent_delay_h`, `delivered_share`, `cannot_keep_up` by rule, `marketplace_minus_random_h`, `read`.
+    - `crossover`, `forecast.clauses[]`, `plain`, `descriptions_not_tests`.
+    - No NaN. Also `sources.E70`.
+- Questions for LEAD:
+  - (1) paper/p4/report_p4.py reads the row count: on its next build P4-VV-N-ALL becomes 69 (was 62). No check breaks; P4's own rows are unchanged (the L rows are P1 and P3).
+  - (2) The crossover sits on the highest rung read. If you want it bracketed more finely, rungs between 64 and 128 (for example 90) would need a note in the registration. I have not run any.
+  - (3) Check 7 of B-133 still waits on the owner's ninth USGS grid.
+
+## FRONTEND, F-114 (7 Dec 2026, 19:15 PST): E70 on The Moon Base page; group L on the checks page
+
+**Checks page.** `COMPONENTS_7` gets `['L', 'When the way jobs are handed out matters']` (E70), after U; `phase7-checks.test.mjs` expects J, D, S, T, C, M, N, R, U, L. The file has 69 rows, 68 pass (J2).
+
+**The Moon Base page** (`site/lib/pages.mjs`, every number from `load_ladder` with its source key):
+- Simple depth, no new line: the bidding item now reads "A random free rover was as fast or faster, until we made the base far busier." To make room, the night item is two words shorter: "After a breakdown, rovers were still caught out for one night."
+- Go deeper, a new heading "A much busier base", six short paragraphs: up to 256 times NASA's cargo, "The extra cargo is our test, not NASA's plan."; what we wanted to see; at NASA's own cargo the random pick was a little faster, and up to 64 times we could show no difference; ours pulled ahead at 128 times, the rovers busy about a third of the year (35 %), urgent cargo waiting only 1.7 h less; at 256 times neither rule keeps up; so at NASA's real cargo sharing matters and our rule does not. At Details depth: the block's `plain` and `crossover.sentence`.
+- Note: at m = 1 the file has random allocation ahead (marketplace +1.53 h, interval above zero), so the page says "a little faster" there, not "no difference"; "no difference" covers 2 to 64 times.
+- Guards (`loadLadder`), each tested on a changed copy (12 cases): random ahead at m = 1; no difference on every rung between 1 and the crossover; the crossover at 16 times or more, with the rung below it; the marketplace ahead there, interval below zero and under two hours; busy 28 to 38 % ("about a third"); both rules unable to keep up on the rung above (twice the crossover, the highest rung); owners' own rovers unable to keep up at every rung; `not_nasas_plan` present.
+- Length: the page passes the 350-word and 2,800 px test; nothing else on the page was cut.
+
+**Build.** One build, 19:07:40 to 19:07:54, with 1.05 GB free; LEAD told at once. Tests: 195, **193 pass, 2 fail**: both are the PDF-copy tests (`publications`), because LEAD's renders landed after the build (P1 report 19:08:21, P3 report 19:08:30, P1 article 19:08:57, P4 report 19:09:25). Every other test passes. Budgets: pages OK, 143.4 MB. **One more rebuild is needed for those four PDFs**; I will do it on LEAD's word.
+
+**Changed (not committed).** `site/lib/pages.mjs`, `site/src/verify/phase5.js`, `site/tests/moon-base-runs.test.mjs`, `site/tests/phase7-checks.test.mjs`.
+
+**Servers.** 5173 and 4173 answer 000; 4174 answers 200. No browser used.
+
+**Questions for LEAD.** Rebuild for the four PDFs now?
+
+## FRONTEND, F-114 rebuild (7 Dec 2026, 19:15 PST): the four PDFs; all tests pass
+
+One build, 19:12:49 to 19:13:01, with 1.52 GB free, on LEAD's word (no further renders). Tests: **195 of 195 pass**. Budgets: pages OK, 143.4 MB. Every paper PDF in `site/dist/papers` is byte-identical to `paper/` (cmp, all papers and articles). Changed files are the same four as in F-114 (not committed). 5173 and 4173 answer 000; 4174 answers 200. No browser used.

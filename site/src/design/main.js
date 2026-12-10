@@ -140,13 +140,13 @@ $('d-type').append(
 const TEXT = 4.5, LARGE = 3;
 const ROWS = [
   ['ink', 'Text', TEXT], ['ink-2', 'Muted text', TEXT], ['ink-3', 'Faint (24 px and larger only)', LARGE],
-  ['accent', 'Data, guidance (cool)', TEXT], ['warm', 'Thrust, heat (warm)', TEXT], ['pos', 'Positive score', TEXT], ['neg', 'Negative score', TEXT],
+  ['accent', 'Accent: fills, marks, type of 24 px and larger', LARGE], ['accent-ink', 'Accent as small text (kickers)', TEXT], ['warm', 'Caution; thrust, heat', TEXT], ['pos', 'Good', TEXT], ['neg', 'Bad', TEXT],
   ['link', 'Link', TEXT], ['flag-measured', 'Flag: Measured', TEXT], ['flag-spec', 'Flag: Spec', TEXT], ['flag-modelled', 'Flag: Modelled', TEXT],
   ['flag-assumed', 'Flag: Assumed', TEXT], ['focus', 'Focus ring', LARGE], ['accent', 'Selected pill against its track', LARGE, 'state'],
   ['on-accent', 'Text on a selected pill', TEXT, 'onAccent'],
 ];
 const TOL = ['tol-blue', 'tol-red', 'tol-green', 'tol-yellow', 'tol-cyan', 'tol-purple', 'tol-grey'].map(t => [t, `Category mark: ${t.slice(4)}`, LARGE]);
-const NAMES = [...new Set([...ROWS, ...TOL].map(r => r[0]).concat(['bg', 'panel']))];
+const NAMES = [...new Set([...ROWS, ...TOL].map(r => r[0]).concat(['bg', 'panel', 'surface', 'bg-2']))];
 const BACKS = [['Black', '#000000'], ['Mid grey', '#808080'], ['Sunlit regolith', '#b0b0b0'], ['White (worst case)', '#ffffff']];
 
 function readReading(theme) {   // reading tokens for 'light' or 'dark', read synchronously so nothing repaints
@@ -181,7 +181,7 @@ function contrast() {
   const tabs = [table('Instrument theme (glass: --panel composited over the backdrop)', icols, [...ROWS, ...TOL], it)];
   for (const theme of ['light', 'dark']) {
     const t = readReading(theme);
-    tabs.push(table(`Reading theme, ${theme}`, [['Page', t.bg], ['Panel', over(t.panel, t.bg)]], ROWS, t));
+    tabs.push(table(`Reading theme, ${theme}`, [['Page', t.bg], ['Panel', over(t.panel, t.bg)], ['Card (--surface)', over(t.surface, t.bg)], ['Footer (--bg-2)', over(t['bg-2'], t.bg)]], ROWS, t));
   }
   const pass = tabs.reduce((s, x) => s + x.pass, 0), total = tabs.reduce((s, x) => s + x.total, 0);
   $('c-summary').textContent = `${pass} of ${total} pairs pass${pass === total ? '' : ' (failures are marked FAIL)'}.`;

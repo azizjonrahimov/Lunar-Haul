@@ -799,6 +799,6 @@
   }
  },
  "mult": 4,
- "code": "5bf22fa6d5ccfe47",
+ "code": "384a2d0330957134",
  "note_b117j3": "python tools/atc/b117j3_e51_4x.py run --seeds 1-10   # resumable, one file per seed (.cache/atc/e51_m4)\n    python tools/atc/b117j3_e51_4x.py table              # -> results/E51_clocks_m4.json, E51_table_m4.csv,\n                                                         #    E51b_clocks_m4.json, E51b_table_m4.csv (new files) Perfect runs reproduce E50's 4x cells (delay equal) in all 10 seeds."
 }

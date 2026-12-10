@@ -1,0 +1,71 @@
+/* The Moon Base (F-83): five sentences, the growing base (flat map first, 3D over it) with three numbers, the slider. */
+.mb-five { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-1) var(--s-6); margin: 0; padding-left: 1.3em; color: var(--ink-2); font-size: 1.0625rem; }
+.mb-five li { padding-left: 0.2em; }
+.mb-five li::marker { color: var(--accent-ink); font-weight: 700; }
+.stage.instrument.mb-stage { max-height: 27rem; }
+.mb-stage > svg { width: 100%; height: 100%; }
+.mb-stage .mb-canvas { touch-action: pan-y; pointer-events: none; }
+@media (min-width: 40.01rem) { .mb-stage .mb-canvas.on { pointer-events: auto; cursor: grab; } }
+.mb-stage.is-3d > svg { visibility: hidden; }
+.mb-labels { position: absolute; inset: 0; pointer-events: none; }
+.mb-stage .stage-say { max-width: min(30rem, calc(100% - 17rem - 3 * var(--s-3))); }
+.mb-strip { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; display: grid; gap: var(--s-2); width: 15rem; margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius); background: rgba(7, 11, 20, 0.84); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; font-size: var(--fs-small); }
+.mb-strip dt { font-size: var(--fs-micro); color: #c9d1de; }
+.mb-strip dd { margin: 0; }
+.mb-strip .v { font: 700 1.375rem/1.1 var(--font-display); }
+.mb-strip .u { color: inherit; }
+.mb-3d { position: absolute; right: var(--s-3); bottom: var(--s-3); z-index: 3; background: rgba(7, 11, 20, 0.84); color: #edf1f7; border: 1px solid rgba(255, 255, 255, 0.3); }
+.mb-3d[hidden] { display: none; }
+.mb-road { fill: none; stroke: rgba(255, 255, 255, 0.24); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mb-pad { fill: #0d1422; stroke: #edf1f7; stroke-width: 2; }
+.mb-site { fill: #6f7b91; }
+.mb-name { fill: #c9d1de; font: 600 13px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
+.mb-key { fill: #c9d1de; font: 600 12.5px var(--font-sans); dominant-baseline: middle; }
+.mb-it path, .mb-it rect { fill: #edf1f7; stroke: #edf1f7; stroke-width: 1.5; stroke-linejoin: round; }
+.mb-it.rover rect { fill: #FF8B3D; stroke: #070b14; }
+.mb-it.cargo rect { fill: #ffb054; stroke: #070b14; }
+.mb-it.mast path { fill: none; stroke-width: 3; stroke-linecap: round; }
+.mb-ctl { display: block; right: auto; width: min(28rem, calc(100% - 2 * var(--s-3))); padding: var(--s-2) var(--s-4); border-radius: var(--radius-lg, 1rem); background: var(--panel); border: 1px solid var(--panel-line); }
+.mb-ctl .mb-range { display: block; width: 100%; padding: 0; border: 0; background: none; }
+.mb-range input { width: 100%; accent-color: var(--accent); min-height: 2rem; margin: 0; }
+.mb-ticks { display: flex; flex: 1 1 100%; width: 100%; gap: var(--s-2); justify-content: space-between; font-size: var(--fs-micro); font-weight: 700; color: var(--ink-2); }
+.mb-asof { max-width: 48rem; margin-top: var(--s-3); }
+/* F-96: what the runs found; the table of rovers needed (a fleet counts only when nothing is left behind) */
+.mb-runs > p, .mb-found { max-width: var(--measure); }
+.mb-found { padding-left: 1.2em; display: grid; gap: var(--s-2); }
+.mb-runs h3 { margin-top: var(--s-5); }
+.mb-need-wrap { max-width: 34rem; overflow-x: auto; }
+.mb-need, .mb-wait { font-variant-numeric: tabular-nums; }
+.mb-need td, .mb-need thead th:not(:first-child), .mb-wait td, .mb-wait thead th:not(:first-child) { text-align: right; }
+.mb-need td { font-size: var(--fs-body, 1rem); font-weight: 600; color: var(--ink); }
+.mb-need td.mb-never { font-weight: 400; color: var(--ink-2); font-style: italic; }
+.mb-yr { display: block; font-weight: 400; }
+.mb-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); max-width: 48rem; }
+.mb-tiles li { padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
+.mb-tiles b { display: block; font-size: var(--fs-small); color: var(--ink-2); font-weight: 600; }
+.mb-tiles span { font-weight: 600; color: var(--ink); }
+@media (max-width: 40em) { .mb-tiles { grid-template-columns: 1fr; } }
+.mb-need caption, .mb-wait caption { text-align: left; font-weight: 600; padding-bottom: var(--s-2); }
+.mb-ci { display: block; font-size: 0.85em; color: var(--ink-2); }
+.mb-need-say { max-width: var(--measure); margin-top: var(--s-2); }
+@media (max-width: 30em) { .mb-need th, .mb-need td, .mb-wait th, .mb-wait td { padding: var(--s-2); } }
+.mb-open { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.mb-open li { padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); }
+.mb-open a { text-decoration: none; color: var(--ink); }
+.mb-open a b { color: var(--accent-ink); text-decoration: underline; }
+.mb-open .muted { font-size: var(--fs-small); }
+@media (max-width: 56.25em) {
+  .mb-hero { display: flex; flex-direction: column; }
+  .mb-five { grid-template-columns: 1fr; order: 3; font-size: 1rem; }
+  .mb-strip { position: static; width: auto; grid-template-columns: repeat(3, 1fr); border-radius: 0; border: 0; }
+  /* the phone stacks the stage: the words, the map, the numbers, the 3D button; the 3D view covers the map and numbers */
+  .stage.instrument.mb-stage { display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; min-height: 0; }
+  .mb-stage .stage-say { position: relative; left: auto; top: auto; max-width: none; margin: var(--s-3) var(--s-3) 0; }
+  .stage.mb-stage > svg { position: relative; inset: auto; height: auto; aspect-ratio: 390 / 250; margin-top: var(--s-2); }
+  .mb-stage.is-3d { min-height: 30rem; }
+  .mb-stage.is-3d > svg { flex: 1; }
+  .mb-3d { top: var(--s-2); right: var(--s-2); bottom: auto; }
+  .mb-ctl { position: static; width: auto; margin: var(--s-2) 0 0; }
+  .mb-ticks span { text-align: center; }
+  .mb-ticks b { display: block; }
+}

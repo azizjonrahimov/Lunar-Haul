@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rover Communication · LunarHaul</title>
+<meta name="description" content="How rovers on the Moon talk when a hill is in the way: they pass a message hand to hand, and the base keeps working when Earth is out of sight.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/comm/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">Systems · Rover Communication</p>
+      <h1 id="h-title">How do rovers talk <em>behind a hill?</em></h1>
+      <p class="lead">Radio travels in straight lines. A hill between two rovers cuts the link. So the rovers pass each message on, hand to hand.</p>
+    </div>
+    <div>
+      <div class="stage-wrap">
+        <div class="stage comm-stage instrument" id="comm" role="group" aria-label="A message goes from the home base to the oxygen plant by way of three rovers">
+          <svg id="c-svg" viewBox="0 0 800 500" role="img" aria-label="A side view of the ground between the home base and the oxygen plant. The straight line between them runs into a hill. Three rovers stand along the way."></svg>
+          <canvas id="c-canvas" class="c-canvas" tabindex="-1" aria-label="The base in 3D: the home base, the oxygen plant and three rovers on the road between. Drag to look around."></canvas>
+          <div class="c-labels" id="c-labels"></div>
+          <button class="btn c-3d" type="button" id="c-3d" hidden>Try 3D anyway</button>
+          <p class="stage-say" id="c-say" aria-live="polite">Loading the map of the base.</p>
+        </div>
+        <div class="stage-ui c-ctl" data-controls>
+          <span class="c-group" role="group" aria-labelledby="c-rovers-label">
+            <span class="c-ask" id="c-rovers-label">Rovers on the road</span>
+            <span id="c-rovers" class="c-rovers"></span>
+          </span>
+          <span class="c-group">
+            <button class="btn" type="button" id="c-earth" role="switch" aria-checked="false">Link to Earth: off</button>
+          </span>
+          <button class="btn primary" type="button" id="c-send">Send a message</button>
+        </div>
+      </div>
+      <ol class="c-out" id="c-out" aria-label="How the message travels"></ol>
+    </div>
+  </section>
+
+  <p class="means"><b>What this means:</b> a message does not need Earth, or a clear view, to get through. It needs rovers in the right places.</p>
+
+  <section class="sec" aria-labelledby="h-how">
+    <h2 id="h-how">How a message gets through</h2>
+    <ol class="steps">
+      <li><h3>Look for a clear line</h3><p>A rover can reach another only when no ground stands between their antennas.</p></li>
+      <li><h3>Pass it on</h3><p>Each rover hands the message to the next one it can see, until it arrives.</p></li>
+      <li><h3>Keep it if stuck</h3><p>With no rover in sight, a rover stores the message. It sends it on when a way opens.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec" aria-labelledby="h-earth">
+    <h2 id="h-earth">What if Earth is out of sight?</h2>
+    <p>At the south pole Earth sits low in the sky, and ridges often hide it. Today a rover is guided from Earth. We played out a year in which rovers may move only while Earth can see them.</p>
+    <!--@facts:communication-->
+    <details class="deeper" id="earth-sky">
+      <summary>Go deeper: where Earth stands in the sky <span class="hint">a chart to try</span></summary>
+      <div class="deeper-body">
+        <p>From the south pole Earth never climbs more than a few degrees. Each loop in the chart is one month of Earth's path across the sky.</p>
+        <p>The dashed line is the skyline at the home base. The solid line is the skyline at one dark spot on the road. Earth is in view only where a loop rises above the line.</p>
+        <p class="details-only">Left and right is the grid bearing (0° is grid north), up is the height of the top of Earth's disc above the horizontal (a link needs only part of the disc). The upper line is the skyline at the dark spot of the haul road, the lower line the skyline at the base. The figures come from a study in revision, “What Earth’s horizon costs”.</p>
+      <div class="details-only">
+          <p class="prose es-lead" id="es-lead" aria-live="polite">Loading the numbers…</p>
+          <div class="es-chips" id="es-chips"></div>
+      </div>
+        <section class="es-section" aria-labelledby="es-sky-h">
+          <h4 id="es-sky-h" class="visually-hidden">Where Earth stands in the base's sky</h4>
+          <div class="es-board">
+            <div class="es-controls">
+              <div id="es-year"></div>
+              <label class="es-month"><span class="ui-label">Month</span>
+                <input type="range" id="es-month" min="1" max="12" step="1" value="1" aria-describedby="es-month-out">
+                <output id="es-month-out" class="mono">Jan</output></label>
+            </div>
+            <figure class="es-fig" id="es-sky-fig"><div id="es-sky" class="es-chart"></div>
+              <figcaption class="small muted details-only" id="es-sky-cap"></figcaption></figure>
+            <details class="es-twin"><summary>The same as a table</summary><div id="es-sky-table"></div></details>
+          </div>
+        </section>
+      <div class="details-only">
+        <section class="es-section" aria-labelledby="es-cal-h">
+          <h4 id="es-cal-h">2. The dark spot's calendar</h4>
+          <p class="prose">The share of each month's hours in which some of Earth's disc clears the terrain, for the dark
+            spot, the haul road it lies on and three sites, 2028 to 2031. An outlined cell is a month with no link at all.</p>
+          <div class="es-board">
+            <figure class="es-fig"><div id="es-cal" class="es-chart"></div><figcaption class="small muted" id="es-cal-cap"></figcaption></figure>
+            <details class="es-twin"><summary>The same as a table</summary><div id="es-cal-table"></div></details>
+          </div>
+        </section>
+
+        <section class="es-section" aria-labelledby="es-fleet-h">
+          <h4 id="es-fleet-h">3. The fleet it caught</h4>
+          <p class="prose">With supervised rovers allowed to drive out of Earth's sight, a rover that needs help stops where
+            it is and waits for Earth. The same year of demand was run against each year of the sky: the share of the fleet
+            stuck waiting more than a day, month by month, and what that fleet delivered that year (the band shows the strict fleet, which drives only while linked).</p>
+          <div class="es-board es-two">
+            <figure class="es-fig"><div id="es-fleet" class="es-chart"></div><figcaption class="small muted" id="es-fleet-cap"></figcaption></figure>
+            <figure class="es-fig"><div id="es-tons" class="es-chart"></div><figcaption class="small muted" id="es-tons-cap"></figcaption></figure>
+          </div>
+          <details class="es-twin"><summary>The same as a table</summary><div id="es-fleet-table"></div></details>
+          <div class="es-result"><p class="prose" id="es-result"></p><p class="prose" id="es-helper"></p><div class="es-chips" id="es-rescue-chips"></div></div>
+        </section>
+
+        <section class="es-section" aria-labelledby="es-years-h">
+          <h4 id="es-years-h">4. The years ahead</h4>
+          <p class="prose">2028 is not a one-off. The bars count the hours each year in which the dark spot sees Earth, from
+            2028 to 2050, with its dark spells longer than 180 days shaded. Below them, what the fleet delivers in a year by
+            the year it starts in: without help, with one helper called after a day, and the strict fleet.</p>
+          <div class="es-board">
+            <figure class="es-fig"><div id="es-years" class="es-chart"></div><figcaption class="small muted" id="es-years-cap"></figcaption></figure>
+            <details class="es-twin"><summary>The same as a table</summary><div id="es-years-table"></div></details>
+          </div>
+          <div class="es-result"><p class="prose" id="es-years-text"></p></div>
+        </section>
+
+        <details class="es-sources"><summary>Data behind this page</summary><ul id="es-sources"></ul></details>
+      </div>
+        <p><a href="<!--@base-->publications/#r1">Read the study</a> · <a href="<!--@base-->explore/?tour=earth-horizon">Take the tour: what Earth's horizon costs</a></p>
+      </div>
+    </details>
+    <details class="deeper" id="protocol-deep">
+      <summary>Go deeper: what the rovers must agree on <span class="hint">eight questions</span></summary>
+      <div class="deeper-body">
+        <p>Rovers from several companies must agree on more than radio. Where am I? What time is it? What does the ground look like now? What does a message say, byte by byte?</p>
+        <p>We wrote one set of rules for all eight questions. The papers call it the Lunar Rover Interaction Protocol. It is our design. No space agency runs it.</p>
+        <p>Switch the page to Details to read all eight, each with a figure to try.</p>
+        <div class="details-only pr-old" id="pr-old">
+        <nav class="pr-toc" aria-label="The eight problems">
+          <ol>
+            <li><a href="#positioning">Where am I?</a></li>
+            <li><a href="#map">Catching up on the map</a></li>
+            <li><a href="#time">Lunar time</a></li>
+            <li><a href="#radio">Behind the hill</a></li>
+            <li><a href="#protocol">The messages</a></li>
+            <li><a href="#coordination">A rover breaks down</a></li>
+            <li><a href="#integrity">Is that report true?</a></li>
+            <li><a href="#market">Who has flown what</a></li>
+          </ol>
+        </nav>
+        <p class="pr-note small">The figures compute in your browser from the values in the research notes (each number
+          carries its flag; hover or focus it for the source). They are illustrations of the method until the experiments'
+          runs are published; each figure says which experiment replaces it.</p>
+
+        <!-- 1 -->
+        <section class="pr-sec" id="positioning" aria-labelledby="pr1-h">
+          <p class="ui-label">1 · Positioning</p>
+          <h3 id="pr1-h">Where am I?</h3>
+          <p class="pr-q">&ldquo;GPS does not work on the Moon. What replaces it?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>A rover counts wheel turns and tracks the ground with cameras, which drifts by about <!--@pn:dr_vo-->
+                (<!--@pn:dr_wheel--> on loose soil without cameras), and it resets that drift with absolute fixes: matching
+                what it sees to orbital maps (<!--@pn:fix_terrain-->), radio ranges to the base's beacons (<!--@pn:uwb--> within
+                <!--@pn:uwb_range-->) and, from about 2030, the LunaNet navigation satellites (<!--@pn:lans-->, available about
+                <!--@pn:lans_2030-->). Every position report carries its own horizontal error (one sigma and, since LRIP v0.2, a 95 % bound; no
+                covariance is carried), and the rules of the road widen a rover's safety margin when that error is large.</p>
+              <h4>Method</h4>
+              <p>Experiment E50 drives the fleet with each layer switched on in turn and measures the position error against
+                the separation the traffic rules assume (<!--@pn:sigma_nav-->); hypotheses H9&prime; and H10&prime; (as the papers write
+                them), registered before the runs. <!--@nb:clause2--> <!--@e50ov:lead--> Stopping for terrain fixes is not free: with the stops inside the engine
+                (<!--@e50b:stop_s--> each), the delay per delivery rises by <!--@e50b:delay_diff--> (from <!--@e50b:delay_without-->
+                to <!--@e50b:delay_with-->, <!--@e50b:delay_pct-->; 95 % interval <!--@e50b:delay_lo--> to <!--@e50b:delay_hi-->), a
+                lower bound on what the layered scheme costs. <!--@e50ov:was--></p>
+              <h4>Who we would work with</h4>
+              <p>JPL Robotics (crater and dark-crater fixes), the JPL CADRE team (rover-to-rover ranging), Stanford's NAV Lab,
+                NASA Goddard's planetary geodesy group (the terrain models), and the LunaNet navigation teams at NASA, ESA
+                (Moonlight) and JAXA.</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p3">P3 (the navigation stack)</a> and <a href="<!--@base-->publications/#p2">P2 (the safety margin)</a></p>
+            </div>
+            <figure class="pr-fig" id="fig-pos" aria-labelledby="fig-pos-cap">
+              <div class="pr-host" data-fig="pos"></div>
+              <figcaption id="fig-pos-cap">The busiest day of the vehicle that drove most in one simulated month (July 2028,
+                today's fleet, one seed), every 2 minutes: the position error and the vehicle's own 95 % bound with each set of
+                layers. Shaded: the time it was driving. The readout adds the whole month over 30 seeds. From experiment E50
+                (data/atc/protocol/e50_layers.json).</figcaption>
+            </figure>
+          </div>
+          <aside class="pr-real" aria-labelledby="pr1-real-h">
+            <p class="ui-label">Real data · a crewed flyby's navigation camera · limb navigation in cislunar space, not on the surface</p>
+            <h4 id="pr1-real-h">Does the geometry hold on real pictures?</h4>
+            <!--@b97:artemis-->
+            <!--@b97:geometry-->
+          </aside>
+            <div class="an-slot" data-anat="nav">
+            <h4 class="an-slot-h">What a rover carries to know where it is</h4>
+            <noscript><img src="<!--@base-->protocol/anatomy/nav-still.svg" width="760" height="470" alt="A rover navigation deck, opened: cameras on a mast, star tracker, sun sensor, IMU, clock module, computer and radio, each labelled with its key number."></noscript>
+          </div>
+        </section>
+
+        <!-- 2 -->
+        <section class="pr-sec" id="map" aria-labelledby="pr2-h">
+          <p class="ui-label">2 · A shared map and coordinate system</p>
+          <h3 id="pr2-h">How does a returning rover catch up on the map?</h3>
+          <p class="pr-q">&ldquo;How do you synchronise after a long time out of contact?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>The base keeps one map of versioned tiles and every rover carries a full copy it can drive on alone; after
+                time out of contact the two compare a short digest of tile versions and send only the changed tiles, hazards
+                on the rover's route first. By calculation from the assumed change rates (experiment E52), after a day away that is
+                <!--@e52:24_16_hazards_first_bytes_mean--> for the <!--@e52:route_tiles--> the routes cross,
+                <!--@e52:24_16_hazards_first_share_of_full_resend--> of a full resend of every layer
+                (<!--@e52:full_resend-->); at 16 kbit/s the hazard layer is current after
+                <!--@e52:24_16_hazards_first_t_hazards_current_s-->, against <!--@e52:24_16_oldest_first_t_hazards_current_s-->
+                oldest first. The design has every coordinate name its frame, because reading it in the wrong lunar frame
+                moves a south-pole base by about <!--@pn:frame_m-->. In LRIP v<!--@lrip:version--> each sender declares the frame,
+                datum and time scale of everything it sends, in its heartbeat (sent at least every <!--@lrip:hello_every-->) and in
+                its signed manifest, and a receiver refuses a position from a sender that has no authenticated declaration.</p>
+              <h4>Method</h4>
+              <p>Experiment E52 (hypothesis H12) brings rovers back after hours to days out of contact and counts the bytes
+                and the time until their hazard map is current, against a full resend. The bytes, and so H12's share of a full
+                resend, follow from the assumed change rates: a design calculation, not a test. The hazards a rover meets on
+                its stale map after contact are counted: at most <!--@e52:hits_after_max_hazards_first--> with hazards first
+                and <!--@e52:hits_after_max_oldest_first--> with the oldest change first, at any outage and link rate. These
+                counts were corrected after a code review on <!--@e52:superseded_on-->, which found that every tile of a road
+                leg had been given the distance of the leg's end; before, they were
+                <!--@e52:was_hits_after_max_hazards_first--> and <!--@e52:was_hits_after_max_oldest_first-->, and the bytes and
+                times did not change.</p>
+              <h4>Who we would work with</h4>
+              <p>NASA Goddard's planetary geodesy group (terrain models and their error maps), the LROC and ShadowCam teams at
+                Arizona State, USGS Astrogeology (the map grid and datum), NAIF at JPL (frames), and the CADRE team (its
+                multi-rover map database).</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p3">P3 (the map and its synchronisation)</a></p>
+            </div>
+            <figure class="pr-fig" id="fig-map" aria-labelledby="fig-map-cap">
+              <div class="pr-host" data-fig="map"></div>
+              <figcaption id="fig-map-cap">A rover comes back after hours to days out of contact: the bytes it must fetch, and
+                the time until its hazard map is current, hazards first against oldest first. Below, the hazards it meets on
+                the stale map, during the outage and after contact. Experiment E52 (results/E52_map.json, 30 seeds); the
+                rate of new hazards and the share its own sensors miss are Assumed.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- 3 -->
+        <section class="pr-sec" id="time" aria-labelledby="pr3-h">
+          <p class="ui-label">3 · Time</p>
+          <h3 id="pr3-h">What time is it on the Moon?</h3>
+          <p class="pr-q">&ldquo;How do rovers synchronise clocks?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>Rovers agree on one lunar time scale and exchange timing messages in both directions, so the signal delay
+                cancels; a clock on the Moon runs <!--@pn:rel--> fast against one on Earth, so lunar time cannot simply copy
+                UTC. Between resyncs each rover runs on its own oscillator: a crystal drifts about <!--@pn:tcxo-->, a
+                chip-scale atomic clock about <!--@pn:csac-->. That is enough for position time stamps (<!--@pn:need_stamp-->)
+                but not for one-way radio ranging, where 1 ns is <!--@pn:ns_m-->. For road reservations, experiment E51 observed
+                no conflict in <!--@e51:guard_pairs--> with clocks up to <!--@e51:guard_max_offset--> off against a
+                <!--@pn:need_resv--> guard: an observation, outside the guard proposition, which assumes offsets within the
+                guard.</p>
+              <h4>Method</h4>
+              <p>Experiment E51 (hypothesis H11) sweeps the oscillator class and the interval between resyncs and measures
+                ranging error and reservation conflicts.</p>
+              <h4>Who we would work with</h4>
+              <p>NIST's Time and Frequency Division and JPL (the lunar time-scale theory), the BIPM and the Royal Observatory
+                of Belgium (traceability to UTC), NASA SCaN (Coordinated Lunar Time), and Microchip (chip-scale atomic
+                clocks).</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p3">P3 (clocks)</a> and <a href="<!--@base-->publications/#p2">P2 (reservations)</a></p>
+            </div>
+            <figure class="pr-fig" id="fig-time" aria-labelledby="fig-time-cap">
+              <div class="pr-host" data-fig="time"></div>
+              <figcaption id="fig-time-cap">Two rovers' clocks drift apart until the next resync. Pick the oscillator and the
+                resync interval. The curve is the drift alone at note 01's rates; the readout and the list are E51's month
+                (results/E51_clocks.json: lunar time, July 2028, 30 seeds), which counts the resyncs that failed for lack of a
+                link. The reservation line is what was observed; the ranging errors are calculated from the clock offsets.</figcaption>
+            </figure>
+          </div>
+            <div class="an-slot" data-anat="clock">
+            <h4 class="an-slot-h">Two clocks on a bench</h4>
+            <noscript><img src="<!--@base-->protocol/anatomy/clock-still.svg" width="760" height="400" alt="A crystal clock and a chip-scale atomic clock as two dial gauges on a bench, with a 24-hour rail and a resync console."></noscript>
+          </div>
+        </section>
+
+        <!-- 4 -->
+        <section class="pr-sec" id="radio" aria-labelledby="pr4-h">
+          <p class="ui-label">4 · Communication</p>
+          <h3 id="pr4-h">Can it hear me behind the hill?</h3>
+          <p class="pr-q">&ldquo;Which channels? And what happens behind a hill?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>Wi-Fi and LTE near the base, a narrow-band channel everywhere, and mesh relaying between rovers on the same
+                radios, with messages stored and forwarded (the Bundle Protocol, about <!--@pn:bp_bytes--> per message) when
+                no path exists. Behind a hill the link is lost rather than weakened (a ridge costs
+                <!--@pn:ridge_lo-->&ndash;<!--@pn:ridge_hi-->), so the remedy is geometric: relay through a rover or a mast
+                that sees both sides, or store the message and wait.</p>
+              <h4>Method</h4>
+              <p>The engine's radio model decides every link on the 5 m terrain (free space, then the flat-ground law, and a
+                link budget: <!--@pn:tx_w-->, <!--@pn:gain-->, noise figure <!--@pn:nf-->, margin <!--@pn:margin-->, at
+                <!--@pn:rate-->); experiment E54 (hypothesis H14) compares store-and-forward with drop-and-retry. With the
+                lost-link rule at <!--@e54:loss@0.25--> loss per hop, <!--@e54:sf_ll:grant_lost@0.25--> reservation grants were
+                lost and job-state reports arrived after <!--@e54:sf_ll:task_state_delay_mean_s@0.25--> on average. Of the
+                daily ledger bundles the replay sends to Earth with store-and-forward, <!--@e54:sf:ledger_earth_lost@0.25-->
+                expired on the way and <!--@e54:sf:ledger_earth_censored@0.25--> were still alive and undelivered when the
+                window closed: censored, their fate unknown, not lost. These values were corrected after a code review on
+                <!--@e54:superseded_on_b118--> (a bundle could be counted delivered after its lifetime, and bundles still alive at
+                the window's end were counted lost): before, <!--@e54:was_b118:sf_ll:grant_lost@0.25--> grants were lost with the
+                rule, the reports took <!--@e54:was_b118:sf_ll:task_state_delay_mean_s@0.25-->, and
+                <!--@e54:was_b118:sf:ledger_earth_lost@0.25--> ledger bundles were counted lost. On
+                <!--@e54:superseded_on_b120_b--> a ledger bundle whose lifetime ends exactly when the window closes was moved from
+                censored to expired, since its whole life was observed: before, <!--@e54:was_b120_b:sf:ledger_earth_lost@0.25-->
+                expired and <!--@e54:was_b120_b:sf:ledger_earth_censored@0.25--> were censored.
+                The flat-ground law ignores the Moon's curvature. By calculation over a curved Moon (ITU-R P.526), the loss between two
+                <!--@b104:antenna--> antennas <!--@b104:hop--> apart is <!--@b104:loss_diff--> higher, so the rate falls from
+                <!--@b104:rate_flat--> to <!--@b104:rate_sph-->: the crew and cargo rovers' worst hop <!--@b104:carry-->
+                <!--@b104:target-->, which reaches <!--@b104:range_sph--> instead of <!--@b104:range_flat-->. No lunar measurement
+                exists to settle which ground model is closer.</p>
+              <h4>Who we would work with</h4>
+              <p>The CCSDS working groups (links, security, delay-tolerant networking, surface wireless), NASA SCaN and the
+                LunaNet team, NASA's open delay-tolerant networking software teams, the LunarRF authors at WPI, and Nokia Bell
+                Labs.</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p3">P3 (the radio network)</a></p>
+            </div>
+            <figure class="pr-fig" id="fig-radio" aria-labelledby="fig-radio-cap">
+              <div class="pr-host" data-fig="radio"></div>
+              <figcaption id="fig-radio-cap">The engine's link budget (lunarsim/atc/radio.py) in your browser, on flat ground
+                (the curved-Moon figures are in the text). Drag the
+                distance, pick the antenna height and the band, put a hill in the way, and add a relay.</figcaption>
+            </figure>
+            <figure class="pr-fig pr-fig-wide" id="fig-dtn" aria-labelledby="fig-dtn-cap">
+              <div class="pr-host" data-fig="dtn" data-focus="radio"></div>
+              <figcaption id="fig-dtn-cap">Measured in experiment E54: what reaches its destination when messages are
+                dropped and retried, stored and forwarded hop by hop, or stored and forwarded with the lost-link rule, over the
+                recorded month with a 14-day Earth blackout (results/E54_dtn.json and E54_ledger.json).</figcaption>
+            </figure>
+          </div>
+            <div class="an-slot" data-anat="radio">
+            <h4 class="an-slot-h">Two radios on a rail</h4>
+            <noscript><img src="<!--@base-->protocol/anatomy/radio-still.svg" width="760" height="380" alt="Two radios on a long bench with a log distance ruler; posts mark the two-ray breakpoint and the radio horizon; two rays join the antennas."></noscript>
+          </div>
+        </section>
+
+        <!-- 5 -->
+        <section class="pr-sec" id="protocol" aria-labelledby="pr5-h">
+          <p class="ui-label">5 · The protocol itself</p>
+          <h3 id="pr5-h">What does a rover say, byte by byte?</h3>
+          <p class="pr-q">&ldquo;An &lsquo;MCP for rovers&rsquo;: what are the messages, and how does a rover say what it can
+            do?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>LRIP v<!--@lrip:version--> has <!--@lrip:types--> message types (position, status, intent, alert, the task and reservation
+                messages, capability, map notice and a heartbeat), each with a version number and an authentication code; a
+                position report is <!--@pn:pos_payload--> of content and <!--@lrip:packet--> before link framing and coding
+                (<!--@lrip:framed--> in a Proximity-1 frame). Since v0.2 the report carries a 95 % horizontal bound beside its
+                one-sigma error, in six bits that were spare, so it did not grow; no covariance is carried. Each sender declares
+                the frame, datum and time scale of its positions and time stamps in its heartbeat (HELLO, now
+                <!--@lrip:hello--> instead of <!--@lrip:hello_v1-->, sent at least every <!--@lrip:hello_every-->) and in its
+                capability manifest (<!--@lrip:manifest_add--> more), bound to its current key: a receiver refuses a position
+                from a sender with no authenticated declaration. A v0.1 packet still decodes; only its positions are refused,
+                since v0.1 cannot declare. Twenty rovers reporting once a second
+                need about <!--@pn:load_1hz--> by note 03's estimate (ten times a second, <!--@pn:load_10hz-->; E53's
+                calculated load is below). Each rover also publishes a signed
+                capability manifest (about <!--@pn:manifest-->), the idea behind tool descriptions in the Model Context
+                Protocol, so a job can be matched to any maker's vehicle.</p>
+              <h4>Method</h4>
+              <p>Experiment E53 (hypothesis H13) loads the channel with the messages, authentication on, at once and
+                ten times a second for twenty rovers. It is a calculation on a traffic model from the message sizes and rates
+                (H13 is a design calculation, not a test), and the model sends <!--@lrip:sent--> of the <!--@lrip:types--> message
+                types, leaving out the rare ones (<!--@lrip:not_sent-->). For positions where the fleet works,
+                <!--@e53d:parked_share--> of them parked, twenty rovers reporting once a second put
+                <!--@e53v1:fleet:on:1.0:20:busiest_link_kbps_p95:2--> on the busiest link at v0.1 sizes and
+                <!--@e53:fleet:on:1.0:20:busiest_link_kbps_p95:2--> at v0.2 sizes, the declaring heartbeat being the only
+                change; on a channel the base schedules that is <!--@e53air:v1--> and <!--@e53air:v2--> of airtime. In
+                Proximity-1 frames v0.2 puts <!--@e53pf:fleet:on:1.0:20:busiest_link_kbps_p95:2--> on the busiest link and needs
+                <!--@e53air:pf--> of airtime, which <!--@e53pf:fleet:on:1.0:20:fits_nb_scheduled_p95--> the narrow-band channel
+                when the base schedules the slots and <!--@e53pf:fleet:on:1.0:20:fits_nb_slotted_aloha_p95--> it with slotted
+                random access. Ten times a second, <!--@e53:fleet:on:10.0:20:busiest_link_kbps_p95-->, which
+                <!--@e53:fleet:on:10.0:20:fits_nb_scheduled_p95--> the narrow-band channel with scheduled slots and
+                <!--@e53:fleet:on:10.0:20:fits_bb_scheduled_p95--> the broadband one. With the fleet spread across the
+                site, <!--@e53:spread:on:1.0:20:reachable_share--> of rovers reach the base, in
+                <!--@e53:spread:on:1.0:20:mean_hops_to_base--> hops on average. While driving, reports travel
+                <!--@e53d:drive_hops--> hops on average and <!--@e53d:drive_reach--> of rovers have a path to the base, whatever
+                the version; at v0.2 sizes the driving steps need <!--@e53d:drive_air--> of airtime when the base schedules the
+                slots (<!--@e53d:drive_air_pf--> in Proximity-1 frames) and <!--@e53d:drive_aloha--> with slotted random access
+                (<!--@e53d:drive_aloha_pf-->). With STATUS and INTENT also sent once a second, twenty rovers' sources offer
+                <!--@e53d:si_src--> (<!--@e53d:si_src_pf--> in frames), and the airtime <!--@e53d:si_fit--> the
+                <!--@e53d:channel--> channel in every case, even when the base schedules the slots.</p>
+              <h4>Who we would work with</h4>
+              <p>CCSDS, the Space ROS community, ZettaScale (Zenoh), and the VDA 5050 group and MassRobotics, whose
+                factory-robot standards are the closest working precedent.</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p1">P1 (the protocol)</a></p>
+            </div>
+            <figure class="pr-fig" id="fig-msg" aria-labelledby="fig-msg-cap">
+              <div class="pr-host" data-fig="msg"></div>
+              <figcaption id="fig-msg-cap">One POSITION report taken apart, byte by byte: LRIP v0.2's conformance vector
+                (data/atc/lrip/conformance-v0.2.json), decoded by the message schema (lunarsim/schemas/lrip-v0.2.json), its
+                authentication code real. Conformance vectors test the codec, not a radio. Then a job matched against two vehicles' capability manifests (note 03, section C).</figcaption>
+            </figure>
+            <figure class="pr-fig pr-fig-wide" id="fig-bitrate" aria-labelledby="fig-bitrate-cap">
+              <div class="pr-host" data-fig="bitrate"></div>
+              <figcaption id="fig-bitrate-cap">Calculated in experiment E53 on a traffic model, at LRIP v0.2 sizes: the load on the busiest radio link as the
+                fleet grows, for three reporting rates, against what the narrow-band and broadband channels can carry. Rovers
+                across, kbit/s up, both on log scales; the numbers for twenty rovers are in the text (results/E53_table_v02.csv).</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- 6 -->
+        <section class="pr-sec" id="coordination" aria-labelledby="pr6-h">
+          <p class="ui-label">6 · Coordination as a team</p>
+          <h3 id="pr6-h">A rover breaks down: who takes over?</h3>
+          <p class="pr-q">&ldquo;How are tasks shared, and what happens when a rover fails?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>Neighbours notice the silence by missed heartbeats (suspect after <!--@pn:t_suspect-->, lost after
+                <!--@pn:t_isolate-->), the job goes back to auction under a higher epoch number, and the silent rover's road
+                reservation stays reserved: after its timeout and a grace period the segment is marked unconfirmed, and another
+                vehicle may enter it only at a speed from which it can stop within its own sensor range, reporting what it
+                finds. A planner on the Moon gave the same urgent wait as a
+                full-information marketplace in our runs (<!--@pn:wait_planner-->), while a dispatcher on Earth that stops
+                when Earth sets cost <!--@pn:wait_earth--> of extra wait.</p>
+              <h4>Method</h4>
+              <p>The Phase 5 engine (experiments E40 to E43) with the lost-link ladder of E54; a failure decision left to
+                Earth would add about <!--@pn:earth_wait--> of expected delay at our base. NASA's CADRE elects a new leader
+                within <!--@pn:cadre_leader-->.</p>
+              <p>In E54's message replay at <!--@e54:loss@0.25--> loss per hop, the lost-link rule keeps the base's picture of
+                a vehicle <!--@e54:sf_ll:aoi_mean_s@0.25--> old on average (<!--@e54:sf_ll:aoi_worst_vehicle_s@0.25--> for the
+                worst vehicle), and it sends a silent vehicle back along the path it drove <!--@e54:returns--> times a seed; the
+                replay does not drive those returns, and no delay figure contains them. A job of two vehicles gets an award for
+                each, so <!--@e54:awards--> awards a seed carry <!--@e54:jobs--> jobs, <!--@e54:team_jobs--> of them team jobs.
+                The age and the returns were corrected after the same code review (the age had a floor of half a step, and the
+                code's return rule was not the one the papers state): before, <!--@e54:was_b118:sf_ll:aoi_mean_s@0.25-->
+                (<!--@e54:was_b118:sf_ll:aoi_worst_vehicle_s@0.25--> for the worst vehicle) and <!--@e54:was_b118:returns--> returns a
+                seed.</p>
+              <h4>Who we would work with</h4>
+              <p>The JPL CADRE autonomy team, the Lunar Surface Innovation Consortium, DARPA's LOGIC interface consortium, DFKI
+                and DLR (rover teams tested in the field), and the Open-RMF project.</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p1">P1 (job sharing)</a> and <a href="<!--@base-->publications/#p2">P2 (rules of the road)</a></p>
+            </div>
+            <figure class="pr-fig" id="fig-auc" aria-labelledby="fig-auc-cap">
+              <div class="pr-host" data-fig="auction"></div>
+              <figcaption id="fig-auc-cap">One job on one timeline: announced, bid for, won by rover B; B goes silent; the
+                others notice and C takes over. Move the moment B fails. Timers from note 03, section D.</figcaption>
+            </figure>
+            <figure class="pr-fig pr-fig-wide" id="fig-dtn-fail" aria-labelledby="fig-dtn-fail-cap">
+              <div class="pr-host" data-fig="dtn" data-focus="fail"></div>
+              <figcaption id="fig-dtn-fail-cap">Measured in experiment E54: jobs lost, segments of silent vehicles past their timeout and how stale
+                the base's picture of each vehicle gets, with and without the lost-link rule (results/E54_dtn.json). Below, one
+                month message by message: seed 1 at 25 % loss per hop with Earth blacked out on days 8 to 22, each award, grant
+                and job-state report a tick at the hour it was sent, red where it expired on the way
+                (data/atc/protocol/e54_timeline.json).</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- 7 -->
+        <section class="pr-sec" id="integrity" aria-labelledby="pr7-h">
+          <p class="ui-label">7 · Reliability and security</p>
+          <h3 id="pr7-h">Is that position report true?</h3>
+          <p class="pr-q">&ldquo;What if another rover reports a wrong position, by fault or on purpose?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>Every message carries a counter and a keyed authentication code, so forged messages are rejected, and so are
+                replayed ones, except a copy of a message the receiver missed that arrives while still fresh; a rover that is
+                wrong anyway is caught by comparing its report with your own radio range to it. If
+                the normalised squared difference exceeds <!--@pn:gamma1--> on 3 of the last 5 reports, the rover is treated
+                as suspect and the others are told; an error of about <!--@pn:min_err--> is caught 90 % of the time.</p>
+              <p>The persistence is what makes the textbook threshold usable: tested one report at a time, it raises
+                <!--@e55:fa_test_single@0.001--> false alarms per pair-day on our simulated streams; at 3 of the last 5,
+                <!--@e55:fa_test_3of5@0.001-->. Every fixed threshold fails out of distribution (noisier sensors, smaller
+                faults): <!--@e55:fa_ood_3of5@0.001--> false alarms per pair-day for the rule and
+                <!--@e55:fa_ood_single@0.001--> for the single test. Values many rovers must agree on are not averaged among
+                the rovers: on our sparse mesh the trimmed mean keeps liars from pushing the shared value out of the honest
+                range, but the honest rovers agree in at most <!--@e55:agreement_max--> of runs
+                (<!--@e55:agreement_max_mast--> with the base mast as one more node), so shared estimates are computed at the
+                base.</p>
+              <h4>Method</h4>
+              <p>Experiment E55 (hypotheses H15 and H16) scores the rule as written, with no tuning, on the same simulated
+                streams and faults as the learned detector of E56 (see <a href="<!--@base-->fault-detection/">the network</a>), and
+                tests the trimmed-mean rule for values many rovers must agree on, with and without the base mast. A second
+                replay trial, added after the code review, replays recent messages instead of old ones: at
+                <!--@e55:replay_loss@0.1--> loss <!--@e55:replay_replays_accepted@0.1--> of
+                <!--@e55:replay_replays@0.1--> replays were accepted, and at <!--@e55:replay_loss@0.25-->
+                <!--@e55:replay_replays_accepted@0.25--> of <!--@e55:replay_replays@0.25-->, all
+                <!--@e55:replay_accepted_missed_original_inside_window@0.25--> of them copies of a message the receiver had
+                missed, still inside the freshness window, and <!--@e55:replay_accepted_other@0.25--> of any other kind.</p>
+              <h4>Who we would work with</h4>
+              <p>The CCSDS security working group, the LunaNet security documents' authors at NASA SCaN, and the JPL CADRE
+                team.</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p2">P2 (integrity)</a> and <a href="<!--@base-->publications/#p3">P3 (security)</a></p>
+            </div>
+            <figure class="pr-fig" id="fig-int" aria-labelledby="fig-int-cap">
+              <div class="pr-host" data-fig="integrity"></div>
+              <figcaption id="fig-int-cap">A neighbour's reports checked against your own range to it, once a second. Pick a
+                fault; the test statistic crosses its threshold and the 3-of-5 rule flags the rover. An illustration of note
+                03's test; E55's measured results are below.</figcaption>
+            </figure>
+            <figure class="pr-fig pr-fig-wide" id="fig-e55" aria-labelledby="fig-e55-cap">
+              <div class="pr-host" data-fig="e55"></div>
+              <figcaption id="fig-e55-cap">Measured in experiment E55: first, faults found (up) against false alarms per pair-day
+                (log, across) as the threshold γ sweeps from 4 to 50 on the test streams, with E56's detectors tuned to one false
+                alarm a day (data/atc/protocol/e55_detectors.json); then the protocol's rule as written against the same
+                threshold without persistence and E56's detectors, and the trimmed-mean consensus on our terrain with and without
+                the base mast (results/E55_integrity.json).</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- 8 -->
+        <section class="pr-sec" id="market" aria-labelledby="pr8-h">
+          <p class="ui-label">8 · Market and reality</p>
+          <h3 id="pr8-h">Who has flown what?</h3>
+          <p class="pr-q">&ldquo;Who is doing this already, and who would pay?&rdquo;</p>
+          <div class="pr-grid">
+            <div class="pr-text">
+              <h4>Our answer</h4>
+              <p>Nobody has flown cooperating rovers on the Moon: NASA's CADRE (three rovers, one owner) is built and waits
+                for its lander, and the first robots of several makers on one site are planned for 2028 to 2029. Nobody we
+                found sells a coordination layer for vehicles of different makers, and in practice the customer is NASA's
+                Moon Base programme and its contractors.</p>
+              <h4>Method</h4>
+              <p>A survey of flown and planned missions, current to 11 November 2026; no experiment.</p>
+              <h4>Who we would work with</h4>
+              <p>First: the JPL CADRE team, the Lunar Surface Innovation Consortium and LOGIC. Then the OmniLRS simulator
+                authors (Luxembourg and Tohoku), DFKI, DLR, and the ESA and DLR LUNA test hall.</p>
+              <p class="pr-paper">In the papers: <a href="<!--@base-->publications/#p3">P3 (the market)</a></p>
+            </div>
+            <figure class="pr-fig pr-fig-wide" id="fig-who" aria-labelledby="fig-who-cap">
+              <div class="pr-host" data-fig="who"></div>
+              <figcaption id="fig-who-cap">Flown, tested on Earth, or planned, as of 11 November 2026 (note 04, section C).
+                Filter by status.</figcaption>
+            </figure>
+          </div>
+        </section>
+        </div>
+      </div>
+    </details>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

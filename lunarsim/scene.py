@@ -26,6 +26,17 @@ Hourly series per chunk (HOURLY_COLS + per site waiting items and kg): sun azimu
 360 (t mod synodic month) / synodic month, as lunarsim.phase3), night flag, Earth's elevation / apparent radius / grid
 bearing at BASE from earth_track-v1 (the comms start year when comms is on, else 2028), items waiting at each site.
 Deterministic: the same trace gives byte-identical files.
+
+Road list (B-134, opt-in: ``build(..., roads=True)``, ``--roads``, or ``--add-roads PKG`` on a package already
+written). A package carries only the routes its run drove, so some edges of the road list (lunarsim.world, exported
+as data/site_graph.json) have no route in it. With the option, routes.bin gains the planned route of every road-list
+edge, in both directions and for each lighting of routes-v1, appended after the routes of the run (so no route index
+of the run changes), and the index gains ``roads``: one entry per directed edge with ``a``, ``b``, ``leg`` (the
+routes-v1 key, pads with the standoff), ``road_km`` and ``slope`` (the road list's own values), ``engine_km``,
+``engine_flat_km`` and ``engine_path`` (what the engine uses between the two sites without terrain) and ``routes``
+(lighting -> index into routes.items; that item's ``length_m`` is the length the engine uses for the leg in a terrain
+run). A pad <-> pad edge has no planned route: ``routes`` is empty and ``straight_m`` gives the straight line the
+package draws; a terrain run times that leg from ``engine_flat_km``. Without the option the package is byte-identical to before.
 """
 from __future__ import annotations
 
@@ -158,6 +169,75 @@ class _Routes:
         return math.degrees(math.atan2(dx, dy)) % 360.0
 
 
+ROAD_LIGHTING = ("0", "90", "180", "270", "night")
+ROADS_NOTE = ("every edge of the road list (lunarsim.world; data/site_graph.json), both directions. routes: lighting -> "
+              "index into routes.items; that item's length_m is the engine's length for the leg in a terrain run. "
+              "road_km and slope: the edge as the road list states it. engine_km, engine_flat_km, engine_path: what "
+              "the engine uses between the two sites in a run without terrain (the quickest path over the road list, "
+              "which for a steep edge can avoid the edge itself; travel time = engine_flat_km / speed). A pad <-> pad "
+              "edge has no planned route: straight_m is the line the package draws, and a terrain run times that leg "
+              "from engine_flat_km")
+
+
+def road_index(routes: "_Routes", pos: Dict[str, Tuple[float, float, float]]) -> Dict[str, Any]:
+    """The ``roads`` block (B-134). Appends to ``routes`` every planned route a road-list edge needs and the package
+    does not have yet; routes already there keep their index."""
+    from .world import build_default_world
+    lights = [L for L in ROAD_LIGHTING if L in routes.doc.get("lighting", ROAD_LIGHTING)]
+    items = []
+    world = build_default_world()
+    for e in world.to_dict()["edges"]:
+        for a, b in ((e["a"], e["b"]), (e["b"], e["a"])):
+            if a not in pos or b not in pos:
+                continue
+            by = {}
+            for L in lights:
+                r = routes.get(a, b, L)
+                if r >= 0:
+                    by[L] = r
+            it = {"a": a, "b": b, "leg": f"{routes.name(a)}->{routes.name(b)}", "road_km": e["dist"], "slope": e["slope"],
+                  "engine_km": world.distance_km(a, b), "engine_flat_km": world.equiv_flat_km(a, b),
+                  "engine_path": world.path(a, b), "routes": by}
+            if not by:
+                it["straight_m"] = round(math.hypot(pos[b][0] - pos[a][0], pos[b][1] - pos[a][1]), 2)
+            items.append(it)
+    return {"note": ROADS_NOTE, "lighting": lights, "items": items}
+
+
+def _routes_block(routes: "_Routes") -> Tuple[bytes, Dict[str, Any]]:
+    rbuf = b"".join(b.tobytes() for b in routes.blocks)
+    off, rmeta = 0, []
+    for m, b in zip(routes.meta, routes.blocks):
+        rmeta.append(dict(m, offset=off))
+        off += b.nbytes
+    return rbuf, {"file": "routes.bin", "bytes": len(rbuf), "sha256": hashlib.sha256(rbuf).hexdigest(),
+                  "source": "data/driving/routes-v1.json (B-32), simplified (RDP, %.1f m)" % RDP_TOL_M, "items": rmeta}
+
+
+def add_roads(pkg_dir: str, routes_doc=None) -> Dict[str, Any]:
+    """Give a package already written its ``roads`` block: the same files ``build(..., roads=True)`` writes, without
+    the trace. Chunks are not touched. Running it twice changes nothing."""
+    with open(os.path.join(pkg_dir, "scene.json"), encoding="utf-8") as f:
+        index = json.load(f)
+    rb = np.fromfile(os.path.join(pkg_dir, "routes.bin"), dtype="<f4")
+    pos = {k: tuple(v) for k, v in index["sites"].items()}
+    routes = _Routes(routes_doc or _load_json(ROUTES), str(index["pad_standoff_km"]), [k for k in pos if k.startswith("PAD_")])
+    for m in index["routes"]["items"]:
+        o = m["offset"] // 4
+        routes.index[(m["leg"], m["lighting"])] = len(routes.blocks)
+        routes.blocks.append(rb[o:o + 4 * m["n"]].reshape(m["n"], 4).astype("<f4"))
+        routes.meta.append({k: v for k, v in m.items() if k != "offset"})
+    roads = road_index(routes, pos)
+    rbuf, index["routes"] = _routes_block(routes)
+    index.pop("roads", None)
+    index["roads"] = roads
+    with open(os.path.join(pkg_dir, "routes.bin"), "wb") as f:
+        f.write(rbuf)
+    with open(os.path.join(pkg_dir, "scene.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(index, f, separators=(",", ":"))
+    return index
+
+
 def _site_z(sites_doc, standoff: str) -> Dict[str, float]:
     z = {s["id"]: float(s.get("z_m", 0.0)) for s in sites_doc["sites"]}
     for pid, d in (sites_doc.get("pad_details", {}).get(standoff) or {}).items():
@@ -166,8 +246,9 @@ def _site_z(sites_doc, standoff: str) -> Dict[str, float]:
 
 
 def build(trace: Dict[str, Any], out_dir: str, routes_doc=None, traj_doc=None, track_doc=None,
-          start_h: Optional[float] = None) -> Dict[str, Any]:
-    """Write a scene package for a trace v2 (dict); returns the index."""
+          start_h: Optional[float] = None, roads: bool = False) -> Dict[str, Any]:
+    """Write a scene package for a trace v2 (dict); returns the index. roads: also carry a route for every edge of
+    the road list (B-134; off by default, the package is then byte-identical to before)."""
     if trace.get("format") != "lunarsim-trace" or trace.get("version") != 2:
         raise ValueError("a scene package is built from a lunarsim-trace v2 (terrain legs)")
     H = float(trace["horizon_h"])
@@ -338,13 +419,10 @@ def build(trace: Dict[str, Any], out_dir: str, routes_doc=None, traj_doc=None, t
                        "segments": {"offset": 0, "rows": int(len(segs_c)), "cols": len(SEG_COLS)},
                        "hourly": {"offset": int(segs_c.nbytes), "rows": int(len(hr)), "cols": len(hourly_cols),
                                   "first_hour": int(c0)}})
-    rbuf = b"".join(b.tobytes() for b in routes.blocks)
+    road_block = road_index(routes, {k: tuple(round(v, 3) for v in pos[k]) for k in sites}) if roads else None
+    rbuf, routes_index = _routes_block(routes)
     with open(os.path.join(out_dir, "routes.bin"), "wb") as f:
         f.write(rbuf)
-    off, rmeta = 0, []
-    for m, b in zip(routes.meta, routes.blocks):
-        rmeta.append(dict(m, offset=off))
-        off += b.nbytes
 
     # ---- landings with their nearest B-33 trajectory --------------------------------------------------------
     landings = []
@@ -367,8 +445,7 @@ def build(trace: Dict[str, Any], out_dir: str, routes_doc=None, traj_doc=None, t
                       "night_ops": v["night_ops"], "capacity_kg": v["capacity"]} for v in vehicles],
         "states": list(STATES), "segment_columns": list(SEG_COLS), "hourly_columns": hourly_cols,
         "route_columns": list(ROUTE_COLS),
-        "routes": {"file": "routes.bin", "bytes": len(rbuf), "sha256": hashlib.sha256(rbuf).hexdigest(),
-                   "source": "data/driving/routes-v1.json (B-32), simplified (RDP, %.1f m)" % RDP_TOL_M, "items": rmeta},
+        "routes": routes_index,
         "chunks": chunks,
         "landings": landings,
         "keepout_windows": [[float(a), float(b), p, float(r)] for a, b, p, r in trace.get("plume_windows", [])],
@@ -385,6 +462,8 @@ def build(trace: Dict[str, Any], out_dir: str, routes_doc=None, traj_doc=None, t
         "summary": {k: trace["summary"].get(k) for k in ("delivered_kg", "jobs", "delay_prio1_p90_h", "delay_mean_h",
                                                        "plume_standdowns", "offpad_landings", "failed_landings")},
     }
+    if road_block is not None:
+        index["roads"] = road_block
     with open(os.path.join(out_dir, "scene.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(index, f, separators=(",", ":"))
     return index
@@ -511,13 +590,26 @@ def main(argv=None):
     ap.add_argument("--scenario", default=None, help="or simulate: a library scenario or a scenario file")
     ap.add_argument("--mechanism", default="marketplace")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--roads", action="store_true", help="also carry a route for every edge of the road list (B-134)")
+    ap.add_argument("--add-roads", nargs="+", default=None, metavar="PKG",
+                    help="add the road-list routes to packages already written (no trace needed)")
     ap.add_argument("--max-seconds", type=float, default=540.0)
     _add_phase3_args(ap)
     a = ap.parse_args(argv)
     if a.max_seconds and a.max_seconds > 0:
         import faulthandler
         faulthandler.dump_traceback_later(a.max_seconds, exit=True)
+    if a.add_roads:
+        doc = _load_json(ROUTES)
+        for pkg in a.add_roads:
+            n0 = os.path.getsize(os.path.join(pkg, "routes.bin"))
+            idx = add_roads(pkg, doc)
+            print(f"{pkg}: {len(idx['roads']['items'])} directed road edges, {len(idx['routes']['items'])} routes, "
+                  f"routes.bin {n0} -> {idx['routes']['bytes']} bytes; gzip {gz_size(pkg) / 2**20:.2f} MB")
+        return
+    if not a.out:
+        ap.error("--out is required")
     if a.trace:
         trace = _load_json(a.trace)
     else:
@@ -529,7 +621,7 @@ def main(argv=None):
         sim = Simulation(sc, fn, seed=a.seed, mech_kwargs=dict(_with_file_opts(a.mechanism, kw, file_kw), trace=True))
         sim.run()
         trace = json.loads(json.dumps(sim.trace_export(mechanism=a.mechanism)))
-    idx = build(trace, a.out)
+    idx = build(trace, a.out, roads=a.roads)
     print(f"wrote {a.out}: {len(idx['chunks'])} chunks, {sum(c['segments']['rows'] for c in idx['chunks'])} segments, "
           f"{len(idx['routes']['items'])} routes; gzip {gz_size(a.out) / 2**20:.2f} MB; checks {idx['checks']}")
 

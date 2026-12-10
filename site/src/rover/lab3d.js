@@ -1,4 +1,4 @@
-// /lab/rover, 3D view (F-35): the drive of the lab below on the LOLA terrain at true scale. This module is the light
+// Driving Simulator, 3D view (F-35; plain names for F-82e): the drive of the lab below on the LOLA terrain at true scale. This module is the light
 // page side: the loading door, view chips, the HUD (story card, ground speed, slip, light, Earth link, race), the Show
 // toggles, the Earth-link start date and a text version of the view. The scene (three.js, terrain, models) loads only
 // when the visitor presses Enter (lab3d-scene.js). The plan view and telemetry below show the same drive at every
@@ -10,6 +10,7 @@ import { door, sceneChips, narrative, statChip, timeline, h, reducedMotion, view
 import { detectTier } from '../stage/tier.js';
 import * as R from './physics.js';
 import { DT_S } from './env.js';
+import { PLACE } from '../scene/places.js';
 
 const $ = id => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL;
@@ -55,24 +56,24 @@ export function mount3d(api) {
   const ui = { view: 'chase', show: { ghost: true, glare: true, earth: true } };
   let sc = null, earth = null, track = null, samples = null, h0 = 0, tl = null, entered = false;
   const story = narrative({ label: 'Drive story' });
-  const speed = statChip({ label: 'Ground speed', value: 0, unit: 'km/h', flag: 'Modelled', digits: 1, source: 'this drive (JS port of lunar/Drive-v0)' });
-  const slip = statChip({ label: 'Wheel slip', value: 0, unit: '%', flag: 'Modelled', digits: 0, source: 'slip curve for this drive’s soil (Modelled; the constants table below gives the source)' });
+  const speed = statChip({ label: 'Speed', value: 0, unit: 'km/h', flag: 'Modelled', digits: 1, source: 'this drive (JS port of lunar/Drive-v0)' });
+  const slip = statChip({ label: 'Wheel slip', value: 0, unit: '%', flag: 'Modelled', digits: 0, source: 'slip curve for this drive’s soil (the rover table at Details depth gives the source)' });
   const meter = h('div', { class: 'r3-meter', role: 'presentation' }, h('span', { class: 'r3-meter-fill' }), h('span', { class: 'r3-meter-mark', title: 'dig-in at 80 %' }));
   slip.el.append(meter);
   const light = textChip('Light'), link = textChip('Earth from here'), race = textChip('Race');
   $('r3-story').append(story.el); $('r3-chips').append(speed.el, slip.el, light.el, link.el, race.el);
   link.set(null); race.set(null);
-  story.set({ eyebrow: 'Rover lab in 3D', title: 'Drive the leg on the real terrain', html: '<p>Press Enter to load the terrain, the rover and the Earth-link samples (about 3.7 MB). The drive is the same one the plan view below shows.</p>' });
+  story.set({ eyebrow: 'The drive in 3D', title: 'The same drive on the real ground', html: '<p>About 3.7 MB to load.</p>' });   // F-101: the page keeps its 350 words once this section has drawn (the section's own lead says the rest)
 
   (async () => {
     const tierInfo = await detectTier(), tier = tierInfo.tier;
     if (tier === 0 && !tierInfo.forced) {
       const fb = $('r3-fallback'); fb.hidden = false;
-      fb.textContent = `No 3D here (${tierInfo.gpu}). The plan view and the telemetry below show the same drive.`;
+      fb.textContent = 'This device cannot show 3D. The view at the top shows the same drive.'; fb.title = tierInfo.gpu;
       $('r3-controls').hidden = true; return;
     }
-    const gate = door({ title: 'Drive a leg of the base', subtitle: 'The rover on the real terrain at true scale: chase and cockpit views, the command delay, the low sun and where Earth drops out of sight.',
-      skip: { href: '#r-tele-title', label: 'Skip to the telemetry' }, enterLabel: 'Enter the 3D view', beforeOpen: () => start(gate, tier) });
+    const gate = door({ title: 'The drive in 3D', subtitle: 'The delay from Earth, the low Sun, and where Earth drops out of sight.',
+      skip: { href: '#drive-data', label: 'Skip to the drive in numbers' }, enterLabel: 'Open the 3D view', beforeOpen: () => start(gate, tier) });
     $('r3-view').append(gate.el);
     gate.ready();
   })();
@@ -93,7 +94,7 @@ export function mount3d(api) {
       if (api.human() && e.key.startsWith('Arrow')) return;
       const ev = new KeyboardEvent('keydown', { key: e.key, shiftKey: e.shiftKey, cancelable: true }); proxy.dispatchEvent(ev); if (ev.defaultPrevented) e.preventDefault();
     });
-    controls();
+    controls(); $('r3-controls').hidden = false;
     entered = true;
     if (!api.speed.touched && api.speed.x === 60) api.speed.set(10);   // 10x reads at chase distance; the plan view keeps up
     leg();
@@ -107,7 +108,7 @@ export function mount3d(api) {
       const n = k > 0 && k < path.length && s[k] < 0.7 * total ? api.skip(() => progress(st.env) < s[k] + 5) : 0;
       if (n && !st.done) {
         sc.setView(ui.view, true); update(true);
-        api.status(`The first ${fmt(progress(st.env) / 1000, 2)} km of this leg run in the shadow of the terrain (${hms(st.env.timeS)} of the drive); the view joins where the sun reaches the rover. Back to start drives it from the beginning.`);
+        api.status(`The first ${fmt(progress(st.env) / 1000, 1)} km lie in the shadow of a hill, so the 3D view joins where the Sun reaches the rover. Back to start drives it from the beginning.`);
       }
     }
     if (!reducedMotion() && !api.human()) api.drive();
@@ -125,7 +126,7 @@ export function mount3d(api) {
     viewChips = sceneChips({ label: 'View', scenes: VIEWS, value: ui.view, onChange: v => { ui.view = v; sc.setView(v); lastKey = ''; update(true); } });
     $('r3-views').append(viewChips.el);
     const showSet = h('fieldset', { class: 'r3-show' }, h('legend', { class: 'ui-label' }, 'Show'));
-    for (const [k, label] of [['ghost', 'Ghost rover (command delay)'], ['glare', 'Glare cone'], ['earth', 'Earth link along the leg']]) {
+    for (const [k, label] of [['ghost', 'Where the command lands'], ['glare', 'Glare from the Sun'], ['earth', 'Where Earth can be seen']]) {
       const input = h('input', { type: 'checkbox', checked: ui.show[k] });
       input.addEventListener('change', () => { ui.show[k] = input.checked; sc.setShow(ui.show); $('r3-earth').hidden = !ui.show.earth || !samples; lastKey = ''; update(true); });
       showSet.append(h('label', { class: 's-check' }, input, ' ' + label));
@@ -146,7 +147,7 @@ export function mount3d(api) {
     const pts = api.points(), a = $('r-from').value, b = $('r-to').value, race2 = !!st.env2;
     sc.setLeg({ path: st.env.pp.path, from: a, to: b, fromXY: pts[a], toXY: pts[b] });
     sc.setSun(api.lighting());
-    sc.setRoverLabel(0, race2 ? 'Expert' : ({ expert: 'Expert', human: 'You', learned: 'Network' })[$('r-ctrl').value] || 'Rover');
+    sc.setRoverLabel(0, race2 ? 'Built-in driver' : ({ expert: 'Built-in driver', human: 'You', learned: 'Learned driver' })[$('r-ctrl').value] || 'Rover');
     // Earth-link samples along this leg's route in this lighting (absent when the comms file has no route for it)
     const ids = earth?.routes?.[api.tableKey(a, b)]?.[$('r-light').value];
     samples = ids?.length ? ids.map(i => { const s = earth.samples[i]; return { x: s.xy_m[0], y: s.xy_m[1], w: decodeWindows(earth.series[s.w[0]]), linked: true }; }) : null;
@@ -206,7 +207,7 @@ export function mount3d(api) {
     link.set(ui.show.earth && p ? (p.linked ? 'In sight' : `Behind the terrain (back in ${inH(p.wait)})`) : null, p && !p.linked ? 'warm' : 'cool');
     if (st.env2) {
       const gap = progress(st.env) - progress(st.env2);
-      race.set(st.done && st.done2 ? `Expert ${hms(st.done.time_s)}, network ${hms(st.done2.time_s)}` : `Network ${Math.abs(gap) < 5 ? 'level' : `${Math.round(Math.abs(gap))} m ${gap > 0 ? 'behind' : 'ahead'}`}`);
+      race.set(st.done && st.done2 ? `Built-in ${hms(st.done.time_s)}, learned ${hms(st.done2.time_s)}` : `Learned driver ${Math.abs(gap) < 5 ? 'level' : `${Math.round(Math.abs(gap))} m ${gap > 0 ? 'behind' : 'ahead'}`}`);
     } else race.set(null);
   }
 
@@ -224,18 +225,18 @@ export function mount3d(api) {
     const urgent = key === 'done' || key.startsWith('int') || key === 'ready';
     if (key === lastKey || (!force && !urgent && now - lastStoryAt < 2500)) return;
     lastKey = key; lastStoryAt = now;
-    const a = $('r-from').value.replace('_', ' '), b = $('r-to').value.replace('_', ' '), km = fmt(st.prof?.length_m / 1000, 2);
+    const nm = n => PLACE[n] || n.replace('_', ' '), a = nm($('r-from').value), b = nm($('r-to').value), km = fmt(st.prof?.length_m / 1000, 2);
     if (key === 'done') {
       const d = st.done, d2 = st.done2;
-      s = { eyebrow: d.reached ? 'Arrived' : 'Stopped', title: `${a} to ${b}: ${hms(d.time_s)}`, html: `<p>${fmt(d.distance_m / 1000, 2)} km, ${fmt(d.energy_wh, 0)} Wh, ${d.interventions} intervention${d.interventions === 1 ? '' : 's'} and ${d.stops} stop${d.stops === 1 ? '' : 's'} to confirm.${d2 ? ` The network: ${d2.reached ? 'arrived' : 'stopped'} in ${hms(d2.time_s)} with ${d2.interventions} intervention${d2.interventions === 1 ? '' : 's'}; ${d.time_s <= d2.time_s ? 'the expert wins' : 'the network wins'}.` : ''} Pins on the ground mark each intervention.</p>` };
+      s = { eyebrow: d.reached ? 'Arrived' : 'Stopped', title: `${a} to ${b}: ${hms(d.time_s)}`, html: `<p>${fmt(d.distance_m / 1000, 2)} km, ${fmt(d.energy_wh, 0)} Wh, help from Earth ${d.interventions} time${d.interventions === 1 ? '' : 's'} and ${d.stops} stop${d.stops === 1 ? '' : 's'} to check.${d2 ? ` The learned driver: ${d2.reached ? 'arrived' : 'stopped'} in ${hms(d2.time_s)} with help ${d2.interventions} time${d2.interventions === 1 ? '' : 's'}; ${d.time_s <= d2.time_s ? 'the built-in driver wins' : 'the learned driver wins'}.` : ''} Pins on the ground mark each intervention.</p>` };
     } else if (key === 'ready') {
-      s = { eyebrow: 'Ready', title: `${a} to ${b}: ${km} km`, html: `<p>The cyan ribbon is the planned route for ${api.lightingText()}. ${st.env2 ? 'The scripted expert (yellow ring) races the neural network (orange) on the same leg and soil.' : `${api.driverName()} drives, ${api.levelText()}.`} Press Drive above.</p>` };
+      s = { eyebrow: 'Ready', title: `${a} to ${b}: ${km} km`, html: `<p>The blue ribbon is the planned route, with ${api.lightingText()}. ${st.env2 ? 'The built-in driver (yellow ring) races the learned driver (orange) on the same route and ground.' : `${api.driverName()}: ${api.levelText()}.`} Press Drive at the top of the page.</p>` };
     } else if (key.startsWith('int')) {
-      s = { eyebrow: `Intervention ${st.events.length}`, title: last.why[0].toUpperCase() + last.why.slice(1), html: `<p>${WHY[last.why] || ''} A person on Earth takes over and drives it past the hazard: ${e.rtt} s round trip plus ${R.INTERVENTION.recovery_s} s added to the clock. The red pin marks the spot.</p>` };
+      s = { eyebrow: `Help from Earth, ${st.events.length}`, title: last.why[0].toUpperCase() + last.why.slice(1), html: `<p>${WHY[last.why] || ''} A person on Earth takes over and drives it past: ${e.rtt} s for the signal plus ${R.INTERVENTION.recovery_s} s added to the clock. The red pin marks the spot.</p>` };
     } else if (key.startsWith('earth')) {
-      s = { eyebrow: 'Earth link', title: 'Earth is behind the terrain here', html: `<p>On ${date(hr)} a rover driven from Earth loses its link ${fmt(p.km, 1)} km into the leg (red posts: no part of Earth's disc above the terrain at the 2.5 m antenna). Here it would wait ${inH(p.wait)} for Earth to rise again. The lab's drive goes on so you can see the whole leg.</p>` };
+      s = { eyebrow: 'Earth link', title: 'Earth is behind the terrain here', html: `<p>On ${date(hr)} a rover driven from Earth loses its link ${fmt(p.km, 1)} km into the leg (red posts: no part of Earth's disc above the terrain at the 2.5 m antenna). Here it would wait ${inH(p.wait)} for Earth to rise again. This drive goes on so you can see the whole way.</p>` };
     } else if (key === 'slip') {
-      s = { eyebrow: 'Wheel slip', title: `${Math.round(100 * r.slip)} % slip`, html: `<p>On a ${fmt(r.grade, 1)}° grade in soil with a ${fmt(e.phi, 1)}° friction angle the wheels turn faster than the rover moves. At 80 % it digs in, and 30 s without progress calls an intervention.</p>` };
+      s = { eyebrow: 'Wheel slip', title: `${Math.round(100 * r.slip)} % slip`, html: `<p>On a ${fmt(r.grade, 1)}° grade in soil with a ${fmt(e.phi, 1)}° friction angle the wheels turn faster than the rover moves. At 80 % it digs in, and 30 s without progress calls for help from Earth.</p>` };
     } else if (key === 'glare') {
       s = { eyebrow: 'Low sun', title: 'Driving into the sun', html: `<p>The sun sits 1.5° above the horizon. Within 45° of its bearing (the orange wedge) the cameras are dazzled, so the model has the rover tack: speed × cos 25° = 0.91. Shadows run about 100 m behind every rock and rover.</p>` };
     } else if (key === 'shadow') {
@@ -243,7 +244,7 @@ export function mount3d(api) {
     } else if (key === 'night') {
       s = { eyebrow: 'Night', title: 'Headlights only', html: '<p>No sun: the rover sees only what its headlights light, so the model holds it to half speed all the way.</p>' };
     } else if (key.startsWith('race')) {
-      s = { eyebrow: 'Race', title: 'Expert against network', html: '<p>Same leg, soil and lighting. The yellow ring is the scripted expert (route planner and path follower); the orange one is the neural network that learned to drive from it. Each pin is an intervention, and each costs over five minutes.</p>' };
+      s = { eyebrow: 'Race', title: 'Built-in against learned', html: '<p>Same route, ground and light. The yellow ring is the built-in driver; the orange one is the learned driver that copied it. Each pin is a call for help from Earth, and each costs over five minutes.</p>' };
     } else if (ui.view === 'side') {
       s = { eyebrow: 'Long shadows', title: 'A 100 m shadow', html: `<p>With the sun 1.5° up, the 2.6 m rover's shadow stretches about ${Math.round(2.6 / Math.tan(1.5 * Math.PI / 180))} m across the ground, and every boulder casts one too. Crater floors can stay dark for months.</p>` };
     } else if (lv.autonomy === 'teleop') {
@@ -251,7 +252,7 @@ export function mount3d(api) {
     } else if (lv.autonomy === 'supervised') {
       s = { eyebrow: 'Supervised', title: 'Drives itself, a person checks', html: `<p>Up to ${R.SPEED_CAP_KMH.supervised} km/h, stopping every ${R.SUPERVISED_STOP.every_m} m for ${R.SUPERVISED_STOP.stop_s} s while someone on Earth confirms the next stretch.</p>` };
     } else {
-      s = { eyebrow: 'Autonomous', title: 'No delay, no stops', html: `<p>Up to ${R.SPEED_CAP_KMH.autonomous} km/h, slowed by slope, glare and shadow. Only an intervention brings a person in.</p>` };
+      s = { eyebrow: 'Autonomous', title: 'No delay, no stops', html: `<p>Up to ${R.SPEED_CAP_KMH.autonomous} km/h, slowed by slope, glare and shadow. A person on Earth comes in only when it calls for help.</p>` };
     }
     story.set(s);
   }
@@ -270,8 +271,8 @@ export function mount3d(api) {
       rows.push(['Earth link along the leg', `${date(hr)}: ${n} of ${samples.length} points see Earth${lost ? `; first loss ${fmt(lost.km, 2)} km in` : ''}`]);
       if (p) rows.push(['Earth from the rover', p.linked ? 'in sight' : `behind the terrain, back in ${inH(p.wait)}`]);
     } else if (ui.show.earth && earth) rows.push(['Earth link along the leg', 'no samples for this leg']);
-    rows.push(['Interventions', st.events.length ? st.events.map((v, i) => `${i + 1}. ${hms(v.t)} ${v.why}`).join('; ') : 'none yet']);
-    if (st.env2) rows.push(['Network', `${fmt(progress(st.env2) / 1000, 2)} km, ${st.env2.interventions} intervention${st.env2.interventions === 1 ? '' : 's'}${st.done2 ? `, ${st.done2.reached ? 'arrived' : 'stopped'} in ${hms(st.done2.time_s)}` : ''}`]);
+    rows.push(['Help from Earth', st.events.length ? st.events.map((v, i) => `${i + 1}. ${hms(v.t)} ${v.why}`).join('; ') : 'none yet']);
+    if (st.env2) rows.push(['Learned driver', `${fmt(progress(st.env2) / 1000, 2)} km, help ${st.env2.interventions} time${st.env2.interventions === 1 ? '' : 's'}${st.done2 ? `, ${st.done2.reached ? 'arrived' : 'stopped'} in ${hms(st.done2.time_s)}` : ''}`]);
     $('r3-mirror').replaceChildren(...rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
   }
 

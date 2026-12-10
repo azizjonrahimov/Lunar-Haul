@@ -1,0 +1,13 @@
+{
+ "note": "text units that each figure or table is moved down from where the parts have it; written by build_article.py --reflow, read by every build",
+ "moved_down": {
+  "fig-geometry": 2,
+  "tab-distances": 1,
+  "fig-method": 3,
+  "tab-design": 2,
+  "fig-map": 1,
+  "fig-conditions": 1,
+  "fig-route": 3,
+  "fig-checks": 1
+ }
+}

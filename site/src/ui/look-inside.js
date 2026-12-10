@@ -13,9 +13,9 @@ export function lookInside(id, { name = id, view = 'cutaway' } = {}) {
   const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'ui-btn', textContent: 'Close' });
   const head = Object.assign(document.createElement('div'), { className: 'ui-inside-head' });
   const title = Object.assign(document.createElement('h2'), { className: 'ui-inside-title', textContent: `Look inside: ${name}` });
-  const link = Object.assign(document.createElement('a'), { href: `${BASE}vehicles/?v=${encodeURIComponent(id)}&view=${view}`, textContent: 'Open in the vehicle viewer', className: 'small' });
+  const link = Object.assign(document.createElement('a'), { href: `${BASE}fleet/?v=${encodeURIComponent(id)}&view=${view}`, textContent: 'Open in the vehicle viewer', className: 'small' });
   head.append(title, link, btn);
-  const frame = Object.assign(document.createElement('iframe'), { src: `${BASE}vehicles/?v=${encodeURIComponent(id)}&embed=1&view=${view}`, title: `The vehicle viewer: ${name}` });
+  const frame = Object.assign(document.createElement('iframe'), { src: `${BASE}fleet/?v=${encodeURIComponent(id)}&embed=1&view=${view}`, title: `The vehicle viewer: ${name}` });
   panel = Object.assign(document.createElement('aside'), { className: 'ui-inside' });
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', `Look inside: ${name}`);
   panel.append(head, frame);

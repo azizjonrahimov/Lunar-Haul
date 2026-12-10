@@ -2,30 +2,36 @@
 // against Python): the scripted expert now, you at the keyboard with Earth-Moon latency, and B-13's learned driver
 // later through the same controller interface {name, act(obs, env)}.
 // F-35: the same drive in 3D above the plan (lab3d.js), and a race: the expert and the network on the same leg and soil.
+// F-82e (Driving Simulator): the page around the engine changed, not the engine. The first screen is the plan view in the
+// dark stage with a short strip of numbers and three driver buttons; the route, light, ground and delay are under "Go
+// deeper"; the line over the stage speaks plain words, and the study's terms go to a Details-depth line (#r-detail).
 import './lab.css';
 import * as R from './physics.js';
 import { RoverTerrain } from './terrain.js';
 import { plan } from './expert.js';
-import { DriveEnv, expertController, PATCH, ENV_ID, ENV_VERSION } from './env.js';
+import { DriveEnv, expertController, PATCH } from './env.js';
 import { legProfile, driveProfile, SPEED_SIGMA } from './tables.js';
-import { num, esc, fmt } from '../components/num.js';
+import { num, esc, fmt, srcAttrs } from '../components/num.js';
+import { PLACE } from '../scene/places.js';
 import { createTimescale } from '../ui/timescale.js';
 
 const $ = id => document.getElementById(id);
-const BASE = import.meta.env.BASE_URL, TERR = BASE + 'terrain/hero/', LAB = BASE + 'lab/rover/';
+const BASE = import.meta.env.BASE_URL, TERR = BASE + 'terrain/hero/', LAB = BASE + 'lab/rover/';   // the data folder (public/lab/rover), not the page
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // F-50: the shared time scale (1 min a second to start; the 3D view drops it to 10× at chase distance); space drives
 // and pauses, [ and ] step the speed
 const speed = createTimescale({ speeds: [1, 10, 60, 300, 0], value: 60, id: 'r-speed', onPlayPause: () => { if (st.running) stop(); else drive(); } });
 document.getElementById('r-speed-host').replaceWith(speed.el);
 const st = { t: null, sites: null, index: null, hill: null, route: null, routeKey: '', env: null, ctl: null, obs: null, running: false, raf: 0, last: 0, acc: 0, trail: [], events: [], keys: {}, rec: null, sent: [0, 0], legTable: null, prof: null };
-const status = m => { $('r-status').textContent = m; };
+const status = m => { const el = $('r-status'); if (el.textContent !== m) el.textContent = m; };   // the line over the stage
+const place = n => PLACE[n] || n.replace('_', ' ');
+const WHO = { expert: 'The built-in driver', human: 'You', learned: 'The learned driver', race: 'The built-in driver and the learned driver' };
 async function getJson(u) { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); }
 
 // ---------- boot ----------
 async function boot() {
   try {
-    status('Loading the terrain (5 m heights, 2.9 MB)…');
+    status('Loading the ground (2.9 MB).');
     st.t = await RoverTerrain.loadInWorker(TERR, m => status('Loading ' + m));   // F-40: decoded off the main thread
     st.sites = await getJson(TERR + 'sites.json');
     for (const az of [0, 90, 180, 270]) { try { const r = await fetch(`${LAB}shadow_${az}.bin`); if (r.ok) st.t.setShadowBits(az, new Uint8Array(await r.arrayBuffer())); } catch (e) { /* computed on demand */ } }
@@ -33,15 +39,14 @@ async function boot() {
     st.lindex = await getJson(LAB + 'learned-index.json').catch(() => null);   // the learned driver's table (driving-v1-learned.json), when built
     st.rindex = await getJson(LAB + 'routes-index.json').catch(() => null); st.rcache = {};   // F-40: every leg's route per lighting (B-32)
 
-  } catch (e) { status(`The rover lab needs the terrain pack's 5 m layer (${e.message}).`); return; }
-  $('r-tele-title').insertAdjacentHTML('beforeend', ` <span class="small muted">${ENV_ID}, env v${ENV_VERSION}</span>`);
+  } catch (e) { status(`The ground could not be loaded (${e.message}).`); return; }
   fillSelectors(); wire(); renderConstants();
   // the 3D view's page side loads after the lab is ready (its door, HUD and controls; the scene itself waits for Enter)
   import('./lab3d.js').then(m => { v3 = m.mount3d({ st, speed, points, tableKey, level, lighting, status, drive: () => drive(), human: () => $('r-ctrl').value === 'human',
     // run the drive on (the same drive, at once) while pred() holds: the 3D view opens where the leg is sunlit
     skip: (pred, max = 4000) => { let n = 0; if (st.ctl.actAsync || st.env2) return 0; while (!st.done && n < max && pred()) { if (!stepOnce()) break; n++; } drawAll(true); return n; },
-    driverName: () => ({ expert: 'The scripted expert', human: 'You', learned: 'The neural network', race: 'The expert' })[$('r-ctrl').value],
-    lightingText: () => $('r-light').selectedOptions[0].textContent, levelText: () => $('r-level').selectedOptions[0].textContent.toLowerCase() }); }).catch(e => { $('r3-controls').hidden = true; status(`The 3D view could not load (${e.message}); the plan view below shows the drive.`); });
+    driverName: () => WHO[$('r-ctrl').value],
+    lightingText: () => $('r-light').selectedOptions[0].textContent, levelText: () => $('r-level').selectedOptions[0].textContent }); }).catch(e => { $('r3-controls').hidden = true; status(`The 3D view could not load (${e.message}); the view at the top shows the drive.`); });
   await prepare();
 }
 
@@ -54,7 +59,7 @@ function points() {
 }
 function fillSelectors() {
   $('r-standoff').innerHTML = Object.keys(st.sites.pads).map(k => `<option value="${k}" ${k === '1' ? 'selected' : ''}>${k} km</option>`).join('');
-  const names = Object.keys(points()), opt = sel => names.map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>${n.replace('_', ' ')}</option>`).join('');
+  const names = Object.keys(points()), opt = sel => names.map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>${esc(place(n))}</option>`).join('');
   $('r-from').innerHTML = opt('BASE'); $('r-to').innerHTML = opt('PSR');
 }
 function tableKey(a, b) { const D = $('r-standoff').value, k = n => n.startsWith('PAD_') ? `${n}@${D}` : n; return `${k(a)}->${k(b)}`; }
@@ -65,7 +70,7 @@ function soil() { const v = $('r-soil').value; return v === 'sampled' ? null : +
 /* plan the route for the current leg + lighting (A* on the 20 m cost grid); cached per key */
 async function prepare() {
   stop(); const a = $('r-from').value, b = $('r-to').value, sun = lighting();
-  if (a === b) { status('Pick two different sites.'); return; }
+  if (a === b) { status('Pick two different places.'); return; }
   const key = `${a}|${b}|${$('r-standoff').value}|${sun}`;
   if (key !== st.routeKey) {
     // F-40: the route comes from the staged B-32 files (data/driving/routes-v1.json): the same points plan() returns,
@@ -73,17 +78,25 @@ async function prepare() {
     const t0 = performance.now(), rfile = st.rindex && st.rindex.legs[tableKey(a, b)];
     const leg = rfile ? (st.rcache[rfile] ||= await getJson(LAB + 'routes/' + rfile).catch(() => null)) : null;
     st.route = (leg && leg[$('r-light').value]) || null; st.routeSrc = st.route ? 'B-32' : 'A*';
-    if (!st.route) { status('Planning the route (A* over the 20 m slope and lighting grid)…'); await new Promise(r => setTimeout(r, 30)); const pts = points(); st.route = plan(st.t, pts[a], pts[b], sun); }
+    if (!st.route) { status('Finding a route.'); await new Promise(r => setTimeout(r, 30)); const pts = points(); st.route = plan(st.t, pts[a], pts[b], sun); }
     st.routeKey = key;
-    if (!st.route) { status(`No drivable route from ${a} to ${b} with this lighting (every path crosses ground steeper than ${R.ROVER.slope_hard_deg}°).`); return; }
+    if (!st.route) { status(`No route from ${place(a).toLowerCase()} to ${place(b).toLowerCase()} in this light: every way crosses ground steeper than ${R.ROVER.slope_hard_deg}°.`); return; }
     st.prof = legProfile(st.t, st.route, sun); st.planMs = performance.now() - t0;
     const file = st.index && st.index.legs[tableKey(a, b)]; st.legTable = file ? await getJson(LAB + 'legs/' + file).catch(() => null) : null;
     const lfile = st.lindex && st.lindex.legs[tableKey(a, b)]; st.learnedTable = lfile ? await getJson(LAB + 'learned/' + lfile).catch(() => null) : null;
   }
-  reset(); renderComparison(); status(`Route ${a} → ${b}: ${fmt(st.prof.length_m / 1000, 2)} km over ${st.route.length} cells, ${st.routeSrc === 'B-32' ? "the planner's route for this lighting (data/driving/routes-v1.json)" : `planned in ${fmt(st.planMs, 0)} ms`}. Press Drive.`);
+  reset(); renderComparison(); ready();
+  $('r-detail').textContent = `Route ${a} → ${b}: ${fmt(st.prof.length_m / 1000, 2)} km over ${st.route.length} cells, ${st.routeSrc === 'B-32' ? "the planner's route for this lighting (data/driving/routes-v1.json)" : `planned in ${fmt(st.planMs, 0)} ms`}.`;
 }
 
 // ---------- controllers (B-13 hook: anything with {name, act(obs, env)}) ----------
+// the line over the stage before a drive: where to, how far, who drives
+function ready() {
+  if (!st.prof) return;
+  const a = place($('r-from').value).toLowerCase(), b = place($('r-to').value).toLowerCase(), lv = level();
+  const how = $('r-ctrl').value === 'human' ? (lv.autonomy === 'teleop' && lv.rtt ? ` Your commands arrive ${lv.rtt} s late.` : '') : '';
+  status(`From the ${a} to the ${b}: ${fmt(st.prof.length_m / 1000, 1)} km.${how} Press Drive.`);
+}
 function human() { return { name: 'You (keyboard, commands delayed by the round trip)', act: () => { const k = st.keys; const steer = (k.ArrowLeft ? -1 : 0) + (k.ArrowRight ? 1 : 0); if (k.ArrowUp) st.thr = 1; else if (k.ArrowDown) st.thr = 0; return [steer, st.thr ?? 0.5]; } }; }
 // The learned driver (B-13 export): fetched and checked only when chosen; its act is async (onnxruntime-web)
 const POL = BASE + 'lab/policies/';
@@ -165,7 +178,14 @@ async function tick(now) {
   st.raf = requestAnimationFrame(tick);
 }
 const R_DT = 1.0;
-function finish() { renderComparison(); const L = st.done, L2 = st.done2; if (L) status(`${L.reached ? 'Arrived' : 'Stopped (step cap)'}: ${fmt(L.distance_m / 1000, 2)} km in ${hms(L.time_s)}, ${fmt(L.energy_wh, 0)} Wh, ${L.interventions} intervention(s), ${L.stops} stop(s).${L2 ? ` Network: ${L2.reached ? 'arrived' : 'stopped'} in ${hms(L2.time_s)}, ${L2.interventions} intervention(s).` : ''}`); v3?.update(true); }
+const helps = n => (n === 0 ? 'no help from Earth' : n === 1 ? 'help from Earth once' : `help from Earth ${n} times`);
+function finish() {
+  renderComparison(); const L = st.done, L2 = st.done2;
+  if (L) status(`${L.reached ? 'Arrived' : 'Stopped before the end'} after ${hhmm(L.time_s)} on the Moon, with ${helps(L.interventions)}.${L2 ? ` The learned driver ${L2.reached ? 'arrived' : 'stopped'} after ${hhmm(L2.time_s)}, with ${helps(L2.interventions)}.` : ''}`);
+  if (L) $('r-detail').textContent = `${L.reached ? 'Arrived' : 'Stopped (step cap)'}: ${fmt(L.distance_m / 1000, 2)} km in ${hms(L.time_s)}, ${fmt(L.energy_wh, 0)} Wh, ${L.interventions} intervention(s), ${L.stops} stop(s).${L2 ? ` Network: ${L2.reached ? 'arrived' : 'stopped'} in ${hms(L2.time_s)}, ${L2.interventions} intervention(s).` : ''}`;
+  v3?.update(true);
+}
+const hhmm = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
 const hms = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = Math.floor(s % 60); return `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`; };
 
 // ---------- drawing ----------
@@ -177,8 +197,11 @@ function viewBox() {
 }
 function fitCanvas(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); } const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height]; }
 function planView() {
-  if (!st.route) return; const [ctx, W, H] = fitCanvas($('r-plan')), [x0, x1, y0, y1] = viewBox(), s = Math.min(W / (x1 - x0), H / (y1 - y0));
-  const ox = (W - s * (x1 - x0)) / 2, oy = (H - s * (y1 - y0)) / 2, P = (x, y) => [ox + (x - x0) * s, H - oy - (y - y0) * s];
+  if (!st.route) return; const [ctx, W, H] = fitCanvas($('r-plan')), [x0, x1, y0, y1] = viewBox();
+  // the route stays clear of what lies over the stage: the line at the top, the numbers at the top right (on a phone,
+  // over the foot) and the buttons over the foot on a wide screen
+  const wide = W > 640, pT = wide ? 64 : 84, pB = wide ? 70 : 52, pL = 12, pR = wide ? 170 : 64, s = Math.min((W - pL - pR) / (x1 - x0), (H - pT - pB) / (y1 - y0));
+  const ox = pL + (W - pL - pR - s * (x1 - x0)) / 2, oy = pB + (H - pT - pB - s * (y1 - y0)) / 2, P = (x, y) => [ox + (x - x0) * s, H - oy - (y - y0) * s];
   ctx.fillStyle = '#060608'; ctx.fillRect(0, 0, W, H);
   { const img = relief(lighting()), px = st.t.px20, rows = st.t.r20, sx = x0 / px, sw = (x1 - x0) / px, sy = rows - y1 / px, sh = (y1 - y0) / px, [dx, dy] = P(x0, y1);
     ctx.imageSmoothingEnabled = true; ctx.drawImage(img, sx, sy, sw, sh, dx, dy, sw * px * s, sh * px * s); }
@@ -191,13 +214,13 @@ function planView() {
   }
   for (const e of st.events) { const [a, b] = P(e.x, e.y); ctx.strokeStyle = '#EE6677'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a - 5, b - 5); ctx.lineTo(a + 5, b + 5); ctx.moveTo(a + 5, b - 5); ctx.lineTo(a - 5, b + 5); ctx.stroke(); }
   const pts = points(); ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily; ctx.fillStyle = '#fff';
-  for (const n of [$('r-from').value, $('r-to').value]) { const [a, b] = P(...pts[n]); ctx.beginPath(); ctx.arc(a, b, 4, 0, 7); ctx.fill(); ctx.fillText(n.replace('_', ' '), a + 7, b - 6); }
+  for (const n of [$('r-from').value, $('r-to').value]) { const [a, b] = P(...pts[n]); ctx.beginPath(); ctx.arc(a, b, 4, 0, 7); ctx.fill(); ctx.fillText(place(n), a + 7, b - 6); }
   if (st.env) {
     const s0 = st.env.state, [a, b] = P(s0.x, s0.y), tgt = st.ctl && st.ctl.pp && st.ctl.pp.target;
     if (tgt) { const [ta, tb] = P(tgt[0], tgt[1]); ctx.strokeStyle = '#fff'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(ta, tb); ctx.stroke(); ctx.setLineDash([]); }
     ctx.save(); ctx.translate(a, b); ctx.rotate(s0.psi); ctx.fillStyle = '#EE6677'; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(6, 7); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('500 m', 14, H - 18); ctx.fillRect(14, H - 12, 500 * s, 3);
+  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('500 m', 14, pT - 2 + 12); ctx.fillRect(14, pT + 16, 500 * s, 3);   // under the line at the top
 }
 /* shaded relief of the 20 m grid for the chosen sun (incidence at 1.5° elevation, boosted for display) with the
    exact cast-shadow grid the model uses; at night a dim neutral relief. One canvas per lighting, cached. */
@@ -228,14 +251,13 @@ function profileView() {
 }
 function telemetry() {
   const e = st.env; if (!e) return; const r = st.rec || { grade: 0, slip: 0, gv: 0 }, lv = level(), cost = R.interventionCostS(lv.rtt);
-  const smg = e.timeS > 0 ? e.distM / e.timeS * 3.6 : 0, auto = e.timeS > 0 ? Math.max(0, 1 - e.interventions * cost / e.timeS) : 1, src = `this drive (JS port of ${ENV_ID}, env v${ENV_VERSION})`, M = (v, u, d) => num({ value: v, unit: u, flag: 'Modelled', digits: d, source: src });
-  const rows = [['Elapsed', `<span class="mono">${hms(e.timeS)}</span> <span class="muted small">incl. stops and interventions</span>`], ['Distance', M(e.distM / 1000, 'km', 2)],
-    ['Speed made good', M(smg, 'km/h', 2)], ['Ground speed now', M(r.gv * 3.6, 'km/h', 2)], ['Grade ahead', M(r.grade, '°', 1)], ['Slip', M(100 * r.slip, '%', 0)], ['Soil friction angle', num({ value: e.phi, unit: '°', flag: R.FLAGS.phi[0], digits: 1, source: R.FLAGS.phi[1] + ($('r-soil').value === 'sampled' ? '; drawn for this drive' : '; chosen above') })],
-    ['Energy used', M(e.energyWh, 'Wh', 0)], ['Stops to confirm', M(e.stops, '', 0)], ['Interventions', M(e.interventions, '', 0)],
-    ['Autonomy', `${M(100 * auto, '%', 1)} <span class="muted small">1 − interventions × (RTT + ${R.INTERVENTION.recovery_s} s) / elapsed</span>`]];
-  if (st.env2) { const e2 = st.env2; rows.push(['Network (race)', `${M(e2.distM / 1000, 'km', 2)} in <span class="mono">${hms(e2.timeS)}</span>, ${e2.interventions} intervention(s)${st.done2 ? (st.done2.reached ? ', arrived' : ', stopped') : ''}`]); }
-  $('r-tele').innerHTML = rows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('');
-  $('r-events').textContent = st.events.length ? st.events.slice(-3).map(v => `${hms(v.t)} ${v.why}`).join(' · ') : (r.stopped ? 'Stopped to confirm the next segment.' : '—');
+  const smg = e.timeS > 0 ? e.distM / e.timeS * 3.6 : 0, auto = e.timeS > 0 ? Math.max(0, 1 - e.interventions * cost / e.timeS) : 1;
+  // the strip in the corner of the stage: five plain numbers of this drive, worked out in the page as it runs; more at Details depth
+  const rows = [['Moon time', hms(e.timeS)], ['Driven', `${fmt(e.distM / 1000, 2)} km`], ['Speed', `${fmt(r.gv * 3.6, 1)} km/h`], ['Slope ahead', `${fmt(r.grade, 0)}°`], ['Help from Earth', String(e.interventions)],
+    ['Wheel slip', `${fmt(100 * r.slip, 0)} %`, 1], ['Average speed', `${fmt(smg, 2)} km/h`, 1], ['Energy', `${fmt(e.energyWh, 0)} Wh`, 1], ['Stops to check', String(e.stops), 1], ['Soil friction', `${fmt(e.phi, 1)}°`, 1], ['Autonomy', `${fmt(100 * auto, 1)} %`, 1]];
+  if (st.env2) { const e2 = st.env2; rows.push(['Learned driver', `${fmt(e2.distM / 1000, 2)} km, ${hms(e2.timeS)}, help ${e2.interventions}${st.done2 ? (st.done2.reached ? ', arrived' : ', stopped') : ''}`]); }
+  $('r-tele').innerHTML = rows.map(([a, b, deep]) => `<div${deep ? ' class="details-only"' : ''}><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  if (st.running && !st.done) status(r.stopped ? 'Stopped while a person on Earth checks the next stretch.' : `${WHO[$('r-ctrl').value]} ${$('r-ctrl').value === 'human' ? 'drive' : 'drives'} to the ${place($('r-to').value).toLowerCase()}.`);
 }
 function patchView() {
   const e = st.env; if (!e || !st.obs) return; const ch = +$('r-ch').value, [ctx, W, H] = fitCanvas($('r-patch')), cell = Math.min(W, H) / PATCH, n = PATCH * PATCH, p = st.obs.patch;
@@ -286,21 +308,25 @@ function renderConstants() {
     ['Autonomous speed', R.SPEED_CAP_KMH.autonomous, 'km/h', 1, 'autonomous_kmh'], ['Supervised speed', R.SPEED_CAP_KMH.supervised, 'km/h', 1, 'supervised_kmh'],
     ['Teleop speed made good, 0 / 4 / 6 / 8 s', null, '', 0, 'teleop_smg'], ['Camera pan per stop', R.TELEOP_T_LOOK_S, 's', 0, 't_look_s'], ['Effective rolling coefficient', R.C_RR_EFF, '', 3, 'energy'], ['Dig-in slip', 100 * R.DIG_IN_SLIP, '%', 0, 'dig_in'], ['Shadow speed factor', R.SHADOW_SPEED_FACTOR, '×', 2, 'lighting'], ['Intervention recovery', R.INTERVENTION.recovery_s, 's + RTT', 0, 'intervention']];
   $('r-consts').innerHTML = rows.map(([lab, v, u, d, k]) => `<tr><th scope="row">${lab}</th><td>${v === null ? Object.values(R.LITAKER_SMG_KMH).map(x => num({ value: x, unit: '', flag: flag(k), digits: 2, source: src(k) })).join(' / ') + ' km/h' : num({ value: v, unit: u, flag: flag(k), digits: d, source: src(k) })}</td></tr>`).join('') +
-    R.SLIP_PHI_DEG.map((phi, c) => `<tr><th scope="row">Slip vs uphill grade, friction angle ${phi}°</th><td class="small">${R.SLIP_TABLE_DEG.map((g, i) => `${g}° → ${Math.round(100 * R.SLIP_CURVES[c][i])} %`).join(', ')} <span class="flag" data-flag="Modelled" title="${esc(src('slip_table'))}">Modelled</span></td></tr>`).join('') +
-    `<tr><th scope="row">Soil friction angle</th><td class="small">37.8–47.8°, linear between the curves; downhill and flat use the flat value <span class="flag" data-flag="Assumed" title="${esc(src('phi'))}">Assumed</span></td></tr>`;
+    R.SLIP_PHI_DEG.map((phi, c) => `<tr><th scope="row">Slip vs uphill grade, friction angle ${phi}°</th><td class="small">${R.SLIP_TABLE_DEG.map((g, i) => `${g}° → ${Math.round(100 * R.SLIP_CURVES[c][i])} %`).join(', ')} <span class="num"${srcAttrs('Modelled', src('slip_table'))}><span class="v">source</span></span></td></tr>`).join('') +
+    `<tr><th scope="row">Soil friction angle</th><td class="small"><span class="num"${srcAttrs('Assumed', src('phi'))}><span class="v">37.8–47.8°</span></span>, linear between the curves; downhill and flat use the flat value</td></tr>`;
 }
 
 function wire() {
   for (const id of ['r-from', 'r-to', 'r-standoff', 'r-light']) $(id).addEventListener('change', () => { if (id === 'r-standoff') { const f = $('r-from').value, t = $('r-to').value; fillSelectors(); $('r-from').value = f; $('r-to').value = t; } prepare(); });
-  $('r-soil-flag').title = `Modelled. Source: ${R.FLAGS.slip_table[1]}`; $('r-soil-src').textContent = ` (slip curves Modelled. Source: ${R.FLAGS.slip_table[1]})`;
   $('r-ctrl').addEventListener('change', async () => {   // the learned driver is fetched the first time it is chosen
     if (!['learned', 'race'].includes($('r-ctrl').value) || st.learned) return;
-    stop(); $('r-drive').disabled = true; status('Loading the learned driver (network and in-browser runtime, about 15 MB the first time)…');
-    try { st.learned = await loadLearned(); status(`Learned driver ready (${fmt(st.learned.loadMs / 1000, 1)} s). Press Drive.`); if (st.route && ['learned', 'race'].includes($('r-ctrl').value)) { reset(); renderComparison(); } }
-    catch (e) { status(`The learned driver could not be loaded (${e.message}); the scripted expert drives.`); $('r-ctrl').value = 'expert'; if (st.route) reset(); }
-    finally { $('r-drive').disabled = false; }
+    stop(); $('r-drive').disabled = true; status('Loading the learned driver (about 15 MB the first time).');
+    try { st.learned = await loadLearned(); status('The learned driver is ready. Press Drive.'); if (st.route && ['learned', 'race'].includes($('r-ctrl').value)) { reset(); renderComparison(); } }
+    catch (e) { status(`The learned driver could not be loaded (${e.message}); the built-in driver drives.`); $('r-ctrl').value = 'expert'; if (st.route) reset(); }
+    finally { $('r-drive').disabled = false; syncDrivers(); }
   });
-  for (const id of ['r-level', 'r-ctrl', 'r-soil']) $(id).addEventListener('change', () => { stop(); if (st.route) { reset(); renderComparison(); } $('r-keys').hidden = $('r-ctrl').value !== 'human'; if ($('r-ctrl').value === 'human') speed.set(1); });
+  for (const id of ['r-level', 'r-ctrl', 'r-soil']) $(id).addEventListener('change', () => { stop(); if (st.route) { reset(); renderComparison(); ready(); } $('r-keys').hidden = $('r-ctrl').value !== 'human'; if ($('r-ctrl').value === 'human') speed.set(1); syncDrivers(); });
+  // the three driver buttons on the first screen set the full driver menu (under "Go deeper", Details depth)
+  $('r-drivers').addEventListener('click', e => {
+    const b = e.target.closest('button[data-driver]'); if (!b || b.dataset.driver === $('r-ctrl').value) return;
+    $('r-ctrl').value = b.dataset.driver; $('r-ctrl').dispatchEvent(new Event('change')); syncDrivers();
+  });
   $('r-drive').addEventListener('click', () => { if (st.running) stop(); else drive(); });
   $('r-reset').addEventListener('click', () => { stop(); if (st.route) reset(); });
   $('r-ch').addEventListener('change', () => patchView());
@@ -311,6 +337,8 @@ function wire() {
   new ResizeObserver(() => drawAll(true)).observe($('r-plan'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 }
+
+function syncDrivers() { for (const b of $('r-drivers').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.driver === $('r-ctrl').value)); }
 
 if (import.meta.env.DEV) window.__rover = { st, stepOnce, drawAll };  // dev-only probe for checks
 boot();

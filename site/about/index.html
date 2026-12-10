@@ -4,18 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About · LunarHaul</title>
-<meta name="description" content="Who builds LunarHaul, why, and how to get in touch.">
+<meta name="description" content="Who makes LunarHaul and why, what changed and when, the credits for the Moon terrain and the code, and the words this site uses.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
-<script>try { var t = localStorage.getItem('lunarsim.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<!--@boot-->
 <script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/about/main.js"></script>
 </head>
 <body>
 <!--@header-->
-<main id="main"><div class="wrap">
-  <article class="md prose page-head">
-<!--@md:about-->
-  </article>
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">About</p>
+      <h1 id="h-title">Why build a Moon base <em>in a computer?</em></h1>
+      <p class="lead">NASA plans a base near the Moon's south pole. Somebody will have to move its cargo. We want to learn how to do that well.</p>
+      <div class="ab-pic"><!--@pic:moon--></div>
+    </div>
+    <div id="changes" class="ab-time">
+      <h2 class="ab-time-h" id="h-changes">What changed, and when</h2>
+      <div class="ab-track" data-controls hidden><span class="ab-dots" id="ab-dots" role="group" aria-labelledby="h-changes"></span></div>
+      <ol class="ab-list" id="ab-list">
+        <li data-date="6 Oct 2026"><h3>The first version</h3><p>A base at the south pole, played out in the computer: landers, rovers from several owners and long nights. It came with a paper and open data.</p></li>
+        <li data-date="15 Oct 2026"><h3>Real ground, landers and rovers</h3><p>NASA's height maps came in. We added a landing pilot and a rover driver that learn by practice.</p></li>
+        <li data-date="22 Oct 2026"><h3>A site you can explore</h3><p>The project took the name LunarHaul and gained 3D pages that anyone can open.</p></li>
+        <li data-date="27 Oct 2026"><h3>Rules of the road</h3><p>How rovers share narrow roads, bid for jobs and keep working without Earth.</p></li>
+        <li data-date="11 Nov 2026"><h3>How rovers talk</h3><p>How a rover knows where it is without GPS, keeps its clock right and passes messages on.</p></li>
+        <li data-date="4 Dec 2026"><h3>NASA's Moon Base</h3><p>Where a base could go, how landings spray dust and how many rovers it needs. This site was rebuilt to be easier to read.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!--@honest-->
+
+  <section class="sec ab-two" aria-labelledby="h-who">
+    <div>
+      <h2 id="h-who">Who makes it</h2>
+      <p>LunarHaul is made by Azizjon Rahimov at Roatify Research. The code, the data and the papers are open on GitHub.</p>
+      <p>Questions are welcome. Open an issue on <a href="<!--@repo-->/issues">our GitHub page</a>.</p>
+    </div>
+    <div>
+      <h2 id="h-credits">Credits</h2>
+      <ul class="ab-credits">
+        <li>Moon terrain: NASA's Lunar Orbiter Laser Altimeter (Barker and others, 2021). Credit NASA/GSFC.</li>
+        <li>NASA does not endorse this project. The vehicles are our own drawings.</li>
+        <li>Code: MIT licence. Our data: CC BY 4.0.</li>
+        <li>Built with three.js, Lucide icons and Source Sans 3.</li>
+      </ul>
+    </div>
+  </section>
+
+  <details class="deeper" id="words">
+    <summary>Words we use <span class="hint">one line each</span></summary>
+    <div class="deeper-body">
+<!--@glossary-->
+    </div>
+  </details>
 </div></main>
 <!--@footer-->
 </body>

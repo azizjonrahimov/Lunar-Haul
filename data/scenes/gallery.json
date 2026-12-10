@@ -114,7 +114,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 120099,
+    "gz_bytes": 148479,
     "files": 15
    },
    "headline": {
@@ -180,7 +180,7 @@
      "offpad_landings": 0,
      "failed_landings": 1
     },
-    "gz_bytes": 121373,
+    "gz_bytes": 150215,
     "files": 15
    },
    "headline": {
@@ -246,7 +246,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 180572,
+    "gz_bytes": 206807,
     "files": 15
    },
    "headline": {
@@ -312,7 +312,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 186675,
+    "gz_bytes": 212929,
     "files": 15
    },
    "headline": {
@@ -378,7 +378,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 277493,
+    "gz_bytes": 297531,
     "files": 15
    },
    "headline": {
@@ -444,7 +444,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 279701,
+    "gz_bytes": 297344,
     "files": 15
    },
    "headline": {
@@ -510,7 +510,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 179808,
+    "gz_bytes": 203126,
     "files": 15
    },
    "headline": {
@@ -576,7 +576,7 @@
      "offpad_landings": 0,
      "failed_landings": 1
     },
-    "gz_bytes": 187506,
+    "gz_bytes": 221159,
     "files": 15
    },
    "headline": {
@@ -641,7 +641,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 139309,
+    "gz_bytes": 168352,
     "files": 15
    },
    "headline": {
@@ -711,7 +711,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 186662,
+    "gz_bytes": 213526,
     "files": 15
    },
    "headline": {
@@ -781,7 +781,7 @@
      "offpad_landings": 0,
      "failed_landings": 1
     },
-    "gz_bytes": 178064,
+    "gz_bytes": 205537,
     "files": 15
    },
    "headline": {
@@ -852,7 +852,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 209308,
+    "gz_bytes": 235145,
     "files": 15
    },
    "headline": {
@@ -923,7 +923,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 181161,
+    "gz_bytes": 206211,
     "files": 15
    },
    "headline": {
@@ -994,7 +994,7 @@
      "offpad_landings": 0,
      "failed_landings": 0
     },
-    "gz_bytes": 185358,
+    "gz_bytes": 212170,
     "files": 15
    },
    "headline": {
@@ -1028,6 +1028,6 @@
    "source": "results/gallery_runs.csv, cell p2-small-fleet, seeds 0-19 (experiments/phase4/gallery.py headline)"
   }
  ],
- "total_gz_bytes": 2613089,
+ "total_gz_bytes": 2978531,
  "budget_gz_bytes": 4194304
 }

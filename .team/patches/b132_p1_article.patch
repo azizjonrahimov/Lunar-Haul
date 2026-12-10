@@ -1,0 +1,38 @@
+diff --git a/paper/p1/article/build_article.py b/paper/p1/article/build_article.py
+index fcd798e..f632198 100644
+--- a/paper/p1/article/build_article.py
++++ b/paper/p1/article/build_article.py
+@@ -309,6 +309,20 @@ def article_values(r, V):
+     A["P1A-E54-RES-ALL"] = num(round(e54["reservations_per_seed"] * len(e54["seeds"])))
+     A["P1A-E54-UNCONFIRMED-H"] = h_(r25["sf"]["stuck_hours"], 0)
+     A["P1A-E54-DRIVE-LINKED"] = sh(e54["link_shares"]["linked_share_driving_time"])
++    # signed custody receipts replayed on the same month (a description registered before its runs; B-132)
++    cu = jl("E66_custody.json")
++    cdc = cu["forecast_item7"]["d_by_cell"]
++    check(cu["status"].startswith("a description") and len(cu["seeds"]) == len(e54["seeds"])
++          and cu["pins"]["pin1_seeds_equal_to_e54_stored_cells"] == cu["pins"]["pin2_seeds_passed"] == len(cu["seeds"]),
++          "the custody replay is a description on the lost-link replay's seeds, held to its stored month on every seed")
++    check(not any(v["proof_of_delivery_sooner_than_task_state"] for v in cdc.values()),
++          "in no cell of the custody replay does a proof of delivery reach the base sooner than the end-of-job report")
++    check(all(cdc[f"sf_ll@{l}"]["a_holds"] for l in cu["losses"]),
++          "with the lost-link rule a proof of delivery takes the same time as the end-of-job report at every loss")
++    cll = next(c for c in cu["cells"] if c["transport"] == "sf_ll" and abs(c["loss"] - 0.25) < 1e-9)
++    A["P1A-CUST-KB"] = f"{num(cu['load']['bytes_item_messages']['mean'] / 1000.0, 1)}{NB}kB"
++    A["P1A-CUST-POD-S"] = B.secs(cll["site"]["pod"]["delay_mean_s"]["mean"], 1)
++    A["P1A-CUST-TS-S"] = B.secs(cll["e54_same_cell"]["task_state"]["delay_mean_s"]["mean"], 1)
+ 
+     # ---- the re-run on NASA's Moon Base numbers (E63; reported in the companion paper P3, quoted here in one paragraph)
+     e63 = jl("E63_moon_base.json")
+diff --git a/paper/p1/article/part4_results.html b/paper/p1/article/part4_results.html
+index b2661bc..57ee64a 100644
+--- a/paper/p1/article/part4_results.html
++++ b/paper/p1/article/part4_results.html
+@@ -114,7 +114,7 @@
+ <figcaption>A replay of one recorded month's messages under three transports (experiment E54; 30 seeds; counts are sums over the seeds, with no interval). (a) Awards lost, of {{P1A-E54-AWARDS}} sent, at three loss rates. (b) Share of end-of-job reports lost. (c) Mean age of the newest status report that the base holds for a vehicle, at the middle loss rate, on a logarithmic axis. Drop and retry is capped at {{P1A-E54-TRIES}} tries; both sets of retry settings are assumed and were not varied.</figcaption>
+ </figure>
+ 
+-<p>The return to the last link point changes what the base knows, not what the radio loses: {{P1-E54-AOI-CLAUSE}} ([[fig:replay]]c). Holding a message has its own price: drop and retry lost {{P1A-E54-REPORTS-DR}} of the end-of-job reports, and store and forward lost {{P1A-E54-REPORTS-SF}} and delivered the rest late ([[fig:replay]]b). All of this is a replay of messages over recorded positions: the engine's dispatch did not see the returns, a returning vehicle was given a direct link to the base, and the gain of the return in contact is counted while its cost in interrupted jobs is not. Over the recorded month a vehicle had a path to the base for {{P1A-E54-DRIVE-LINKED}} of its driving time.</p>
++<p>The return to the last link point changes what the base knows, not what the radio loses: {{P1-E54-AOI-CLAUSE}} ([[fig:replay]]c). Holding a message has its own price: drop and retry lost {{P1A-E54-REPORTS-DR}} of the end-of-job reports, and store and forward lost {{P1A-E54-REPORTS-SF}} and delivered the rest late ([[fig:replay]]b). All of this is a replay of messages over recorded positions: the engine's dispatch did not see the returns, a returning vehicle was given a direct link to the base, and the gain of the return in contact is counted while its cost in interrupted jobs is not. Over the recorded month a vehicle had a path to the base for {{P1A-E54-DRIVE-LINKED}} of its driving time. A further replay of the same month, a description and not a test, adds a signed receipt at each hand-off of cargo: at {{P1A-CUST-KB}} a month for the fleet it reaches the base no sooner than the end-of-job report that the protocol already sends ({{P1A-CUST-POD-S}} against {{P1A-CUST-TS-S}} with the lost-link rule), so that what it would add is the receiver's signature, not time.</p>
+ 
+ <h3 id="sec-res-outcomes">How the registered expectations came out</h3>
+ 

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Moon Base · LunarHaul</title>
+<meta name="description" content="NASA's plan for a base near the Moon's south pole, in plain words: three phases, and with each one more landings, cargo, rovers, places and radio coverage. What NASA has not decided yet, and where we work on it.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/moonbase/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack mb-hero" aria-labelledby="h-title">
+    <div class="mb-head">
+      <p class="eyebrow">Systems · The Moon Base</p>
+      <h1 id="h-title">What is NASA's <em>Moon Base?</em></h1>
+    </div>
+    <ol class="mb-five" aria-label="The Moon Base in five sentences">
+      <li>NASA plans a base near the Moon's south pole, where people will live and work.</li>
+      <li>It will not be one building, but several places a few kilometres apart.</li>
+      <li>It grows in steps: robots first, then power and radios, then homes.</li>
+      <li>The pole has long sunlight, and dark craters that may hold ice.</li>
+      <li>It is hard: the Sun stays low, shadows are long and the dust sticks.</li>
+    </ol>
+    <div class="stage-wrap instrument mb-fig">
+      <div class="stage mb-stage instrument" id="mb-stage" role="group" aria-label="The base grows over NASA's three phases. Move the slider to see each phase.">
+        <svg id="mb-svg" viewBox="0 0 800 460" role="img" aria-label="A map of the base. Each phase adds landing pads, rovers and buildings."></svg>
+        <canvas id="mb-canvas" class="mb-canvas" tabindex="-1" aria-label="The base in 3D on the real ground near the south pole. Drag to look around."></canvas>
+        <div class="mb-labels" id="mb-labels"></div>
+        <p class="stage-say" id="mb-say" aria-live="polite">Loading NASA's plan.</p>
+        <dl class="mb-strip" id="mb-strip"></dl>
+        <button class="btn mb-3d" type="button" id="mb-3d" hidden>Show it in 3D</button>
+      </div>
+      <div class="stage-ui mb-ctl" data-controls>
+        <label class="mb-range" for="mb-phase"><span class="visually-hidden">Phase</span><input type="range" id="mb-phase" min="0" max="2" step="1" value="0" aria-valuetext="Phase 1, 2026 to 2028"></label>
+        <span class="mb-ticks" aria-hidden="true"><span><b>Phase 1</b> 2026–28</span><span><b>Phase 2</b> 2029–32</span><span><b>Phase 3</b> 2033–36</span></span>
+      </div>
+    </div>
+  </section>
+  <!--@moonbase-data-->
+
+  <p class="means"><b>What this means:</b> each phase brings more cargo, so more rovers must share the same ground. That is the work LunarHaul does.</p>
+  <p class="small muted mb-asof" id="mb-asof">NASA's plan as of December 2026. Dates differ between NASA documents; we use the year-by-year slides. The map is our own drawing: NASA has not said where each part goes.</p>
+
+  <!--@mbruns:moonbase-->
+
+  <section class="sec" aria-labelledby="h-open">
+    <h2 id="h-open">What NASA has not decided yet</h2>
+    <ul class="mb-open">
+      <li><a href="<!--@base-->dispatch/"><b>Who moves which cargo</b>, when many owners share the ground.</a> <span class="muted">Cargo Dispatch</span></li>
+      <li><a href="<!--@base-->traffic/"><b>How vehicles share a road</b> without crashing or jamming.</a> <span class="muted">Traffic Control</span></li>
+      <li><a href="<!--@base-->landing-safety/" id="mb-landing-day"><b>What happens on landing day</b>, when dust and stones fly.</a> <span class="muted">Landing Safety</span></li>
+      <li><a href="<!--@base-->communication/"><b>What rovers say to each other</b> when Earth is out of reach.</a> <span class="muted">Rover Communication</span></li>
+    </ul>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

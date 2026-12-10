@@ -1,0 +1,55 @@
+/* Traffic Control figure (F-82d): the base in 3D with two rovers, a narrow road and the ring round the landing pad; a
+   flat map is the first paint and the fallback. The stage is always dark. */
+.traffic-stage .t-canvas { touch-action: pan-y; pointer-events: none; }
+@media (min-width: 40.01rem) { .traffic-stage .t-canvas.on { pointer-events: auto; cursor: grab; } }   /* drag to look around; a phone scrolls the page */
+.traffic-stage.is-3d > svg { visibility: hidden; }
+.traffic-stage > svg { object-fit: contain; }
+.t-labels { position: absolute; inset: 0; pointer-events: none; }
+.t-labels .ui-callout-pill[data-tone="wait"] { background: #FF8B3D; color: #1F0E02; border-color: transparent !important; font-weight: 600; }
+.t-labels .ui-callout-pill[data-tone="narrow"] { border-color: #FFB054; color: #FFD9A8; }
+.t-clock { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 2; margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius); background: rgba(7, 11, 20, 0.84); color: #edf1f7;
+  border: 1px solid rgba(255, 255, 255, 0.22); font: 600 0.875rem/1.2 var(--font-num, var(--font-sans)); font-variant-numeric: tabular-nums; }
+.t-clock[hidden] { display: none; }
+.t-3d { position: absolute; right: var(--s-3); bottom: var(--s-3); z-index: 3; background: rgba(7, 11, 20, 0.84); color: #edf1f7; border: 1px solid rgba(255, 255, 255, 0.3); }
+@media (max-width: 40rem) { .traffic-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); } .t-clock { top: auto; bottom: var(--s-3); right: auto; left: var(--s-3); } }
+
+/* the flat map */
+.t-road { fill: none; stroke: rgba(255, 255, 255, 0.34); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.t-narrow { fill: none; stroke: #FFB054; stroke-width: 9; stroke-linecap: butt; stroke-linejoin: round; }
+.t-stop { fill: #070b14; stroke: #FFB054; stroke-width: 2.5; }
+.t-site { fill: #0d1422; stroke: #edf1f7; stroke-width: 2; }
+.t-label { fill: #edf1f7; font: 600 15px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
+.t-narrow-label { fill: #FFD9A8; }
+.t-ring { fill: rgba(138, 148, 168, 0.06); stroke: #8a94a8; stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; }
+.t-ring[data-state="closing"] { stroke: #FFB054; fill: rgba(255, 176, 84, 0.08); stroke-dasharray: 10 8; }
+.t-ring[data-state="closed"] { stroke: #FF5A4F; fill: rgba(255, 90, 79, 0.12); stroke-dasharray: none; }
+.t-lander { fill: #edf1f7; stroke: #070b14; stroke-width: 1.5; }
+.t-rover > :first-child { stroke: #070b14; stroke-width: 2; }
+.t-rover .t-tag { fill: #edf1f7; font: 600 13px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
+.t-rover.wait .t-tag { fill: #FFB054; }
+@media (prefers-reduced-motion: no-preference) { .t-ring[data-state="closing"] { animation: t-dash 1.2s linear infinite; } }
+@keyframes t-dash { to { stroke-dashoffset: -18; } }
+
+/* the controls: the scene, the choice, Play */
+.t-ctl { margin: 0; row-gap: var(--s-2); }
+.t-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
+.t-group[hidden] { display: none; }
+.t-ctl .t-group + .t-group { margin-left: var(--s-2); padding-left: var(--s-3); border-left: 1px solid var(--panel-line); }
+.t-ask { font-size: var(--fs-small); font-weight: 600; color: var(--panel-ink, #edf1f7); margin-right: var(--s-1); }
+.t-ctl #t-play { margin-left: auto; }
+/* a phone: the controls sit under the stage, on the page: the scene and Play in one row, the choice below */
+@media (max-width: 40rem) {
+  .t-ctl .t-group + .t-group { margin-left: 0; padding-left: 0; border-left: 0; order: 2; flex-basis: 100%; }
+  .t-ctl #t-play { order: 1; }
+  .t-ask { flex-basis: 100%; color: var(--ink-2); }
+}
+
+/* what each rover does */
+.t-out { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--s-2); }
+.t-out li { padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); line-height: 1.4; }
+.t-out li.win { border-color: var(--accent); }
+.t-out .t-name { font-weight: 600; }
+.t-out .t-won { color: var(--accent-ink); }
+.t-dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.45em; }
+.t-dot.sq { border-radius: 2px; }
+.t-dot.ring { background: none; border: 2px solid #FF5A4F; }

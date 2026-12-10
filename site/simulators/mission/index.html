@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Planner · LunarHaul</title>
+<meta name="description" content="Set up a Moon base and its rovers, pick how they share the jobs, and run a year of landings, cargo and lunar nights in your browser.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<!-- the engine (web/sim.js, unchanged), the trace and scenario formats, the optional Python client and the stored Python
+     reference: classic scripts shared with the workers, served from /simulator/engine/ -->
+<script defer src="<!--@base-->simulator/engine/ref.js"></script>
+<script defer src="<!--@base-->simulator/engine/sim.js"></script>
+<script defer src="<!--@base-->simulator/engine/formats.js"></script>
+<script defer src="<!--@base-->simulator/engine/api.js"></script>
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/simulator/v3.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap sim">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">Simulators · Mission Planner</p>
+      <h1 id="h-title">A year of cargo <em>at the base</em></h1>
+      <p class="lead">Landers bring cargo, and rovers carry it to where it is needed. Pick how the rovers share the jobs, then run a year.</p>
+    </div>
+    <div>
+      <div class="stage-wrap" id="m-wrap">
+        <div class="stage m-stage instrument" id="m-stage" role="group" aria-label="The base map: watch the first year of your run">
+          <canvas id="map" class="on" role="img" aria-label="The base map: the landing pads, the base and the work sites, the roads between them, the rovers (filled when they carry cargo) and rings for cargo waiting. The numbers in the corner give the same moment as text."></canvas>
+          <p class="stage-say" id="status" role="status" aria-live="polite">Working out a first year.</p>
+          <dl class="m-strip" id="m-tele" aria-label="This moment in numbers"></dl>
+        </div>
+        <div class="stage-ui m-ctl" data-controls>
+          <span class="m-pick" id="m-rules" role="group" aria-label="How the rovers share the jobs"></span>
+          <span class="m-time">
+            <button class="btn" type="button" id="play">Play</button>
+            <input id="tslider" type="range" min="0" max="8760" step="1" value="0" aria-label="Day of the year">
+          </span>
+          <button class="btn primary" type="button" id="run">Run</button>
+        </div>
+      </div>
+      <p class="small muted m-legend" id="maplegend"></p>
+      <progress id="prog" value="0" max="1" hidden></progress>
+      <details class="deeper" id="settings">
+        <summary>Go deeper: change the base <span class="hint">fleet, years, night, delay</span></summary>
+        <div class="deeper-body">
+          <div class="m-fields">
+            <div><div id="phase-host"></div><p class="small muted" id="phase-note"></p></div>
+            <div class="sim-field"><label for="preset">Ready-made fleet</label>
+              <select id="preset">
+                <option value="2">2 large rovers</option>
+                <option value="3">2 large rovers and 1 small one</option>
+                <option value="4" selected>2 large rovers, 1 hauler and 1 small one</option>
+                <option value="5">3 large rovers, 1 hauler and 1 small one</option>
+                <option value="6">6 rovers (the fleet of the second phase)</option>
+                <option value="8">8 mixed rovers</option>
+                <option value="9">9 rovers (the fleet of the third phase)</option>
+              </select></div>
+            <div class="sim-field"><label for="seeds">Years to run</label><input id="seeds" type="number" min="1" max="500" value="10"></div>
+            <div class="sim-slider"><label for="night">Share of each month the site is dark <output id="night_v">0.15</output></label><input id="night" type="range" min="0" max="0.5" step="0.05" value="0.15"></div>
+            <div class="sim-slider"><label for="rtt">Signal delay to Earth and back (s) <output id="rtt_v">5.0</output></label><input id="rtt" type="range" min="2.6" max="60" step="0.2" value="5.0"></div>
+          </div>
+          <p class="small">More years give steadier numbers but take longer. Each year has its own landings, cargo and breakdowns.</p>
+          <div class="details-only m-more">
+            <p class="small muted" id="mech-note"></p>
+            <div class="sim-field"><label for="bulk">Moon soil to move (t a year)</label><input id="bulk" type="number" min="0" max="5000" step="100" value="500"></div>
+            <p class="sim-hint">Landed cargo arrives on landers at two pads. Moon soil (regolith) is dug at work sites and hauled to the base for building.</p>
+            <details class="sim-details" id="market"><summary>Marketplace features (switch one off to see what it adds)</summary>
+              <label class="s-check"><input type="checkbox" id="c_bundling" checked> carry several items from one pad in a trip</label>
+              <label class="s-check"><input type="checkbox" id="c_consolidate" checked> wait to fill a soil load (70 % full or 24 h)</label>
+              <label class="s-check"><input type="checkbox" id="c_team" checked> team lift: 2–3 rovers carry an item too heavy for one</label>
+              <label class="s-check"><input type="checkbox" id="c_night" checked> refuse trips that would end in the dark</label>
+              <label class="s-check"><input type="checkbox" id="c_anticipate" checked> send an idle rover to the pad before a landing</label>
+              <label class="s-check"><input type="checkbox" id="c_backhaul" checked> bring return items (trash, samples) back on the same trip</label>
+              <label class="s-check"><input type="checkbox" id="c_priority" checked> urgent cargo gets a price credit and goes first</label>
+            </details>
+            <h3 class="h3">The fleet, rover by rover</h3>
+            <div class="sim-row sim-row-end"><button class="ui-btn" id="addveh" type="button">+ rover</button></div>
+            <div class="veh vehhead" aria-hidden="true"><span>Owner</span><span>Type</span><span>Who drives</span><span></span></div>
+            <div class="fleet-list" id="fleet"></div>
+            <ul class="sim-note fleetkey">
+              <li><b>LTV</b> (lunar terrain vehicle): carries 1.5 t at 6 km/h; parks in the dark.</li>
+              <li><b>HAUL</b> (heavy hauler): carries 10 t at 4 km/h; keeps working in the dark at 60 % speed.</li>
+              <li><b>MICRO</b> (small rover): carries 0.3 t at 3 km/h; parks in the dark.</li>
+              <li><b>Who drives:</b> a driver on Earth (needs one full driver), supervised autonomy (a quarter of one driver), or fully autonomous.</li>
+              <li><b>Owners:</b> NASA and three companies (A, B and C) own the cargo and the rovers.</li>
+            </ul>
+            <div class="sim-slider"><label for="ops">Rover drivers on duty on Earth <output id="ops_v">3</output></label><input id="ops" type="range" min="1" max="8" step="1" value="3"></div>
+            <div class="sim-slider"><label for="duty">Rover time taken by the owner's other work (share) <output id="duty_v">0.30</output></label><input id="duty" type="range" min="0" max="0.8" step="0.05" value="0.3"></div>
+            <div class="sim-slider"><label for="mtbf">Reliability (time between breakdowns, × normal) <output id="mtbf_v">1.0</output></label><input id="mtbf" type="range" min="0.25" max="4" step="0.25" value="1"></div>
+            <div class="sim-slider"><label for="std">Cargo that fits the rovers' standard handling interface (share) <output id="std_v">1.00</output></label><input id="std" type="range" min="0.5" max="1" step="0.05" value="1"></div>
+            <p class="sim-hint">Cargo without the standard interface cannot be picked up; it stays at the pad.</p>
+            <div class="sim-row">
+              <button class="ui-btn" id="runprec" type="button">Run until the result is precise (99 % interval within ±2 %)</button>
+              <button class="ui-btn" id="runpy" type="button" hidden title="Runs this scenario on the local Python engine (lunarsim serve), at most 100 simulated years">Run in Python</button>
+            </div>
+            <div class="sim-row">
+              <button class="ui-btn" id="exportScenario" type="button">Save scenario (JSON)</button>
+              <label class="ui-btn" for="importScenario">Load scenario (JSON)</label>
+              <input id="importScenario" type="file" accept="application/json" class="visually-hidden">
+            </div>
+            <div id="scnote" class="sim-note" role="status" aria-live="polite" hidden></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <p class="means"><b>What this means:</b> the same rovers can be quick or slow. It depends on how they share the jobs. Try all four ways.</p>
+
+  <section class="sec m-results" id="m-results" aria-labelledby="h-run">
+    <h2 id="h-run">What your run gives</h2>
+    <div class="sim-chips m-kpis" id="kpis"></div>
+    <details class="deeper" id="charts">
+      <summary>Go deeper: the year in charts <span class="hint">two charts and a table</span></summary>
+      <div class="deeper-body">
+        <div class="sim-two">
+          <figure class="sim-fig"><h3 class="sim-h3">How long each kind of cargo waits</h3><p class="sim-sub">Hours from when cargo is ready at the pad until it is delivered, averaged over the years you ran.<span class="details-only"> Whiskers: 95 % confidence interval. Under the marketplace, soil loads wait on purpose until a load is full.</span></p><div id="chart_delay" class="sim-chart"></div></figure>
+          <figure class="sim-fig"><h3 class="sim-h3">Every delivery in the first year</h3><p class="sim-sub">One dot per item: the day it was ready and how long it waited. Grey bands are night, orange ticks are landings.</p><div id="chart_timeline" class="sim-chart"></div></figure>
+        </div>
+        <div class="details-only">
+          <div class="sim-row"><h3 class="sim-h3 grow">Results for each simulated year</h3><button class="ui-btn" id="exportRuns" type="button">Export CSV</button></div>
+          <div class="sim-scroll"><table class="w-table sim-table" id="seedtable"></table></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="sec" aria-labelledby="h-compare">
+    <h2 id="h-compare">Which way is quickest?</h2>
+    <p>Run the same years once for each way of sharing. Each way meets the same landings and breakdowns.</p>
+    <div class="sim-row m-compare"><button class="btn primary" id="compare" type="button">Compare the four ways</button><span class="small muted grow" id="cstatus" role="status" aria-live="polite"></span><button class="ui-btn details-only" id="exportCompare" type="button">Export CSV</button></div>
+    <div class="sim-cards" id="ccards"></div>
+    <figure class="sim-fig" id="cfig" hidden><h3 class="sim-h3">Time to deliver 9 of 10 urgent items (hours)</h3><div id="chart_c1" class="sim-chart"></div></figure>
+    <div class="details-only">
+      <div class="sim-chips" id="ckpis"></div>
+      <div id="ctablecard" hidden><h3 class="sim-h3">All numbers</h3><div class="sim-scroll"><table class="w-table sim-table" id="ctable"></table></div></div>
+    </div>
+    <details class="deeper" id="ways">
+      <summary>Go deeper: the four ways <span class="hint">a short read</span></summary>
+      <div class="deeper-body">
+        <ul class="m-ways">
+          <li><b>Separate fleets.</b> Each owner uses only its own rovers.</li>
+          <li><b>Nearest free rover.</b> All rovers are shared. The closest free one takes the oldest job.</li>
+          <li><b>Hourly matching.</b> Once an hour, the base pairs free rovers with waiting jobs in the cheapest way.</li>
+          <li><b>Marketplace.</b> Each job is offered to all rovers. The rover with the best offer wins it.</li>
+        </ul>
+        <div class="details-only prose">
+          <h3 class="sim-h3">What is simulated</h3>
+          <p>Landers arrive at random times at one of two landing pads, each more than 1 km from the base. There are three sizes: CLPS-class landers (100–500 kg of cargo), Blue Moon MK1-class landers (2–3 t) and large landers (12–30 t). Each landing brings a random load drawn from five cargo types, with NASA's published mass ranges; an item can be picked up once it has been unloaded. Moon soil for building and return items (trash, samples) add regular extra jobs.</p>
+          <p>Each rover has an owner, a load limit, a speed, a way of being driven, random breakdowns and other work for its owner. Driving time follows the site map, weighted by slope. Rovers driven from Earth go slower when the signal delay is longer, as measured in NASA JSC trials: 3.24, 2.56, 2.03 and 1.76 km/h at 0, 4, 6 and 8 s round trip.</p>
+          <p>The paper's names for the four rules: <i>in-house</i> (separate fleets), <i>pooled greedy</i> (nearest free rover), <i>batched assignment</i> (hourly matching, Hungarian algorithm) and <i>marketplace</i> (an auction: a rover's bid is its cost in wear and driver time plus the cost of waiting to the cargo owner, minus a credit for urgent cargo; on top of it, shared trips from one pad, soil loads that wait until 70 % full or 24 h, team lifts, return items on the same trip, no trips that would end in the dark, and an idle rover waiting at the pad before a landing).</p>
+          <p>The main result is how long <b>urgent</b> (priority 1) cargo waits: the time within which 90 % of it is delivered, and the share delivered within 24 h. <b>Cargo no rover can move</b> is landed mass heavier than any rover or team in the fleet, or without the standard handling interface. <b>Cost</b> is the fleet's yearly capital cost plus driver time, per kilogram moved and per kilogram of landed cargo. Error bars are 95 % confidence intervals (1.96 standard errors across simulated years).</p>
+          <p>This page is a line-by-line port of the Python package <code>lunarsim</code> used for the preprint <i>Who Hauls the Habitat?</i> Save a scenario as JSON and run it with <code>lunarsim run --scenario file.json</code>. Numbers the paper marks as assumptions (hauler cost, soil amounts, driver cost, value of time) are the defaults here.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="sec" aria-labelledby="h-watch">
+    <h2 id="h-watch">Watch another year</h2>
+    <details class="deeper" id="replay-more">
+      <summary>Go deeper: other years, the speed and the 3D view <span class="hint">replay</span></summary>
+      <div class="deeper-body">
+        <p>The map at the top plays the first year of your run. You can also play a year we saved, or open your year in 3D on the real ground.</p>
+        <div class="sim-row">
+          <span id="speed-host"></span>
+          <select id="sampleTrace" aria-label="Play a saved year">
+            <option value="" selected>Saved years…</option>
+            <option value="P1_marketplace_seed3.json">First phase, marketplace</option>
+            <option value="P2_marketplace_seed3.json">Second phase, marketplace</option>
+            <option value="P3_marketplace_seed3.json">Third phase, marketplace</option>
+          </select>
+          <button class="btn" id="openWorld" type="button" disabled>Open this year in 3D</button>
+        </div>
+        <p class="small muted" id="rstatus" role="status" aria-live="polite"></p>
+        <div class="details-only">
+          <div class="sim-row">
+            <label class="ui-btn" for="importTrace">Load trace file…</label>
+            <input id="importTrace" type="file" accept="application/json,.json" class="visually-hidden">
+            <button class="ui-btn" id="exportTrace" type="button" disabled>Export this trace</button>
+            <a class="ui-btn" id="ghRun" href="https://github.com/azizjonrahimov/Lunar-Haul/issues/new?template=run-scenario.yml" target="_blank" rel="noopener">Full 3D replay on GitHub</a>
+          </div>
+          <p class="sim-note">Trace files are <code>lunarsim-trace</code> v1, from the Python command <code>lunarsim trace</code> or the Export button here. "Full 3D replay on GitHub" opens a run request prefilled from your settings (a GitHub account is needed); the Python engine runs it, and the result plays in the 3D world at <code>/explore/?run=&lt;issue number&gt;</code>. Settings the form has no field for are written into its Purpose box.</p>
+          <div class="replayhead" id="replayhead"></div>
+        </div>
+      </div>
+    </details>
+    <details class="deeper details-only" id="checks">
+      <summary>Go deeper: how the engine is checked <span class="hint">checks and the Python engine</span></summary>
+      <div class="deeper-body">
+        <p class="small">The previous version of this page stays at <a href="<!--@base-->simulator/v2/">/simulator/v2/</a>.</p>
+        <h3 class="sim-h3">Engine <span id="vbadge-host"></span></h3>
+        <p class="sim-sub">Optional. If the Python engine runs on your computer (<code>lunarsim serve</code>, port 8765), connect to it here. The browser-vs-Python check below can then run the Python side live on the same simulated years, and "Run in Python" appears under the settings. Without it, the page works on its own.</p>
+        <div class="engine-row">
+          <label for="apibase" class="visually-hidden">Python API base URL</label>
+          <input id="apibase" type="text" spellcheck="false" autocomplete="off" value="http://127.0.0.1:8765" aria-label="Python API base URL">
+          <button class="ui-btn" id="apiconnect" type="button">Connect</button>
+        </div>
+        <div class="sim-status engine-state" id="apistate" role="status" aria-live="polite"><span class="dot"></span><span id="apistatetext">Not connected. Using the browser engine and the embedded Python reference.</span></div>
+        <h3 class="sim-h3">Verification checks</h3>
+        <p class="sim-sub">Each check compares the simulator with an answer worked out another way: a formula, a published measurement, or a quantity that must add up. The same checks run in the Python tests of the repository.</p>
+        <div class="sim-row"><button class="ui-btn" id="verify" type="button">Run checks</button><span class="sim-status grow" id="vstatus" role="status" aria-live="polite"></span></div>
+        <div class="sim-scroll"><table class="w-table sim-table" id="vtable"></table></div>
+        <h3 class="sim-h3">Browser vs Python check</h3>
+        <p class="sim-sub">Compares this browser engine with the Python engine on the Phase 2 default fleet (30 simulated years, from the paper's E1 suite). The two use different random-number generators, so they agree statistically: the averages should fall within each other's 95 % intervals.</p>
+        <div class="sim-row"><label class="xsrc"><input type="checkbox" id="xlive" disabled> Use the live Python engine (years 0–29) instead of the stored Python results</label></div>
+        <div class="sim-row"><button class="ui-btn" id="xcheck" type="button">Run the check (30 years × 4 rules)</button><span class="sim-status grow" id="xstatus" role="status" aria-live="polite"></span></div>
+        <div class="sim-scroll"><table class="w-table sim-table" id="xtable"></table></div>
+      </div>
+    </details>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

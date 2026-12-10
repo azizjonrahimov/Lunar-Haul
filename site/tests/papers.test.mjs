@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { paperField, paperValue } from '../lib/papers.mjs';
+import { paperField, paperValue, pdfFile, PAPER_IDS } from '../lib/papers.mjs';
 
 const P1 = new URL('../../paper/p1/', import.meta.url), have = existsSync(new URL('values.json', P1)) && existsSync(new URL('paper.html', P1));
 
@@ -33,17 +33,20 @@ test('R-1: title, abstract and keywords from the built paper, without its build 
   assert.match(paperField('r1', 'title'), /^What Earth's Horizon Costs/);
 });
 
-test('every PDF that /paper/ links to is in the repository', () => {
-  const md = readFileSync(new URL('../content/paper.md', import.meta.url), 'utf8');
-  const pdfs = [...md.matchAll(/Lunar-Haul\/blob\/main\/([^)\s]+\.pdf)\)/g)].map(x => x[1]);
-  // the Phase 5 papers' links come from <!--@paper:<id>:pdf-->, with the page count and size read from the file
-  const marked = [...md.matchAll(/<!--@paper:(\w+):pdf-->/g)].map(x => x[1]);
-  assert.ok(pdfs.length + marked.length >= 4, `${pdfs.length + marked.length} PDF links`);
-  for (const p of pdfs) assert.ok(existsSync(new URL(`../../${p}`, import.meta.url)), p);
-  for (const id of marked) {
-    const a = paperField(id, 'pdf');
-    if (/\(pending\)/.test(a)) continue;
-    const m = /blob\/main\/(paper\/\w+\/[^"]+\.pdf)">PDF, (\d+) pages, ([\d,]+) kB</.exec(a);
-    assert.ok(m, a); assert.ok(existsSync(new URL(`../../${m[1]}`, import.meta.url)), m[1]); assert.ok(+m[2] > 0, id);
+// F-91: the site serves the papers' PDFs itself (public/papers/, staged by lib/papers.mjs); no link goes to GitHub's copy
+test('every paper PDF is a file of this checkout, linked as the site\'s own copy with its page count and size', () => {
+  const page = readFileSync(new URL('../publications/index.html', import.meta.url), 'utf8'), md = readFileSync(new URL('../content/paper.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(page + md, /github\.com\/[^"\s)]*\.pdf/, 'a PDF link to GitHub');
+  let n = 0;
+  for (const id of PAPER_IDS) {
+    const rel = pdfFile(id);
+    if (!rel) continue;
+    assert.ok(existsSync(new URL(`../../${rel}`, import.meta.url)), rel);
+    assert.ok(page.includes(`<!--@paper:${id}:pdf-->`), `${id}: no PDF button on the page`);
+    const m = /href="<!--@base-->papers\/([^"]+\.pdf)"[^>]*(?:>PDF, (\d+) pages, (\d+\.\d) MB<|PDF, (\d+) pages, (\d+\.\d) MB, version of \d{1,2} [A-Z][a-z]+ \d{4}">Extended report<)/.exec(paperField(id, 'pdf'));
+    assert.ok(m, paperField(id, 'pdf')); assert.ok(rel.endsWith('/' + m[1])); assert.ok(+(m[2] || m[4]) > 0 && +(m[3] || m[5]) > 0, id);   // F-95: with an article, the pages and size are in the title
+    assert.match(paperField(id, 'version'), /^version of \d{1,2} [A-Z][a-z]+ \d{4}$/);
+    n++;
   }
+  assert.ok(n >= 4, `${n} PDFs`);
 });

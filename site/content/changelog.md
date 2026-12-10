@@ -1,4 +1,3 @@
-# Changelog
 
 The format follows Keep a Changelog. Versions are the engine's version in `pyproject.toml`.
 

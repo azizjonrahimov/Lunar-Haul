@@ -1,4 +1,4 @@
-// /lab/lander, 3D section (F-34): "The last 500 metres". Recorded descents (trajectories-v1, B-33) replayed at true
+// Landing Simulator, 3D section (F-34; plain names for F-82e): "The last 500 metres". Recorded descents (trajectories-v1, B-33) replayed at true
 // scale over pad A on the shared stage. This module is the light page side: the loading door, the controls (lander,
 // pilot, episode, view, overlays, speed), the SCORE counter driven by the recorded reward terms, phase chips, a
 // timeline with event ticks, the story card and a text mirror of every value. The 3D scene (three.js, terrain,
@@ -13,7 +13,8 @@ const $ = id => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL, POL = BASE + 'lab/policies/';
 const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 const CLASSES = [{ value: 'CLPS', label: 'Small' }, { value: 'MK1', label: 'Medium' }, { value: 'LARGE', label: 'Large' }];
-const SHORT = { network: 'Network', classical: 'Classical', memoryless: 'Memoryless', ppo: 'PPO', hover: 'Hover hack' };
+const SHORT = { network: 'Learned pilot', classical: 'Classic autopilot', memoryless: 'Autopilot, no memory', ppo: 'Trial and error', hover: 'Paid to hover' };
+const NAME = { network: 'learned pilot', classical: 'classic autopilot', memoryless: 'autopilot without memory', ppo: 'trial-and-error pilot', hover: 'pilot that was paid to hover' };   // in a sentence
 const PICK_SHORT = { p10: 'Close', p50: 'Typical', p90: 'Wide', first_failure: 'First failure' };
 const FAIL = {
   velocity: 'too fast at contact', tilt: 'tilted or rotating too much at contact', sensor: 'misled by the altimeter (a dropout near the ground)',
@@ -36,7 +37,7 @@ if (moment.pick) ui.pick = moment.pick;
 if (moment.view) ui.view = moment.view;
 const story = narrative({ label: 'Descent story' }), score = counter({ label: 'Score', digits: 1 });
 $('l3-story').append(story.el); $('l3-score').append(score.el);
-story.set({ eyebrow: 'The last 500 metres', title: 'A recorded landing, at true scale', html: '<p>Press Enter to load the terrain, the recorded descents and the lander models (about 6 MB).</p>' });
+story.set({ eyebrow: 'The last 500 metres', title: 'A recorded landing, at true scale', html: '<p>Open the 3D view to load the ground, the recorded landings and the lander models (about 6 MB).</p>' });
 const status = m => { $('l3-status').textContent = m; };
 
 const tierInfo = await detectTier();
@@ -46,12 +47,13 @@ const outcomes = new Map(), time = { t: 0, playing: false };
 
 if (tier === 0 && !tierInfo.forced) {
   const fb = $('l3-fallback'); fb.hidden = false;
-  fb.textContent = `No 3D here (${tierInfo.gpu}). The browser lab below flies the same pilots; its side view and telemetry table show each flight.`;
+  fb.textContent = 'This device cannot show the 3D view. The side view at the top of the page flies the same pilots.'; fb.title = tierInfo.gpu;
   $('l3-controls').hidden = true;
 } else {
-  const gate = door({ title: 'The last 500 metres', subtitle: 'Recorded descents at true scale over pad A, with the engine glow, the dust and the score.',
-    skip: { href: '#l3-mirror-h', label: 'Skip to the flight data' }, enterLabel: 'Enter the 3D view', beforeOpen: () => start(gate) });
+  const gate = door({ title: 'The last 500 metres', subtitle: 'Recorded landings at true size over the landing pad, with the engine glow, the dust and the score.',
+    skip: { href: '#flight-data', label: 'Skip to the landing in numbers' }, enterLabel: 'Open the 3D view', beforeOpen: () => start(gate) });
   $('l3-view').append(gate.el);
+  $('l3-controls').hidden = true;   // nothing to set until the view is open
   gate.ready();
 }
 
@@ -65,7 +67,7 @@ async function start(gate) {
   sc.colours = mod.OUTCOME_COLOURS;
   sc.stage.director.bindKeys($('l3-canvas')); $('l3-view').append(viewPad(sc.stage.director));   // F-40: orbit and zoom without a drag
   sc.stage.director.limits({ minDistance: 3, maxDistance: 2500, maxPolar: 95 });
-  controls();
+  controls(); $('l3-controls').hidden = false;
   await choose();
 }
 
@@ -100,7 +102,7 @@ function drawPilots() {
   pilotSeg = segmented({ legend: 'Pilot', options: list.map(p => ({ value: p.kind, label: SHORT[p.kind] })), value: ui.kind,
     onChange: v => { ui.kind = v; ui.pick = v === 'hover' ? 'first_failure' : 'p50'; pickSeg.set(ui.pick); choose(); } });
   if (ui.kind === 'hover') ui.pick = 'first_failure';
-  pickSeg = segmented({ legend: 'Episode', options: Object.keys(PICKS).map(k => ({ value: k, label: PICK_SHORT[k] })), value: ui.pick, onChange: v => { ui.pick = v; choose(); } });
+  pickSeg = segmented({ legend: 'Landing', options: Object.keys(PICKS).map(k => ({ value: k, label: PICK_SHORT[k] })), value: ui.pick, onChange: v => { ui.pick = v; choose(); } });
   $('l3-row1').append(pilotSeg.el, pickSeg.el);
 }
 
@@ -162,7 +164,7 @@ async function choose() {
 function legend(mc, s) {
   const names = { none: 'landed in the box', velocity: 'too fast', tilt: 'tilt or rotation', sensor: 'altimeter', offpad: 'off the pad' };
   const parts = Object.entries(s.counts).map(([k, n]) => `${n} ${names[k] || k} (${sc.colours[k] ? colourName(k) : ''})`);
-  $('l3-mc-legend').textContent = mc ? `On the ground: where ${mc.n} Monte Carlo landings of this pilot touched down: ${parts.join(', ')}; ${s.timeouts} never reached the ground. Discs are 0.7 m across, drawn at true scale.` : '';
+  $('l3-mc-legend').textContent = mc ? `On the ground: where ${mc.n} landings of this pilot came down: ${parts.join(', ')}; ${s.timeouts} never reached the ground. Discs are 0.7 m across, drawn at true scale.` : '';
 }
 const colourName = k => ({ none: 'cyan', velocity: 'red', tilt: 'yellow', sensor: 'purple', offpad: 'grey' })[k];
 
@@ -202,11 +204,11 @@ function clock(t) {
 function narrate(t, ph) {
   const end = t >= view.tEnd, key = `${ph}|${end}|${ui.kind}`;
   if (key === lastPhase) return; lastPhase = key;
-  const o = view.outcome, who = pilot.label.toLowerCase();
+  const o = view.outcome, who = NAME[ui.kind] || pilot.label.toLowerCase();
   let s;
   if (end && o.failure_kind === 'timeout') s = { eyebrow: 'Out of time', title: ui.kind === 'hover' ? 'Paid to hover, it hovers' : 'Still hovering at 150 s', html: ui.kind === 'hover' ? '<p>This network was trained under the first reward rules, which paid +0.3 for every 0.2 s in the air and at most 10 for landing. Hovering until the 150 s limit paid best, so that is what it learned: reward hacking. The score shown uses today’s rules, under which the hover no longer pays.</p>' : '<p>The law kept slowing down above the ground and the episode hit its 150 s limit. It counts as a failure.</p>' };
   else if (end) s = { eyebrow: 'Touchdown', title: o.ok ? `In the box, ${fmt(Math.hypot(...o.miss_m), 1)} m from the centre` : `Outside the box: ${FAIL[o.failure_kind] || o.failure_kind}`, html: `<p>${box(o)}</p>` };
-  else if (ph === 'approach') s = { eyebrow: 'Approach', title: `${pilot.label} flies in`, html: `<p>From about 430 m up and 250 m out, the ${who} heads for a point 15 m above the pad. Turn on <em>Guidance</em> to see the velocity the guidance field asks for (cyan) against what the lander does (white).</p>` };
+  else if (ph === 'approach') s = { eyebrow: 'Approach', title: `The ${who} flies in`, html: `<p>From about 430 m up and 250 m out, the ${who} heads for a point 15 m above the pad. Turn on <em>Guidance</em> to see the velocity the guidance field asks for (cyan) against what the lander does (white).</p>` };
   else if (ph === 'hover') s = { eyebrow: 'Hover', title: 'Down at a metre per second', html: '<p>Below 20 m the field asks for a slow, steady descent. The altimeter matters now: its noise grows near the ground and it drops out 5 % of the time (turn on <em>Sensors</em>). Once the plume reaches the surface, dust flies in a thin sheet.</p>' };
   else s = { eyebrow: 'Touchdown', title: 'The last metres', html: '<p>The touchdown box: vertical speed at most 2 m/s, horizontal at most 1 m/s, tilt at most 6°, rotation at most 2°/s, within 50 m of the pad centre. The dust layer hides the ground now and vanishes when the engine stops.</p>' };
   story.set(s);
@@ -219,7 +221,7 @@ function box(o) {
 function mirror(t, r) {
   const [x, y, z] = view.pos(t), [vx, vy, vz] = view.vel(t), end = t >= view.tEnd, o = view.outcome;
   const rows = [
-    ['Pilot', `${pilot.label} (${PICKS[ui.pick].toLowerCase()}, seed ${view.seed})`],
+    ['Pilot', `${pilot.label} (${PICKS[ui.pick].toLowerCase()}, start number ${view.seed})`],
     ['Time', `T+${fmt(Math.min(t, view.tEnd), 1)} s of ${fmt(view.tEnd, 1)} s`],
     ['Phase', end ? 'on the ground' : view.phaseAt(t)],
     ['Altitude', `${fmt(Math.max(0, z), 1)} m`],

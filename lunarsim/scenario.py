@@ -113,6 +113,10 @@ class Scenario:
     # Phase 5 (B-71), opt-in: real vehicle classes, heavy-lift list, team-lift share, hoppers ({team_lift_share,
     # team_rule, krawciw_fraction, class_overrides, hopper_refuel, owners, k}); None = unchanged. See lunarsim/atc/p5.py
     p5: Optional[dict] = None
+    # Phase 7 (B-124), opt-in: the Moon Base block ({pack, phase, year, landers, cargo, filler, vehicles, values,
+    # sources}): NASA's lander classes with exact yearly counts, pallet-sized cargo, a vehicle table, and the source
+    # of every value; None = unchanged. See lunarsim/moonbase.py
+    mb: Optional[dict] = None
 
     def with_(self, **kw) -> "Scenario":
         return replace(self, **kw)
@@ -128,15 +132,18 @@ def make_scenario(name: str = "base", **kw) -> Scenario:
 
 def sample_cargo_manifest(rng: np.random.Generator, lander: LanderType, owner_pool: List[str],
                           world_pads: List[str], t_land: float, common_share: float,
-                          id_start: int, pad: Optional[str] = None):
+                          id_start: int, pad: Optional[str] = None, classes=None, filler=None):
     """Draw a manifest for one landing. Items are drawn by class share until the
     lander's payload mass is used up; items heavier than the lander can carry are
     re-drawn. The landing pad is given (it is part of the published schedule) or
-    drawn here."""
+    drawn here. `classes` (tuples shaped like CARGO_CLASSES) and `filler` ((label, priority, dest weights) of the
+    crate that fills the remaining mass) replace the built-in ones when given (Scenario.mb); None = unchanged."""
     from .entities import Cargo
+    cargo_classes = CARGO_CLASSES if classes is None else classes
+    fill = ("consumables", 1, {"BASE": 0.8, "DEPOT": 0.2}) if filler is None else filler
     total = rng.uniform(*lander.payload_kg)
-    labels = [c[0] for c in CARGO_CLASSES]
-    shares = np.array([c[4] for c in CARGO_CLASSES])
+    labels = [c[0] for c in cargo_classes]
+    shares = np.array([c[4] for c in cargo_classes])
     shares = shares / shares.sum()
     if pad is None:
         pad = rng.choice(world_pads)
@@ -147,7 +154,7 @@ def sample_cargo_manifest(rng: np.random.Generator, lander: LanderType, owner_po
     while mass_so_far < total and guard < 500:
         guard += 1
         k = rng.choice(len(labels), p=shares)
-        label, (lo, hi), dests, prio, _ = CARGO_CLASSES[k]
+        label, (lo, hi), dests, prio, _ = cargo_classes[k]
         hi = min(hi, lander.max_item_kg)
         if hi <= lo:
             continue
@@ -155,7 +162,7 @@ def sample_cargo_manifest(rng: np.random.Generator, lander: LanderType, owner_po
         if mass_so_far + m > total * 1.15:
             # fill the remaining mass with a smaller crate
             m = max(20.0, total - mass_so_far)
-            label, prio, dests = "consumables", 1, {"BASE": 0.8, "DEPOT": 0.2}
+            label, prio, dests = fill
         dest = rng.choice(list(dests.keys()), p=np.array(list(dests.values())) / sum(dests.values()))
         std = "A" if rng.random() < common_share else "B"
         owner = rng.choice(owner_pool)

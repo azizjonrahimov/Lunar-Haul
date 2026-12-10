@@ -1,7 +1,7 @@
 // F-68/F-61: the cutaway slots (.an-slot[data-anat]) on /protocol/ and /network/: when a slot nears the screen, fetch its
 // fragment (protocol/anatomy/<id>.html), the cutaways' stylesheet and the live chunk, then mount. Without JS, or if a
 // fetch fails, the slot shows its standalone still (the <noscript> image).
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 
 const BASE = import.meta.env.BASE_URL;
 let sheet = null;

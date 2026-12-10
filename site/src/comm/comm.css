@@ -1,0 +1,55 @@
+/* Rover Communication figure (F-82d): the base in 3D with three relay rovers on a road and the hill between its ends;
+   a flat map is the first paint and the fallback. The stage is always dark. */
+.comm-stage .c-canvas { touch-action: pan-y; pointer-events: none; }
+@media (min-width: 40.01rem) { .comm-stage .c-canvas.on { pointer-events: auto; cursor: grab; } }
+.comm-stage.is-3d > svg { visibility: hidden; }
+.comm-stage > svg { object-fit: contain; }
+.c-labels { position: absolute; inset: 0; pointer-events: none; }
+.c-labels .ui-callout-pill[data-tone="msg"] { background: #FF8B3D; color: #1F0E02; border-color: transparent !important; font-weight: 600; }
+.c-labels .ui-callout-pill[data-tone="hill"] { border-color: #FF5A4F; color: #FFC9C4; }
+.c-labels .ui-callout-pill[data-tone="earth"] { border-color: #7FB2FF; color: #D6E6FF; }
+.c-3d { position: absolute; right: var(--s-3); bottom: var(--s-3); z-index: 3; background: rgba(7, 11, 20, 0.84); color: #edf1f7; border: 1px solid rgba(255, 255, 255, 0.3); }
+@media (max-width: 40rem) { .comm-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); } }
+
+/* the flat map */
+.c-ground { fill: #27314a; stroke: #aab3c5; stroke-width: 2; stroke-linejoin: round; }
+.c-direct { fill: none; stroke: #FF5A4F; stroke-width: 3; stroke-dasharray: 7 7; stroke-linecap: round; }
+.c-hop { fill: none; stroke: #FF8B3D; stroke-width: 4; stroke-linecap: round; }
+.c-earthline { fill: none; stroke: #7FB2FF; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
+.c-site { fill: #0d1422; stroke: #edf1f7; stroke-width: 2; }
+.c-site.has { fill: #FF8B3D; }
+.c-label { fill: #edf1f7; font: 600 15px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
+.c-label.hill { fill: #FFC9C4; font-size: 13px; }
+.c-label.earth { fill: #D6E6FF; font-size: 13px; }
+.c-label.note { fill: #aab3c5; font-size: 12px; font-weight: 500; }
+.c-hill { fill: #FF5A4F; stroke: #070b14; stroke-width: 1.5; }
+.c-rover > circle { stroke: #070b14; stroke-width: 2; }
+.c-rover .c-num { fill: #070b14; font: 700 12px var(--font-sans); }
+.c-rover .c-tag { fill: #edf1f7; font: 600 13px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
+.c-rover.has > circle { stroke: #FF8B3D; stroke-width: 4; }
+.c-rover.has .c-tag { fill: #FFB054; }
+.c-rover.gone { opacity: 0.18; }
+
+/* the controls */
+.c-ctl { margin: 0; row-gap: var(--s-2); }
+.c-group, .c-rovers { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
+.c-ctl .c-group + .c-group { margin-left: var(--s-2); padding-left: var(--s-3); border-left: 1px solid var(--panel-line); }
+.c-ask { font-size: var(--fs-small); font-weight: 600; color: #edf1f7; margin-right: var(--s-1); }
+.c-ctl #c-send { margin-left: auto; }
+.c-rovers .btn i { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.4em; }
+.c-rovers .btn[aria-pressed="false"] { text-decoration: line-through; opacity: 0.8; }
+@media (max-width: 40rem) {
+  .c-ctl .c-group + .c-group { margin-left: 0; padding-left: 0; border-left: 0; }
+  .c-ctl .c-group:first-child { order: 2; flex-basis: 100%; }
+  .c-ctl #c-send { order: 1; }
+  .c-ask { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* the group keeps its name for a screen reader */
+}
+
+/* how the message travels */
+.c-out { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--s-2); }
+.c-out li { padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); line-height: 1.4; }
+.c-out li.win { border-color: var(--accent); }
+.c-out .c-name { font-weight: 600; }
+
+/* a link to a block lands below the sticky header */
+#earth-sky, #protocol-deep { scroll-margin-top: 5rem; }

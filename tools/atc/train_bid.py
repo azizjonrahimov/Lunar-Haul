@@ -652,6 +652,31 @@ def cmd_table_fixpoint() -> Optional[Dict[str, Any]]:
     out["moved_vs_no_fixpoint_rerun"] = [{"key": k, "no_fixpoint": fo[k], "fixpoint": fn[k]} for k in sorted(set(fo) & set(fn))
                                          if isinstance(fo[k], (int, float)) and isinstance(fn[k], (int, float)) and fo[k] != fn[k]]
     out["unchanged_vs_no_fixpoint_rerun"] = sum(1 for k in set(fo) & set(fn) if fo[k] == fn[k])
+    oldk = "before_2026-12-04_b123"     # B-123: the agreement figures from before the learned.py fix, kept
+    if all(oldk in runs["eval"][f"{lab}|30|{s}"] for lab in ("hand", "mlp", "linear") for s in EVAL_SEEDS):
+        blk: Dict[str, Any] = {}
+        for lab in ("hand", "mlp", "linear"):
+            a = [runs["eval"][f"{lab}|30|{s}"][oldk]["agreement"] for s in EVAL_SEEDS]
+            n = sum(x[1] for x in a)
+            blk[lab] = {"heldout_agreement": round(sum(x[0] * x[1] for x in a) / n, 4), "heldout_groups": int(n)}
+        blk["note"] = ("B-123 (4 Dec 2026): eval.30.<bid>.heldout_agreement and heldout_groups were rerun. Until then "
+                       "they came from a second, collecting run that differed from the outcome run, because the "
+                       "teacher's call (lunarsim/atc/learned.py oracle_assignment) recorded wake deadlines whose WAKE "
+                       "events it had silenced. After the fix the collecting run equals the outcome run in every "
+                       "stored value on all 90 cells (tools/atc/b123_agreement.py); these are the figures from before. "
+                       "No outcome value (urgent wait, guards, OOD) changed.")
+        out["heldout_agreement_before_2026-12-04_b123"] = blk
+        # B-123 (6 Dec 2026): a count the papers can check, from the one outcome the collecting run stores
+        chk: Dict[str, Any] = {"what": "evaluation seeds at 30 % load on which the collecting run's urgent wait "
+                               "(agreement_run_urgent_h) equals the outcome run's, to the last digit; 'before' is "
+                               "the collecting run of before the learned.py fix"}
+        for lab in ("hand", "mlp", "linear"):
+            e = [runs["eval"][f"{lab}|30|{s}"] for s in EVAL_SEEDS]
+            chk[lab] = {"seeds": len(e),
+                        "equal_now": sum(x["agreement_run_urgent_h"] == x["atc_urgent_wait_mean_cens_h"] for x in e),
+                        "equal_before": sum(x[oldk]["agreement_run_urgent_h"] == x["atc_urgent_wait_mean_cens_h"]
+                                            for x in e)}
+        out["collecting_run_equals_outcome_run"] = chk
     text = json.dumps(out, indent=1, allow_nan=False) + "\n"
     with open(FIX_RESULT + ".tmp", "w", encoding="utf-8", newline="\n") as f:
         f.write(text)

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Approach · LunarHaul</title>
+<meta name="description" content="How LunarHaul finds things out about a future Moon base, in five steps: real ground, a base in the computer, a guess written first, many years played out, and every part checked and shared.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/approach/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">About · Our Approach</p>
+      <h1 id="h-title">How do we <em>find things out?</em></h1>
+      <p class="lead">Nobody can try a Moon base yet. So we build one in the computer and watch it work, in five steps.</p>
+    </div>
+    <div class="stage-wrap">
+      <ol class="stage instrument ap-steps" id="ap-steps" aria-label="The five steps">
+        <li id="ap-1" data-short="Real ground">
+          <img class="ap-pic" src="<!--@base-->terrain/hero/hillshade_20m.png" alt="Shaded hills and craters near the Moon's south pole, from NASA's height maps." width="800" height="800" decoding="async">
+          <div class="ap-cap"><h2>Start from the real ground</h2><p>We use NASA's height maps of the south pole. Every slope, crater and shadow in our runs comes from them.</p></div>
+        </li>
+        <li id="ap-2" data-short="The base">
+          <img class="ap-pic" src="<!--@base-->hero/base-wide-800.webp" alt="Our drawing of the base: landing pads, roads, a depot and rovers on grey ground." width="800" height="364" loading="lazy" decoding="async">
+          <div class="ap-cap"><h2>Build the base in the computer</h2><p>We place landing pads, roads and a depot. Then we add landers, and rovers from several owners.</p></div>
+        </li>
+        <li id="ap-3" data-short="Guess first">
+          <svg class="ap-pic" viewBox="0 10 640 400" preserveAspectRatio="xMidYMin meet" role="img" aria-label="A notebook page with a written guess and a box ticked before the run starts.">
+            <rect x="190" y="40" width="260" height="220" rx="10" class="ap-paper"/>
+            <g class="ap-line"><path d="M222 92h150M222 122h190M222 152h120M222 182h170"/></g>
+            <rect x="222" y="206" width="26" height="26" rx="4" class="ap-box"/><path d="M228 219l7 7 13-15" class="ap-tick"/>
+            <path d="M262 219h110" class="ap-line"/>
+            <path d="M470 70l40 40-110 110-48 8 8-48z" class="ap-pencil"/><path d="M360 182l40 40" class="ap-line"/>
+          </svg>
+          <div class="ap-cap"><h2>Write the guess down first</h2><p>Before a big run, we write what we expect. Then we keep the answer, even when it surprises us.</p></div>
+        </li>
+        <li id="ap-4" data-short="Many years">
+          <svg class="ap-pic ap-runs" viewBox="0 10 640 400" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Many thin lines, one for each year of base life played out, with one line drawn bold.">
+            <path d="M60 250h540M60 250V40" class="ap-axis"/>
+          </svg>
+          <div class="ap-cap"><h2>Play out many years</h2><p>Each run is a year of base life: landings, breakdowns and long nights. We repeat it many times.</p></div>
+        </li>
+        <li id="ap-5" data-short="Check, share">
+          <svg class="ap-pic" viewBox="0 10 640 400" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Two bars of the same height, our number and a second sum, with a tick between them; beside them a page with an arrow for download.">
+            <path d="M80 250h300" class="ap-axis"/>
+            <rect x="120" y="90" width="70" height="160" rx="6" class="ap-bar"/><rect x="250" y="90" width="70" height="160" rx="6" class="ap-bar2"/>
+            <circle cx="220" cy="60" r="22" class="ap-ok"/><path d="M209 60l8 8 14-16" class="ap-tick"/>
+            <rect x="430" y="70" width="130" height="170" rx="10" class="ap-paper"/><path d="M495 110v80M470 165l25 25 25-25" class="ap-down"/>
+          </svg>
+          <div class="ap-cap"><h2>Check every part, then share</h2><p>A second, separate sum checks each part of the code. Our papers, data and code are free for anyone.</p></div>
+        </li>
+      </ol>
+      <div class="ap-ctl" data-controls hidden>
+        <span class="pillnav ap-pills" role="group" aria-label="Pick a step" id="ap-pills"></span>
+        <button class="btn primary" type="button" id="ap-next">Next step</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="means"><b>What this means:</b> our numbers come from a careful computer model, not from the Moon. We say so on every page.</p>
+
+  <section class="sec" id="checks" aria-labelledby="h-checks">
+    <h2 id="h-checks">All checks</h2>
+    <div class="didnt">
+      <h3>What did not pass</h3>
+      <!--@approach:didnt-->
+    </div>
+    <details class="deeper" id="ap-checks">
+      <summary>All checks, one row each <span class="hint">for researchers</span></summary>
+      <div class="deeper-body">
+        <p class="ap-load" id="ap-load" aria-live="polite">Loading the list of checks.</p>
+        <div id="ap-tables"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="sec" id="data" aria-labelledby="h-data">
+    <h2 id="h-data">Data downloads</h2>
+    <p>Every data file is free to download, with the steps to make it again.</p>
+    <ul class="ap-files">
+      <li><a href="<!--@repo-->/tree/main/data">Data files</a></li>
+      <li><a href="<!--@repo-->/tree/main/results">Result tables</a></li>
+      <li>Checks: <a href="<!--@base-->verify/verification-v1.json" download>engine</a>, <a href="<!--@base-->verify/vv_phase5.json" download>traffic</a>, <a href="<!--@base-->verify/vv_phase6.json" download>maps and messages</a>, <a href="<!--@base-->verify/vv_phase7.json" download>Moon Base</a> (JSON) · <button class="linkish" type="button" id="ap-csv">all in one table (CSV)</button></li>
+    </ul>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

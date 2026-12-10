@@ -4,7 +4,7 @@ import '../ui/ui.css';   // F-78 (review W5): .ui-label and the controls styled 
 import './network.css';
 import { esc } from '../components/num.js';
 import { mountSlots } from '../protocol/anatomy-loader.js';
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 
 const BASE = import.meta.env.BASE_URL;
 const json = f => fetch(`${BASE}network/${f}`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });

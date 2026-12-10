@@ -6,7 +6,7 @@
 // re-draw (results/E21_fit_r2.json → bounded, B-57). The real helper rover that ends section 3 and (4) the years ahead
 // are in earth-sky-helper.js, loaded as the reader nears them (F-43). Every number is read from those files.
 import { statChip, segmented } from '../ui/index.js';
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 import { num, esc } from '../components/num.js';
 import './earth-sky.css';
 

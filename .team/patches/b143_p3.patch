@@ -1,0 +1,100 @@
+diff --git a/paper/p3/PLACEHOLDERS.md b/paper/p3/PLACEHOLDERS.md
+index 2829e2e..e296ad0 100644
+--- a/paper/p3/PLACEHOLDERS.md
++++ b/paper/p3/PLACEHOLDERS.md
+@@ -392,3 +392,11 @@ The control run was made after the results (4 December 2026, rerun at the stampe
+ | P3-E66-SENTENCES | `results/E66_custody.json`: `status`, `seeds`, `losses`, `pins`, `messages`, `counts` (`messages`, `messages_pod`), `load` (`bytes_item_messages`, `e54_task_message_bytes`, `item_over_e54_task`), `forecast_item7` (`a_nothing_sooner_at_the_site`, `b_share_of_handoffs_between_different_owners`, `b_holds`, `c_nothing_sooner_on_earth`, `d_by_cell`), and the cells at a loss of 0.25 (`site.pod.delay_mean_s`, `e54_same_cell.task_state`, `proof_of_delivery_against_e54_task_state`, `earth.own_14d.share_arrived`, `earth_pairs.14d.ledger_minus_own_median_s`) | a description on 30 seeds; both pins on every seed; the two sizes; with the lost-link rule the forecast holds at every loss; in no cell is a proof of delivery sooner than the task-state report; without the rule it is later at every loss; most hand-offs are between different owners; under drop-and-retry the own bundle is more than an hour ahead where both arrive; the ledger and the own bundle within one step at the median; the byte ratio |
+ 
+ E66 is a description (PREREG7 section 23): no hypothesis, no verdict. The paragraph says where the registered forecast (section 23, item 7) held, where it did not, and how the one number left open came out.
++
++## Section 5.15, the load at which dispatch starts to matter (E70; B-143, 7 December 2026)
++
++| Placeholder | Source | Checks |
++|---|---|---|
++| P3-E70-SENTENCES | `results/E70_load_ladder.json`: `status`, `pins`, `compute.runs`, `rungs`, `cells[].n`, `reading` (`rungs_read`, `difference_h_by_rung`, `first_rung_marked`, `ladder_end`, `crossover_m`, `located_between`, `crossover_is_the_highest_rung_read`, `utilisation_at_the_crossover`), `forecast_item8` (`held` of clauses a to e; clause d's `found_h_no_check_minus_full` and `found_strandings_no_check_minus_full`), `pairs_marketplace_minus.marketplace_no_night` | a description with pins equal and 1,890 runs; nine loads on 30 seeds; both read rules marked first at 256; random ahead at 1, intervals including zero from 2 to 64, marketplace ahead at 128; crossover 128, between 64 and 128, the highest load read; utilisation at the crossover between 30 and 50 %, lower under the marketplace; clauses a, b, c, e held and d did not; without the night check the marketplace is more than half an hour slower only at 64 and 128, with more strandings and an interval wholly on that side |
++
++E70 is a description (PREREG7 section 25): no hypothesis, no verdict. No load above one times is NASA's plan, and the paragraph says so. It gives where the marketplace starts to beat random allocation, how busy the vehicles are there, that the crossover rests on the highest load read, and which forecast clause did not hold.
+diff --git a/paper/p3/build_p3.py b/paper/p3/build_p3.py
+index 502323c..ddb8d9e 100644
+--- a/paper/p3/build_p3.py
++++ b/paper/p3/build_p3.py
+@@ -3023,6 +3023,60 @@ def values_e66(V, check):
+         f"no cell sooner (a proof is sent for each item at its hand-over, the report once for each vehicle at the end of its job).")
+ 
+ 
++def values_e70(V, check):
++    """Section 5.15, On NASA's numbers (B-143): the load at which dispatch starts to matter (E70; a description registered in
++    paper/atc/PREREG7.md section 25 before any run, with a forecast and no hypothesis). results/E70_load_ladder.json.
++    One paragraph; every direction in it has a check here."""
++    p = os.path.join(ROOT, "results", "E70_load_ladder.json")
++    if not os.path.exists(p):
++        raise SystemExit("results/E70_load_ladder.json is missing: the paragraph on E70 quotes it")
++    d = json.load(open(p, encoding="utf-8"))
++
++    def hh(x, sign=True, nd=1):
++        return f"{num(x, nd, sign)}{NB}h"
++
++    def pu(x):
++        return f"{num(100 * x, 1)}{PCT}"
++
++    rd, f, P = d["reading"], d["forecast_item8"], d["pairs_marketplace_minus"]
++    check(d["status"].startswith("a description") and d["pins"]["all_equal"] and d["compute"]["runs"] == 1890,
++          "E70 is a description; its pins hold and all 1,890 runs are stored")
++    check(d["rungs"] == [1, 2, 4, 8, 16, 32, 64, 128, 256] and {c["n"] for c in d["cells"]} == {30},
++          "E70 ran nine loads, one to 256 times NASA's landings, each cell on 30 seeds")
++    read = [int(m) for m in rd["rungs_read"]]
++    D = {int(m): v for m, v in rd["difference_h_by_rung"].items()}
++    check(read == [1, 2, 4, 8, 16, 32, 64, 128] and rd["first_rung_marked"] == {"marketplace": 256, "random": 256}
++          and rd["ladder_end"]["reason"] == "saturation",
++          "E70: both rules of the reading fall behind first at 256 times, so loads up to 128 times are read")
++    check(D[1]["lo"] > 0 and all(D[m]["lo"] <= 0 <= D[m]["hi"] for m in (2, 4, 8, 16, 32, 64)) and D[128]["hi"] < 0,
++          "E70: random allocation is ahead at NASA's load, no difference is shown from 2 to 64 times, the marketplace is ahead at 128 times")
++    check(rd["crossover_m"] == 128 and rd["located_between"] == [64, 128] and rd["crossover_is_the_highest_rung_read"] is True,
++          "E70: the crossover is at 128 times, the highest load read")
++    u = rd["utilisation_at_the_crossover"]
++    check(0.30 < u["marketplace"]["mean"] < u["random"]["mean"] < 0.50,
++          "E70: at the crossover the vehicles are busy between 30 and 50 % of the year, less under the marketplace")
++    check([f[k]["held"] for k in "abcde"] == [True, True, True, False, True], "E70: four of the five forecast clauses held; clause d did not")
++    nn, st = f["d"]["found_h_no_check_minus_full"], f["d"]["found_strandings_no_check_minus_full"]
++    check(sorted(int(m) for m, x in nn.items() if abs(x) >= 0.5) == [64, 128] and all(nn[m] > 0 and st[m] > 0 for m in ("64", "128"))
++          and all(P["marketplace_no_night"][m]["urgent_delay_cens_h"]["hi"] < 0 for m in ("64", "128")),
++          "E70: without its night check the marketplace is more than half an hour slower at 64 and 128 times, with more strandings")
++    V["P3-E70-SENTENCES"] = (
++        f"A last description on these scenarios asks how busy the base must be before the bid rule pays (E70; registered "
++        f"before its runs, with a forecast and no hypothesis [127]; <code>results/E70_load_ladder.json</code>). The third phase "
++        f"was run with its landings a year multiplied by 1, 2, 4 and so on up to 256, the cargo of each landing unchanged, on the "
++        f"same 30 seeds. No load above one times is NASA's plan, and a load is read only where neither the marketplace nor random "
++        f"allocation falls behind, that is, where neither's waiting cargo grows by 1{PCT} or more of a day's landed cargo each day. "
++        f"The marketplace's urgent wait minus that of random allocation was {hh(D[1]['diff'])} at NASA's load "
++        f"(95{NB}% interval {num(D[1]['lo'], 1, True)} to {hh(D[1]['hi'])}), every interval included zero from 2 to 64 times, "
++        f"and at 128 times it was {hh(D[128]['diff'])} ({num(D[128]['lo'], 1, True)} to {hh(D[128]['hi'])}), with the vehicles "
++        f"busy {pu(u['marketplace']['mean'])} of the year under the marketplace and {pu(u['random']['mean'])} under random "
++        f"allocation. At 256 times both rules fall behind, so the crossover rests on one load, between 64 and 128 times NASA's, "
++        f"and whether the advantage keeps growing cannot be read. Four of the five clauses forecast before the runs held. The "
++        f"fifth did not: without its own night check the marketplace was not within half an hour of the full marketplace at the "
++        f"two highest loads read but {hh(nn['64'], False, 2)} and {hh(nn['128'], False, 2)} slower, with "
++        f"{num(st['64'], 1)} and {num(st['128'], 1)} more strandings a year. Earlier in this section a queue almost never formed on NASA's numbers; this locates the load at which one forms often enough for the marketplace's choices to count.")
++
++
+ def values_e65(V, check):
+     """Section 5.15, On NASA's numbers (B-141): the safe-return rule on the Moon Base scenarios (E65, hypothesis H22; registered in
+     paper/atc/PREREG7.md sections 21 and 22 before any run). results/E65_safe_return.json, with
+@@ -4825,6 +4879,7 @@ def values(r: R, allow_pending: bool):
+     values_mb(V, check)                      # Section 5.15, On NASA's numbers (E63, E64, E63b); its row of Table 18 is added in table_pta
+     values_e65(V, check)                     # Section 5.15: the safe-return rule on the same scenarios (E65, H22)
+     values_e66(V, check)                     # Section 5.12: custody messages replayed on E54's month (E66, a description)
++    values_e70(V, check)                     # Section 5.15: the load at which dispatch starts to matter (E70, a description)
+     T6 = values_p6(r, V, fill, check, fill_await, landed)
+     V["P3-REFERENCES"] = references()
+     T = {"vehicles": table_vehicles(r, in_fleet)}
+diff --git a/paper/p3/part4_results.html b/paper/p3/part4_results.html
+index a44053f..e5b8c67 100644
+--- a/paper/p3/part4_results.html
++++ b/paper/p3/part4_results.html
+@@ -101,4 +101,6 @@
+ 
+ <p>One more registered test on these scenarios concerns the night (E65, hypothesis H22 [127]; <code>results/E65_safe_return.json</code>). The night is on in all of them, as one night for the whole base, and no vehicle works in the dark: a vehicle whose job is still running when the night begins stands until the night ends, which we call a stranding. Of the six rules only the marketplace, and with it the bound, checks the night before it awards a job: it awards none whose planned time ends after dark. H22 put a stricter rule on top, which refuses a job unless a cautious estimate of it, with every random draw at its 99.9th percentile, ends before the night and fits one charge, and expected it to leave no stranding in the seeds where the marketplace has one, at less than 5&#8239;% more delay for urgent cargo. H22 is not supported. The first phase is not testable, because the rule refused no job there. In the second phase and in the third the marketplace had a stranding in one of the {{P3-MB-SEEDS}} seeds and the rule left it; the delay of urgent cargo changed by {{P3-E65-COST2}} in the second phase, an interval that reaches past the 5&#8239;% allowed, and by {{P3-E65-COST3}} in the third ({{P3-E65-COST3-B}} over the {{P3-E65-SAME-SEEDS}} seeds in which both runs had the same landing outcomes, a description). Every stranding that remained, {{P3-E65-LEFT30}} over these seeds and {{P3-E65-LEFT1000}} over {{P3-E65-MORE-SEEDS}} further seeds of each phase, was in a job in which a vehicle waited {{P3-E65-REPAIR-H}} for a repair, and the rule's estimate has no allowance for a repair. Three descriptions, which decide nothing, show why the rule had little left to do. Without its own night check the marketplace strands in {{P3-E65-OWN-OFF}} of the {{P3-MB-SEEDS}} seeds of the three phases and with it in {{P3-E65-OWN-ON}}, while the delay of urgent cargo shows no difference ({{P3-E65-OWN-DH}}; E63b). Over the further seeds the marketplace had {{P3-E65-BASE1000}} strandings, {{P3-E65-BASE1000-NOREP}} of them in jobs without a repair, and under the rule none without a repair remained. And a variant of the rule whose estimate adds one repair time for every vehicle left no stranding in any phase, at {{P3-E65-REPAIR-COST}} more delay for urgent cargo.</p>
+ 
++<p>{{P3-E70-SENTENCES}}</p>
++
+ <p>Three limits belong with these numbers. The runs have no radio, no landing closures and no shadow by place; the night is on, and only the marketplace checks it before it awards a job, as the paragraph above describes. Landing outcomes are drawn from a random stream that each rule consumes in a different order, so the cargo lost in failed landings differs a little between rules on a seed. And with {{P3-MB-URGENT}} urgent items a year the intervals are wide.</p>

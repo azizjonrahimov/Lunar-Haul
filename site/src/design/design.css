@@ -72,3 +72,21 @@
 .d-pf { font-family: var(--font-sans); font-size: 0.75rem; color: var(--ink-2); }
 .d-ctable td.bad .d-pf { color: var(--neg); }
 .d-sw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.5em; vertical-align: -0.1em; border: 1px solid var(--hairline); }
+
+/* Phase 7 token samples (F-82) */
+.d7-sw { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font-size: var(--fs-small); }
+.d7-sw i { display: inline-block; width: 2.25rem; height: 1.5rem; margin-right: var(--s-3); vertical-align: middle; border-radius: 6px; border: 1px solid var(--line); }
+.d7-sw code { margin-right: var(--s-2); }
+.d7-t { margin: 0 0 var(--s-2); }
+.d7-h1 { font-size: var(--fs-display); line-height: 1.05; margin: 0; }
+.d7-sp { display: flex; align-items: flex-end; gap: var(--s-2); margin: 0 0 var(--s-4); }
+.d7-sp i { display: block; height: 1.5rem; background: var(--accent); border-radius: 2px; }
+.d7-boxes { display: flex; flex-wrap: wrap; gap: var(--s-4); margin: 0 0 var(--s-4); }
+.d7-boxes span { display: grid; place-items: center; width: 4.5rem; height: 3rem; background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-small); color: var(--ink-2); }
+/* F-89: the floating-panel example: a small scene with three panels placed by a grid */
+.d7-tool { display: grid; grid-template-columns: 14rem 1fr 14rem; grid-template-rows: 1fr auto; gap: var(--s-3); padding: var(--s-3); min-height: 16rem; max-width: 52rem;
+  background: radial-gradient(120% 90% at 50% 100%, #3a3f48 0%, #111318 70%); }
+.d7-tool > .fpanel { align-self: start; }
+.d7-tool > .fpanel:nth-child(2) { grid-column: 3; }
+.d7-tool > .d7-foot { grid-column: 1 / -1; grid-row: 2; justify-self: center; width: min(28rem, 100%); }
+@media (max-width: 40rem) { .d7-tool { grid-template-columns: 1fr; } .d7-tool > .fpanel:nth-child(2) { grid-column: 1; } }

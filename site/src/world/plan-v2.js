@@ -3,6 +3,7 @@
 // routes, sites with their waiting cargo, active keep-out rings, landers on their pads, and rovers coloured by state
 // (the same colours as the 3D rings). North is up; the view frames every site.
 import { STATE_STYLE } from './states.js';
+import { PLACE } from '../scene/places.js';
 
 const BASE = import.meta.env.BASE_URL;
 const TILE_M = 16000;   // the hero pack's tile (meta.json size_m); the hillshade covers it at 20 m
@@ -46,7 +47,7 @@ export function createPlanScene({ host, canvas: old }) {
     for (const [name, [x, y]] of Object.entries(idx.sites)) {
       const [px, py] = P(x, y), n = Math.round(hr.waiting[name]?.items || 0);
       ctx.fillStyle = name.startsWith('PAD') ? '#66CCEE' : '#d7dde6'; ctx.beginPath(); ctx.arc(px, py, 5 * dpr, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle = ink; ctx.fillText(name.replace('_', ' ') + (n ? `  · ${n} waiting` : ''), px + 9 * dpr, py - 10 * dpr);
+      ctx.fillStyle = ink; ctx.fillText((PLACE[name] || name.replace('_', ' ')) + (n ? `  · ${n} waiting` : ''), px + 9 * dpr, py - 10 * dpr);
     }
     for (const L of idx.landings) if (t >= L.t_h - 0.05) {
       const next = idx.landings.find(q => q.pad === L.pad && q.t_h > L.t_h); if (next && t >= next.t_h - 0.05) continue;

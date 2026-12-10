@@ -32,7 +32,7 @@ test('P1 card: the registered test, then the fixed-point evaluation and the guar
   assert.match(text, /at neither load did any measure of other cargo get worse/);
   assert.doesNotMatch(text, /free|no cost|costs nothing|92\.9|training range/i);
   assert.ok(card.includes(`<code>${LR_SRC}</code>`), 'the card names the evaluation file');
-  assert.equal((card.match(/data-src|data-flag/g) || []).length > 20, true);
+  assert.equal((card.match(/data-src|data-kind/g) || []).length > 20, true);
   assert.equal(p1learned('rerun', D, O), p1learned('rerun'));
 });
 

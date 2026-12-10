@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { join, extname } from 'node:path';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { header, footer, markdown, headline, figure, icon, resultText, heroCounters, SITE, ROOT } from './lib/pages.mjs';
+import { header, footer, boot, facts, findings, findingsFigure, approachText, REPO, moonBaseData, mbRuns, lsRuns, landingData, landingNotModelled, HONEST, markdown, headline, figure, icon, resultText, heroCounters, SITE, ROOT } from './lib/pages.mjs';
 import { results } from './lib/results.mjs';
 import { pipeline } from './lib/pipeline.mjs';
 import { tex } from './lib/tex.mjs';
@@ -14,11 +14,16 @@ import { b104, e50b, e50ov, e51, e52, e53, e53v1, e53air, e53d, e54, e55, lrip, 
 import { b97 } from './lib/realdata.mjs';
 import { nb, vv6 } from './lib/phase6.mjs';
 import { num } from './src/components/num.js';
+import { PAGES as MAP_PAGES, UNLISTED, REDIRECTS, redirectHtml } from './lib/site-map.mjs';
+import { glossarize, glossaryList } from './lib/glossary.mjs';
+import { picture } from './lib/pictures.mjs';
 
 // Public base: '/' locally; CI sets SITE_BASE from actions/configure-pages (/Lunar-Haul/ on GitHub Pages).
 const base = process.env.SITE_BASE || '/';
-const PAGES = ['', 'world/', 'world/trace/', 'results/', 'lab/lander/', 'lab/rover/', 'method/', 'paper/', 'data/', 'about/', 'account/', 'changelog/', 'verification/', 'vehicles/', 'simulator/', 'stories/', 'research/earth-sky/', 'atc/', 'lab/', 'protocol/', 'network/',
-  'design/', 'design/stage/'];   // development pages (noindex, not in the nav)
+// every page comes from the site map (lib/site-map.mjs): the listed pages, the unlisted ones, and the old addresses
+// that are still served until their step folds them in; the other old addresses are emitted as redirect pages
+const PAGES = [...MAP_PAGES, ...UNLISTED].map(p => p.path);
+const LIVE_REDIRECTS = REDIRECTS.filter(r => !r.pending);
 
 // <!--@header-->, <!--@footer-->, <!--@md:name-->, <!--@paper:id:field--> and <!--@v:id:KEY--> (lib/papers.mjs), <!--@headline-->, <!--@results-->, <!--@pipeline--> and <!--@r:key--> (also inside markdown), <!--@icon:name-->, <!--@tex:name--> (KaTeX at build time), <!--@base--> in page HTML
 function lunarsimPages() {
@@ -28,6 +33,20 @@ function lunarsimPages() {
       order: 'pre',
       handler(html, ctx) {
         return html
+          .replace('<html lang="en">', '<html lang="en" data-theme="light" data-depth="simple">')   // the defaults (F-89: the light paper theme); the boot script applies a stored choice
+          .replace('<!--@boot-->', () => boot())
+          .replace('<!--@honest-->', () => `<p class="means honest-line">${HONEST}</p>`)
+          .replace(/<!--@facts:([\w-]+)-->/g, (_, n) => facts(n))
+          .replace('<!--@findings-->', () => findings(base))   // F-82f: the six finding cards
+          .replace('<!--@findings-figure-->', () => findingsFigure())
+          .replace(/<!--@approach:(\w+)-->/g, (_, k) => approachText(k))
+          .replace(/<!--@repo-->/g, REPO)
+          .replace('<!--@moonbase-data-->', () => moonBaseData())   // F-83: NASA's plan by phase, with sources
+          .replace(/<!--@mbruns:([\w-]+)-->/g, (_, k) => mbRuns(k, base))   // F-96: what the Moon Base runs found (data/site/moon_base_runs.json)
+          .replace(/<!--@lsruns:([\w-]+)-->/g, (_, k) => lsRuns(k, base))   // F-99: what the pad-siting and closure runs found (data/site/landing_safety_runs.json)
+          .replace('<!--@landing-data-->', () => landingData())
+          .replace('<!--@landing-notmodelled-->', () => landingNotModelled())   // F-84: where a landing's low throw reaches, per pad   // F-82f: the checks that did not pass
+          .replace(/<!--@counts:([\w-]+)-->/g, (_, n) => facts(n, 'counts'))
           .replace('<!--@header-->', () => header(base, ctx.path))
           .replace('<!--@footer-->', () => footer(base))
           .replace('<!--@headline-->', () => headline())
@@ -62,15 +81,29 @@ function lunarsimPages() {
           .replace(/<!--@e53air:(\w+)-->/g, (_, k) => e53air(k))   // F-73: scheduled airtime, twenty rovers at 1 Hz (v1, v2, pf)
           .replace(/<!--@pn:(\w+)-->/g, (_, k) => { if (!PROTOCOL[k]) throw new Error(`protocol: no parameter ${k}`); return num(PROTOCOL[k]); })   // F-60: /protocol/ numbers, src/protocol/params.js
           .replace(/<!--@figure:([\w-]+)-->/g, (_, n) => figure(n))
+          .replace(/<!--@pic:([\w-]+)-->/g, (_, n) => picture(n))
+          .replace('<!--@home-lights-->', () => { const f = join(SITE, 'public', 'hero', 'lights.json'); return existsSync(f) ? `<script type="application/json" id="home-lights-data">${readFileSync(f, 'utf8').trim().replace(/</g, '\u003c')}</script>` : ''; })   // F-93: the moving lights on Home's still
           .replace(/<!--@icon:([\w-]+)-->/g, (_, n) => icon(n))
           .replace(/<!--@tex:([\w-]+)-->/g, (_, n) => tex(n))
-          .replace(/<!--@base-->/g, base);
+          .replace('<!--@glossary-->', () => glossaryList())
+          .replace(/<!--@base-->/g, base)
+          .replace(/^[\s\S]*$/, h => glossarize(h));
       },
+    },
+    // F-82: one small page per old address (GitHub Pages has no server redirects)
+    generateBundle() {
+      for (const r of LIVE_REDIRECTS) this.emitFile({ type: 'asset', fileName: `${r.from}index.html`, source: redirectHtml(base, r) });
     },
     // dev only: serve the built v2 simulator (web/dist, made by web/build_web.py) under /simulator/v2/, and its engine files
     // (sim.js, worker.js, formats.js, api.js, ref.js, samples/) under /simulator/engine/ for the v3 page at /simulator/ (F-37)
     configureServer(server) {
       const dist = join(ROOT, 'web', 'dist');
+      server.middlewares.use((req, res, next) => {   // the redirect pages, as the build emits them
+        const path = req.url ? req.url.split('?')[0].replace(/^\//, '').replace(/index\.html$/, '') : '';
+        const r = LIVE_REDIRECTS.find(x => x.from === path || x.from === path + '/');
+        if (!r) return next();
+        res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(redirectHtml(base, r));
+      });
       server.middlewares.use((req, res, next) => {
         const m = req.url && req.url.split('?')[0].match(/^\/simulator\/(v2|engine)(\/.*)?$/);
         if (!m) return next();

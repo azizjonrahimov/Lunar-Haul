@@ -1,0 +1,97 @@
+<h2 id="sec-discussion">Discussion</h2>
+
+<h3 id="sec-disc-question">What the results say about the question</h3>
+
+<p>We asked what each vehicle must carry so that vehicles of different owners can find their place, keep time, talk and trade without Earth, and whether that fits and pays. The answer differs by layer, and the layers sort into three groups.</p>
+
+<p>Two layers are cheap in this model. Time for reservations needs nothing better than a crystal that is corrected whenever the base is heard, with a guard of {{P3A-GUARD}}. A shared map costs about a hundredth of a full resend for a day's changes, a figure that follows from the assumed change rate; the order of sending matters more than the bytes. The software is also small: the safety check takes {{P3A-SAFETY-SHARE}} of one core of a radiation-tolerant processor by an assumed factor, and the data a vehicle holds are a fraction of a megabyte.</p>
+
+<p>Two layers are conditional. The radio traffic of 20 robots fits a {{P3A-TARGET}} channel only if the base schedules the channel and every report travels one hop, and in the recorded month that describes robots standing at sites: a driving vehicle had a path to the base {{P3A-LINK-DRIVING}} of the time. The bidding stays under the one-second decision at the central scaling factor and passes it at the top of the factor's range at four and eight times the fleet.</p>
+
+<p>One layer does not hold, and it is the one on which the rules of the road rest. With the sensors as modelled, a vehicle knows its place to within the {{P3-NAV-BUDGET-M}} budget only where two or more beacons are in line of sight, {{P3A-NEAR-SHARE}} of driving steps on this terrain. Elsewhere terrain fixes leave {{P3A-FIX-AWAY}} and a navigation service as assumed for 2030 leaves {{P3A-LANS-AWAY}}, in a replay that gives the estimator every advantage.</p>
+
+<p>On the market the answer is that it pays every owner to join, and that this says little about which payment rule to choose. The rules differ in who carries a cost: the operator a deficit under first price and a larger one under the second price, and the owner without a cargo rover a transfer under Shapley sharing that is {{P3A-TRANSFER-RATIO}} times the cash that the tariff moves. Nor does joining pay because of how the marketplace chooses a vehicle. On scenarios built from NASA's numbers the fleets are idle almost all year, random allocation was as fast as the marketplace or faster, and what paid was pooling the vehicles, not the rule that assigns them; why the marketplace was slower in a few seeds is unexplained.</p>
+
+<h3 id="sec-disc-earlier">Comparison with earlier studies</h3>
+
+<p>NASA's stated need for surface position knowledge is 50, 25 and 10&nbsp;m by phase, at three standard deviations [[cite:124]], and the providers' own simulation of the navigation service gives 17.2&nbsp;m at the pole [[cite:77]]. The budget that two vehicles need in order to share a single-lane road is tighter than either, and our result agrees with those figures: with the service at its providers' target the error away from the base was {{P3A-LANS-AWAY}}. A navigation service that meets NASA's third-phase need would let a vehicle find a site; by this model it would not by itself let two vehicles pass each other on a road.</p>
+
+<p>In ride-hailing the smallest operator carries the largest penalty of not coordinating [[cite:39]]. Here the owner that gains most from pooling is the one that lacks a vehicle class, and it is also the one that every paid rule charges.</p>
+
+<h3 id="sec-disc-implications">Implications</h3>
+
+<p>For those who build the vehicles, the results give a budget for a vehicle's share of such a network: less than half a megabyte of data, less than half a core for the safety check at {{P3A-SAFETY-HZ}}, about {{P3A-BPS-AUTH}} of authenticated traffic, a crystal oscillator, a two-way ranging radio and a receiver for whatever navigation service exists. For whoever lays out a base, the position result points at beacons before it points at better sensors: in the sweep no ranging input held the budget where one beacon or none was in view, so the lever is how many beacons the routes see, which this paper did not vary. The same holds for the radio: the limit on this ridge is line of sight, not rate.</p>
+
+<p>For those who write interoperability standards, three items are concrete. A position report has to name its frame, its datum and its time scale, or carry a declaration that does; our own first version of the message set named none of them. A lost link needs a rule for what happens to commitments held by the silent vehicle, and the rule we first wrote, releasing its reservation, was unsafe. And a narrow shared channel needs a schedule and report rates tied to motion. These items are in the layer that LuCCI addresses [[cite:143]]; the message set here is one written, implemented and byte-counted proposal for it.</p>
+
+<p>For owners and for whoever operates the market, the gain from joining does not depend on the payment rule, and the rule should be chosen for what it does to the operator's budget and to the owner that brings cargo without lift. At NASA's planned traffic the number to plan is the payload of a hauler before the count of haulers: four haulers that cannot lift the heaviest item in pairs leave a third of the cargo standing, and two that can are enough.</p>
+
+<h3 id="sec-claims">Claims and evidence</h3>
+
+<p>[[tab:claims]] marks the main claims by what stands behind each. A claim is tested when an experiment of this paper measured it and could have come out otherwise. It is calculated from assumed inputs when it is arithmetic on inputs we chose or a property of a rule; such a claim is never called supported, and a registered hypothesis that turned out to be such a calculation is listed with the calculations. The extended report carries the full table, with eight derivations and their assumptions.</p>
+
+<table id="tab-claims" class="compact">
+<caption>Claims and evidence. All tested claims are tested in simulation or replay, on one base and, for the layers, one recorded month; nothing was measured on the Moon.</caption>
+<tr><th>Claim</th><th>Status</th><th>Where</th></tr>
+<tr><td>Dead reckoning alone passes the {{P3-NAV-BUDGET-M}} budget within the first driving hour</td><td>Tested: recorded drives replayed through a filter matched to its own error model; {{P3A-SEEDS-1X}}, {{P3A-SEEDS-4X}} and {{P3A-SEEDS-8X}} seeds by fleet size</td><td>[[sec:res-position]]</td></tr>
+<tr><td>Ranging holds the budget where two or more beacons are in view, {{P3A-NEAR-SHARE}} of driving steps; terrain fixes, or a navigation service as assumed for 2030, hold it elsewhere</td><td>Tested. The first depends on the reading of its registered clause and fails under the literal words; its ranging error over the base radio is assumed, and swept afterwards. The second is not supported at any fleet size</td><td>[[sec:res-position]]</td></tr>
+<tr><td>A crystal resynchronised at contact causes no reservation conflict</td><td>Tested (observed) on logged reservations: {{P3A-PAIRS}} pairs, and {{P3A-PAIRS-4X}} at four times the fleet in a later control</td><td>[[sec:res-time]]</td></tr>
+<tr><td>Clock error exceeds the ranging radio's noise; a day's map changes are a hundredth of a resend; 20 rovers load the busiest link with {{P3A-LINK-1HZ}}</td><td>Calculated from assumed inputs: registered as hypotheses, not tests</td><td>[[sec:res-time]] to [[sec:res-radio]]</td></tr>
+<tr><td>The traffic of 20 robots fits a {{P3A-TARGET}} channel</td><td>Calculated: only on a base-scheduled channel at one hop, which holds for parked robots and not for driving ones</td><td>[[sec:res-radio]]</td></tr>
+<tr><td>A forged message passes a short code at the rate its length predicts; a replay is accepted only by a receiver that missed the original</td><td>Derived in the extended report; counted at 8 and 16 bits with the real algorithm</td><td>[[sec:res-radio]]</td></tr>
+<tr><td>Store and forward with the lost-link rule loses fewer jobs than drop and retry</td><td>Tested in a replay of one month at the level of messages, {{P3A-E54-SEEDS}} seeds; the size follows from the retry budget we chose</td><td>[[sec:res-lostlink]]</td></tr>
+<tr><td>Driving the lost-link return costs little if only unplanned losses trigger it, and hours if every gap does</td><td>A control run in the engine after the results; the near-zero count of the first is partly a property of the engine</td><td>[[sec:res-lostlink]]</td></tr>
+<tr><td>The safety check takes {{P3A-SAFETY-SHARE}} of one core; one robot's bid takes under a second at the central factor</td><td>Timed in Python on a laptop and scaled by an assumed factor; the bids on one seed</td><td>[[sec:res-fit]]</td></tr>
+<tr><td>Every owner is better off in the market than alone under every payment rule; first-price bids reward shading</td><td>Tested in {{P3-E46-N-RUNS}} simulated years: the first supported (a test of pooling), the second not supported. The value of time is assumed</td><td>[[sec:res-market]]</td></tr>
+<tr><td>On NASA's Moon Base numbers the marketplace is faster than random allocation; sharing beats in-house fleets; NASA's four haulers keep up in the third phase</td><td>Tested, {{P3A-MB-SEEDS}} seeds a cell, with perfect information and no radio or closures. The first is not so: random allocation was level or faster (registered as reported, not tested). The second is partly supported, the third supported</td><td>[[sec:res-nasa]]</td></tr>
+<tr><td>The messages get through on a real radio; the software runs on a flight processor; two implementations understand each other</td><td>Not tested</td><td>[[sec:limits]]</td></tr>
+</table>
+
+<h3 id="sec-limits">Limitations</h3>
+
+<p>The results hold for one base on one ridge, one fleet of eight vehicles and one recorded month for the layers under the market. The fleet includes two cargo rovers that nobody has contracted, and the scenario was fixed before we read NASA's Moon Base documents of 2026; [[tab:nasa]] sets NASA's stated needs beside what this paper assumes. Only the dispatch rules and the fleet size were run again on scenarios built from NASA's numbers ([[sec:res-nasa]]), with perfect information, no radio and no landing closures, wide intervals, and nine assumed choices where NASA's documents are silent; the layers of this paper were not.</p>
+
+<table id="tab-nasa" class="compact">
+<caption>NASA's stated needs and plan of 2026 beside what this paper assumes. NASA's values are quoted from its documents as our research notes read them [[cite:126]]; ours are inputs. Our accuracies are 95&#8239;% figures and NASA's are at three standard deviations, so the two are not the same quantity.</caption>
+<tr><th>Item</th><th>NASA, by phase</th><th>This paper</th></tr>
+<tr><td>Relay coverage</td><td>50&#8239;% of each Earth day, then over 90&#8239;%, then 99&#8239;% [[cite:124]]</td><td>No relay; Earth in view in terrain-limited windows, and never needed for a decision</td></tr>
+<tr><td>Knowledge of surface position</td><td>50&nbsp;m, 25&nbsp;m, 10&nbsp;m [[cite:124]]</td><td>A budget of 5&nbsp;m for sharing a road; the navigation service at 10&nbsp;m when it exists</td></tr>
+<tr><td>Navigation service</td><td>&ldquo;Limited / Demonstration&rdquo;, then available 80&#8239;% and 99&#8239;% of the time [[cite:124]]</td><td>A share of each day of 0 in 2028, 0.4 in 2029, 0.6 in 2030 and 0.8 from 2031</td></tr>
+<tr><td>Knowledge of time</td><td>1&nbsp;&micro;s, then 0.1&nbsp;&micro;s [[cite:124]]; the function of providing a coordinated lunar time scale is listed as unallocated [[cite:125]]</td><td>A two-way transfer from the base that leaves 0.1&nbsp;&micro;s; reservations need 0.1&nbsp;s</td></tr>
+<tr><td>Surface network</td><td>A range of about 10&nbsp;km in the second phase [[cite:123]]</td><td>Links to 5&nbsp;km in line of sight, one 10&nbsp;m mast</td></tr>
+<tr><td>Sites and fleet</td><td>One centralised site, then three, then three to five or more [[cite:124]]; a science rover, two terrain vehicles and drones in the first phase [[cite:123]]</td><td>One base with seven sites; eight vehicles of three owners, two of them uncontracted cargo rovers</td></tr>
+</table>
+
+<p>Every layer rests on a model, and several inputs have no measurement behind them. The radio is geometric with assumed constants, and no path loss between antennas at rover height has been measured on the Moon. The navigation replay draws its errors from the model that its own filter assumes, so its errors are a best case; the 3&nbsp;m ranging error over the base radio, the share of failed fixes and the navigation service's availability are assumed. The spread of crystal oscillators across vehicles is taken from one crystal's excursion on a lander. The map's change rates are assumed.</p>
+
+<p>The protocol is counted and replayed, not transmitted. Sizes come from the codec and loads from positions on the terrain, with no radio hardware and no channel-access protocol; the efficiency of a scheduled channel is assumed, and the traffic model gives every rover a 2.5&nbsp;m antenna although half of the fleet carries 1.0&nbsp;m. The lost-link experiment is a replay of messages over a recorded month in which every job was in fact done; its baseline's retry budget is ours; and the crossing of an unconfirmed segment at caution speed is not priced. The protocol has one implementation, so interoperability is a design aim until a second implementation decodes its test packets. It may also repeat work that we could not read: LuCCI's requirements are baselined and not public, and the documents that are to define LunaNet's own messages were not published when we looked in December 2026 [[cite:149]].</p>
+
+<p>The sizing is a laptop timing of a Python implementation scaled by an assumed factor, with the bid timing on one seed. The market has three owners and one manipulation, the scaling of bids. Every amount of money rests on an assumed value of time and on pricing undelivered cargo as if it were delivered at the year's end, which makes one owner's alone loss very large; the payment rules were not run at another value of time. The simulation is checked, not validated against a lunar fleet, so the absolute values are model outputs under stated assumptions.</p>
+
+<h2 id="sec-conclusion">Conclusion</h2>
+
+<p>We asked what each vehicle of a multi-owner lunar fleet must carry to find its place, keep time, talk and trade without Earth, and whether that fits and pays. In this model, time and the shared map are cheap: a crystal oscillator corrected at each contact caused no reservation conflict, and a day's map changes are about a hundredth of a full resend by calculation. The software fits a radiation-tolerant processor by an assumed scaling, the safety check at {{P3A-SAFETY-SHARE}} of one core and one robot's bid at up to {{P3A-BID-MAX-LARGE}} at eight times the fleet. The radio traffic of 20 robots fits a {{P3A-TARGET}} channel only when the base schedules it and every robot is one hop away, which holds at sites and not on the road. Position is the layer that does not hold: ranging keeps the {{P3-NAV-BUDGET-M}} budget where two or more beacons are in view, {{P3A-NEAR-SHARE}} of driving steps, and terrain fixes leave {{P3A-FIX-AWAY}} elsewhere.</p>
+
+<p>Every owner did better in the shared market than alone under every payment rule, the owner without a cargo rover did worse under every paid rule than with no payments, and a gain from shading bids was not shown. The payment rule is a policy choice, priced in the operator's budget and in transfers. On scenarios built from NASA's numbers random allocation was as fast as the marketplace or faster, sharing still beat in-house fleets, and two haulers of 2,000&nbsp;kg kept up with the third phase. Several registered expectations were calculations and are reported as such. The results hold for one base, one fleet and a modelled radio, and the message set is one proposal for a layer that NASA's unpublished requirements also address.</p>
+
+<h2 class="unnumbered" id="sec-data">Data and Code Availability</h2>
+
+<div class="backmatter">
+<p class="noindent">The simulation engine, the navigation, clock, map and message models, the protocol's schema, codec and test packets, every results file this article quotes and the scripts that build the article and its figures from them are in the repository at <a href="https://github.com/azizjonrahimov/Lunar-Haul">github.com/azizjonrahimov/Lunar-Haul</a>, under the MIT licence. The experiments are E48 (sizing), E46 (the market), E50 and E50b (position), E51 (clocks), E52 (the map), E53 (traffic), E55 (authentication), E54 (store and forward, the lost link) and E63 and E64 (NASA's numbers, with the description E63b), with the control runs of tasks B-101, B-117 and B-123; their results are in <span class="mono">results/</span>, and the figure script <span class="mono">paper/p3/article/figures.py</span> names the file behind each figure. The article is rebuilt with <span class="mono">python paper/p3/article/build_article.py</span>, which takes every number from the results files through the build of the extended report (<span class="mono">paper/p3/build_p3.py</span>) and stops if a sentence that states a direction is contradicted by the data. The pre-registrations with their dated changes are <span class="mono">paper/atc/PREREG.md</span> [[cite:59]], <span class="mono">paper/atc/PREREG6.md</span> [[cite:67]] and <span class="mono">paper/atc/PREREG7.md</span> [[cite:127]]. The extended technical report is <span class="mono">paper/p3/paper.html</span>.</p>
+</div>
+
+<h2 class="unnumbered" id="sec-ai">Use of AI Tools</h2>
+
+<div class="backmatter">
+<p class="noindent">Large-language-model assistants (Anthropic's Claude, used through Claude Code) wrote the simulation code, the experiment runners and the analysis scripts, ran the experiments, carried out the internal review rounds named in the text, drafted and revised the text, drew the figures from the results files and compiled the reference list, all under the author's direction and review. The numbers that this study produced are written by the build script from the results files, and each sentence that states a direction or a verdict is checked by that script against the data; model inputs and figures quoted from the literature are typed, with their flag or citation. Not every reference has been checked against the publisher's record, and the notes in the repository mark which and say how much of each source was read. The author takes responsibility for the whole.</p>
+</div>
+
+<h2 class="unnumbered" id="sec-ack">Acknowledgements</h2>
+
+<div class="backmatter">
+<p class="noindent">No external funding was received. The author founded Roatify, which proposes a traffic and dispatch network for lunar vehicles of the kind sized here. The pre-registration, the negative results, the calculations reported as calculations and the build-script checks are the safeguards offered against that interest.</p>
+</div>
+
+<h2 class="unnumbered" id="sec-refs">References</h2>
+
+<!-- REFERENCES -->

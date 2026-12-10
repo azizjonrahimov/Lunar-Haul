@@ -1,0 +1,1284 @@
+{
+ "format": "lunarsim-scenario",
+ "version": 1,
+ "form": "full",
+ "name": "MB-2",
+ "horizon_h": 8760.0,
+ "landings_per_year": {
+  "CLPS": 0,
+  "MK1": 0,
+  "LARGE": 0
+ },
+ "cargo_owners": [
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "A",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "B",
+  "C",
+  "C",
+  "C",
+  "C",
+  "C",
+  "C",
+  "C",
+  "C",
+  "C"
+ ],
+ "bulk_flows": [],
+ "fleet": [
+  [
+   "A",
+   "MB_LOGI",
+   "supervised",
+   "A"
+  ],
+  [
+   "A",
+   "MB_LOGI",
+   "supervised",
+   "A"
+  ],
+  [
+   "A",
+   "MB_LTV",
+   "supervised",
+   "A"
+  ],
+  [
+   "B",
+   "MB_LOGI",
+   "supervised",
+   "A"
+  ],
+  [
+   "B",
+   "MB_LTV",
+   "supervised",
+   "A"
+  ],
+  [
+   "C",
+   "MB_PR",
+   "supervised",
+   "A"
+  ]
+ ],
+ "night_fraction": 0.15,
+ "night_speed_mult": 0.6,
+ "one_way_latency_s": 1.3,
+ "ground_delay_s": 2.4,
+ "n_operators": 3,
+ "supervised_fanout": 4,
+ "failures": true,
+ "mtbf_mult": 1.0,
+ "other_duty_share": 0.3,
+ "other_duty_block_h": 48.0,
+ "common_standard_share": 1.0,
+ "operator_cost_per_h": 1000.0,
+ "urgency_usd_per_h": 2000.0,
+ "vot_usd_per_h": {
+  "1": 5000.0,
+  "2": 1000.0,
+  "3": 100.0
+ },
+ "delivered_value_per_kg": 1000000.0,
+ "seed": 0,
+ "terrain": "connecting_ridge",
+ "pad_standoff_km": "1",
+ "landing_model": {
+  "policy": "classical",
+  "sigma_scale": 1.0,
+  "pad_radius_m": 50.0,
+  "failure_policy": "lose"
+ },
+ "autonomy_model": "driving-v1",
+ "p5": {
+  "team_lift_share": 0.0,
+  "team_rule": "sum",
+  "krawciw_fraction": 0.3,
+  "class_overrides": {},
+  "hopper_refuel": false,
+  "owners": "3uneq",
+  "k": 1.0
+ },
+ "mb": {
+  "pack": "MB-2",
+  "phase": 2,
+  "year": 2031,
+  "note": "NASA's 2026 Moon Base plan, representative year 2031 (B-124, tools/moonbase/build_pack.py). Spec = printed by NASA or the named maker; Inferred = our reading of or arithmetic on printed numbers; Assumed = ours, with a sweep. The lander counts were read by eye from picture slides.",
+  "landers": {
+   "MEDIUM": {
+    "count": 3,
+    "capacity_kg": 5000,
+    "payload_kg": [
+     1818.2,
+     2727.3
+    ],
+    "offload_h": [
+     12,
+     36
+    ],
+    "max_item_kg": 5000,
+    "landing_class": "MK1",
+    "sources": [
+     "IGN_years",
+     "IGN_s20_30"
+    ],
+    "note": "offload hours as the repo's lander types (lunarsim/scenario.py): no offload time is printed in any source read"
+   },
+   "HEAVY": {
+    "count": 1,
+    "capacity_kg": 15000,
+    "payload_kg": [
+     5454.5,
+     8181.8
+    ],
+    "offload_h": [
+     24,
+     72
+    ],
+    "max_item_kg": 15000,
+    "landing_class": "LARGE",
+    "sources": [
+     "IGN_years",
+     "POD_landers"
+    ],
+    "note": "offload hours as the repo's lander types (lunarsim/scenario.py): no offload time is printed in any source read"
+   },
+   "CREW": {
+    "count": 3,
+    "capacity_kg": 1000,
+    "payload_kg": [
+     363.6,
+     545.5
+    ],
+    "offload_h": [
+     24,
+     72
+    ],
+    "max_item_kg": 1000,
+    "landing_class": "LARGE",
+    "sources": [
+     "IGN_years",
+     "NONE"
+    ],
+    "note": "the lander-with-crew icon; NASA prints no cargo mass for it. Assumed: a small load of crew supplies and samples that needs surface transport; offload hours as the repo's lander types (lunarsim/scenario.py): no offload time is printed in any source read",
+    "failure_exempt": true
+   }
+  },
+  "cargo": [
+   {
+    "label": "crew supply pallet",
+    "mass_kg": [
+     600,
+     2000
+    ],
+    "dest": {
+     "BASE": 1.0
+    },
+    "priority": 1,
+    "share": 0.45,
+    "sources": [
+     "IGN_s62",
+     "NTRS_6979",
+     "POD_pallets"
+    ]
+   },
+   {
+    "label": "power and communications pallet",
+    "mass_kg": [
+     600,
+     2000
+    ],
+    "dest": {
+     "POWER": 0.7,
+     "BASE": 0.3
+    },
+    "priority": 2,
+    "share": 0.3,
+    "sources": [
+     "NTRS_6979",
+     "NONE"
+    ]
+   },
+   {
+    "label": "science payload",
+    "mass_kg": [
+     50,
+     400
+    ],
+    "dest": {
+     "SCI_1": 0.7,
+     "BASE": 0.3
+    },
+    "priority": 2,
+    "share": 0.25,
+    "sources": [
+     "UG_p8",
+     "NONE"
+    ]
+   }
+  ],
+  "filler": {
+   "label": "crew supply pallet",
+   "priority": 1,
+   "dest": {
+    "BASE": 1.0
+   }
+  },
+  "vehicles": {
+   "format": "lunarsim-vehicles",
+   "version": 1,
+   "description": "Vehicle classes of the Moon Base pack; the format of lunarsim/atc/vehicles-p5.json.",
+   "rules": {
+    "energy_wh_per_km": {
+     "value": 0.08357142857142857,
+     "unit": "Wh/km per kg",
+     "flag": "Modelled",
+     "confidence": "Medium",
+     "source": "lunarsim.rover.physics.C_RR_EFF * G_MOON / (1 - FLAT_SLIP_REF) / 3.6 (Apollo LRV 58.5 Wh/km at 700 kg)"
+    },
+    "speed_from_top": {
+     "value": 0.6,
+     "unit": "1",
+     "flag": "Modelled",
+     "confidence": "Low",
+     "source": "repo LTV: 6 km/h modelled autonomous average vs 10 km/h design speed (lunarsim/entities.py)"
+    }
+   },
+   "classes": {
+    "MB_LTV": {
+     "name": "Lunar Terrain Vehicle, uncrewed cargo use (NASA's programme figures)",
+     "status": "two contracted for delivery in 2028",
+     "params": {
+      "empty_speed_mult": {
+       "value": 1.2,
+       "unit": "1",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "energy_wh_per_km": {
+       "value": 41.79,
+       "unit": "Wh/km",
+       "flag": "Modelled",
+       "confidence": "Medium",
+       "source": "traction model at 500 kg (rules.energy_wh_per_km)"
+      },
+      "can_team_lift": {
+       "value": true,
+       "unit": "",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "two-rover coupling as Krawciw et al. (arXiv 2510.18766); NASA prints no figure"
+      },
+      "unit_cost_musd": {
+       "value": 450,
+       "unit": "M$",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "life_hours": {
+       "value": 21900,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "life_years": {
+       "value": 10,
+       "unit": "yr",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mtbf_h": {
+       "value": 500,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mttr_h": {
+       "value": 24,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "load_h": {
+       "value": 0.5,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure; landers offload themselves (NTRS 20260000972), so this is the mate time"
+      },
+      "unload_h": {
+       "value": 0.5,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mass_kg": {
+       "value": 500,
+       "unit": "kg",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 11: \"500 kg maximum rover mass\" (the May 2026 release gives about 2,000 lb, 907 kg, for CLV-1: NASA's two figures disagree)",
+       "sweep": [
+        500,
+        907
+       ]
+      },
+      "capacity_kg": {
+       "value": 800,
+       "unit": "kg",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "2025 logistics briefing p.5: uncrewed LTV \"800 kg (full performance) 1600 kg (reduced performance)\"",
+       "sweep": [
+        800,
+        1600
+       ]
+      },
+      "top_speed_kmh": {
+       "value": 10,
+       "unit": "km/h",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 11: \"Max speed 10 km/hr\""
+      },
+      "speed_kmh": {
+       "value": 6.0,
+       "unit": "km/h",
+       "flag": "Modelled",
+       "confidence": "Medium",
+       "source": "0.6 x top speed (rules.speed_from_top)"
+      },
+      "slope_limit_deg": {
+       "value": 20,
+       "unit": "deg",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 11: \"Traverse slopes up to +/- 20 degrees\""
+      },
+      "shadow_survival_h": {
+       "value": 150,
+       "unit": "h",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 11: \"Survives up to 150 hours in shadow\""
+      },
+      "range_km_per_charge": {
+       "value": 10,
+       "unit": "km",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "NASA LTV progress update, October 2026: \"up to six miles (10 kilometers) on a single battery charge\" (the concept of operations gives 26 km of actual path)",
+       "sweep": [
+        5,
+        26
+       ]
+      },
+      "battery_wh": {
+       "value": 417.9,
+       "unit": "Wh",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "no published kWh; set so that the flat empty range is 10 km (range x energy_wh_per_km); swept with the range",
+       "sweep": [
+        208.9,
+        1086.5
+       ]
+      },
+      "charge_kw": {
+       "value": 1.0,
+       "unit": "kW",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "no published figure",
+       "sweep": [
+        0.5,
+        5.0
+       ]
+      },
+      "night_ops": {
+       "value": false,
+       "unit": "",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "night driving not stated; the 150 h is survival in shadow, not driving"
+      }
+     }
+    },
+    "MB_LOGI": {
+     "name": "Logistics rover carrying one pallet (NASA's Phase 2 figure)",
+     "status": "in design (NASA, Aug 2026)",
+     "params": {
+      "empty_speed_mult": {
+       "value": 1.2,
+       "unit": "1",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "energy_wh_per_km": {
+       "value": 133.71,
+       "unit": "Wh/km",
+       "flag": "Modelled",
+       "confidence": "Medium",
+       "source": "traction model at 1,600 kg (rules.energy_wh_per_km)"
+      },
+      "can_team_lift": {
+       "value": true,
+       "unit": "",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "two-rover coupling as Krawciw et al. (arXiv 2510.18766); NASA prints no figure"
+      },
+      "unit_cost_musd": {
+       "value": 450,
+       "unit": "M$",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "life_hours": {
+       "value": 21900,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "life_years": {
+       "value": 10,
+       "unit": "yr",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mtbf_h": {
+       "value": 500,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mttr_h": {
+       "value": 24,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "load_h": {
+       "value": 0.5,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure; landers offload themselves (NTRS 20260000972), so this is the mate time"
+      },
+      "unload_h": {
+       "value": 0.5,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mass_kg": {
+       "value": 1600,
+       "unit": "kg",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "not published; the repo's cargo-rover mass",
+       "sweep": [
+        1200,
+        2500
+       ]
+      },
+      "capacity_kg": {
+       "value": 2000,
+       "unit": "kg",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "NTRS 20260006979 slide 14: \"Initial logistics rover(s) to transport up to ~2,000kg (cargo+carrier) on surface\"",
+       "sweep": [
+        1500,
+        4000
+       ]
+      },
+      "speed_kmh": {
+       "value": 6.0,
+       "unit": "km/h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "no published speed; as the repo LTV"
+      },
+      "battery_wh": {
+       "value": 40000,
+       "unit": "Wh",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "no published kWh; as the repo LTV",
+       "sweep": [
+        10000,
+        40000
+       ]
+      },
+      "charge_kw": {
+       "value": 5.0,
+       "unit": "kW",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "night_ops": {
+       "value": false,
+       "unit": "",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "not stated"
+      }
+     }
+    },
+    "MB_PR": {
+     "name": "Pressurized rover (JAXA), cargo use between crew missions",
+     "status": "expected in Phase 2",
+     "note": "A crew vehicle: its time for cargo is what the scenario's other_duty_share leaves.",
+     "params": {
+      "empty_speed_mult": {
+       "value": 1.2,
+       "unit": "1",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "energy_wh_per_km": {
+       "value": 1253.57,
+       "unit": "Wh/km",
+       "flag": "Modelled",
+       "confidence": "Medium",
+       "source": "traction model at 15,000 kg (rules.energy_wh_per_km)"
+      },
+      "can_team_lift": {
+       "value": false,
+       "unit": "",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "a crew cabin, not a pallet carrier"
+      },
+      "unit_cost_musd": {
+       "value": 450,
+       "unit": "M$",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "life_hours": {
+       "value": 21900,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "life_years": {
+       "value": 10,
+       "unit": "yr",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 22: \"10-year design life\""
+      },
+      "mtbf_h": {
+       "value": 500,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mttr_h": {
+       "value": 24,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "load_h": {
+       "value": 0.5,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure; landers offload themselves (NTRS 20260000972), so this is the mate time"
+      },
+      "unload_h": {
+       "value": 0.5,
+       "unit": "h",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "as the repo LTV (lunarsim/entities.py); NASA prints no figure"
+      },
+      "mass_kg": {
+       "value": 15000,
+       "unit": "kg",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 22: \"15,000 kg rover mass\""
+      },
+      "capacity_kg": {
+       "value": 3000,
+       "unit": "kg",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 22: \"Cargo mass 3,000 kg\""
+      },
+      "top_speed_kmh": {
+       "value": 3.5,
+       "unit": "km/h",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 22: \"Max speed 3.5 km/hr\""
+      },
+      "speed_kmh": {
+       "value": 2.1,
+       "unit": "km/h",
+       "flag": "Modelled",
+       "confidence": "Medium",
+       "source": "0.6 x top speed (rules.speed_from_top)"
+      },
+      "slope_limit_deg": {
+       "value": 15,
+       "unit": "deg",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 22: \"Traverse slopes up to +/- 15 degrees\""
+      },
+      "shadow_survival_h": {
+       "value": 150,
+       "unit": "h",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "Ignition slide 22: \"Survives up to 150 hours in shadow\""
+      },
+      "range_km_per_charge": {
+       "value": 18,
+       "unit": "km",
+       "flag": "Spec",
+       "confidence": "High",
+       "source": "NTRS 20260000972: 18 km of actual path on one charge",
+       "sweep": [
+        9,
+        36
+       ]
+      },
+      "battery_wh": {
+       "value": 22564.3,
+       "unit": "Wh",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "no published kWh; set so that the flat empty range is 18 km (range x energy_wh_per_km); swept with the range",
+       "sweep": [
+        11282.1,
+        45128.5
+       ]
+      },
+      "charge_kw": {
+       "value": 5.0,
+       "unit": "kW",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "no published figure",
+       "sweep": [
+        1.0,
+        20.0
+       ]
+      },
+      "night_ops": {
+       "value": false,
+       "unit": "",
+       "flag": "Assumed",
+       "confidence": "-",
+       "source": "night driving not stated"
+      }
+     }
+    }
+   }
+  },
+  "values": {
+   "landings_per_year": {
+    "value": 7,
+    "unit": "landings",
+    "flag": "Spec",
+    "sources": [
+     "IGN_years",
+     "UG_p4"
+    ],
+    "used_by": "engine (mb.landers: exact counts)",
+    "old_default": 8,
+    "note": "read by eye from picture slides; the meaning of each icon is inferred. NASA also says 'up to 30 robotic landings starting in 2027' for Phase 1 against the slides' 21 (note 07 section 2): the pack follows the slides"
+   },
+   "cargo_kg_per_year": {
+    "value": 15000.0,
+    "unit": "kg",
+    "flag": "Inferred",
+    "sources": [
+     "UG_p4",
+     "FACT"
+    ],
+    "used_by": "engine (mb.landers payload_kg)",
+    "old_default": "29,700 kg of landed cargo (rates x mean payload) and 500 t of regolith lots",
+    "sweep": [
+     3750.0,
+     15000.0
+    ],
+    "note": "the phase's payload to the surface divided by its years (2029 to 2032 (four years on the slides)). NASA's figure is payload to the surface, which includes the vehicles and instruments themselves: as cargo to haul it is an upper bound, hence the sweep down to a quarter"
+   },
+   "cargo_share_of_lander_capacity": {
+    "value": 0.4545,
+    "unit": "1",
+    "flag": "Inferred",
+    "sources": [
+     "UG_p4",
+     "POD_landers"
+    ],
+    "used_by": "engine (mb.landers payload_kg = share x capacity, +/- 20 %)",
+    "note": "yearly cargo over the summed capacity of the year's landers"
+   },
+   "lander_classes_kg": {
+    "value": {
+     "MEDIUM": 5000,
+     "HEAVY": 15000,
+     "CREW": 1000
+    },
+    "unit": "kg",
+    "flag": "Spec",
+    "sources": [
+     "POD_landers",
+     "IGN_s20_30"
+    ],
+    "used_by": "engine (mb.landers capacity_kg, max_item_kg)",
+    "old_default": "CLPS 100-500, MK1 2,000-3,000, LARGE 12,000-30,000 (lunarsim/scenario.py)",
+    "note": "small = '500 kilogram payload capacity'; medium = 'three metric tons' in Phase 1, the CLPS goal of 5 t in Phase 2 and 8 t in Phase 3; heavy = the low end of '15 to 100 metric tons'. Which icon is which class is inferred. The crew lander's cargo is assumed"
+   },
+   "crew_lander_cargo_kg": {
+    "value": 1000,
+    "unit": "kg",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (mb.landers CREW capacity_kg)",
+    "sweep": [
+     0,
+     2000
+    ]
+   },
+   "landing_cargo_spread": {
+    "value": 0.2,
+    "unit": "1",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (mb.landers payload_kg)",
+    "sweep": [
+     0.0,
+     0.5
+    ]
+   },
+   "job_sizes_kg": {
+    "value": {
+     "crew supply pallet": [
+      600,
+      2000
+     ],
+     "power and communications pallet": [
+      600,
+      2000
+     ],
+     "science payload": [
+      50,
+      400
+     ]
+    },
+    "unit": "kg",
+    "flag": "Assumed",
+    "sources": [
+     "IGN_s62",
+     "NONE",
+     "NTRS_6979",
+     "POD_pallets",
+     "UG_p8"
+    ],
+    "used_by": "engine (mb.cargo)",
+    "old_default": "consumables 60-400, science 10-150, equipment 300-2,000, infrastructure 2,000-6,000, element 6,000-15,000 (lunarsim/scenario.py)",
+    "sweep": "each range scaled by 0.5 to 2",
+    "note": "pallets of up to about 2,000 kg (cargo and carrier); '0.5 to 1.5 metric tons' of logistics. How a lander's load divides into pallets is ours. The last item of a landing is a crew supply pallet that takes what is left of the lander's load: it can be lighter than the range"
+   },
+   "cargo_class_shares": {
+    "value": {
+     "crew supply pallet": 0.45,
+     "power and communications pallet": 0.3,
+     "science payload": 0.25
+    },
+    "unit": "1",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (mb.cargo)",
+    "sweep": "each share +/- 0.15, renormalised"
+   },
+   "owners_cargo_shares": {
+    "value": {
+     "A": 0.5,
+     "B": 0.35,
+     "C": 0.15
+    },
+    "unit": "1",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (cargo_owners)",
+    "old_default": "NASA 3 of 5, two companies 1 of 5 each (P1); eight owners (P2, P3)",
+    "sweep": "2 equal, 3 equal, 3 unequal (50 / 35 / 15), 5 equal",
+    "note": "NASA names no owners' shares. Owners are lettered: no real company is implied"
+   },
+   "fleet": {
+    "value": [
+     "A:MB_LOGI:supervised",
+     "A:MB_LOGI:supervised",
+     "A:MB_LTV:supervised",
+     "B:MB_LOGI:supervised",
+     "B:MB_LTV:supervised",
+     "C:MB_PR:supervised"
+    ],
+    "unit": "owner:class:autonomy",
+    "flag": "Inferred",
+    "sources": [
+     "IGN_years",
+     "IGN_s20_30",
+     "NTRS_6979",
+     "IGN_s22"
+    ],
+    "used_by": "engine (fleet, mb.vehicles)",
+    "old_default": [
+     "NASA:LTV",
+     "NASA:LTV",
+     "CoA:LTV",
+     "CoA:HAUL",
+     "CoB:MICRO",
+     "CoC:LTV"
+    ],
+    "sweep": "fleet size 1 to 8 and payload class in E64",
+    "note": "by 2031 the slides show three six-wheel rover icons (read as logistics rovers), two open two-seat rovers of 2029 and 2030 (LTVs) and the enclosed rover of 2031; NASA prints '7 rovers' for the phase. Which owner has which vehicle is assumed"
+   },
+   "vehicle_payload_kg": {
+    "value": {
+     "MB_LOGI": 2000,
+     "MB_LTV": 800,
+     "MB_PR": 3000
+    },
+    "unit": "kg",
+    "flag": "Spec",
+    "sources": [
+     "WS25_LM",
+     "NTRS_6979",
+     "IGN_s22"
+    ],
+    "used_by": "engine (mb.vehicles capacity_kg)",
+    "old_default": "LTV 1,500, HAUL 10,000, MICRO 300 (lunarsim/entities.py)"
+   },
+   "vehicle_speed_kmh": {
+    "value": {
+     "MB_LTV": {
+      "top": 10,
+      "modelled_average": 6.0
+     },
+     "MB_LOGI": {
+      "top": null,
+      "modelled_average": 6.0
+     },
+     "MB_PR": {
+      "top": 3.5,
+      "modelled_average": 2.1
+     }
+    },
+    "unit": "km/h",
+    "flag": "Spec",
+    "sources": [
+     "IGN_s11",
+     "IGN_s22",
+     "REPO"
+    ],
+    "used_by": "engine (mb.vehicles speed_kmh = 0.6 x top speed)",
+    "old_default": "LTV 6, HAUL 4, MICRO 3",
+    "note": "the logistics rover's speed is not printed: assumed 6 km/h"
+   },
+   "vehicle_slope_limit_deg": {
+    "value": {
+     "MB_LOGI": "not printed",
+     "MB_LTV": 20,
+     "MB_PR": 15
+    },
+    "unit": "deg",
+    "flag": "Spec",
+    "sources": [
+     "IGN_s11",
+     "IGN_s22"
+    ],
+    "used_by": "carried in the file; the road list's slope classes are not filtered by it (a stated limit); pad siting (E61) reads it",
+    "old_default": "none"
+   },
+   "vehicle_shadow_survival_h": {
+    "value": {
+     "MB_LOGI": "not printed",
+     "MB_LTV": 150,
+     "MB_PR": 150
+    },
+    "unit": "h",
+    "flag": "Spec",
+    "sources": [
+     "IGN_s11",
+     "IGN_s22"
+    ],
+    "used_by": "carried in the file for the safe-return rule (E65); the engine's night rule is the night_fraction speed rule",
+    "old_default": "night as a speed multiplier (night_fraction 0.15, night_speed_mult 0.6)"
+   },
+   "darkness_h": {
+    "value": 300,
+    "unit": "h",
+    "flag": "Spec",
+    "sources": [
+     "DC1"
+    ],
+    "used_by": "carried in the file (E65)",
+    "old_default": "120+ h design target in a comment",
+    "note": "'300+ hours or more'; the User's Guide lists 120+, 150 and 354+ hours for other assets"
+   },
+   "km_per_charge": {
+    "value": 10,
+    "unit": "km",
+    "flag": "Spec",
+    "sources": [
+     "LTV_PROGRESS"
+    ],
+    "used_by": "engine (mb.vehicles battery_wh = range x energy)",
+    "old_default": "40 kWh battery (LTV)"
+   },
+   "km_per_day_from_earth": {
+    "value": null,
+    "unit": "km/day",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (no daily limit)",
+    "old_default": "none",
+    "sweep": [
+     6,
+     null
+    ],
+    "note": "assumed: no daily limit once autonomy is checked out; the sweep puts the 6 km a day back"
+   },
+   "sites": {
+    "value": [
+     "BASE",
+     "POWER",
+     "SCI_1"
+    ],
+    "unit": "destinations",
+    "flag": "Inferred",
+    "sources": [
+     "SCAN_T1"
+    ],
+    "used_by": "engine (mb.cargo dest)",
+    "old_default": "nine sites: two pads and seven destinations",
+    "note": "NASA: 3 centralized surface site(s) in this phase. We read it as the number of places cargo goes to inside our one base; NASA's sites may be separate places many kilometres apart, which this base does not model. Which places are active is assumed"
+   },
+   "relay_coverage": {
+    "value": 0.9,
+    "unit": "share of each Earth day",
+    "flag": "Spec",
+    "sources": [
+     "SCAN_T2",
+     "ESPER25"
+    ],
+    "used_by": "carried in the file; set as comms.relay.coverage by the runs that switch the link rule on",
+    "old_default": "no link rule (always linked)",
+    "note": "direct to Earth alone: 17 to 43 % of the time at polar sites; one relay 80 to 86 %"
+   },
+   "position_error_m": {
+    "value": 25,
+    "unit": "m (3D, 3 sigma)",
+    "flag": "Spec",
+    "sources": [
+     "SCAN_T3"
+    ],
+    "used_by": "carried in the file for the road-rule replays (position margin); the engine drives on true positions",
+    "old_default": "none in the engine; 10 m to 1 km swept in E50"
+   },
+   "landers_offload_themselves": {
+    "value": true,
+    "unit": "",
+    "flag": "Spec",
+    "sources": [
+     "NTRS_0972"
+    ],
+    "used_by": "engine (cargo is ready offload_h after touchdown; a rover's load time is the mate time)",
+    "old_default": "the same"
+   },
+   "crewed_landings_exempt_from_failure": {
+    "value": true,
+    "unit": "",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (mb.landers CREW failure_exempt: the landing outcome of a crew lander is drawn from the outcomes that are not failures)",
+    "old_default": "every landing can fail (Phase 3 landing model)",
+    "sweep": [
+     true,
+     false
+    ],
+    "note": "PREREG7 section 13 item 9: the loss of a crew lander is not a logistics event this model describes; the other classes keep the Phase 5 landing model, where a failed landing loses its cargo"
+   },
+   "pads_used_up": {
+    "value": true,
+    "unit": "",
+    "flag": "Spec",
+    "sources": [
+     "NTRS_8640"
+    ],
+    "used_by": "carried in the file; pad siting (E61) removes a pad whose lander stays",
+    "old_default": "pads reused without limit"
+   },
+   "regolith_lots_t_per_year": {
+    "value": 0,
+    "unit": "t",
+    "flag": "Assumed",
+    "sources": [
+     "NONE"
+    ],
+    "used_by": "engine (bulk_flows empty)",
+    "old_default": 500,
+    "sweep": [
+     0,
+     500
+    ],
+    "note": "NASA prints no tonnage of regolith hauled by logistics rovers; the old defaults' bulk lots are left out"
+   }
+  },
+  "sources": {
+   "UG_p4": {
+    "doc": "NASA, Moon Base Architecture User's Guide (April 2026)",
+    "where": "p.4",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf",
+    "quote": "Phase 1: \"21 LANDINGS\", \"~4,000 KG payload to surface\"; Phase 2: \"24 LANDINGS\", \"~60,000 KG payload to surface\"; Phase 3: \"28 LANDINGS\", \"~150,000 KG payload to surface\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.2, 4.1"
+   },
+   "IGN_years": {
+    "doc": "NASA, Ignition briefing, 'Building the Moon Base' (24 March 2026)",
+    "where": "slides 17, 27, 36",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+    "quote": "picture slides without a legend; lander icons counted by eye per year: 2028: 3 small-lander, 3 two-box, 4 lander-with-crew; 2031: 3 two-box, 1 three-box, 3 lander-with-crew; 2035: 2 two-box, 2 three-box, 3 lander-with-crew. The counts add to the printed 21, 24 and 28 landings.",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.3"
+   },
+   "IGN_s11": {
+    "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+    "where": "slide 11 (Lunar Terrain Vehicle)",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+    "quote": "\"500 kg maximum rover mass\"; \"Traverse slopes up to +/- 20 degrees\"; \"Survives up to 150 hours in shadow\"; \"Max speed 10 km/hr\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+   },
+   "IGN_s22": {
+    "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+    "where": "slide 22 (pressurized rover)",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+    "quote": "\"15,000 kg rover mass\"; \"Cargo mass 3,000 kg\"; \"Max speed 3.5 km/hr\"; \"Traverse slopes up to +/- 15 degrees\"; \"Survives up to 150 hours in shadow\"; \"10-year design life\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.2"
+   },
+   "IGN_s20_30": {
+    "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+    "where": "slides 20 and 30",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+    "quote": "Phase 2: \"7 rovers\"; \"Increase CLPS payload mass capability to 5MT\". Phase 3: \"4 rovers\"; \"Increase CLPS payload mass capability to 8MT\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 2.2"
+   },
+   "IGN_s62": {
+    "doc": "NASA, Ignition briefing, 'Building the Moon Base'",
+    "where": "slides 32 and 62",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/03/2-building-the-moon-base.pdf",
+    "quote": "Phase 2: \"Deploy initial logistics capabilities: 0.5 to 1.5 metric tons\". Phase 3: \"Up to eight metric tons per 28-day mission\"; \"~8,000 kg of carriers, consumables, and other items to support a 4-crew, 28-day mission\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.1"
+   },
+   "FACT": {
+    "doc": "NASA, fact sheet 'Building the Moon Base' (24 March 2026)",
+    "where": "Phase 3",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/03/building-the-moon-base-1.pdf",
+    "quote": "\"up to 38 tons of cargo per year\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.1"
+   },
+   "POD_landers": {
+    "doc": "NASA, Houston We Have a Podcast, 'The Moon Base' (Carlos Garcia-Galan, 14 Aug 2026)",
+    "where": "about 66 % of the episode",
+    "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/",
+    "quote": "\"the robotic landers that. We're operating mostly are in the 500 kilogram payload capacity. There's some that have scaled up to like three metric tons, 3,000 ish kilograms ... We want to scale those up to more like five to eight metric tons ... Even just for the robotic landers. Eventually, we also want to have the heavy class ... a derivation of what is taking the crew there ... anywhere from 15 to 100 metric tons\"",
+    "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md sections 3 and 9.1"
+   },
+   "POD_pallets": {
+    "doc": "NASA, Houston We Have a Podcast, 'The Moon Base' (14 Aug 2026)",
+    "where": "about 70 % of the episode",
+    "url": "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/the-moon-base/",
+    "quote": "\"We're gonna have to develop the transportation systems that will take the cargo and potentially standardized pallets that will take that cargo from landing site to where it's needed, and we are starting the development and the design of those things now, which we hope to deploy at the beginning of phase two.\"",
+    "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9"
+   },
+   "WS25_LM": {
+    "doc": "NASA, White Paper Briefing: Lunar Mobility and Logistics (workshop slides, February 2025)",
+    "where": "p.5",
+    "url": "https://www.nasa.gov/wp-content/uploads/2025/02/2025-ia-workshop-wp-lunar-logistics-and-mobility.pdf",
+    "quote": "\"Lunar Terrain Vehicle (uncrewed capability) 800 kg (full performance) 1600 kg (reduced performance)\"; \"capabilities are not available for cargo or assets greater than 1,600 kg\"",
+    "read": "research_notes/Moon Base/08_white_papers_and_add_complete.md section on [WS25-LM]"
+   },
+   "NTRS_6979": {
+    "doc": "D. Gruntz, Moon Base Surface Robotics (NASA Moon Base Surface Mobility Office, 5 Aug 2026), NTRS 20260006979",
+    "where": "slides 14 and 18",
+    "url": "https://ntrs.nasa.gov/citations/20260006979",
+    "quote": "Phase 2: \"Initial logistics rover(s) to transport up to ~2,000kg (cargo+carrier) on surface\"; \"rover handles/moves integrated pallet rather than individual cargo items\". Phase 3: \"Add capability for pressurized cargo module(s) (~4,000 kg) to support habitat\"",
+    "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.2"
+   },
+   "NTRS_0972": {
+    "doc": "NASA, EHP Integrated Concept of Operations, EHP-10033 Rev D (24 Feb 2026), NTRS 20260000972",
+    "where": "DRM 6, Prep for Crew Arrival and Logistics Transfer Operations",
+    "url": "https://ntrs.nasa.gov/citations/20260000972",
+    "quote": "\"Until autonomous driving systems (e.g., collision avoidance), are fully checked out, remotely-operated driving speeds may be slower (e.g., approximately 1 km/day) than full-capability remote driving speeds.\"; \"Landers are expected to offload cargo.\"; \"Rovers are not required to perform self-loading or offloading.\"; on one charge the pressurized rover drives 18 km of actual path",
+    "read": "research_notes/Moon Base/09_ntrs_complete.md sections 2.6, 5.1, 7.1"
+   },
+   "LTV_PROGRESS": {
+    "doc": "NASA, 'NASA Provides Progress Update on Moon Base Rovers' (October 2026)",
+    "where": "web article",
+    "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+    "quote": "\"remotely operated from Earth, traversing up to 3.7 miles (6 kilometers) a day\"; \"travel up to six miles (10 kilometers) on a single battery charge\"; \"transport up to 176 pounds (80 kilograms) of lunar samples and tools\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 3.1"
+   },
+   "SCAN_T1": {
+    "doc": "NASA SCaN, Cislunar industry demand signal (28 Aug 2026)",
+    "where": "Table 1",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf",
+    "quote": "\"Number of Centralized Lunar Surface Sites\": 1 (Phase 1), 3 (Phase 2), \"3-5+\" (Phase 3)",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.3"
+   },
+   "SCAN_T2": {
+    "doc": "NASA SCaN, Cislunar industry demand signal (28 Aug 2026)",
+    "where": "Table 2, p.2",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf",
+    "quote": "\"Relay coverage and availability (per Earth day)\": 50% (Phase 1), > 90% (Phase 2), 99% (Phase 3)",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 5.2"
+   },
+   "SCAN_T3": {
+    "doc": "NASA SCaN, Cislunar industry demand signal (28 Aug 2026)",
+    "where": "Table 3, p.3",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/08/scan-cislunar-industry-demand-signal.pdf",
+    "quote": "\"Position knowledge, surface\": 50 m (Phase 1), 25 m (Phase 2), 10 m (Phase 3); values are \"absolute, 3D, RSS, 3 sigma\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 5.3"
+   },
+   "ESPER25": {
+    "doc": "NASA's LCRNS, SpaceOps 2025, NTRS 20250003321",
+    "where": "section 3.4, Fig. 7",
+    "url": "https://ntrs.nasa.gov/citations/20250003321",
+    "quote": "direct to Earth \"43% best case and 17% worse case\"; \"A single lunar relay ... 80-86%\"",
+    "read": "research_notes/Moon Base/06_challenge_resources_in_depth.md section 3"
+   },
+   "DC1": {
+    "doc": "NASA NextSTEP-3 Appendix B, Directed Call 1 'Initial Surface Power' (Amendment 1, 14 Aug 2026)",
+    "where": "Attachment 1",
+    "url": "https://sam.gov/opp/ed98f51edfb6450997c4297dce39928a/view",
+    "quote": "\"periods of extreme cold and darkness lasting 300+ hours or more\"",
+    "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9.1"
+   },
+   "IGN1_s18": {
+    "doc": "NASA, Ignition briefing, 'Going back to the Moon' (24 March 2026)",
+    "where": "slide 18",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/03/1-going-back-to-the-moon.pdf",
+    "quote": "\"LUNAR SURFACE CREW 2\"; \"LUNAR OPS (INCLUDES SURFACE STAY) 7 DAYS / 6 DAYS\"",
+    "read": "research_notes/Moon Base/07_nasa_moon_base_site_complete.md section 9.1"
+   },
+   "UG_p8": {
+    "doc": "NASA, Moon Base Architecture User's Guide (April 2026)",
+    "where": "p.8",
+    "url": "https://www.nasa.gov/wp-content/uploads/2026/04/moon-base-architecture-users-guide.pdf",
+    "quote": "\"Demonstration of capabilities to unload and manipulate cargo (10kg) on the surface\"; \"Unload a limited amount of cargo (100s of kg)\"",
+    "read": "research_notes/Moon Base/01_nasa_moon_base_programme.md section 4.1"
+   },
+   "NTRS_8640": {
+    "doc": "NASA, Moon Base architecture paper (IAC 2026), NTRS 20260008640",
+    "where": "section 4.3",
+    "url": "https://ntrs.nasa.gov/citations/20260008640",
+    "quote": "\"If a lander is decommissioned in place, its landing site becomes unavailable for future use, unless the decommissioned lander can be relocated.\"",
+    "read": "research_notes/Moon Base/09_ntrs_complete.md section 2.4"
+   },
+   "REPO": {
+    "doc": "LunarHaul repository, earlier defaults",
+    "where": "lunarsim/phases.py, lunarsim/scenario.py, lunarsim/entities.py, lunarsim/atc/vehicles-p5.json",
+    "url": "",
+    "quote": "our own earlier default or modelling rule; not a NASA number",
+    "read": ""
+   },
+   "NONE": {
+    "doc": "no source",
+    "where": "-",
+    "url": "",
+    "quote": "NASA prints no number for this in the documents read (notes 01 and 07 to 09); the value is ours, flagged Assumed, with a sweep range",
+    "read": ""
+   }
+  }
+ }
+}

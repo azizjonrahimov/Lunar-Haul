@@ -5,11 +5,12 @@ import { h, uid, reducedMotion } from './dom.js';
 
 const MB = b => b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} kB` : `${(b / 1e6).toFixed(1)} MB`;   // size with its unit
 
-// door({title, subtitle, skip: {href, label}, enterLabel, autoEnter, onEnter, beforeOpen}) -> {el, fetch(url, {bytes, label}), ready(), fail(msg), open(), reset()}
+// door({title, subtitle, skip: {href, label}, enterLabel, autoEnter, see, onEnter, beforeOpen}) -> {el, fetch(url, {bytes, label}), ready(), fail(msg), open(), reset()}
+// see: the leaves are a thin veil, so a still placed behind the door shows through it from first paint (F-82c)
 // beforeOpen: async work started by Enter (e.g. building the 3D scene); the door stays shut, says so, then opens
 // bytes: the expected (decoded) size when known, e.g. from a manifest; otherwise Content-Length is used unless the
 // response is content-encoded (then the browser hands over more bytes than the header says and only MB loaded is shown).
-export function door({ title, subtitle = '', skip, enterLabel = 'Enter', autoEnter = false, onEnter = () => {}, beforeOpen = null }) {
+export function door({ title, subtitle = '', skip, enterLabel = 'Enter', autoEnter = false, see = false, onEnter = () => {}, beforeOpen = null }) {
   const tid = uid('door');
   const fill = h('i');
   const bar = h('div', { class: 'ui-door-bar', role: 'progressbar', 'aria-labelledby': tid, 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill);
@@ -39,7 +40,7 @@ export function door({ title, subtitle = '', skip, enterLabel = 'Enter', autoEnt
     subtitle ? h('p', { class: 'ui-door-sub' }, subtitle) : null,
     bar, status,
     h('div', { class: 'ui-door-actions' }, enter, skip ? h('a', { href: skip.href }, skip.label) : null));
-  const el = h('div', { class: 'ui-door' }, h('div', { class: 'ui-door-leaf l' }), h('div', { class: 'ui-door-leaf r' }), card);
+  const el = h('div', { class: see ? 'ui-door see' : 'ui-door' }, h('div', { class: 'ui-door-leaf l' }), h('div', { class: 'ui-door-leaf r' }), card);
 
   const files = new Map();   // url -> {loaded, total, label}
   function update() {
@@ -79,7 +80,7 @@ export function door({ title, subtitle = '', skip, enterLabel = 'Enter', autoEnt
       cover(true);
       fill.style.width = '100%'; bar.classList.remove('indeterminate'); bar.setAttribute('aria-valuenow', '100');
       enter.disabled = false;
-      status.textContent = `Ready · ${MB([...files.values()].reduce((s, f) => s + f.loaded, 0))} loaded`;
+      { const got = [...files.values()].reduce((s, f) => s + f.loaded, 0); status.textContent = got < 1e6 ? 'Ready' : `Ready · ${MB(got)} downloaded`; }   // F-93: "1 kB" means nothing to a new reader; big downloads still say their size
       if (autoEnter) go();
       // F-40: focus moves to Enter only from inside the door; on a fresh page it stays put, so Tab starts at 'Skip to content'
       else if (el.contains(document.activeElement)) enter.focus({ preventScroll: true });

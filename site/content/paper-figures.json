@@ -1,0 +1,58 @@
+{
+ "p1": [
+  {
+   "fig": "fig01_system",
+   "say": "Who decides. Control rooms on Earth can hand out jobs only while Earth is in view. On the Moon, the robots can share out the jobs themselves."
+  },
+  {
+   "fig": "fig06_earth_years",
+   "say": "What waiting for Earth costs. Each mark is one starting year. It shows how much longer urgent cargo waits, against the best case, when Earth's dispatcher stops at every blackout."
+  },
+  {
+   "fig": "fig09_learned",
+   "say": "Learned bids and a tuned hand-made rule, each against the hand-made rule as first written. Left of zero means less waiting. At the middle load the tuned hand rule did best."
+  }
+ ],
+ "p2": [
+  {
+   "fig": "fig03_rules",
+   "say": "Six of the road rules as pictures, seen from above. Each colour is a different owner's rover."
+  },
+  {
+   "fig": "fig05_encounters",
+   "say": "Each row is one kind of meeting between rovers. An open ring means no rule was broken. The further left, the rarer a break must be."
+  },
+  {
+   "fig": "fig06_failures",
+   "say": "Where the rules failed. Most rule breaks came from a rover that stopped dead ahead. Rings of narrow roads and the landing zone sometimes jammed."
+  }
+ ],
+ "p3": [
+  {
+   "fig": "fig01_inside",
+   "say": "What goes inside each vehicle, and who it talks to. Its safety program checks every move and can only say no. Earth never hands out jobs."
+  },
+  {
+   "fig": "fig08_radio",
+   "say": "How much radio the rovers need. It fits a slow channel when the base gives each rover its turn and messages go one hop."
+  },
+  {
+   "fig": "fig12_owners",
+   "say": "Each owner's yearly result, alone and sharing. All are losses, since only costs and delays count. Every owner gains by sharing, and one did best with no payments."
+  }
+ ],
+ "p4": [
+  {
+   "fig": "fig04_map",
+   "say": "Where the spray cannot fly straight, around our two pads. Blue marks that ground. Near pad A there is almost none."
+  },
+  {
+   "fig": "fig13_berm",
+   "say": "How tall a wall around each pad would have to be. Dots: landers come down within 50 m of the centre. Triangles: every lander hits the centre. Dotted lines: NASA's walls."
+  },
+  {
+   "fig": "fig14_closures",
+   "say": "The rules for landing day, side by side. The map rule closes the most road. Cargo waits the same, and far fewer rovers stand in the spray."
+  }
+ ]
+}

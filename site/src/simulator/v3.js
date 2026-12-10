@@ -4,9 +4,13 @@
 // globals (makeScenario, PRESETS, MECHS, MECH_LABEL, mean, ci95, WORLD, readTrace, PY_API, PY_REF ...) for this module.
 // This module is v2's app.js on glass panels and segmented controls: results as stat chips and Observable Plot charts,
 // Compare as one answer card per job rule, and "Watch this year in 3D". v2 stays at /simulator/v2/ for one release.
+// F-82e (Mission Planner): no tabs and no side rail. The first screen is the base map in the shared dark stage, playing the
+// first year of the run, with the four ways of sharing the jobs as buttons, Play, a day slider and Run; the settings are
+// under "Go deeper" (the rarer ones at Details depth); three numbers show at Simple depth, the rest at Details depth.
 import './v3.css';
-import { segmented, statChip, sceneChips, h } from '../ui/index.js';
+import { segmented, statChip, h } from '../ui/index.js';
 import { createTimescale } from '../ui/timescale.js';
+import { PLACE } from '../scene/places.js';
 
 const $ = id => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL, ENGINE = BASE + 'simulator/engine/';
@@ -14,7 +18,9 @@ const fmtN = (x, d = 1) => (Number.isFinite(x) ? x.toLocaleString('en-GB', { max
 const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const css = k => getComputedStyle(document.querySelector('.sim')).getPropertyValue(k).trim();   // the palette lives on .sim
 const PHASE_TEXT = { P1: 'Phase 1, before 2029: about 5 t a year', P2: 'Phase 2, 2029–2032: about 30 t a year', P3: 'Phase 3, after 2032: about 74 t a year' };
-const MECH_TEXT = { inhouse: 'Separate fleets: each owner uses only its own carrier', pooled_greedy: 'Shared fleet: nearest free rover takes the oldest job', central_assign: 'Shared fleet: best rover-to-job matching every hour', marketplace: 'Marketplace: rovers bid for jobs' };
+const MECH_TEXT = { inhouse: 'Separate fleets: each owner uses only its own rovers', pooled_greedy: 'Nearest free rover: all rovers are shared, and the closest free one takes the oldest job', central_assign: 'Hourly matching: once an hour, the base pairs free rovers with waiting jobs', marketplace: 'Marketplace: each job is offered to every rover, and the best offer wins' };
+const WAY = { inhouse: 'separate fleets', pooled_greedy: 'the nearest free rover', central_assign: 'hourly matching', marketplace: 'the marketplace' };
+const OWNER = { NASA: 'NASA', CoA: 'Company A', CoB: 'Company B', CoC: 'Company C' };
 const SRC = n => `LunarHaul browser engine (sim.js), ${n} simulated year${n === 1 ? '' : 's'}`;
 // Observable Plot (with d3, about 85 kB gz) is fetched at once but after the controls and stat chips; charts draw when it lands
 let Plot = null;
@@ -50,8 +56,13 @@ const replay = { tr: null, t: 0, playing: false, last: 0 };
 
 const phaseSeg = segmented({ legend: 'Base phase (cargo landed a year)', options: [{ value: 'P1', label: 'Phase 1' }, { value: 'P2', label: 'Phase 2' }, { value: 'P3', label: 'Phase 3' }], value: ui.phase,
   onChange: v => { ui.phase = v; const ph = PHASES[v]; $('bulk').value = ph.bulk.reduce((s, b) => s + b[2], 0); $('ops').value = ph.nOps; $('ops_v').textContent = ph.nOps; notes(); } });
-const mechSeg = segmented({ legend: 'How rovers get their jobs', options: Object.keys(MECHS).map(k => ({ value: k, label: MECH_LABEL[k] })), value: ui.mech, onChange: v => { ui.mech = v; notes(); } });
-$('phase-host').append(phaseSeg.el); $('mech-host').append(mechSeg.el);
+$('phase-host').append(phaseSeg.el);
+for (const k of Object.keys(MECHS)) {   // the four ways to share the jobs, over the foot of the map
+  const b = h('button', { class: 'btn', type: 'button', 'data-mech': k, 'aria-pressed': String(k === ui.mech) }, MECH_LABEL[k]);
+  b.addEventListener('click', () => { if (ui.mech === k) return; ui.mech = k; syncRules(); notes(); status(`${MECH_TEXT[k]}. Press Run.`); });
+  $('m-rules').append(b);
+}
+function syncRules() { for (const b of $('m-rules').children) b.setAttribute('aria-pressed', String(b.dataset.mech === ui.mech)); }
 function notes() { $('phase-note').textContent = PHASE_TEXT[ui.phase]; $('mech-note').textContent = MECH_TEXT[ui.mech]; $('market').hidden = ui.mech !== 'marketplace'; }
 notes();
 
@@ -74,19 +85,9 @@ for (const [id, fmt] of [['night', v => (+v).toFixed(2)], ['rtt', v => (+v).toFi
 }
 renderFleet();
 
-// ---------- tabs ----------
-const TABS = [{ value: 'run', label: 'Run' }, { value: 'compare', label: 'Compare rules' }, { value: 'replay', label: 'Replay a year' }, { value: 'verify', label: 'Verification' }, { value: 'about', label: 'Method' }];
-function showTab(v) {
-  for (const t of TABS) $('tab-' + t.value).hidden = t.value !== v;
-  if (v === 'replay') drawMap();
-  try { localStorage.setItem('lunarsim.tab3', v); } catch (e) { /* storage blocked */ }
-}
-let tab0 = 'run'; try { tab0 = localStorage.getItem('lunarsim.tab3') || 'run'; } catch (e) { /* storage blocked */ }
-if (!TABS.some(t => t.value === tab0)) tab0 = 'run';
-const tabs = sceneChips({ label: 'Simulator view', scenes: TABS, value: tab0, onChange: showTab });
-const vbadge = h('span', { class: 'sim-badge', id: 'vbadge', 'data-state': 'pending' }, 'verification not run');
-$('sim-tabs').append(tabs.el, vbadge);
-showTab(tab0);
+// ---------- no tabs (F-82e): the checks sit at Details depth, with their badge ----------
+const vbadge = h('span', { class: 'sim-badge', id: 'vbadge', 'data-state': 'pending' }, 'checks not run');
+$('vbadge-host').append(vbadge);
 
 // ---------- scenario and result files ----------
 const UI_SLIDER_IDS = { night: 'night', rtt: 'rtt', nOps: 'ops', duty: 'duty', mtbf: 'mtbf', std: 'std' };
@@ -130,15 +131,15 @@ const status = m => { $('status').textContent = m; };
 // ---------- run ----------
 $('run').addEventListener('click', async () => {
   const sc = readScenario(), mechName = ui.mech, n = Math.max(1, Math.min(500, +$('seeds').value)), seeds = Array.from({ length: n }, (_, i) => i);
-  setBusy(true, 'running…'); const t0 = performance.now();
+  setBusy(true, 'Running…'); const t0 = performance.now();
   const [runs, trace] = await runSeeds(sc, mechName, seeds, mechName === 'marketplace' ? marketOpts() : {}, p => { $('prog').value = p; });
   lastRuns = runs;
-  setBusy(false, `${n} simulated year${n > 1 ? 's' : ''} with ${MECH_LABEL[mechName]} in ${((performance.now() - t0) / 1000).toFixed(1)} s (${workers.length} background worker${workers.length > 1 ? 's' : ''}).`);
+  setBusy(false, `${n} year${n > 1 ? 's' : ''} with ${WAY[mechName]}, done in ${((performance.now() - t0) / 1000).toFixed(1)} s. Press Play to watch the first.`);
   renderRun(runs, trace); setupReplay(trace);
 });
 $('runprec').addEventListener('click', async () => {
   const sc = readScenario(), mechName = ui.mech, opts = mechName === 'marketplace' ? marketOpts() : {}; let runs = [], trace0 = null, n = 0;
-  setBusy(true, 'running…'); const t0 = performance.now();
+  setBusy(true, 'Running…'); const t0 = performance.now();
   for (;;) {
     const seeds = Array.from({ length: 40 }, (_, i) => n + i), [r, tr] = await runSeeds(sc, mechName, seeds, opts, null); if (!trace0) trace0 = tr; runs = runs.concat(r); n += 40;
     const vals = runs.map(x => x.delay_prio1_mean_h), hw = ci99(vals), m = mean(vals), rel = hw / Math.abs(m);
@@ -150,16 +151,17 @@ $('runprec').addEventListener('click', async () => {
 function setBusy(b, msg) { for (const id of ['run', 'runprec', 'runpy', 'compare']) $(id).disabled = b; $('prog').hidden = !b; if (b) $('prog').value = 0; if (msg) status(msg); }
 
 // results as stat chips: the average over the simulated years, with its 95 % interval under it
-const KPIS = [['Urgent cargo: 90 % delivered within', 'delay_prio1_p90_h', 1, 1, 'h', 'cool'], ['Urgent cargo delivered within 24 h (share)', 'sl24_prio1', 3, 1, ''], ['Landed cargo no rover can move', 'immovable_share', 1, 100, '% of mass'],
-  ['Rover trips per year', 'jobs', 0, 1, ''], ['Rovers caught out by darkness (per year)', 'night_strandings', 2, 1, ''], ['Driver hours on Earth per year', 'operator_hours', 0, 1, 'h'],
-  ['Cost per kg moved (US $)', 'cost_per_kg_usd', 0, 1, ''], ['Cost per kg of landed cargo (US $)', 'cost_per_landed_kg_usd', 0, 1, ''], ['Team lifts per year (2–3 rovers, one item)', 'team_lifts', 1, 1, ''], ['Share of time the fleet is busy', 'utilisation', 3, 1, '']];
-function chip(label, vals, digits, unit, tone, src) {
+const KPIS = [['Time to deliver 9 of 10 urgent items', 'delay_prio1_p90_h', 1, 1, 'h', 'cool'], ['Urgent items delivered within a day', 'sl24_prio1', 0, 100, '%'], ['Rover trips a year', 'jobs', 0, 1, ''],
+  ['Landed cargo no rover can move', 'immovable_share', 1, 100, '% of mass', '', 1], ['Rovers caught out by darkness (per year)', 'night_strandings', 2, 1, '', '', 1], ['Driver hours on Earth per year', 'operator_hours', 0, 1, 'h', '', 1],
+  ['Cost per kg moved (US $)', 'cost_per_kg_usd', 0, 1, '', '', 1], ['Cost per kg of landed cargo (US $)', 'cost_per_landed_kg_usd', 0, 1, '', '', 1], ['Team lifts per year (2–3 rovers, one item)', 'team_lifts', 1, 1, '', '', 1], ['Share of time the fleet is busy', 'utilisation', 3, 1, '', '', 1]];
+function chip(label, vals, digits, unit, tone, src, deep) {
   const m = mean(vals), c = statChip({ label, value: +m.toFixed(digits), unit, flag: 'Modelled', digits, tone, source: `${src}; 95 % interval ±${fmtN(ci95(vals), digits)}` });
-  c.el.append(h('span', { class: 'sim-ci' }, `± ${fmtN(ci95(vals), digits)} · 95 % CI · n = ${vals.length}`));
+  c.el.append(h('span', { class: 'sim-ci details-only' }, `± ${fmtN(ci95(vals), digits)} · 95 % CI · n = ${vals.length}`));
+  if (deep) c.el.classList.add('details-only');
   return c.el;
 }
 function renderRun(runs, trace) {
-  $('kpis').replaceChildren(...KPIS.map(([lab, key, d, scale, unit, tone]) => chip(lab, runs.map(r => r[key] * scale), d, unit, tone, SRC(runs.length))));
+  $('kpis').replaceChildren(...KPIS.map(([lab, key, d, scale, unit, tone, deep]) => chip(lab, runs.map(r => r[key] * scale), d, unit, tone, SRC(runs.length), deep)));
   const labs = ['consumables', 'science', 'equipment', 'infrastructure', 'element', 'bulk', 'return'], cols = ['--s8', '--s3', '--s1', '--s6', '--s4', '--muted', '--s5'].map(css);
   const rows = labs.map((l, i) => { const v = runs.map(r => r.delay_by_class[l]).filter(Number.isFinite); return { cls: l[0].toUpperCase() + l.slice(1), m: mean(v), ci: ci95(v), col: cols[i] }; }).filter(r => Number.isFinite(r.m));
   if (Plot) plot($('chart_delay'), {
@@ -196,9 +198,9 @@ function timelineChart(tr) {
 // ---------- compare: one answer card per job rule ----------
 $('compare').addEventListener('click', async () => {
   const sc = readScenario(), n = Math.max(1, Math.min(500, +$('seeds').value)), seeds = Array.from({ length: n }, (_, i) => i), res = {}, t0 = performance.now();
-  setBusy(true, 'comparing…');
-  for (const mn of Object.keys(MECHS)) { $('cstatus').textContent = `running ${MECH_LABEL[mn]}…`; [res[mn]] = await runSeeds(sc, mn, seeds, mn === 'marketplace' ? marketOpts() : {}, null); }
-  compareRuns = res; setBusy(false, 'comparison done.'); $('cstatus').textContent = `done in ${((performance.now() - t0) / 1000).toFixed(1)} s (${n} simulated years × 4 rules).`; renderCompare(res, n);
+  setBusy(true, 'Comparing the four ways…');
+  for (const mn of Object.keys(MECHS)) { $('cstatus').textContent = `Running ${WAY[mn]}…`; [res[mn]] = await runSeeds(sc, mn, seeds, mn === 'marketplace' ? marketOpts() : {}, null); }
+  compareRuns = res; setBusy(false, 'The four ways are compared below the numbers.'); $('cstatus').textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s: ${n} years, four times.`; renderCompare(res, n);
 });
 function renderCompare(res, n) {
   const mn = Object.keys(res), avg = (m, key, s = 1) => mean(res[m].map(r => r[key] * s)), ci = (m, key, s = 1) => ci95(res[m].map(r => r[key] * s));
@@ -207,10 +209,10 @@ function renderCompare(res, n) {
   $('ccards').replaceChildren(...mn.map(m => {
     const p90 = avg(m, 'delay_prio1_p90_h'), r = rank.indexOf(m) + 1;
     return h('article', { class: 'ui-glass sim-answer', 'data-best': String(m === best), style: `--rule: ${css(MECH_COLOR[m].replace(/var\((--s\d)\)/, '$1'))}` },
-      h('p', { class: 'ui-label' }, `${r === 1 ? 'Fastest for urgent cargo' : `${['', '', 'Second', 'Third', 'Fourth'][r]} fastest`}`),
+      h('p', { class: 'ui-label' }, `${r === 1 ? 'Quickest for urgent cargo' : `${['', '', 'Second', 'Third', 'Fourth'][r]} quickest`}`),
       h('h3', { class: 'sim-answer-rule' }, MECH_LABEL[m]),
-      h('p', { class: 'sim-answer-q' }, 'Urgent cargo: 90 % delivered within'),
-      h('p', { class: 'sim-answer-a' }, h('span', { class: 'v' }, fmtN(p90, 1)), h('span', { class: 'u' }, ' h'), h('span', { class: 'sim-ci' }, ` ± ${fmtN(ci(m, 'delay_prio1_p90_h'), 1)}`)),
+      h('p', { class: 'sim-answer-q' }, 'Time to deliver 9 of 10 urgent items'),
+      h('p', { class: 'sim-answer-a' }, h('span', { class: 'v' }, fmtN(p90, 1)), h('span', { class: 'u' }, ' h'), h('span', { class: 'sim-ci details-only' }, ` ± ${fmtN(ci(m, 'delay_prio1_p90_h'), 1)}`)),
       h('dl', { class: 'sim-answer-dl' },
         h('dt', {}, 'Urgent within 24 h'), h('dd', {}, `${fmtN(100 * avg(m, 'sl24_prio1'), 0)} %`),
         h('dt', {}, 'Cargo no rover can move'), h('dd', {}, `${fmtN(avg(m, 'immovable_share', 100), 1)} % of mass`),
@@ -239,7 +241,7 @@ function setupReplay(tr, source) {
   if (!tr) return;
   Object.assign(replay, { tr, t: 0, playing: false }); $('play').textContent = 'Play'; $('tslider').max = Math.floor(tr.horizon); $('tslider').value = 0;
   const owners = [...new Set(tr.vehicles.map(v => v.owner))];
-  $('maplegend').innerHTML = owners.map((o, i) => `<span style="--c: var(--s${(i % 8) + 1})">${esc(o)}</span>`).join('') + '<span style="--c: var(--s2)">landing pad</span><span style="--c: var(--night)">night</span>';
+  $('maplegend').innerHTML = 'Rovers by owner: ' + owners.map((o, i) => `<span style="--c: var(--s${(i % 8) + 1})">${esc(OWNER[o] || o)}</span>`).join('') + '<span style="--c: var(--s2)">landing pad</span>';
   const m = tr.meta || {}, val = x => (x === null || x === undefined || x === '' ? '–' : esc(x));
   $('replayhead').innerHTML = `<span>engine <b>${val(m.engine)}</b></span><span>scenario <b>${val(m.scenario)}</b></span><span>job rule <b>${val(MECH_LABEL[m.mechanism] || m.mechanism)}</b></span><span>year (seed) <b>${val(m.seed)}</b></span><span class="muted">${source ? (source.startsWith('sample ') ? 'bundled ' : 'from file ') + esc(source) + (m.legacy ? ' (no format header; read as v1)' : '') : 'from the last run'}</span>`;
   $('exportTrace').disabled = false; $('openWorld').disabled = false; drawMap();
@@ -274,7 +276,7 @@ function ghLink() {
     purpose: `Opened from the browser simulator (/simulator/). Settings the form has no field for: Moon soil ${$('bulk').value} t a year; owner's other work ${(+$('duty').value).toFixed(2)}; reliability ${(+$('mtbf').value).toFixed(2)} x normal; standard interface share ${(+$('std').value).toFixed(2)}${ui.mech === 'marketplace' ? `; marketplace features: ${Object.entries(marketOpts()).filter(([, v]) => !v).map(([k]) => k).join(', ') || 'all on'}${Object.values(marketOpts()).some(v => !v) ? ' off' : ''}` : ''}. Browser fleet: ${fleetDesc}${fleetOpt === 'phase default' && !(same && pre === def) ? ' (the form has no field for it; the run uses the phase default)' : ''}.` });
   return `${GH_FORM}?${q}`;
 }
-for (const el of document.querySelectorAll('#tab-run, .sim-rail')) el.addEventListener('input', () => { $('ghRun').href = ghLink(); });
+for (const el of document.querySelectorAll('#settings, #m-rules')) el.addEventListener('input', () => { $('ghRun').href = ghLink(); });
 $('ghRun').addEventListener('pointerdown', () => { $('ghRun').href = ghLink(); });
 $('ghRun').addEventListener('focus', () => { $('ghRun').href = ghLink(); });
 $('ghRun').href = ghLink();
@@ -283,28 +285,32 @@ $('openWorld').addEventListener('click', () => {
   if (!replay.tr) return;
   try { localStorage.setItem('lunarsim.worldTrace', JSON.stringify(traceToJson(replay.tr))); }
   catch (e) { $('rstatus').textContent = 'This browser would not store the trace (storage full or blocked); use "Export this trace" and load the file in the 3D world instead.'; return; }
-  location.href = BASE + 'world/trace/?from=simulator';
+  location.href = BASE + 'explore/replay/?from=simulator';
 });
 $('exportTrace').addEventListener('click', () => {
   if (!replay.tr) return; const m = replay.tr.meta || {};
   const name = ['lunarsim-trace', m.scenario, m.mechanism, m.seed === null || m.seed === undefined ? null : 'seed' + m.seed].filter(x => x !== null && x !== undefined && x !== '').join('_').replace(/[^\w.-]+/g, '-') + '.json';
   download(name, JSON.stringify(traceToJson(replay.tr)), 'application/json'); $('rstatus').textContent = `Exported ${name}.`;
 });
-// F-50: the shared time scale, 5 min a second to start; keys work while the Replay tab is open
-const ts = createTimescale({ speeds: [60, 300, 900, 3600, 21600, 86400, 259200], value: 300, id: 'speed', active: () => !$('tab-replay').hidden, onPlayPause: () => { if (replay.tr) $('play').click(); } });
+// F-50: the shared time scale, one day of the Moon a second to start (F-82e: a landing comes every few weeks); keys work while the Replay tab is open
+let mapSeen = true; new IntersectionObserver(es => { mapSeen = es[0].isIntersecting; }).observe($('m-stage'));
+const ts = createTimescale({ speeds: [60, 300, 900, 3600, 21600, 86400, 259200], value: 86400, id: 'speed', active: () => mapSeen, onPlayPause: () => { if (replay.tr) $('play').click(); } });
 $('speed-host').replaceWith(ts.el);
 $('tslider').addEventListener('input', e => { replay.t = +e.target.value; drawMap(); });
-$('play').addEventListener('click', () => { replay.playing = !replay.playing; $('play').textContent = replay.playing ? 'Pause' : 'Play'; if (replay.playing) { replay.last = performance.now(); requestAnimationFrame(tick); } });
+$('play').addEventListener('click', () => { replay.playing = !replay.playing; $('play').textContent = replay.playing ? 'Pause' : 'Play'; if (replay.playing && replay.tr) status(`Year one, with ${WAY[replay.tr.meta?.mechanism] || 'the saved rules'}.`); if (replay.playing) { replay.last = performance.now(); requestAnimationFrame(tick); } });
 function tick(now) {
   if (!replay.playing || !replay.tr) return;
   replay.t += (now - replay.last) / 1000 * ts.h; replay.last = now;
   if (replay.t >= replay.tr.horizon) { replay.t = replay.tr.horizon; replay.playing = false; $('play').textContent = 'Play'; }
   $('tslider').value = Math.floor(replay.t); drawMap(); if (replay.playing) requestAnimationFrame(tick);
 }
+let PAD = { t: 30, b: 30, l: 30, r: 30 };   // room left free for the line at the top, the numbers and the buttons (drawMap)
+const mcss = k => getComputedStyle($('m-stage')).getPropertyValue(k).trim();   // the map takes the dark stage's colours
 function sitePos(name, W, H) {
   const s = WORLD.sites[name], xs = SITES.map(q => q.x), ys = SITES.map(q => q.y);
-  const minx = Math.min(...xs) - 0.5, maxx = Math.max(...xs) + 0.6, miny = Math.min(...ys) - 0.5, maxy = Math.max(...ys) + 0.5, scale = Math.min((W - 60) / (maxx - minx), (H - 60) / (maxy - miny));
-  return [30 + (s.x - minx) * scale, H - 30 - (s.y - miny) * scale];
+  const minx = Math.min(...xs) - 0.5, maxx = Math.max(...xs) + 0.6, miny = Math.min(...ys) - 0.5, maxy = Math.max(...ys) + 0.5, iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b, scale = Math.min(iw / (maxx - minx), ih / (maxy - miny));
+  const ox = PAD.l + (iw - scale * (maxx - minx)) / 2, oy = PAD.b + (ih - scale * (maxy - miny)) / 2;
+  return [ox + (s.x - minx) * scale, H - oy - (s.y - miny) * scale];
 }
 function vehiclePos(v, tr, t, W, H) {
   let loc = 'DEPOT', loaded = 0, pos = null;
@@ -327,14 +333,22 @@ function vehiclePos(v, tr, t, W, H) {
   return { pos: pos || sitePos(loc, W, H), loaded };
 }
 function drawMap() {
-  const cv = $('map'); if (!cv || $('tab-replay').hidden) return;
-  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, tr = replay.tr, t = replay.t, font = getComputedStyle(document.body).fontFamily, mono = css('--font-num') || 'monospace';
-  ctx.clearRect(0, 0, W, H); ctx.fillStyle = css('--bg-2'); ctx.fillRect(0, 0, W, H);
+  const css = mcss, cv = $('map'); if (!cv) return;
+  const box = cv.getBoundingClientRect(); if (!box.width) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = box.width, H = box.height, wide = W > 640;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  // the free margins come from the boxes that lie over the stage: the line at the top, the numbers (top right on a wide
+  // screen, along the foot on a phone) and, on a wide screen, the buttons over the foot
+  const say = $('status'), strip = $('m-tele'), sayB = say.offsetTop + say.offsetHeight + 10;
+  PAD = wide ? { t: sayB, b: 84, l: 24, r: strip.offsetWidth + 40 } : { t: sayB, b: H - strip.offsetTop + 10, l: 16, r: 70 };
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const tr = replay.tr, t = replay.t, font = getComputedStyle(document.body).fontFamily, mono = css('--font-num') || 'monospace';
+  ctx.clearRect(0, 0, W, H);   // the stage's own dark ground shows through
   const slopeCol = { flat: css('--tol-cyan'), moderate: css('--s4'), steep: css('--s8') };
   for (const [a, b, sl] of EDGES) {
     const [x0, y0] = sitePos(a, W, H), [x1, y1] = sitePos(b, W, H);
     ctx.strokeStyle = slopeCol[sl]; ctx.lineWidth = sl === 'steep' ? 8 : sl === 'moderate' ? 6 : 4; ctx.lineCap = 'round'; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.fillStyle = css('--ink-2'); ctx.font = `11px ${mono}`; ctx.fillText(WORLD.edges[a + '|' + b].dist.toFixed(1) + ' km', (x0 + x1) / 2 + 5, (y0 + y1) / 2 - 5);
+    if (document.documentElement.dataset.depth === 'details') ctx.fillStyle = css('--ink-2'), ctx.font = `11px ${mono}`, ctx.fillText(WORLD.edges[a + '|' + b].dist.toFixed(1) + ' km', (x0 + x1) / 2 + 5, (y0 + y1) / 2 - 5);
   }
   const night = tr && tr.nights.some(([a, b]) => t >= a && t < b); if (night) { ctx.fillStyle = css('--night'); ctx.fillRect(0, 0, W, H); }
   const waiting = {}; if (tr) for (const c of tr.cargo) if (c.tReady <= t && (c.tPicked === null || c.tPicked > t) && !c.stranded) waiting[c.origin] = (waiting[c.origin] || 0) + 1;
@@ -342,7 +356,7 @@ function drawMap() {
     const [x, y] = sitePos(s.name, W, H), w = waiting[s.name] || 0;
     if (w) { ctx.strokeStyle = css('--s2'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 16 + Math.min(34, 3 * w), 0, 2 * Math.PI); ctx.stroke(); ctx.fillStyle = css('--s2'); ctx.font = `600 12px ${font}`; ctx.fillText(w + ' waiting', x + 20 + Math.min(34, 3 * w), y - 12); }
     ctx.fillStyle = s.kind === 'pad' ? css('--s2') : s.kind === 'base' ? css('--s1') : css('--ink-2'); ctx.beginPath(); if (s.kind === 'pad') ctx.rect(x - 10, y - 10, 20, 20); else ctx.arc(x, y, 9, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = css('--ink'); ctx.font = `600 13px ${font}`; ctx.fillText(s.name.replace('_', ' '), x + 14, y + 5);
+    ctx.fillStyle = css('--ink'); ctx.font = `600 ${wide ? 13 : 11}px ${font}`; ctx.fillText(PLACE[s.name] || s.name.replace('_', ' '), x + 14, y + 5);
   }
   if (tr) for (const [tl, name, pad] of tr.landings) if (t >= tl && t < tl + 72) { const [x, y] = sitePos(pad, W, H); ctx.strokeStyle = css('--s2'); ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(x, y, 30, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = css('--s2'); ctx.font = `12px ${font}`; ctx.fillText(name + ' landed', x - 34, y + 48); }
   if (tr) {
@@ -353,11 +367,14 @@ function drawMap() {
       if (loaded > 0) { ctx.fillStyle = css('--ink'); ctx.font = `10.5px ${mono}`; ctx.fillText(Math.round(loaded) + ' kg', x + ox + r + 3, y + oy + 4); }
     }
   }
-  $('clock').textContent = `day ${Math.floor(t / 24)}, ${String(Math.floor(t % 24)).padStart(2, '0')}:00${night ? ' · night' : ''}`;
+  // the strip in the corner of the stage: this moment of the year in numbers
+  const rows = [['Day', `${Math.floor(t / 24)}${night ? ', night' : ''}`]];
   if (tr) { const delivered = tr.cargo.filter(c => c.tDelivered !== null && c.tDelivered <= t).length, waitingN = Object.values(waiting).reduce((a, b) => a + b, 0), jobsSoFar = tr.jobs.filter(j => j.t0 <= t).length;
-    $('replaystats').textContent = `${delivered} items delivered so far · ${waitingN} waiting · ${jobsSoFar} trips started · ${tr.landings.filter(l => l[0] <= t).length} of ${tr.landings.length} landings so far`; }
+    rows.push(['Delivered', delivered], ['Waiting', waitingN], ['Trips', jobsSoFar, 1], ['Landings', `${tr.landings.filter(l => l[0] <= t).length} of ${tr.landings.length}`, 1]); }
+  const htm = rows.map(([a, b, wideOnly]) => `<div${wideOnly ? ' class="m-wide"' : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join(''); if ($('m-tele').innerHTML !== htm) $('m-tele').innerHTML = htm;
+  $('tslider').setAttribute('aria-valuetext', `day ${Math.floor(t / 24)}${night ? ', night' : ''}`);
 }
-new MutationObserver(() => drawMap()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });   // the map's colours follow the theme
+new MutationObserver(() => drawMap()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-depth'] });   // the road lengths show at Details depth
 
 // ---------- verification ----------
 const pill = ok => `<span class="sim-pill" data-ok="${ok}">${ok ? 'PASS' : 'FAIL'}</span>`;
@@ -419,7 +436,7 @@ $('runpy').addEventListener('click', async () => {
     const [res, tr] = await Promise.all([PY_API.run(scenario, mechName, seeds, opts), PY_API.trace(scenario, mechName, seeds[0], opts).catch(() => null)]);
     const runs = res.runs.map(pyRowToPage).sort((a, b) => a.seed - b.seed); let trace = null; try { trace = tr ? readTrace(tr) : null; } catch (e) { trace = null; }
     lastRuns = runs; renderRun(runs, trace); if (trace) setupReplay(trace);
-    setBusy(false, `${n} simulated year${n > 1 ? 's' : ''} with ${MECH_LABEL[mechName]} on the Python engine in ${(res.ms / 1000).toFixed(1)} s${capped}.${trace ? ' The Replay tab shows year 0.' : ''}`);
+    setBusy(false, `${n} simulated year${n > 1 ? 's' : ''} with ${MECH_LABEL[mechName]} on the Python engine in ${(res.ms / 1000).toFixed(1)} s${capped}.${trace ? ' The map shows year 0.' : ''}`);
   } catch (err) { engineFailed(err); setBusy(false, `Python engine: ${err.message}`); }
 });
 renderEngine();
@@ -428,8 +445,9 @@ renderEngine();
 (async () => {
   const [runs, trace] = await runSeeds(readScenario(), 'marketplace', [0, 1, 2], marketOpts(), null);
   lastRuns = runs; renderRun(runs, trace); setupReplay(trace);
-  status('Showing a quick start: 3 simulated years of Phase 2 with the marketplace. Change anything on the left and press Run simulation.');
+  status('Three years with the marketplace. Press Play to watch the first.');
 })();
 let rz = 0;
-new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (lastRuns) renderRun(lastRuns, replay.tr); if (compareRuns) renderCompare(compareRuns, compareRuns.marketplace.length); }, 200); }).observe($('tab-run'));
+new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { drawMap(); if (lastRuns) renderRun(lastRuns, replay.tr); if (compareRuns) renderCompare(compareRuns, compareRuns.marketplace.length); }, 200); }).observe($('m-results'));
+new ResizeObserver(() => drawMap()).observe($('m-stage'));
 if (import.meta.env.DEV) window.__sim = { ui, replay, get lastRuns() { return lastRuns; } };

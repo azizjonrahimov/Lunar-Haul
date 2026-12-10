@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base Site Finder · LunarHaul</title>
+<meta name="description" content="Where should a Moon base go? Compare places on the whole Moon and near both poles by flat ground, sunlight, a view of Earth and ice nearby, on NASA terrain data.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/tool.js"></script>
+<script type="module" src="/src/finder/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap sf">
+  <nav class="sf-nav" aria-label="Steps of this page">
+    <ul class="pillnav" id="sf-steps">
+      <li><button type="button" data-go="start" aria-current="step">Start</button></li>
+      <li><button type="button" data-go="where"><span class="n">1</span>Where</button></li>
+      <li><button type="button" data-go="when"><span class="n">2</span>When</button></li>
+      <li><button type="button" data-go="sure"><span class="n">3</span>How sure</button></li>
+      <li><button type="button" data-go="sources">Sources</button></li>
+    </ul>
+  </nav>
+
+  <!-- Start -->
+  <section class="sf-step" id="sf-start" data-step="start" aria-labelledby="sf-title">
+    <div class="hero7 sf-hero">
+      <div>
+        <p class="eyebrow">Explore · Base Site Finder</p>
+        <h1 id="sf-title">Where should a <em>Moon base go?</em></h1>
+        <p class="lead">A base needs three things: sunlight for power, Earth in view for radio, and flat ground to stand on. Near the Moon's south pole, a few kilometres decide all three.</p>
+        <p class="actions" data-controls><button class="btn primary" type="button" data-go="where">Open the map</button> <button class="btn" type="button" data-go="sure">How sure are we?</button></p>
+        <ul class="counts" id="sf-counts" aria-label="This page in numbers"><li><span class="big">5</span><span class="label">places compared</span></li><li><span class="big">12</span><span class="label">months, hour by hour</span></li><li><span class="big">40,000</span><span class="label">ways of weighing the three needs</span></li></ul>
+      </div>
+      <figure class="sf-pic">
+        <svg viewBox="0 0 560 400" role="img" aria-labelledby="sf-pic-t">
+          <title id="sf-pic-t">A crater near the south pole. The low Sun lights the near rim, where a lander stands. The crater floor is always dark. Earth hangs low over the far rim.</title>
+          <defs>
+            <radialGradient id="sf-sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE9C2"/><stop offset="0.25" stop-color="#FFB25E"/><stop offset="1" stop-color="#FF8B3D" stop-opacity="0"/></radialGradient>
+            <linearGradient id="sf-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9E3D4"/><stop offset="1" stop-color="#8E897D"/></linearGradient>
+          </defs>
+          <rect width="560" height="400" rx="24" fill="#070b14"/>
+          <g fill="#fff" opacity="0.7"><circle cx="90" cy="48" r="1.2"/><circle cx="210" cy="30" r="1"/><circle cx="330" cy="70" r="1.3"/><circle cx="480" cy="40" r="1"/><circle cx="520" cy="120" r="1.2"/><circle cx="150" cy="110" r="0.9"/><circle cx="400" cy="24" r="0.9"/></g>
+          <circle cx="36" cy="214" r="70" fill="url(#sf-sun)"/>
+          <!-- the far rim, Earth low above it -->
+          <path d="M250 222 L330 196 L420 204 L560 186 L560 250 L250 250z" fill="#3b3d44"/>
+          <circle cx="446" cy="168" r="15" fill="#5B9BE0"/><path d="M446 153a15 15 0 0 1 0 30a9 15 0 0 0 0-30z" fill="#0b1830" opacity="0.75"/>
+          <!-- the crater floor: never lit -->
+          <path d="M214 250 L560 232 L560 344 L300 360z" fill="#020305"/>
+          <!-- the near rim: lit by the low Sun, flat on top -->
+          <path d="M0 262 L150 246 L232 248 L300 360 L330 400 L0 400z" fill="url(#sf-rim)"/>
+          <path d="M232 248 L300 360 L330 400 L380 400 L330 330z" fill="#4a4840"/>
+          <!-- the lander and its long shadow -->
+          <path d="M150 250 L292 262 L286 268 L150 256z" fill="#000" opacity="0.45"/>
+          <g transform="translate(122 196)"><rect x="6" y="0" width="22" height="34" rx="5" fill="#fff"/><rect x="6" y="0" width="22" height="7" rx="3.5" fill="#FF8B3D"/><path d="M8 32L0 52M26 32L34 52M17 34v16" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/><rect x="-6" y="12" width="10" height="16" fill="#3B62B5"/></g>
+          <g font-family="Source Sans 3 Variable, sans-serif" font-size="15" font-weight="600" fill="#fff">
+            <text x="20" y="150">Sunlight for power</text>
+            <text x="388" y="134">Earth in view</text>
+            <text x="50" y="318" fill="#17130D">Flat ground</text>
+            <text x="396" y="300" fill="#aab5c7">Always dark</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+    <ol class="steps sf-cards">
+      <li><h3>Where can a base go?</h3><p>The whole Moon and both poles, coloured by flat ground, sunlight, the view of Earth or ice nearby.</p><p><button class="btn" type="button" data-go="where">See the map</button></p></li>
+      <li><h3>When are the Sun and Earth up?</h3><p>Hour by hour, for each place, over twelve months.</p><p><button class="btn" type="button" data-go="when">See the hours</button></p></li>
+      <li><h3>How sure are we?</h3><p>We weighed the three needs in many ways. See which place stays on top.</p><p><button class="btn" type="button" data-go="sure">See how sure</button></p></li>
+    </ol>
+    <ul class="facts sf-facts" id="sf-facts" aria-label="Three things the data says"></ul>
+  </section>
+
+  <!-- 1 · Where -->
+  <section class="sf-step" id="sf-where" data-step="where" aria-labelledby="sf-where-h" hidden>
+    <div class="sf-head">
+      <p class="eyebrow">Step 1 · Where</p>
+      <h2 id="sf-where-h">Where can a base go?</h2>
+      <p><span id="sf-say" aria-live="polite">Green ground is flat enough to land on. Orange ground is too steep.</span> Pick a pin to see that place<span id="sf-say-spot" hidden>, or any other spot near the south pole for its hours</span>.</p>
+    </div>
+    <div class="sf-bar" data-controls>
+      <div class="sf-seg sf-views" id="sf-views" role="group" aria-label="Which part of the Moon">
+        <button class="btn" type="button" data-view="moon" aria-pressed="true">Whole Moon</button>
+        <button class="btn" type="button" data-view="south" aria-pressed="false">South pole</button>
+        <button class="btn" type="button" data-view="north" aria-pressed="false">North pole</button>
+      </div>
+      <label class="sf-find"><span class="visually-hidden">Find a place by name</span><input type="search" id="sf-search" list="sf-names" placeholder="Find a place" autocomplete="off"></label>
+      <datalist id="sf-names"></datalist>
+      <span class="small" id="sf-search-say" aria-live="polite"></span>
+    </div>
+    <p class="sf-moonnote" id="sf-moonnote" hidden>The pole views are finer: press South pole or North pole. This map is coarser: one square is about half a kilometre. Away from the poles, Sun and Earth are for a Moon without hills. That makes a step in the colours at 65 degrees north and south. We left the step in.</p>
+    <div class="tool-stage sf-stage" id="sf-stage">
+      <div class="sf-view" id="sf-view">
+        <canvas id="sf-map" width="760" height="760" role="img" aria-label="A map of the Moon's south pole, coloured by the layer picked on the left. The list on the right says the same in words."></canvas>
+        <canvas id="sf-gl" tabindex="-1" aria-label="The south pole in 3D. Drag to turn it. Arrow keys turn it too, plus and minus zoom." hidden></canvas>
+        <canvas id="sf-gl-north" tabindex="-1" aria-label="The north pole in 3D. Drag to turn it. Arrow keys turn it too, plus and minus zoom." hidden></canvas>
+        <canvas id="sf-gl-moon" tabindex="-1" aria-label="The whole Moon. Drag to turn it, click a spot to see its marks. Arrow keys turn it too, plus and minus zoom." hidden></canvas>
+        <div class="sf-pins" id="sf-pins"></div>
+        <div class="sf-zoom" id="sf-zoom" hidden><button class="btn" type="button" id="sf-in" aria-label="Zoom in">+</button><button class="btn" type="button" id="sf-out" aria-label="Zoom out">−</button></div>
+        <button class="btn sf-3d" type="button" id="sf-3d" hidden>Try 3D anyway</button>
+        <p class="sf-load" id="sf-load" role="status">Loading the map.</p>
+      </div>
+      <div class="fpanel sf-layerp" data-controls>
+        <h3 id="sf-layer-h">Colour the map by</h3>
+        <div class="sf-seg" id="sf-layers" role="group" aria-labelledby="sf-layer-h"></div>
+        <p class="sf-ramp" id="sf-ramp"><i></i><span></span><span></span></p>
+        <label class="sf-limit">Flat means under <select id="sf-limit"><option value="5">5°</option><option value="8">8°</option><option value="10">10°</option><option value="15">15°</option></select></label>
+      </div>
+      <div class="fpanel sf-weights" data-controls>
+        <h3>What matters most?</h3>
+        <label class="sf-slider"><span>Flat ground</span> <output id="sf-w0-o" for="sf-w0">4</output><input type="range" id="sf-w0" min="0" max="10" step="1" value="4"></label>
+        <label class="sf-slider"><span>Sunlight</span> <output id="sf-w1-o" for="sf-w1">3</output><input type="range" id="sf-w1" min="0" max="10" step="1" value="3"></label>
+        <label class="sf-slider"><span>Can see Earth</span> <output id="sf-w2-o" for="sf-w2">3</output><input type="range" id="sf-w2" min="0" max="10" step="1" value="3"></label>
+        <label class="sf-slider"><span>Ice nearby</span> <output id="sf-w3-o" for="sf-w3">0</output><input type="range" id="sf-w3" min="0" max="10" step="1" value="0"></label>
+        <p class="sf-icesay">Some crater floors never see the Sun, and ice may last there. "Ice nearby" means such ground is close, not that ice was found.</p>
+      </div>
+      <div class="fpanel sf-right">
+        <h3>The places, best first</h3>
+        <div class="sf-seg sf-which" id="sf-which" role="group" aria-label="What to rank"><button class="btn" type="button" data-which="places" aria-pressed="true">Places</button><button class="btn" type="button" data-which="regions" aria-pressed="false">NASA's regions</button></div>
+        <ol class="sf-rank" id="sf-rank"></ol>
+        <p class="sf-best" id="sf-best" aria-live="polite"></p>
+      </div>
+      <div class="fpanel sf-foot" id="sf-card" aria-live="polite"></div>
+    </div>
+    <p class="statusbar" id="sf-status"></p>
+    <details class="deeper">
+      <summary>Go deeper: what the score is <span class="hint">a short read</span></summary>
+      <div class="deeper-body">
+        <p>Each place gets marks from 0 to 100. Flat ground: how much of the ground within one kilometre is less steep than the limit you pick (8 degrees to start). Sunlight: how much of the time the Sun is in view, over many years. Earth: the same for Earth.</p>
+        <p>The score is the average of the three marks. The sliders say how much each mark counts. With the sliders at 4, 3 and 3, flat ground counts a little more than the other two.</p>
+        <p>Ice nearby: 100 when a crater floor the Sun never reaches lies within 10 km, falling to 0 at 100 km. It starts at 0, so it does not count until you move it.</p>
+        <p>The pole maps are coarse. One dot is 800 metres wide, and the slopes come from ground steps of 80 metres. On the whole Moon the slopes come from steps of about half a kilometre. A rock or a small crater does not show.</p>
+        <p>Places whose scores agree to a tenth of a point share one place in the list: a tie. The order inside a tie means nothing.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 2 · When -->
+  <section class="sf-step" id="sf-when" data-step="when" aria-labelledby="sf-when-h" hidden>
+    <div class="sf-head">
+      <p class="eyebrow">Step 2 · When</p>
+      <h2 id="sf-when-h">When are the Sun and Earth up?</h2>
+      <p>Each bar is one place over one month on the Moon, hour by hour. Orange means the Sun and Earth are both up: power and radio at the same time.</p>
+    </div>
+    <p class="sf-caution">On a ridge top, a mast a few metres tall sees far more Sun than the ground does. These hours are for 2.5 m up.</p>
+    <div class="fpanel sf-whenctl" data-controls>
+      <span class="sf-month" id="sf-month" aria-live="polite"></span>
+      <button class="btn" type="button" id="sf-prev">One month earlier</button>
+      <button class="btn" type="button" id="sf-next">One month later</button>
+      <span class="sf-seg" role="group" aria-label="What to compare">
+        <button class="btn" type="button" id="sf-all" aria-pressed="true">All places</button>
+        <button class="btn" type="button" id="sf-one" aria-pressed="false">One place, 12 months</button>
+      </span>
+      <label class="sf-pick" id="sf-pick-l" hidden>Place <select id="sf-pick"></select></label>
+    </div>
+    <ul class="hb-key"><li><i class="hb-both"></i>Sun and Earth up</li><li><i class="hb-sun"></i>Sun only</li><li><i class="hb-earth"></i>Earth only</li><li><i class="hb-none"></i>neither: dark and no radio</li></ul>
+    <div class="sf-tablewrap" tabindex="0" role="region" aria-label="Hours with the Sun and Earth up">
+      <table class="sf-when" id="sf-when-t"></table>
+    </div>
+    <p class="small sf-when-spot" id="sf-when-spot" hidden></p>
+    <p class="small" id="sf-when-note"></p>
+    <p class="small details-only" id="sf-when-ground"></p>
+    <details class="deeper">
+      <summary>Go deeper: how we know the hours <span class="hint">a short read</span></summary>
+      <div class="deeper-body">
+        <p>For every hour we work out where the Sun and Earth stand in the sky of each place. Then we compare that with the skyline there: the hills and crater rims all around, taken from NASA's terrain data.</p>
+        <p>The Sun or Earth counts as up when its middle is above the skyline, seen from 2.5 metres above the ground. The hours here never change the score in step 1. The score uses long-term averages only.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 3 · How sure -->
+  <section class="sf-step" id="sf-sure" data-step="sure" aria-labelledby="sf-sure-h" hidden>
+    <div class="sf-head">
+      <p class="eyebrow">Step 3 · How sure</p>
+      <h2 id="sf-sure-h">How sure are we?</h2>
+      <p>The best place depends on what you think matters most. So we tried many ways of weighing the three needs, and counted how often each place came first.</p>
+    </div>
+    <div class="sf-surechart" id="sf-sure-chart" data-controls></div>
+    <p class="means" id="sf-sure-means"></p>
+    <h3 class="sf-checks-h">Twelve checks on the south-pole map</h3>
+    <ul class="sf-checks" id="sf-checks"></ul>
+    <div class="didnt" id="sf-didnt"></div>
+    <template id="sf-e67-failed">
+      <h3>What the south-pole map got wrong</h3>
+      <ul>
+        <li data-check="1_sun_named 2_earth_named">Our places sit on ridge tops, where the hours of Sun and Earth depend on how high you stand. At our own base the Sun is up 65&nbsp;% of the hours at ground level and 91&nbsp;% two metres up. So our ground-level counts differ from NASA's maps by up to 15 points.</li>
+        <li data-check="7_inside_outside">NASA's landing regions score lower than the ground around them, with the eight regions we hold. The ninth is missing.</li>
+        <li data-check="9_table4">At Haworth, our flat ground is 3 points below the other tool's table. We trace it to which corner of a map square is counted.</li>
+        <li data-check="10_earth_map_published">NASA's Earth map does not match a study's printed numbers at 20 spots square by square at the coarser size. At our finer size it matches within 2 points.</li>
+      </ul>
+    </template>
+    <template id="sf-e68-failed">
+      <h3>Three things the whole-Moon map got wrong</h3>
+      <p>We set 11 checks for the whole-Moon map before we looked. Eight came out as hoped. These three did not:</p>
+      <ul>
+        <li data-check="boundary_65">At 65 degrees, where our Moon without hills meets NASA's maps with hills, our Sun and Earth are about 6 points too high. We hoped for 3 at most. You can see this step on the map.</li>
+        <li data-check="skyline_five">At Nobile Rim 1, NASA's map gives the Sun 69&nbsp;% of the time. Our own count, 2.5 m up, gives 80&nbsp;%. We hoped they would agree within 10 points.</li>
+        <li data-check="raster_vs_place">The map pictures and the list of places differ by a few millionths, from the way the numbers are stored. That is far too small to see, but over the line we drew.</li>
+      </ul>
+    </template>
+    <details class="deeper">
+      <summary>Go deeper: what "many ways" means <span class="hint">a short read</span></summary>
+      <div class="deeper-body" id="sf-sure-deep"></div>
+    </details>
+    <details class="deeper" id="sf-net-deep">
+      <summary>Go deeper: the skyline at any spot <span class="hint">a chart and a table</span></summary>
+      <div class="deeper-body" id="sf-net"></div>
+    </details>
+    <details class="deeper">
+      <summary>Go deeper: NASA's landing regions <span class="hint">a chart</span></summary>
+      <div class="deeper-body">
+        <p>We ranked NASA's regions the same many ways, each by the average of its whole box. This is how often each came first.</p>
+        <div class="sf-surechart" id="sf-sure-regions"></div>
+      </div>
+    </details>
+    <details class="deeper">
+      <summary>Go deeper: the whole Moon <span class="hint">two charts</span></summary>
+      <div class="deeper-body">
+        <p>With only the three needs, flat plains on the near side come first, not the poles. They are flat, see Earth all the time and get the Sun half the time, like most of the Moon. Many of them tie, so we count a tie as one row. These charts compare the named places only.</p>
+        <p>The three needs leave out why NASA goes to the south pole: ice in craters the Sun never reaches. Add "ice nearby" and the south pole comes first.</p>
+        <div class="sf-surechart" id="sf-sure-moon"></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Sources -->
+  <section class="sf-step" id="sf-sources" data-step="sources" aria-labelledby="sf-src-h" hidden>
+    <div class="sf-head">
+      <p class="eyebrow">Sources</p>
+      <h2 id="sf-src-h">Where the data comes from</h2>
+      <p>Everything on this page is worked out from public NASA data. Here are the files, and the limits you should know.</p>
+    </div>
+    <ul class="sf-src" id="sf-src"></ul>
+    <details class="deeper">
+      <summary>Go deeper: the paper behind each place <span class="hint">a list</span></summary>
+      <div class="deeper-body"><ul class="sf-src" id="sf-papers"></ul></div>
+    </details>
+    <h3>What this page cannot tell you</h3>
+    <ul class="sf-limits">
+      <li>The slopes come from ground steps of 80 metres. A boulder or a small crater does not show.</li>
+      <li>This is not NASA's choice of a site. NASA has not named the place for its Moon base in the papers we read.</li>
+      <li id="sf-unchecked"></li>
+    </ul>
+    <h3>Whose idea this is</h3>
+    <p class="sf-credit">The idea of this page follows the <a href="https://github.com/AhmetDuyar/Lunar-Landing-Site-Navigator-NEURON." rel="noopener">NEURON Lunar Navigator</a> by Ahmet Duyar, made for the NASA Space Apps Challenge 2026, and the paper that comes with it<span class="details-only"> ("Where and When to Land Near the Lunar South Pole: An Open, Validated Tool for Comparing Landing Sites and Dates")</span>. Ours is a separate build on the same NASA data, with our own code, words and pictures.</p>
+  </section>
+
+  <dialog class="sf-sheet" id="sf-sheet" aria-labelledby="sf-sheet-h"></dialog>
+</div></main>
+<!--@footer-->
+</body>
+</html>

@@ -1753,6 +1753,53 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"as it now stands.")
     fill("P3-DTN-MODEL-SENTENCE", dtn_model, "E54 parameters")
 
+    def e54_engine(kind):
+        """The lost-link return driven inside the engine (results/E54_lost_link_engine.json, B-123; B-142): a control
+        run made after the results, on E54's seeds and month, under two readings of the rule. The article of this
+        paper and the companion paper report the same file with the same checks. kind: 'results' the sentences of
+        Section 5.12, 'limit' the clause of Section 7."""
+        p = os.path.join(ROOT, "results", "E54_lost_link_engine.json")
+        if not os.path.exists(p):
+            raise Pending("results/E54_lost_link_engine.json (B-123) has not landed")
+        d = json.load(open(p, encoding="utf-8"))
+        check(bool(d["plain_arm_equals_e50_cache_all_seeds"]), "the engine lost-link control: its plain arm equals the stored runs on every seed (5.12)")
+        check(d["seeds"] == r.p6("E54", "seeds"), "the engine lost-link control ran on E54's seeds (5.12)")
+        check(abs(_fin(d["parameters"]["t_hold_s"]) - _fin(r.p6("E54", "parameters", "t_hold_s"))) < 1e-9 and d["parameters"]["return_speed_factor"] == 0.5,
+              "the engine lost-link control uses the replay's hold time and retraces at half speed (5.12)")
+        un, rr = d["arms"]["unplanned"], d["arms"]["replay_retry"]
+        check(un["window"]["returns"]["mean"] == 0 and max(un["returns_per_seed_window"]) == 0,
+              "the engine lost-link control: under the rule as stated no vehicle turned back in the month in any seed (5.12)")
+        du, dr = un["window"]["delay_mean_h"]["diff"], rr["window"]["delay_mean_h"]
+        check(du["ci"][0] <= 0 <= du["ci"][1], "the engine lost-link control: under the rule as stated the change in delay includes zero (5.12)")
+        check(dr["diff"]["ci"][0] > 0, "the engine lost-link control: a return after every gap longer than the hold raises the delay per delivery (5.12)")
+        ret = _fin(r.p6("E54", "lost_link_returns_per_seed"))
+        check(abs(_fin(d["e54_replay"]["returns_per_seed"]) - ret) < 1e-9 and rr["window"]["returns"]["mean"] < ret,
+              "the engine lost-link control drives fewer returns than the replay counted (5.12)")
+        top = rr["where"]["top"][0]
+        check(top["job"].startswith("CONSTR>ISRU") and top["share"] > 0.8,
+              "the engine lost-link control: most of the cut jobs are trips from the construction site to the oxygen plant (5.12)")
+        check("only from a road wait at a site out of the mast's view" in d["note"] and "upper bound" in d["note"],
+              "the engine lost-link control's own note says why unplanned losses are rare in the engine and that the second reading is an upper bound (5.12, 7)")
+        if kind == "limit":
+            return (f"a control run made after the results drives it and finds no return in any seed under the rule as stated and "
+                    f"{unit(dr['diff']['mean'], 'h', 2, sign=True)} of delay per delivery when every gap the replay counts turns the vehicle back "
+                    f"(Section 5.12), but the engine places only road waits on a route, so that an unplanned loss of link can hardly arise in it")
+        return (f"A control run made after the results therefore drove the return inside the engine, on the same {cnt(len(d['seeds']))} seeds and the "
+                f"same month, under two readings of the rule (<code>results/E54_lost_link_engine.json</code>). Under the rule as Section 3.8 states "
+                f"it, in which only a loss of link that the vehicle had not filed in its plan sends it back, no vehicle turned back in the month in "
+                f"any seed, and the mean delay per delivery differed from the run without the rule by {unit(du['mean'], 'h', 2, sign=True)} "
+                f"{ci(du['ci'][0], du['ci'][1], 2)}, an interval that includes zero. Under the reading that follows the replay, in which every stretch "
+                f"out of the mast's view longer than {unit(_fin(d['parameters']['t_hold_s']) / 60.0, 'min', 0)} sends the vehicle back, with one "
+                f"authorised retry, the engine drove {num(rr['window']['returns']['mean'], 1)} {ci(*rr['window']['returns']['ci'], 1)} returns a seed "
+                f"(the replay counts {num(ret, 1)}), the delay per delivery rose from {unit(dr['plain_mean'], 'h', 1)} to {unit(dr['mean'], 'h', 1)} "
+                f"({unit(dr['diff']['mean'], 'h', 2, sign=True)} {ci(dr['diff']['ci'][0], dr['diff']['ci'][1], 2)}) and "
+                f"{num(rr['window']['return_h']['mean'], 1)} {ci(*rr['window']['return_h']['ci'], 1)} vehicle-hours a seed went to returns; "
+                f"{pc(top['share'], 0)} of the cut jobs are trips from the construction site to the oxygen plant. Two limits belong with these "
+                f"numbers. The zero of the first reading is partly a property of the engine, which places only the waits of the road layer on a "
+                f"route, not breakdowns, charging or the night, so that an unplanned loss of link is rare by construction. And the engine counts "
+                f"only a direct view of the mast, while the replay also counts relays through other vehicles, so the cost under the second reading "
+                f"is an upper bound on the cost of the replay's rule. ")
+
     def e54_design():
         p = r.p6("E54", "parameters")
         losses = sorted({_fin(x["loss"]) for x in r.p6("E54", "rows")})
@@ -1784,7 +1831,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"for each vehicle of a job; {num(aj['team_jobs_per_seed'], 2)} jobs a seed are team jobs of two vehicles) and "
                 f"{num(r.p6('E54', 'reservations_per_seed'), 0)} single-lane reservations a seed. A message is lost when its lifetime ends undelivered inside "
                 f"the window, and censored, not lost, when it is undelivered at the window's end and its lifetime runs past that end. Two things are approximations: the return of a silent vehicle is "
-                f"applied to the contact plan and is not driven in the engine, and a returning vehicle is given a direct link to the base, which is optimistic "
+                f"applied to the contact plan and is not driven in the engine (a control run made after the results drives it; Section 5.12), and a returning vehicle is given a direct link to the base, which is optimistic "
                 f"when its last link went through another vehicle. E54 also counts the reservations whose holder has no path to the base "
                 f"{unit(p['grace_s'], 's', 0)} after the reservation's timeout: the base cannot confirm that the segment is clear, although in the replay every "
                 f"vehicle left on schedule. Under the rule as it now stands these are the segments marked unconfirmed. The run itself used the rule as first "
@@ -1865,6 +1912,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"count with the ladder in force was not recomputed, and the cost of crossing an unconfirmed segment at caution speed is not priced. The "
                 f"ladder sent a silent vehicle back along its path {num(ret, 1)} times a seed, about {num(ret / days, 1)} a day for the "
                 f"{words(len(r.fleet()))} vehicles; the replay does not drive those returns, each at half speed, and no delay figure contains them (Table 15). "
+                f"{e54_engine('results')}"
                 f"The values of this paragraph were corrected after a code review on 13 November 2026 (a bundle could be counted as delivered after its "
                 f"lifetime; the age of information had a floor of half a step; the return rule in the code was not the one stated in Section 3.8): "
                 f"before, the age of information with the rule was {dur(ol['aoi_mean_s'])} ({dur(ol['aoi_worst_vehicle_s'])} for the worst vehicle), the "
@@ -1872,6 +1920,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
                 f"with the rule, and the ladder made {num(sp['lost_link_returns_per_seed'], 1)} returns a seed. The award losses did not change, and under "
                 f"the earlier return rule, kept as a variant, the age of information is {dur(pre['aoi_mean_s'])}.")
     fill("P3-E54-RESULTS-SENTENCE", e54_results, "E54")
+    fill("P3-E54-ENGINE-LIMIT", lambda: e54_engine("limit"), "E54 lost-link return in the engine (B-123)")
 
     def e54_v02(kind="sentence"):
         """5.12 (task B-111, results/E54_dtn.json block `lrip_v02`): the E54 replay repeated at the packet sizes of protocol version 0.2 and
@@ -2603,6 +2652,7 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
             ["Range and direction of the Moon or Earth from one image of its limb, against the kernels of the Artemis&nbsp;II flyby; the Earth-link azimuth and elevation "
              "against the SPICE toolkit", T + " on real data",
              b97_basis() + "; a crewed flyby's navigation camera, not rover data, and not a test of a rover's terrain fix or of the terrain mask", "Section 5.13"],
+            values_mb(V, check),     # the re-run on NASA's numbers (Section 5.15), tested
             # assumed
             ["The factor from the laptop to the flight processor", A, "Reported with its range; a flight implementation could differ by more", "Sections 5.1, 7"],
             ["The radio: 2.4&nbsp;GHz, transmit powers, antenna heights and gains, noise figure, margin, 5&nbsp;km range, hop latency, message loss", A,
@@ -2632,7 +2682,10 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
              "Serialised sizes times assumed report rates on the traffic model of E53; the conformance vectors test the codec, not a radio", "Sections 3.8, 5.11"],
             ["Hops and reach to the base with 1.0&nbsp;m antennas for the small classes; the report rate tied to motion", N, "Not run; the traffic model gives every rover a 2.5&nbsp;m antenna", "Sections 5.2, 7"],
             ["Position error at eight times the fleet", T if x8 else N, "E50 at eight times the fleet: " + ("in the file" if x8 else "five seeds, not in this version"), "Section 5.8"],
-            ["The lost-link return and the caution-speed crossing of an unconfirmed segment driven inside the engine; ranging and terrain fixes on the lunar surface; a "
+            ["The lost-link return driven inside the engine", T,
+             "A control run made after the results, on E54's seeds: no return under the rule as stated; the cost when every gap of the replay turns the vehicle "
+             "back is an upper bound", "Sections 5.12, 7"],
+            ["The caution-speed crossing of an unconfirmed segment driven inside the engine; ranging and terrain fixes on the lunar surface; a "
              "hopper's navigation in flight", N, "Named as limitations", "Section 7"],
             ["More than three owners; misreports other than bid scaling; a vehicle with a valid key that lies about its position", N,
              "The last is tested in the companion paper [61]", "Section 7"],
@@ -2905,6 +2958,402 @@ def values_p6(r: R, V, fill, check, fill_await, landed):
 # ---------------------------------------------------------------------------------------------------------
 # values
 # ---------------------------------------------------------------------------------------------------------
+def values_e66(V, check):
+    """Section 5.12 (B-132): signed custody messages in the protocol, replayed on E54's month (E66; a description registered
+    in paper/atc/PREREG7.md section 23 before any run, with a forecast and no hypothesis). results/E66_custody.json.
+    One paragraph, at E54's headline loss of 0.25; every direction in it has a check here."""
+    p = os.path.join(ROOT, "results", "E66_custody.json")
+    if not os.path.exists(p):
+        raise SystemExit("results/E66_custody.json is missing: the paragraph on E66 quotes it")
+    d = json.load(open(p, encoding="utf-8"))
+    L = 0.25
+
+    def cell(tr):
+        return next(c for c in d["cells"] if c["transport"] == tr and abs(c["loss"] - L) < 1e-9)
+
+    def sec(x, nd=1, sign=False):
+        return f"{num(x, nd, sign)}{NB}s"
+
+    def iv(b, nd=1):
+        return f"[{num(b['ci'][0], nd)}, {num(b['ci'][1], nd)}]"
+
+    def pct(x, nd=1):
+        return f"{num(100 * x, nd)}{PCT}"
+
+    f, m, pins, losses = d["forecast_item7"], d["messages"], d["pins"], d["losses"]
+    dc, fa, fc = f["d_by_cell"], f["a_nothing_sooner_at_the_site"], f["c_nothing_sooner_on_earth"]
+    check(d["status"].startswith("a description") and len(d["seeds"]) == 30 and losses == [0.1, 0.25, 0.4],
+          "E66 is a description on 30 seeds at E54's three losses")
+    check(pins["pin1_seeds_equal_to_e54_stored_cells"] == pins["pin2_seeds_passed"] == len(d["seeds"]),
+          "E66's two pins pass on every seed: its recorded month is E54's, and every delivered item has one pick-up before it")
+    check((m["CUSTODY_RECEIPT_bytes"], m["PROOF_OF_DELIVERY_bytes"]) == (103, 167), "E66: a receipt is 103 B and a proof of delivery 167 B")
+    check(all(dc[f"sf_ll@{l}"]["d_holds"] for l in losses),
+          "E66: with store-and-forward and the lost-link rule the forecast holds at every loss (the proof of delivery as fast as the task-state report, the ledger as fast as a bundle of its own)")
+    check(not any(v["proof_of_delivery_sooner_than_task_state"] for v in dc.values()),
+          "E66: in no cell does a proof of delivery reach the base sooner than the task-state report")
+    check(all(fa[f"sf@{l}"]["difference_life_1h_s"]["ci"][0] > 0 and not dc[f"sf@{l}"]["a_holds"] for l in losses),
+          "E66: without the lost-link rule the proof of delivery is later than the task-state report at every loss")
+    share = f["b_share_of_handoffs_between_different_owners"]
+    check(f["b_holds"] is False and 0.6 < share["ci"][0] and share["ci"][1] < 0.7, "E66: about two of three hand-offs are between different owners")
+    check(all(not dc[f"drop_retry@{l}"]["c_holds"] and dc[f"drop_retry@{l}"]["a_holds"] for l in losses),
+          "E66: under drop-and-retry the bundle of its own is more than an hour ahead of the ledger where both arrive")
+    ll, sf, dr = cell("sf_ll"), cell("sf"), cell("drop_retry")
+    c, ld = d["counts"], d["load"]
+    dll = ll["proof_of_delivery_against_e54_task_state"]["delay_mean_s_difference"]
+    dsf = sf["proof_of_delivery_against_e54_task_state"]["delay_mean_s_difference_life_1h"]
+    led = fc[f"sf_ll@{L}"]["ledger_minus_own_median_s_outside_blackout"]["mean"]
+    check(abs(led) < 60.0, "E66: with the lost-link rule the ledger and a bundle of its own reach Earth within one step of each other at the median")
+    check(abs(ld["item_over_e54_task"]["mean"] - ld["bytes_item_messages"]["mean"] / ld["e54_task_message_bytes"]["mean"]) < 0.01,
+          "E66: the ratio to E54's task messages is the ratio of the two byte counts")
+    V["P3-E66-SENTENCES"] = (
+        f"One more replay on the same month asks what a signed receipt at each hand-off of cargo would add (E66; a description "
+        f"registered before its runs, with no hypothesis [127]; <code>results/E66_custody.json</code>). A custody receipt of "
+        f"{m['CUSTODY_RECEIPT_bytes']}{NB}B when a vehicle takes an item and a proof of delivery of {m['PROOF_OF_DELIVERY_bytes']}{NB}B "
+        f"when it hands it over come to {num(c['messages']['mean'], 1)} messages a seed and "
+        f"{num(ld['bytes_item_messages']['mean'] / 1000.0, 1)}{NB}kB a month for the whole fleet, {num(ld['item_over_e54_task']['mean'], 1)} "
+        f"times the bytes of the award, grant and task-state messages. At a per-hop loss of {num(L, 2)}, with store-and-forward and the "
+        f"lost-link rule, the proof of delivery reaches the base in {sec(ll['site']['pod']['delay_mean_s']['mean'])} and the task-state "
+        f"report that the protocol already sends in {sec(ll['e54_same_cell']['task_state']['delay_mean_s']['mean'])} (difference "
+        f"{sec(dll['mean'], 1, sign=True)} {iv(dll)}), and the daily ledger reaches Earth with the delivery at the same moment as a bundle "
+        f"of its own would (median difference {sec(led)}): on transport a receipt settles nothing sooner, and what it adds is content, the "
+        f"receiver's signature and the item's identity, which the replay does not value. The one number left open beforehand goes the "
+        f"other way: the item's owner and the owner of the vehicle that carries it differ in {pct(share['mean'])} of hand-offs, so a "
+        f"receipt would mark a change of responsibility in two of three. And under store-and-forward the proof of delivery takes the same "
+        f"time as the task-state report only with the lost-link rule: without it the proof is {sec(dsf['mean'], 0)} {iv(dsf, 0)} later at the same lifetime, in "
+        f"no cell sooner (a proof is sent for each item at its hand-over, the report once for each vehicle at the end of its job).")
+
+
+def values_e70(V, check):
+    """Section 5.15, On NASA's numbers (B-143): the load at which dispatch starts to matter (E70; a description registered in
+    paper/atc/PREREG7.md section 25 before any run, with a forecast and no hypothesis). results/E70_load_ladder.json.
+    One paragraph; every direction in it has a check here."""
+    p = os.path.join(ROOT, "results", "E70_load_ladder.json")
+    if not os.path.exists(p):
+        raise SystemExit("results/E70_load_ladder.json is missing: the paragraph on E70 quotes it")
+    d = json.load(open(p, encoding="utf-8"))
+
+    def hh(x, sign=True, nd=1):
+        return f"{num(x, nd, sign)}{NB}h"
+
+    def pu(x):
+        return f"{num(100 * x, 1)}{PCT}"
+
+    rd, f, P = d["reading"], d["forecast_item8"], d["pairs_marketplace_minus"]
+    check(d["status"].startswith("a description") and d["pins"]["all_equal"] and d["compute"]["runs"] == 1890,
+          "E70 is a description; its pins hold and all 1,890 runs are stored")
+    check(d["rungs"] == [1, 2, 4, 8, 16, 32, 64, 128, 256] and {c["n"] for c in d["cells"]} == {30},
+          "E70 ran nine loads, one to 256 times NASA's landings, each cell on 30 seeds")
+    read = [int(m) for m in rd["rungs_read"]]
+    D = {int(m): v for m, v in rd["difference_h_by_rung"].items()}
+    check(read == [1, 2, 4, 8, 16, 32, 64, 128] and rd["first_rung_marked"] == {"marketplace": 256, "random": 256}
+          and rd["ladder_end"]["reason"] == "saturation",
+          "E70: both rules of the reading fall behind first at 256 times, so loads up to 128 times are read")
+    check(D[1]["lo"] > 0 and all(D[m]["lo"] <= 0 <= D[m]["hi"] for m in (2, 4, 8, 16, 32, 64)) and D[128]["hi"] < 0,
+          "E70: random allocation is ahead at NASA's load, no difference is shown from 2 to 64 times, the marketplace is ahead at 128 times")
+    check(rd["crossover_m"] == 128 and rd["located_between"] == [64, 128] and rd["crossover_is_the_highest_rung_read"] is True,
+          "E70: the crossover is at 128 times, the highest load read")
+    u = rd["utilisation_at_the_crossover"]
+    check(0.30 < u["marketplace"]["mean"] < u["random"]["mean"] < 0.50,
+          "E70: at the crossover the vehicles are busy between 30 and 50 % of the year, less under the marketplace")
+    check([f[k]["held"] for k in "abcde"] == [True, True, True, False, True], "E70: four of the five forecast clauses held; clause d did not")
+    nn, st = f["d"]["found_h_no_check_minus_full"], f["d"]["found_strandings_no_check_minus_full"]
+    check(sorted(int(m) for m, x in nn.items() if abs(x) >= 0.5) == [64, 128] and all(nn[m] > 0 and st[m] > 0 for m in ("64", "128"))
+          and all(P["marketplace_no_night"][m]["urgent_delay_cens_h"]["hi"] < 0 for m in ("64", "128")),
+          "E70: without its night check the marketplace is more than half an hour slower at 64 and 128 times, with more strandings")
+    V["P3-E70-SENTENCES"] = (
+        f"A last description on these scenarios asks how busy the base must be before the bid rule pays (E70; registered "
+        f"before its runs, with a forecast and no hypothesis [127]; <code>results/E70_load_ladder.json</code>). The third phase "
+        f"was run with its landings a year multiplied by 1, 2, 4 and so on up to 256, the cargo of each landing unchanged, on the "
+        f"same 30 seeds. No load above one times is NASA's plan, and a load is read only where neither the marketplace nor random "
+        f"allocation falls behind, that is, where neither's waiting cargo grows by 1{PCT} or more of a day's landed cargo each day. "
+        f"The marketplace's urgent wait minus that of random allocation was {hh(D[1]['diff'])} at NASA's load "
+        f"(95{NB}% interval {num(D[1]['lo'], 1, True)} to {hh(D[1]['hi'])}), every interval included zero from 2 to 64 times, "
+        f"and at 128 times it was {hh(D[128]['diff'])} ({num(D[128]['lo'], 1, True)} to {hh(D[128]['hi'])}), with the vehicles "
+        f"busy {pu(u['marketplace']['mean'])} of the year under the marketplace and {pu(u['random']['mean'])} under random "
+        f"allocation. At 256 times both rules fall behind, so the crossover rests on one load, between 64 and 128 times NASA's, "
+        f"and whether the advantage keeps growing cannot be read. Four of the five clauses forecast before the runs held. The "
+        f"fifth did not: without its own night check the marketplace was not within half an hour of the full marketplace at the "
+        f"two highest loads read but {hh(nn['64'], False, 2)} and {hh(nn['128'], False, 2)} slower, with "
+        f"{num(st['64'], 1)} and {num(st['128'], 1)} more strandings a year. Earlier in this section a queue almost never formed on NASA's numbers; this locates the load at which one forms often enough for the marketplace's choices to count.")
+
+
+def values_e65(V, check):
+    """Section 5.15, On NASA's numbers (B-141): the safe-return rule on the Moon Base scenarios (E65, hypothesis H22; registered in
+    paper/atc/PREREG7.md sections 21 and 22 before any run). results/E65_safe_return.json, with
+    results/E63b_marketplace_ablations.json for what the marketplace's own night check costs and
+    data/scenarios/MB-*.json for the repair time. H22 is the only test; everything else printed is a description and
+    the text says so. Every verdict and every direction in the paragraph has a check here."""
+    def jl(*rel):
+        p = os.path.join(ROOT, *rel)
+        if not os.path.exists(p):
+            raise SystemExit("/".join(rel) + " is missing: the paragraph on E65 quotes it")
+        return json.load(open(p, encoding="utf-8"))
+
+    def pct(x, nd=1, sign=True):
+        return f"{num(100 * x, nd, sign)}{PCT}"
+
+    e65, e63b = jl("results", "E65_safe_return.json"), jl("results", "E63b_marketplace_ablations.json")
+    packs = ("MB-1", "MB-2", "MB-3")
+    check(e65.get("complete") is True and not e65["missing_cells"], "the E65 results file is complete")
+    pins = e65["pins"]
+    check(pins["pin1"]["pass"] and pins["pin2"]["pass"] and pins["pin1"]["differences"] == 0 and pins["pin2"]["differences"] == 0,
+          "E65's two pins pass: without the rule its runner gives E63's stored marketplace runs")
+    check(e65["definitions"]["percentile"] == 0.999, "the safe estimate of E65 takes every draw at its 99.9th percentile")
+    h, cells, pairs, more = e65["H22"], e65["cells"], e65["pairs"], e65["seeds_31_to_1030"]
+    reg = pairs["the registered pair"]
+    check(h["overall"] == "not supported", "H22 reads 'not supported' overall")
+    r1 = h["per_pack"]["MB-1"]
+    check(r1["verdict"] == "not testable" and r1["the_rule_refused_a_job"] is False
+          and reg["MB-1"]["seeds_in_which_the_two_runs_differ"] == 0,
+          "H22 is not testable in the first phase because the rule refused no job there")
+    seeds = {reg[pk]["n"] for pk in packs}
+    check(seeds == {int(V["P3-MB-SEEDS"])}, "E65's registered pair has the seeds of E63")
+    for i in (2, 3):
+        r, q = h["per_pack"][f"MB-{i}"], reg[f"MB-{i}"]
+        check(r["testable"] and r["verdict"] == "not supported", f"H22 is testable and not supported in phase {i}")
+        check(len(r["seeds_where_the_baseline_strands"]) == 1 and r["clause_no_stranding_where_the_baseline_has_one"] is False
+              and sum(q["rule_strandings_in_those_seeds"].values()) == 1 and not q["rule_strandings_in_other_seeds"],
+              f"in phase {i} the marketplace strands in one seed and the rule leaves that stranding")
+        c = q["urgent_delay_cens_h"]
+        check(abs(c["ratio"] - r["cost_relative"]) < 1e-12, f"the cost of phase {i} is the pair's relative difference")
+        V[f"P3-E65-COST{i}"] = (f"{pct(c['ratio'])} (95{NB}% interval {num(100 * c['ratio_lo'], 1, sign=True)} to "
+                                 f"{pct(c['ratio_hi'])})")
+    check(h["per_pack"]["MB-2"]["clause_cost_below_5_percent"] is False and reg["MB-2"]["urgent_delay_cens_h"]["ratio_hi"] > 0.05,
+          "in the second phase the interval of the cost reaches past the 5 % that H22 allowed")
+    check(h["per_pack"]["MB-3"]["clause_cost_below_5_percent"] is True, "in the third phase the cost stays under 5 %")
+    alt = reg["MB-3"]["same_landing_outcomes_only"]
+    check(not reg["MB-2"]["seeds_where_the_landing_outcomes_differ"] and len(reg["MB-3"]["seeds_where_the_landing_outcomes_differ"]) > 0
+          and alt["seeds"] == max(seeds) - len(reg["MB-3"]["seeds_where_the_landing_outcomes_differ"]),
+          "only the third phase has seeds in which the two runs had other landing outcomes")
+    V["P3-E65-COST3-B"] = pct(alt["urgent_delay_cens_h"]["ratio"])
+    V["P3-E65-SAME-SEEDS"] = num(alt["seeds"])
+    # the strandings that remain under the rule: every one in a job with a repair
+    left30 = sum(cells[f"{pk};sr"]["strandings"] for pk in packs)
+    left1000 = sum(more[f"{pk};sr"]["strandings"] for pk in packs)
+    check(left30 > 0 and left1000 > 0 and all(c["strandings"] == c["strandings_with_a_repair"]
+                                                 for pk in packs for c in (cells[f"{pk};sr"], more[f"{pk};sr"])),
+          "every stranding left under the rule is in a job that had a repair")
+    n_more = {more[f"{pk};{arm}"]["seeds"] for pk in packs for arm in ("base", "sr")}
+    check(len(n_more) == 1, "the further seeds are the same number in every phase and arm")
+    V["P3-E65-LEFT30"], V["P3-E65-LEFT1000"], V["P3-E65-MORE-SEEDS"] = words(left30), num(left1000), num(max(n_more))
+    base1000 = sum(more[f"{pk};base"]["strandings"] for pk in packs)
+    norep = base1000 - sum(more[f"{pk};base"]["strandings_with_a_repair"] for pk in packs)
+    check(norep > 0 and left1000 < base1000, "over the further seeds the marketplace has strandings without a repair, and the rule leaves fewer strandings")
+    V["P3-E65-BASE1000"], V["P3-E65-BASE1000-NOREP"] = num(base1000), num(norep)
+    mttr = set()
+    for pk in packs:
+        def walk(o):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k == "mttr_h":
+                        mttr.add(float(v["value"] if isinstance(v, dict) else v))
+                    else:
+                        walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(jl("data", "scenarios", f"{pk}.json"))
+    check(len(mttr) == 1, "every vehicle class of the three scenarios has the same repair time")
+    V["P3-E65-REPAIR-H"] = f"{num(max(mttr))}{NB}h"
+    # description: the marketplace's own night check (E63b's rule, run again in E65 with its strandings counted)
+    off = {c["pack"]: c for c in e63b["cells"] if c["rule"] == "marketplace_no_night"}
+    n_off = [len(cells[f"{pk};nonight"]["seeds_with_a_stranding"]) for pk in packs]
+    n_on = [len(cells[f"{pk};base"]["seeds_with_a_stranding"]) for pk in packs]
+    check(all(abs(cells[f"{pk};nonight"]["urgent_delay_cens_h"]["mean"] - off[pk]["urgent_delay_cens_h"]["mean"]) < 1e-9 for pk in packs),
+          "E65's arm without the marketplace's night check is E63b's stored cell")
+    check(all(a > b for a, b in zip(n_off, n_on)) and sum(n_on) < 0.5 * sum(n_off),
+          "the marketplace's own night check removes most strandings, in every phase at least one")
+    d = [off[pk]["minus_full_marketplace"]["urgent_delay_cens_h"] for pk in packs]
+    check(all(x["lo"] <= 0 <= x["hi"] and abs(x["diff"]) < 0.1 for x in d),
+          "switching the marketplace's night check off shows no difference in the delay of urgent cargo in any phase")
+    V["P3-E65-OWN-OFF"] = f"{n_off[0]}, {n_off[1]} and {n_off[2]}"
+    V["P3-E65-OWN-ON"] = f"{n_on[0]}, {n_on[1]} and {n_on[2]}"
+    V["P3-E65-OWN-DH"] = ", ".join(num(x["diff"], 2, sign=True) for x in d[:2]) + f" and {num(d[2]['diff'], 2, sign=True)}{NB}h"
+    # description: the variant whose estimate adds one repair time for every vehicle
+    rp = pairs["with one repair time a vehicle"]
+    check(all(cells[f"{pk};sr_repair"]["strandings"] == 0 and cells[f"{pk};base"]["strandings"] > 0 for pk in packs),
+          "with a repair allowance no stranding is left in any phase")
+    cost = [rp[pk]["urgent_delay_cens_h"] for pk in packs]
+    check(all(x["ratio_lo"] > 0.05 for x in cost), "the repair allowance costs more than 5 % in the delay of urgent cargo in every phase")
+    V["P3-E65-REPAIR-COST"] = f"{num(100 * min(x['ratio'] for x in cost))} to {num(100 * max(x['ratio'] for x in cost))}{PCT}"
+
+
+def values_mb(V, check):
+    """Section 5.15, On NASA's numbers (B-138): the re-run registered in paper/atc/PREREG7.md, sections 13 to 15, as the
+    article of this paper reports it (paper/p3/article/build_article.py, the P3A-MB values; the same files and the same
+    checks). results/E63_moon_base.json and E63_runs.csv (six allocation rules on three scenarios built from NASA's 2026
+    numbers), results/E64_fleet_sizing.json (number and payload of the haulers) and
+    results/E63b_marketplace_ablations.json (the marketplace with one part switched off: a description made after the
+    results). Every sentence of the section that asserts a direction has a check here."""
+    def path(name):
+        p = os.path.join(RES, name)
+        _need(p, f"results/{name} (B-128)")
+        return p
+
+    def jl(name):
+        return json.load(open(path(name), encoding="utf-8"))
+
+    e63, e64 = jl("E63_moon_base.json"), jl("E64_fleet_sizing.json")
+    check(e63.get("complete") is True and e64.get("complete") is True and not e63["missing_cells"] and not e64["missing_cells"],
+          "the two Moon Base results files are complete")
+    PACKS = ("MB-1", "MB-2", "MB-3")
+    FIVE = ("inhouse", "random", "pooled_greedy", "batched", "marketplace")
+
+    def c63(pack, rule):
+        g = [x for x in e63["cells"] if x["pack"] == pack and x["rule"] == rule]
+        if len(g) != 1:
+            raise SystemExit(f"E63 cell {pack} {rule}: {len(g)} rows")
+        return g[0]
+
+    def hci(x, nd=1, sign=True):
+        return f"{unit(x['diff'], 'h', nd, sign=sign)} {ci(x['lo'], x['hi'], nd)}"
+
+    # the scenarios: the year of each pack and its cargo a year, as the pack files state them
+    tonnes = []
+    for pk, year in zip(PACKS, (2028, 2031, 2035)):
+        mb = json.load(open(os.path.join(ROOT, "data", "scenarios", f"{pk}.json"), encoding="utf-8"))["mb"]
+        check(mb["pack"] == pk and mb["year"] == year, f"the scenario {pk} is the year {year}")
+        tonnes.append(mb["values"]["cargo_kg_per_year"]["value"] / 1000.0)
+    check(all(abs(a - b) < 0.005 * b for a, b in zip(tonnes, (1.33, 15.0, 37.5))),
+          "the three scenarios carry 1.33, 15 and 37.5 t of cargo a year")
+    check({x["rule"] for x in e63["cells"]} == set(FIVE) | {"bound"}, "E63 compares six allocation rules")
+
+    mr = {pk: e63["pairs"][pk]["marketplace_minus_random"] for pk in PACKS}
+    for i, pk in enumerate(PACKS, 1):
+        V[f"P3-MB{i}-MR"] = hci(mr[pk])
+        ud = {q: c63(pk, q)["urgent_delay_cens_h"]["mean"] for q in FIVE}
+        check(ud["inhouse"] > max(v for q, v in ud.items() if q != "inhouse"),
+              f"in-house fleets keep urgent cargo waiting longest of the five rules ({pk})")
+        for q in ("pooled_greedy", "batched"):
+            check(ud[q] < ud["marketplace"] + 0.15, f"{q} is level with or ahead of the marketplace ({pk})")
+    check(mr["MB-1"]["lo"] > 0 and mr["MB-3"]["lo"] > 0 and mr["MB-2"]["lo"] < 0 < mr["MB-2"]["hi"],
+          "on NASA's numbers the marketplace is slower than random allocation in the first and third packs and level in the second")
+    V["P3-MB-SEEDS"] = cnt(c63("MB-1", "marketplace")["n"])
+    n_seeds = c63("MB-1", "marketplace")["n"]
+    check(all(x["n"] == n_seeds for x in e63["cells"]) and all(x["runs"] == n_seeds for x in e64["cells"]),
+          "every cell of E63 and E64 has the same number of seeds")
+    runs = pd.read_csv(path("E63_runs.csv"))
+    five = runs[runs["rule"].isin(FIVE)]
+    check(float(five.groupby(["pack", "rule"])["utilisation"].mean().max()) < 0.01,
+          "the fleets are idle more than 99 % of the year under every rule on every pack")
+    jobs = five[five["rule"].isin(["random", "marketplace"])].groupby(["pack", "rule"])["jobs"].mean()
+    V["P3-MB-JOBS"] = f"{num(jobs.min(), 0)} to {num(jobs.max(), 0)}"
+    veh = five.groupby("pack")["vehicles"].mean()
+    V["P3-MB-VEHICLES"] = f"{words(veh.min())} to {words(veh.max())}"
+    ui = runs.groupby("pack")["urgent_items"].mean()
+    V["P3-MB-URGENT"] = f"{num(ui.min(), 1)} to {num(ui.max(), 1)}"
+    other_way = []
+    for i, pk in ((1, "MB-1"), (3, "MB-3")):
+        a_ = runs[(runs["pack"] == pk) & (runs["rule"] == "marketplace")].set_index("seed")
+        b_ = runs[(runs["pack"] == pk) & (runs["rule"] == "random")].set_index("seed")
+        dd_ = a_["urgent_delay_cens_h"] - b_["urgent_delay_cens_h"]
+        check(abs(float(dd_.mean()) - mr[pk]["diff"]) < 1e-6, f"the per-seed rows reproduce the paired difference ({pk})")
+        check(float(dd_.max()) > 5 * abs(float(dd_.min())), f"the marketplace's excess comes from a few seeds ({pk})")
+        check(float(a_["jobs"].mean()) < float(b_["jobs"].mean()), f"the marketplace runs fewer jobs than random allocation ({pk})")
+        other_way.append(abs(float(dd_.min())))
+        if i == 1:
+            V["P3-MB1-SLOWER"], V["P3-MB1-FASTER"] = cnt((dd_ > 0).sum()), cnt((dd_ < 0).sum())
+            V["P3-MB1-EXCESS-MAX"] = unit(float(dd_.max()), "h", 0)
+            V["P3-MB1-JOBS-FEWER"] = num(float(b_["jobs"].mean() - a_["jobs"].mean()), 1)
+    V["P3-MB-OTHER-WAY"] = unit(max(other_way), "h", 1)
+
+    # the registered expectation on sharing (H20)
+    h20 = e63["hypotheses"]["H20"]
+    check(h20["verdict"] == "partly" and h20["by_pack"]["MB-2"]["supported"] and h20["by_pack"]["MB-3"]["supported"] and not h20["by_pack"]["MB-1"]["supported"],
+          "the sharing expectation on NASA's numbers is partly supported: in the second and third packs, not the equality clause of the first")
+    for i, pk in ((2, "MB-2"), (3, "MB-3")):
+        x = e63["pairs"][pk]["marketplace_minus_inhouse"]
+        check(x["hi"] < 0, f"the marketplace is below in-house fleets ({pk})")
+        V[f"P3-MB{i}-MI"] = hci(x, 1 if pk == "MB-3" else 2, sign=False)
+    b1 = h20["by_pack"]["MB-1"]
+    check(b1["ci90_ratio"][1] < -0.10, "in the first pack the marketplace is more than 10 % below in-house fleets")
+    V["P3-MB1-RATIO"] = pc(-b1["ratio"], 0)
+    V["P3-MB1-RATIO-CI"] = f"{num(-100 * b1['ci90_ratio'][1], 0)} to {num(-100 * b1['ci90_ratio'][0], 0)}{PCT}"
+    ih3, mk3 = c63("MB-3", "inhouse"), c63("MB-3", "marketplace")
+    check(ih3["urgent_delay_h"]["mean"] < ih3["urgent_delay_cens_h"]["mean"] and ih3["urgent_undelivered"]["mean"] > 0 and mk3["urgent_undelivered"]["mean"] == 0,
+          "in the third pack the in-house delay is widened by urgent items never delivered")
+    V["P3-MB3-INHOUSE-DELIVERED"], V["P3-MB3-MARKET-DELIVERED"] = unit(ih3["urgent_delay_h"]["mean"], "h", 1), unit(mk3["urgent_delay_h"]["mean"], "h", 1)
+    for pk in PACKS:
+        check(e63["radio_layer_description"]["by_pack"][pk]["auction_minus_owners_alone"]["hi"] < 0,
+              f"in the described radio-layer pair the auction is below owners alone ({pk})")
+
+    # the registered expectation on NASA's rover count (H21) and the smallest fleet
+    h21 = e64["hypotheses"]["H21"]
+    check(h21["verdict"] == "supported" and h21["second_reading"]["verdict"] == "supported" and h21["second_reading"]["by_payload"]["1500"] is False,
+          "the rover-count expectation is supported under both readings, and four haulers of 1,500 kg fail the second")
+    s2 = h21["cells"]["2000"]["backlog_slope_kg_day"]
+    check(s2["lo"] <= 0 <= s2["hi"] and h21["cells"]["2000"]["set_aside_share"]["mean"] == 0, "four haulers of 2,000 kg keep up and set nothing aside")
+    V["P3-MB-H21-SLOPE"] = f"{unit(s2['mean'], 'kg', 2, sign=True)} a day {ci(s2['lo'], s2['hi'], 2)}"
+    s15 = h21["cells"]["1500"]
+    check(s15["backlog_slope_kg_day"]["lo"] <= 0 <= s15["backlog_slope_kg_day"]["hi"] and s15["backlog_all_slope_kg_day"]["lo"] > 0,
+          "four haulers of 1,500 kg pass the rule as written and fail it with the set-aside cargo counted")
+    check(0.30 < s15["set_aside_share"]["mean"] < 0.36, "four haulers of 1,500 kg leave about a third of the third phase's cargo standing")
+    V["P3-MB-H21-1500-SETASIDE"] = pc(s15["set_aside_share"]["mean"], 0)
+    V["P3-MB-H21-1500-GROW"] = (f"{unit(s15['backlog_all_slope_kg_day']['mean'], 'kg', 1)} a day "
+                                f"{ci(s15['backlog_all_slope_kg_day']['lo'], s15['backlog_all_slope_kg_day']['hi'], 1)}")
+    tabl = e64["smallest_fleet_that_keeps_up_and_lifts_everything"]
+
+    def c64(pack, payload, n):
+        g = [x for x in e64["cells"] if x["pack"] == pack and x["payload_kg"] == payload and x["n"] == n]
+        if len(g) != 1:
+            raise SystemExit(f"E64 cell {pack} {payload} {n}: {len(g)} rows")
+        return g[0]
+
+    n_max = max(x["n"] for x in e64["cells"])
+    V["P3-MB-NMAX"] = words(n_max)
+    check(all(v == 1 for pk in PACKS for v in e64["smallest_fleet_that_keeps_up"][pk].values()),
+          "by the backlog rule alone one hauler of any payload keeps up on every pack")
+    # the sentence of Section 5.15 that gives the smallest fleets is written for exactly this table
+    check(tabl == {"MB-1": {"800": 1, "1500": 1, "2000": 1, "3000": 1, "4000": 1},
+                   "MB-2": {"800": None, "1500": 2, "2000": 1, "3000": 1, "4000": 1},
+                   "MB-3": {"800": None, "1500": None, "2000": 2, "3000": 2, "4000": 1}},
+          "the smallest fleets that keep up and lift everything are those the sentence of Section 5.15 names")
+    for key, pk, pl in (("P3-MB2-800-SETASIDE", "MB-2", 800), ("P3-MB3-800-SETASIDE", "MB-3", 800), ("P3-MB3-1500-SETASIDE", "MB-3", 1500)):
+        share = c64(pk, pl, n_max)["set_aside_share"]["mean"]
+        check(share > 0.2, f"haulers of {pl} kg set aside a large share of the cargo ({pk})")
+        V[key] = pc(share, 0)
+    V["P3-MB3-NEED"] = words(tabl["MB-3"]["2000"])
+    check("four haulers of 2,000 kg" in h21["rule"], "the registered expectation is on NASA's four haulers of 2,000 kg, twice the two that the third phase needs")
+    d3 = {n_: c64("MB-3", 2000, n_)["urgent_delay_cens_h"]["mean"] for n_ in (2, 4, 8)}
+    check(d3[2] > d3[4] > d3[8], "more haulers shorten the urgent delay")
+    check(c64("MB-3", 2000, 1)["set_aside_share"]["mean"] > 0.2, "one hauler of 2,000 kg sets aside part of the third pack's cargo")
+    for n_ in (2, 4, 8):
+        V[f"P3-MB3-DELAY-{n_}"] = unit(d3[n_], "h", 0)
+
+    # the marketplace with one part switched off (a description made after the results; PREREG7 section 15.2)
+    abl = jl("E63b_marketplace_ablations.json")
+    check(abl.get("complete") is True and not abl["missing_cells"], "the ablations file is complete")
+    parts_ = sorted({x["rule"] for x in abl["cells"]} - {"marketplace"})
+    V["P3-MB-ABL-N"] = words(len(parts_))
+
+    def cab(pack, rule):
+        g = [x for x in abl["cells"] if x["pack"] == pack and x["rule"] == rule]
+        if len(g) != 1:
+            raise SystemExit(f"E63b cell {pack} {rule}: {len(g)} rows")
+        return g[0]
+
+    ant = cab("MB-1", "marketplace_no_anticipate")["minus_full_marketplace"]["urgent_delay_cens_h"]
+    gap1 = mr["MB-1"]["diff"]
+    check(abs(cab("MB-1", "marketplace")["minus_random"]["urgent_delay_cens_h"]["diff"] - gap1) < 1e-9, "the ablations start from the same marketplace run as the comparison")
+    check(ant["hi"] < 0 and 0.2 < -ant["diff"] / gap1 < 0.33, "without anticipation about a quarter of the first phase's gap to random allocation closes")
+    V["P3-MB-ABL-ANT-SHARE"] = pc(-ant["diff"] / gap1, 0)
+    others = [abs(cab("MB-1", q)["minus_full_marketplace"]["urgent_delay_cens_h"]["diff"]) for q in parts_ if q != "marketplace_no_anticipate"]
+    check(max(others) < 0.1, "no other part of the marketplace changes the first phase's urgent delay")
+    V["P3-MB-ABL-OTHERS-MAX"] = unit(max(others), "h", 2)
+    check(all(cab(pk, q)["minus_random"]["urgent_delay_cens_h"]["diff"] > 0 for pk in ("MB-1", "MB-3") for q in parts_),
+          "with any one part off the marketplace's mean urgent delay stays above that of random allocation in the first and third phases")
+    im = abl["item_masses"]["MB-3"]
+    check(im["one_vehicle_lifts_kg"] == 2000 and im["last_item_of_a_landing"]["above_one_vehicle"] > 0, "a few pallets of the third phase are above 2,000 kg")
+    V["P3-MB-PALLETS-HEAVY"] = f"{cnt(im['last_item_of_a_landing']['above_one_vehicle'])} of {cnt(im['last_item_of_a_landing']['items'])}"
+    V["P3-MB-PALLET-MAX"] = unit(im["last_item_of_a_landing"]["max_kg"], "kg")
+    # the row of Table 18
+    return ["On NASA's Moon Base numbers the marketplace is faster than random allocation; sharing beats in-house fleets; NASA's four "
+            "haulers keep up in the third phase", "Tested",
+            f"E63 and E64, {V['P3-MB-SEEDS']} seeds a cell, with perfect information and no radio, closures or shadow by place. The first is "
+            "not so: random allocation was level or faster (registered as reported, not tested). The second is partly supported, the "
+            "third supported", "Section 5.15"]
+
+
 def values(r: R, allow_pending: bool):
     V: Dict[str, str] = {}
     pending: List[str] = []
@@ -4427,6 +4876,10 @@ def values(r: R, allow_pending: bool):
             "; ".join(f"the cell {html.escape(s['label'])} has {cnt(s['have'])} of {cnt(s['n'])} seeds" for s in short).capitalize() + "."
     fill("P3-E46-STATUS-SENTENCE", e46_status, "E46")
 
+    values_mb(V, check)                      # Section 5.15, On NASA's numbers (E63, E64, E63b); its row of Table 18 is added in table_pta
+    values_e65(V, check)                     # Section 5.15: the safe-return rule on the same scenarios (E65, H22)
+    values_e66(V, check)                     # Section 5.12: custody messages replayed on E54's month (E66, a description)
+    values_e70(V, check)                     # Section 5.15: the load at which dispatch starts to matter (E70, a description)
     T6 = values_p6(r, V, fill, check, fill_await, landed)
     V["P3-REFERENCES"] = references()
     T = {"vehicles": table_vehicles(r, in_fleet)}

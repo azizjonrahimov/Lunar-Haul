@@ -5,7 +5,7 @@
 // payments and settlement wait for B-76. Section 5, the encounter sandbox (B-78), is src/atc/sandbox.js; its Mars toggle
 // follows with B-82.
 import { segmented, h } from '../ui/index.js';
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 import { num, esc, fmt } from '../components/num.js';
 import './atc.css';
 

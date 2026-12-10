@@ -1,0 +1,351 @@
+{
+ "format": "lunarhaul-ephemeris-test-vectors",
+ "version": 1,
+ "made_by": "tools/site_atlas/ephemeris.py",
+ "file": "ephemeris_12mo.json",
+ "how_to_use": "A port of direction_at passes when, for every vector, its azimuth and elevation equal azimuth_deg and elevation_deg within port_tolerance_deg (the arithmetic is the same, in double precision). e67_azimuth_deg and e67_elevation_deg are what E67's series in when/<place>.json prints for that hour (azimuth to 0.1, elevation to 0.01): the reference equals them within e67_tolerance, one unit of the last printed digit.",
+ "port_tolerance_deg": 1e-05,
+ "e67_tolerance": {
+  "el_deg": 0.01,
+  "az_deg": 0.1
+ },
+ "places": {
+  "what": "E67's named places: height_m is the observer's height above the 1,737.4 km sphere (ground height + 2.5 m)",
+  "by_id": {
+   "mons_mouton": {
+    "lat": -84.7906,
+    "lon": 29.1957,
+    "height_m": 5324.002
+   },
+   "haworth": {
+    "lat": -86.80555,
+    "lon": 338.23425,
+    "height_m": 1813.154
+   },
+   "connecting_ridge": {
+    "lat": -89.466667,
+    "lon": 223.333333,
+    "height_m": 1946.897
+   },
+   "nobile_rim_1": {
+    "lat": -85.54419,
+    "lon": 37.6266,
+    "height_m": 6121.458
+   },
+   "nobile_rim_2": {
+    "lat": -84.20156,
+    "lon": 60.69989,
+    "height_m": 1124.467
+   },
+   "lunarhaul_base": {
+    "lat": -89.439,
+    "lon": 222.761,
+    "height_m": 1959.689
+   }
+  }
+ },
+ "vectors": [
+  {
+   "place": "mons_mouton",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "height_m": 5324.002,
+   "hour": 0,
+   "body": "sun",
+   "azimuth_deg": 97.532119,
+   "elevation_deg": 0.878239,
+   "radius_deg": 0.269723,
+   "e67_azimuth_deg": 97.5,
+   "e67_elevation_deg": 0.88
+  },
+  {
+   "place": "haworth",
+   "lat": -86.80555,
+   "lon": 338.23425,
+   "height_m": 1813.154,
+   "hour": 0,
+   "body": "earth",
+   "azimuth_deg": 20.48145,
+   "elevation_deg": -1.657213,
+   "radius_deg": 0.901025,
+   "e67_azimuth_deg": 20.5,
+   "e67_elevation_deg": -1.66
+  },
+  {
+   "place": "connecting_ridge",
+   "lat": -89.466667,
+   "lon": 223.333333,
+   "height_m": 1946.897,
+   "hour": 97,
+   "body": "sun",
+   "azimuth_deg": 214.064,
+   "elevation_deg": 1.108959,
+   "radius_deg": 0.269439,
+   "e67_azimuth_deg": 214.1,
+   "e67_elevation_deg": 1.11
+  },
+  {
+   "place": "nobile_rim_1",
+   "lat": -85.54419,
+   "lon": 37.6266,
+   "height_m": 6121.458,
+   "hour": 97,
+   "body": "earth",
+   "azimuth_deg": 315.975783,
+   "elevation_deg": 3.700479,
+   "radius_deg": 0.925631,
+   "e67_azimuth_deg": 316.0,
+   "e67_elevation_deg": 3.7
+  },
+  {
+   "place": "nobile_rim_2",
+   "lat": -84.20156,
+   "lon": 60.69989,
+   "height_m": 1124.467,
+   "hour": 233,
+   "body": "sun",
+   "azimuth_deg": 307.614551,
+   "elevation_deg": 5.078103,
+   "radius_deg": 0.269194,
+   "e67_azimuth_deg": 307.6,
+   "e67_elevation_deg": 5.08
+  },
+  {
+   "place": "lunarhaul_base",
+   "lat": -89.439,
+   "lon": 222.761,
+   "height_m": 1959.689,
+   "hour": 233,
+   "body": "earth",
+   "azimuth_deg": 133.175284,
+   "elevation_deg": 5.835054,
+   "radius_deg": 1.005877,
+   "e67_azimuth_deg": 133.2,
+   "e67_elevation_deg": 5.83
+  },
+  {
+   "place": "haworth",
+   "lat": -86.80555,
+   "lon": 338.23425,
+   "height_m": 1813.154,
+   "hour": 354,
+   "body": "sun",
+   "azimuth_deg": 329.08691,
+   "elevation_deg": 4.227734,
+   "radius_deg": 0.269726,
+   "e67_azimuth_deg": 329.1,
+   "e67_elevation_deg": 4.23
+  },
+  {
+   "place": "connecting_ridge",
+   "lat": -89.466667,
+   "lon": 223.333333,
+   "height_m": 1946.897,
+   "hour": 354,
+   "body": "earth",
+   "azimuth_deg": 141.51614,
+   "elevation_deg": 1.548859,
+   "radius_deg": 0.998995,
+   "e67_azimuth_deg": 141.5,
+   "e67_elevation_deg": 1.55
+  },
+  {
+   "place": "nobile_rim_1",
+   "lat": -85.54419,
+   "lon": 37.6266,
+   "height_m": 6121.458,
+   "hour": 471,
+   "body": "sun",
+   "azimuth_deg": 210.514693,
+   "elevation_deg": -2.380854,
+   "radius_deg": 0.270636,
+   "e67_azimuth_deg": 210.5,
+   "e67_elevation_deg": -2.38
+  },
+  {
+   "place": "nobile_rim_2",
+   "lat": -84.20156,
+   "lon": 60.69989,
+   "height_m": 1124.467,
+   "hour": 471,
+   "body": "earth",
+   "azimuth_deg": 306.198305,
+   "elevation_deg": -1.626414,
+   "radius_deg": 0.939248,
+   "e67_azimuth_deg": 306.2,
+   "e67_elevation_deg": -1.63
+  },
+  {
+   "place": "lunarhaul_base",
+   "lat": -89.439,
+   "lon": 222.761,
+   "height_m": 1959.689,
+   "hour": 590,
+   "body": "sun",
+   "azimuth_deg": 324.930375,
+   "elevation_deg": 1.898453,
+   "radius_deg": 0.27122,
+   "e67_azimuth_deg": 324.9,
+   "e67_elevation_deg": 1.9
+  },
+  {
+   "place": "mons_mouton",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "height_m": 5324.002,
+   "hour": 590,
+   "body": "earth",
+   "azimuth_deg": 333.719317,
+   "elevation_deg": -1.847747,
+   "radius_deg": 0.904542,
+   "e67_azimuth_deg": 333.7,
+   "e67_elevation_deg": -1.85
+  },
+  {
+   "place": "connecting_ridge",
+   "lat": -89.466667,
+   "lon": 223.333333,
+   "height_m": 1946.897,
+   "hour": 708,
+   "body": "sun",
+   "azimuth_deg": 264.432302,
+   "elevation_deg": 1.34029,
+   "radius_deg": 0.27114,
+   "e67_azimuth_deg": 264.4,
+   "e67_elevation_deg": 1.34
+  },
+  {
+   "place": "nobile_rim_1",
+   "lat": -85.54419,
+   "lon": 37.6266,
+   "height_m": 6121.458,
+   "hour": 708,
+   "body": "earth",
+   "azimuth_deg": 318.600009,
+   "elevation_deg": 1.594714,
+   "radius_deg": 0.904017,
+   "e67_azimuth_deg": 318.6,
+   "e67_elevation_deg": 1.59
+  },
+  {
+   "place": "nobile_rim_2",
+   "lat": -84.20156,
+   "lon": 60.69989,
+   "height_m": 1124.467,
+   "hour": 150,
+   "body": "sun",
+   "azimuth_deg": 349.780347,
+   "elevation_deg": 7.251125,
+   "radius_deg": 0.269276,
+   "e67_azimuth_deg": 349.8,
+   "e67_elevation_deg": 7.25
+  },
+  {
+   "place": "lunarhaul_base",
+   "lat": -89.439,
+   "lon": 222.761,
+   "height_m": 1959.689,
+   "hour": 150,
+   "body": "earth",
+   "azimuth_deg": 130.024575,
+   "elevation_deg": 3.126156,
+   "radius_deg": 0.95604,
+   "e67_azimuth_deg": 130.0,
+   "e67_elevation_deg": 3.13
+  },
+  {
+   "place": "mons_mouton",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "height_m": 5324.002,
+   "hour": 300,
+   "body": "sun",
+   "azimuth_deg": 305.294603,
+   "elevation_deg": 4.524426,
+   "radius_deg": 0.269393,
+   "e67_azimuth_deg": 305.3,
+   "e67_elevation_deg": 4.52
+  },
+  {
+   "place": "haworth",
+   "lat": -86.80555,
+   "lon": 338.23425,
+   "height_m": 1813.154,
+   "hour": 300,
+   "body": "earth",
+   "azimuth_deg": 23.11827,
+   "elevation_deg": 7.92306,
+   "radius_deg": 1.016686,
+   "e67_azimuth_deg": 23.1,
+   "e67_elevation_deg": 7.92
+  },
+  {
+   "place": "nobile_rim_1",
+   "lat": -85.54419,
+   "lon": 37.6266,
+   "height_m": 6121.458,
+   "hour": 640,
+   "body": "sun",
+   "azimuth_deg": 124.686947,
+   "elevation_deg": -1.112745,
+   "radius_deg": 0.271265,
+   "e67_azimuth_deg": 124.7,
+   "e67_elevation_deg": -1.11
+  },
+  {
+   "place": "nobile_rim_2",
+   "lat": -84.20156,
+   "lon": 60.69989,
+   "height_m": 1124.467,
+   "hour": 640,
+   "body": "earth",
+   "azimuth_deg": 299.765521,
+   "elevation_deg": -2.193818,
+   "radius_deg": 0.899405,
+   "e67_azimuth_deg": 299.8,
+   "e67_elevation_deg": -2.19
+  }
+ ],
+ "extra_not_printed_by_e67": [
+  {
+   "lat": -89.45,
+   "lon": 222.7,
+   "height_m": 0.0,
+   "hour": 1234.5,
+   "body": "sun",
+   "azimuth_deg": 358.568923,
+   "elevation_deg": 1.511336,
+   "radius_deg": 0.27156
+  },
+  {
+   "lat": -84.79,
+   "lon": 29.2,
+   "height_m": 5324.0,
+   "hour": 8504.0,
+   "body": "earth",
+   "azimuth_deg": 335.045061,
+   "elevation_deg": 1.329687,
+   "radius_deg": 0.918328
+  },
+  {
+   "lat": -75.0,
+   "lon": 120.0,
+   "height_m": 0.0,
+   "hour": 6000.25,
+   "body": "earth",
+   "azimuth_deg": 236.566233,
+   "elevation_deg": -5.820695,
+   "radius_deg": 0.904346
+  },
+  {
+   "lat": -88.0,
+   "lon": 300.0,
+   "height_m": -2000.0,
+   "hour": 4321.75,
+   "body": "sun",
+   "azimuth_deg": 154.302734,
+   "elevation_deg": -3.31553,
+   "radius_deg": 0.26376
+  }
+ ]
+}

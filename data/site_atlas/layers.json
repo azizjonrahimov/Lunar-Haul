@@ -1,0 +1,178 @@
+{
+ "grid": {
+  "size": [
+   760,
+   760
+  ],
+  "pixel_m": 800.0,
+  "projection": "south polar stereographic on the 1737.4 km sphere, true at the pole; x = 2R tan((90 + lat)/2) sin(lon), y = 2R tan((90 + lat)/2) cos(lon), lon east; pixel (col, row) centre at x = -304000 + (col + 0.5) * pixel_m, y = 304000 - (row + 0.5) * pixel_m",
+  "extent_m": [
+   -304000.0,
+   -304000.0,
+   304000.0,
+   304000.0
+  ],
+  "covers": "the cap the LOLA 80 m model covers: to 80 S at the edge midpoints (303 km from the pole); the corners beyond 80 S have no data"
+ },
+ "encoding": "8-bit channels: 0 = no data, else value = (v - 1) / 254 * full_scale",
+ "files": {
+  "height_u16.png": {
+   "encoding": "16-bit grey: 0 = no data, else height_m = -8000 + 0.25 * value",
+   "unit": "m above the 1737.4 km sphere, block mean of the 80 m model"
+  }
+ },
+ "bytes": {
+  "height_u16.png": {
+   "bytes": 863862,
+   "sha256": "6f59ff6c5a05e522"
+  }
+ },
+ "not_shipped": {
+  "note": "the three full-size pictures of cut 1, written to .cache/site_atlas/cut1 and not to this folder: the light pictures (key light, added by the pack step) hold the same pixels regrouped, all but the block-mean slope, which no page draws",
+  "files": {
+   "flat_5_8_10.png": {
+    "channels": [
+     "flat_5",
+     "flat_8",
+     "flat_10"
+    ],
+    "full_scale": 100,
+    "unit": "% of 80 m pixels within 1 km of the web pixel's centre with slope below 5 / 8 / 10 deg"
+   },
+   "flat15_sun_earth.png": {
+    "channels": [
+     "flat_15",
+     "sun",
+     "earth"
+    ],
+    "full_scale": 100,
+    "unit": "%; sun and earth: long-term average visibility (Mazarico et al. 2011), mean of 16 bilinear samples of the 120 m map inside the web pixel"
+   },
+   "slope_relief.png": {
+    "channels": [
+     "slope_mean_deg",
+     "hillshade",
+     "has_data"
+    ],
+    "full_scale": [
+     50.8,
+     1,
+     1
+    ],
+    "unit": "block-mean 80 m slope, deg (0.2 deg steps); hillshade of the block-mean heights (light from the upper left of the map, 45 deg high, heights x3); 255 where the pixel has data"
+   }
+  },
+  "bytes": {
+   "flat_5_8_10.png": {
+    "bytes": 1358433,
+    "sha256": "7ca9b5301bff6f50"
+   },
+   "flat15_sun_earth.png": {
+    "bytes": 1082989,
+    "sha256": "a5e92e2c256ac1cd"
+   },
+   "slope_relief.png": {
+    "bytes": 1017031,
+    "sha256": "cd019c6e041b9105"
+   }
+  }
+ },
+ "limits_deg": [
+  5.0,
+  8.0,
+  10.0,
+  15.0
+ ],
+ "default_limit_deg": 8.0,
+ "default_weights": [
+  4.0,
+  3.0,
+  3.0
+ ],
+ "score": "S = (w1 flat + w2 sun + w3 earth) / (w1 + w2 + w3), each in %",
+ "caution": "80 m slopes understate roughness at lander scale; the map is a reduced copy (800 m pixels) of the layers the site values are read from",
+ "sources": {
+  "dem": {
+   "file": "LDEM_80S_80MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_80MPP_ADJ.TIF",
+   "what": "LOLA elevation model, 80 m, south pole to 80 S, heights above the 1737.4 km sphere",
+   "sha256": "82030dcbdd7c4bb0c7d858e9b4b293b9f2cda5a543ba31ec0f42784bd6beee5a",
+   "downloaded": "2026-12-04",
+   "pgda_product": 90
+  },
+  "slope": {
+   "file": "LDSM_80S_80MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDSM_80S_80MPP_ADJ.TIF",
+   "what": "slope of that model, degrees, 80 m",
+   "sha256": "d1270c4a69d01a8e4eb5503bd25713f0b2251dbb4ffee6c3161ef7a792c8f059",
+   "downloaded": "2026-12-04",
+   "pgda_product": 90
+  },
+  "sun": {
+   "file": "AVGVISIB_75S_120M_201608.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608.IMG",
+   "what": "average visibility of the solar disc (any part), 120 m, to 75 S; Mazarico et al. 2011, doi:10.1016/j.icarus.2010.10.030; product version V1.05 of 15 Sep 2016",
+   "sha256": "a354543b62871227a5066077f5ac61ed7e8dabd5268eb5a5aa4b147aa5bba61e",
+   "downloaded": "2026-12-04",
+   "pgda_product": 69
+  },
+  "earth": {
+   "file": "AVGVISIB_75S_120M_201608_EARTH.IMG",
+   "url": "http://imbrium.mit.edu/EXTRAS/ILLUMINATION/IMG/AVGVISIB_75S_120M_201608_EARTH.IMG",
+   "what": "the same for the Earth disc",
+   "sha256": "443ad251a480dea19e96417dfcfe1cb87a91eb02ee158b262d78abe899258fff",
+   "downloaded": "2026-12-04",
+   "pgda_product": 69
+  },
+  "dem240": {
+   "file": "LDEM_60S_240MPP_ADJ.TIF",
+   "url": "https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_60S_240MPP_ADJ.TIF",
+   "what": "LOLA elevation model, 240 m, south pole to 60 S (PGDA product 90, Barker et al. 2023); used only for the skyline where a sight line leaves the 80 m grid",
+   "sha256": "3f9663257b63022f2b0d5a623482ff3cadddceb91594a4e4ca14a94d8cec8b34",
+   "downloaded": "2026-12-05",
+   "pgda_product": 90
+  }
+ },
+ "seconds": 14.2,
+ "peak_mb": 400.5,
+ "light": {
+  "note": "the same pixels and encoding as the files above, regrouped so the page can load less: the five channels it draws are in the first two files (the third holds the other slope limits)",
+  "files": {
+   "light_flat8_sun_earth.png": {
+    "channels": [
+     "flat_8",
+     "sun",
+     "earth"
+    ],
+    "full_scale": 100,
+    "unit": "%: flat ground below 8 deg within 1 km; long-term Sun; long-term Earth",
+    "bytes": 1210783,
+    "sha256": "6f398e1af93566cf"
+   },
+   "light_relief_mask.png": {
+    "channels": [
+     "hillshade",
+     "has_data"
+    ],
+    "full_scale": [
+     1,
+     1
+    ],
+    "unit": "grey = hillshade (0 = no data, else (v - 1) / 254); alpha = 255 where the pixel has data",
+    "bytes": 542198,
+    "sha256": "3c4f7ef1abca9a3a"
+   },
+   "light_flat_5_10_15.png": {
+    "channels": [
+     "flat_5",
+     "flat_10",
+     "flat_15"
+    ],
+    "full_scale": 100,
+    "unit": "%: flat ground below 5 / 10 / 15 deg within 1 km",
+    "bytes": 1266527,
+    "sha256": "4ae23f3000b90b03"
+   }
+  }
+ }
+}

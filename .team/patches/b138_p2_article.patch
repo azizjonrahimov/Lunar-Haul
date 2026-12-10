@@ -1,0 +1,130 @@
+diff --git a/paper/p2/article/NOTES.md b/paper/p2/article/NOTES.md
+index e3a5032..24762e8 100644
+--- a/paper/p2/article/NOTES.md
++++ b/paper/p2/article/NOTES.md
+@@ -71,9 +71,9 @@ Section numbers below are those of the extended report (`paper/p2/paper.html`).
+    time as a control run added after the results were known, with both stated limits: the near-zero count of the
+    "unplanned" reading is partly a property of the engine (only road waits are placed on a route), and the "every
+    loss" reading counts only the direct view of the mast, so its cost is an upper bound on the replay's rule. The
+-   values are `{{P2A-LLE-...}}`. The extended report still says "No logistics run of this paper contains the ladder";
+-   the article says instead that entry at caution speed into an unconfirmed segment is not priced. LEAD: the report's
+-   sentences in 5.12, 6.1 and 7 need the same result when it is next revised.
++   values are `{{P2A-LLE-...}}`. Since B-138 (5 December 2026) the extended report carries the same result in its
++   sections 5.12, 6.1, 7 and 8, from the same file with the same checks (`paper/p2/phase6.py`, `lle()`); what remains
++   only in the article is the figure.
+ 2. **Three quotations from NASA documents taken from research notes 09 and 11**, which the report's notes (88, 110) do
+    not cover: the lost-communication requirement of the EHP concept of operations ("execute all critical functions
+    without communication with Earth", order of operations to be determined; note 09 section 4.1), the policy
+@@ -81,8 +81,8 @@ Section numbers below are those of the extended report (`paper/p2/paper.html`).
+    corridors" (note 09 sections 3.4 and 4.3, pages 30, 31 and 61 of the report), and the content of the abstract of
+    Kim, Li and Wang (2025) as policy only: priority of passage, direction of mutual bypass, signals (note 11 section
+    3). They are cited to the documents themselves (report entries 109, 2 and 3) together with a new entry,
+-   `mbnotes2`, for the two notes; the entry is typed in `build_article.py` (EXTRA_REFS). If LEAD prefers, add it to
+-   `paper/p2/NOTES.md` as entry 111 and cite it by number.
++   111 of `paper/p2/NOTES.md`, for the two notes (B-138; until then the entry was typed in `build_article.py` under
++   the key `mbnotes2`).
+ 3. **Figures.** The report has three; the article has thirteen, all drawn from results files by `figures.py`. Two
+    show things the report gives only in words: the map of where the one-lane road and the conflicts are (Figure 2,
+    from `ATC_roads_corridor.json`, `B117h_conflict_trace.json` and the road layer's own segment builder) and the
+@@ -115,7 +115,7 @@ from the research notes it names; nothing was read anew for the article.
+ | 5 | 85 | NASA. Lunar Mobility Drivers and Needs. Moon to Mars Architecture white paper, 2024 Architec ... | Moon Base note 02; read in full (the figure of more than 1,000 m is on page 1) |
+ | 6 | 86 | NASA. Safe and Precise Landing at Lunar Sites. Moon to Mars Architecture white paper, 2023 A ... | Moon Base note 02; read (pages 2 and 4) |
+ | 7 | 109 | NASA. Extravehicular Activity and Human Surface Mobility Program (EHP): Integrated Concept o ... | Moon Base note 03: a Word file without page numbers, searched by keyword and cited by section. The two statements on lost communication used in the article are from Moon Base note 09 (section 4.1), whose reader read the document end to end and re-checked 17 quotations by exact search |
+-| 8 | mbnotes2 | NASA's Moon Base, research notes 09 and 11 (4 December 2026) | the research notes themselves (notes 09 and 11). NOT in the extended report's list: added for the article |
++| 8 | 111 | NASA's Moon Base, research notes 09 and 11 (4 December 2026) | the research notes themselves (notes 09 and 11). Entry 111 of the extended report's list since B-138 |
+ | 9 | 88 | NASA's Moon Base, research notes 01 (NASA's Moon Base programme), 02 (the Moon to Mars archi ... | the research notes themselves (notes 01, 02 and 04) |
+ | 10 | 1 | The Artemis Accords: Principles for Cooperation in the Civil Exploration and Use of the Moon ... | research note on traffic and safety (TAS), High |
+ | 11 | 2 | G. Swiney, A. Hernandez. Lunar Landing and Operations Policy Analysis. NASA Office of Techno ... | research note on traffic and safety (TAS), High; for the article the quotations on safety zones, the blanket distance and transit corridors are from Moon Base note 09 (sections 3.4 and 4.3), whose reader read the report end to end and re-checked 22 quotations by exact search |
+diff --git a/paper/p2/article/build_article.py b/paper/p2/article/build_article.py
+index d670340..dc7f5d6 100644
+--- a/paper/p2/article/build_article.py
++++ b/paper/p2/article/build_article.py
+@@ -11,14 +11,14 @@ numbers. `article_values` computes the values the article needs, as {{P2A-...}},
+ the report's number formats (build_p2.num, h_, pc, ci, sci); each is checked against the direction the article's
+ wording asserts, and the build stops if a check fails.
+ 
+-One result is not in the extended report: the lost-link return driven in the engine (results/E54_lost_link_engine.json,
+-a control run added after the results were known). Its values are {{P2A-LLE-...}}; the article labels the run as a
+-control and states its limit.
++The lost-link return driven in the engine (results/E54_lost_link_engine.json, a control run added after the results
++were known) is in the extended report since B-138 (sections 5.12, 6.1, 7 and 8, from the same file with the same
++checks). The article's values of it are {{P2A-LLE-...}}; the article labels the run as a control and states its limit.
+ 
+ References: the entries of paper/p2/NOTES.md (the extended report's list), cited by their number there, e.g.
+-[[cite:2,7]]; article_build renumbers them in order of first citation. One entry is not in the report's list (key
+-mbnotes2, the research notes 09 and 11 that hold the quotations taken from NASA's documents for this article); it is
+-typed below, and NOTES.md beside this file says what was read of it and of every other entry.
++[[cite:2,7]]; article_build renumbers them in order of first citation. The research notes 09 and 11 that hold the
++quotations taken from NASA's documents for this article are entry 111 of that list; NOTES.md beside this file says
++what was read of it and of every other entry.
+ """
+ import html
+ import json
+@@ -38,13 +38,7 @@ import build_p2 as B  # noqa: E402  (the extended report's build: R, values, the
+ 
+ TITLE = ("Rules of the Road on the Moon and Mars: Traffic Rules for Surface Robots of Different Owners, Checked and "
+          "Priced")
+-EXTRA_REFS = {
+-    # not in the extended report's list; reading status in NOTES.md beside this file
+-    "mbnotes2": ("<i>NASA's Moon Base</i>, research notes 09 (the NASA Technical Reports Server, completed: the rules "
+-                 "NASA has written down) and 11 (the literature in depth), 4 December 2026: "
+-                 "<code>research_notes/Moon Base/</code> in the repository at github.com/azizjonrahimov/Lunar-Haul; "
+-                 "each note gives what was read with quotations and pages, and what could not be obtained."),
+-}
++EXTRA_REFS = {}   # entries typed here and not in the extended report's list: none (the research notes are entry 111)
+ # an entry that names another entry by the report's number: reworded, because the article renumbers its references
+ INTERNAL = {}
+ 
+@@ -416,8 +410,8 @@ def article_values(r, V):
+     A["P2A-LL-JOBS-SEED"] = cnt(e54["jobs_per_seed"])
+     A["P2A-LL-BLACKOUT-D"] = cnt(e54["blackout_days"][1] - e54["blackout_days"][0])
+ 
+-    # ---- the lost-link return driven in the engine (a control run added after the results were known; not in the
+-    #      extended report)
++    # ---- the lost-link return driven in the engine (a control run added after the results were known; the extended
++    #      report carries it too, paper/p2/phase6.py lle())
+     lle = jl("E54_lost_link_engine.json")
+     check(bool(lle["plain_arm_equals_e50_cache_all_seeds"]), "the plain arm of the engine control equals the stored runs")
+     un, rr = lle["arms"]["unplanned"], lle["arms"]["replay_retry"]
+diff --git a/paper/p2/article/part1_front.html b/paper/p2/article/part1_front.html
+index 9d5313c..537af4f 100644
+--- a/paper/p2/article/part1_front.html
++++ b/paper/p2/article/part1_front.html
+@@ -16,9 +16,9 @@
+ 
+ <p>Within a few years the roads of a lunar south-pole base will carry rovers, cargo vehicles and small robots that belong to different companies. NASA's Lunar Terrain Vehicle task orders of May 2026 went to two companies for two different rovers, and cargo rovers and hoppers come from other firms again [[cite:54]]. Each vehicle will be driven or supervised from its owner's control room on Earth. Where two routes cross, where a road narrows to one lane, where a lander is about to come down and where crew work on foot, somebody has to decide who waits. Earth cannot always decide: seen from the pole it sits near the horizon, and terrain hides it from the base studied here for about eleven days in every month [[cite:42]]. This paper asks one question: can simple rules of the road keep surface robots of different owners apart without Earth, and what do the rules cost?</p>
+ 
+-<p>NASA's plan makes the question concrete and leaves it open. The Moon Base plan of March 2026 brings 21, 24 and 28 landings in its three phases and about 4,000, 60,000 and 150,000&nbsp;kg of payload to the surface [[cite:83,84]]. NASA's 2024 white paper on lunar mobility lists &ldquo;Lander blast ejecta constraints (&gt;1,000&nbsp;m)&rdquo; among the reasons cargo must be moved away from where it lands [[cite:85|p.&nbsp;1]], and its 2023 paper on landing says that &ldquo;there will be a critical need to ensure that associated keep-out zones are respected&rdquo; [[cite:86|p.&nbsp;2]]. Neither gives a time window for a closure or a rule for a vehicle caught inside one. For two crew rovers working together, NASA's concept of operations says only that &ldquo;flight rules will govern separation distances and/or times required to be maintained between cooperatively operating vehicles&rdquo; [[cite:109]]. The same document requires that a rover which loses communication with Earth &ldquo;execute all critical functions without communication with Earth&rdquo; and leaves the order of operations in that case to be determined [[cite:109,mbnotes2]]. In the text of 23 NASA architecture documents that our research notes searched for twenty terms, among them traffic, right of way, reservation, deconflict and keep-out, we found no rule for surface traffic, right of way or the reservation of a route [[cite:88]].</p>
++<p>NASA's plan makes the question concrete and leaves it open. The Moon Base plan of March 2026 brings 21, 24 and 28 landings in its three phases and about 4,000, 60,000 and 150,000&nbsp;kg of payload to the surface [[cite:83,84]]. NASA's 2024 white paper on lunar mobility lists &ldquo;Lander blast ejecta constraints (&gt;1,000&nbsp;m)&rdquo; among the reasons cargo must be moved away from where it lands [[cite:85|p.&nbsp;1]], and its 2023 paper on landing says that &ldquo;there will be a critical need to ensure that associated keep-out zones are respected&rdquo; [[cite:86|p.&nbsp;2]]. Neither gives a time window for a closure or a rule for a vehicle caught inside one. For two crew rovers working together, NASA's concept of operations says only that &ldquo;flight rules will govern separation distances and/or times required to be maintained between cooperatively operating vehicles&rdquo; [[cite:109]]. The same document requires that a rover which loses communication with Earth &ldquo;execute all critical functions without communication with Earth&rdquo; and leaves the order of operations in that case to be determined [[cite:109,111]]. In the text of 23 NASA architecture documents that our research notes searched for twenty terms, among them traffic, right of way, reservation, deconflict and keep-out, we found no rule for surface traffic, right of way or the reservation of a route [[cite:88]].</p>
+ 
+-<p>The policy layer exists and is deliberately thin. The Artemis Accords ask signatories to declare safety zones, to notify one another and to coordinate before entering, and they call the zones temporary [[cite:1]]. NASA's own policy analysis of 2022 adds that such zones &ldquo;are not exclusion zones&rdquo;, that sunlit transit corridors near the pole may be as narrow as 20 to 40&nbsp;m, that for a fixed standoff distance &ldquo;there is no technical basis for such blanket determination&rdquo;, and that once three or more actors operate some central coordination &ldquo;may become necessary&rdquo; [[cite:2,mbnotes2]]. The one paper on lunar surface traffic management that our searches found is a three-page policy paper; by its abstract it raises priority of passage, the direction of mutual bypass and signals as questions for &ldquo;rules of the road&rdquo; and proposes the maritime rules as a model, without an algorithm or numbers, and we could not obtain its full text [[cite:3,mbnotes2]].</p>
++<p>The policy layer exists and is deliberately thin. The Artemis Accords ask signatories to declare safety zones, to notify one another and to coordinate before entering, and they call the zones temporary [[cite:1]]. NASA's own policy analysis of 2022 adds that such zones &ldquo;are not exclusion zones&rdquo;, that sunlit transit corridors near the pole may be as narrow as 20 to 40&nbsp;m, that for a fixed standoff distance &ldquo;there is no technical basis for such blanket determination&rdquo;, and that once three or more actors operate some central coordination &ldquo;may become necessary&rdquo; [[cite:2,111]]. The one paper on lunar surface traffic management that our searches found is a three-page policy paper; by its abstract it raises priority of passage, the direction of mutual bypass and signals as questions for &ldquo;rules of the road&rdquo; and proposes the maritime rules as a model, without an algorithm or numbers, and we could not obtain its full text [[cite:3,111]].</p>
+ 
+ <p>Earth has rule sets for machines that share space, and each solves part of the problem. Warehouse fleets move hundreds of robots with a central planner and a reservation table [[cite:4,5,6]]. Autonomous intersection management gives cars reservations in time and space at a junction and shows that a vehicle which never assumes an unconfirmed reservation cannot collide because of a lost message [[cite:7]]. Drone traffic management lets operators that share no controller file their intentions and check them against one another [[cite:8]]. Runtime assurance puts a small verified program between an untrusted planner and the vehicle [[cite:13]], and responsibility-sensitive safety gives closed-form safe distances for road cars [[cite:14]]. None covers together a surface with long one-lane roads, vehicles of very different speeds, landing zones that close, crew on foot, radio that fails behind terrain and owners who share no planner. Braking is the physical reason the car rules do not transfer as they are: friction braking scales with gravity, so a rover on the Moon needs about six times the stopping distance it would need on Earth [[cite:15]].</p>
+ 
+diff --git a/paper/p2/article/part2_related.html b/paper/p2/article/part2_related.html
+index a62b6c9..6272517 100644
+--- a/paper/p2/article/part2_related.html
++++ b/paper/p2/article/part2_related.html
+@@ -18,7 +18,7 @@
+ 
+ <h3 id="sec-related-moon">The Moon and Mars</h3>
+ 
+-<p>Lunar policy gives hooks and distances and no rules. The Artemis Accords define a safety zone as the area where operations or an anomaly &ldquo;could reasonably cause harmful interference&rdquo; [[cite:1]]. NASA's policy analysis recalls the Apollo heritage boundary of 2&nbsp;km around landers, recommends standoff distances until plume models improve, and considers the creation and protection of &ldquo;transit corridors&rdquo; [[cite:2,mbnotes2]]. The published work on lander plumes gives distances and masses and no time window. One erosion model, calibrated on an Apollo landing, puts the soil eroded in one such landing at 11 to 26&nbsp;t [[cite:94]]; a study of the Chang'e-5 site, read in abstract, finds an ascent blast zone nearly twice that of the landing [[cite:95]]; a review, read in abstract, asks first that every surface mission carry descent imagers [[cite:96]]. A study of ballistic ejecta paths from 238 small craters quotes a proposed separation of 200&nbsp;m between a base and its landing zone and notes that others have suggested 2 or 3&nbsp;km [[cite:37]]. NASA's Lunar Surface Data Book says that without pads or berms &ldquo;detailed analyses must be conducted to assess plume-surface interaction effects for each vehicle, mission, and landing site&rdquo;, and its advice is operational: &ldquo;Mobile assets may choose to relocate during later vehicle landing or ascent to minimize risk exposure&rdquo; [[cite:108]]. The separations in print thus run from 200&nbsp;m to 3&nbsp;km, none is stated as a time window, and none is tied to traffic. Our landing rule therefore takes the radius and the two times as parameters.</p>
++<p>Lunar policy gives hooks and distances and no rules. The Artemis Accords define a safety zone as the area where operations or an anomaly &ldquo;could reasonably cause harmful interference&rdquo; [[cite:1]]. NASA's policy analysis recalls the Apollo heritage boundary of 2&nbsp;km around landers, recommends standoff distances until plume models improve, and considers the creation and protection of &ldquo;transit corridors&rdquo; [[cite:2,111]]. The published work on lander plumes gives distances and masses and no time window. One erosion model, calibrated on an Apollo landing, puts the soil eroded in one such landing at 11 to 26&nbsp;t [[cite:94]]; a study of the Chang'e-5 site, read in abstract, finds an ascent blast zone nearly twice that of the landing [[cite:95]]; a review, read in abstract, asks first that every surface mission carry descent imagers [[cite:96]]. A study of ballistic ejecta paths from 238 small craters quotes a proposed separation of 200&nbsp;m between a base and its landing zone and notes that others have suggested 2 or 3&nbsp;km [[cite:37]]. NASA's Lunar Surface Data Book says that without pads or berms &ldquo;detailed analyses must be conducted to assess plume-surface interaction effects for each vehicle, mission, and landing site&rdquo;, and its advice is operational: &ldquo;Mobile assets may choose to relocate during later vehicle landing or ascent to minimize risk exposure&rdquo; [[cite:108]]. The separations in print thus run from 200&nbsp;m to 3&nbsp;km, none is stated as a time window, and none is tied to traffic. Our landing rule therefore takes the radius and the two times as parameters.</p>
+ 
+ <p>We found no published requirement for the distance that an uncrewed vehicle must keep from crew on foot. Mars adds a gravity of 3.71&nbsp;m/s<sup>2</sup>, a round trip to Earth of 6 to 44 minutes and a solar conjunction of about two weeks every 26 months; NASA's white paper on Mars communications says that robots stand down through such a blackout [[cite:107]]. We found no surface traffic study for either body.</p>
+ 
+diff --git a/paper/p2/article/part4_results.html b/paper/p2/article/part4_results.html
+index 9621375..62cece4 100644
+--- a/paper/p2/article/part4_results.html
++++ b/paper/p2/article/part4_results.html
+@@ -116,7 +116,7 @@
+ <figcaption>The lost link (E54 and its controls; 30 seeds; July 2028 at today's fleet). (a) Reservation grants lost in a replay of the month's messages, by the loss per hop and the way messages are carried. (b) The lost-link return driven in the logistics engine, a control run added after the results were known: the change in mean delay per delivery in the month against the same runs without a return, with 95&#8239;% bootstrap intervals; the open marker's interval includes zero. (c) Vehicles turned back per seed in the month: in the replay, where a return costs the fleet nothing, and in the engine under the two readings.</figcaption>
+ </figure>
+ 
+-<p>The replay holds {{P2A-LL-RETURNS-REPLAY}} lost-link returns a seed against {{P2A-LL-JOBS-SEED}} jobs, but it applies the return to the contact plan only, and the recorded job still completes. A control run, added after the other results were known and not in the extended report, makes the engine pay: the vehicle holds for {{P2A-LL-HOLD-MIN}}, retraces at half speed, the job is cut, and its undelivered items go back to the pool at the end of the lease. It was run on the same {{P2A-LLE-SEEDS}} seeds under two readings of the rule ([[fig:lostlink]]b, c). Under the first, only a loss that the vehicle had not planned for turns it back. No vehicle turned back in the month in any seed, {{P2A-LLE-UN-TOTAL}} did in all seeds over the whole run of {{P2A-LLE-RUN-D}} days, and the delay per delivery in the month differed by {{P2A-LLE-UN-DELAY}} {{P2A-LLE-UN-DELAY-CI}}. Under the second, which follows the replay, every loss of the link longer than the hold turns the vehicle back, and an item returned once is not interrupted again. Then {{P2A-LLE-RR-RETURNS}} vehicles a seed {{P2A-LLE-RR-RETURNS-CI}} turned back in the month, and delay per delivery rose from {{P2A-LLE-PLAIN}} to {{P2A-LLE-RR-MEAN}}, by {{P2A-LLE-RR-DELAY}} {{P2A-LLE-RR-DELAY-CI}}; for urgent items it rose by {{P2A-LLE-RR-URGENT}} {{P2A-LLE-RR-URGENT-CI}} in the {{P2A-LLE-RR-URGENT-SEEDS}} seeds that held any. Of the cut jobs, {{P2A-LLE-RR-TOP-PCT}} were trips from the construction site to the oxygen plant, which the base mast does not see: every first trip there turns back, and the second delivers.</p>
++<p>The replay holds {{P2A-LL-RETURNS-REPLAY}} lost-link returns a seed against {{P2A-LL-JOBS-SEED}} jobs, but it applies the return to the contact plan only, and the recorded job still completes. A control run, added after the other results were known, makes the engine pay: the vehicle holds for {{P2A-LL-HOLD-MIN}}, retraces at half speed, the job is cut, and its undelivered items go back to the pool at the end of the lease. It was run on the same {{P2A-LLE-SEEDS}} seeds under two readings of the rule ([[fig:lostlink]]b, c). Under the first, only a loss that the vehicle had not planned for turns it back. No vehicle turned back in the month in any seed, {{P2A-LLE-UN-TOTAL}} did in all seeds over the whole run of {{P2A-LLE-RUN-D}} days, and the delay per delivery in the month differed by {{P2A-LLE-UN-DELAY}} {{P2A-LLE-UN-DELAY-CI}}. Under the second, which follows the replay, every loss of the link longer than the hold turns the vehicle back, and an item returned once is not interrupted again. Then {{P2A-LLE-RR-RETURNS}} vehicles a seed {{P2A-LLE-RR-RETURNS-CI}} turned back in the month, and delay per delivery rose from {{P2A-LLE-PLAIN}} to {{P2A-LLE-RR-MEAN}}, by {{P2A-LLE-RR-DELAY}} {{P2A-LLE-RR-DELAY-CI}}; for urgent items it rose by {{P2A-LLE-RR-URGENT}} {{P2A-LLE-RR-URGENT-CI}} in the {{P2A-LLE-RR-URGENT-SEEDS}} seeds that held any. Of the cut jobs, {{P2A-LLE-RR-TOP-PCT}} were trips from the construction site to the oxygen plant, which the base mast does not see: every first trip there turns back, and the second delivers.</p>
+ 
+ <p>Both readings have a stated limit. The near-zero count of the first is partly a property of the engine: the only holds that it places on a route are the road layer's own waits, taken at the start of a leg, while breakdowns, charging and the night have no place on the road, so an unplanned loss can arise only rarely, and a model that located breakdowns would raise the count. The second reading sees a link only in the direct view of the mast and counts no relay through other vehicles, so its cost is an upper bound on the cost of the replay's rule. The two runs give a first price for turning back under two readings of the rule; they do not price entry at caution speed into an unconfirmed segment, which no run contains.</p>
+ 

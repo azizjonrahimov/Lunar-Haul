@@ -1,0 +1,72 @@
+diff --git a/paper/p1/PLACEHOLDERS.md b/paper/p1/PLACEHOLDERS.md
+index c44b325..43d7a8e 100644
+--- a/paper/p1/PLACEHOLDERS.md
++++ b/paper/p1/PLACEHOLDERS.md
+@@ -459,6 +459,12 @@ policies, not retrained; its hand bids at 30 % equal E40's auction runs (`gate_h
+ diff 0); its means for hand, network and linear equal E40's block-one cells at 30 and 60 %, and its differences equal
+ E40's H4 rows; no guard metric worsens at 30 or 60 %; without the fixed point bulk delay rose at 30 %.
+ 
++- B-123 (6 December 2026): the lost wake-up of the recording run is corrected in `lunarsim/atc/learned.py` and the
++  agreement figures were rerun (`results/ATC_learned_eval_fixpoint.json`: `eval.30.<bid>.heldout_agreement`, the old
++  figures under `heldout_agreement_before_2026-12-04_b123`, and `collecting_run_equals_outcome_run`, 30 of 30 seeds
++  now and 0 of 30 before for each bid). `P1-IMIT-RERUN-SENTENCE` and `P1-LEARNED-ENGINE-LIMIT-SENTENCE` say so, with
++  three checks; the sentence "The cause is found and not yet fixed" is gone. The entries below describe the text as
++  it stood before.
+ - New: `P1-LEARNED-EVAL-DEPARTURE-SENTENCE` (4.6; old and new headline values) and
+   `P1-LEARNED-ENGINE-LIMIT-SENTENCE` (7, "The learned bids were trained on an earlier engine": not retrained; the
+   recording run loses a wake-up, cause found and not fixed; the agreement figures come from recording runs; the
+diff --git a/paper/p1/build_p1.py b/paper/p1/build_p1.py
+index a0a9437..6570aed 100644
+--- a/paper/p1/build_p1.py
++++ b/paper/p1/build_p1.py
+@@ -1626,14 +1626,29 @@ def values(r: R, allow_pending: bool):
+     V["P1-GUARD-30-CLAUSE"] = ("a ten-seed check found no cost to other cargo at the middle load either; without the "
+                                "fixed point it had found bulk cargo waiting slightly longer")
+     ha = {k: ev[str(LOAD_MAIN)][k]["heldout_agreement"] for k in ("hand", "mlp", "linear")}
++    # B-123 (6 Dec 2026): the lost wake-up of the recording run is corrected (lunarsim/atc/learned.py) and the agreement
++    # figures were rerun; the file counts the seeds on which a recording run gives the outcome run's urgent wait
++    ceq = RR.get("collecting_run_equals_outcome_run")
++    check(isinstance(ceq, dict) and all(ceq[k]["equal_now"] == ceq[k]["seeds"] and ceq[k]["equal_before"] == 0
++                                         for k in ("hand", "mlp", "linear")),
++          "a recording run now gives the outcome run's urgent wait on every evaluation seed, and before the correction on none")
++    hb = RR.get("heldout_agreement_before_2026-12-04_b123")
++    check(isinstance(hb, dict) and all(abs(hb[k]["heldout_agreement"] - ha[k]) < 0.01 for k in ("hand", "mlp", "linear")),
++          "the agreement figures moved by less than one percentage point with the correction")
++    ceq_seeds = {ceq[k]["seeds"] for k in ("hand", "mlp", "linear")} if isinstance(ceq, dict) else {0}
++    check(len(ceq_seeds) == 1, "the three bids have the same number of evaluation seeds in the count of recording runs")
++    hb_txt = (f"{sh(hb['hand']['heldout_agreement'], 2)}, {sh(hb['mlp']['heldout_agreement'], 2)} and "
++              f"{sh(hb['linear']['heldout_agreement'], 2)}") if isinstance(hb, dict) else "?"
+     check("NOT rerun" in str(RR["imitation"].get("status", "")), "the fixed-point file marks the imitation statistics as not rerun")
+     V["P1-IMIT-RERUN-SENTENCE"] = (
+         f"These figures are a record of training: the first imitation round on the tuning seeds, with the engine of "
+         f"{le['file_date']}; they were not rerun. On the engine with the dispatch fixed point, on the evaluation seeds "
+         f"at {LOAD_MAIN}{PCT} load, the hand-built bids chose the marketplace's item in {sh(ha['hand'], 2)} of rounds, "
+         f"the network's bids in {sh(ha['mlp'], 2)} and the linear bids in {sh(ha['linear'], 2)}. These come from runs "
+-        f"that record every round, which on this engine lose a wake-up of the dispatcher and so are not the runs "
+-        f"that give the outcomes (Section 7).")
++        f"that record every round. Until 4 December 2026 such a run lost a wake-up of the dispatcher and was not the "
++        f"run that gives the outcomes; with that corrected, a recording run gives the same urgent wait as the outcome "
++        f"run on each of the {num(max(ceq_seeds))} seeds, and the figures are from those runs (before the correction "
++        f"they were {hb_txt}; Section 7).")
+     V["P1-OOD-LABEL-SENTENCE"] = "The cells of Table 6 are from the same run on the engine with the fixed point."
+     V["P1-LEARNED-ENGINE-LIMIT-SENTENCE"] = (
+         f"The two policies were trained, by imitation and by the search on the objective, on the engine without the "
+@@ -1641,11 +1656,13 @@ def values(r: R, allow_pending: bool):
+         f"Table 6 and the two controls of Section 5.6 are on the engine with it, and the evaluation of {RERUN_DATE} "
+         f"that a first draft quoted ran without it (Section 4.6). Policies searched on the current engine might "
+         f"differ. With the fixed point on, a run that also records, at every auction round, the marketplace's choice "
+-        f"for the agreement figures loses a wake-up of the dispatcher, and so gives a different outcome from the same "
+-        f"run without recording: the marketplace call that makes the record suppresses the wake-up it schedules but "
+-        f"still marks it as pending, and the real dispatch then skips its own. The cause is found and not yet fixed. "
+-        f"Every outcome reported comes from runs without recording; the agreement figures of Section 5.11 on this "
+-        f"engine come from recording runs and carry the lost wake-up. The other-cargo check is on ten seeds per load: on this engine it found no cost at "
++        f"for the agreement figures used to lose a wake-up of the dispatcher, and so gave a different outcome from the "
++        f"same run without recording: the marketplace call that makes the record suppressed the wake-up it scheduled "
++        f"but still marked it as pending, and the real dispatch then skipped its own. This was corrected on 4 December "
++        f"2026, after the results: a recording run now gives the outcome run's urgent wait on every one of the "
++        f"{num(max(ceq_seeds))} evaluation seeds (before, on none), and the agreement figures of Section 5.11 were "
++        f"rerun with it and moved by less than one percentage point. Every outcome reported comes from runs without "
++        f"recording, and none of them changed. The other-cargo check is on ten seeds per load: on this engine it found no cost at "
+         f"either load, and on the engine without the fixed point it found bulk cargo waiting slightly longer at the "
+         f"middle load. The imitation statistics of Section 5.11 are a training record from the earlier engine. The "
+         f"frozen policies were run on the evaluation seeds more than once, in the first evaluation, in E40 before and "

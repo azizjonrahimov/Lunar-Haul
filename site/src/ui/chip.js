@@ -1,8 +1,8 @@
 // Stat chip: a label over one number with its unit and provenance flag ("Carries · 1.5 t Modelled"). The number is
 // rendered by components/num.js like every other number on the site; the flag becomes a tooltip button.
-import { num, esc, FLAGS } from '../components/num.js';
+import { num, esc, srcAttrs } from '../components/num.js';
 import { h } from './dom.js';
-import { upgradeFlags } from './tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 
 // statChip({label, value, unit, flag, source, digits, tone: 'cool' | 'warm'}) -> {el, set(value)}
 // or statChip({label, text, flag, source}) for a worded value ("parks in the dark"), flagged like a number
@@ -23,8 +23,5 @@ export function statChip({ label, tone, ...spec }) {
 
 // the same markup as num() for a worded value, so the flag, its tooltip and the screen-reader copy behave alike
 function textValue({ text, flag, source = '' }) {
-  if (!FLAGS[flag]) throw new Error(`statChip: flag must be one of ${Object.keys(FLAGS).join(', ')} (got ${flag})`);
-  const tip = `${FLAGS[flag]}.${source ? ' Source: ' + source : ''}`;
-  return `<span class="num"><span class="v ui-chip-text">${esc(text)}</span><span class="flag" data-flag="${flag}" title="${esc(tip)}">${flag}</span>` +
-    `<span class="visually-hidden"> (${esc(tip)})</span></span>`;
+  return `<span class="num"${srcAttrs(flag, source, 'statChip')}><span class="v ui-chip-text">${esc(text)}</span></span>`;
 }

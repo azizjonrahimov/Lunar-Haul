@@ -5,7 +5,7 @@
 //   catalog/        catalog-v1.json, the vehicle and site catalogue (B-30)
 //   terrain/hero/v2/ the B-34 horizon map, normals and 5 m height patches; comms/ Earth's track and the leg link samples (R-1)
 //   scenes/         lunarsim-scene packages (B-31) and gallery.json (B-36), for /world/
-//   story-data/     resolved guided stories (B-35), for /stories/
+//   story-data/     resolved guided stories (B-35): the numbers of the Explorer's guided tours (/explore/?tour=<id>)
 // Terrain source: data/terrain/connecting_ridge/ (LEAD, B-9); fallback site/.terrain-dev/ (scripts/make_dev_terrain.py).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, copyFileSync, readFileSync, readdirSync, cpSync, writeFileSync, statSync, rmSync } from 'node:fs';
@@ -33,6 +33,13 @@ console.log(`prepare-data: terrain "${meta.name}" (${meta.site_id}) from ${src}$
 const world = join(PUB, 'world', 'samples');
 mkdirSync(world, { recursive: true });
 copyFileSync(join(ROOT, 'data', 'site_graph.json'), join(PUB, 'world', 'site_graph.json'));
+// F-88: the south-pole site atlas of the Base Site Finder (data/site_atlas, BACKEND's B-133): its JSON and PNG files as they are
+// F-88b/F-90: the south cap is drawn from the light pictures (layers.json light.files); its three full-size cut-1 pictures left
+// the folder (a272c21, layers.json not_shipped), so the folder is copied whole (F-104); site-finder.test.mjs fails the build's
+// tests if one comes back. The whole Moon (global/) and the north cap (global/north/) keep theirs. Cleared first so a dropped file goes.
+const ATLAS = join(ROOT, 'data', 'site_atlas');
+rmSync(join(PUB, 'site_atlas'), { recursive: true, force: true });
+cpSync(ATLAS, join(PUB, 'site_atlas'), { recursive: true, filter: f => !/\.md$/i.test(f) });
 const traces = join(ROOT, 'data', 'sample_traces');
 for (const f of readdirSync(traces).filter(f => f.endsWith('.json'))) copyFileSync(join(traces, f), join(world, f));
 
@@ -53,14 +60,12 @@ const index = { policies: polFiles.filter(f => /^lander_.*\.json$/.test(f) && !f
 writeFileSync(join(labOut, 'index.json'), JSON.stringify(index, null, 1));
 console.log(`prepare-data: lab policies ${index.policies.join(', ') || 'none'}; outcome tables ${index.outcomes.join(', ') || 'none'}`);
 
-// verification page: the recorded Phase 4 checks (data/verification/verification-v1.json, phase4[])
+// Our Approach, All checks: the recorded Phase 4 checks (data/verification/verification-v1.json, phase4[])
 const verRec = join(ROOT, 'data', 'verification', 'verification-v1.json');
 if (existsSync(verRec)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(verRec, join(PUB, 'verify', 'verification-v1.json')); }
-// verification page: BACKEND's lander parity fixture (tests/fixtures/lander_parity.json)
-const fixture = join(ROOT, 'tests', 'fixtures', 'lander_parity.json');
-if (existsSync(fixture)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(fixture, join(PUB, 'verify', 'lander_parity.json')); }
-const driverFixture = join(ROOT, 'tests', 'fixtures', 'rover_driver_parity.json');   // learned rover driver (B-18)
-if (existsSync(driverFixture)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(driverFixture, join(PUB, 'verify', 'rover_driver_parity.json')); }
+// (F-82f: the lander and rover-driver parity fixtures are no longer staged: no page reads them since /verification/
+// became a redirect; the Python and node tests read them from tests/fixtures/ directly)
+for (const f of ['lander_parity.json', 'rover_driver_parity.json']) rmSync(join(PUB, 'verify', f), { force: true });
 
 // rover lab: the 5 m layers, one small file per driving-table leg, and the four daylight shadow grids precomputed
 // with the page's own port of terrain.cast_shadow (bit-packed, row 0 = south), so the page does not spend ~5 s on them
@@ -129,6 +134,8 @@ if (existsSync(vv5)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copy
 // F-69: B-98's Phase 6 checks, the same format
 const vv6 = join(ROOT, 'results', 'vv_phase6.json');
 if (existsSync(vv6)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(vv6, join(PUB, 'verify', 'vv_phase6.json')); console.log('prepare-data: phase-6 checks staged'); }
+const vv7 = join(ROOT, 'results', 'vv_phase7.json');   // F-102
+if (existsSync(vv7)) { mkdirSync(join(PUB, 'verify'), { recursive: true }); copyFileSync(vv7, join(PUB, 'verify', 'vv_phase7.json')); console.log('prepare-data: phase-7 checks staged'); }
 
 // Python's json writes NaN / Infinity bare (e.g. a mean delay with nothing finished); they are not JSON
 const pyJson = p => JSON.parse(readFileSync(p, 'utf8').replace(/([:[,]\s*)-?(NaN|Infinity)\b/g, '$1null'));
@@ -325,7 +332,7 @@ const links = join(ROOT, 'data', 'comms', 'connecting_ridge', 'earth_link-v2-sam
 rmSync(join(PUB, 'comms', 'earth_link-v1-samples.json.gz'), { force: true });
 if (existsSync(links)) { mkdirSync(join(PUB, 'comms'), { recursive: true }); copyFileSync(links, join(PUB, 'comms', 'earth_link-v2-samples-lite.json.gz')); console.log('prepare-data: Earth-link samples staged'); }
 
-// F-38: resolved guided stories (B-35) for /stories/
+// F-38, F-82c: resolved guided stories (B-35); the Explorer's tours read their numbers from these files
 const stories = join(ROOT, 'data', 'stories', 'resolved');
 if (existsSync(join(stories, 'index.json'))) { cpSync(stories, join(PUB, 'story-data'), { recursive: true }); console.log('prepare-data: stories staged'); }
 
@@ -373,3 +380,7 @@ if (existsSync(join(scenes, 'gallery.json'))) {
 (await import('../lib/protocol-data.mjs')).stageE53v02(PUB);   // F-73: the bit-rate figure at LRIP v0.2 sizes
 // F-70: /protocol/ figure 8's survey rows (research note 04, C), kept as data rather than in the figures chunk
 { const src = join(SITE, 'src', 'protocol', 'who.data.json'); mkdirSync(join(PUB, 'protocol'), { recursive: true }); copyFileSync(src, join(PUB, 'protocol', 'who.json')); console.log('prepare-data: protocol/who.json staged'); }
+// F-91: the papers' PDFs, served by the site itself (lib/papers.mjs)
+(await import('../lib/papers.mjs')).stagePapers(PUB);
+// B-134: Cargo Dispatch's one road file, cut from the scene package (lib/dispatch-data.mjs)
+(await import('../lib/dispatch-data.mjs')).stageDispatchRoads(PUB);

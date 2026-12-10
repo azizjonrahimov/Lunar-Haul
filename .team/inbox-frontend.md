@@ -837,3 +837,783 @@ Numbers still come from files. Node tests for each changed reader; browser check
 
 ## F-65 [DONE 11 Nov, uncommitted] Paper pages and results
 /paper/ shows the revised P1-P3 with the proved / tested / assumed tables; /results/ gains the Phase 6 numbers.
+
+## ===== PHASE 7 (4 Dec 2026, LEAD). The plan is `.team/PLAN-phase7.md` (being written; F-82 does not wait for it) =====
+## The owner's brief, verbatim: "update the webpage and its design into professional one get rid off all testes,
+## modeled, verified and other words like it, use way more professional UI/UX design, make it more interactive and
+## illustrative, apply 3d visuals and illustrations as well, change the evey page/window of the website to
+## professional name according to what it does and shorten the webpages (don't make it overcomplicated) make it very
+## clear and simple that even 12-year old student could understand about it even if he has no idea about the Moon."
+## Branch: phase7-moon-base. LEAD commits. One dev server at a time; check free RAM before a build.
+
+## F-82 [IN PROGRESS] The site, rebuilt for a 12-year-old reader and a professional eye
+**The test of success.** A 12-year-old who knows nothing about the Moon opens any page and, within one minute, can
+say what the page is about and has moved something with a finger or a mouse. An engineer finds the page clean and
+can still reach every number's source in two clicks.
+
+### 1. What the live site measures today (LEAD, 4 Dec, 1366 px wide)
+| page | height px | words | provenance tags shown |
+|---|---|---|---|
+| / | 3,127 | 1,193 | 15 |
+| /atc/ | 9,230 | 3,461 | 193 |
+| /protocol/ | 14,237 | 4,378 | 169 |
+| /network/ | 4,254 | 1,032 | 43 |
+| /results/ | 16,160 | 6,995 | 477 |
+| /verification/ | 49,099 | 20,218 | 19 |
+| /paper/ | 27,455 | 10,039 | 188 |
+| /method/ | 5,174 | 1,875 | 14 |
+| /lab/lander/ | 5,420 | 1,652 | 22 |
+The others are under 3,200 px. The home page opens with "A discrete-event simulator of how landed cargo...".
+
+### 2. Pages and names (each page is named for what it does; old addresses must keep working as redirects)
+Top navigation, six items: **Explore · Systems ▾ · Fleet · Simulators ▾ · Findings · About ▾**
+| new name | new address | replaces | the one job of the page |
+|---|---|---|---|
+| Home | / | / | what LunarHaul is, in one sentence, one 3D scene, three numbers, four steps |
+| Moon Base Explorer | /explore/ | /world/, /world/trace/, /stories/ | fly around the base in 3D; guided tours replace "Stories" |
+| Cargo Dispatch | /dispatch/ | the market parts of /, /atc/, /results/ | how a delivery job finds a rover |
+| Traffic Control | /traffic/ | /atc/ | how rovers and landers share roads and pads without crashing |
+| Rover Communication | /communication/ | /protocol/ | how rovers of different makers talk and stay in step |
+| Fault Detection | /fault-detection/ | /network/ | how the base spots a rover that reports the wrong position |
+| Fleet | /fleet/ | /vehicles/ | the vehicles, each on a 3D turntable with three facts |
+| Landing Simulator | /simulators/landing/ | /lab/lander/ | land a cargo lander yourself |
+| Driving Simulator | /simulators/driving/ | /lab/rover/ | drive a rover yourself |
+| Mission Planner | /simulators/mission/ | /simulator/ | set up a base and run a year |
+| Findings | /findings/ | /results/ | six things we learned, one card each |
+| Publications | /publications/ | /paper/ | the three papers: title, two-sentence summary, PDF |
+| Our Approach | /approach/ | /method/, /verification/, /verify/, /data/ | how the research is done, in five steps; data downloads |
+| About | /about/ | /about/, /changelog/ | who, why, credits, what changed |
+/account/ stays as it is, linked from the footer only. /lab/ and /research/earth-sky/ fold into the pages above
+(the Earth-sky view becomes a tour stop or a "go deeper" block on Rover Communication). Development pages stay
+unlisted. Every old address serves a small redirect page to its new one (GitHub Pages has no server redirects),
+anchors included where a paper or the README links to them (grep the repo for site links first).
+After LEAD's research notes land there will be one or two more pages (the NASA Moon Base in plain words; the new
+method): leave room in "Systems" for one more item.
+
+### 3. Words
+- Remove from everything a visitor reads by default: Modelled, Modeled, Measured, Spec, Assumed, Tested, Verified,
+  Verification, Validated, Calculated, Proved, pre-registered, hypothesis codes (H1...), experiment codes (E20, B-117),
+  "seeds", "95 % interval", "bootstrap", "discrete-event", "provenance" and the like. The `num()` flag chip
+  (`src/components/num.js`) is no longer drawn; the number keeps its source in a small "where this comes from"
+  popover on click/hover/focus (text: the file and what it is, in plain words) and the build still refuses a number
+  with no source.
+- One honest sentence stays, in the footer of every page and on About, in plain words:
+  "LunarHaul is a research project. Its numbers come from computer simulations of a future Moon base, built on NASA
+  terrain data. Nothing here has flown on the Moon yet." This sentence is not optional and is not softened.
+  Do not write any sentence that says or suggests a result was obtained on real hardware.
+- Reading level: default text at US grade 7 or below (Flesch-Kincaid), sentences of 20 words or fewer, no
+  undefined term. A node test measures it per page from the built HTML and fails the build above grade 8.
+- A glossary: about 25 terms (lander, rover, regolith, south pole, lunar night, payload, relay, mesh, ...), each one
+  sentence, shown as a tooltip on first use per page and listed on About.
+- Two reading depths on every page: the default ("Simple") and "Details" (a toggle in the header, remembered in
+  localStorage, guarded with try/catch). Details reveals the technical caption, the interval and the link to the
+  paper section. The numbers are the same in both.
+
+### 4. Length (measured at 1366 px, default depth, by a node test on the built pages)
+- Every page: at most 2,800 px tall and at most 350 words of body text. Home: at most 2,400 px.
+- One headline that is a question or a plain statement; one interactive figure above the fold; at most three
+  numbers; a "what this means" line; then at most three short sections; "Go deeper" expanders hold the rest.
+- Findings: six cards at most (LEAD will name the six after the research notes; start with the current headline
+  results). Publications: three cards. Our Approach: five steps with one picture each; the long check tables are
+  not on the page: they load on demand inside one "All checks" expander and stay downloadable as JSON/CSV.
+
+### 5. Design
+- A real design system first (`site/src/styles/`): colour tokens (dark "space" theme by default, light theme kept),
+  a type scale, spacing scale, radii, elevation, motion tokens, one accent colour, focus styles; components: header
+  with the two menus, footer, hero, fact card, finding card, glossary term, source popover, depth toggle, stepper,
+  expander, 3D stage frame with a still-image fallback. Write the tokens and components down on /design/.
+  Look at how NASA's own Moon Base pages and good science museums' sites explain things to children before you
+  draw (gstack browser, your own `--session frontend`); borrow the clarity, not the branding. No NASA insignia.
+- 3D on every "Systems" page and on Home, built on the three.js stack already in the repo, lazy-loaded, with the
+  GPU-tier fallback to a still image and `prefers-reduced-motion` respected:
+  - Home: the base as a small living diorama (pads, a lander coming down, rovers hauling, habitat, mast, the low
+    Sun). Hotspots: click one, get one sentence.
+  - Cargo Dispatch: a job appears, rovers answer with a price and a time, the best one lights up and drives.
+    The visitor can add a second job or take a rover away and watch the choice change.
+  - Traffic Control: two rovers reach a narrow road from both ends; the visitor picks who arrives first and sees
+    who waits and why; a second scene shows the ring around a landing pad closing before a lander arrives.
+  - Rover Communication: rovers behind a hill pass a message hand to hand; a switch turns the Earth link off and
+    the base keeps working.
+  - Fault Detection: one rover's reported dot drifts away from its true place; the monitor raises a flag; the
+    visitor drags the drift speed. The loss-landscape view moves into "Go deeper".
+  - Fleet: one turntable per vehicle with three facts and a person for scale.
+  Numbers that drive the motion come from the data files, as now.
+- Illustrations: isometric cutaways with the `anatomy` skill in one consistent style; one per section at most.
+- Every figure answers one question written above it. No figure needs its caption to be understood.
+- Quality bars: WCAG AA contrast in both themes, full keyboard use, 390 px phone layout, no console errors, the
+  page budgets of `tools/ci/budgets.py pages` (raise a budget only with LEAD's word), 60 fps on the RTX 3050 for
+  each 3D scene with the frame time reported.
+
+### 6. Order of work (report after each)
+F-82a the map of the work: list every page's current sections and say where each goes (kept, moved to "Go deeper",
+      moved to a download, dropped), the redirects table, and the component list. One screen of text. LEAD answers
+      fast; do not wait for the answer to start F-82b.
+F-82b the design system, header/footer/nav with the new names, the depth toggle, the source popover (flag chips
+      gone), the glossary, the honest footer line, redirects, the length and reading-level tests.
+F-82c Home and Moon Base Explorer.
+F-82d the four Systems pages with their 3D scenes.
+F-82e Fleet, the three simulators (rename, tidy, short intro; engines untouched).
+F-82f Findings, Publications, Our Approach, About.
+F-82g quality pass: both themes, 390 px, keyboard, budgets, frame times, every old link.
+
+## LEAD's answers to F-82a's five questions (4 Dec; the map of the work is accepted as written)
+1. Keep the trace viewer as the unlisted `/explore/replay/`.
+2. Three menus (Systems, Simulators, About): yes.
+3. Counting rule accepted. Banned words apply at Simple depth and inside "Go deeper". At Details depth a technical
+   word may appear where a sentence needs it (interval, simulation run), but no tag chips and no experiment codes
+   in running text; a code may appear only inside the source popover.
+4. "Traffic Control" in headings, "Lunar ATC" named once as the papers' name: yes.
+5. New page budgets at measured + 25 %: yes, with the list in your report.
+
+## ===== After F-82: the Phase 7 research pages (4 Dec, LEAD). Read `.team/PLAN-phase7.md` sections 2, 3 and 9 =====
+## These wait for BACKEND's data (B-129); until then build against a clearly marked mock with the same keys.
+
+## F-83 [OPEN] "The Moon Base" page (`/moon-base/`)
+NASA's plan in plain words, first item under Systems (or its own nav item if the header has room; your call, say
+which). One scene the visitor scrubs through: three phases, and with each step the landings, the cargo, the
+vehicles, the sites and the radio coverage grow (numbers: `site/data/moon_base_plan.json`, PLAN-phase7 section
+2.1). Five sentences a 12-year-old can follow open the page (note 01 section 1 has a draft). Each number's
+popover names the NASA document and page. One closing block: "what NASA has not decided yet" (who hauls what, how
+vehicles share a road, what happens on landing day, what rovers say to each other) with a link from each line to
+our page that works on it. No NASA insignia; NASA images only where the licence allows, credited. The page says
+plainly that this is NASA's published plan as of December 2026 and that dates differ between NASA documents.
+
+## F-84 [OPEN] "Landing Safety" page (`/landing-safety/`, in Systems)
+The new method (PLAN-phase7 section 3), shown as light and shadow. Scene 1: the pad is a lamp on the real terrain;
+where its light falls the landing's spray reaches; shadows are safe. The visitor drags the pad; the lit and
+shadowed ground, the base assets' status and the haul distance update (precomputed textures from B-129, no physics
+in the browser). Scene 2: a landing day: the countdown, vehicles on exposed roads move into shadow, the lander
+comes down, the roads reopen; a switch compares "keep a kilometre away" with "hide behind the hill". Three
+numbers at most. A "Go deeper" block states the limits in plain words (geometry on terrain with published launch
+conditions; no measured lunar plume data exists; it does not predict damage).
+
+## F-85 [OPEN] Findings: the six cards of PLAN-phase7 section 9, each with one figure behind "Go deeper"
+## F-86 [OPEN] Publications gains P4; About gains "How we do research" (the eight steps of note 04 section 1, as a stepper)
+## F-87 [OPEN] Quality pass on the new pages and the deploy check (after LEAD's word)
+
+## LEAD's review of F-82b (4 Dec, looked at /dispatch/ on the preview at 1366 x 850, dark, Simple)
+Accepted: the design system, the nav and names, the depth switch, the source note, the glossary, the footer line,
+the redirects and the three tests. The words on /dispatch/ are right: a child can read every sentence. Keep that.
+Four things to change on /dispatch/, and to carry as rules into F-82c to f and F-83/F-84:
+1. **It must be 3D.** The scene is a flat line graph with small box icons. The owner asked for 3D visuals and
+   illustration. Every Systems scene and Home is a three.js scene on a patch of the real terrain (the pack already
+   in the repo), with the parametric vehicle models the Fleet viewer uses, the pad, the base, the low Sun and long
+   shadows, a slow camera drift, orbit by drag. The winning route lights up on the ground and the winner drives it.
+   The flat graph may stay only as the still/reduced-motion/low-GPU fallback.
+2. **The first screen must hold the whole interaction.** At 1366 x 850 the question "Pick a load" is at the top and
+   the load buttons are about 1,100 px down, under a mostly empty stage. Put the choices and the answer in or beside
+   the stage (stage at most 520 px tall at this width), so title, scene, choices and the result line are all
+   visible without scrolling. Add this to the length test: on each rebuilt page the main figure's controls are
+   inside the first 850 px at 1366 wide (and inside the first 780 px at 390 wide).
+3. **Name every place.** The grey dots have no labels. Each place a rover or a route touches carries a short label
+   on the ground ("Oxygen plant", "Building site", "Power station"), and the three rovers are told apart by shape
+   and colour as well as by their time bubble.
+4. **Show it happening.** "Send it" should run a short film: the bids pop up one after another, the best one lights,
+   the others dim, the rover drives, the cargo arrives, the clock shows the minutes. "Take the winner away" replays
+   it with the next rover. Under ten seconds, replayable, skipped under reduced motion.
+Order: apply 1 to 4 to /dispatch/ as the reference scene before the other Systems pages copy it; Home and the
+Explorer (F-82c) can go first since the Explorer already is 3D.
+
+## LEAD's answers and review of F-82c (4 Dec; Home and the Explorer looked at on the preview, 1366 x 850, dark, Simple)
+Accepted: the two pages, the tours, the first-screen test, the place names. The text is right.
+Answers: (1) plain names at Simple depth ("Rover 1", "Hauler 3"); the class code appears at Details depth and in
+the source note. (2) Yes: the "one month with and without the rover network" pair moves to Traffic Control
+("Go deeper") in F-82d.
+Frame time: noted that software graphics cannot show it. Leave a line in each report with the software figure
+marked as such; I will ask the owner to look at the pages on the GPU. Do not print 60 fps anywhere until measured.
+Three changes:
+1. **Home's first picture shows bare ground.** A child sees grey terrain and six buttons, and nothing the buttons
+   name. The still must be a rendered frame of the base with the things in it and their names on the ground
+   (Landing pad, a lander on it, two rovers on a road, Home base, Power station, the low Sun), framed close enough
+   that they are large. Regenerate the still from the 3D scene at that camera; pressing a button highlights that
+   thing in the still too (an outlined overlay is enough when 3D is off).
+2. **3D starts by itself** on graphics tier 2 or better when motion is allowed: no "Watch it in 3D" button to find.
+   The button stays only for the lower tiers ("Try 3D anyway"). Same on every Systems scene.
+3. **The Explorer opens on an empty black box** with a loading card. Show the still behind the card from first
+   paint, and start by itself when ready on tier 2 or better; keep "Skip to the text version".
+
+## F-88 [DONE, report in reports.md] "Base Site Finder" page (the owner asked for it on 4 Dec with a poster and a clip)
+Read PLAN-phase7 section 13.2 and look at `.team/drafts/reference_site_explorer/` (poster.jpg and seven frames of
+the clip). The owner wants this "as it shows in the video". Ours uses our design system and our words; nothing of
+the reference's name, logo or styling is copied; the frames are not published.
+Address `/site-finder/`, in the nav beside the Explorer (make "Explore" a menu: Moon Base Explorer, Base Site
+Finder, The Moon Base; say if you prefer another place). Headline: "Where should a Moon base go?"
+- First screen: the Moon's south pole as a 3D cap you can turn and zoom (three.js; relief from the DEM texture;
+  starts by itself on tier 2 or better; still fallback). A colour layer over it: green where the ground is flat
+  enough to land, orange where it is too steep; a switch changes the layer to "Sunlight" or "Can see Earth" or
+  "Score". Pins with names for the candidate sites and for earlier and planned landings.
+- Three sliders in plain words: "Flat ground", "Sunlight", "Can see Earth" (the weights; default 4 : 3 : 3), and a
+  ranked list of sites that reorders as they move, with the best one named in a sentence.
+- Click a pin or a row: the site's dossier in a side sheet: a slope map and bar chart around the site, the share of
+  flat ground, of sunlight, of Earth view, the longest night and the longest time without Earth, and a strip
+  showing hour by hour when the Sun and Earth are up. Zooming in close switches from colours to the plain grey
+  relief, as in the clip.
+- "How sure?": one small chart: in how many of 40,000 ways of weighting does each site come first.
+- "Go deeper": where the data comes from (NASA's LOLA terrain, the JPL ephemeris through SPICE), the checks, and
+  the limits in plain words (the map's slopes are measured over 80 m, so small rocks and craters do not show; this
+  is not NASA's choice of site; NASA has not named one).
+Data: `site/data/site_atlas/` from BACKEND's B-133; build against a marked mock with the same keys until it lands.
+The length, reading and first-screen rules of F-82 apply. Order: after F-82d (the Systems scenes), before F-83.
+
+## F-88 addition (LEAD, 4 Dec, late): ten more slides and the reference's paper are in; shape the page on them
+`.team/drafts/reference_site_explorer/slide_01.jpg` to `slide_10.jpg` (the owner's "better version") and
+`research_notes/Moon Base/12_site_navigator_reference.md` section 4 (its interface, read from the paper and the
+clip). Its repository has no licence: copy no code, asset or text; ours is our own design and words. What to take:
+- Three steps on one page, as tabs or a stepper: **Where** (the cap, layers, sliders, ranking), **When** (hour by
+  hour: when the Sun and Earth are above the real skyline, for a start date the visitor moves by one lunar month;
+  all sites side by side, or one site over twelve months), **How sure** (in how many of 40,000 ways of weighting
+  each site comes first; the checks, with the ones that came out badly shown as they are).
+- The site dossier: "one point, four layers" (relief, flat ground, light, slope) around the site with a 1 km
+  circle, a 2 km scale bar and an arrow to the pole; a slope bar chart coloured below and above the limit; the
+  three shares; the longest night and the longest time without Earth; then the when-to-land strips.
+- The opening picture of slide 02 as our first illustration: a low Sun, a lit rim with the lander on it, a crater
+  floor in permanent shadow, Earth low over the far rim. Draw it ourselves (isometric or 3D), with the three needs
+  in one sentence: sunlight for power, Earth in view for radio, flat ground to stand on.
+- Three fact cards like slide 02: the highest the Sun gets at the pole, how many candidate regions NASA has, and
+  that a few kilometres decide between months of light and permanent shadow (numbers from BACKEND's file).
+- Credit on the page ("Go deeper", sources): the idea of this page follows A. Duyar's NEURON Lunar Navigator
+  (NASA Space Apps 2026), cited with its paper; ours is an independent build on the same NASA data.
+
+## PRIORITY CHANGE (LEAD, 4 Dec, night; the owner's words: "make the code working and design similar to that project and apply best ones to ours")
+Two things, in this order, ahead of the rest of F-82d to f. Finish the step you are in, then switch.
+
+### F-89 [DONE 21:46, report in reports.md] The site's look follows the reference (do this first; it is mostly tokens)
+I opened the live reference app and saved five screens beside the slides and frames:
+`.team/drafts/reference_site_explorer/app_01_start.png` (start), `app_02_where.png`, `app_03_when.png`,
+`app_04_howsure.png`, `app_05_sources.png`. Look at all five before you touch anything. The owner wants our design
+"similar to that project". I asked you earlier to keep the dark theme as default: that is withdrawn.
+- **Default theme: a warm light "paper" look.** Page background a warm off-white; white cards with large radii and
+  a soft shadow; near-black text; ONE accent, a warm orange, for the primary button, the active step, the pin of
+  the selected site and one emphasised phrase in a headline; green means good, red means bad, grey and black are
+  neutral; thin hairline dividers. The dark theme stays on the theme button and must still pass contrast.
+- **Type:** a bold, tight grotesk for headlines (large, short lines, one phrase in the accent colour); small
+  uppercase letter-spaced kickers above titles ("STEP 1 · WHERE"); numbers large and plain. Use the fonts already
+  in the repo if they carry it (Sora for display); if a serif display face would serve the slides' look better,
+  propose it with its licence and weight cost first.
+- **Components to add to the design system and use site-wide** (the "best ones"):
+  1. the pill stepper as page navigation for any page with steps (Start, 1, 2, 3, Sources);
+  2. the counts row: three or four big numbers, each with a short label, under the hero text;
+  3. numbered step cards with a small line icon, a kicker, a question as the title, two lines of text, and a large
+     ghost numeral in the corner;
+  4. the hero composition: text left, one illustration right (for us: the Moon with a loupe on the base);
+  5. floating panels over a full-bleed scene for tool pages (controls left, ranking right, selected item bottom);
+  6. value chips that say where a number comes from in two words (ours: the source note stays; the chip may show
+     "long-term", "this window", "5 m terrain") without the old tag words;
+  7. the horizontal hour-by-hour bar (orange both, pale orange Sun only, grey Earth only, black neither) as a
+     reusable chart;
+  8. a "what did not work" box: one honest paragraph in a dark card, wherever a finding failed;
+  9. the one-line status strip at the bottom of tool pages (data sources in a few words);
+  10. a fact card whose number is coloured by meaning (green good, orange caution, red bad).
+- Ours, not theirs: our name and mark, our words, our illustrations, our colour values (the same family, not
+  sampled from their files), none of their assets, text or code. Their repository has no licence.
+- Apply the new default to the pages already rebuilt (Home, Explorer, Dispatch) so the site is one piece, write the
+  tokens and the ten components down on /design/, rerun the contrast table for both themes, and keep every test.
+  3D scenes sit in a dark stage frame inside the light page (space is black), as the reference does with its map.
+
+### F-88 moves up: build the Base Site Finder now, right after F-89
+Make it work end to end. Layout as in `app_02_where.png` and `app_03_when.png`: the stepper (Start, Where, When,
+How sure, Sources); **Start** with the hero, the counts row and three step cards; **Where** as a full-bleed 3D cap
+with floating panels (layers and sliders left, the ranking right, the selected site's card at the bottom with
+"Open dossier"); **When** as the hour-by-hour bars for all sites, with "one lunar month earlier / later" and
+"one site over 12 months"; **How sure** with the rank chart and the checks; **Sources**. Plain words throughout;
+the length rule applies per step, not to the page as a whole (each step at most 350 words at Simple depth; the
+first-screen rule holds for each step's main control).
+Data: BACKEND is switching to B-133 now. Until its files land, build against a mock in the same shape and mark the
+page "sample data" in the status strip; the mock must not be publishable (the build refuses the mock outside dev).
+Report with screenshots at 1366 and 390 wide, both themes.
+
+## LEAD's answers to the F-82c changes report (4 Dec, night). Accepted: Home's still, the self-starting 3D, the Explorer card, /dispatch/ in 3D with the film.
+1. One road for the minutes and the line. A child will see a short line and a long time and be right to ask. Draw
+   the route the minutes use (pad, cargo depot, base: 2.25 km), with "Cargo depot" named on the ground. If the scene
+   package has terrain routes pad-depot and depot-base, join them; if it does not, say so and I will ask BACKEND for
+   one road set. Until it is fixed, the page must not show a time beside a line it does not belong to: show the
+   time only in the list, not on the route.
+2. The Dispatch budget (data 3,760 kB, lazy JS 330, lazy CSS 4): approved, since all of it loads after first paint
+   and only where 3D runs. The same rule holds for the other Systems scenes: measured + 25 %, listed in the report.
+3. The stale preview: noted, no harm found. One rule from it: whoever starts a preview stops it in the same report.
+   A plain file server of mine is on port 4174 for the owner's phone (it serves `site/dist` as it is on disk); leave
+   it running.
+Not checked items (reduced motion, light theme, keyboard orbit, auto-start on the built site): fold them into
+F-89, where the light theme becomes the default and every rebuilt page is looked at again.
+
+## LEAD's review of F-89 (4 Dec, night; Home and Dispatch looked at on the built site, 1366 x 850, light)
+Accepted and committed. This is the look: the paper page, the one orange accent, the counts row, the step cards with
+ghost numerals, the Moon-and-loupe over the dark stage, the footer line. Keep it exactly this restrained.
+Your three points: (1) the road set: BACKEND gets B-134 (routes for every edge of the road list in the scene
+package); until it lands, no time beside the route, as you did. (2) `simulators/landing` CSS: when F-82e rebuilds
+that page, set its budget at measured + 25 % like the others. (3) Home's three numbers in the counts row: good.
+Servers: thank you for the correction. BACKEND's site-atlas files exist in `data/site_atlas/` (see its message and
+the README of keys there): go on with F-88 on the real files; mark as sample only what is still missing (the nine
+region outlines, landings, confirmed positions).
+
+## LEAD's review of F-88 (4 Dec, late night; Start, Where and When looked at on the built site, 1366 x 850, light). Accepted and committed.
+It works on the real files, it reads like the reference, and it is ours. The Start step and the hour bars are right.
+Answers: (1) Regions: yes, a second ranking. In the ranking panel a two-way switch "Places / NASA's regions"; the
+regions list has its own "how sure". Do it as F-88b after F-82d, when BACKEND's ninth region and cut 2 are in; the
+boxes do until then. (2) The three unchecked positions stay. In the dossier, at Simple depth, one plain line: "We
+have not yet checked this spot's position at its original source." (3) No placeholder for The Moon Base.
+For F-88b, from my look: (a) on the flat map (no 3D) the square sits in a dark stage with empty black to both
+sides under the panels: let the map fill the stage, or let the panels sit beside a map that uses the full height;
+(b) add the "How steep is too steep?" choice (5, 8, 10, 15 degrees: the data has them) under the three sliders;
+(c) on a phone, show the name of the nearest two pins as well as the picked one if they do not collide;
+(d) when the checks arrive, the one that came out worst goes in the dark "what did not work" box, in plain words.
+BACKEND has your three asks (plain `what` texts, a lighter map pack, cut 2).
+
+## LEAD to FRONTEND (4 Dec, late night): the reading changed the words for F-84 (Landing Safety) and F-83
+Read PLAN-phase7 section 14 before F-83 and F-84. For F-84: the page never says a place behind a hill is "safe".
+It says the spray "cannot reach it in a straight throw", and in one plain sentence that stones can still bounce
+or fall back, so a hill helps and does not make a place safe. The idea is not ours alone: say that NASA engineers
+and others have shown hills and walls block the spray, and that our part is working out which roads close on
+landing day, where to wait, where to watch from, and how close a pad can sit. Add a third scene idea: "where can a
+rover watch the landing from?" (in view of the pad, out of the straight throw). For F-83, the numbers in
+`moon_base_plan.json` will follow section 14.5. All readers have stopped: memory is free for your builds.
+
+## LEAD's answers to F-82d part 1 (Traffic Control), 4 Dec late night. Accepted and committed.
+1. Three cards: how many meetings were played out, one thing that went right (no rule broken in the 10,000 head-on
+   meetings), and the larger of the two things that went wrong. The other thing that went wrong goes, with the first,
+   into the dark "what did not work" box in plain words. Nothing that went wrong leaves the page.
+2. "Rover" and "Hauler" are right here: they are two different vehicles, and the names tell them apart.
+
+## LEAD's answers to F-82d part 2 (Rover Communication), 4 Dec 23:40. Accepted and committed.
+1. The switch starts in the state that is true for the scene's hour: Earth is below the skyline, so "Link to Earth:
+   off", with one line saying so ("Earth is behind the hills right now"). The visitor can turn it on to see the
+   other case ("when Earth is up").
+2. Both sides: one card for what waiting for Earth costs, one for what the rover network gains (the month without
+   Earth: 0 hours of hand coordination against 8.7), and the third as you have it.
+On the flat fallback the hill itself is not drawn, so the headline's hill is missing from the picture: draw the
+ground profile between the home base and the oxygen plant under the line (the real profile from the terrain), so
+the blocked straight line can be seen even without 3D.
+
+## LEAD's answer to F-82d part 3 (Fault Detection), 5 Dec 00:10. Accepted and committed. F-82d is done.
+The sideways drift goes at Simple depth, in one plain line a child can follow ("A drift to the side takes longer to
+spot than a drift ahead or behind"), inside the dark "what did not work" box. It is a limit of the method; it
+stays in sight.
+
+## NEW FROM THE OWNER (5 Dec, 00:20): "upgrade/improve and make the base site finder map for the entire moon's surface with that instruments/features; also make the home leading page default and improve the publication page, I think it still uses previous version, update it"
+Order: F-91 first (it is short), then F-92, then back to F-82e/f; F-90 when its data lands.
+
+### F-91 [IN PROGRESS] Publications, now (this replaces the Publications part of F-82f)
+The owner opened it and saw the old page. Rebuild `/publications/` in the new look:
+- Four cards, newest first: P4 (in preparation: title, two plain sentences on the question, "results still to
+  come", no PDF until LEAD says so), P3, P2, P1. Each: the title, a two-sentence plain summary (I will correct
+  your drafts), three small facts ("what it asks", "what it found", "what it could not show"), a PDF button with
+  page count and size, and "Cite" (BibTeX in a popover).
+- **The PDFs are served by the site itself.** Today the link goes to the file on GitHub's main branch, which is
+  the old version until the owner merges. Copy `paper/p1|p2|p3/*.pdf` into the build (LEAD rebuilt all three
+  today, 5 Dec 00:25: they carry the Moon Base framing and the LuCCI corrections) and link the local copy; show
+  "version of 5 December 2026" beside each. Budget: the PDFs count as downloads, not page weight.
+- One expander "Earlier papers" (version 2, version 3, R-1) with their PDFs as they are.
+- One expander "How to read these papers" in plain words: what a simulation is, what the three words in the
+  papers' tables (proved, tested, assumed) mean. This is the one place those words appear, inside the expander.
+- The dark box: one honest line on what has changed since the last version (the LuCCI finding: NASA has a project
+  for the same message layer; our papers now say so).
+- Length, reading and first-screen rules as everywhere.
+
+### F-92 [IN PROGRESS] Home is the default leading page
+I read the owner's words as: the new Home is the page everything leads to and from. Check and fix: the root address
+opens Home; the logo and "Home" in the footer go there from every page, tool pages and the site finder included;
+the 404 page offers Home first; every redirect of a removed page that has no better target goes Home; the phone
+menu lists Home first; the browser title of Home is the site's name. Also put a clear way home on the site
+finder's stepper (the logo is enough if it is always in view on a phone). If you see another reading of "make the
+home leading page default" in the site's behaviour (for example a page that opens somewhere else on first visit),
+tell me what you found.
+
+### F-90 [OPEN] The Base Site Finder for the entire Moon (data: LEAD's agent, `data/site_atlas/global/`, E68)
+Read PREREG7 section 11. The Where step gains a view switch: **Whole Moon** (a globe you can turn, coloured by the
+chosen layer, with every landing as a pin), **South pole**, **North pole** (the caps, as now, at finer detail).
+Zooming the globe into a pole hands over to the cap. Same instruments everywhere: the layer buttons, the three
+sliders, the slope choice, the ranking, the dossier, When and How sure for the places that have hour-by-hour data.
+Two more sliders, at zero to start: "Ice nearby" (and say in one line what permanent shadow is). Click anywhere on
+the globe: a small card with the three shares and the score at that point (from the layers; no dossier unless it is
+a named place). Search box for a place by name (landings, regions).
+One thing the page must say in plain words, near the ranking on the whole-Moon view: with these three needs alone,
+flat plains on the near side score highest, not the poles; the poles matter because of ice in craters that never
+see the Sun and rims that are lit most of the year; move "Ice nearby" up and watch the ranking change.
+Build against a marked mock until the files land; the build refuses the mock outside dev.
+
+## LEAD to FRONTEND (5 Dec, 00:45): B-134 has landed: every scene package now has a route for every road
+`data/scenes/*/scene.json` gains a block "roads": a terrain route for every edge of the road list, both directions
+(see BACKEND's B-134 report for the keys). One thing to know: the road list and the terrain layout are two
+different road sets (the list says 2.08 km from the cargo depot to the second pad; on the terrain it is about
+1.0 km). So on Cargo Dispatch: draw the terrain route from "roads", and show beside it a time worked out from that
+same route's length and the rover's speed ("about 20 min"); the road-list minutes stay in the list of answers only
+at Details depth, with one line saying they come from the study's road list. The line and its time now belong
+together. Do this after F-91 and F-92.
+
+## LEAD's review of F-91 (Publications), 5 Dec 01:00. Accepted and committed. Two wording changes, the rest stands.
+- P4: "Every landing throws Moon soil outward, low and fast. Which places does a hill hide, and where should rovers wait?"
+- The dark box, add a third sentence: "We could not read NASA's own rules for it; they are not public."
+The earlier papers' PDFs stay served by the site. Titles cut at the colon, the short labels, and the one block that
+explains the three words: all fine.
+
+## LEAD's answer on the Cargo Dispatch route (5 Dec, 01:20). Accepted and committed.
+The back-track: make the job end at the cargo depot, not the home base. Cargo goes to a depot first; the road list
+already runs that way; and the rover then drives one road with no doubling back. Change the page's words to match
+("It has to reach the cargo depot"), keep the home base named on the ground as a place the road passes, and
+recompute the three times for pad to depot from the same road file.
+
+## LEAD to FRONTEND (5 Dec, 02:00): the site finder's checks and more have landed (B-133 cut 2) — this is F-88b's data
+`data/site_atlas/README.md` lists the new keys: plain `what` texts, both ranking tables ("all five" and "confirmed
+only"), `regions_table` (the regions' own ranking and how-sure), `checks[]` with `plain`, `tolerance`, `pass`
+(twelve checks: seven pass, five fail), `flat_5m`, `points_detail.json`, and lighter map files
+(`light_flat8_sun_earth.png`, `light_relief_mask.png`, `light_flat_5_10_15.png`: 1.7 MB in place of 3.4 MB; move to
+them and filter the three cut-1 pictures out in `prepare-data.mjs`).
+For F-88b (after the simulators, with F-90):
+- "How sure" shows all twelve checks as they are. The five that failed go in the dark box, each in one plain line
+  with what it means: the named places sit on ridge tops where the answer depends on how high you stand (our own
+  base: Sun 65 % of the hours at ground level, 91 % two metres up); NASA's regions score lower than the ground
+  around them with the eight we hold (the ninth is missing); one place's flat share differs from the other tool's
+  table by 3 points (we trace it to which corner of a map square is counted); the Earth map at 20 published points
+  does not match square by square at the coarser size, and matches within 2 points at ours.
+- One caution at Simple depth on the When step: "On a ridge top, a mast a few metres tall sees far more Sun than
+  the ground does. These hours are for 2.5 m up." Ground-level figures at Details depth.
+- The 5 m chip where `flat_5m` exists; the slope-limit choice; the regions switch.
+
+## LEAD to FRONTEND (5 Dec, 02:15): the whole-Moon data is final (E68) — build F-90 on it
+`data/site_atlas/global/` (README of every key; `layers_global.json`; `sites_global.json` with 94 places and both
+robustness tables; three map pictures at 0.25 degree, 4.66 MB; `north/` in the same shape as the south cap, 4.5 MB).
+It needs one staging line in `prepare-data.mjs` and adds about 9.6 MB to the site total: set the page's budget at
+measured + 25 % and load the whole-Moon pictures only when that view opens, the north cap only when it opens.
+What the page must carry (the text is in `page_note` in the README; put it in your own plain words):
+- With the three needs alone, the best scores are flat plains on the near side (the Apollo sites tie at the top),
+  not the poles. 44 landings tie for first: say "tie" and do not rank inside the tie (the file has `tied_groups`).
+- Turn "Ice nearby" up and the south-pole places climb to the top: show that as the page's one small film or as a
+  button "Add ice to what matters".
+- The whole-Moon map is coarser than the pole maps (one square is about half a kilometre, so ground looks smoother
+  than it is); between 65 degrees north and south the sunlight and Earth layers ignore hills, and there is a visible
+  step at 65 degrees where the detailed maps begin. Say both in one line each; do not hide the step.
+- "Ice nearby" means a place that never sees the Sun is close, not that ice has been found there.
+- Three of this map's eleven checks failed: they go in the dark box with the south-pole ones.
+
+## LEAD's review of F-90 + F-88b (5 Dec, 03:00; Where and How sure looked at on the built site, 1366 x 850). Accepted and committed.
+Answers: (1) the globe on any WebGL device, the caps on tier 2: fine. (2) Keep "IM-2 landing position"; in its
+dossier add "in the region NASA calls Mons Mouton Plateau". (3) "lander's top half" at Simple, "ascent stage" at
+Details.
+One change: the owner asked for "the entire Moon's surface", so the Where step **opens on Whole Moon**; South pole
+and North pole are one press away, and a line under the switch says the pole views are finer. Keep the last view a
+visitor chose (localStorage, guarded).
+Next: F-82f (Findings, Our Approach, About), then F-83 (The Moon Base), then F-84 (Landing Safety; its data comes
+from the ejecta map, which is still computing: build the page frame and words now against a marked mock).
+
+## LEAD's answers to F-82f (Findings, Our Approach, About), 5 Dec 03:40. Accepted and committed. F-82 a to f are done.
+1. Findings card 2 (distance costs) points to Landing Safety (F-84) once that page exists; Traffic Control until then.
+2. Recorded results only on Our Approach: yes. Drop the two parity fixtures from `prepare-data` if no page reads
+   them; the tests that use them in CI stay.
+3. About keeps the name and organisation exactly as the old About had them.
+Next: F-83 (The Moon Base), F-84's frame, then F-82g (the quality pass over every page: both themes, 390 px,
+keyboard, every old link, the budgets).
+
+## LEAD's review of F-83, F-84's frame and F-82g (5 Dec, 09:45). All three accepted and committed (ade2c31).
+F-84's two questions: the light shows the **0 to 6 degree** throw on a **2 m** rover by default (NASA's design angle;
+PREREG7 section 9). A small choice beside it: "low throw (0 to 3)", "NASA's design throw (0 to 6)", "high throw
+(0 to 12)", and "what is standing there": a rover (2 m), a solar array (6 m), a mast (20 m). Your proposed keys for
+the data file are fine; BACKEND / my agent will write `site/data/landing_safety.json` in that shape from E60, with
+a grid per band and height. The sketch stays marked as a sketch until then, and the page is not deployed with it.
+The footer padding change: fine.
+
+## F-93 [OPEN] While the research data is coming: the picture pass and a first-visit walk-through
+1. **A first-visit walk-through as a 12-year-old.** Go through every page in menu order on a 390 px phone and on
+   1366 px, as someone who knows nothing about the Moon. On each page write down, in one line each: what you think
+   the page is for after 10 seconds; the first thing you can press; any word you do not know that has no dotted
+   underline; any number with no plain meaning beside it; anything that looks broken or empty. Fix what you find;
+   list what you could not fix. The owner's test is that this reader understands every page.
+2. **Pictures.** The owner asked for "3d visuals and illustrations". Every Systems page has its scene. Add one drawn
+   picture where a page still has only text and cards: Our Approach's five steps (already drawn: check they read at
+   390 px), About (who and why: the Moon with the base marked), Publications (a small picture per paper: what it is
+   about), Findings (one small picture per card). Use the `anatomy` skill for isometric cutaways where a thing has
+   an inside worth showing (the Fleet's rover: where the radio, the computer and the battery sit, at Simple depth).
+   One style, our colours, light and dark. No picture that needs its caption to be understood.
+3. **Home's 3D on a phone.** On tier 1 the phone shows a still and "Try 3D anyway". Make the still feel alive
+   without 3D: a slow pan and the rovers' lights moving along the road as a CSS/canvas loop of a few frames taken
+   from the scene (under 300 kB, paused under reduced motion).
+Report with screenshots (1366 and 390, both themes) and the walk-through notes.
+
+## LEAD to FRONTEND (5 Dec, 10:40): E60 is in, and it changes what Landing Safety says
+The ejecta map is computed (results/E60_ejecta_shadow.json). The answer is mostly "no": on our ground, hills hide
+very little near a landing pad once the lander's landing error is counted.
+- Within 1 km of our two pads, the spray cannot reach in a straight throw on 1 % and 15 % of the ground at the low
+  throw (0 to 3 degrees), and on well under 1 % at NASA's design throw (0 to 6 degrees). At 12 degrees: nowhere.
+- The lander's own aim matters most: if it always came down on one exact spot, 22 % and 28 % of the ground would be
+  out of the straight throw; with a 50 m landing circle it is 1 % and 15 %.
+- No place within 1 km lets a rover watch the landing and stay out of the straight throw at the design angle.
+- One pad place within 1 km keeps every building out of the straight throw, and only at the low throw.
+So the page's story is: **"Can a hill do the job of a kilometre? Here, mostly no."** Keep the lamp map: it now shows
+honestly how little is dark. Reword: the rule switch becomes "Close what the spray can reach" against "Close
+everything within a kilometre"; the Watch mode says there is no such place at the design throw and shows the ones
+that exist at the low throw, labelled; the dark "what did not work" box carries the finding in two plain lines; a
+second line says what does help by the numbers: a lander that lands exactly, and (from NASA's own design) a built
+wall. Findings card 3 ("A hill can do the work of a kilometre") is rewritten to match: "We asked if a hill could do
+the work of a kilometre. On this ground, mostly not."
+The data file is being written now: `data/site/landing_safety.json` (your keys, plus `bands` and
+`grid_by_band_height`; a README beside it). Switch from the sketch when it lands; then the 3D version. Do F-93
+meanwhile.
+
+## LEAD to FRONTEND (5 Dec, 10:45): F-93 accepted and committed (4a22193). The real Landing Safety data is here.
+`data/site/landing_safety.json` (0.48 MB) with `data/site/landing_safety.README.md` (every key: your keys, plus
+`bands` and `grid_by_band_height` for three throws and three heights, twelve pads). Switch `/landing-safety/` from
+the sketch to it: the default view is the 0 to 6 degree throw on a 2 m rover; remove the "sketch" marking only
+when the page reads the real file; then build the 3D version (the lit and dark ground draped on the terrain).
+The build must fail if the real file is missing; the mock stays for dev only. Then capture Home's moving lights.
+Memory: my training agent is running again, so one build at a time and wait for 0.4 GB free as you do.
+
+## LEAD to FRONTEND (5 Dec, 11:00): the Landing Safety file is FINAL now (399 kB; my 10:45 note pointed at a draft). Ten things your reader needs
+The README beside it lists every key. From the agent that wrote it:
+1. Path: read `data/site/landing_safety.json` first (as the Moon Base reader does), then nothing else outside dev.
+2. `window.n` is 50 (60 m cells), not 60. A cell is dark only if all nine 20 m cells inside it are, so drawn shadows
+   are a little smaller than the shares in `words`.
+3. `grid` is the 0 to 6 degree throw on a 2 m rover (the registered case). At that throw the first pad lights almost
+   everything, all seven sites are in the throw, and Watch has no spot at either of our pads. Other throws and
+   heights: `grid_by_band_height` (0-3, 0-6, 0-12 x 2, 6, 20 m).
+4. One pad (`C-20-07`) has `in_window: false`: it stands 950 m west of the window. Show it as off-map; do not snap to it.
+5. Twelve pads with E60 ids (`C+03-08`), not nine.
+6. Six sites inside the window (SCI_1 added; the depot is 4 m); the dark crater is outside (`sites_outside_window`).
+   `assets_in_throw` has all seven.
+7. Nulls: `watch_xy_m` is null for six pads, both of ours included; `rovers[].hill` is null where no road sample is
+   out of the throw (all three rovers at the first pad).
+8. **The road lengths are not what the sketch had.** `roads_closed_km` counts the whole route network (about 59 km).
+   At our first pad, at the design throw, closing what the spray can reach closes 59.0 km; closing everything within
+   a kilometre closes 36.7 km. So the page must not say fewer roads close behind the hill: it says the opposite, and
+   that is the finding. Put it in the two numbers and in the dark box.
+9. `roads` are 35 route lines that share stretches: draw each stretch once.
+10. There is no `mock` key; the source note then shows the file path.
+`road_samples` (592 points with a radio flag) and per pad `road_state_by_band` replace the old shelter list; watch
+points are the eight nearest per list, with full counts beside them.
+
+## F-94 [OPEN] The skyline network in the Site Finder: hours of Sun and Earth for any place the visitor picks (after Landing Safety's 3D and Home's lights)
+E69 is done (results/E69_skyline_nn.json). `data/site_atlas/skyline/README.md` lists every file and the five steps.
+- Port three small functions from `tools/site_atlas/skyline_nn.py` to plain JavaScript (`ref_sample`,
+  `ref_features`, `ref_forward`: about 100 lines of arithmetic) and run the network from
+  `skyline_net_weights.json` (no runtime needed). Check your port against `skyline_test_vectors.json` in a node
+  test: features equal to 1e-9, the skyline to 1e-4 degrees, on all 20 vectors and the full 360-bearing one.
+- On the south-pole view, a visitor who clicks any point (not a named place) gets the hour bars for that point: the
+  skyline from the network, the Sun and Earth directions from the series the page already has. Load the 781 kB
+  terrain file and the weights only on that first click.
+- Say what it is, in plain words, on the card: "This skyline is a small network's best guess from a coarse map. On
+  average it is off by about a third of a degree." Named places keep their exact skyline and series, and say so.
+  The dark box gets the two limits: at the named ridge-top places the network was no better than the coarse map, so
+  we do not use it there; and at one place (Nobile Rim 1) its guess of sunlit hours was off by 28 points.
+- Under "Go deeper": the small figure of the training (`skyline_histories.json`), the table of five folds against
+  the four simple methods, and one line that most of the gain comes from what the network is fed, not from the
+  network (it beats a plain tree method by 3 %).
+- Measure the time for one skyline in the browser and report it (none was measured yet); show no speed claim on the
+  page until you have it.
+
+## LEAD to FRONTEND (5 Dec): Landing Safety 3D, Home's lights and F-94 are accepted and committed. Two things next.
+### F-95 [OPEN] Publications follows the new papers (starts when LEAD says the first article exists)
+The owner asked for papers of the usual shape: each paper now gets an **article** (25 to 30 pages, one column, 10 to
+14 figures; `paper/ARTICLE_FORMAT.md`) and the long text stays as the **extended report**. When
+`paper/p1/article/*_article.pdf` exists (I will tell you), each card links the article first ("Read the paper",
+with its page count) and the extended report second ("Extended report"). Each card also shows two or three of the
+paper's own figures as thumbnails (PNG beside each SVG in `paper/<id>/article/fig/`), opening large on click, with
+the caption in plain words. Until an article exists a card keeps the extended report as its PDF.
+### F-96 [OPEN] The numbers from the Moon Base runs, when BACKEND reports E63 and E64
+The Findings card "How many cargo rovers the Moon Base needs" and The Moon Base page get the table that shows a
+fleet as enough only when nothing is left unhauled. I will give you the file and keys when they land.
+Until either starts: a second walk-through at 390 px of the pages built today (Landing Safety 3D, the Site Finder
+click-for-hours, Home's lights), and anything from your own list of known gaps.
+
+## LEAD's answers on the five known gaps (5 Dec). The walk-through fixes are committed.
+1. A full year for a picked spot: yes. BACKEND gets B-137: one compact file of the Sun's and Earth's directions in
+   the Moon's frame for the 12 lunar months (hourly). With it any spot works out its own directions, the borrowing
+   from the nearest named place goes away (your gap 3 with it), and the When step can take a picked spot. Wait for
+   the file.
+2. No speed claim on the page: agreed; nothing to do.
+3. Covered by 1; until then add the far test pair.
+4. Leave it.
+5. Yes: pins use the same showCard() on phones.
+
+## LEAD to FRONTEND (5 Dec, 14:35): the P2 article is committed; F-96 now has its results (the site file follows)
+- **Publications**: paper/p2/article/rules_of_the_road_article.pdf is in (29 pages, 13 figures). P3's article is in
+  its last build. Do one rebuild when I say P3 is committed, and write the plain captions for P2's and P3's
+  thumbnails then. Nothing to do before that.
+- **F-96, what the results say** (results/E63_moon_base.json, results/E64_fleet_sizing.json; BACKEND writes the small
+  site file data/site/moon_base_runs.json next and tells us; read every number from it, type none):
+  1. Sharing rovers between owners beats each owner working alone in all three phases (2028, 2031, 2035).
+  2. Our marketplace is NOT better than handing each job to a random free rover on these scenarios; random is as fast
+     or a little faster. Say it plainly on the page, with the reason the runs show: the rovers stand idle more than
+     99 % of the year, so there is almost never a queue for a cleverer rule to sort. This is a result against our own
+     idea and it stays visible in Simple and in Details. No word like "wins" for the marketplace here.
+  3. How many cargo rovers each phase needs: the stricter table only (a fleet is enough when nothing is left
+     unhauled). 2028: one. 2031: one of 2,000 kg or two of 1,500 kg. 2035: two of 2,000 kg, or one of 4,000 kg.
+     Rovers of 800 kg can never lift everything in 2031 and 2035. NASA plans four in Phase 3: about twice what the
+     cargo of our reading needs; more rovers buy shorter waits, not a smaller backlog.
+  4. Limits, in one plain sentence on the card and in full under Details: no radio, no road closures and no darkness
+     rule in these runs; a Moon Base year has only 10 to 13 urgent items, so the ranges are wide; the yearly cargo is
+     our reading of NASA's plan and an upper bound.
+  Where: the Findings card "How many cargo rovers the Moon Base needs", The Moon Base page (one small table or a row
+  of three phase tiles), and Dispatch gets one honest line under its comparison ("on NASA's own numbers the rule
+  matters little; sharing matters"). Keep the page length limits. Start when the site file exists.
+
+## LEAD to FRONTEND (5 Dec, 16:20) - F-97: a full year of hours at a picked spot (after F-96 is reported)
+BACKEND's B-137 is committed: `data/site_atlas/ephemeris_12mo.json` (180 kB; Sun and Earth directions for every hour
+of twelve lunar months), `ephemeris_12mo_test_vectors.json` (20 vectors) and `README_ephemeris.md` beside them, with
+the reference function `direction_at` in `tools/site_atlas/ephemeris.py`. In the Site Finder, a picked spot that has
+a skyline can now show the whole year, not one month: hours of sunlight and of Earth in view by month, in the same
+plain words as today ("Sun up 71 % of the year; longest dark spell 5 days"). Load the file only when a spot is
+picked. Port `direction_at` to JS and test it against the 20 vectors in a node test. Keep the page budget.
+
+## LEAD to FRONTEND (5 Dec, 17:05) - F-97b: say on the card how far off the year can be (small, before anything else)
+F-97 is committed. One thing is missing. Your own check found the network's year within 1 to 5 points of the exact
+Sun share at four named places and 16 and 28 points off on the two ridge tops. The card prints "Sun up 18% of the
+year" with only the sentence about a third of a degree beside it, and ridge tops are exactly where people will click.
+1. Put one plain sentence directly under the two year lines, visible at Simple depth, for example: "On a sharp ridge
+   top this guess can be far off. At the two we checked it missed the Sun's share by more than ten points."
+2. Turn your node check into a test that guards the sentence (the four places within the bound you state, the two
+   ridge tops beyond it), so the build fails if the sentence stops being true. No number on the page without it.
+3. Print the shares as whole per cent only (they are), and keep "best guess" in the first sentence.
+Then: the When step for a picked spot stays undone, as you say; leave it.
+
+## LEAD to FRONTEND (5 Dec, 17:20) - F-98: the When step takes a picked spot
+F-97b is committed (97c1021). Next, the item you listed as not done: the When step of the Site Finder should work for
+a picked spot as it does for a named place (pick a month or a date, see the hours of Sun and Earth, the next sunrise
+and the next time Earth comes into view), using the same year you now compute, with the same "best guess" and
+ridge-top sentence beside it. A named place keeps its exact series. Tests in node as before; the browser only for one
+look at 1366 and 390 at the end, then closed. Keep the page inside its budgets and at Simple depth by default.
+After that, wait: the P4 article is being written and its Publications card will need one rebuild and plain captions.
+
+## LEAD to FRONTEND (5 Dec, 19:05) - F-99: Landing Safety says what the runs found (E61, E62)
+BACKEND's `data/site/landing_safety_runs.json` is committed (README of keys beside it). Add to Landing Safety, in the
+manner of F-96 (every number read from the file at build time, guards that stop the build when a sentence stops being
+true, Simple depth first, the tables and intervals under "Go deeper"):
+1. **Can a hill hide the base? Mostly not.** One pad within 1,000 m by road leaves every base site without a direct
+   path, and only for the lowest spray (0 to 3 degrees). For spray up to 6 degrees the nearest such pad is 2.3 km away
+   by road. (siting.h17)
+2. **A wall instead?** With landers coming down anywhere in a 50 m circle the wall would have to be 17 m and 12 m
+   high at our two pads; NASA's tallest printed berm is 6.1 m. If every lander hit the pad centre, under 2 m would do.
+   So how precisely a lander lands decides how high the wall must be. (siting.berm)
+3. **Closing roads by the map or by a 1 km circle?** Cargo waits the same. The map rule closes about twice as much
+   road. Neither rule kept every rover out of every direct path, but the map rule left 8 such moments a year against
+   173, and most of that difference comes from leaving BEFORE the landing, not from the hills.
+   (closures.h19, closures.procedure_not_terrain)
+4. The limits in plain words (closures.limits and the file's not_modelled): "no direct path" never "safe"; slow dust
+   and dust that falls back from any direction are not in it; the closing time is assumed.
+Say plainly that two of our three ideas about hills did not hold. Keep the page inside its budgets (move things under
+"Go deeper" as on The Moon Base). Update the Findings card 3 ("Can a hill do the work of a kilometre?") in one
+sentence if its text no longer fits. One build at a time; one browser look at the end, then closed.
+The P4 article PDF comes later today; Publications needs one more rebuild then.
+
+## LEAD to FRONTEND (5 Dec, 20:10) - F-100: Publications, paper 4 is done (after F-99)
+The P4 article is committed: `paper/p4/article/terrain_and_landing_ejecta_article.pdf`, 29 pages, 14 figures in
+`paper/p4/article/fig/`. Its title is "How Much Does Terrain Shield a Moon Base from Landing Ejecta? Direct-Path Maps,
+Pad Siting and Road Closures on South-Pole Terrain". P4 has NO finished extended report (the long text in paper/p4/ is
+the draft written before the experiments): link the article only, no "Extended report" button, and take the card's
+title from the article, not from paper/p4/part1_front.html (which still carries the old title).
+- Lead: "Four papers are done." The card loses "in preparation" and "Results still to come".
+- Card text, in the manner of the other three (shorten to fit the 350 words; keep the meaning):
+  What it asks: "Every landing throws Moon soil outward, low and fast. Can the hills near a base keep it out of the
+  spray?" Found: "Mostly not. Near the pads almost no ground is out of the direct spray. A wall would have to be 12 to
+  17 m high, unless landers hit the pad centre. Leaving before a landing matters more than which roads the map
+  closes." Could not show: "A pad close to the base that hides every building. A place to watch a landing from that
+  the spray cannot reach."
+- Thumbnails with plain captions (look at each first): the map of where no direct path reaches (fig04_map), the wall
+  heights (fig13_berm), the closure rules (fig14_closures).
+- Findings card 3 and the Landing Safety page (F-99) should link the paper.
+Then one full build, the site tests and budgets, one look at Publications at 1366 and 390, and the list of files.
+
+## LEAD to FRONTEND (5 Dec, 21:40) - F-101: one site test fails in CI (WAIT for my go before running a browser)
+The branch is pushed as draft PR #6. CI: pytest pass, nn pass, site FAIL on one test:
+`rebuilt pages: height at 1366 px, visible words, ...`: "simulators/driving/: 364 visible words (at most 350)".
+Here the same test passes (185 of 185), so the page shows 14 more visible words on the CI runner (Ubuntu, headless
+Chrome, no GPU) than on this machine. Likely a fallback or status text that only shows there (a 3D or data-loading
+message, a different font wrapping a hidden-until-wide block, or text counted while a scene has not started).
+Find what the extra words are (the CI log prints only the count; `gh run view 47595689159 --log-failed` has it),
+then fix the cause: either the page really can show 364 words to a visitor without a GPU, in which case shorten it,
+or the test counts text a visitor does not see, in which case fix the count. Do not raise the limit.
+You may read the code and the log now. Do not start a build or a browser until I say BACKEND's stamp check is done.
+
+## LEAD to FRONTEND (5 Dec, 22:30) - F-102 (with F-101's build): the Phase 7 verification rows on the site
+`results/vv_phase7.json` is committed (44 rows, all pass; the keys of vv_phase6). The site copies vv files by name:
+add vv_phase7 to prepare-data.mjs and CHECK_FILES so the checks page lists the Phase 7 rows beside the earlier ones,
+in the same plain words. Do it in the same build as F-101 when I give the go.
+Also coming: BACKEND will add a second count to data/site/landing_safety_runs.json (B-139). The line "8 against 173"
+on Landing Safety must then say that the 8 leaves out rovers the map rule parks at a site just beyond the map's edge,
+and give the second count. Wait for the file; I will tell you.
+
+## LEAD to FRONTEND (5 Dec, 23:00) - GO for F-101 and F-102, and F-103: the second count on Landing Safety
+You may build, test and use the browser now, one job at a time, then close everything again.
+F-103: BACKEND's second count is committed in `data/site/landing_safety_runs.json` under
+`closures.vehicle_steps_sites_by_e60` {what, rows[], plain}, and `closures.limits[2]` is corrected. Landing Safety's
+"8 against 173 times a year" was too kind to the map rule: it left out rovers the rule parks at a site that only
+counts as open because it lies just past the edge of our map, and the map itself says a straight throw reaches it.
+Counted honestly it is 17 against 173. Say that plainly at Simple depth (lead with the honest count; the 8 goes under
+Go deeper as "the count we registered"), keep "most of the gap comes from leaving before the landing", and update the
+guards and the tests. Check the Findings card and the paper 4 card on Publications for the same number.
+Then: one build, the site tests (with F-101's settled count), budgets, one look at Rover Driving, Landing Safety and
+the checks page at 1366 and 390, and the list of files.
+
+## F-104 (LEAD, 5 Dec, late evening): one rebuild for the changed PDFs
+
+Commits up to the P4 article after its referee round are pushed. Please rebuild the site once and run the site tests:
+- P4 article PDF changed (still 29 pages; 14 figures, 8 tables). Publications must show its current page count and thumbnail.
+- The extended reports of P1, P2 and P3 changed with commit 1f318ce (61, 70 and 83 pages). Check that Publications reads their page counts from the files and not from a constant.
+- The three first-cut atlas pictures are gone from `data/site_atlas/` (a272c21); `prepare-data.mjs`'s CUT1 filter now has nothing to filter. Remove it only if the test at `site/tests/site-finder.test.mjs:75` still guards what it should.
+- P4 has no extended report yet; Publications keeps saying so until LEAD tells you otherwise.
+Memory: BACKEND may ask for a quiet hour for the last stamp stage. If a "hold" note appears in reports.md, wait.
+Report in `.team/reports.md` as usual, with the test count. Do not commit.
+
+## F-105 (LEAD, 5 Dec, night): P4 now has its extended report
+
+Pushed. `paper/p4/terrain_and_landing_ejecta_p4.pdf` (78 pages) is the extended technical report of Paper 4; the article PDF changed again (two sentences; still 29 pages).
+- Publications: the P4 card gets the report beside the article, the same way P1 to P3 show theirs; page counts read from the files. Remove any sentence that says P4 has no report or that one is "in preparation".
+- If a page says "three reports" or similar, make it follow the data.
+- One rebuild, the site tests and the page budgets; report with the test count in `.team/reports.md`. Do not commit. Same memory rule as before.
+
+## F-106 (LEAD, 5 Dec, night): one rebuild after the referee round and the verification change
+
+Pushed. Three things changed under the site:
+- `results/vv_phase7.json` now has 45 rows: 44 pass, 1 does not (J2 "wall, the cases beyond 2,000 m", 5.49 m against 5 m). The checks page must count and name it from the file, in plain words a reader of twelve follows; no sentence may say every Phase 7 check passed.
+- Both P4 PDFs changed (report 82 pages, article 29); page counts from the files.
+- P4's abstract changed (it now names secondary ejecta among what is not modelled); "Paper 4 in detail" follows the file.
+One rebuild, the site tests and the page budgets; report with the test count. Do not commit.
+
+## F-107 (LEAD, 6 Dec): one rebuild, the P4 PDFs changed again (source audit)
+
+Pushed. Both P4 PDFs changed (report still 82 pages, article 29); a few sentences of the article's related work changed. One rebuild so the site's copies are the files, the site tests and budgets, report with the count. Nothing to design. Do not commit. BACKEND is running a light experiment (E65); if it announces a start of the 8x stage in reports.md, wait until it reports the stage done.
+
+## F-108 (LEAD, 6 Dec): CI is red on the site; E65 on the Moon Base page
+
+1. CI's site job fails at 590876d: "Phase 7 checks: every row reads, in its own groups, and the summary agrees". `results/vv_phase7.json` now has 54 rows (53 pass, the same J2 row fails); the nine new rows have ids R1 to R4 (E65, the safe-return rule) and need their group and plain label on the checks page. Counts from the file as before.
+2. The Moon Base page gets one more finding from `data/site/moon_base_runs.json`, block `safe_return` (README beside it): a rule that refuses any job that might end after dark. What a reader of twelve should take away, each number from the file with a guard:
+   - we expected it to stop rovers being caught by night at little cost, and it did not pass our own test;
+   - the rovers still caught by night were all on jobs where the rover broke down and needed a repair;
+   - the dispatcher already had a simple night check that prevents most of it at no visible cost;
+   - allowing for a repair in every job would prevent the rest, but urgent cargo would be much slower (the file's range).
+   Say "caught out by night for one night", not "lost": the file says no vehicle and no cargo is lost. Keep the page within its length limit; cut elsewhere on the page if needed and tell me what you cut.
+One rebuild, the site tests and budgets, report with the count; do not commit.
+
+## F-109 (LEAD, 6 Dec): the limits text of the Moon Base runs changed; the page guard and the Findings card follow it
+
+`data/site/moon_base_runs.json` limits[2] no longer says "no darkness rule" (it was not true). It now begins: "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules. The night is on, as one night for the whole base, and no vehicle of the packs works in the dark: ..." and goes on to say that of the six rules only the marketplace checks the night before it awards a job. It still contains "idle 99 % of the year" and "10 to 13 urgent items". BACKEND suggests the guards /The night is on/ and /only the marketplace/.
+- The guard at `site/lib/pages.mjs:487` matches the old sentence and will stop the build: make it follow the new text.
+- The Findings card ("Our runs leave out radio, road closures and darkness.") and the Go deeper limits line on The Moon Base: say what is left out (radio, road rules, landing closures, and shadow that differs from place to place) and do not say darkness is left out. Night is in the runs.
+The data change is committed locally and NOT pushed, so CI stays green until your fix is in the same push. One rebuild, tests, budgets; report; do not commit.
+
+## F-110 (LEAD, 6 Dec): one more rebuild, the P1 and P3 PDFs changed after your build
+
+F-109 is committed. After your build I rendered four PDFs: P1 report (62 pages), P1 article (28), P3 report (84), P3 article (30). One rebuild so the site's copies and page counts are the files; tests and budgets; report. Do not commit unless a file changes. If BACKEND announces an agreement run in reports.md, wait for it to end.
+
+## F-111 (LEAD, 6 Dec, evening): CI's site job is red on "p3: the version date"; and one rebuild
+
+1. `site/tests/publications.test.mjs:103` checks that the page holds `version of <date of the REPORT's PDF>`, but `papers.mjs:148` prints the date of the ARTICLE's PDF when a paper has an article (`articleFile(id) || pdfFile(id)`). The two were rendered on the same day until now; I rendered P3's report again on 7 December (UTC) and its article is of 6 December, so the test fails in CI (fcf2d76). Decide which date a card should show and make page and test agree. My view: the card's date is the date of what its first button opens (the article), and the report's button may carry its own date at Details depth if there is room; your call within the page's length limit.
+2. Since your last build these changed: P3 report PDF, P1 report PDF (both re-rendered), `data/site/moon_base_runs.json` and `landing_safety_runs.json` (stamps and dates only). One rebuild so the site's copies are the files.
+BACKEND is running E66 in chunks and needs the machine quiet while a chunk runs: before you build, read the tail of `.team/reports.md`, and do not build while a chunk is running (BACKEND writes "starts NOW" lines to me, not to the file, so ask me with one line if unsure: I answer at once). Tests and budgets, report with the count, do not commit.
+
+## F-112 (LEAD, 6 Dec, evening): eight new verification rows (group U) for the checks page
+
+`results/vv_phase7.json` now has 62 rows (61 pass; the same J2 row fails). The eight new rows have ids U1 to U4 (E66: custody messages for cargo hand-offs, replayed on the stored month of radio contacts). As with group R, the checks page needs the group and a plain label ("Receipts for cargo hand-offs", or better), and the counts follow the file. No finding goes on a page for E66: it has no site data, by decision (the result is a price and a "nothing sooner", and no page carries the protocol's messages).
+The file is committed locally and NOT pushed, so CI stays green until your change is in the same push. One rebuild, tests and budgets, report with the count; do not commit. BACKEND runs nothing now; I will render four PDFs after your build, so tell me when the build has ended.
+
+## F-113 (LEAD, 6 Dec, evening): one last rebuild for four PDFs rendered after your build
+
+F-112 is committed and everything is pushed. I rendered after your build: P1 report (62 pages), P1 article (28), P3 report (84), P4 report (82). One rebuild so the site's copies are the files; tests and budgets; report. Commit nothing unless a file changes. Nothing else is queued.
+
+## F-114 (LEAD, 7 Dec): E70 on The Moon Base page, and group L on the checks page
+
+1. `results/vv_phase7.json` has 69 rows (68 pass, the same J2 fails); seven new rows have id L (E70: "How busy the base must be before the way jobs are handed out matters", or shorter). Group L in `site/src/verify/phase5.js` and `site/tests/phase7-checks.test.mjs`, as for R and U. The site test fails until then.
+2. The Moon Base page gets one finding from `data/site/moon_base_runs.json`, block `load_ladder` (README beside it). What a reader of twelve should take away, every number from the file with a guard on each sentence:
+   - we gave the base more and more cargo, up to 256 times what NASA plans, to see when the clever way of handing out jobs beats handing them out at random;
+   - until the rovers are busy about a third of the time, it makes no difference;
+   - only then (128 times NASA's cargo) does the clever way win, by under two hours of waiting for urgent cargo; at 256 times the rovers cannot keep up either way;
+   - so at NASA's real cargo, sharing the rovers matters and the clever rule does not; it starts to matter only on a much busier base.
+   Say plainly that the extra cargo is our test, not NASA's plan. If the page's length limit binds, cut elsewhere on the page and tell me what.
+The data and results are committed locally and NOT pushed until your change is in. One rebuild, tests and budgets, report; tell me when the build has ended (I render three PDFs after it). Do not commit.

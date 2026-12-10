@@ -48,7 +48,7 @@ test('problem 5 text: version, declaration, coverage, driving split labelled v0.
   assert.ok(plain(lrip('hello_v1')).startsWith(String(V.sizes_moved.HELLO['v0.1'])));
   assert.ok(plain(lrip('hello_every')).startsWith(String(S.messages.find(m => m.name === 'HELLO').declaration_interval_s)));
   assert.match(lrip('not_sent'), /capability manifest/);
-  const html = readFileSync(new URL('../protocol/index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../communication/index.html', import.meta.url), 'utf8');
   for (const k of ['e53v1:fleet:on:1.0:20:busiest_link_kbps_p95', 'e53:fleet:on:1.0:20:busiest_link_kbps_p95', 'e53pf:fleet:on:1.0:20:busiest_link_kbps_p95', 'e53air:v1', 'e53air:v2', 'e53air:pf', 'lrip:hello_every'])
     assert.ok(html.includes(`<!--@${k}`), k);
   assert.doesNotMatch(html, /still a v0\.1 figure/);

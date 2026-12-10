@@ -81,7 +81,8 @@ test('/results/ note: the cause of each earlier value comes from the reason of t
 });
 
 test('dateNum stops the build on a date that is not YYYY-MM-DD and on an unknown flag', () => {
-  assert.match(dateNum({ iso: '2026-11-13' }), /13 November 2026/);
+  assert.match(dateNum({ iso: '2026-11-13', source: 'x.json: d' }), /13 November 2026/);
+  assert.throws(() => dateNum({ iso: '2026-11-13' }), /needs its source/);   // F-82: no number without a source
   for (const iso of ['13/11/2026', '2026-11-13T00:00', '2026-1-13', '2026-13-01', '2026-02-31', '', undefined, 20261113]) {
     assert.throws(() => dateNum({ iso, source: 'x.json: d' }), /is not a date \(YYYY-MM-DD\)/, String(iso));
   }

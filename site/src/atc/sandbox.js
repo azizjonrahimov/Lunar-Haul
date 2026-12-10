@@ -4,7 +4,7 @@
 // with and without the safety program) and atc/encounters/index.json (B-78's 20 stored encounters with the parity
 // computed at build time by src/atc/encounter.js). Nothing here is typed in.
 import { segmented, h, viewPad } from '../ui/index.js';
-import { upgradeFlags } from '../ui/tooltip.js';
+import { upgradeFlags } from '../components/num.js';
 import { num, fmt } from '../components/num.js';
 import { readFixture, parity, replayTrace, delayAt, PLANNERS } from './encounter.js';
 import { B_MAX, D0_M } from './safety.js';

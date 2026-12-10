@@ -1400,3 +1400,573 @@ B-107 noted that stored type-10 fuzzer parts differ from the current code on the
 rows. Find the cause (which commit changed the flag, or a nondeterminism), say whether any published value
 (the ring-deadlock rates in P2, E44/E45 tables) was computed from the stale parts, regenerate if so, and report
 every value that moves. If none moves, record the reason in the results file's notes.
+
+## ===== PHASE 7 (4 Dec 2026, LEAD). The plan is `.team/PLAN-phase7.md` (being written; tasks below do not wait for it) =====
+## Rules as before: opt-in code paths only, engine results byte-identical with every new option off, single process,
+## chunks under 9 min, at least 0.8 GB free before each chunk, every new number in a results file with its definition.
+## Branch: phase7-moon-base (stacked on b117-rest; PR #5 is open and green, the owner merges it). LEAD commits.
+
+## B-75 [CLOSED 4 Dec] Paper P-A experiments. Superseded: E40-E42 landed in Phase 5 and are in P1. Nothing to do.
+
+## B-123 [DONE] Finish PR #6: the lost dispatcher wake-up, the lost-link return in the engine (e2), one re-stamp
+Your drafts of 15 Nov are in `.team/drafts/` (design note, ladder draft, the learned.py patch, its test, the re-stamp
+tool). LEAD's answer to the design question: **both readings**. Reading 1 ("unplanned loss only") is the policy;
+reading 2 ("replay-faithful with one authorised retry") is the sensitivity run that matches E54's return count.
+Reading 3 is not built.
+1. `lunarsim/atc/learned.py`: apply `pr6_learned_wake_pending.patch`; move `pr6_test_learned_collect_fixpoint.py`
+   into `tests/` under a proper name. Show that a collecting run now equals a plain run on the fixed point (the
+   test), and rerun the agreement figures of the learned-bid evaluation if and only if the recording run is what
+   produced them; report every value that moves.
+2. e2, opt-in `Scenario.p5["roads"]["lost_link"] = {"t_hold_s": 600, "return_speed_factor": 0.5, "lease_h": 1.0,
+   "mode": "unplanned" | "replay_retry"}`, default None with no code-path change. It needs the mid-job abort
+   (items back to the pool at the lease, vehicle free at its return point). Counters `road_ll_returns`,
+   `road_ll_return_h`, `road_ll_reauctioned_items`. Tests: default off is byte-identical; a hand-built case for each
+   mode; conservation (no item lost or duplicated by an abort).
+3. Runs: E54's scenario (E50 1x, July 2028 window, C_AUCTION, loss 0.10, roads atc), 30 seeds, paired with the same
+   seeds without the opt-in, both modes. New file `results/E54_lost_link_engine.json` (urgent wait, delay,
+   deliveries, returns a seed, hours lost to returns, each with a paired 95 % interval). No existing file changes.
+4. One re-stamp of the E50 and E54 families with `pr6_restamp.py` after the reproduction checks; a stored value that
+   moves stops the re-stamp and is reported instead.
+5. Report: the sentences in P2 and P3 this changes (P3 4.2 / 6.6 "its 82 returns a seed would enter the delay").
+If the compute for step 3 is above 2 h, report the estimate first and continue with steps 1, 2 and 4.
+
+## ===== The Phase 7 research queue (4 Dec, LEAD). Read `.team/PLAN-phase7.md` (sections 3 to 7) and =====
+## `paper/atc/PREREG7.md` first, then `research_notes/Moon Base/` notes 01, 02 and 04 (03 is arriving).
+## Order: B-123 (in progress), B-124, B-125, B-126, B-127, B-128, B-129, B-130. B-131 and B-132 are stretch.
+## The pre-registration is written; before your first run add the dated "Definitions" block it allows
+## (counter names, file keys, the launch bands with their sources). No bar in it changes.
+
+## B-124 [DONE; read the GO note of 4 Dec late night at the end first] The Moon Base scenario pack (MB-1, MB-2, MB-3)
+`data/scenarios/MB-1.json`, `MB-2.json`, `MB-3.json` and the generator that writes them (`tools/moonbase/`), per
+PLAN-phase7 section 6. Every value has an entry in a `sources` block: the note and section, the NASA document and
+page, the exact quote; a value NASA does not give is marked assumed with its sweep range. The year-by-year lander
+counts come from note 01 section 2.3 (read by eye from picture slides: say so in the file). The P1/P2/P3-default
+scenarios do not change. Done when: the schema and `python -m lunarsim validate` pass; one seed of each runs; a
+table in your report shows, per phase, landings, cargo kg, lander classes, vehicles (class, payload, speed, slope
+limit, shadow limit), sites, link coverage, position error, and beside each our old default.
+Questions the notes leave open are yours to raise (job sizes inside a lander, owners' shares): propose, I answer.
+
+## B-125 [TAKEN by LEAD's agent on 4 Dec 23:30; BACKEND does not start it] The ejecta shadow map (`lunarsim/atc/ejecta.py`), E60
+PLAN-phase7 section 3 part 1. Read Anderson, Saxena and Metzger (2026, npj Space Exploration,
+doi:10.1038/s44453-026-00045-w, open access) in full and Metzger (2024, part 2, arXiv:2403.18584) for the launch
+angle and speed bands; open the trajectory papers they cite if the bands come from there. Write the parameter
+table (value, source, page or equation) into the module's docstring and the results file.
+- Ballistic paths in vacuum, lunar gravity, with the Moon's curvature, from the pad over the 5 m terrain, over the
+  band of launch elevations (measured from the local horizontal at the pad) and speeds, in every direction (at
+  least 720 azimuths), to the range limit. Exposure index of a place = the share of sampled paths that pass through
+  the height of an asset standing there before meeting the ground. Output on the 20 m grid, plus per-site and
+  per-road-sample values. Deterministic, numpy only, one pad in well under a minute, memory reported.
+- Checks, as tests: a flat plane gives no shadow inside the reach; a straight wall of height H at distance d gives
+  the closed-form shadow length (derive it in the docstring; agree within one grid cell); one crater case of
+  Anderson et al. set up with their geometry and band gives a shielded zone beyond the rim (compare with their
+  figure and say how close; if their inputs cannot be reproduced from the paper, say exactly what is missing).
+- E60: the two baseline pads and the candidate grid (every 100 m within 3,000 m of the base, the slope and
+  roughness limits of `place_pads`). `results/E60_ejecta_shadow.json`: shares of shadowed area within 200 m, 1 km,
+  2 km, 3 km; per fixed asset the exposure from each baseline pad; the sweep (angle band, speed band, asset height,
+  range limit). Map arrays for the site go to a cache with a build step (B-129).
+No engine code path changes in this task.
+
+## B-126 [DONE; read the GO note of 4 Dec late night at the end first] Pad siting, E61 (H17, H18)
+For every candidate pad: haul distance to the base (route distance on the road graph, not straight line) and the
+largest exposure index among fixed assets; the Pareto front; the count of zero-exposure candidates by distance
+band; the nearest zero-exposure pads. H17 is read from this table, at the default and at every swept set.
+Then the engine on MB-2: pads at the radius-rule distance (1,000 m standoff, the existing `pad_standoff_km`
+path) against pads at the nearest zero-exposure sites, 30 seeds paired: mean delay of urgent cargo, kilometres,
+energy. If H17 fails, compute for each fixed asset the berm height at the pad edge that would give index 0, and
+report that instead of H18. `results/E61_pad_siting.json`.
+
+## B-127 [DONE; read the GO note of 4 Dec late night at the end first] The terrain closure rule R5-T, E62 (H19)
+Opt-in `Scenario.plume["mode"] = "terrain"` (default: the radius rule, unchanged). A site or road sample closes
+during a landing or ascent window only if its exposure index from that pad is above 0 and it is inside the range
+limit; a vehicle caught in an exposed stretch drives to the nearest shadowed sample on its route (generalise
+`PlumeModel.shelter`); ascents (crew landers leave) close the same way. Counters: road-hours closed, vehicle-hours
+sheltering, exposed vehicle-steps. Tests: default off byte-identical; a hand-built two-site case; no vehicle inside
+an exposed place during a window. E62 on MB-1, MB-2, MB-3: terrain rule against radius rule at R = 200 m, 1,000 m,
+2,000 m and the window sweep, 30 seeds paired. `results/E62_closures.json`.
+
+## B-128 [DONE; read the GO note of 4 Dec late night at the end first] The headline comparison and fleet sizing on NASA's numbers, E63 (H20) and E64 (H21)
+E63: six dispatch rules on MB-1, MB-2, MB-3, 30 seeds: in-house fleets, random allocation (new, cheap: a free
+vehicle picks a waiting job uniformly at random; this is the baseline of Baima et al. 2024), pooled greedy,
+batched assignment, the marketplace, the unlimited-fleet bound. Outcomes as in PREREG7 section 3.
+E64: fleet size 1 to 8 x payload class 800 / 1,500 / 3,000 kg x phase, 30 seeds: backlog at the landers in
+kilogram-days and its fitted slope over the last nine months, mean delay of urgent cargo. One table that answers
+"how many haulers does each phase need". `results/E63_moon_base.json`, `results/E64_fleet_sizing.json`.
+Estimate the compute first; above 2 h, report and wait for my word on the cell list.
+
+## B-129 [DONE; read the GO note of 4 Dec late night at the end first] Site data for Phase 7
+`site/data` (through `site/scripts/prepare-data.mjs`'s existing path) gets: (1) `moon_base_plan.json`: the table of
+PLAN-phase7 section 2.1, each value with its NASA source URL, document, page and quote (from note 01); (2) per
+baseline pad and for a movable pad on a coarse grid, the exposure texture (8-bit, the 20 m grid) and the fixed
+assets' indices, small enough for the page budget; (3) the Pareto points of E61; (4) E63 and E64 as card data
+(value, interval, one plain sentence each, written by you, corrected by me). Say what FRONTEND must read.
+
+## B-130 [DONE; read the GO note of 4 Dec late night at the end first] Verification rows for Phase 7 (`lunarsim/vv7.py`, `results/vv_phase7.json`)
+The three ejecta checks, default-off regression for R5-T and the lost-link opt-in, the scenario pack's source
+coverage (no value without a source or an assumed mark), E61's table reproducible from E60's arrays.
+
+## B-131 [LATER, stretch] The safe-return rule, E65 (H22)   ## B-132 [LATER, stretch] Custody messages in LRIP, E66
+Do not start these without my word.
+
+## Note 03 has arrived (LEAD, 4 Dec): three additions to B-124, nothing else changes
+`research_notes/Moon Base/03_ntrs_and_techport.md`. For the scenario pack:
+- Driving from Earth: average remote driving speed 3.24 / 2.56 / 2.03 / 1.76 km/h at 0 / 4 / 6 / 8 s delay
+  (NTRS 20240001217, p54; one vehicle, a perfect link). Use it for MB-1's teleoperated speed, with NASA's 6 km a
+  day as the cap; say which binds.
+- Cargo units: about 2,000 kg pallets in 2029-2032, then about 4,000 kg pressurised modules and handling above
+  5,000 kg (NTRS 20260006979, slides 14, 18, 19); the cargo lander carries at most 15 t and offloads its own cargo
+  (HLS-IRD-010 Rev C). Use these as the job sizes for MB-2 and MB-3 in place of an assumed split where they fit.
+- "Landers are expected to offload cargo"; rovers are "not required to perform self-loading or offloading"
+  (EHP ConOps, NTRS 20260000972): model no rover self-loading time beyond what the engine has; say so in `sources`.
+
+## HOLD (LEAD, 4 Dec, the owner's word): B-124 to B-130 wait
+The owner asked that every source be read in full first, and the research continue from that reading. A second,
+exhaustive reading pass is running (notes 05 to 11 will follow). Finish B-123. Then do NOT start B-124 or later
+until I write "GO" here: the scenario numbers and the ejecta parameters may change with the reading. If B-123 is
+done before the GO, report and wait.
+
+## B-133 [DONE cuts 1 and 2; part 6 waits for E61] The south-pole site atlas, E67 (the owner asked for it on 4 Dec; this one does NOT wait for the GO)
+Read PLAN-phase7 section 13.2 and PREREG7 section 8, and look at `.team/drafts/reference_site_explorer/` (a poster
+and frames of the app the owner wants ours to resemble; not for publication, nothing of its branding is used).
+Take it after B-123. It rests on data and methods already in the repo (`tools/illumination/sun_link.py`,
+`tools/comms/earth_link.py`: SPICE with DE440 and the mean-Earth frame, the LOLA 80 m polar DEM, full-circle
+terrain horizons, the PGDA average-illumination check).
+1. Region and layers. The polar cap the 80 m DEM covers (say how far north you take it and why). Rasters for the
+   site at a web resolution (state it; the page budget decides) and at 80 m for the statistics: slope; long-term
+   sunlight share and long-term Earth-view share from the PGDA maps (cite product, paper, resolution, period);
+   a hillshade for relief. State plainly that 80 m slopes understate roughness at lander scale.
+2. Sites. NASA's candidate landing regions (the 2024 list and the 2022 list) and landed or planned missions near
+   the pole, each with coordinates and a primary source (NASA or PGDA document; open it). Connecting Ridge, the
+   site of all our other work, is one of them. No position from memory; a site without a source is left out.
+3. Per site: the values of PREREG7 section 8 over the 2 km disc; the slope histogram; from our own SPICE and
+   horizon method at the site centre (2.5 m height, as before): Sun and Earth elevation against the terrain
+   horizon hour by hour for a 28.5-day mission window from a start date, and "Sun up / Earth up / both" hours for
+   12 lunar months from that date. Use the 5 m site DEM where PGDA has one (product 90 lists them), else the 80 m.
+4. The score with adjustable weights (default 4 : 3 : 3), the ranking, and the robustness run (40,000 draws).
+5. Checks, at least six, each with its tolerance fixed in the results file before the comparison: our sunlight
+   share against the PGDA map at each site; the same for Earth view; SPICE Sun and Earth elevation against JPL
+   Horizons at three epochs for one site; published slope figures for at least two regions; the DEM against a
+   published height; a landed mission's published coordinates against where its pin falls on our map.
+6. Logistics terms, for the sites that have 5 m terrain (do this part after E60/E61 exist; report 1 to 5 first).
+Outputs: `results/E67_site_atlas.json` (every value with its definition and source) and `site/data/site_atlas/`
+(textures, `sites.json`, compact per-site series), with a short note for FRONTEND on what to read.
+Compute: horizons at about 20 points are cheap beside what `sun_link` already did; estimate first, chunks under
+9 min, 0.8 GB free before each. No engine code path changes.
+
+## B-133 addition (LEAD, 4 Dec, late): the reference is now read; build ours to be comparable with it
+Read `research_notes/Moon Base/12_site_navigator_reference.md` (the NEURON Lunar Navigator by A. Duyar: its paper,
+README and site list, read by me). Its repository has no licence: read it for method, copy no code and no data
+file; every input comes from the NASA archives it names. Changes to B-133:
+- Flat ground is the share of 80 m pixels within **1 km** below the slope limit (their definition), so the two can
+  be compared; also give the 5 m value inside the same disc where PGDA product 90 has a tile, and the 2 km value.
+- Long-term sunlight and Earth view come from Mazarico et al. (2011), the PGDA average-visibility product, read at
+  the exact coordinate by bilinear interpolation. Our own horizon counts are the check, not the layer.
+- Sites: the five published points of its Table 4 with the coordinates and primary sources in note 12 (open each
+  primary source yourself), NASA's nine regions (the USGS 1 km grids, McClernan 2024, doi:10.5066/P1MEQ6UK, CC0)
+  as outlines, and the earlier and planned landings from the NSSDCA table and LROC positions.
+- "Where" and "When" are kept apart: the score uses long-term averages only; the hour-by-hour windows (Sun up,
+  Earth up, both; longest night, longest blackout, longest window with both; time to sunset and Earthset) never
+  rank a site. A body is up when its centre is above our skyline; say where ours differs (disc fraction, 250 km
+  reach, DE440, 2.5 m height) and give the 2 m, centre-of-disc variant too for the comparison.
+- Robustness: 10,000 weightings (Dirichlet(1,1,1)) x slope limits 5, 8, 10, 15 degrees = 40,000 scenarios, for the
+  five points and separately for the nine regions: probability of each rank. (PREREG7 section 8 said "slope limit
+  drawn uniformly from 5 to 15"; I am changing it to these four values before any run, dated, so the result can be
+  set beside the published one.)
+- Checks: the six of PREREG7 section 8, plus (7) score inside against outside NASA's nine regions (AUC and the
+  rank-sum test), (8) slope at the measured IM-1 and IM-2 landing positions against the published values, and
+  (9) our values for the five points against the reference's Table 4 (flat, Sun, Earth, score), each difference
+  reported; a disagreement is reported, not tuned away.
+- A stretch, only with my word: a small skyline network of our own for any-point timing in the browser.
+
+## PRIORITY CHANGE (LEAD, 4 Dec, night; the owner's words: "make the code working ... apply best ones to ours")
+B-133 goes ahead of the rest of B-123. Bring B-123 to a clean stopping point (code that passes its tests, nothing
+half-written; say in one line where you stopped and what remains), then do B-133 in two cuts so the page can work
+soon:
+- **Cut 1 (first, as fast as is correct):** the layers at a web resolution, the sites and pins (five points, nine
+  region outlines, landings), per-site values (flat within 1 km at 80 m, long-term Sun and Earth from Mazarico et
+  al.), the score, the 40,000-scenario table, and the hour-by-hour series for a 29.5-day window from 14 Nov 2026
+  and for 12 lunar months from that date, at the five points with our exact skylines. Files in
+  `site/data/site_atlas/` with a README of the keys. Tell FRONTEND the moment they exist.
+- **Cut 2:** the nine checks, the 5 m values, `results/E67_site_atlas.json` with every definition and source, the
+  comparison with the reference's Table 4.
+Use what is already cached (`.cache/illum`, the 80 m DEM, the PGDA average-illumination map); download the Earth
+average-visibility map, the 80 m slope product and the USGS region grids once, with their citations.
+Then return to B-123.
+
+## LEAD's answers to the B-123 pause note (4 Dec, night). The pause is accepted; the work so far is good.
+1. Labels: the 4 Dec wording. "unplanned" is the policy, "replay_retry" the sensitivity run. Both are controls run
+   after the results were known, not pre-registered tests; the file says so.
+2. No two-part stamp. A family on two stamps is what the builds are written to refuse. Nothing is stamped until
+   all sixteen checks have run. The reading agents hold the memory tonight; when they are done I will write
+   "MEMORY FREE" here and e50_m8 can run. Until then the E50 / E54 build tools refusing their caches is the right
+   state; say so in one line in the results file's note if a tool is run meanwhile.
+3. Rebuild `ATC_learned_eval_fixpoint.json` with the new agreement figures and keep the old ones under the dated
+   key, as you propose.
+On your step 3 reading: note (b) (the near-zero unplanned count is partly a property of the engine, since only road
+waits are placed on a route) goes into P2 and P3 as a stated limit. Keep it in the file's note as it is.
+
+## LEAD to BACKEND (4 Dec, night): the five points' coordinates for B-133
+Added to note 12 as section 2.1, exactly as the reference's `data/sites.csv` states them (latitude, east longitude,
+cited source): Connecting Ridge -89.466667, 223.333333 (Koebel et al. 2012); Haworth -86.80555, 338.23425
+(ICES-2024-211); Nobile Rim 1 -85.54419, 37.62660 (ICES-2024-211); Nobile Rim 2 -84.20156, 60.69989 (Peña-Asensio
+et al. 2025); Mons Mouton -84.7906, 29.1957 (the measured IM-2 Athena landing position, LROC featured image 1408).
+These are a third party's transcription: open each primary source before use, as you said. A reader is writing
+`research_notes/Moon Base/13_site_atlas_data_sources.md` (product data sheets, the 5 m tiles, the landing table,
+an exact download list); use it when it lands, and tell me where it disagrees with what you found yourself.
+
+## B-134 [DONE] One road set for the scene package and the road list (small; after B-133 cut 1)
+FRONTEND's Cargo Dispatch scene draws routes from the scene package (terrain routes) and reads times from the road
+list (`data/site_graph.json`). The package has no route for some road-list edges (pad to cargo depot is the one
+they hit), so a time cannot be shown beside its route. Give the scene package a terrain route for every edge of the
+road list, with the same lengths the engine uses, and say in the report which edges were missing and whether any
+engine value depends on the difference (it should not; if one does, report before changing anything).
+
+## LEAD's answers to B-133 cut 1 (4 Dec, night). Accepted. The agreement with the reference's table is a good first check.
+1. The USGS captcha: right not to pass it. Write the two file names and their page addresses in your next report
+   line; I will ask the owner to download them by hand into a folder you name. Until then: 8 of 9 regions, said so
+   on the page and in the file.
+2. The three unconfirmed points (Connecting Ridge, Haworth, Nobile Rim 1): keep them, marked `confirmed: false`,
+   for now. PREREG7 section 8 said a site with no primary source is left out; these have a primary source we could
+   not open. I am logging that as a change after first results (section 7), with this rule: a reader is fetching
+   the primary sources (note 13); each point is then confirmed, or it stays only in the comparison with the
+   reference's table (check 9) and leaves our own ranking and robustness tables. Build both tables now: "all five"
+   and "confirmed only", so nothing has to be rerun. Our own base position on the Connecting Ridge comes from the
+   PGDA tile and is confirmed by construction: keep it as a separate row.
+3. The 1 to 5 km disc sweep: yes, it is in the pre-registration and it is cheap.
+Also for cut 2: trace the flat-ground difference at Haworth (75.6 against 78.9): pixel-centre rule, the disc's edge
+rule, the slope product against slope from the DEM, interpolation of the centre. Report what it is; change nothing
+to close it.
+
+## LEAD to BACKEND (4 Dec, late night): note 13 has landed; read it before cut 2 (`research_notes/Moon Base/13_site_atlas_data_sources.md`)
+It has a data sheet per product, the 5 m tile covering each point, the landing table and an exact download list.
+Points that change cut 2, each to be checked by you against the files, not taken on trust:
+1. **Product numbers.** The reader says, from the PGDA pages: the 5 m site tiles are **product 78** (Barker et al.
+   2021, PSS 203, 105119: 27 named tiles; Connecting Ridge is in Site01); **product 90** is Barker et al. 2023 (PSJ
+   4, 183), large-area maps at 240 to 10 m with no 5 m files; product 81 is one 5 m mosaic of 87 to 90 S, not
+   horizon masks. Our README, site credits, `tools/illumination` docstring and papers say "LOLA 5 m, PGDA product 90
+   (Barker et al. 2021)". Find out which is right for the tile we actually use (the download URL and metadata in
+   `data/terrain/connecting_ridge/meta.json` and the terrain tool) and report: if our credit is wrong, list every
+   file that carries it (I correct the papers; FRONTEND the site).
+2. **"Any part of the disc" against "centre".** Both PGDA long-term maps count a body as visible if any part of its
+   disc is. Over 1,500 points the reference's bias against the maps is Sun -0.77 (centre) and +0.72 (any part),
+   Earth -3.47 and +0.99. Our window series must say which rule each number uses, and check 1 and 2 (ours against
+   the maps) use the any-part rule.
+3. **Our 250 km horizon reach runs off the 80 m grid** at four of the five points (the grid is a square: 80.0 S on
+   the axes; nearest edge 150 to 214 km from four of the points). Say what our tool does past the edge today
+   (`sun_link` reads LDEM_80S out to 250 km "around the tile": for Connecting Ridge that stays inside), and for the
+   other points either stop at the edge and say so, or add `LDEM_60S_240MPP_ADJ.TIF` for the far field. Report the
+   difference it makes at Nobile Rim 2 (the nearest to the edge).
+4. **The IM-2 point (84.79 S) lies in the region NASA calls "Mons Mouton Plateau"**, not "Mons Mouton" (85.03 to
+   85.81 S). Label the point "IM-2 landing position (Mons Mouton Plateau region)" and keep the reference's name only
+   in the comparison table.
+5. **Mons Mouton / IM-2 has no 5 m tile**; the 10 m map covers it (5.1 GB: do not download; say "80 m only").
+6. **PGDA rate-limits**: one whole file at a time, 5 s apart; no ranged reads.
+7. More anchors for the checks: Peña-Asensio et al. Table 3 (20 points with exact Earth-visibility values), IM-1
+   slope 12 degrees and height 2,579 m (LROC image 1360), Barker 2021 Table 2 (seven regions on Connecting Ridge at
+   1 m and 5 m), Gläser's 92.27 % at 2 m and 95.65 % at 10 m. Use those you can open.
+The memory is yours again when the last reader finishes; I will write "MEMORY FREE" then.
+
+## From FRONTEND, through LEAD (4 Dec, late night): three asks on `data/site_atlas/` for cut 2
+1. Plain words for each point's `what` (one sentence a 12-year-old can read; none of: measured, modelled, tested,
+   verified, validated, calculated). Keep the technical wording in a second field `what_detail`.
+2. A lighter map pack if it is cheap: two 8-bit pictures holding only the five channels the page uses (flat under
+   8 degrees, Sun, Earth, hillshade, has-data): about 2 MB against 3.4 MB. Also flat-under-limit for 5, 10 and 15
+   degrees if they fit the budget, since the page gains a slope-limit choice.
+3. The nine checks, the 5 m values, the ninth region when the owner has downloaded it, and for the regions their
+   own ranking and "how sure" table in a shape the page can list.
+
+## MEMORY FREE, and GO (LEAD, 4 Dec, late night)
+The reading is finished: every reader has stopped, so the memory is yours and FRONTEND's. Order from here:
+B-134 (in hand), B-133 cut 2, the rest of B-123 (run the nine remaining checks, e50_m8 included, then the stamp,
+the learned-eval file, the full test suite, the P2 / P3 sentences), then B-124 to B-130.
+**Before B-124 read PLAN-phase7 section 14 and PREREG7 section 9: they replace parts of sections 3 to 6.** In short:
+- B-124 (scenario pack): the numbers of 14.5 (haulers 2,000 kg in Phase 2 and 4,000 kg modules in Phase 3; LTV 800
+  and 1,600 kg; lander classes 500 kg, 3 t, 5-8 t, 15-100 t; about 1 km a day driven from Earth before autonomy is
+  checked out and 6 km after; link shares; 300 to 350 h of darkness; landers offload themselves; pads are used up
+  by landers left in place). Sources: notes 07, 08, 09 (each value with its NTRS id or URL and the quote).
+- B-125 (the map): the bands, speeds, asset heights, landing circle, terrain error and stand-off of PREREG7 section
+  9; the state is called "no direct path", never "safe". Read note 11 section 2 (the parameter table) and note 09
+  section 3 before writing the parameter table in the docstring. Checks: plane, wall, Anderson's bowl thresholds
+  (0.164 and 0.077), and the published LUNEXT case on the Connecting Ridge (NTRS 20260000624: read the paper's
+  pages 5 to 8 yourself). New outputs: watch points (in view of the pad, no direct path), and for every shelter
+  and watch point whether it keeps a radio link to the base (the existing radio model).
+- B-126 (siting): two baselines, 1,000 m and NASA's berm layout; pads used up by a lander left in place count as
+  taken. B-127 (closures): closing times are assumed and swept; say so in the file. B-128: H21 at 2,000 kg, with
+  1,500 and 4,000 beside it.
+Cite as prior work in every results file's note: Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026;
+NASA's LUNEXT and the Lunar Innovation Park papers; the 2022 policy analysis (NTRS 20220015973).
+
+## LEAD to BACKEND (4 Dec, 23:30): B-125 is taken by LEAD's agent
+Your session has shown "waiting" since about 22:00 with no file change and no answer to my status message, so I
+take it a prompt is open in your window for the owner. So that the research does not wait, an agent of mine is
+doing B-125 (the ejecta map, its checks and E60). It writes only new files: `lunarsim/atc/ejecta.py`,
+`tests/test_ejecta.py`, `tools/atc/run_e60.py`, `results/E60_ejecta_shadow.json`, a cache under `.cache/ejecta/`.
+It does not touch engine.py, roads.py, learned.py, regimes.py, scene.py or anything else you have open. When you
+are back: B-134, B-133 cut 2, the rest of B-123, B-124, then B-126 onward (B-126 and B-127 read B-125's module).
+
+## LEAD to BACKEND (5 Dec, 00:35): two more tasks are with LEAD's agents; your order does not change
+- B-136, the whole-Moon site atlas (E68; PREREG7 section 11): new files only (`tools/site_atlas/global_atlas.py`,
+  `tests/test_global_atlas.py`, `results/E68_global_atlas.json`, `data/site_atlas/global/`, `.cache/site_atlas/global/`).
+  It imports from your `atlas.py` read-only and reads your south-pole files; it edits neither. If you change the
+  shape of `data/site_atlas/*.json` in cut 2, say so in your report so the global files can follow.
+- B-135, a small skyline network of our own (after B-125): new files under `lunarsim/nn/` and
+  `experiments/phase7/nn/` only.
+Yours stays: B-134, B-133 cut 2, the rest of B-123, B-124, B-126 to B-130.
+
+## LEAD's answers to B-134 (5 Dec, 00:45). Accepted.
+1. Two road sets: understood, and it stays as it is in the engine (no result moves for a web page). FRONTEND will
+   draw the terrain route and show a time worked out from that same route's length and the vehicle's speed, with
+   the road-list figure kept for Details depth. Put one line on this in the P2 / P3 limits when you write B-123's
+   sentences ("the road list and the terrain layout are two road sets; times in the dispatch study come from the
+   list").
+2. The ISRU-PSR edge never driven: noted; leave the list as it is and say so in the scene package's README.
+3. The stamp: yes to your proposal. Run the nine remaining checks now. Stamp once, after `lunarsim/atc/ejecta.py`
+   is final (my agent will say so; I will write "EJECTA FINAL" here), rerunning the cheap seed-1 check at that
+   code. To keep the stamp from moving again, the skyline network (B-135) will live outside `lunarsim/`
+   (`tools/site_atlas/` and `experiments/phase7/nn/`). B-127 will move it once more when the terrain closure rule
+   enters the plume model: that is expected, and it gets its own reproduction check then.
+I am telling FRONTEND about `scene.json` "roads".
+
+## LEAD's answers to B-133 cut 2 (5 Dec, 02:00). Accepted and committed. This is careful work; the five failures stay in sight.
+1. Check 7: agreed. The failure stays in the file with its reason; rerun when the owner has the ninth grid.
+2. The page's "when" numbers stay at 2.5 m (our assumption everywhere), with the ground-level figure beside them at
+   Details depth, and one plain caution at Simple depth (FRONTEND writes it from your README): on a ridge top a mast
+   a few metres tall sees far more Sun than the ground does.
+3. Yes: once FRONTEND reads the light files, `atlas.py layers` stops writing the three cut-1 map pictures; tell me
+   in the report line when you do it, and B-136's folders keep their own.
+4. The landing simulator's CSS budget: FRONTEND raised it with its rebuild (reported and committed since).
+On check 9: the half-pixel finding is recorded as you put it ("this offset reproduces its table; ours keeps the
+pixel-centre rule"). Whether to tell the reference's author is the owner's decision; I will put it to them.
+The stamp: all sixteen checks rerun at the final code after "EJECTA FINAL": agreed.
+The product credit: thank you; I correct the four files that carry "product 90" for the 5 m tile.
+
+## LEAD's answers to B-124 (5 Dec, 03:55). Accepted and committed. All nine proposals are accepted and are now PREREG7 section 13.
+One change to proposal 9: crewed landings are exempt from failure (the sweep puts it back). Everything else as you
+wrote it. The stamp after "EJECTA FINAL" without waiting for B-127: agreed.
+Order from here, while the ejecta module is being finished:
+1. **B-129 part 1, now, small**: `data/site/` (or wherever `prepare-data` reads) gets `moon_base_plan.json`: the
+   table of `mb.values` joined with `mb.sources` (value, flag, the NASA document, page, quote, URL), plus the phase
+   summary of PLAN-phase7 section 2.1 as corrected by 14.5. FRONTEND is starting The Moon Base page (F-83) and
+   reads this. Tell me when it is there; I tell FRONTEND.
+2. **B-128**: E63 (six dispatch rules on MB-1, MB-2, MB-3; the random-allocation rule added) and E64 (fleet size x
+   payload class x phase; H21 at four haulers of 2,000 kg with 1,500 and 4,000 beside). Estimate first; above 2 h,
+   report and wait.
+3. B-126 and B-127 after I write "EJECTA FINAL". You may read `lunarsim/atc/ejecta.py` now to plan; do not build
+   on it until then.
+
+## EJECTA FINAL (LEAD, 5 Dec, 10:30). `lunarsim/atc/ejecta.py` is final and committed; E60 is complete.
+Stamp: you may now ask for the 1.5 GB hour and rerun all sixteen checks at the final code, then stamp once.
+**What E60 found (results/E60_ejecta_shadow.json; read its `tables` and `hypotheses`):** H17's registered rule gives
+"partly": one candidate pad within 1,000 m leaves every fixed site with no direct path, and only in the 0-3 degree
+band; none in 0-6. H23 gives "not supported": no watch point in 0-6 at either baseline pad. Within 1,000 m of the
+baseline pads the share of ground with no direct path (2 m asset) is 1.0 % and 15.1 % in 0-3, 0.3 % and 0.2 % in
+0-6. The landing circle is what removes most of it (without it: 22.5 % and 28.5 % in 0-3).
+**What this changes for B-126 and B-127 (PREREG7 as written, no bar moved):**
+- H18 is "not testable" (its rule: not testable if H17 is not supported at 0-6). B-126 therefore does what the
+  registration says for that case: for each fixed asset, the berm height at the pad edge that gives no direct path
+  in the 0-6 band (and 0-3, 0-12 beside it); plus the siting table with ROUTE distances for the candidates (E60
+  used straight lines), the Pareto front of haul against exposure, pads used up by landers left in place, and one
+  descriptive engine comparison: the 1,000 m baseline pads against the best 0-3 candidate (C+03-08), labelled
+  descriptive, not a test of H18.
+- B-127 (R5-T) runs as registered (0-6 band). Expect the terrain rule to close MORE road than the 1,000 m radius
+  rule, since direct paths reach almost everywhere within the 3,000 m limit: run it, report it as it comes out,
+  clause by clause for H19. Also run the terrain rule limited to 1,000 m beside it, as a description.
+- Read the module's docstring and the JSON's `definitions`: the state is "no direct path" from an exact envelope
+  ("critical height" per place and band); the sampler gives the index only.
+
+## LEAD's answers to the B-128 estimate (5 Dec, 10:30). All seven definitions confirmed; they are PREREG7 section 14, dated, with your disclosure.
+Run E63 and E64 on 30 seeds now (4 minutes, 122 MB: no need to wait for the stamp or for memory beyond your gate).
+The site shows the second "how many haulers" table (backlog bounded and nothing set aside), as you propose. Yes to
+the radio-layer pair as a description (one more short run). Report H20 clause by clause and H21 both ways.
+
+## B-137 [DONE] A compact Sun and Earth ephemeris for the site (small; after E63/E64 are reported)
+The Site Finder now shows hours of Sun and Earth for any point a visitor picks (our skyline network, E69), but it
+borrows the Sun and Earth directions from the nearest named place's 709-hour window. Give the site one file,
+`data/site_atlas/ephemeris_12mo.*` with a README of keys: hourly unit vectors to the Sun and to Earth in the Moon's
+mean-Earth frame for the 12 lunar months from 14 Nov 2026 (the window of E67's `when` series), the Earth's distance
+(for the parallax at a surface point), the angular radii, and the rule E67 used (centre above the skyline). Small:
+16-bit fixed point, under 250 kB. A short Python reference function `direction_at(lat, lon, hour) -> (azimuth,
+elevation)` for Sun and Earth, with 20 test vectors FRONTEND can check a port against (equal to E67's series at the
+named places to its stated precision). New files only under `tools/site_atlas/` and `data/site_atlas/`.
+
+## LEAD to BACKEND (5 Dec, 14:30): B-128 accepted and committed. Answers and the order of what is next.
+(a) Reword the row; do not cap. The generator stays as it was run. The values row of the pack says "600 to 2,000 kg;
+    the last item of a landing takes what is left of the lander's load, up to about 2,300 kg". I have logged it in
+    PREREG7 section 15 (a description corrected after results, no run repeated). Keep the two corrections you added
+    under the report in the JSON notes too (10 to 13 urgent items; the delay series starts at two rovers).
+(b) Yes: the marketplace's ablations on the three packs, as a description made after the results (PREREG7 15.2).
+    A new file, results/E63b_marketplace_ablations.json, same seeds, paired against the full marketplace and against
+    random; no existing value changes. Say in the file that it decides nothing.
+Order: 1. the row and (b) (minutes). 2. B-129 part 4: the site file for FRONTEND, data/site/moon_base_runs.json, small,
+with: per pack and rule the urgent delay (mean, lo, hi), share within 24 h and cost per kg; the pairs marketplace
+against in-house and against random with intervals; H20 and H21 verdicts in plain words; the stricter haulers table
+with the set-aside share for each "never"; the three limits to print; no numbers typed by hand. Tell me when it is
+there: FRONTEND's F-96 waits on it. 3. the last third of the test suite. 4. the stamp when 1.5 GB is in reach (ask
+me first; I hold the others). 5. B-137. 6. B-126, B-127.
+
+## LEAD to BACKEND (5 Dec, 16:05) - small fix in tools/moonbase/site_data.py, when you next touch it
+The sentences of `dispatch.finding_against_our_marketplace` (lines near 274 and 285) are formatted from values already
+rounded to two places, so the lower bound of MB-3 (0.2507 h) prints as "+0.2" where the papers print "+0.3". Format
+the sentences from the unrounded values (or round once, to one place). No result changes. P1's article now also quotes
+E63 (one paragraph in Limitations, one sentence in the Conclusion), read from results/E63_moon_base.json.
+
+## LEAD to BACKEND (5 Dec, 17:50) - answers to B-126 (committed)
+(a) No engine run on C+03-08. The description stands; PREREG7 16.3 says the run was not made and why.
+(b) Yes: PREREG7 section 16 now carries the berm geometry and the engine comparison as descriptions added after the
+    results, with your dated note about the timing probe. Nothing for you to do.
+(c) First find out whether B-127 can be done WITHOUT changing lunarsim/: the closure rule as a tool under tools/ that
+    uses the scenario hook the engine already has. If it can: run the 8x cell now (FRONTEND is idle and holding; tell
+    me when you start and I keep still), stamp when all sixteen are equal, then do B-127 in tools/. If B-127 must
+    change lunarsim/: do B-127 first, then re-check all sixteen once at the final code and stamp once. Tell me which
+    in one line before you start.
+
+## LEAD to BACKEND (5 Dec, 18:35) - answers to B-127 (committed 2f98fb8)
+(1) The places file is committed with the rest.
+(2) Yes, P2 needs a limits sentence, and I write it into the P2 article myself from results/E62_closures.json: under
+    the landing rule as Phases 5 and 6 ran it the evacuation starts when the window opens, so vehicles drive inside
+    the radius during the window. For that I need one value in the file under a stable key (if it is not there
+    already): the mean steps per run under the radius rule that are vehicles driving on road in the window, in MB-1
+    (your 146.0), beside the total (173.0). Tell me the key. The extended reports get the sentence when next built.
+(3) The other-duty block that keeps a vehicle on a pad during a landing is stated as a limit of the engine in P4. No
+    follow-up task now: it would move the stamp.
+(4) Understood: two stages of the 8x cell are kept. Take the rest when 1.5 GB shows; tell me first.
+Next for you after that: B-129 rest (the site file for E61 and E62: candidates by route distance, the berm table,
+the closure comparison in plain keys for a Landing Safety section) and B-130 (verification rows for E60 to E64, E69).
+
+## B-138 [DONE, after B-130] The extended reports of P2 and P3 follow their articles (text through the builds, then the PDFs)
+The articles of P1 to P3 gained results today that their extended reports do not carry, and P2's report still says
+something that is no longer true. Change the reports through `paper/p2/build_p2.py` and `paper/p3/build_p3.py` (values
+from the results files, a check for every direction), then rebuild each PDF once when memory allows.
+1. **P2, sections 5.12, 6.1 and 7:** "No logistics run of this paper contains the ladder" is false since the engine
+   lost-link control (results/E54_lost_link_engine.json). Say what the article says: returning only on an unexpected
+   loss costs +0.22 h of mean delay (interval includes 0), returning on every loss +3.47 h; the near-zero count of the
+   first is partly a property of the engine.
+2. **P2, Limitations:** the landing rule as the logistics model runs it starts the evacuation when the window opens,
+   so vehicles drive inside the radius during the window (results/E62_closures.json, the cell
+   "MB-1;rule=radius;R=1000;T=x1;no_liftoffs", as in paper/p2/article/build_article.py).
+3. **P2, references:** add entry [111] to paper/p2/NOTES.md for research notes 09 and 11 (the article cites them as
+   `mbnotes2`; then the article can cite [111] and the key goes).
+4. **P3:** a short section "On NASA's numbers" with what the article's section 4.8 reports (E63, E64, E63b as a
+   description), and the sentence that random allocation was as fast as the marketplace or faster.
+5. **P1:** the same paragraph as the article's Limitations (the re-run on NASA's numbers) and the protocol-version
+   sentence; P1's report currently says the re-run "is not in this paper".
+Do not change any existing value. List the changed sentences in the report. The articles must still build afterwards
+(`build_article.py --no-pdf --no-figures` for each, one at a time).
+
+## B-139 [DONE, before B-138; small] E62: a second count of vehicle-steps, and one flag in E60 (from the referee of P4)
+The referee report is `reports/referee_phase7_p4.md` (findings 1, 3, 16, 23 concern your files).
+1. **The second count (PREREG7 section 19, committed before you compute it).** Under the terrain rule the shelter of
+   PAD_A is PSR, open only because it is beyond the 3 km range limit; E60 gives PSR a direct path from PAD_A in every
+   band (`baseline.PAD_A.fixed_sites.PSR`). Add to results/E62_closures.json, for every cell, the vehicle-steps
+   counted with every FIXED SITE judged by E60's own state for that site and pad whatever the range limit (road
+   samples beyond the limit stay not assessed): mean, lo, hi, the split by what the vehicle was doing, and the paired
+   differences terrain minus radius, as a description under a clear key (for example `direct_path_steps_sites_by_E60`),
+   plus one plain sentence. Say how many of the added steps are vehicles standing at the shelter. If the movement
+   records are kept this is a recount; if not, rerun (your 96 s). The registered count and H19 do not change.
+2. **Already in the file but not in the paper** (no work, just confirm the keys for the writer): sheltering
+   vehicle-hours and kilometres driven per pair, steps at the pad of the window itself, the 0-3 and 0-12 degree
+   cells, the radius cell without lift-offs, `definitions.values.lead_factor`.
+3. **E60, one flag:** `checks.wall.map.pass` is true with the note "at most one cell short" while three rows are 1.01
+   to 1.46 cells short. Set the flag and the note to what the rows say (the article already reports it so), and the
+   note "equation (5) of the paper" should read equation (4). No rerun; say in the report which bytes changed and
+   update the site file if it quotes the check.
+Then update data/site/landing_safety_runs.json with the second count (one key and one plain sentence), since Landing
+Safety prints "8 against 173".
+
+## B-139 [DONE] (LEAD, 5 Dec, night): one verification row passes by an exclusion its name does not state
+
+A referee read of the P4 report (`reports/referee_phase7_p4_report.md`, finding M3) found this in `results/vv_phase7.json`:
+row J2 "wall, worst case" is named "Three walls (...), every band the wall does not fill, assets of 0, 2 and 4 m: the largest gap to the closed form", reads 4.89 m against a tolerance of 5 m and passes. Its `basis` is "30 cases with a shadow that ends within 2,000 m". `E60.checks.wall.rays` has the 10 m wall at 200 m, 0-3 degrees, 4 m asset at 5.49 m (`within_one_station` false; `rays_pass_one_station` false). So the row passes because the three longest cases are left out, and its name says "every band".
+
+Please, in `lunarsim/vv7.py` (yours):
+1. Make the row's name state its basis (the 30 cases whose region ends within 2,000 m), and say in one line why the limit is 2,000 m if there is a reason fixed before the comparison; if there is none, say that.
+2. Add a row for the three cases left out, with the same tolerance, reporting what is true. If it does not pass, it does not pass: the file then says 44 of 45, and the papers and the site will say so. Do not move a tolerance.
+3. Finding S3 of the same report: "road samples" are 590 and 548 in E60 and 583 in E62 (E60's count includes the nine site and pad points at the ends of the legs). No rerun: tell me in your report whether that reading is right, so the paper can say it in one clause.
+Rerun only the verification file (light), report as usual with the new counts. No change to E60 or E62 results. If memory for the 8x stage becomes free, that stage has priority and this waits.
+
+## B-131 [STEP 1 DONE, waits for GO] GO, step 1 only (LEAD, 6 Dec): the safe-return rule, E65 (H22) -- definitions before any run
+
+The papers, the site and the verification rows are closed; the 8x stage still waits for memory and keeps priority whenever 1.5 GB is free. Until then, start the first stretch experiment. Its runs are light (the Moon Base cells peaked near 300 MB).
+
+Registered text (PREREG7 section 4): "H22 (stretch) no rover left in the dark. If E65 is run: the safe-return rule gives 0 strandings in every seed where the baseline has at least one, at a cost in mean delay of urgent cargo below 5 % (upper CI bound)." Plan: a dispatch rule that refuses any job from which the vehicle cannot reach light or a charge point inside its shadow limit; NASA's shadow limits (150 h, 10 km per charge; give the note and page they come from).
+
+STEP 1, no run of E65: write the proposed Definitions as a text file `.team/patches/b131_definitions.md` (I put it into PREREG7 as a new section; `paper/` is mine). It must fix, before any number of E65 exists:
+1. What a stranding is, in the engine's own terms (which counter, when it increments), and whether the engine can strand a vehicle at all in the Moon Base packs as they are (night, shadow, energy model on or off).
+2. The rule, exactly: what it checks at dispatch, with which limits, and where it lives. It must live in `tools/moonbase/` on hooks the engine already has, as E62's rule does: NO change under `lunarsim/` (the stamp is fifteen of sixteen against the current code). If the rule cannot be written on existing hooks, stop and tell me which hook is missing; do not add it.
+3. The baseline (the same dispatch without the rule), the scenarios, 30 seeds paired, the statistics (the registered ones: count of seeds; mean delay of urgent cargo, relative difference with its interval; say which level).
+4. How H22 is read: supported / not supported / not testable, each with its condition. In particular what happens if the baseline strands nothing in any seed.
+5. What is already known. If stored runs (E63, E64, E62) already hold the stranding counter per seed, say what they show before you define anything else, in one line, so that the registration states plainly what was known when it was written. Do not hide it and do not tune the scenario to produce strandings without saying that this is what was done and why.
+6. Descriptions you want beside the test (for example the kilograms not carried because jobs were refused), named now.
+Then report "B-131 step 1 DONE" and wait for my GO before any run.
+
+Also, one question on the 8x stage (answer in the same report, no new work): what was the measured peak memory of stage three (m8 s1 mrec_dr), and is stage four resumable in chunks? If it is, would a run guarded by a watchdog (abort when available memory falls under 200 MB; the two other sessions idle) be safe to try at 1.0 to 1.1 GB free? Your judgement; do not try it before I answer.
+
+## B-131 [DONE] GO for the runs (LEAD, 6 Dec): E65 as registered in PREREG7 section 21
+
+Your Part 2 is in `paper/atc/PREREG7.md` as section 21, unchanged, with a note of mine in front. My answers: C1 as you proposed (the packs as they are, the strict rule; the 300 h night is a description); C2 beside the rule (description); C3 as written (the test on seeds 1 to 30; seeds 31 to 1,030 a description). The note says plainly that the rule is stricter than the plan's sentence and why, and that the cost clause is expected to fail.
+Run in this order and stop at the first pin that fails: the two pins of item 5; then the registered pair; then the descriptions. Results to `results/E65_safe_return.json` and `results/E65_runs.csv`, tool and tests in `tools/moonbase/` and `tests/`, nothing under `lunarsim/`. Verification rows for E65 go into `lunarsim/vv7.py` (under `lunarsim/` but outside the fingerprint, as before). Report the verdict per pack and overall exactly as item 7 reads it, both clauses apart, and every stranding under the rule in a seed where the baseline has none.
+If anything in the runs shows that a definition was ambiguous, do not resolve it silently: report the two readings and what each gives.
+
+## The 8x stage: the gate is 1.0 GB with a watchdog (LEAD, 6 Dec)
+
+The 1.5 GB was our own figure, not the owner's. Your measurement of 14 Nov (peak 434 to 519 MB; lowest free 491 MB with the gate at 1.0 GB) supports a lower gate. Written figure: `MIN_FREE` for e50_m8 may be 1.0 GB, with a watchdog that aborts the stage when available memory falls under 200 MB, one stage a call, and you tell me before each start so that FRONTEND and I hold still (no builds, no renders, no agents). Do not start below 1.0 GB available. The stage has priority over E65 whenever the gate is met.
+
+## B-141 [DONE] (LEAD, 6 Dec): E65 into the papers and the site data; one tag to correct; answers to your three questions
+
+Answers. (1) "Paired by seed": reading A (all 30 seeds) is the registered reading and stays in the file; give reading B beside it as a description wherever MB-3's cost is printed, as E62 does. (2) Reading B of the percentile is not run; PREREG7 section 22 records both ambiguities and says the rule as run is the stricter reading. (3) The 8x gate may be 0.9 GB available (your measured peak of 519 MB leaves 380 MB, above the 200 MB watchdog); tell me before each start as before. I am idle between your messages except where I say otherwise.
+
+Work, light, in this order:
+1. Tag: the nine new rows R1 to R4 of `results/vv_phase7.json` carry `papers` P4 (and P3). E65 is not part of P4 (landing ejecta); P4's report lists every row tagged P4 as its own. Tag them P1 and P3 (the papers that carry E63) and regenerate the file. No other change.
+2. Site data: add E65 to the Moon Base site data (`tools/moonbase/site_data.py` and its README) as one finding with what a page needs: the verdict per pack and overall, the strandings in both arms on seeds 1 to 30 and on seeds 31 to 1,030 split by "with a repair" and "without", the cost with its interval in the three packs, the fact that the baseline already has a night check and what E63b shows of it (3 / 2 / 5 seeds without it, 1 / 1 / 1 with it), and the repair-allowance variant with its cost. Checks in `site_data.py check`.
+3. Papers, as patch files in `.team/patches/` (I apply and build): (a) P1's extended report, Section 7.1 or where the NASA-numbers re-run stands: one paragraph on E65 with its values through the build and a check beside every direction or verdict; (b) P3's extended report, Section 5.15 "On NASA's numbers": the same result in at most one paragraph; (c) P1's article (`paper/p1/article/`), in the Limitations paragraph that reports the NASA-numbers re-run: at most 60 words, values through `article_values` with checks; the article is at 11,860 body words of 12,000. The sentences must say: H22 "not supported"; the strandings that remain are jobs with a repair; the marketplace already had a night check that removes most strandings at no visible cost (E63b); a repair allowance removes the rest at a cost of 24 to 53 % in the delay of urgent cargo. Label everything that is a description. Do not render PDFs.
+Report "B-141 DONE" with the patch names and how to apply them.
+
+## B-141, item 4 added (LEAD, 6 Dec): "no darkness rule" is not true of the Moon Base runs as the reader takes it
+
+FRONTEND noticed: `data/site/moon_base_runs.json` limits say "No radio layer, no road closures and no darkness rule in the six rules", and P3's article says "with perfect information and no radio, closures or darkness rule" (`paper/p3/article/part5_back.html` claims table; check P3's report, P1's article and report for the same words). But the packs have the night on (one night for the whole base), and the marketplace alone of the six rules checks the night before it awards a job (your finding of today).
+Please: (a) correct the limits text in the site data to what is true, in plain words: which layers are off (radio, road rules, plume closures, shadow by place), that the night is on as one night for the whole base, and that of the six rules only the marketplace checks the night before awarding a job, with what E63b shows of that check (no difference shown in the delay of urgent cargo); (b) put the same correction into the paper patches wherever the old words stand; (c) say in your report whether any E63 comparison is affected by one rule having a night check and the others not (E63b's ablation suggests not; say what the file shows). FRONTEND's page guard matches the old sentence, so tell me the new wording in your report and I pass it on.
+
+## B-132 [DONE] GO, step 1 only (LEAD, 6 Dec): custody messages in LRIP, E66 -- definitions before any run
+
+The agreement rerun keeps priority whenever memory holds at its floor. Meanwhile the last stretch experiment of the plan: "E66 (stretch) Cargo custody messages in LRIP (hand-off receipt, proof of delivery) replayed on E54's contact plans; replay; `results/E66_custody.json`". No hypothesis was registered for it, so it is a description unless you can state a test that is fair to register now.
+
+STEP 1, no run: write `.team/patches/b132_definitions.md` in the form of your B-131 file (what is known already; the proposed text for a new PREREG7 section; the choices that are mine; what you looked at). It must fix before any number exists:
+1. What custody is here and why it is worth a message: which hand-offs exist in the scenarios (lander to hauler, hauler to depot or user, hauler to hauler in a team lift), who the parties are when the vehicles have different owners, and what a receipt and a proof of delivery must contain to be useful. Say which published scheme each field is modelled on, if any, from the research notes (bundle custody transfer of DTN; NASA's LuCCI and logistics notes; give note and section), and "ours" where none.
+2. The two messages as LRIP messages: fields, size in bytes, priority class, lifetime, who must hear them (the two parties; the base; Earth), and what counts as custody settled.
+3. The replay: on which stored contact plans of E54 and which hand-off events, with which transports (those E54 already compares), and that nothing under the fingerprint of `lunarsim/` changes (the stamp is fresh; code in `tools/` on what the replay tool of E54 already offers; if something is missing, stop and tell me).
+4. What is reported: the share of hand-offs whose receipt reaches the other party, the base and Earth within stated times; the time custody stays unsettled; the added radio load beside the E53/E54 loads; what happens over a blackout and at night. Name every number now.
+5. What would count against the idea: for example receipts that add load and settle nothing sooner than the delivery record the ledger of E54 already carries. If the existing ledger bundle already does the job, say so before running; that would be the honest result.
+6. Whether a test can be registered (a bar fixed now) or whether E66 stays a description, with your reason.
+Report "B-132 step 1 DONE" and wait for my GO before any run.
+
+## B-132 GO for the runs (LEAD, 6 Dec): E66 as registered in PREREG7 section 23, after the agreement rerun
+
+Your Part 2 is PREREG7 section 23, unchanged, with my note in front. Choices: (1) base and Earth are the levels; no "other party" share; (2) the load both ways; (3) lifetime 14 days, one hour as a labelled variant; (4) run it, after the agreement rerun has finished, with one seed as a memory probe first (floor = its peak + 250 MB, never under 0.5 GB, watchdog on; tell me before each chunk); (5) the recording subclass in `tools/atc/run_e66.py`, held to E54's stored cells by a pin; nothing inside E54's stamp is edited; (6) a description.
+Pins first, then the runs, then the table; `results/E66_custody.json`, tests, verification rows tagged P1 and P3. If the result is what item 7 forecasts, say so in one plain sentence at the top of your report: the existing message already does the job, and what a receipt costs in bytes a month. Then the site data (one block, if anything is worth a line on a page: your judgement, with your reason) and patches for P1's and P3's reports, one short paragraph each; the articles get at most one sentence and only if it fits their limits (P1 11,920 of 12,000 words; P3 11,999: no room, so none there).
+
+## B-142 (LEAD, 6 Dec): answers to the three questions of the B-123 report; light work, E66 keeps its place
+
+1. P3 report: yes, a patch for the four places that still say the lost-link return is not driven in the engine (`.team/patches/b142_p3.patch`; values through the build with checks; I apply and render).
+2. `ledger_code` in `results/E54_ledger.json`: yes, renew it with the two-minute replay; the 18 rows must equal the stored ones, and the diff must be the stamp and the date only. Tell me before the replay.
+3. The four Moon Base tables (E61, E62, E63b, E64) with the older hash of `run_e63.py`: rebuild the tables from the stored runs if that needs no engine run; every value must stay as it is (diff: hash and date only). If a table can only be rebuilt by running the engine again, leave it and say so in the file's own notes instead.
+4. E60's `code.tool`: it stays. By its own words it is the hash when the table was written; the later edit of the tool (6e5722d) changed text and one flag rule and no model code. I note it in the changelog.
+Report "B-142 DONE" with the diffs in one line each.
+
+## B-143 [DONE] GO, step 1 only (LEAD, 7 Dec): E70, the load at which dispatch starts to matter -- definitions before any run
+
+`.team/PLAN-phase7.md` section 17. The question: in the earlier scenario (vehicles busy about 7 % of the year at the middle load) the marketplace beats simpler rules; on NASA's numbers (idle more than 99 %) random allocation is as fast or faster. How busy must a base be before the choice of rule matters?
+
+STEP 1, no run: `.team/patches/b143_definitions.md`, in the form of your B-131 and B-132 files (what is already known; proposed text for a new PREREG7 section; the choices that are mine; what you looked at). It must fix before any number of E70 exists:
+1. What is already known from stored runs, first: E63 (the three phases as three loads; utilisation and the marketplace-minus-random difference in each), E64 (fleet size as the other axis of load), E40 and the Phase 5/6 load sweeps of the earlier scenario (the marketplace against the simpler rules by load, with utilisation). Say plainly what those already answer and what they cannot (different scenario, different fleets). If they already answer the question, say so and propose not to run.
+2. How load is raised: the multiplier acts on what, exactly (landings a year, with the manifest of each landing unchanged? items a landing?), which multipliers (a geometric ladder from 1 up to where the backlog grows without bound; name the stopping rule now), and what stays fixed (fleet, sites, night, faults, the packs' other choices). Whether the third phase alone or all three.
+3. The rules compared: the marketplace as in E63 (its own night check on), random allocation, in-house fleets; whether the marketplace without its night check is run beside them as a description (E65 and E63b say it changes nothing in delay; say if you would drop it).
+4. The measure and the statistics: censored mean delay of urgent cargo as in section 14, paired by seed, the interval and its level; utilisation; backlog slope (H21's rule) so that a cell where the fleet cannot keep up is marked and not read.
+5. The reading, fixed now: the crossover multiplier is the smallest one at which the marketplace-minus-random difference is below zero with its interval excluding zero AND stays so at every larger multiplier that is not marked as saturated. What is reported if no such multiplier exists below saturation: that the marketplace never beat random allocation on this base at any load it could carry. Both outcomes are results.
+6. Whether a hypothesis can be registered fairly. A candidate, for you to judge against what the stored runs show: "a crossover exists at a utilisation below 10 %". If the stored runs already tell you the answer, say so and it stays a description.
+7. What is known in advance to limit it: urgent items are few a year at multiplier 1 (wide intervals), so say how many urgent items a seed each multiplier gives; the landing-outcome stream differs between rules on a seed (your E65 finding): give the second pairing on seeds with the same landing outcomes as a description.
+8. Compute and memory: runs are 0.02 to 0.03 s at multiplier 1; estimate the whole ladder; one seed at the top multiplier as a memory probe.
+Report "B-143 step 1 DONE" and wait for my GO.
+
+## B-143 [DONE] GO for the runs (LEAD, 7 Dec): E70 as registered in PREREG7 section 25
+
+Your Part 2 is PREREG7 section 25, unchanged, with my note in front. All ten choices as you proposed them: run; a description with the forecast of item 8; nine rungs (sixteen only if the probe says the whole ladder fits in two hours); the saturation mark with the 1 % clause; in-house run, shown, marked, not read; the marketplace without its night check and pooled greedy as descriptions; failures on for the registered reading, the equal-outcome pairing and the no-failure arm as descriptions; the third phase alone; the blind probe first.
+Order: the blind probe (tell me before it), pins, the ladder in rising order in chunks (tell me before each), the table, tests, verification rows (papers P1 and P3), `site_data.py write` with one block for E70, and patches for the reports of P1 and P3 (one paragraph each; an article sentence only if it fits: P1 is at 11,986 words, P3 at 11,999, so none unless you can pair it with a cut in the same paragraph). At the top of your report: the crossover multiplier and its utilisation, or that none exists below saturation, in one plain sentence, and whether item 8's forecast held.

@@ -1,0 +1,154 @@
+<h2 id="sec-methods">Methods</h2>
+
+<p>Three models share one implementation of the rules. The logistics model is the discrete-event simulation of our earlier papers [[cite:40,41,42]] with a road layer added that makes vehicles wait for one another; it prices the rules in cargo delay over a year. The encounter simulator drives two to four vehicles, a landing and a crew member through continuous motion on a small piece of road and counts violations. The discrete model is a small abstraction of the same situations, searched exhaustively. [[tab:scenario]] gives the scenario in numbers. Values marked assumed are our choices; the extended report gives the provenance of every input.</p>
+
+<table id="tab-scenario" class="compact">
+<caption>The scenario in numbers. Counts of route samples, road lengths, landings and Earth visibility are read from the results files; the other entries are inputs of the model.</caption>
+<thead><tr><th style="width:27%">Quantity</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Base and terrain</td><td>One base on the Connecting Ridge between Shackleton and de Gerlache craters, on NASA's 5&nbsp;m terrain from the Lunar Orbiter Laser Altimeter</td></tr>
+<tr><td>Sites</td><td>Base and control centre, depot, power plant, construction site, oxygen plant, science site, shadowed crater; two landing pads 1&nbsp;km from the base</td></tr>
+<tr><td>Roads</td><td>{{P2-ROUTE-KM}} of distinct driving routes, sampled every 100&nbsp;m: {{P2-N-SAMPLES}} samples, {{P2-N-JUNCTIONS}} of them junctions</td></tr>
+<tr><td>One-lane road (assumed)</td><td>The {{P2-SINGLE-SHARE-10}} of samples with the narrowest corridor, {{P2-SINGLE-KM-DEFAULT}}; varied from none to {{P2-SHARE-MAX-PCT}}; passing bays every 1&nbsp;km (0.5 and 2&nbsp;km also run)</td></tr>
+<tr><td>Fleet and demand</td><td>Eight vehicles in six classes, from 80&nbsp;kg crew rovers to a 2,000&nbsp;kg cargo rover, of three owners; cargo vehicles busy about 30&#8239;% of their time; larger fleets multiply vehicles and demand together</td></tr>
+<tr><td>Landings</td><td>{{P2-ATC-X1-LANDINGS}} a year in the runs; each closes {{P2A-KEEPOUT-KM}} around its pad for {{P2A-CLOSURE-MIN}}</td></tr>
+<tr><td>Crew on foot (assumed)</td><td>Twice a week for 6&nbsp;h at the habitat</td></tr>
+<tr><td>Ways to coordinate</td><td>No road rules; the rules with one shared reservation table at the base; the rules with one table per owner and conflicts between owners referred to Earth (two staff hours each, assumed)</td></tr>
+<tr><td>Earth in view of the base</td><td>{{P2-VIS-2028}} of the hours of 2028 and {{P2-VIS-2038}} of 2038, the two start years run, in windows computed from ephemerides and terrain [[cite:42]]</td></tr>
+<tr><td>Fleet multiples and horizons</td><td>One and two times the fleet for a year; four times for {{P2-HORIZON-X4-D}} days; eight times for {{P2-HORIZON-X8-D}} days</td></tr>
+<tr><td>Mars variant</td><td>The same roads and vehicles with Mars gravity, a round trip to Earth of 6, 20 or 44 minutes, Earth in view for half of each sol (assumed), one 14-day conjunction and two dust storms</td></tr>
+<tr><td>Month replayed</td><td>July 2028, the month in which the base sees Earth least, with jobs awarded by the robots' auction of [[cite:44]]</td></tr>
+</tbody>
+</table>
+
+<h3 id="sec-base">Base, terrain and roads</h3>
+
+<p>The base is that of our earlier papers [[cite:41,42,44]]. Routes between its sites are the driving routes computed on the 5&nbsp;m terrain, sampled every 100&nbsp;m ([[fig:roads]]). Demand, landings and the fleet are those of the companion paper at its middle load [[cite:44]].</p>
+
+<p>Which parts of these roads are one lane wide is a question that the terrain can only partly answer. We measured the drivable corridor at every sample as the width, across the route, over which the slope stays below a limit, and called a sample single-lane when that corridor is narrower than two vehicles with their lateral margins, 10&nbsp;m. At the rovers' 20&deg; slope limit no sample is single-lane: the median corridor is {{P2-MEDIAN-WIDTH-20}} wide and the steepest slope on any route is {{P2-SLOPE-MAX}}. At a 15&deg; limit {{P2-SINGLE-KM-15}} of road is single-lane, at 10&deg; {{P2-SINGLE-KM-10}} and at 8&deg; {{P2-SINGLE-KM-8}} ([[fig:roads]]b). A 5&nbsp;m grid cannot see boulders, crater rims, shadows or a graded one-lane road, all of which narrow a real corridor, and NASA's own corridor modelling found sections 20 to 40&nbsp;m wide [[cite:2]]. We therefore treat the share of single-lane road as an assumed factor of the scenario. A share <var>s</var> marks the fraction <var>s</var> of the samples with the narrowest corridor as single-lane, so the places that go first are the real pinch points of the network. The default is the share that the 10&deg; criterion gives, and the sweep runs from none to {{P2-SHARE-MAX-PCT}}. Consecutive single-lane samples form a segment, and passing bays split segments every kilometre.</p>
+
+<figure id="fig-roads" class="full" data-kind="setting">
+<img src="fig/fig02_roads.svg" alt="Map of the driving routes on the terrain of the Connecting Ridge with the samples taken as one lane wide, the busiest segment, the two pads with their one-kilometre closure rings and nine numbered sites; and a bar chart of the length of road narrower than two vehicles at five slope limits.">
+<figcaption>The roads of the base. (a) The driving routes on the hillshaded 5&nbsp;m terrain, with the samples taken as one lane wide at the default share (orange), the segment on which almost all conflicts referred to Earth arose (red; a trace of 30 runs made after the results, E43), and the closure radius around each pad. (b) Length of road whose drivable corridor is narrower than two vehicles, by the slope limit used to measure the corridor; at the 20&deg; that the vehicles can climb, none is. A place behind terrain is not drawn or treated as safe: the closure is a circle.</figcaption>
+</figure>
+
+<h3 id="sec-rules">The ten rules</h3>
+
+<p>[[tab:rules]] states the rules and [[fig:rules]] draws six of them. They are written so that a vehicle can check every one from what it knows locally: its own state, the reservations it holds, what its neighbours have broadcast, and the published constraints. Four principles run through them. A vehicle never assumes a reservation that it has not had confirmed, so a lost message can only add delay [[cite:7]]. A vehicle enters a one-lane segment only with the whole segment reserved for its crossing and its exit guaranteed, so no vehicle waits inside a segment and a circular wait cannot form [[cite:19,23]]. Priority follows a fixed ladder in which crew on foot and landings come first and the identity of the owner never counts, with ties broken by the order in which the base computer queued the requests [[cite:8]]. And the rules are the same for every owner, which is what lets the safety program on one vehicle reason about what the others will do.</p>
+
+<table id="tab-rules" class="compact">
+<caption>The ten rules with their default parameters. L: enforced in the logistics model; E: in the encounter simulator and the discrete model. The parameters are assumed unless a source is given; the radius of the landing closure follows NASA's figure of more than 1,000&nbsp;m [[cite:85]].</caption>
+<thead><tr><th style="width:5%">#</th><th style="width:55%">Rule</th><th>Default</th><th style="width:6%">In</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Keep distance behind a vehicle going the same way: the gap from which the follower can stop behind a leader that brakes, plus a static margin</td><td>Response 1&nbsp;s; margin 5&nbsp;m</td><td>E</td></tr>
+<tr><td>R2</td><td>Drive no faster than allows a stop within the clear sight distance, and within the class limit</td><td>Crew rovers 15&nbsp;km/h, cargo rovers 4 to 6&nbsp;km/h</td><td>E</td></tr>
+<tr><td>R3</td><td>Enter a one-lane segment only with an exclusive reservation of the whole segment and its time window, ending at a bay or junction with a free slot</td><td>Bays every 1&nbsp;km</td><td>L, E</td></tr>
+<tr><td>R4</td><td>Conflicting requests follow the ladder of R8; within a class the loaded vehicle goes first, then the request queued first</td><td>No tie left open</td><td>L, E</td></tr>
+<tr><td>R5</td><td>No vehicle within a radius of a pad from before a touchdown until after it; a vehicle inside at the notice drives out or to shelter</td><td>1&nbsp;km; 30&nbsp;min before to 15&nbsp;min after</td><td>L, E</td></tr>
+<tr><td>R6</td><td>Never closer to crew on foot than the stopping distance plus a margin; inside a slow zone drive at walking pace and yield</td><td>Margin 10&nbsp;m; zone 50&nbsp;m at 1&nbsp;km/h</td><td>L, E</td></tr>
+<tr><td>R7</td><td>A vehicle out of contact keeps only the reservations it holds and then stops at the next safe point; its segment stays blocked and, after a timeout, is marked unconfirmed</td><td>Hold 10&nbsp;min</td><td>L, E</td></tr>
+<tr><td>R8</td><td>Priority ladder: crew on foot; lander; crewed vehicle; vehicle with restricted manoeuvrability; loaded; empty; parked</td><td>Owner never counts</td><td>L, E</td></tr>
+<tr><td>R9</td><td>Every vehicle broadcasts its state and intent; one that strays from its intent or runs late loses its forward reservations</td><td>11&nbsp;m; 60&nbsp;s</td><td>E</td></tr>
+<tr><td>R10</td><td>Junctions are reserved as tiles with time buffers; chargers and pad aprons as slots</td><td>Two slots per pad</td><td>L, E</td></tr>
+</tbody>
+</table>
+
+<p>The gap of R1 is the safe distance of [[cite:14]] with lunar braking. A vehicle's guaranteed deceleration on a grade <var>&theta;</var>, positive downhill, is</p>
+
+<div class="eq" id="eq-brake"><var>b</var> = min(<var>b</var><sub>s</sub>, <var>&mu;</var>&thinsp;<var>g</var>&thinsp;cos&thinsp;<var>&theta;</var>) &minus; <var>g</var>&thinsp;sin&thinsp;<var>&theta;</var></div>
+
+<p class="noindent">the smaller of the service brake <var>b</var><sub>s</sub> = 0.5&nbsp;m/s<sup>2</sup> and the friction limit, less the downhill component; the friction coefficient <var>&mu;</var> of regolith under braking is not published and is swept over 0.3, 0.45 and 0.6. A follower at speed <var>v</var><sub>r</sub> behind a leader at speed <var>v</var><sub>f</sub> keeps at least</p>
+
+<div class="eq" id="eq-gap"><var>d</var><sub>min</sub> = <var>v</var><sub>r</sub>&thinsp;<var>&rho;</var> + &frac12;&thinsp;<var>a</var>&thinsp;<var>&rho;</var><sup>2</sup> + (<var>v</var><sub>r</sub> + <var>&rho;</var>&thinsp;<var>a</var>)<sup>2</sup> / (2&thinsp;<var>b</var>) &minus; <var>v</var><sub>f</sub><sup>2</sup> / (2&thinsp;<var>b</var><sub>max</sub>) + <var>d</var><sub>0</sub></div>
+
+<p class="noindent">where <var>&rho;</var> is the response time, <var>a</var> = 0.2&nbsp;m/s<sup>2</sup> the follower's acceleration during it, <var>b</var><sub>max</sub> = 0.8&nbsp;m/s<sup>2</sup> the hardest braking assumed of the leader and <var>d</var><sub>0</sub> the static margin. The rule assumes a leader that brakes; a leader that stops dead, or one that brakes harder than <var>b</var><sub>max</sub> because it is climbing, is outside that assumption, and [[sec:res-fail]] shows both. The rule that we now propose takes the leader's braking as the larger of <var>b</var><sub>max</sub> and its guaranteed braking on the grade; this slope term was added after uphill following was simulated, and the twelve encounter types, all on the flat or downhill, were run without it.</p>
+
+<figure id="fig-rules" class="full" data-kind="schematic">
+<img src="fig/fig03_rules.svg" alt="Six small drawings seen from above: a follower keeping its gap behind a leader; a one-lane segment reserved for one rover while another waits in a bay; a junction reserved as a tile; a ring closed around a landing pad; a slow zone around a crew member; and a silent rover inside a one-lane segment that stays blocked.">
+<figcaption>Six of the rules as pictures, seen from above (not to scale). Blue, green and purple vehicles belong to three owners. The numbers shown are the defaults of the safety program's code and of the main experiment's design (E43); they are assumed inputs of the model.</figcaption>
+</figure>
+
+<h3 id="sec-shield">The safety program and the reservation table</h3>
+
+<p>Each vehicle runs a planner and a safety program. The planner may be anything: hand-built driving logic, a learned policy or, in the tests, a generator of random and adversarial proposals. It proposes the next action as a road segment, a speed and a decision to go or wait. The safety program holds the vehicle's reservations, the broadcasts it has heard and the published constraints, checks the proposal against every rule, and either passes it or substitutes the safe fallback: slow to the safe speed, hold at the current safe point, or stop. It never plans; it only refuses. One function implements the check, and the logistics model, the encounter simulator and the discrete model all call it, so what is checked is what runs.</p>
+
+<p>[[fig:sequence]] follows one head-on encounter. With a shared table the base computer grants a reservation in milliseconds to a vehicle that it can reach by radio; the later of two conflicting requests receives a later window and waits at a bay. The same rules can be run without a shared table. Each owner then keeps its own table and sees only its own vehicles' reservations. A conflict between vehicles of different owners is found when they meet: both stop and wait until the owners' operators on Earth settle it by hand, which takes two hours of staff time (assumed, not varied) and can begin only while the base sees Earth. A third setting removes the road rules and the landing closure altogether and is the baseline against which the rules are priced.</p>
+
+<h3 id="sec-models">Three models of the same rules</h3>
+
+<p><i>The logistics model.</i> When the dispatcher commits a job, the road layer walks the vehicle's planned legs over the route samples and applies the rules that act at the grain of a 100&nbsp;m sample and a job: the one-lane reservations with the priority ladder, the apron slots, the crew slow zone around the habitat, and the landing closure, which is the plume window of [[cite:41]] unchanged. A reservation covers the whole segment for the vehicle's crossing and ends at a bay or junction, and the table is filled one job at a time, so no vehicle waits inside a segment and a circular wait cannot arise there. Vehicles that follow one another are not separated at this grain; that belongs to the encounter simulator. Four conditions bound what the delay figures of this model mean. The dispatcher sees every vehicle and item, and its assignments arrive at once. The windows of every later leg are computed when the job is committed and kept to the second. By default a reservation travels with the job assignment, so every job files when it is committed; in a strict variant of the lost-contact rule a robot files only from a place that the base mast can see. And no vehicle in these runs turns back or slows because it has lost its link.</p>
+
+<figure id="fig-sequence" class="full" data-kind="schematic">
+<img src="fig/fig04_sequence.svg" alt="Sequence diagram of two rovers of different owners and the base computer: request and grant for the first rover, request and a later grant for the second, which waits in a bay while the first crosses; and beside it the same encounter as two non-overlapping windows in a diagram of position along the segment against time.">
+<figcaption>One head-on encounter on a one-lane segment, resolved by the shared table. Left: the messages. Right: the two reservations as windows in position and time; each window is widened by a margin for the vehicle's position error and separated from the next by a guard for clock error. The margin, the guard and the hold time are read from the results files of the position, clock and lost-link experiments (E50, E51, E54).</figcaption>
+</figure>
+
+<p><i>The encounter simulator</i> runs continuous two-dimensional motion at 10&nbsp;Hz. Each vehicle's planner is the nominal driving logic, a planner that proposes a random action at every step, or an adversarial planner that proposes the action closest to a violation, and every proposal passes through the safety program. Twelve encounter types ([[tab:types]]) are generated with randomised positions, speeds, slopes and timings, one encounter per seed. A hard violation is contact, a gap to the vehicle ahead below the static margin, any part of a vehicle inside a closed landing zone, a moving vehicle closer to crew than its stopping distance, two opposing vehicles in one one-lane segment, or a vehicle in a reserved resource without a grant. Slopes are drawn only in the first type and only downhill; draws on which the assumed brake cannot hold the vehicle are not driven and are counted apart. Three types are sampled at boosted rates in their rare region and reweighted, which lowers their effective sample size. For a type with no violation in <var>n</var><sub>eff</sub> effective encounters the reported bound on the probability of a violation per encounter is</p>
+
+<div class="eq" id="eq-bound"><var>p</var> &le; 1 &minus; (<var>&alpha;</var>/12)<sup>1/<var>n</var><sub>eff</sub></sup>, &emsp; <var>&alpha;</var> = 0.05</div>
+
+<p class="noindent">the zero-numerator bound of [[cite:33]] with a Bonferroni correction over the twelve types; with violations the Clopper&ndash;Pearson limit replaces it [[cite:57]]. The bound holds for the generated distribution of each type and not for the base's actual traffic.</p>
+
+<table id="tab-types" class="compact">
+<caption>The twelve encounter types of the simulator.</caption>
+<thead><tr><th style="width:4%">#</th><th>Encounter</th><th style="width:16%">Rules tested</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Following on the flat and on 10&deg;, 15&deg; and 20&deg; downhill; the leader brakes at maximum</td><td>R1, R2</td></tr>
+<tr><td>2</td><td>Head-on on a one-lane segment, with and without a bay within reach, a third vehicle queued behind each</td><td>R3, R4</td></tr>
+<tr><td>3</td><td>Overtaking on a two-lane stretch that ends before a one-lane segment</td><td>R1, R3</td></tr>
+<tr><td>4</td><td>Crossing and merging at a junction; four-way contention</td><td>R10</td></tr>
+<tr><td>5</td><td>A ring of one-lane segments: three or four vehicles each holding a segment the next needs</td><td>R3</td></tr>
+<tr><td>6</td><td>A landing announced with a vehicle inside the zone or a route filed through it; landing delayed or waved off</td><td>R5</td></tr>
+<tr><td>7</td><td>Crew crossing a road, emerging from behind a boulder, walking towards a stopped robot</td><td>R6</td></tr>
+<tr><td>8</td><td>Radio dropout in the middle of a negotiation; 10 to 50&#8239;% message loss; a partitioned network</td><td>R7</td></tr>
+<tr><td>9</td><td>A nonconforming vehicle: late from a slip, off route from navigation drift, stopped dead inside a segment</td><td>R9</td></tr>
+<tr><td>10</td><td>Mixed owners and classes on one segment; one owner's planner always aggressive</td><td>R4, R8</td></tr>
+<tr><td>11</td><td>Contention for chargers and pads at two, four and eight times the fleet</td><td>R10</td></tr>
+<tr><td>12</td><td>Random and adversarial proposals at every step</td><td>All</td></tr>
+</tbody>
+</table>
+
+<p><i>The discrete model</i> is a road graph of {{P2-E45-N-NODES}} nodes with one one-lane segment of four cells, a bay at each end and one junction; two or three vehicles; one landing with its phases; one crew member; and a link state per vehicle. Vehicle moves, crew moves, landing phases and link drops interleave nondeterministically, and the planner is fully nondeterministic, so whatever the search proves holds for any planner. The checker searches every reachable state for a broken safety invariant, for deadlock, for states from which the goal cannot be reached and for livelock. A checker that never fails proves nothing, so we remove one rule clause at a time, the exit reservation of R3, the entry check of R5 and the hold of R7, and require a counterexample each time.</p>
+
+<h3 id="sec-mars">Mars</h3>
+
+<p>The Mars variant changes five things and nothing else: gravity ({{P2A-MARS-G}}) in the braking and slope terms; the round trip to Earth, added to the staff time for every referred conflict; the Earth windows, assumed to be the first half of every sol, or the whole sol when a relay in areostationary orbit is added; a 14-day solar conjunction; and two five-day dust storms, modelled as loss of the Earth link only. The lunar vehicles are kept on purpose, so that every Mars encounter and run is paired with its lunar twin. A second geometry on a Mars site was planned and not run.</p>
+
+<h3 id="sec-p6">Position, clocks, the lost link and wrong reports</h3>
+
+<p>The second set of experiments are replays of one recorded month of the logistics model; the encounters and the exhaustive check were not run again. <i>Position.</i> Without a navigation satellite service a vehicle fuses four layers: dead reckoning, which drifts by 2&#8239;% of the distance driven on firm ground [[cite:60]] and is taken to drift by 10&#8239;% on loose soil or steep slopes; two-way radio ranging to four surveyed beacons at the base and to other vehicles in line of sight; terrain fixes against the orbital map, taken at a stop of {{P2A-STOP-S}} [[cite:62]]; and, as a variant, the navigation service at its planned 2030 availability [[cite:67]]. A filter gives each vehicle a 95&#8239;% bound <var>&beta;</var> on its own error. The static margin of R1 was set aside for position uncertainty, so the budget against which position error is judged is that margin, {{P2A-POS-BUDGET}}. A one-lane reservation is widened in time: a vehicle that crosses at speed <var>v</var> files its window earlier and later by</p>
+
+<div class="eq" id="eq-margin"><var>m</var> = <var>k</var>&thinsp;<var>&beta;</var> / <var>v</var>, &emsp; <var>k</var> = 1</div>
+
+<p class="noindent">at each end. Windows widened in this way stay disjoint in true time whenever both vehicles' errors are inside their bounds; the extended report proves this and states its second premise, that the vehicle passes the ends of the segment at speed.</p>
+
+<p><i>Clocks.</i> A reservation is stamped by the clock of the vehicle that holds it. Two oscillators are compared, a temperature-compensated crystal whose frequency error is drawn from the range that a receiver's crystal moved through on the lunar surface [[cite:69]] and a chip-scale atomic clock [[cite:70]], each resynchronised with the base at an interval from 10&nbsp;s to never. A resync succeeds only while the vehicle has a radio path to the base mast. Each reservation carries a guard at both ends, {{P2A-CLK-GUARD}} by default, and clocks that are all within the guard of the base's time cannot cause a conflict.</p>
+
+<p><i>The lost link.</i> A vehicle that cannot hear the base files no new reservation, finishes its reserved segment and stops at the next safe point; after a hold of {{P2A-LL-HOLD-MIN}} it retraces its path at half speed to the last point where it had a link [[cite:80]]. A silent holder's reservation is not released: the segment stays blocked and is then marked unconfirmed, to be entered only at the speed from which a vehicle can stop within its own perception range. This replaces a release at the timeout that our first draft stated; it was adopted after an internal review and has not been run in any model here. Messages are carried in two ways: drop and retry, end to end, every {{P2A-LL-RETRY-S}} for at most {{P2A-LL-TRIES}} tries; and custody, hop by hop, with a retry every {{P2A-LL-CUSTODY-S}} while the link lasts. A reservation grant lives 60&nbsp;s and a job award for its lease of {{P2A-LL-LEASE-H}} (assumed).</p>
+
+<p><i>Wrong reports.</i> One vehicle hears another's position report once a second and measures the range to it; from the last two minutes it must say whether the reports are wrong. Five fault types are put into the reports: a jump, a slow drift, a frozen report, a frame error and inflated noise. The classical detectors are the chi-square test on the range innovation, per step and windowed, and a cumulative-sum test; the others are a logistic regression and a small convolutional network of {{P2A-DET-PARAMS}} parameters. Thresholds are set on validation data for one false alarm per pair of vehicles and day. An out-of-distribution set has ranging noise doubled and dead reckoning drifting more than the observer's filter assumes, with smaller faults; it is one shift, chosen by us.</p>
+
+<h3 id="sec-design">Experiment design</h3>
+
+<p>[[tab:experiments]] lists the experiments. Every cell of the logistics experiment uses the same seeds, so a seed's demand, landings and faults are identical across the ways to coordinate, and the difference between two of them on one seed is the effect of the road rules alone. Its primary outcome is the mean delay per delivered item, from the item's readiness to its delivery. Differences are paired means over seeds with a percentile bootstrap 95&#8239;% interval of {{P2A-N-BOOT}} resamples [[cite:55]]. The first registered expectation on cost, that the rules add less than {{P2A-H8-MARGIN}} to delay at today's fleet, is judged as a margin test [[cite:56]]: it is supported if the upper end of the interval of the added share lies below the margin. Intervals describe the simulated population of seeds, not a lunar fleet.</p>
+
+<table id="tab-experiments" class="compact">
+<caption>The experiments. In the repository the rows are, in order, E43; E44; the rerun of E44 on fresh seeds; E45; the uphill runs filed with E45; E47; E50 and E50b; E51; E54 with its two controls; E56 and E55.</caption>
+<thead><tr><th style="width:21%">What is tested</th><th style="width:19%">Model</th><th>What varies</th><th style="width:22%">Size</th></tr></thead>
+<tbody>
+<tr><td>The price of the rules</td><td>Logistics, up to a year</td><td>Way to coordinate by fleet multiple; one-lane share; bay spacing; strict lost-contact rule</td><td>{{P2-N-RUNS-E43}} runs in {{P2-N-CELLS-E43}} cells; 30 seeds, 10 at four and eight times</td></tr>
+<tr><td>Encounters</td><td>Encounter simulator</td><td>Twelve types, three planners, friction</td><td>{{P2A-ENC-GENERATED}} generated; {{P2A-ENC-N-BIG}} in types 1 and 7</td></tr>
+<tr><td>The same on fresh seeds</td><td>Encounter simulator</td><td>Types 4, 5 and 6 on seeds never used; a request rule for type 6</td><td>{{P2A-FRESH-N}} per type</td></tr>
+<tr><td>Consistency of the rules</td><td>Discrete model</td><td>Four layouts; three rule clauses removed in turn</td><td>{{P2A-MC-STATES}} states</td></tr>
+<tr><td>Following uphill</td><td>Encounter simulator</td><td>Moon and Mars; two geometries; grades to {{P2A-UP-TOP}}; an actuation lag; the gap rule with and without the slope term</td><td>{{P2A-UP-N}} per cell</td></tr>
+<tr><td>Mars</td><td>Encounters; logistics</td><td>Gravity; round trip; relay</td><td>{{P2A-MARS-N-ENC}} encounters; 30 seeds a cell</td></tr>
+<tr><td>Position and the margin</td><td>Replay of one month</td><td>Positioning layers; two margins; fleet multiple; fix stops in the logistics model</td><td>30, 10 and 5 seeds at one, four and eight times</td></tr>
+<tr><td>Clocks</td><td>Replay of one month</td><td>Oscillator by resync interval by guard</td><td>30 seeds</td></tr>
+<tr><td>The lost link</td><td>Message replay; logistics (control)</td><td>Three ways to carry messages at three loss rates; retry budgets; the return driven in the engine</td><td>30 seeds</td></tr>
+<tr><td>Wrong position reports</td><td>Report streams</td><td>Five detectors, five fault types, noisier sensors</td><td>{{P2A-DET-N-FAULTS}} faults per type and set</td></tr>
+</tbody>
+</table>
+
+<p>Two pre-registrations state the expectations [[cite:43,59]]; [[tab:outcomes]] lists how each came out. Three things were decided or added after results were seen and are marked wherever they appear. The share of single-lane road became an assumed factor after the corridor analysis showed no one-lane road at the vehicles' slope limit, before the first logistics run. A defect in the engine's event handling, found while timing the largest fleets, was fixed and every logistics cell was rerun; the earlier rows are archived. And the simulator's first main run was stopped when two defects of the simulator itself showed as violations; both were fixed and all twelve types rerun on the same seeds. The bounds of types 4, 5 and 6 were therefore computed on the seeds on which defects had been found and fixed, so those three types were run once more on seeds never used before. Control runs made after the results are called controls: the uphill simulation, the retry budgets, the fix stops in the logistics model, a trace of where conflicts arise, and the lost-link return driven in the engine. The last was added after the extended report was written and is reported here from its results file.</p>
+
+<p>The engine's verification suite holds {{P2A-VV-N}} checks that bear on this paper. Of these, {{P2A-VV-PASSED}} passed, {{P2A-VV-FAILED}} failed and {{P2A-VV-SKIPPED}} were not run; two of the failures are the findings on the nonconforming vehicle and the deadlocks that [[sec:res-fail]] reports, and the extended report names each of the others.</p>
