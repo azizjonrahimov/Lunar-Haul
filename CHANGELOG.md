@@ -2,9 +2,9 @@
 
 All results are simulation, replay or calculation on assumed inputs. Nothing is measured on lunar or flight hardware.
 
-## Phase 7 in progress: the Moon Base reading, a rebuilt site, a site finder (5 December 2026, not yet deployed)
+## Phase 7: the Moon Base reading, paper P4, article editions of all four papers, a rebuilt site and a site finder (4-7 December 2026; deployed 10 December 2026, `fc5dd2a`)
 
-Work on the branch `phase7-moon-base`. Nothing here is on the public site until it is merged.
+Merged into `main` from the branch `phase7-moon-base` (pull request #6, after #5) and deployed to the public site on 10 December 2026.
 
 ### Reading
 - NASA's Moon Base plan of 24 March 2026 and the sources around it were read and registered: 13 research notes and seven registers listing 4,429 resources as read in full, read in part or failed (`research_notes/Moon Base/`). Google Scholar refused automated access on every attempt; the literature rests on other indexes and many papers were read from the abstract.
