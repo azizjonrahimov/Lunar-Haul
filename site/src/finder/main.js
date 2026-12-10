@@ -47,7 +47,7 @@ let regionList = null;
 function regions() {
   if (!regionList && sites) regionList = sites.regions_table.map(r => {
     const g = sites.regions.find(x => x.id === r.id), flat = g && typeof g.flat === 'object' ? g.flat : { 5: r.flat, 8: r.flat, 10: r.flat, 15: r.flat };
-    return { ...r, id: 'rg_' + r.id, kind: 'nasa region', flat, xy_m: g ? mapXY(g.centre.lat, g.centre.lon) : null, size_km: g?.size_km };
+    return { ...r, id: 'rg_' + r.id, kind: 'nasa region', flat, xy_m: g ? mapXY(g.centre.lat, g.centre.lon) : null, size_km: g?.size_km, rebuilt: !!g?.source?.grid };
   });
   return regionList || [];
 }
@@ -180,7 +180,8 @@ function renderCard() {
   if (!p) { card.replaceChildren(el('p', { class: 'small', text: 'Pick a place in the list or on the map.' })); return; }
   if (p.kind === 'nasa region') {
     card.replaceChildren(el('div', { class: 'sf-card-main' }, el('p', { class: 'eyebrow', text: "One of NASA's landing regions" }), el('h3', { text: p.name }),
-      el('p', { class: 'small', text: `The marks are averages over its box, about ${Math.round(p.size_km?.[0] || 20)} km wide. Its best square scores ${Math.round(p.best_cell_score)}.` })), marks(p));
+      el('p', { class: 'small', text: `The marks are averages over its box, about ${Math.round(p.size_km?.[0] || 20)} km wide. Its best square scores ${Math.round(p.best_cell_score)}.` }),
+      p.rebuilt ? el('p', { class: 'small details-only', text: "USGS's map grid for this region sits behind a captcha, so we rebuilt it from NASA's outline of the region. The same rule gives the other eight grids exactly." }) : null), marks(p));
     return;
   }
   const landing = isLanding(p), south = S.view === 'south';

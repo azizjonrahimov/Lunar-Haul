@@ -434,6 +434,43 @@ def read_region(key: str) -> Dict:
             "rect_lps_m": [E0, N0, E1, N1], "cells": len(rows), "labels": [r["LGRS_ACC"] for r in rows]}
 
 
+A3_ZIP = "A3_9regions-lonlat-simplified.zip"     # NASA's nine outlines in lon/lat; downloaded by hand (captcha)
+
+
+def read_outlines() -> Dict[str, np.ndarray]:
+    """NASA's region outlines from the record's A3 file: {region key: ring of (lon, lat) deg}; {} if the file is absent."""
+    import zipfile
+    p = os.path.join(USGS_DIR, A3_ZIP)
+    if not os.path.isfile(p):
+        return {}
+    with zipfile.ZipFile(p) as z:
+        g = json.loads(z.read(A3_ZIP.replace(".zip", ".geojson")).decode("utf-8"))
+    by_name = {v.lower(): k for k, v in REGION_NAMES.items()}
+    out = {}
+    for f in g["features"]:
+        key = by_name.get(f["properties"]["Region"].lower())
+        if key is None:
+            raise SystemExit(f"{A3_ZIP}: unknown region {f['properties']['Region']!r}")
+        out[key] = np.asarray(f["geometry"]["coordinates"][0], float)
+    return out
+
+
+def grid_from_outline(ring: np.ndarray) -> Dict:
+    """The 1 km grid USGS would cut for an outline (PREREG7 section 27): the outline taken into the Lunar Polar
+    Stereographic grid and its extent extended outward to whole kilometres. Reproduces all eight USGS grids exactly."""
+    x, y = np.array([xy_of(la, lo) for lo, la in ring]).T
+    E, N = x * USGS["k0"] + USGS["false_m"], np.asarray(y) * USGS["k0"] + USGS["false_m"]
+    E0, N0 = math.floor(E.min() / 1000.0) * 1000.0, math.floor(N.min() / 1000.0) * 1000.0
+    E1, N1 = math.ceil(E.max() / 1000.0) * 1000.0, math.ceil(N.max() / 1000.0) * 1000.0
+    ce = np.arange(E0 + 500.0, E1, 1000.0)
+    cn = np.arange(N1 - 500.0, N0, -1000.0)                    # north to south, west to east in each row
+    CE, CN = np.meshgrid(ce, cn)
+    cx, cy = lps_to_map(CE.ravel(), CN.ravel())
+    (x0, x1), (y0, y1) = lps_to_map([E0, E1], [N0, N1])
+    return {"cells_xy_m": np.column_stack([cx, cy]), "rect_xy_m": [float(x0), float(y0), float(x1), float(y1)],
+            "rect_lps_m": [E0, N0, E1, N1], "cells": int(CE.size), "labels": None}
+
+
 def step_regions(log=print) -> Dict:
     """NASA's nine regions as USGS grids them. Writes .cache/site_atlas/regions.json."""
     out = {"source": USGS, "regions": [], "missing": []}
@@ -441,14 +478,29 @@ def step_regions(log=print) -> Dict:
     p = os.path.join(USGS_DIR, "downloads.json")
     if os.path.isfile(p):
         dl = json.load(open(p, encoding="utf-8"))
+    outlines = read_outlines()
+    if outlines:                                                  # the rule must give every USGS grid we hold
+        out["grid_rule_check"] = []
+        for key in REGION_NAMES:
+            if key in outlines and os.path.isfile(os.path.join(USGS_DIR, key, f"{key}_PolarLGRS_ACC_1km_S_Grid.dbf")):
+                ours, theirs = grid_from_outline(outlines[key]), read_region(key)
+                same = ours["rect_lps_m"] == theirs["rect_lps_m"] and ours["cells"] == theirs["cells"]
+                out["grid_rule_check"].append({"id": key.lower(), "same_corners_and_cells": same, "cells": theirs["cells"]})
+                if not same:
+                    raise SystemExit(f"{key}: the grid rebuilt from NASA's outline differs from USGS's "
+                                     f"({ours['rect_lps_m']} against {theirs['rect_lps_m']}); stop (PREREG7 section 27)")
+        log(f"grid rule: reproduces {len(out['grid_rule_check'])} of {len(out['grid_rule_check'])} USGS grids exactly")
     for key, name in REGION_NAMES.items():
+        rebuilt = False
         if not os.path.isfile(os.path.join(USGS_DIR, key, f"{key}_PolarLGRS_ACC_1km_S_Grid.dbf")):
-            out["missing"].append({"id": key.lower(), "name": name, "why": "USGS serves this archive only behind a captcha "
-                                   "(an automated client is not meant to pass it); to add it, download "
-                                   f"{key}.zip or A3_9regions-lonlat-simplified.zip by hand from the record"})
-            log(f"region {name}: no grid file, left out")
-            continue
-        g = read_region(key)
+            if key not in outlines:
+                out["missing"].append({"id": key.lower(), "name": name, "why": "USGS serves this archive only behind a "
+                                       "captcha (an automated client is not meant to pass it); to add it, download "
+                                       f"{key}.zip or {A3_ZIP} by hand from the record"})
+                log(f"region {name}: no grid file, left out")
+                continue
+            rebuilt = True
+        g = {"key": key, **grid_from_outline(outlines[key])} if rebuilt else read_region(key)
         x0, y0, x1, y1 = g["rect_xy_m"]
         ring = []
         for (ax, ay), (bx, by) in (((x0, y1), (x1, y1)), ((x1, y1), (x1, y0)), ((x1, y0), (x0, y0)), ((x0, y0), (x0, y1))):
@@ -457,7 +509,7 @@ def step_regions(log=print) -> Dict:
         ring.append(ring[0])
         la, lo = latlon_of(np.array([q[0] for q in ring]), np.array([q[1] for q in ring]))
         cla, clo = latlon_of(np.array([(x0 + x1) / 2]), np.array([(y0 + y1) / 2]))
-        z = dl.get(key + ".zip", {})
+        z = dl.get(A3_ZIP if rebuilt else key + ".zip", {})
         out["regions"].append({
             "id": key.lower(), "name": name, "cells": g["cells"], "rect_xy_m": [round(v, 1) for v in g["rect_xy_m"]],
             "rect_lps_m": g["rect_lps_m"], "size_km": [round((x1 - x0) / 1000.0, 2), round((y1 - y0) / 1000.0, 2)],
@@ -466,8 +518,13 @@ def step_regions(log=print) -> Dict:
             "outline_latlon": [[round(float(a), 5), round(float(b), 5)] for a, b in zip(la, lo)],
             "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the "
                             "lunar polar stereographic grid), not NASA's own outline of the region",
-            "source": {"cited": USGS["citation"], "file": f"{key}.zip / {key}_PolarLGRS_ACC_1km_S_Grid", "url": z.get("url"),
-                       "sha256": z.get("sha256"), "confirmed": True},
+            "source": ({"cited": USGS["citation"], "file": f"{A3_ZIP} (NASA's outline of the region)", "url": z.get("url"),
+                        "sha256": z.get("sha256"), "confirmed": True,
+                        "grid": "rebuilt by this tool from NASA's outline with the rule that gives each of the eight USGS "
+                                "grids exactly (PREREG7 section 27); USGS's own grid file for this region was not "
+                                "downloaded"} if rebuilt else
+                       {"cited": USGS["citation"], "file": f"{key}.zip / {key}_PolarLGRS_ACC_1km_S_Grid", "url": z.get("url"),
+                        "sha256": z.get("sha256"), "confirmed": True}),
             "cells_xy_m": [[round(float(a), 1), round(float(b), 1)] for a, b in g["cells_xy_m"]]})
         log(f"region {name}: {g['cells']} cells, {out['regions'][-1]['size_km']} km, centre {out['regions'][-1]['centre']}")
     with open(os.path.join(CACHE, "regions.json"), "w", encoding="utf-8") as f:

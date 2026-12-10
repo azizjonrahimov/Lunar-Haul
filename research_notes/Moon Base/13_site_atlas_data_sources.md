@@ -390,7 +390,8 @@ negative in the south (`horizon_lib.py`, function `ll_to_xy`; the same conventio
   - Licence: "This work is marked with Creative Commons Zero v1.0 Universal" (ScienceBase record). **CC0: yes.**
   - Files: see 8.2.
   - Pitfalls: the nine ZIPs are large because of the 10 m grids; only the 1 km shapefile of each is needed.
-    The small longitude-latitude outline file could not be downloaded (see 1).
+    The small longitude-latitude outline file could not be downloaded (see 1); the owner downloaded it by hand on
+    10 Dec 2026, and Mons Mouton Plateau entered the atlas from it (PREREG7 section 27).
 
 ### 3.7 Ephemerides and lunar frames
 - **DE421** (Folkner, Williams and Boggs 2009, IPN Progress Report 42-178, page 1): "The lunar orbit is known to
@@ -764,7 +765,7 @@ https://www.sciencebase.gov/catalog/item/671a6fa8d34efed5620f89f8 . From each ZI
 | `Haworth.zip` | 236,716,311 | 087bfc8a8b2900b70ac9a33745c52bed |
 | `Mons_Mouton_Plateau.zip` | 1,186,892,986 | none published |
 | `Publication_Data_Release_LGRS3.xml` (metadata) | 18,072 | 20a4066c3ea959da03f5ea714f30a954 |
-| `A3_9regions-lonlat-simplified.zip` | 637,136 | none; **could not be downloaded** (see 1) |
+| `A3_9regions-lonlat-simplified.zip` | 637,136 | could not be downloaded by our client (see 1); **downloaded by hand by the owner on 10 Dec 2026** (SHA-256 a0ca63ac...1b42); read in full: the nine outlines; the ninth region's grid is rebuilt from it (PREREG7 section 27) |
 
 Total for the nine ZIPs: 2.14 GB (summed here). If only outlines are wanted, try the small longitude-latitude
 file in a signed-in browser first; it would replace all nine.

@@ -2,6 +2,14 @@
 
 All results are simulation, replay or calculation on assumed inputs. Nothing is measured on lunar or flight hardware.
 
+## NASA's ninth candidate region enters the site atlas (10 December 2026)
+
+- **Mons Mouton Plateau is in.** USGS serves its grid only behind a captcha, so the atlas held eight of NASA's nine regions. The owner downloaded NASA's region outlines (`A3_9regions-lonlat-simplified.zip`) by hand. The ninth region's 1 km grid is rebuilt from its outline by a rule fixed in advance (PREREG7 section 27): extend the outline's extent in the Lunar Polar Stereographic grid outward to whole kilometres. The rule gives each of the eight USGS grids exactly (all corners and the cell count), and the tool repeats that comparison on every run. The ninth grid has 4,524 cells, more than the other eight together (3,865).
+- **Nothing held before moved.** The eight regions, the six points and the two landings have the same values as on 5 December; every map picture is byte-identical. The rankings of the regions change because there is a ninth: Mons Mouton Plateau comes first in 85.5 % of the 40,000 weighting scenarios (score 44.9 at the default weights; Earth in view 71 % of the time).
+- **Check 7 now passes** (the score inside NASA's regions against outside, tolerance fixed on 4 December and unchanged): area under the curve 0.596 with all nine regions, against 0.55 needed; the reference tool reports 0.60 (medians 41.4 inside and 34.4 outside, against its 41.7 and 34.4). The eight regions alone still give 0.4622, the 4 December result, which stays in the file beside the new one. E67 now passes eight of its twelve checks (seven before). The locked text of the check still says eight of nine; a dated note beside it says what changed.
+- **The whole-Moon atlas (E68)** gains the region as a 95th place; its checks (8 of 11) and rankings are unchanged.
+- Site: the Site Finder lists nine regions; "What the south-pole map got wrong" no longer lists check 7.
+
 ## Phase 7: the Moon Base reading, paper P4, article editions of all four papers, a rebuilt site and a site finder (4-7 December 2026; deployed 10 December 2026, `fc5dd2a`)
 
 Merged into `main` from the branch `phase7-moon-base` (pull request #6, after #5) and deployed to the public site on 10 December 2026.
@@ -49,7 +57,7 @@ Merged into `main` from the branch `phase7-moon-base` (pull request #6, after #5
 
 ### Known gaps
 - P4's referee was internal: the three propositions were read line by line and checked by brute force, but by no reader outside the project. Its source audit (`paper/p4/SOURCE_AUDIT.md`) checked the text against our research notes, not against the sources themselves, and leaves ten rows open (pages, initials and two unsourced values).
-- NASA's ninth candidate region (behind a captcha) is missing from the site atlas; three published site positions could not be confirmed at their primary source and are labelled so.
+- NASA's ninth candidate region (behind a captcha) was missing from the site atlas until 10 December (see the entry above); three published site positions could not be confirmed at their primary source and are labelled so.
 - The project has two road sets (the dispatch study's road list and the routes on the terrain); times in the dispatch study come from the list.
 - The version 3 paper's siting cost applied an assumed line-of-sight shield to an impact law that describes fast dust returning from any direction, which terrain does not stop; P4 does not reuse it.
 - The 5 m terrain tile is PGDA product 78; the four files that credited it as product 90 are corrected (the pre-registration keeps its original line with a note).

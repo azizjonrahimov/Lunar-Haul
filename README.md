@@ -44,7 +44,8 @@ papers and on a public site written for a reader of twelve. Negative results are
   fast as a dedicated receipt would.
 - **Where to put a base (E67-E69):** a south-pole and a whole-Moon site atlas (flat ground, sunlight, Earth in
   view), checked against the published reference tool, and a small network that corrects the skyline of coarse
-  terrain (mean error down 36.6 %).
+  terrain (mean error down 36.6 %). With all nine of NASA's regions, the regions score above the ground
+  around them (check 7: area under the curve 0.60, as the reference tool reports).
 
 Pre-registered hypotheses H17-H25 and their outcomes (several "not supported") are in
 [`paper/atc/PREREG7.md`](paper/atc/PREREG7.md), written before each run.
@@ -163,8 +164,9 @@ print(out["delay_prio1_p90_h"], out["stranded_kg"] / out["landed_kg"], out["cost
   fast particles are not modelled.
 - Referee rounds and the source audits were internal; P4's source audit checked the text against our research notes,
   not against every source itself.
-- NASA's ninth candidate region (Mons Mouton Plateau) is missing from the site atlas: USGS serves it only behind a
-  captcha. Three published site positions could not be confirmed at their primary source and are labelled so.
+- NASA's ninth candidate region (Mons Mouton Plateau) is in the site atlas with a 1 km grid we rebuilt from NASA's
+  outline (USGS's own grid file sits behind a captcha); the rule gives the other eight USGS grids exactly. Three
+  published site positions could not be confirmed at their primary source and are labelled so.
 - The 3D pages were measured only with software graphics.
 
 ## Licence and citation

@@ -247,3 +247,36 @@ def test_the_ephemeris_file_decodes_to_the_reference_and_equals_the_published_se
     with pytest.raises(ValueError):
         EP.direction_at(-89.0, 0.0, float(n), "sun")
     assert EP.check(log=lambda *a: None)["ok"]
+
+
+# PREREG7 section 27: the grid of a region rebuilt from NASA's outline (A3_9regions-lonlat-simplified.zip, by hand)
+NOBILE_RIM_2 = [[54.461782, -84.0479716], [59.9616123, -84.4046507], [63.0242496, -83.8263807], [57.8402006, -83.501582],
+                [54.461782, -84.0479716]]
+HAWORTH = [[-26.6519617, -86.1123982], [-34.981846, -86.9578423], [-16.9908233, -87.3935336], [-12.3617819, -86.4427741],
+           [-26.6519617, -86.1123982]]
+MONS_MOUTON_PLATEAU = [[15.4941713, -83.9502041], [22.3928418, -85.7556443], [46.6120414, -84.2893429],
+                       [35.4424594, -82.8467104], [15.4941713, -83.9502041]]
+
+
+@pytest.mark.parametrize("ring, rect, cells", [
+    (NOBILE_RIM_2, [646000.0, 584000.0, 666000.0, 605000.0], 420),     # USGS's own grids (their .dbf extents and counts)
+    (HAWORTH, [447000.0, 575000.0, 478000.0, 605000.0], 930),
+    (MONS_MOUTON_PLATEAU, [548000.0, 618000.0, 626000.0, 676000.0], 4524)])   # the ninth, as section 27 fixes it
+def test_grid_from_outline_gives_the_usgs_grid(ring, rect, cells):
+    g = A.grid_from_outline(np.asarray(ring, float))
+    assert g["rect_lps_m"] == rect and g["cells"] == cells == len(g["cells_xy_m"])
+    E0, N0, E1, N1 = rect                                               # every cell centre lies inside its rectangle
+    E = g["cells_xy_m"][:, 0] * A.USGS["k0"] + A.USGS["false_m"]
+    N = g["cells_xy_m"][:, 1] * A.USGS["k0"] + A.USGS["false_m"]
+    assert E.min() == pytest.approx(E0 + 500.0) and E.max() == pytest.approx(E1 - 500.0)
+    assert N.min() == pytest.approx(N0 + 500.0) and N.max() == pytest.approx(N1 - 500.0)
+
+
+def test_the_atlas_holds_all_nine_regions():
+    import json
+    d = json.load(open(os.path.join(ROOT, "data", "site_atlas", "sites.json"), encoding="utf-8"))
+    assert len(d["regions_table"]) == 9 and not d.get("regions_missing")
+    r = json.load(open(os.path.join(ROOT, "results", "E67_site_atlas.json"), encoding="utf-8"))
+    c7 = next(c for c in r["checks"] if c["id"] == "7_inside_outside")
+    assert len(c7["regions_used"]) == 9 and c7["pass"] is True
+    assert c7["eight_regions_without_mons_mouton_plateau"]["result"]["auc"] == 0.4622   # the 4 December result, kept

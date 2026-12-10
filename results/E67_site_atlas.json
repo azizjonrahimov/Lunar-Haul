@@ -1,7 +1,7 @@
 {
  "experiment": "E67",
  "task": "B-133 (cut 2)",
- "made": "2026-12-05 01:24 local",
+ "made": "2026-12-10 14:40 local",
  "status": "descriptive (PREREG7 section 8): no hypothesis, decides nothing in sections 4 and 5 of PREREG7",
  "what": "A site atlas of the lunar south pole to 80 S: for a point, how much nearby ground is gentle, how much of the time the Sun is up and how much of the time the Earth is in view (long-term averages), a score from the three, and hour-by-hour windows from 14 Nov 2026. It is not NASA's site selection; NASA has not named the Moon Base site in the documents we read.",
  "prior_work": [
@@ -740,52 +740,51 @@
    "set": "written before the comparison was run",
    "run": true,
    "result": {
-    "auc": 0.4622,
-    "rank_sum_p": 1.4548397064965234e-23,
-    "median_inside": 31.48,
-    "median_outside": 34.57,
-    "share_at_least_50_inside": 0.1517,
-    "share_at_least_50_outside": 0.1588
+    "auc": 0.5963,
+    "rank_sum_p": 3.803032829225278e-296,
+    "median_inside": 41.44,
+    "median_outside": 34.38,
+    "share_at_least_50_inside": 0.2921,
+    "share_at_least_50_outside": 0.1508
    },
    "default_weights": {
-    "auc": 0.4303,
-    "rank_sum_p": 6.101909008948707e-76,
-    "median_inside": 29.77,
-    "median_outside": 36.49,
-    "share_at_least_50_inside": 0.162,
-    "share_at_least_50_outside": 0.2465
+    "auc": 0.5471,
+    "rank_sum_p": 2.78236866339016e-72,
+    "median_inside": 39.2,
+    "median_outside": 36.2,
+    "share_at_least_50_inside": 0.2812,
+    "share_at_least_50_outside": 0.2436
    },
-   "pixels_inside": 6019,
-   "pixels_outside": 194797,
+   "pixels_inside": 12905,
+   "pixels_outside": 209663,
    "latitude_band": [
     -88.657,
-    -83.204
+    -82.86
    ],
    "regions_used": [
     "Peak near Cabeus B",
     "Haworth",
     "Malapert Massif",
+    "Mons Mouton Plateau",
     "Mons Mouton",
     "Nobile Rim 1",
     "Nobile Rim 2",
     "de Gerlache Rim 2",
     "Slater Plain"
    ],
-   "regions_missing": [
-    "Mons Mouton Plateau"
-   ],
+   "regions_missing": [],
    "criteria_medians": {
     "flat_8": {
-     "inside": 9.5,
-     "outside": 49.38
+     "inside": 15.5,
+     "outside": 50.0
     },
     "sun": {
-     "inside": 30.34,
-     "outside": 24.15
+     "inside": 34.28,
+     "outside": 24.82
     },
     "earth": {
-     "inside": 38.91,
-     "outside": 23.83
+     "inside": 58.76,
+     "outside": 22.28
     }
    },
    "reference_tool": {
@@ -795,7 +794,32 @@
     "median_outside": 34.4
    },
    "note": "Neighbouring pixels are not independent (each flat value is taken over a 1 km disc, pixels are 800 m), so the rank-sum p-value overstates the evidence; read the area under the curve. 'Inside' is the extent of each USGS 1 km grid (a rectangle), not NASA's outline.",
-   "pass": false
+   "pass": true,
+   "eight_regions_without_mons_mouton_plateau": {
+    "result": {
+     "auc": 0.4622,
+     "rank_sum_p": 1.4548397064965234e-23,
+     "median_inside": 31.48,
+     "median_outside": 34.57,
+     "share_at_least_50_inside": 0.1517,
+     "share_at_least_50_outside": 0.1588
+    },
+    "default_weights": {
+     "auc": 0.4303,
+     "rank_sum_p": 6.101909008948707e-76,
+     "median_inside": 29.77,
+     "median_outside": 36.49,
+     "share_at_least_50_inside": 0.162,
+     "share_at_least_50_outside": 0.2465
+    },
+    "pixels_inside": 6019,
+    "pixels_outside": 194797,
+    "latitude_band": [
+     -88.657,
+     -83.204
+    ]
+   },
+   "update_10_dec_2026": "The text of this check was fixed on 4 December, when Mons Mouton Plateau could not be downloaded. On 10 December the owner downloaded NASA's outlines by hand; the region's 1 km grid was rebuilt from its outline with the rule that gives each of the eight USGS grids exactly (PREREG7 section 27), and the check now uses all nine regions. The tolerance is unchanged. The result for the eight regions alone is given beside it; with eight regions the 4 December run gave an area under the curve of 0.4622."
   },
   {
    "id": "8_landing_slope",
@@ -1084,12 +1108,12 @@
   "4_published_slope",
   "5_height",
   "6_pin",
+  "7_inside_outside",
   "8_landing_slope"
  ],
  "checks_failed": [
   "1_sun_named",
   "2_earth_named",
-  "7_inside_outside",
   "9_table4",
   "10_earth_map_published"
  ],
@@ -2450,6 +2474,43 @@
      "score": 75.06108557382045
     }
    },
+   "mons_mouton_plateau": {
+    "cells": 4524,
+    "pixels_80m": 715149,
+    "flat": {
+     "5": 16.12573044218757,
+     "8": 33.52420264867881,
+     "10": 45.13548924769524,
+     "15": 68.04903593516876
+    },
+    "mean_slope_deg": 11.993318557739258,
+    "median_slope_deg": 10.912005424499512,
+    "sun": 33.77437896298534,
+    "earth": 71.23265814676381,
+    "score": {
+     "5": 37.95240330979978,
+     "8": 44.91179219239627,
+     "10": 49.55630683200284,
+     "15": 58.72172550699224
+    },
+    "cell_scores": {
+     "min": 0.0,
+     "median": 43.95551963727968,
+     "max": 83.25018760154157
+    },
+    "best_cell": {
+     "xy_m": [
+      94064.4,
+      144366.2
+     ],
+     "lat": -84.32233,
+     "lon": 33.08698,
+     "flat": 98.58012170385395,
+     "sun": 46.06046306666665,
+     "earth": 100.0,
+     "score": 83.25018760154157
+    }
+   },
    "mons_mouton": {
     "cells": 289,
     "pixels_80m": 45796,
@@ -2650,6 +2711,7 @@
     "peak_near_cabeus_b": [
      0.0,
      0.0,
+     0.0,
      0.0542,
      0.2,
      0.0414,
@@ -2658,8 +2720,9 @@
      0.3005
     ],
     "haworth": [
-     0.0334,
-     0.2492,
+     0.0,
+     0.0838,
+     0.1988,
      0.1464,
      0.1811,
      0.1721,
@@ -2668,7 +2731,8 @@
      0.0218
     ],
     "malapert_massif": [
-     0.4009,
+     0.0037,
+     0.3972,
      0.094,
      0.034,
      0.0302,
@@ -2677,7 +2741,19 @@
      0.0366,
      0.0
     ],
+    "mons_mouton_plateau": [
+     0.855,
+     0.0938,
+     0.043,
+     0.0082,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
     "mons_mouton": [
+     0.0,
      0.182,
      0.2852,
      0.2424,
@@ -2691,6 +2767,7 @@
      0.0,
      0.0,
      0.0,
+     0.0,
      0.0029,
      0.0132,
      0.0601,
@@ -2699,8 +2776,9 @@
     ],
     "nobile_rim_2": [
      0.0,
-     0.0783,
-     0.1378,
+     0.0008,
+     0.0857,
+     0.1296,
      0.2416,
      0.3715,
      0.1709,
@@ -2708,6 +2786,7 @@
      0.0
     ],
     "de_gerlache_rim_2": [
+     0.0,
      0.0518,
      0.2414,
      0.3434,
@@ -2718,7 +2797,8 @@
      0.0
     ],
     "slater_plain": [
-     0.3318,
+     0.1413,
+     0.1905,
      0.052,
      0.0418,
      0.0399,
@@ -2732,62 +2812,61 @@
     "5": {
      "peak_near_cabeus_b": 0.0,
      "haworth": 0.0,
-     "malapert_massif": 0.6534,
-     "mons_mouton": 0.074,
+     "malapert_massif": 0.0066,
+     "mons_mouton_plateau": 0.9266,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.0147,
-     "slater_plain": 0.2579
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.0668
     },
     "8": {
      "peak_near_cabeus_b": 0.0,
      "haworth": 0.0,
-     "malapert_massif": 0.3957,
-     "mons_mouton": 0.2132,
+     "malapert_massif": 0.0031,
+     "mons_mouton_plateau": 0.8562,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.0127,
-     "slater_plain": 0.3784
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.1407
     },
     "10": {
      "peak_near_cabeus_b": 0.0,
      "haworth": 0.0,
-     "malapert_massif": 0.3102,
-     "mons_mouton": 0.2734,
+     "malapert_massif": 0.0026,
+     "mons_mouton_plateau": 0.8178,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.0156,
-     "slater_plain": 0.4008
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.1796
     },
     "15": {
      "peak_near_cabeus_b": 0.0,
-     "haworth": 0.1337,
-     "malapert_massif": 0.2444,
-     "mons_mouton": 0.1675,
+     "haworth": 0.0,
+     "malapert_massif": 0.0025,
+     "mons_mouton_plateau": 0.8194,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.1642,
-     "slater_plain": 0.2902
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.1781
     }
    },
    "worst_rank": {
-    "peak_near_cabeus_b": 8,
-    "haworth": 8,
-    "malapert_massif": 7,
-    "mons_mouton": 6,
-    "nobile_rim_1": 8,
-    "nobile_rim_2": 6,
-    "de_gerlache_rim_2": 6,
-    "slater_plain": 8
+    "peak_near_cabeus_b": 9,
+    "haworth": 9,
+    "malapert_massif": 8,
+    "mons_mouton_plateau": 4,
+    "mons_mouton": 7,
+    "nobile_rim_1": 9,
+    "nobile_rim_2": 7,
+    "de_gerlache_rim_2": 7,
+    "slater_plain": 9
    }
   },
-  "missing": [
-   {
-    "id": "mons_mouton_plateau",
-    "name": "Mons Mouton Plateau",
-    "why": "USGS serves this archive only behind a captcha (an automated client is not meant to pass it); to add it, download Mons_Mouton_Plateau.zip or A3_9regions-lonlat-simplified.zip by hand from the record"
-   }
-  ],
+  "missing": [],
   "source": {
    "citation": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
    "record": "https://www.sciencebase.gov/catalog/item/671a6fa8d34efed5620f89f8",
@@ -5441,7 +5520,7 @@
   "The long-term maps are for ground level; a mast changes the answer on a crest by tens of points (checks 1 and 1b).",
   "The hourly series use the 80 m model only (no 5 m near field) and one year from 14 Nov 2026; the maps average 18.6 years.",
   "Three of the five published points have positions we could not confirm at their primary source.",
-  "Eight of NASA's nine regions are present: the grid of Mons Mouton Plateau sits behind a captcha we did not pass.",
+  "All nine of NASA's regions are present. USGS's grid file for Mons Mouton Plateau sits behind a captcha; its grid is rebuilt from NASA's outline (downloaded by hand) with the rule that gives the other eight USGS grids exactly.",
   "A region's extent here is the rectangle of its USGS grid, not NASA's outline."
  ],
  "not_done": [
