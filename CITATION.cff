@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use LunarHaul (formerly LunarSim) or the results of this study, please cite it; version 3 of the paper ('Where the Lander Lands') is being assembled in paper/v3 and will be posted with a DOI."
-title: "LunarHaul (formerly LunarSim): a verified testbed for lunar surface logistics, with the papers 'Who Hauls the Habitat?' (v2) and 'Where the Lander Lands' (v3)"
+message: "If you use LunarHaul (formerly LunarSim) or the results of this study, please cite it. The four papers (P1-P4) are in paper/p1 to paper/p4, each as an article and an extended technical report."
+title: "LunarHaul (formerly LunarSim): a tested simulation of cargo, traffic and landings at a Moon base, with the papers 'Who Hauls the Habitat?' (v2), 'Where the Lander Lands' (v3) and P1-P4 (Working Together Without Earth; Rules of the Road on the Moon and Mars; The Vehicles, the Network and the Market; How Much Does Terrain Shield a Moon Base from Landing Ejecta?)"
 authors:
   - family-names: Rahimov
     given-names: Azizjon
@@ -20,3 +20,8 @@ keywords:
   - plume-surface interaction
   - rover teleoperation
   - imitation learning
+  - multi-robot traffic rules
+  - delay-tolerant networking
+  - landing ejecta
+  - lunar site selection
+  - Moon Base
