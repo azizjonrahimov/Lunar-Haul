@@ -845,3 +845,31 @@ Forecast of item 8: (a), (b), (c) and (e) held, (c) at the edge of its range. (d
 the marketplace is 0.52 h [0.19, 0.84] slower at 64 times and 0.65 h [0.22, 1.07] at 128, with 6.9 and 14.2 more
 strandings a year; so the night check, which costs nothing at NASA's cadence, starts to pay once the fleet is busy.
 Every statement of the result says that the load is raised for the experiment and is not NASA's plan.
+
+## 27. The ninth region of NASA's list enters E67 (10 December 2026), written before any rerun
+E67 held eight of NASA's nine candidate regions: the USGS archive of Mons Mouton Plateau sits behind a captcha that
+an automated client is not meant to pass. On 10 December 2026 the owner downloaded by hand the record's file
+`A3_9regions-lonlat-simplified.zip` (637,136 bytes, the size the record lists; the record gives no checksum; SHA-256
+a0ca63acc829f8e8188bc90217512a81ce4f09c88126ec45efb74be560091b42), which holds the outlines of all nine regions in
+longitude and latitude on the 1,737.4 km sphere. This section fixes how the ninth region enters, before any value
+of it is computed.
+
+1. **The outline.** The file's polygon for Mons Mouton Plateau (four corners; 4,451.8 km2 in its own attribute
+   table) is taken into our map frame with the same stereographic formula as every other position in E67.
+2. **The 1 km grid.** USGS's grids for the other eight regions are 1 km cells in the Lunar Polar Stereographic grid
+   (scale factor 0.994, false easting and northing 500,000 m). Taking each of the eight outlines into that grid and
+   extending its extent outward to whole kilometres gives each USGS grid exactly (all four corners and the cell count,
+   eight of eight; checked before this section was written). The ninth grid is made by that rule: E 548,000 to
+   626,000 m, N 618,000 to 676,000 m, 78 x 58 = 4,524 cells. The tool repeats the eight-of-eight comparison on every
+   run and stops if one differs. The data file says the ninth grid is rebuilt by us, not downloaded.
+3. **What is rerun**: the region values, the regions' robustness ranking, check 7 (inside against outside), the
+   site pack and the whole-Moon atlas's list of places (E68). Points, skylines, the hourly series and every other
+   check are not rerun. The eight regions already held must come out equal to the stored values; if one moves, the
+   work stops and is reported.
+4. **Check 7.** Its tolerance (area under the curve at least 0.55) was fixed on 4 December and stays; the locked text
+   in `results/E67_site_atlas.json` still says eight of the nine regions, and a dated note beside it says the check
+   now uses all nine. The result with eight regions (0.4622, fail) is kept in the file beside the new one. The ninth
+   region is larger than the other eight together (4,524 cells against 3,865), so it will dominate the inside
+   pixels; the result is also given for the eight regions alone. No forecast is written: the eight-region result is
+   known, and the reference tool reports 0.60 with all nine on its own 1.5 km cells.
+5. E67 stays descriptive: nothing in sections 4 and 5 depends on it.
