@@ -680,34 +680,41 @@ def step_inout(log=print) -> Dict:
     X, Y = np.meshgrid(xc, yc)
     lat = -(90.0 - np.degrees(2.0 * np.arctan(np.hypot(X, Y) / (2.0 * 1_737_400.0))))
     ok = np.isfinite(f8) & np.isfinite(sun) & np.isfinite(earth)
-    inside = np.zeros_like(ok)
     src = A.load_sites()
-    for reg in src.get("regions", []):
-        x0, y0, x1, y1 = reg["rect_xy_m"]
-        inside |= (X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1)
-    inside &= ok
-    band = (lat[inside].min(), lat[inside].max())
-    outside = ok & ~inside & (lat >= band[0]) & (lat <= band[1])
-    out = {"pixel_m": wpx, "regions_used": [r["name"] for r in src.get("regions", [])],
-           "regions_missing": [m.get("name", m) if isinstance(m, dict) else m for m in src.get("regions_missing", [])],
-           "latitude_band": [round(float(band[0]), 3), round(float(band[1]), 3)],
-           "pixels_inside": int(inside.sum()), "pixels_outside": int(outside.sum()), "scores": {}}
-    for name, w in (("equal weights, 8 deg (the reference's check)", (1, 1, 1)), ("default weights 4 : 3 : 3, 8 deg", A.WEIGHTS)):
-        S = A.score(f8, sun, earth, w)
-        a, b = S[inside], S[outside]
-        u = mannwhitneyu(a, b, alternative="two-sided")
-        out["scores"][name] = {"auc": round(float(u.statistic) / (a.size * b.size), 4), "rank_sum_p": float(u.pvalue),
-                               "median_inside": round(float(np.median(a)), 2), "median_outside": round(float(np.median(b)), 2),
-                               "share_at_least_50_inside": round(float((a >= 50).mean()), 4),
-                               "share_at_least_50_outside": round(float((b >= 50).mean()), 4)}
-        log(f"{name}: AUC {out['scores'][name]['auc']:.3f}, p {u.pvalue:.2e}; medians {np.median(a):.1f} inside, {np.median(b):.1f} outside; "
-            f">= 50: {100 * (a >= 50).mean():.1f} % against {100 * (b >= 50).mean():.1f} %")
-    out["criteria_medians"] = {k: {"inside": round(float(np.median(v[inside])), 2), "outside": round(float(np.median(v[outside])), 2)}
-                               for k, v in (("flat_8", f8), ("sun", sun), ("earth", earth))}
+
+    def compare(regions) -> Dict:
+        inside = np.zeros_like(ok)
+        for reg in regions:
+            x0, y0, x1, y1 = reg["rect_xy_m"]
+            inside |= (X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1)
+        inside &= ok
+        band = (lat[inside].min(), lat[inside].max())
+        outside = ok & ~inside & (lat >= band[0]) & (lat <= band[1])
+        res = {"regions_used": [r["name"] for r in regions], "latitude_band": [round(float(band[0]), 3), round(float(band[1]), 3)],
+               "pixels_inside": int(inside.sum()), "pixels_outside": int(outside.sum()), "scores": {}}
+        for name, w in (("equal weights, 8 deg (the reference's check)", (1, 1, 1)), ("default weights 4 : 3 : 3, 8 deg", A.WEIGHTS)):
+            S = A.score(f8, sun, earth, w)
+            a, b = S[inside], S[outside]
+            u = mannwhitneyu(a, b, alternative="two-sided")
+            res["scores"][name] = {"auc": round(float(u.statistic) / (a.size * b.size), 4), "rank_sum_p": float(u.pvalue),
+                                   "median_inside": round(float(np.median(a)), 2), "median_outside": round(float(np.median(b)), 2),
+                                   "share_at_least_50_inside": round(float((a >= 50).mean()), 4),
+                                   "share_at_least_50_outside": round(float((b >= 50).mean()), 4)}
+            log(f"{len(regions)} regions, {name}: AUC {res['scores'][name]['auc']:.3f}, p {u.pvalue:.2e}; medians {np.median(a):.1f} "
+                f"inside, {np.median(b):.1f} outside; >= 50: {100 * (a >= 50).mean():.1f} % against {100 * (b >= 50).mean():.1f} %")
+        res["criteria_medians"] = {k: {"inside": round(float(np.median(v[inside])), 2), "outside": round(float(np.median(v[outside])), 2)}
+                                   for k, v in (("flat_8", f8), ("sun", sun), ("earth", earth))}
+        log(f"inside {inside.sum()} pixels, outside {outside.sum()}, band {band[0]:.2f} to {band[1]:.2f}; criteria medians {res['criteria_medians']}")
+        return res
+
+    regions = src.get("regions", [])
+    out = {"pixel_m": wpx, **compare(regions),
+           "regions_missing": [m.get("name", m) if isinstance(m, dict) else m for m in src.get("regions_missing", [])]}
+    if any(r["id"] == "mons_mouton_plateau" for r in regions):    # PREREG7 section 27: also the eight held on 4 December
+        out["eight_regions_without_mons_mouton_plateau"] = compare([r for r in regions if r["id"] != "mons_mouton_plateau"])
     out["note"] = ("Neighbouring pixels are not independent (each flat value is taken over a 1 km disc, pixels are 800 m), so "
                    "the rank-sum p-value overstates the evidence; read the area under the curve. 'Inside' is the extent of each "
                    "USGS 1 km grid (a rectangle), not NASA's outline.")
-    log(f"inside {inside.sum()} pixels, outside {outside.sum()}, band {band[0]:.2f} to {band[1]:.2f}; criteria medians {out['criteria_medians']}")
     return dump("inout", out)
 
 
@@ -784,6 +791,18 @@ def judge() -> Dict:
                                    "latitude_band": IO["latitude_band"], "regions_used": IO["regions_used"],
                                    "regions_missing": IO["regions_missing"], "criteria_medians": IO["criteria_medians"],
                                    "reference_tool": pub["reference_tool"]["check5"], "note": IO["note"], "pass": bool(st["auc"] >= 0.55)}
+        e8 = IO.get("eight_regions_without_mons_mouton_plateau")
+        if e8:
+            out["7_inside_outside"]["eight_regions_without_mons_mouton_plateau"] = {
+                "result": e8["scores"]["equal weights, 8 deg (the reference's check)"],
+                "default_weights": e8["scores"]["default weights 4 : 3 : 3, 8 deg"],
+                "pixels_inside": e8["pixels_inside"], "pixels_outside": e8["pixels_outside"], "latitude_band": e8["latitude_band"]}
+            out["7_inside_outside"]["update_10_dec_2026"] = (
+                "The text of this check was fixed on 4 December, when Mons Mouton Plateau could not be downloaded. On 10 December "
+                "the owner downloaded NASA's outlines by hand; the region's 1 km grid was rebuilt from its outline with the rule "
+                "that gives each of the eight USGS grids exactly (PREREG7 section 27), and the check now uses all nine regions. "
+                "The tolerance is unchanged. The result for the eight regions alone is given beside it; with eight regions the "
+                "4 December run gave an area under the curve of 0.4622.")
     ref = pub["reference_tool"]["table4"]
     rows = {}
     for i, r in ref.items():
@@ -890,7 +909,8 @@ def step_results(log=print) -> Dict:
             "The hourly series use the 80 m model only (no 5 m near field) and one year from 14 Nov 2026; the maps average "
             "18.6 years.",
             "Three of the five published points have positions we could not confirm at their primary source.",
-            "Eight of NASA's nine regions are present: the grid of Mons Mouton Plateau sits behind a captcha we did not pass.",
+            "All nine of NASA's regions are present. USGS's grid file for Mons Mouton Plateau sits behind a captcha; its grid "
+            "is rebuilt from NASA's outline (downloaded by hand) with the rule that gives the other eight USGS grids exactly.",
             "A region's extent here is the rectangle of its USGS grid, not NASA's outline."],
         "not_done": ["logistics terms per site (part 6 of the task: after E60 and E61)",
                      "the 2022 list of 13 regions (no primary source for outlines found)",

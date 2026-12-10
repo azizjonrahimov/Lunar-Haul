@@ -96,8 +96,9 @@ test('F-88b: the dark box names exactly the south checks that failed, with their
   const base = sites.points.find(p => p.ranked === false), sp = read(base.when.file).share_pct;
   assert.match(tpl, new RegExp(`${Math.round(sp.sun_any_part_0m)}&nbsp;% of the hours at ground level and ${Math.round(sp.sun_any_part_2m)}&nbsp;% two metres up`));
   assert.match(tpl, new RegExp(`by up to ${Math.round(Math.max(C['1_sun_named'].largest_abs_difference, C['2_earth_named'].largest_abs_difference))} points`));
-  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-  assert.match(tpl, new RegExp(`the ${words[C['7_inside_outside'].regions_used.length]} regions we hold`)); assert.equal(C['7_inside_outside'].regions_missing.length, 1);
+  // PREREG7 section 27: all nine of NASA's regions are held (the ninth's grid rebuilt from NASA's outline); check 7 passes
+  assert.equal(C['7_inside_outside'].regions_used.length, 9); assert.equal(C['7_inside_outside'].regions_missing.length, 0);
+  assert.equal(C['7_inside_outside'].pass, true); assert.equal(sites.regions_table.length, 9); assert.equal((sites.regions_missing || []).length, 0);
   assert.match(tpl, new RegExp(`At Haworth, our flat ground is ${Math.round(Math.abs(C['9_table4'].points.haworth.difference.flat))} points below`));
   assert.ok(Object.entries(C['9_table4'].points).every(([id, p]) => p.agrees || id === 'haworth'), 'Haworth is the one that does not agree');
   const t10 = C['10_earth_map_published'];

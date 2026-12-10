@@ -340,11 +340,11 @@
   }
  },
  "status": "complete",
- "made": "2026-12-05 01:47:36",
+ "made": "2026-12-10 14:41:53",
  "code": {
   "file": "tools/site_atlas/global_atlas.py",
   "sha256": "799d45210346669ad608d8185d41f983330707ff2aef037d8c831d2f08d55d2b",
-  "git_head": "c2fb9860d7afc2349c62c7cd4e3d87a27ce54c3a"
+  "git_head": "6be18f5c2e19b5934657aa23ff196406866fc748"
  },
  "command": "python tools/site_atlas/global_atlas.py register | slope | flat | sky | polar | ice | web | northcap | places | robust | checks | pack",
  "grid": {
@@ -1570,10 +1570,10 @@
   }
  },
  "places": {
-  "count": 94,
+  "count": 95,
   "landings": 78,
   "points": 8,
-  "regions": 8,
+  "regions": 9,
   "left_out": [
    {
     "name": "Luna 2 booster 3rd stage",
@@ -4401,25 +4401,25 @@
     "bytes_total": 4534732
    },
    "places": {
-    "seconds": 2.0,
-    "peak_mb": 111.2,
-    "at": "2026-12-05 01:45:34",
-    "script_sha256": "d1e4e7e5a0fda46f"
+    "seconds": 2.7,
+    "peak_mb": 111.4,
+    "at": "2026-12-10 14:40:43",
+    "script_sha256": "799d45210346669a"
    },
    "checks": {
-    "seconds": 19.7,
-    "peak_mb": 223.8,
-    "at": "2026-12-05 01:45:55",
-    "script_sha256": "d1e4e7e5a0fda46f"
+    "seconds": 17.5,
+    "peak_mb": 224.2,
+    "at": "2026-12-10 14:41:31",
+    "script_sha256": "799d45210346669a"
    },
    "pack": {
-    "seconds": 22.3,
-    "peak_mb": 402.8,
-    "at": "2026-12-05 01:46:17",
-    "script_sha256": "d1e4e7e5a0fda46f"
+    "seconds": 22.9,
+    "peak_mb": 403.4,
+    "at": "2026-12-05 01:47:36",
+    "script_sha256": "799d45210346669a"
    }
   },
-  "seconds_total": 504.2,
+  "seconds_total": 503.3,
   "peak_mb": 665.2,
   "machine": "8 GB RAM, single process, one step at a time"
  },
@@ -4430,7 +4430,7 @@
   "data/site_atlas/global/height_u16.png": 400927,
   "data/site_atlas/global/ice_relief_smooth.png": 859105,
   "data/site_atlas/global/layers_global.json": 9758,
-  "data/site_atlas/global/sites_global.json": 235624,
+  "data/site_atlas/global/sites_global.json": 237779,
   "data/site_atlas/global/north/flat15_sun_earth.png": 1170729,
   "data/site_atlas/global/north/flat_5_8_10.png": 1426179,
   "data/site_atlas/global/north/height_u16.png": 872288,

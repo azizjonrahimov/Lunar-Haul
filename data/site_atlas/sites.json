@@ -1,6 +1,6 @@
 {
  "task": "B-133 / E67, cut 2",
- "made": "2026-12-05",
+ "made": "2026-12-10",
  "tables": {
   "all_five": {
    "what": "the five published points, whether or not we could confirm each position at its primary source",
@@ -178,6 +178,19 @@
  },
  "regions_table": [
   {
+   "id": "mons_mouton_plateau",
+   "name": "Mons Mouton Plateau",
+   "score": 44.9,
+   "flat": 33.5,
+   "sun": 33.8,
+   "earth": 71.2,
+   "best_cell_score": 83.3,
+   "first_pct": 85.5,
+   "top3_pct": 99.2,
+   "median_rank": 1,
+   "worst_rank": 4
+  },
+  {
    "id": "slater_plain",
    "name": "Slater Plain",
    "score": 34.2,
@@ -185,10 +198,10 @@
    "sun": 24.3,
    "earth": 25.9,
    "best_cell_score": 67.9,
-   "first_pct": 33.2,
-   "top3_pct": 42.6,
-   "median_rank": 5,
-   "worst_rank": 8
+   "first_pct": 14.1,
+   "top3_pct": 38.4,
+   "median_rank": 6,
+   "worst_rank": 9
   },
   {
    "id": "mons_mouton",
@@ -198,10 +211,10 @@
    "sun": 28.0,
    "earth": 46.3,
    "best_cell_score": 73.4,
-   "first_pct": 18.2,
-   "top3_pct": 71.0,
-   "median_rank": 3,
-   "worst_rank": 6
+   "first_pct": 0.0,
+   "top3_pct": 46.7,
+   "median_rank": 4,
+   "worst_rank": 7
   },
   {
    "id": "haworth",
@@ -211,10 +224,10 @@
    "sun": 24.3,
    "earth": 37.9,
    "best_cell_score": 71.2,
-   "first_pct": 3.3,
-   "top3_pct": 42.9,
-   "median_rank": 4,
-   "worst_rank": 8
+   "first_pct": 0.0,
+   "top3_pct": 28.3,
+   "median_rank": 5,
+   "worst_rank": 9
   },
   {
    "id": "nobile_rim_2",
@@ -225,9 +238,9 @@
    "earth": 35.5,
    "best_cell_score": 77.5,
    "first_pct": 0.0,
-   "top3_pct": 21.6,
-   "median_rank": 5,
-   "worst_rank": 6
+   "top3_pct": 8.6,
+   "median_rank": 6,
+   "worst_rank": 7
   },
   {
    "id": "de_gerlache_rim_2",
@@ -237,10 +250,10 @@
    "sun": 32.3,
    "earth": 42.5,
    "best_cell_score": 65.8,
-   "first_pct": 5.2,
-   "top3_pct": 63.7,
-   "median_rank": 3,
-   "worst_rank": 6
+   "first_pct": 0.0,
+   "top3_pct": 29.3,
+   "median_rank": 4,
+   "worst_rank": 7
   },
   {
    "id": "malapert_massif",
@@ -250,10 +263,10 @@
    "sun": 35.2,
    "earth": 50.1,
    "best_cell_score": 75.1,
-   "first_pct": 40.1,
-   "top3_pct": 52.9,
-   "median_rank": 3,
-   "worst_rank": 7
+   "first_pct": 0.4,
+   "top3_pct": 49.5,
+   "median_rank": 4,
+   "worst_rank": 8
   },
   {
    "id": "peak_near_cabeus_b",
@@ -264,9 +277,9 @@
    "earth": 40.9,
    "best_cell_score": 67.2,
    "first_pct": 0.0,
-   "top3_pct": 5.4,
-   "median_rank": 7,
-   "worst_rank": 8
+   "top3_pct": 0.0,
+   "median_rank": 8,
+   "worst_rank": 9
   },
   {
    "id": "nobile_rim_1",
@@ -278,8 +291,8 @@
    "best_cell_score": 77.1,
    "first_pct": 0.0,
    "top3_pct": 0.0,
-   "median_rank": 8,
-   "worst_rank": 8
+   "median_rank": 9,
+   "worst_rank": 9
   }
  ],
  "checks": [
@@ -362,7 +375,7 @@
    "tolerance": "area under the curve at least 0.55 (the reference tool reports 0.60 with all nine regions)",
    "set": "written before the comparison was run",
    "run": true,
-   "pass": false
+   "pass": true
   },
   {
    "id": "8_landing_slope",
@@ -401,12 +414,12 @@
    "4_published_slope",
    "5_height",
    "6_pin",
+   "7_inside_outside",
    "8_landing_slope"
   ],
   "failed": [
    "1_sun_named",
    "2_earth_named",
-   "7_inside_outside",
    "9_table4",
    "10_earth_map_published"
   ]
@@ -456,7 +469,9 @@
     77108.2,
     137993.3
    ],
-   "in_regions": [],
+   "in_regions": [
+    "Mons Mouton Plateau"
+   ],
    "confirmed": true,
    "flat_5m": {
     "tile": null,
@@ -1694,6 +1709,7 @@
    "rank_probability": [
     0.0,
     0.0,
+    0.0,
     0.0542,
     0.2,
     0.0414,
@@ -1701,7 +1717,7 @@
     0.313,
     0.3005
    ],
-   "worst_rank": 8
+   "worst_rank": 9
   },
   {
    "id": "haworth",
@@ -2038,8 +2054,9 @@
     "score": 71.2
    },
    "rank_probability": [
-    0.0334,
-    0.2492,
+    0.0,
+    0.0838,
+    0.1988,
     0.1464,
     0.1811,
     0.1721,
@@ -2047,7 +2064,7 @@
     0.0383,
     0.0218
    ],
-   "worst_rank": 8
+   "worst_rank": 9
   },
   {
    "id": "malapert_massif",
@@ -2384,7 +2401,8 @@
     "score": 75.1
    },
    "rank_probability": [
-    0.4009,
+    0.0037,
+    0.3972,
     0.094,
     0.034,
     0.0302,
@@ -2393,7 +2411,355 @@
     0.0366,
     0.0
    ],
-   "worst_rank": 7
+   "worst_rank": 8
+  },
+  {
+   "id": "mons_mouton_plateau",
+   "name": "Mons Mouton Plateau",
+   "cells": 4524,
+   "rect_xy_m": [
+    48289.7,
+    118712.3,
+    126760.6,
+    177062.4
+   ],
+   "rect_lps_m": [
+    548000.0,
+    618000.0,
+    626000.0,
+    676000.0
+   ],
+   "size_km": [
+    78.47,
+    58.35
+   ],
+   "centre": {
+    "lat": -84.3375,
+    "lon": 30.6186
+   },
+   "outline_xy_m": [
+    [
+     48289.7,
+     177062.4
+    ],
+    [
+     58098.6,
+     177062.4
+    ],
+    [
+     67907.4,
+     177062.4
+    ],
+    [
+     77716.3,
+     177062.4
+    ],
+    [
+     87525.2,
+     177062.4
+    ],
+    [
+     97334.0,
+     177062.4
+    ],
+    [
+     107142.9,
+     177062.4
+    ],
+    [
+     116951.7,
+     177062.4
+    ],
+    [
+     126760.6,
+     177062.4
+    ],
+    [
+     126760.6,
+     169768.6
+    ],
+    [
+     126760.6,
+     162474.8
+    ],
+    [
+     126760.6,
+     155181.1
+    ],
+    [
+     126760.6,
+     147887.3
+    ],
+    [
+     126760.6,
+     140593.6
+    ],
+    [
+     126760.6,
+     133299.8
+    ],
+    [
+     126760.6,
+     126006.0
+    ],
+    [
+     126760.6,
+     118712.3
+    ],
+    [
+     116951.7,
+     118712.3
+    ],
+    [
+     107142.9,
+     118712.3
+    ],
+    [
+     97334.0,
+     118712.3
+    ],
+    [
+     87525.2,
+     118712.3
+    ],
+    [
+     77716.3,
+     118712.3
+    ],
+    [
+     67907.4,
+     118712.3
+    ],
+    [
+     58098.6,
+     118712.3
+    ],
+    [
+     48289.7,
+     118712.3
+    ],
+    [
+     48289.7,
+     126006.0
+    ],
+    [
+     48289.7,
+     133299.8
+    ],
+    [
+     48289.7,
+     140593.6
+    ],
+    [
+     48289.7,
+     147887.3
+    ],
+    [
+     48289.7,
+     155181.1
+    ],
+    [
+     48289.7,
+     162474.8
+    ],
+    [
+     48289.7,
+     169768.6
+    ],
+    [
+     48289.7,
+     177062.4
+    ]
+   ],
+   "outline_latlon": [
+    [
+     -83.95321,
+     15.25512
+    ],
+    [
+     -83.86043,
+     18.16596
+    ],
+    [
+     -83.75234,
+     20.98295
+    ],
+    [
+     -83.62973,
+     23.69765
+    ],
+    [
+     -83.49341,
+     26.30402
+    ],
+    [
+     -83.34425,
+     28.7983
+    ],
+    [
+     -83.18309,
+     31.1787
+    ],
+    [
+     -83.01078,
+     33.44522
+    ],
+    [
+     -82.82812,
+     35.59922
+    ],
+    [
+     -83.02156,
+     36.74747
+    ],
+    [
+     -83.21208,
+     37.96085
+    ],
+    [
+     -83.39943,
+     39.24387
+    ],
+    [
+     -83.58331,
+     40.60129
+    ],
+    [
+     -83.76342,
+     42.03814
+    ],
+    [
+     -83.93942,
+     43.5596
+    ],
+    [
+     -84.11093,
+     45.17103
+    ],
+    [
+     -84.27753,
+     46.87788
+    ],
+    [
+     -84.50863,
+     44.57197
+    ],
+    [
+     -84.73012,
+     42.06759
+    ],
+    [
+     -84.94073,
+     39.34885
+    ],
+    [
+     -85.13901,
+     36.40091
+    ],
+    [
+     -85.32341,
+     33.21121
+    ],
+    [
+     -85.49218,
+     29.77102
+    ],
+    [
+     -85.64352,
+     26.07744
+    ],
+    [
+     -85.77553,
+     22.13549
+    ],
+    [
+     -85.55212,
+     20.96851
+    ],
+    [
+     -85.32708,
+     19.91364
+    ],
+    [
+     -85.10064,
+     18.95608
+    ],
+    [
+     -84.873,
+     18.08345
+    ],
+    [
+     -84.6443,
+     17.28526
+    ],
+    [
+     -84.4147,
+     16.55267
+    ],
+    [
+     -84.18431,
+     15.87811
+    ],
+    [
+     -83.95321,
+     15.25512
+    ]
+   ],
+   "outline_kind": "the extent of the USGS 1 km navigational grid made for this region (a rectangle in the lunar polar stereographic grid), not NASA's own outline of the region",
+   "source": {
+    "cited": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
+    "file": "A3_9regions-lonlat-simplified.zip (NASA's outline of the region)",
+    "url": "https://www.sciencebase.gov/catalog/item/671a6fa8d34efed5620f89f8",
+    "sha256": "a0ca63acc829f8e8188bc90217512a81ce4f09c88126ec45efb74be560091b42",
+    "confirmed": true,
+    "grid": "rebuilt by this tool from NASA's outline with the rule that gives each of the eight USGS grids exactly (PREREG7 section 27); USGS's own grid file for this region was not downloaded"
+   },
+   "flat": {
+    "5": 16.1,
+    "8": 33.5,
+    "10": 45.1,
+    "15": 68.0
+   },
+   "sun": 33.8,
+   "earth": 71.2,
+   "score": {
+    "5": 38.0,
+    "8": 44.9,
+    "10": 49.6,
+    "15": 58.7
+   },
+   "mean_slope_deg": 11.99,
+   "median_slope_deg": 10.91,
+   "pixels_80m": 715149,
+   "cell_scores": {
+    "min": 0.0,
+    "median": 44.0,
+    "max": 83.3
+   },
+   "best_cell": {
+    "xy_m": [
+     94064.4,
+     144366.2
+    ],
+    "lat": -84.32233,
+    "lon": 33.08698,
+    "flat": 98.6,
+    "sun": 46.1,
+    "earth": 100.0,
+    "score": 83.3
+   },
+   "rank_probability": [
+    0.855,
+    0.0938,
+    0.043,
+    0.0082,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "worst_rank": 4
   },
   {
    "id": "mons_mouton",
@@ -2730,6 +3096,7 @@
     "score": 73.4
    },
    "rank_probability": [
+    0.0,
     0.182,
     0.2852,
     0.2424,
@@ -2739,7 +3106,7 @@
     0.0,
     0.0
    ],
-   "worst_rank": 6
+   "worst_rank": 7
   },
   {
    "id": "nobile_rim_1",
@@ -3079,13 +3446,14 @@
     0.0,
     0.0,
     0.0,
+    0.0,
     0.0029,
     0.0132,
     0.0601,
     0.3094,
     0.6144
    ],
-   "worst_rank": 8
+   "worst_rank": 9
   },
   {
    "id": "nobile_rim_2",
@@ -3423,15 +3791,16 @@
    },
    "rank_probability": [
     0.0,
-    0.0783,
-    0.1378,
+    0.0008,
+    0.0857,
+    0.1296,
     0.2416,
     0.3715,
     0.1709,
     0.0,
     0.0
    ],
-   "worst_rank": 6
+   "worst_rank": 7
   },
   {
    "id": "de_gerlache_rim_2",
@@ -3768,6 +4137,7 @@
     "score": 65.8
    },
    "rank_probability": [
+    0.0,
     0.0518,
     0.2414,
     0.3434,
@@ -3777,7 +4147,7 @@
     0.0,
     0.0
    ],
-   "worst_rank": 6
+   "worst_rank": 7
   },
   {
    "id": "slater_plain",
@@ -4114,7 +4484,8 @@
     "score": 67.9
    },
    "rank_probability": [
-    0.3318,
+    0.1413,
+    0.1905,
     0.052,
     0.0418,
     0.0399,
@@ -4123,16 +4494,10 @@
     0.3027,
     0.0633
    ],
-   "worst_rank": 8
+   "worst_rank": 9
   }
  ],
- "regions_missing": [
-  {
-   "id": "mons_mouton_plateau",
-   "name": "Mons Mouton Plateau",
-   "why": "USGS serves this archive only behind a captcha (an automated client is not meant to pass it); to add it, download Mons_Mouton_Plateau.zip or A3_9regions-lonlat-simplified.zip by hand from the record"
-  }
- ],
+ "regions_missing": [],
  "regions_source": {
   "citation": "McClernan, M.T., 2024, Down Selected Artemis III Candidate Landing Site Navigational Grids: U.S. Geological Survey data release, https://doi.org/10.5066/P1MEQ6UK",
   "record": "https://www.sciencebase.gov/catalog/item/671a6fa8d34efed5620f89f8",
@@ -4277,42 +4642,46 @@
     "5": {
      "peak_near_cabeus_b": 0.0,
      "haworth": 0.0,
-     "malapert_massif": 0.6534,
-     "mons_mouton": 0.074,
+     "malapert_massif": 0.0066,
+     "mons_mouton_plateau": 0.9266,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.0147,
-     "slater_plain": 0.2579
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.0668
     },
     "8": {
      "peak_near_cabeus_b": 0.0,
      "haworth": 0.0,
-     "malapert_massif": 0.3957,
-     "mons_mouton": 0.2132,
+     "malapert_massif": 0.0031,
+     "mons_mouton_plateau": 0.8562,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.0127,
-     "slater_plain": 0.3784
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.1407
     },
     "10": {
      "peak_near_cabeus_b": 0.0,
      "haworth": 0.0,
-     "malapert_massif": 0.3102,
-     "mons_mouton": 0.2734,
+     "malapert_massif": 0.0026,
+     "mons_mouton_plateau": 0.8178,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.0156,
-     "slater_plain": 0.4008
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.1796
     },
     "15": {
      "peak_near_cabeus_b": 0.0,
-     "haworth": 0.1337,
-     "malapert_massif": 0.2444,
-     "mons_mouton": 0.1675,
+     "haworth": 0.0,
+     "malapert_massif": 0.0025,
+     "mons_mouton_plateau": 0.8194,
+     "mons_mouton": 0.0,
      "nobile_rim_1": 0.0,
      "nobile_rim_2": 0.0,
-     "de_gerlache_rim_2": 0.1642,
-     "slater_plain": 0.2902
+     "de_gerlache_rim_2": 0.0,
+     "slater_plain": 0.1781
     }
    }
   }
