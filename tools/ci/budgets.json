@@ -238,7 +238,7 @@
         "assets/world-v2-scene-*.js",
         "assets/ui-popover-????????.js"
       ],
-      "lazy_gzip_kb": 275,
+      "lazy_gzip_kb": 280,
       "fonts": [
         "assets/sora-latin-wght-normal-*.woff2",
         "assets/jetbrains-mono-latin-wght-normal-*.woff2"
@@ -507,7 +507,7 @@
         "assets/detect-gpu.esm-*.js",
         "assets/stage-????????.js"
       ],
-      "lazy_gzip_kb": 170,
+      "lazy_gzip_kb": 175,
       "lazy_each": [
         "assets/kit-*-????????.js"
       ],
@@ -567,7 +567,7 @@
         "assets/lander-trajectories-*.js",
         "assets/ui-popover-????????.js"
       ],
-      "lazy_gzip_kb": 265,
+      "lazy_gzip_kb": 270,
       "fonts": [
         "assets/sora-latin-wght-normal-*.woff2",
         "assets/jetbrains-mono-latin-wght-normal-*.woff2"

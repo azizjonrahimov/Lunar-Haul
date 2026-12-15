@@ -1,0 +1,280 @@
+{
+ "format": "lunarsim-sky-test-vectors",
+ "version": 1,
+ "about": "Earth's apparent direction (J2000, LT+S) from BASE at track hours since 2028-01-01 00:00 UTC, and the grid bearing and elevation of the Earth track at the same hours (centidegrees rounded). The stored rotation must turn the one into the other within tol_deg.",
+ "tol_deg": 0.02,
+ "worst_deg": 0.0051,
+ "base_lat_deg": -89.43899,
+ "base_lon_deg": 222.7608,
+ "vectors": [
+  {
+   "hour": 0,
+   "earth_j2000": [
+    -0.821146831,
+    0.535559096,
+    0.197216471
+   ],
+   "track_bearing_deg": -1.15,
+   "track_el_deg": 2.02
+  },
+  {
+   "hour": 1,
+   "earth_j2000": [
+    -0.82597938,
+    0.529360352,
+    0.193741273
+   ],
+   "track_bearing_deg": -1.2,
+   "track_el_deg": 2.08
+  },
+  {
+   "hour": 13,
+   "earth_j2000": [
+    -0.879089767,
+    0.452092596,
+    0.151041275
+   ],
+   "track_bearing_deg": -1.91,
+   "track_el_deg": 2.71
+  },
+  {
+   "hour": 834,
+   "earth_j2000": [
+    -0.551173898,
+    -0.730524853,
+    -0.403163457
+   ],
+   "track_bearing_deg": -7.71,
+   "track_el_deg": 5.61
+  },
+  {
+   "hour": 1000,
+   "earth_j2000": [
+    0.918053373,
+    -0.38277593,
+    -0.103250141
+   ],
+   "track_bearing_deg": 1.37,
+   "track_el_deg": -4.61
+  },
+  {
+   "hour": 2615,
+   "earth_j2000": [
+    -0.80570712,
+    0.556338397,
+    0.203282133
+   ],
+   "track_bearing_deg": 1.63,
+   "track_el_deg": 2.27
+  },
+  {
+   "hour": 9177,
+   "earth_j2000": [
+    -0.843297471,
+    0.513784924,
+    0.157716286
+   ],
+   "track_bearing_deg": 2.94,
+   "track_el_deg": 4.11
+  },
+  {
+   "hour": 12405,
+   "earth_j2000": [
+    -0.550193998,
+    0.781145232,
+    0.295124875
+   ],
+   "track_bearing_deg": 6.47,
+   "track_el_deg": 2.58
+  },
+  {
+   "hour": 14429,
+   "earth_j2000": [
+    -0.884165818,
+    0.452147456,
+    0.117530779
+   ],
+   "track_bearing_deg": 4.33,
+   "track_el_deg": 5.07
+  },
+  {
+   "hour": 17850,
+   "earth_j2000": [
+    -0.68592713,
+    -0.645067042,
+    -0.336738004
+   ],
+   "track_bearing_deg": 0.44,
+   "track_el_deg": 3.54
+  },
+  {
+   "hour": 18399,
+   "earth_j2000": [
+    -0.987480834,
+    0.155811362,
+    -0.024584985
+   ],
+   "track_bearing_deg": 4.66,
+   "track_el_deg": 5.97
+  },
+  {
+   "hour": 18796,
+   "earth_j2000": [
+    0.906276654,
+    0.349578165,
+    0.23760836
+   ],
+   "track_bearing_deg": -1.01,
+   "track_el_deg": -6.21
+  },
+  {
+   "hour": 19146,
+   "earth_j2000": [
+    -0.780386905,
+    -0.549922492,
+    -0.297626496
+   ],
+   "track_bearing_deg": 0.88,
+   "track_el_deg": 3.76
+  },
+  {
+   "hour": 20000,
+   "earth_j2000": [
+    0.752749037,
+    -0.632197775,
+    -0.1835616
+   ],
+   "track_bearing_deg": -7.75,
+   "track_el_deg": -6.44
+  },
+  {
+   "hour": 21572,
+   "earth_j2000": [
+    -0.41918034,
+    0.852765949,
+    0.311573554
+   ],
+   "track_bearing_deg": 5.06,
+   "track_el_deg": 3.59
+  },
+  {
+   "hour": 21702,
+   "earth_j2000": [
+    -0.988197932,
+    -0.086822008,
+    -0.126201375
+   ],
+   "track_bearing_deg": 6.5,
+   "track_el_deg": 5.64
+  },
+  {
+   "hour": 24533,
+   "earth_j2000": [
+    0.355724723,
+    -0.881717162,
+    -0.309894768
+   ],
+   "track_bearing_deg": -4.55,
+   "track_el_deg": -5.21
+  },
+  {
+   "hour": 25602,
+   "earth_j2000": [
+    -0.980547583,
+    0.19610413,
+    -0.008343074
+   ],
+   "track_bearing_deg": 7.65,
+   "track_el_deg": 5.95
+  },
+  {
+   "hour": 25965,
+   "earth_j2000": [
+    0.990300656,
+    -0.132034784,
+    0.043259977
+   ],
+   "track_bearing_deg": -7.52,
+   "track_el_deg": -7.12
+  },
+  {
+   "hour": 26116,
+   "earth_j2000": [
+    0.106194172,
+    0.920914404,
+    0.375019278
+   ],
+   "track_bearing_deg": -0.55,
+   "track_el_deg": 1.34
+  },
+  {
+   "hour": 28532,
+   "earth_j2000": [
+    0.824087658,
+    -0.549889311,
+    -0.136019402
+   ],
+   "track_bearing_deg": -5.07,
+   "track_el_deg": -7.32
+  },
+  {
+   "hour": 31130,
+   "earth_j2000": [
+    0.695775646,
+    -0.689785227,
+    -0.200231343
+   ],
+   "track_bearing_deg": -2.94,
+   "track_el_deg": -7.14
+  },
+  {
+   "hour": 33326,
+   "earth_j2000": [
+    0.163920816,
+    0.921666131,
+    0.351655385
+   ],
+   "track_bearing_deg": -2.29,
+   "track_el_deg": 2.88
+  },
+  {
+   "hour": 35034,
+   "earth_j2000": [
+    0.504738022,
+    -0.823312547,
+    -0.259607356
+   ],
+   "track_bearing_deg": -0.18,
+   "track_el_deg": -7.05
+  }
+ ],
+ "sources": {
+  "catalogue": {
+   "name": "Yale Bright Star Catalogue, 5th revised ed. (Hoffleit & Warren 1991), CDS V/50",
+   "copy": "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz",
+   "sha256": "0471ced07fc241e625613baa689b2fa5f4b59fd733f731003e57d2d436036cdb"
+  },
+  "kernels": [
+   {
+    "file": "naif0012.tls",
+    "sha256": "678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b"
+   },
+   {
+    "file": "pck00011.tpc",
+    "sha256": "3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1"
+   },
+   {
+    "file": "de440s.bsp",
+    "sha256": "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2"
+   },
+   {
+    "file": "moon_pa_de440_200625.bpc",
+    "sha256": "60cd55aa401ea2ea97360636f567554bfe4e37bb829f901b4460a455dfaf783f"
+   },
+   {
+    "file": "moon_de440_250416.tf",
+    "sha256": "a47c71e9c9f33796bdafb2c9d69a7ee447b6016ecad80f71cd6f3e479f9cf768"
+   }
+  ]
+ }
+}

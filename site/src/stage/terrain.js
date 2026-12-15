@@ -18,6 +18,8 @@
 import * as THREE from 'three';
 import { loadTerrain, decodePngGray } from '../terrain.js';
 import { loadTerrainV2, horizonProfile } from '../horizon.js';
+import { lodLayout, chooseLevels, writeIndices, maxIndices, gridNormals } from './terrain-lod.js';
+import { keepOutOfWideShadows } from './lighting.js';
 
 const SUN_RADIUS_DEG = 0.267;
 
@@ -171,7 +173,9 @@ void main() {
       vec2 hz = texture2D(uHorizon, uv).rg;
       float vis = uUseHz > 0.5 ? smoothstep(-uSunRadDeg, uSunRadDeg, uSunElDeg - mix(hz.r, hz.g, uHzW)) : 1.0;
       float sh = 1.0;
-      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
+        sh = sunShadow();   // cascaded: the finest of the sun's maps that covers this point (lighting.js)
+      #elif defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
         DirectionalLightShadow ds = directionalLightShadows[0];
         sh = getShadow(directionalShadowMap[0], ds.shadowMapSize, ds.shadowIntensity, ds.shadowBias, ds.shadowRadius, vDirectionalShadowCoord[0]);
       #endif
@@ -190,32 +194,9 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-// skip(i, j): leave out the cell whose low corner is vertex (i, j) (Phase 8, F2: the far tile under the 5 m patch)
-function grid(nx, ny, posAt, skirt, skip) {
-  const nv = nx * ny, ns = skirt ? 2 * (nx + ny) - 4 : 0, pos = new Float32Array(3 * (nv + ns)), idx = [];
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) posAt(i, j, pos, 3 * (j * nx + i));
-  for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) {
-    if (skip && skip(i, j)) continue;
-    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-    idx.push(a, c, b, b, c, d);   // wound so the normal points up (+y): the top is the front face
-  }
-  if (skirt) {   // a curtain down from the patch edge hides cracks against the coarser tile mesh
-    const ring = [];
-    for (let i = 0; i < nx; i++) ring.push(i);
-    for (let j = 1; j < ny; j++) ring.push(j * nx + nx - 1);
-    for (let i = nx - 2; i >= 0; i--) ring.push((ny - 1) * nx + i);
-    for (let j = ny - 2; j > 0; j--) ring.push(j * nx);
-    ring.forEach((v, k) => { pos[3 * (nv + k)] = pos[3 * v]; pos[3 * (nv + k) + 1] = pos[3 * v + 1] - skirt; pos[3 * (nv + k) + 2] = pos[3 * v + 2]; });
-    // Phase 8 (F1): wound to face outwards. The curtain used to face inwards, which only showed because the material
-    // was double-sided; with front faces only it must face the viewer standing outside the patch.
-    for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], c = nv + k, d = nv + (k + 1) % ring.length; idx.push(a, b, c, b, d, c); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-  g.computeVertexNormals();
-  return g;
-}
+// The ground meshes are built by terrain-lod.js (chunks with skirts and per-chunk levels of detail). Its winding is the
+// one this file's grid() used since Phase 8 (F1): the top faces up, and the skirts face outwards, as the terrain draws
+// front faces only.
 
 /* createLunarTerrain({base: BASE + 'terrain/hero/', renderer, site, tier}) -> {group, origin, heightAt(x, z), setSun(az, el),
    setScour(o), profileAt(x, z, eyeM), material, dispose}. Throws when the v2 assets are missing (pages fall back). */
@@ -255,23 +236,50 @@ export async function createLunarTerrain({ base, renderer, site = 'PAD_A', tier 
   material.name = 'lunar-terrain';
 
   const group = new THREE.Group(); group.name = 'lunar-terrain';
+  // Render leftovers (section 2): both meshes keep their finest grid in one vertex buffer and draw each chunk at a
+  // stride chosen from its distance to the camera (terrain-lod.js), checked as each frame is drawn. The patch's finest
+  // grid is as before (5 m at tier 2+); the tile's finest is twice as fine as the single stride it was drawn at before
+  // (so 20 m on the base scene at tier 2+), and far chunks thin out to 8 times coarser.
   const ps = tier >= 2 ? 1 : 2, np = Math.floor(n / ps);
-  const patchGeo = grid(np, np, (i, j, pos, k) => {
+  const tau = tier >= 2 ? 0.012 : 0.02, eye = new THREE.Vector3();
+  const lod = [];
+  const lodMesh = (name, nx, ny, posAt, { skirt, cell, hiddenAt = null }) => {
+    const pos = new Float32Array(3 * nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) posAt(i, j, pos, 3 * (j * nx + i));
+    const layout = lodLayout({ nx, ny, chunk: 50, pos, skirt });
+    const nrm = new Float32Array(3 * layout.count); nrm.set(gridNormals(pos, nx, ny));
+    for (let v = 0; v < nx * ny; v++) { const k = layout.skirtOf[v]; if (k >= 0) nrm.copyWithin(3 * k, 3 * v, 3 * v + 3); }
+    let hidden = null;
+    if (hiddenAt) { hidden = new Uint8Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) hidden[j * nx + i] = hiddenAt(i, j) ? 1 : 0; }
+    const g = new THREE.BufferGeometry(), idx = new Uint32Array(maxIndices(layout));
+    g.setAttribute('position', new THREE.BufferAttribute(layout.positions, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
+    const m = new THREE.Mesh(g, material); m.name = name; m.receiveShadow = true; m.userData.noPick = true; group.add(m);
+    const L = { mesh: m, geometry: g, layout, count: 0,
+      update(e) {
+        if (!chooseLevels(layout, [e.x, e.y, e.z], { post: cell, tau, maxLevel: 3 })) return false;
+        L.count = writeIndices(layout, idx, hidden);
+        g.index.clearUpdateRanges(); g.index.addUpdateRange(0, L.count); g.index.needsUpdate = true; g.setDrawRange(0, L.count);
+        return true;
+      } };
+    m.onBeforeRender = (r, s, cam) => { if (cam.isPerspectiveCamera) L.update(m.worldToLocal(cam.getWorldPosition(eye))); };
+    L.update(eye.set(0, 150, 0));   // a first selection, as if seen from above the site
+    lod.push(L);
+    return L;
+  };
+  lodMesh('terrain-5m', np, np, (i, j, pos, k) => {
     const x = x0 + (i * ps + 0.5) * post, y = y1 - (j * ps + 0.5) * post;
     pos[k] = x - cx; pos[k + 1] = height5(x, y) - z0; pos[k + 2] = cy - y;
-  }, 30);
-  const fs = farStride || (tier >= 2 ? 4 : 8), nf = Math.floor(tile.cols / fs), fpost = tile.postM * fs;
+  }, { skirt: 30, cell: post * ps });
+  const fs = Math.max(1, Math.floor((farStride || (tier >= 2 ? 4 : 8)) / 2)), nf = Math.floor(tile.cols / fs), fpost = tile.postM * fs;
   const farX = i => (i + 0.5) * fpost, farY = j => H - (j + 0.5) * fpost;
   // Phase 8 (F2): the cells of the far tile that lie wholly under the 5 m patch are not drawn at all (they were drawn
   // 40 m down, a second layer over the whole 2 x 2 km). The cells that straddle the patch edge keep their dip, so the
-  // seam is hidden under the patch and its skirt exactly as before.
-  const farGeo = grid(nf, nf, (i, j, pos, k) => {
+  // seam is hidden under the patch and its skirt exactly as before; at every level of detail.
+  lodMesh('terrain-20m', nf, nf, (i, j, pos, k) => {
     const x = farX(i), y = farY(j);
     pos[k] = x - cx; pos[k + 1] = tile.height(x, y) - z0 - (inPatch(x, y) ? 40 : 0); pos[k + 2] = cy - y;
-  }, 0, (i, j) => inPatch(farX(i), farY(j)) && inPatch(farX(i + 1), farY(j)) && inPatch(farX(i), farY(j + 1)) && inPatch(farX(i + 1), farY(j + 1)));
-  for (const [g, name] of [[patchGeo, 'terrain-5m'], [farGeo, 'terrain-20m']]) {
-    const m = new THREE.Mesh(g, material); m.name = name; m.receiveShadow = true; m.userData.noPick = true; group.add(m);
-  }
+  }, { skirt: 40, cell: fpost, hiddenAt: (i, j) => inPatch(farX(i), farY(j)) });
 
   let lastSun = [135, 1.5];
   // float textures filter linearly only with OES_texture_float_linear (desktop GPUs have it; some phones do not)
@@ -357,6 +365,7 @@ export async function createLunarTerrain({ base, renderer, site = 'PAD_A', tier 
       list.forEach(([m, shade], j) => { mesh.setMatrixAt(j, m); mesh.setColorAt(j, tint.setScalar(shade)); });   // each stone a little lighter or darker
       mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere();
       mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = `rocks-${k}`; mesh.userData = { noPick: true, representative: true };
+      keepOutOfWideShadows(mesh);   // in the sun's fine map, not in the wide cascades (lighting.js)
       group.add(mesh);
     });
     group.count = n;
@@ -365,7 +374,8 @@ export async function createLunarTerrain({ base, renderer, site = 'PAD_A', tier 
 
   return {
     group, material, site, origin: { x: cx, y: cy, z: z0 }, patchBounds: [x0 - cx, cy - y1, x1 - cx, cy - y0],
-    triangles: (patchGeo.index.count + farGeo.index.count) / 3,
+    get triangles() { return lod.reduce((t, L) => t + L.count, 0) / 3; },   // as drawn now (levels of detail)
+    lod: () => lod.map(L => ({ name: L.mesh.name, triangles: L.count / 3, levels: L.layout.chunks.map(c => c.level) })),
     // ground height (scene y) at scene x, z
     heightAt: (x, z) => heightLocal(x + cx, cy - z) - z0,
     // height of the drawn surface (the coarse tile mesh outside the patch), so things placed on it neither float nor sink
@@ -403,7 +413,7 @@ export async function createLunarTerrain({ base, renderer, site = 'PAD_A', tier 
     setHorizonShade(root, on) { root.traverse(o => { const s = o.material?.userData?.hzSelf; if (s) s.value = on ? 1 : 0; }); },
     // horizon elevation (deg) all round a scene point, for the sky's Earth and star cut-off
     profileAt: (x, z, eyeM = 1.5) => horizonProfile(tile, x + cx, cy - z, { eyeM }),
-    dispose() { patchGeo.dispose(); farGeo.dispose(); material.dispose(); v2.normal.dispose(); v2.tex.dispose(); for (const p of v2.patches) p.tex.dispose(); },
+    dispose() { for (const L of lod) L.geometry.dispose(); material.dispose(); v2.normal.dispose(); v2.tex.dispose(); for (const p of v2.patches) p.tex.dispose(); },
   };
 }
 

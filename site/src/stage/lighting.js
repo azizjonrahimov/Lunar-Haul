@@ -10,6 +10,61 @@ import { createSky } from './sky.js';
 const DEG = Math.PI / 180;
 export const EARTH_DIAMETER_DEG = 1.9;   // 12,742 km / 384,400 km (research §2.2)
 
+// ---------- cascaded sun shadows (docs/render/FRONTEND_PLAN.md section 1) ----------
+// The sun stays the one light that lights the scene, with its shadow map fitted to the focused object (cascade 0). Wider
+// cascades are directional lights of intensity 0 along the sun: three renders and binds their shadow maps, but they add
+// no light. sunShadow() samples, per fragment, the finest map that covers it (selection by coverage, so it needs no split
+// distances and serves our custom terrain shader too). Compiled only where more than one directional light casts a
+// shadow; every other page builds the same shaders as before.
+const SUN_SHADOW_GLSL = /* glsl */`
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
+float sunShadow() {
+  float s = 1.0; bool found = false; vec3 p;
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
+    p = vDirectionalShadowCoord[ i ].xyz / vDirectionalShadowCoord[ i ].w;
+    if ( ! found && all( greaterThan( p.xy, vec2( 0.015 ) ) ) && all( lessThan( p.xy, vec2( 0.985 ) ) ) && p.z <= 1.0 ) {
+      s = getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowIntensity, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] );
+      found = true;
+    }
+  }
+  #pragma unroll_loop_end
+  return s;
+}
+#endif`;
+const DIR_SHADOW_LINE = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
+let shaderPatched = false;
+function patchShaderChunks() {
+  if (shaderPatched) return; shaderPatched = true;
+  const C = THREE.ShaderChunk;
+  if (!C.lights_fragment_begin.includes(DIR_SHADOW_LINE)) { console.warn('cascaded shadows: three.js lighting chunk changed; cascades off'); shaderPatched = 'failed'; return; }
+  C.shadowmap_pars_fragment += SUN_SHADOW_GLSL;
+  C.lights_fragment_begin = C.lights_fragment_begin.replace(DIR_SHADOW_LINE, `#if NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
+		#if UNROLLED_LOOP_INDEX == 0
+		directLight.color *= ( directLight.visible && receiveShadow ) ? sunShadow() : 1.0;
+		#endif
+		#else
+		${DIR_SHADOW_LINE}
+		#endif`);
+}
+patchShaderChunks();
+export const cascadesAvailable = () => shaderPatched === true;
+// Small casters (scattered rocks) are kept out of the wide cascades: their texels are tens of centimetres across and
+// metres along the ground, so a 0.3 m stone's shadow would not show there, while drawing 8,000 stones into two more maps
+// doubled the frame's triangles. three tests the *main* camera's layers in shadow passes, so a layer cannot do it; the
+// object's onBeforeShadow hook sees which shadow camera is drawing and draws nothing into a wide one.
+export function keepOutOfWideShadows(obj) {
+  obj.onBeforeShadow = (r, o, cam, shadowCam) => {
+    if (!shadowCam.userData.wide) return;
+    if (o.isInstancedMesh) { o.userData.n = o.count; o.count = 0; } else { o.userData.dr = o.geometry.drawRange.count; o.geometry.drawRange.count = 0; }
+  };
+  obj.onAfterShadow = (r, o, cam, shadowCam) => {
+    if (!shadowCam.userData.wide) return;
+    if (o.isInstancedMesh) o.count = o.userData.n; else o.geometry.drawRange.count = o.userData.dr;
+  };
+  return obj;
+}
+
 export function dirFromAzEl(az, el) {
   return new THREE.Vector3(Math.sin(az * DEG) * Math.cos(el * DEG), Math.sin(el * DEG), -Math.cos(az * DEG) * Math.cos(el * DEG));
 }
@@ -66,6 +121,44 @@ export function createLighting(renderer, scene, { onAssets = () => {} } = {}) {
   let env = null, floor = null, sky = null, preset = 'exhibit', sunAzEl = { az: 135, el: 1.5 }, night = false, ground = true, groundY = null;
   let bounds = new THREE.Box3(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 2, 1));
   const SUN_ONSITE = 10;
+  // cascades: [{light, half}] round the camera; yRange: the world heights the ground spans there (page-supplied)
+  let cascades = [], casc = { yRange: null, reach: 800 };
+  const _eye = new THREE.Vector3(), _c = new THREE.Vector3(), _p = new THREE.Vector3(), _fwd = new THREE.Vector3(), _lc = new THREE.Object3D();
+  function fitCascades(camera) {
+    // castShadow stays on (switching it changes every lit shader); at night the maps just stop being redrawn
+    const off = preset !== 'onsite' || night;
+    for (const k of cascades) k.light.shadow.autoUpdate = !off;
+    if (!cascades.length || off) return;
+    const d = dirFromAzEl(sunAzEl.az, sunAzEl.el), horiz = new THREE.Vector3(d.x, 0, d.z).normalize();
+    camera.getWorldDirection(_fwd); _fwd.y = 0; if (_fwd.lengthSq() < 1e-6) _fwd.set(0, 0, -1); _fwd.normalize();
+    for (const k of cascades) {
+      const L = k.light, h = k.half;
+      // a ground square ahead of the camera, stretched towards the sun by the longest shadow that can fall into it
+      _c.copy(camera.position).addScaledVector(_fwd, h * 0.6);
+      const yr = typeof casc.yRange === 'function' ? casc.yRange(_c.x, _c.z, h) : casc.yRange;
+      const [y0, y1] = yr || [bounds.min.y - 60, bounds.max.y + 80];
+      _c.y = (y0 + y1) / 2;
+      _eye.copy(_c).addScaledVector(d, 10);
+      _lc.position.copy(_eye); _lc.up.set(0, 1, 0); _lc.lookAt(_c); _lc.updateMatrixWorld(true);
+      const inv = _lc.matrixWorld.clone().invert();
+      let x0 = Infinity, x1 = -Infinity, v0 = Infinity, v1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const yy of [y0, y1]) for (const ext of [0, casc.reach]) {
+        _p.set(_c.x + sx * h, yy, _c.z + sz * h).addScaledVector(horiz, ext).applyMatrix4(inv);
+        x0 = Math.min(x0, _p.x); x1 = Math.max(x1, _p.x); v0 = Math.min(v0, _p.y); v1 = Math.max(v1, _p.y); z0 = Math.min(z0, _p.z); z1 = Math.max(z1, _p.z);
+      }
+      // texel-snapped bounds, so the shadows do not crawl as the camera moves
+      const size = L.shadow.mapSize.x, tx = (x1 - x0) / size, ty = (v1 - v0) / size;
+      x0 = Math.floor(x0 / tx) * tx; x1 = x0 + tx * size; v0 = Math.floor(v0 / ty) * ty; v1 = v0 + ty * size;
+      // the light sits beyond the nearest corner towards the sun
+      const back = Math.max(0, z1) + 20;
+      L.position.copy(_eye).addScaledVector(d, back); L.target.position.copy(_c);
+      const cam = L.shadow.camera;
+      cam.left = x0; cam.right = x1; cam.bottom = v0; cam.top = v1; cam.near = 1; cam.far = back - z0 + 20;
+      cam.updateProjectionMatrix();
+      // a texel spans (x1 - x0) / size across and ty / sin(el) along the ground: biases scale with it
+      L.shadow.bias = -0.0002; L.shadow.normalBias = Math.max(tx, ty) * 1.5;
+    }
+  }
   function setEnv(tex) { if (env) env.dispose(); env = tex; scene.environment = tex; }
   function clearExtras() {
     if (floor) { group.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
@@ -144,8 +237,27 @@ export function createLighting(renderer, scene, { onAssets = () => {} } = {}) {
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     },
     // the sky sits "at infinity": it follows the camera, just inside the far plane
-    update(camera) { sky?.update(camera, renderer.getPixelRatio()); },   // F4: stars keep their size on a 2x screen
-    dispose() { clearExtras(); if (env) env.dispose(); pmrem.dispose(); scene.remove(group); sun.shadow.map?.dispose(); },
+    update(camera) { sky?.update(camera, renderer.getPixelRatio()); fitCascades(camera); },   // F4: stars keep their size on a 2x screen
+    /* setCascades(halves, {mapSize, yRange, reach}): wider shadow cascades round the camera, one per ground half-size
+       (m), finest first; [] removes them. yRange [lo, hi], or (x, z, half) -> [lo, hi]: world heights of the ground
+       under a cascade centred at x, z; reach: the longest
+       shadow (m) that may fall into a cascade from outside it. Returns false where the shader patch is unavailable. */
+    setCascades(halves = [], { mapSize = 2048, yRange = null, reach = 800 } = {}) {
+      casc = { yRange, reach };
+      if (halves.length === cascades.length && cascades.every((k, i) => k.half === halves[i] && k.light.shadow.mapSize.x === mapSize)) return true;
+      for (const k of cascades) { group.remove(k.light, k.light.target); k.light.shadow.map?.dispose(); k.light.dispose(); }
+      cascades = [];
+      if (!halves.length || !cascadesAvailable()) return !halves.length;
+      for (const half of halves) {
+        const light = new THREE.DirectionalLight(0xffffff, 0); light.castShadow = true; light.name = `sun-cascade-${half}`;
+        light.shadow.mapSize.set(mapSize, mapSize); light.shadow.camera.userData.wide = true;   // see keepOutOfWideShadows
+        group.add(light, light.target);   // after the sun, so the sun stays directional light 0 and shadow map 0
+        cascades.push({ light, half });
+      }
+      return true;
+    },
+    get cascades() { return cascades.map(k => ({ half: k.half, camera: k.light.shadow.camera })); },
+    dispose() { api.setCascades([]); clearExtras(); if (env) env.dispose(); pmrem.dispose(); scene.remove(group); sun.shadow.map?.dispose(); },
     rebuild() { api.apply(preset); },   // after a WebGL context restore: PMREM textures are lost
   };
   return api;

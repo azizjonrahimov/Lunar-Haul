@@ -39,6 +39,17 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   stage.setLens('onsite');
   const scene = stage.scene, lighting = stage.lighting, mats = createMaterials(catalog.doc.materials);
   scene.add(terrain.group); terrain.setCraterVariety?.(1);   // F-57: varied crater depths and shapes, as the rover lab (the stamped set read as blotches up close)
+  // render leftovers, section 1: two wider sun-shadow cascades round the camera (250 m and 1.5 km half-widths) beside
+  // the sun's own map on the habitat, so rovers and landers anywhere in view cast their shadows (tier 2+). The ground's
+  // height range round the base sizes the cascades' boxes across the light.
+  if (tier >= 2 && !/[?&]nocascades/.test(location.search)) {   // ?nocascades: the single map, for comparison
+    const yRange = (cx, cz, h) => {   // the ground's heights under a cascade (7 x 7 samples), plus room for a lander
+      let lo = Infinity, hi = -Infinity;
+      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const y = terrain.surfaceAt(cx + i * h / 3, cz + j * h / 3); if (Number.isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
+      return Number.isFinite(lo) ? [lo - 8, hi + 60] : null;
+    };
+    lighting.setCascades([250, 1500], { mapSize: tier >= 3 ? 4096 : 2048, yRange, reach: 900 });
+  }
   const shade = root => root.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial) terrain.shadeWithHorizon(o.material); });
   const shadeRoot = root => { shade(root); return root; };
   const at = (x, y, lift = 0) => { const [X, , Z] = terrain.toScene(x, y, 0); return new THREE.Vector3(X, terrain.surfaceAt(X, Z) + lift, Z); };
@@ -240,6 +251,9 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       lastSun = hr.sun_az_deg; lastNight = night;
     }
     lighting.sky?.setEarth({ az: (hr.earth_bearing_deg + 360) % 360, el: hr.earth_el_deg, radiusDeg: hr.earth_radius_deg });
+    // the real stars (sky.js): in the lunar night the sun is down and only earthshine lights the ground, so a camera
+    // exposed for it shows the stars; they turn with the Moon on the Earth track's clock (package start_h + t)
+    lighting.sky?.setStars(night); lighting.sky?.setSkyHours((idx.earth?.start_h ?? 0) + t);
     if (camera.position.distanceTo(lastHzCam) > 200) { lastHzCam.copy(camera.position); lighting.sky?.setHorizon(terrain.profileAt(camera.position.x, camera.position.z, Math.max(2, camera.position.y - terrain.surfaceAt(camera.position.x, camera.position.z)))); }
     // rovers
     for (const v of vehicles) {
@@ -370,18 +384,27 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     followId = v.id;
     return { pos: v.group.position.clone(), dist: Math.max(120, v.L * 40), what: `${v.cls} ${v.id}${v.load > 0 ? `, carrying ${Math.round(v.load)} kg` : ''}` };
   }
+  // Shadows only at true size (render leftovers, section 1): an icon drawn 10 times life would throw a shadow 10 times
+  // too long (380 times its true height at the 1.5 degree sun), and the wide shadow cascades now reach the far rovers.
+  // Each mesh's own castShadow is remembered and given back when the object is drawn at true size again.
+  function castAtTrueSize(root, s) {
+    const on = s <= 1.05;
+    if (root.userData.castOn === on) return;
+    root.userData.castOn = on;
+    root.traverse(o => { if (!o.isMesh) return; if (o.userData.cast0 === undefined) o.userData.cast0 = o.castShadow; o.castShadow = on && o.userData.cast0; });
+  }
   // icon sizes and far-view markers depend on the camera, so they are refreshed when it moves as well as each moment
   function iconFor(v) {
     const s = v.group.position;
-    v.group.scale.setScalar(iconMode ? Math.max(1, px.vehicle * pxScale(s) / v.L) : 1);
+    v.group.scale.setScalar(iconMode ? Math.max(1, px.vehicle * pxScale(s) / v.L) : 1); castAtTrueSize(v.group, v.group.scale.x);
     v.pin.visible = v.head.visible = iconMode && px.pins && (isNight || camera.position.distanceTo(s) > 400);   // markers for far views, and in the dark
     v.cone.scale.setScalar(v.cone.userData.base / v.group.scale.x);   // the headlight cone lights the ground at true size
   }
   function iconsForCamera() {
     for (const v of vehicles) if (v.group.visible) iconFor(v);
-    for (const P of pallets.values()) if (P.g.visible) P.g.scale.setScalar(iconMode ? Math.max(1, 9 * pxScale(P.g.position) / 1.5) : 1);
-    for (const a of actors) a.group.scale.setScalar(iconMode ? Math.max(1, (a.iconPx ?? px.vehicle) * pxScale(a.group.position) / a.iconRef) : 1);
-    for (const q of props) if (!q.carried) q.mesh.scale.setScalar(iconMode ? Math.max(1, q.px * pxScale(q.mesh.position) / q.size) : 1);
+    for (const P of pallets.values()) if (P.g.visible) { P.g.scale.setScalar(iconMode ? Math.max(1, 9 * pxScale(P.g.position) / 1.5) : 1); castAtTrueSize(P.g, P.g.scale.x); }
+    for (const a of actors) { a.group.scale.setScalar(iconMode ? Math.max(1, (a.iconPx ?? px.vehicle) * pxScale(a.group.position) / a.iconRef) : 1); castAtTrueSize(a.group, a.group.scale.x); }
+    for (const q of props) if (!q.carried) { q.mesh.scale.setScalar(iconMode ? Math.max(1, q.px * pxScale(q.mesh.position) / q.size) : 1); castAtTrueSize(q.mesh, q.mesh.scale.x); }
     if (sitesG) for (const g of sitesG.children) if (g.userData.iconH) {
       const big = iconMode && px.site, ps = pxScale(g.position), st = g.userData.stand;
       let s = big ? Math.max(1, px.site * ps / g.userData.iconH) : 1;
@@ -393,6 +416,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
         st.b.position.set(lx, (terrain.surfaceAt(g.position.x + lx * s, g.position.z + lz * s) - g.position.y) / s, lz);   // on the ground where it is drawn
       }
       const fl = g.userData.flat;
+      castAtTrueSize(g, s);
       if (!fl) g.scale.setScalar(s);
       else if (Math.abs(s - fl.s) > 0.02 * s) {   // lay the disc over the ground again at its new size
         const a = fl.geo.attributes.position, lift = 0.4 + 0.012 * 4 * s;

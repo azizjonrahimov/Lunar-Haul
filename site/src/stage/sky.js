@@ -2,11 +2,13 @@
 // ~0.95°), lit by the sun so its phase is right, placed from Earth's hourly SPICE track seen from BASE (R-1, B-40) when
 // the page loads it, else from a simple libration ephemeris; cut off below the terrain's horizon profile, so it sets
 // behind ridges as it does for a rover. Stars only at a long exposure: any exposure that suits sunlit regolith hides
-// them. Everything sits "at infinity": the sky follows the camera, just inside the far plane.
+// them. They are the real sky: the Yale Bright Star Catalogue, turned by the Moon's orientation at the scene's hour
+// (sky-data.js, tools/sky/stars.py). Everything sits "at infinity": the sky follows the camera, just inside the far plane.
 // Directions: y up, grid north = -z, east = +x, azimuth clockwise from north (as lighting.js).
 import * as THREE from 'three';
 import { dirFromAzEl, EARTH_DIAMETER_DEG } from './lighting.js';
 import { mulberry32 } from './effects/rng.js';
+import { parseStars, parseRotation, rotationAt } from './sky-data.js';
 
 const D = Math.PI / 180;
 // horizon test shared by Earth and the stars: direction from the camera -> grid azimuth and elevation (degrees)
@@ -74,7 +76,7 @@ attribute float aMag; attribute vec3 aCol; varying vec3 vC; uniform float uPixel
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * viewMatrix * w;
-  float b = pow(10.0, -0.4 * (aMag - 1.0));
+  float b = min(pow(10.0, -0.4 * (aMag - 1.0)), 2.5);   // the catalogue reaches V -1.46 (Sirius): capped, or it would be a disc
   gl_PointSize = (1.5 + 2.0 * b) * uPixelRatio;   // Phase 8 (F4): in CSS pixels; was device pixels (half size on a 2x screen)
   vC = aCol * (0.15 + 2.5 * b);
   if (belowHorizon(normalize(w.xyz - cameraPosition)) > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -109,7 +111,9 @@ export async function loadEarthTrack(url) {
 
 // earthMap: the day map's address (default: the site's Blue Marble copy; null = the noise Earth only). onAssets() is
 // called when the map has arrived, so a render-on-demand stage can draw again.
-export function createSky({ stars = 3000, seed = 20281, earthMap = `${import.meta.env?.BASE_URL ?? '/'}sky/earth_day_1k.jpg`, onAssets = () => {} } = {}) {
+// starCatalog: the folder of stars-bsc5.bin and moon-rotation.bin (null = the seeded stars only).
+export function createSky({ stars = 3000, seed = 20281, earthMap = `${import.meta.env?.BASE_URL ?? '/'}sky/earth_day_1k.jpg`,
+  starCatalog = `${import.meta.env?.BASE_URL ?? '/'}sky/`, onAssets = () => {} } = {}) {
   const group = new THREE.Group(); group.name = 'sky'; group.userData.noPick = true;
   const hzData = new Float32Array(360).fill(-90), hzTex = new THREE.DataTexture(hzData, 360, 1, THREE.RedFormat, THREE.FloatType);
   hzTex.wrapS = THREE.RepeatWrapping; hzTex.magFilter = hzTex.minFilter = THREE.LinearFilter; hzTex.needsUpdate = true;
@@ -130,7 +134,8 @@ export function createSky({ stars = 3000, seed = 20281, earthMap = `${import.met
   earth.renderOrder = -2;
   group.add(earth);
 
-  // stars: seeded directions, magnitudes 0.5-6.5 (counts rise ~3x per magnitude), a spread of colour temperatures
+  // stars, until the catalogue arrives (or if it cannot): seeded directions, magnitudes 0.5-6.5 (counts rise ~3x per
+  // magnitude), a spread of colour temperatures. Representative, not the real sky.
   const rnd = mulberry32(seed), pos = new Float32Array(3 * stars), mag = new Float32Array(stars), col = new Float32Array(3 * stars);
   for (let i = 0; i < stars; i++) {
     const z = 2 * rnd() - 1, a = 2 * Math.PI * rnd(), r = Math.sqrt(1 - z * z);
@@ -140,13 +145,30 @@ export function createSky({ stars = 3000, seed = 20281, earthMap = `${import.met
   }
   const sg = new THREE.BufferGeometry();
   sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('aMag', new THREE.BufferAttribute(mag, 1)); sg.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  // the real sky (render leftovers, section 3): the Yale Bright Star Catalogue as J2000 directions, turned into the
+  // scene by the Moon's orientation at the scene's hour (SPICE, tools/sky/stars.py). Loaded only when stars are wanted.
+  let catalog = null, rotation = null, skyHours = 0, catalogAsked = false;
+  const rotQ = new THREE.Quaternion();
+  function applyRotation() { if (!rotation) return; const [x, y, z, w] = rotationAt(rotation, skyHours); rotQ.set(x, y, z, w); }
+  function loadCatalog() {
+    if (catalogAsked || !starCatalog || typeof fetch !== 'function') return;
+    catalogAsked = true;
+    const get = f => fetch(starCatalog + f).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.arrayBuffer(); });
+    Promise.all([get('stars-bsc5.bin'), get('moon-rotation.bin')]).then(([s, q]) => {
+      if (gone) return;
+      catalog = parseStars(s); rotation = parseRotation(q);
+      sg.setAttribute('position', new THREE.BufferAttribute(catalog.dir, 3)); sg.setAttribute('aMag', new THREE.BufferAttribute(catalog.mag, 1));
+      sg.setAttribute('aCol', new THREE.BufferAttribute(catalog.rgb, 3)); sg.setDrawRange(0, catalog.n);
+      applyRotation(); onAssets('stars');
+    }).catch(() => {});   // the seeded stars stay
+  }
   const starU = { ...shared, uPixelRatio: { value: 1 } };
   const starPts = new THREE.Points(sg, new THREE.ShaderMaterial({ vertexShader: starVert, fragmentShader: starFrag, uniforms: starU, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
   starPts.visible = false; starPts.frustumCulled = false; starPts.userData = { noPick: true, noAO: true }; starPts.renderOrder = -3;
   group.add(starPts);
 
   let earthAzEl = earthSimple(0);
-  return {
+  const api = {
     group, earth, stars: starPts,
     get earthPos() { return earthAzEl; },
     setEarth(p) { earthAzEl = { ...earthAzEl, ...p }; },
@@ -162,18 +184,24 @@ export function createSky({ stars = 3000, seed = 20281, earthMap = `${import.met
       if (!shared.uUseHz.value) return earthAzEl.el + earthAzEl.radiusDeg > 0;
       return earthAzEl.el + earthAzEl.radiusDeg > hzData[Math.round(earthAzEl.az) % 360];
     },
-    setStars(v) { starPts.visible = v; },
+    setStars(v) { starPts.visible = v; if (v) loadCatalog(); },
     // hours on the scene's clock: Earth turns once in 24.84 h as seen from the Moon (the Moon's own motion included)
     setEarthHours(h) { earthU.uSpin.value = (2 * Math.PI * h / 24.84) % (2 * Math.PI); },
+    // hours of the Earth track (since 2028-01-01 00:00 UTC): the real stars turn with the Moon, and Earth spins
+    setSkyHours(h) { skyHours = h; applyRotation(); api.setEarthHours(h); },
+    get starCatalogLoaded() { return !!catalog; },
+    starRotation: () => rotQ.clone(),
     get earthMapLoaded() { return earthU.uUseDay.value > 0.5; },
     update(camera, pixelRatio = 1) {
       starU.uPixelRatio.value = pixelRatio;
       const R = camera.far * 0.9;
       group.position.copy(camera.position);
       starPts.scale.setScalar(R * 1.02);
+      if (catalog) starPts.quaternion.copy(rotQ);   // J2000 -> scene at this hour
       earth.position.copy(dirFromAzEl(earthAzEl.az, earthAzEl.el)).multiplyScalar(R);
       earth.scale.setScalar(R * Math.tan(earthAzEl.radiusDeg * D));
     },
     dispose() { gone = true; dayTex?.dispose(); earth.geometry.dispose(); earthMat.dispose(); sg.dispose(); starPts.material.dispose(); hzTex.dispose(); },
   };
+  return api;
 }

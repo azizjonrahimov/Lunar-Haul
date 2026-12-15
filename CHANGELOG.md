@@ -2,6 +2,16 @@
 
 All results are simulation, replay or calculation on assumed inputs. Nothing is measured on lunar or flight hardware.
 
+## The last three Phase 8 site items: cascaded shadows, terrain level of detail, the real star sky (15 December 2026)
+
+Research, plans and results: `research_notes/render/`, `docs/render/`.
+
+- **Cascaded shadows** (`site/src/stage/lighting.js`): two wider sun-shadow maps (250 m and 1.5 km half-width) beside the sun's map on the focused object, chosen per fragment by coverage; on the base scene at tier 2+. Rovers and landers anywhere in view now cast their shadows. Icons drawn larger than life no longer cast shadows; scattered rocks stay out of the wide maps.
+- **Terrain level of detail** (`site/src/stage/terrain-lod.js`): chunks of the 5 m patch and the 20 m tile drawn at a stride chosen by distance, with skirts, by rewriting indices; the tile's ground near the camera is twice as fine. The whole-base view draws 18 % fewer triangles.
+- **The real star sky** (`tools/sky/stars.py`, `site/src/stage/sky-data.js`): 9,096 stars of the Yale Bright Star Catalogue, turned by the Moon's orientation from NASA SPICE; checked against the Earth track within 0.005 deg. Shown in the lunar night on the base scene.
+- Lazy JS budgets of Home, the Explorer and Fleet raised by 5 kB gzip for this code.
+- Checks: node tests 227 of 227, pytest with 4 new tests, page budgets OK, 13 3D pages with no console error. Measurements: `docs/render/RESULTS.md`.
+
 ## Phase 9: rovers no longer drive through the base, and a fleet model a circuit board can run (14 December 2026)
 
 Plans, results and the hypotheses written before the evaluation: `docs/phase9/` (`FRONTEND_PLAN.md`, `BACKEND_PLAN.md`, `PREREG9.md`, `RESULTS.md`, `EDGE_MODEL.md`). Reading: `research_notes/phase9/`.
