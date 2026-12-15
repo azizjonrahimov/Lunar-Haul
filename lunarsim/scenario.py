@@ -120,6 +120,9 @@ class Scenario:
     # Phase 8, opt-in: engine revision 8, the corrected accounting ({fixes: "all" | [names], note}); None = unchanged
     # (the published results). See lunarsim/p8.py for each correction
     p8: Optional[dict] = None
+    # Phase 10, opt-in: faults that can be foreseen ({beta, f_random, calib, ...}); None = the published faults
+    # (unchanged results). See lunarsim/wear.py
+    wear: Optional[dict] = None
 
     def with_(self, **kw) -> "Scenario":
         return replace(self, **kw)

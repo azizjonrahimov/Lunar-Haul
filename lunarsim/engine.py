@@ -244,6 +244,9 @@ class Simulation:
         from . import p8 as P8              # Phase 8, opt-in: the corrections of engine revision 8 (lunarsim/p8.py)
         self.p8 = P8.fixes(sc)              # empty frozenset when Scenario.p8 is None: nothing below changes
         self.p8_job_log: Optional[List[dict]] = None   # Phase 8: set to [] to record every committed job's outcome
+        from . import wear as W             # Phase 10, opt-in: faults that can be foreseen (lunarsim/wear.py)
+        _wp = W.params(sc)                  # None when Scenario.wear is None: the published faults, nothing changes
+        self.wear = W.WearModel(_wp, self.world, s) if _wp is not None else None
         self._p8_chargers = ({n for n, s in self.world.sites.items() if s.kind in P8.CHARGER_KINDS}
                              if "idle_charge" in self.p8 else set())
         if self.p3:
@@ -321,6 +324,8 @@ class Simulation:
         for i, (owner, cls, autonomy, stds) in enumerate(fleet):
             v = Vehicle(i, owner, self._vclass(cls), "DEPOT", set(stds.split("|")), autonomy)
             v.next_fault_h = self.rng_ops.exponential(v.cls.mtbf_h * self.sc.mtbf_mult)
+            if self.wear is not None:       # Phase 10: the wear clocks (own generator); next_fault_h is then unused
+                self.wear.init(v, self.sc.mtbf_mult)
             self.vehicles.append(v)
             owners_with_fleet.append(owner)
         # Bilateral contracting (status quo): each cargo owner is served by one carrier.
@@ -1055,16 +1060,24 @@ class Simulation:
             if segs_c is None:              # (with Earth-link waits the comms segments keep their times)
                 if e_wh > v.battery_wh:
                     h += (e_wh - v.battery_wh) / (v.cls.charge_kw * 1000.0)
-                fault = bool(self.sc.failures and v.hours_driving + h_drive > v.next_fault_h)
+                if self.wear is not None:   # Phase 10: an empty drive wears too (at the empty, level-or-sloped rate)
+                    w_a = self.wear.leg_rate(v.location, pad, 0.0)
+                    w_hit = self.wear.check(v, h_drive, w_a) if self.sc.failures else None
+                    fault = w_hit is not None
+                else:
+                    fault = bool(self.sc.failures and v.hours_driving + h_drive > v.next_fault_h)
                 if fault:
                     h += v.cls.mttr_h
         if not v.cls.night_ops and self.t + h > self.next_dark(self.t, v.location, pad):
             return False
         if rc:
             v.battery_wh = max(0.0, v.battery_wh - e_wh) if e_wh <= v.battery_wh else 0.0
+            if self.wear is not None and segs_c is None and self.sc.failures:
+                self.wear.after(v, h_drive, w_a, w_hit, self.sc.mtbf_mult)
             if fault:
                 v.hours_failed += v.cls.mttr_h
-                v.next_fault_h = v.hours_driving + h_drive + self.rng_ops.exponential(v.cls.mtbf_h * self.sc.mtbf_mult)
+                if self.wear is None:
+                    v.next_fault_h = v.hours_driving + h_drive + self.rng_ops.exponential(v.cls.mtbf_h * self.sc.mtbf_mult)
                 self.metrics.faults += 1
             self.metrics.energy_kwh += e_wh / 1000.0
             self.metrics.operator_hours += h_drive * demand
@@ -1224,7 +1237,23 @@ class Simulation:
         delays: List[Tuple[float, float]] = []      # p8 delivery_times: (time a delay starts, its hours), in order
         faults0 = self.metrics.faults
         # faults
+        wear_seen = None                    # Phase 10: what a dispatcher could see of the lead vehicle's wear, at the start
         for v in job.vehicles:
+            if self.wear is not None:       # Phase 10: wear and a random share, each on its own clock (lunarsim/wear.py)
+                w_a = self.wear.job_rate(v, self._last_segments.get(v.id))
+                if wear_seen is None:
+                    wear_seen = {**self.wear.features(v, self.sc.mtbf_mult), "wear_rate": w_a,
+                                 "exposure": driving_h / max(v.cls.mtbf_h * self.sc.mtbf_mult, 1e-9),
+                                 "load_share": sum(c.mass_kg for c in job.items) / len(job.vehicles) / max(v.cls.capacity_kg, 1.0),
+                                 "cls": v.cls.name}
+                w_hit = self.wear.check(v, driving_h, w_a) if self.sc.failures else None
+                self.wear.after(v, driving_h, w_a, w_hit, self.sc.mtbf_mult)
+                if w_hit is not None:
+                    delays.append((self.t + hold + shift0 + min(plan_h, w_hit[0]), v.cls.mttr_h))
+                    dur += v.cls.mttr_h
+                    v.hours_failed += v.cls.mttr_h
+                    self.metrics.faults += 1
+                continue
             if self.sc.failures and v.hours_driving + driving_h > v.next_fault_h:
                 delays.append((self.t + hold + shift0 + min(plan_h, max(0.0, v.next_fault_h - v.hours_driving)),
                                v.cls.mttr_h))
@@ -1348,7 +1377,7 @@ class Simulation:
             self.p8_job_log.append({"t": self.t, "veh": job.vehicles[0].id, "team": len(job.vehicles),
                                  "items": [c.id for c in job.items], "plan_h": plan_h, "dur_h": dur, "hold_h": hold,
                                  "night_h": dur - dur_awake, "fault": self.metrics.faults > faults0,
-                                 "wait_h": shift0})
+                                 "wait_h": shift0, **({"wear": wear_seen} if wear_seen is not None else {})})
         self._push(t_end, "FREE", None)
 
     def _p8_stop_times(self, job: Job, shift0: float, delays: List[Tuple[float, float]], t_end: float):
@@ -1416,6 +1445,15 @@ class Simulation:
         if self.p5 is not None:
             dur += self.p5.day_cap_delay(job, km, self.t)
         for v in job.vehicles:
+            if self.wear is not None:       # Phase 10: as in _start_job, over the part of the job driven
+                w_a = self.wear.job_rate(v, info[v.id]["segments"])
+                w_hit = self.wear.check(v, driving_h, w_a) if self.sc.failures else None
+                self.wear.after(v, driving_h, w_a, w_hit, self.sc.mtbf_mult)
+                if w_hit is not None:
+                    dur += v.cls.mttr_h
+                    v.hours_failed += v.cls.mttr_h
+                    m.faults += 1
+                continue
             if self.sc.failures and v.hours_driving + driving_h > v.next_fault_h:
                 dur += v.cls.mttr_h
                 v.hours_failed += v.cls.mttr_h

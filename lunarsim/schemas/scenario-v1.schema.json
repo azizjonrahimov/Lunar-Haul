@@ -423,6 +423,22 @@
             "note": {"type": "string"}
           }
         },
+        "wear": {
+          "type": ["object", "null"],
+          "description": "Phase 10: faults that can be foreseen (lunarsim/wear.py): a Weibull wear life in wear-hours, worn faster by load and slope, beside a memoryless share. Absent or null = the published faults (unchanged results).",
+          "additionalProperties": false,
+          "properties": {
+            "beta": {"type": "number", "exclusiveMinimum": 0, "description": "Weibull shape (default 2)"},
+            "f_random": {"type": "number", "minimum": 0, "maximum": 1, "description": "share of faults that stay memoryless (default 0.3)"},
+            "w_bearing": {"type": "number", "minimum": 0}, "w_drive": {"type": "number", "minimum": 0},
+            "p_bearing": {"type": "number", "exclusiveMinimum": 0}, "p_drive": {"type": "number", "exclusiveMinimum": 0},
+            "crr": {"type": "number", "exclusiveMinimum": 0}, "cap": {"type": "number", "exclusiveMinimum": 0},
+            "empty_to_payload": {"type": "number", "exclusiveMinimum": 0},
+            "slope_deg": {"type": "object", "additionalProperties": {"type": "number"}},
+            "calib": {"type": "number", "exclusiveMinimum": 0, "description": "scale of the wear life (PREREG10 section C)"},
+            "note": {"type": "string"}
+          }
+        },
         "p5": {
           "type": ["object", "null"],
           "description": "Phase 5 (B-71): the p5 family (lunarsim/atc/p5.py): real vehicle classes (lunarsim/atc/vehicles-p5.json), items beyond the fleet's largest pair kept on a heavy-lift list, a team-lift share re-drawn from its own stream, hoppers with a km budget and an active window. Absent or null = unchanged results.",
