@@ -13,7 +13,7 @@ import { PLACE } from '../scene/places.js';
 import { DAY, DIORAMA } from '../scene/diorama.js';
 
 const BASE = import.meta.env.BASE_URL;
-const STOP_M = 190, CRATE_M = 85, END_M = 170;   // metres along the road: where a rover waits by the pad, where the load lies, and how far short of the base's middle the drive ends (the buildings are drawn larger than life)
+const STOP_M = 190, END_M = 170;   // metres along the road: where a rover stops by the pad (and the load lies), and how far short of the base's middle the drive ends (the buildings are drawn larger than life)
 const VIEW = { az: 172, el: 30 };   // where the camera stands round the scene's middle (degrees; 180 is due north of it) and how high
 const ease = u => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u));
 
@@ -39,7 +39,8 @@ export async function createDispatchScene({ canvas, labelsHost, tier, rovers, jo
   const along = (p, d) => { for (let i = 1; i < p.length; i++) { const s = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (d <= s || i === p.length - 1) { const f = s ? Math.min(1, d / s) : 0; return { i, pt: [p[i - 1][0] + f * (p[i][0] - p[i - 1][0]), p[i - 1][1] + f * (p[i][1] - p[i - 1][1])] }; } d -= s; } return { i: 1, pt: p[0] }; };
   const from = (p, d) => { const c = along(p, d); return [c.pt, ...p.slice(c.i)]; };
   const upTo = (p, d) => { const c = along(p, d); return [...p.slice(0, c.i), c.pt]; };
-  const out = (p => upTo(p, len(p) - Math.min(END_M, len(p) * 0.25)))(leg(job.from, job.to)), stopAt = Math.min(STOP_M, len(out) * 0.3), drop = from(out, stopAt), cratePt = along(out, Math.min(CRATE_M, stopAt * 0.45)).pt;
+  // the load lies where the winner stops for it (it lay 85 m nearer the pad and jumped 105 m onto the rover)
+  const out = (p => upTo(p, len(p) - Math.min(END_M, len(p) * 0.25)))(leg(job.from, job.to)), stopAt = Math.min(STOP_M, len(out) * 0.3), drop = from(out, stopAt), cratePt = drop[0];
 
   // the camera: every touched place in view, the pad in front and the Sun to one side; a slow turn keeps it alive
   const P = [...touched].map(n => sc.sitePos(n)), c = P.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / P.length);

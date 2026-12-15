@@ -30,6 +30,7 @@ export { STATE_STYLE } from './states.js';
 import { STATE_STYLE, stateShape } from './states.js';
 import { OWNER_COLOURS, EXTRA_COLOURS } from './colours.js';
 import { densify, local, chooseSide, fit, centre, park } from './standing.js';
+import { separate } from './declutter.js';
 const SITE_MODEL = { BASE: 'habitat', PAD_A: 'pad', PAD_B: 'pad', POWER: 'solar_tower' };
 
 export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fetch, onStatus = () => {} }) {
@@ -260,6 +261,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       const p = pkg.position(ch, v.id, t, MOTION);
       if (!p) { v.group.visible = false; v.yaw = null; continue; }
       v.group.visible = true; v.state = p.state; v.load = p.load; v.pos = p;
+      v.base = [p.x, p.y]; v.moving = !!p.driving; v.hd = p.heading;   // the true place; declutter() draws it apart from others
       const s = at(p.x, p.y); v.group.position.copy(s);
       // a jump (seek, skip, more than a quarter hour in one frame, or backwards) snaps the heading and leaves the wheels
       const jump = v.lastT === null || t < v.lastT || t - v.lastT > 0.25, target = -p.heading * Math.PI / 180 + Math.PI;
@@ -424,7 +426,37 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
         a.needsUpdate = true; fl.geo.computeVertexNormals(); fl.geo.computeBoundingSphere(); fl.s = s;
       }
     }
+    declutter();
     placeSun();
+  }
+  // Rovers drawn apart (world/declutter.js; docs/fixes/OVERLAP_PLAN.md): every visible rover, the package's and the
+  // pages' own, at the size it is drawn now, kept clear of the others and of the buildings and landers as drawn. A
+  // moving rover keeps its line and yields only sideways; a standing one steps aside. Offsets carry over and fade.
+  function declutter() {
+    const spread = declutter.spread || (declutter.spread = new Map());   // key -> item (its offsets persist between calls)
+    const now = performance.now(), items = [], put = [];
+    const item = (key, base, r, moving, heading) => {
+      let it = spread.get(key);
+      if (!it) { it = { key, ox: 0, oy: 0 }; spread.set(key, it); }
+      Object.assign(it, { x: base[0], y: base[1], r, moving, heading });
+      items.push(it); return it;
+    };
+    for (const v of vehicles) if (v.group.visible && v.base) put.push([item('v' + v.id, v.base, 0.5 * v.L * v.group.scale.x, v.moving, v.hd), p => { v.group.position.copy(p); settle(v.group, v.yaw, v.L); }]);
+    for (const a of actors) if (a.group.visible && a.base && a.wheeled) put.push([item('a' + a.id, a.base, 0.5 * a.L * a.group.scale.x, now - a.movedAt < 600, a.hd), p => a.put(p)]);
+    if (items.length < 1) return;
+    // a page's own landers, pads and loads stand where they are put; the rovers keep clear of them as drawn
+    const obstacles = actors.filter(a => !a.wheeled && a.group.visible && a.base).map(a => ({ x: a.base[0], y: a.base[1], r: 0.5 * Math.max(a.L, a.size.x, a.size.z) * a.group.scale.x }));
+    if (pkg) {
+      const S = pkg.index.sites;
+      for (const n of Object.keys(S)) {
+        const g = sitesG?.children.find(q => q.userData.site === n);
+        if (g && !g.visible) continue;
+        const b = buildingAt(n); if (b) obstacles.push(b);
+        if (SITE_MODEL[n] === 'pad') obstacles.push({ x: S[n][0], y: S[n][1], r: iconMode ? 0.3 * px.landerDown * pxScale(at(S[n][0], S[n][1])) : 12 });
+      }
+    }
+    separate(items, obstacles);
+    for (const [it, fn] of put) fn(at(it.x + it.ox, it.y + it.oy));
   }
   // where a place's building is drawn now: { x, y (terrain metres), r (metres) } or null (a pad, a marker)
   function buildingAt(name) {
@@ -539,7 +571,14 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       const label = stage.labels.add({ id: 'actor-' + id, text, object: g, anchor: new THREE.Vector3(0, model.size.y + 1, 0) });
       let yaw = 0;
       const a = { id, cls, group: g, L, size: model.size, label, iconPx, iconRef: iconPx ? Math.max(L, model.size.y) : L,   // its own size goes by its largest side
-        place(x, y, headingDeg) { g.position.copy(at(x, y)); if (headingDeg !== undefined) yaw = -headingDeg * Math.PI / 180 + Math.PI; iconsForCamera(); if (wheels.length) settle(g, yaw, L); else g.rotation.y = yaw; stage.invalidate(); },
+        base: null, hd: null, movedAt: -1e9, wheeled: wheels.length > 0,   // only rovers are drawn apart: a lander, a pad or a load stays where it is put
+        // the true place; declutter() then draws it apart from the other rovers (a moving one keeps its line)
+        place(x, y, headingDeg) {
+          if (a.base && Math.hypot(x - a.base[0], y - a.base[1]) > 0.05) a.movedAt = performance.now();
+          a.base = [x, y]; if (headingDeg !== undefined) { yaw = -headingDeg * Math.PI / 180 + Math.PI; a.hd = headingDeg; }
+          g.position.copy(at(x, y)); iconsForCamera(); if (!a.wheeled) a.put(at(x, y)); stage.invalidate();
+        },
+        put(P) { g.position.copy(P); if (wheels.length) settle(g, yaw, L); else g.rotation.y = yaw; },   // where it is drawn (scene position)
         roll(m) { for (const w of wheels) w.rotation.x += m / (wd / 2); },
         setColour(c) { ringMat.color.set(c); stage.invalidate(); },
         dim(v) { ringMat.opacity = v ? 0.22 : 0.95; label.pill.style.opacity = v ? '0.55' : ''; stage.invalidate(); },

@@ -2,6 +2,15 @@
 
 All results are simulation, replay or calculation on assumed inputs. Nothing is measured on lunar or flight hardware.
 
+## Rovers no longer drawn through each other (15 December 2026)
+
+Findings, fix and measurements: `docs/fixes/OVERLAP_PLAN.md`.
+
+- **The cause:** the scenes draw rovers 17 to 61 times life (a fixed size on screen) but placed them by true metres: several on one site point, a 9 m step aside on Traffic Control's one-lane road, parking spots on Cargo Dispatch chosen for the first camera position. Measured before: bodies on top of each other on Home, The Moon Base and Landing Safety, and the winner driving through waiting rovers on Cargo Dispatch and Traffic Control.
+- **The fix** (`site/src/world/declutter.js`, run by the shared scene for every page): each rover is drawn at the least offset from its true place that keeps drawn bodies apart and out of drawn buildings and landers; a moving rover keeps its line and yields only sideways, a standing one steps aside; offsets carry over and fade. Landers, pads and loads stay where a page puts them.
+- Cargo Dispatch: the load lies where the winner stops for it (it jumped 105 m onto the rover).
+- After: no drawn bodies overlap on any Systems page or the Explorer; on Home 2 of 193 samples graze by 2 %. The simulation and every number on the pages are unchanged. Node tests 235 of 235 (8 new).
+
 ## The last three Phase 8 site items: cascaded shadows, terrain level of detail, the real star sky (15 December 2026)
 
 Research, plans and results: `research_notes/render/`, `docs/render/`.

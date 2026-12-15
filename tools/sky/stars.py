@@ -242,7 +242,7 @@ def build(log=print) -> Dict:
                                      "copy": BSC5_URL, "sha256": sha256(BSC5)},
                        "kernels": [{"file": nm, "sha256": sha256(os.path.join(EL.KDIR, nm))} for nm, _ in EL.KERNELS]}}
     os.makedirs(os.path.dirname(VECTORS_OUT), exist_ok=True)
-    with open(VECTORS_OUT, "w", encoding="utf-8") as f:
+    with open(VECTORS_OUT, "w", encoding="utf-8", newline="\n") as f:   # the same bytes on every system
         json.dump(doc, f, indent=1)
     log(f"check against the Earth track: worst {worst:.4f} deg over {len(hours)} hours (tolerance {TOL_DEG})")
     if worst > TOL_DEG:
