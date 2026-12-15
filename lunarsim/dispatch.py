@@ -279,7 +279,6 @@ def marketplace(sim, waiting, free, bundling=True, team_lift=True, backhaul=True
         # Hold back deferrable bulk lots until there is a full load or they are old.
         bulk = [c for c in pool if c.cls == "bulk" and c.priority >= 3]
         if bulk:
-            oldest_wait = sim.t - min(c.t_ready for c in bulk)
             by_lane = {}
             for c in bulk:
                 by_lane.setdefault((c.origin, c.dest), []).append(c)
@@ -344,6 +343,18 @@ def marketplace(sim, waiting, free, bundling=True, team_lift=True, backhaul=True
         pool.sort(key=lambda c: (c.priority, c.t_ready))
         pool = pool[:MAX_POOL]
     rounds = 0
+    fx = getattr(sim, "p8", frozenset())    # Phase 8 corrections (lunarsim/p8.py); empty = the published behaviour
+    banned = set()                          # p8 bundle_shrink: (vehicle id, seed item id) pairs ruled out by the night
+    if "bundle_shrink" in fx and night_aware and sim.illum is None and sim.sc.night_fraction > 0:
+        # under the simple night rule a pair whose single trip cannot end before dark is known before any bid (the
+        # hours are memoised), so it never costs an auction round
+        ns = sim.next_night_start(sim.t)
+        for v in free:
+            if v.id in used or v.cls.night_ops:
+                continue
+            for c in pool:
+                if _feasible_single(v, c) and sim.t + _single_job_hours(sim, v, c) > ns:
+                    banned.add((v.id, c.id))
     while True:
         vehicles = [v for v in free if v.id not in used]
         if not vehicles or not pool:
@@ -355,7 +366,7 @@ def marketplace(sim, waiting, free, bundling=True, team_lift=True, backhaul=True
             best = None  # (bid, v, bundle, route)
             for v in vehicles:
                 for c in pool:
-                    if not _feasible_single(v, c):
+                    if not _feasible_single(v, c) or (v.id, c.id) in banned:
                         continue
                     if bundling:
                         bundle, route, bid = _try_bundle(sim, v, c, pool, max_items, priority, w)
@@ -372,7 +383,7 @@ def marketplace(sim, waiting, free, bundling=True, team_lift=True, backhaul=True
             for v in vehicles:
                 mine = None
                 for c in pool:
-                    if not _feasible_single(v, c):
+                    if not _feasible_single(v, c) or (v.id, c.id) in banned:
                         continue
                     if bundling:
                         bundle, route, bid = _try_bundle(sim, v, c, pool, max_items, priority, w)
@@ -393,15 +404,40 @@ def marketplace(sim, waiting, free, bundling=True, team_lift=True, backhaul=True
                 continue                        # a parallel winner already took one of its items
             job = Job([v], bundle, route, note="auction")
             if night_aware and not _night_ok(sim, v, job):
-                # try to shrink the bundle to finish before dark; else leave the vehicle idle
-                used.add(v.id)
-                continue
+                if "bundle_shrink" not in fx:
+                    # (the published behaviour: no shrinking; the vehicle sits out the rest of this call)
+                    used.add(v.id)
+                    continue
+                # p8 bundle_shrink: drop the last-added items until the job finishes before dark. If even the seed
+                # item alone does not, only this vehicle-item pair is ruled out; the vehicle may still take another.
+                seed, ok, b = bundle[0], False, list(bundle)
+                while len(b) > 1:
+                    b = b[:-1]
+                    r = _best_route(sim, seed.origin, [c.dest for c in b])
+                    j2 = Job([v], b, r, note="auction")
+                    if _night_ok(sim, v, j2):
+                        bundle, route, job, ok = b, r, j2, True
+                        break
+                if not ok:
+                    banned.add((v.id, seed.id))
+                    continue
             # 3. backhaul: return cargo waiting at the last stop that fits on this vehicle
             if backhaul:
                 last = route[-1]
                 ret = [c for c in pool if c.origin == last and c not in bundle and v.compatible(c)
                        and c.dest in sim.world.pads]
                 ret.sort(key=lambda c: c.t_ready)
+                if "backhaul_pack" in fx and ret:
+                    # p8 backhaul_pack: choose the pad first (most return mass; the oldest item breaks a tie), then
+                    # pack, so no capacity is held for items that are then left behind
+                    by_pad: Dict[str, float] = {}
+                    for c in ret:
+                        by_pad[c.dest] = by_pad.get(c.dest, 0.0) + c.mass_kg
+                    first = {}
+                    for c in ret:
+                        first.setdefault(c.dest, c.t_ready)
+                    pad = min(by_pad, key=lambda p: (-by_pad[p], first[p], p))
+                    ret = [c for c in ret if c.dest == pad]
                 bh, m = [], 0.0
                 for c in ret:
                     if m + c.mass_kg <= v.cls.capacity_kg:
@@ -412,6 +448,13 @@ def marketplace(sim, waiting, free, bundling=True, team_lift=True, backhaul=True
                     pad = bh[0].dest
                     bh = [c for c in bh if c.dest == pad]
                     job.backhaul = bh
+                    if "night_backhaul" in fx:
+                        # p8 night_backhaul: the night check above saw the outbound job only. Check the job as it
+                        # will be committed (with the backhaul leg); if it would run into the dark, or a needed link
+                        # never comes, go without the backhaul.
+                        hours = sim.job_plan(job, sim.t)[0]
+                        if not math.isfinite(hours) or (night_aware and not _night_ok(sim, v, job)):
+                            job.backhaul = []
             used.add(v.id)
             jobs.append(job)
             for c in bundle + job.backhaul:

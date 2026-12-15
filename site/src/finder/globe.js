@@ -74,12 +74,23 @@ export function createGlobe({ canvas, colour, onPick = () => {}, onPole = () => 
     else if (k === '+' || k === '=') view.dist = 1 + (view.dist - 1) * 0.8; else if (k === '-' || k === '_') view.dist = 1 + (view.dist - 1) / 0.8; else return;
     e.preventDefault(); anim = null; change();
   });
-  new ResizeObserver(change).observe(canvas);
+  const ro = new ResizeObserver(change); ro.observe(canvas);
+
+  // Phase 8 (F7): give the GPU context back. This renderer is the page's own (not the shared stage), and a browser
+  // allows only a handful of live contexts: three finder views plus a stage page in another tab could lose one.
+  let gone = false;
+  function dispose() {
+    if (gone) return; gone = true;
+    if (raf) cancelAnimationFrame(raf); raf = -1; ro.disconnect();
+    ball.geometry.dispose(); ball.material.dispose(); tex.dispose();
+    renderer.dispose(); renderer.forceContextLoss();
+  }
+  addEventListener('pagehide', e => { if (!e.persisted) dispose(); }, { once: true });
 
   const v = new THREE.Vector3();
   place(); change();
   return {
-    view, stats,
+    view, stats, dispose,
     refresh() { tex.needsUpdate = true; change(); },
     zoom(f) { glide({ dist: Math.min(FAR, Math.max(NEAR, 1 + (view.dist - 1) * f)) }, 300); },
     lookAt(lat, lon, dist = Math.min(view.dist, 2.6)) { handed = true; glide({ lat: Math.max(-80, Math.min(80, lat)), lon, dist }, 700); },

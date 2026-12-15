@@ -1,7 +1,7 @@
 """C_LEARNED (B-74): a small learned correction to the auction's hand-built bids.
 
 score = -bid / urgency_usd_per_h + g(features);  the robot bids  bid' = bid - urgency_usd_per_h * g(features)
-g is an MLP 12-32-32-1 (tanh; ~1.5k parameters) or, as the honest baseline, a linear model on the same features.
+g is an MLP 13-32-32-1 (tanh; ~1.5k parameters) or, as the honest baseline, a linear model on the same features.
 Training (tools/atc/train_bid.py): first imitation of O_ORACLE (DAgger): at every auction round each robot's
 candidate seed items are labelled with the item the oracle (the full-information pooled marketplace on the same
 state) gives that robot. That reproduces the hand-built bids by construction (O_ORACLE is the same bid rule with full
@@ -98,7 +98,7 @@ class Policy:
         self.layers = [(np.array(L["w"], float), np.array(L["b"], float), L["act"]) for L in doc["layers"]]
 
     def __call__(self, x: np.ndarray) -> np.ndarray:
-        """g(features) for one row (12,) or many (n, 12)."""
+        """g(features) for one row (13,) or many (n, 13) (len(FEATURES) == 13)."""
         h = (np.atleast_2d(np.asarray(x, float)) - self.offset) / self.scale
         for w, b, act in self.layers:
             h = h @ w.T + b

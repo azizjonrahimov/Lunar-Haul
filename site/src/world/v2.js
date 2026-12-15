@@ -124,6 +124,7 @@ async function start(gate) {
   sc = await mod.createWorldScene({ canvas: $('w2-canvas'), labelsHost: $('w2-labels'), tier: Math.max(1, tierInfo.tier), fetchFn: fetchFn('catalogue'),
     onStatus: s => status(s === 'lost' ? 'The graphics context was lost; it will come back by itself.' : '') });
   if (import.meta.env.DEV) window.__w2 = { sc, ui, time, get pkg() { return pkg; } };
+  $('w2-canvas').tabIndex = 0;   // Phase 8 (F5): the label promises arrow keys; a keyboard user must be able to reach the canvas
   sc.stage.director.bindKeys($('w2-canvas')); { const pad = viewPad(sc.stage.director); pad.classList.add('top'); $('w2-view').append(pad); }   // F-40: orbit and zoom without a drag
   { let down = null; const cv = $('w2-canvas');   // F-51: a click (not a drag) on a rover or lander opens Look inside
     cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -188,7 +189,7 @@ function controls(plan = false) {
   host.append(...Object.values(chips).map(c => c.el));
   // F-52: what the rings round the rovers mean (the 3D view and the plan use the same colours)
   $('w2-controls').append(h('ul', { class: 'w2-legend', 'aria-label': 'Ring colour under each rover' },
-    Object.values(STATE_STYLE).map(([col, words]) => h('li', {}, h('span', { class: 'w2-swatch', style: `background:${col}`, 'aria-hidden': 'true' }), words))));
+    Object.values(STATE_STYLE).map(([col, words, shape]) => h('li', {}, h('span', { class: 'w2-swatch', 'data-shape': shape, style: `--c:${col}`, 'aria-hidden': 'true' }), words))));
 }
 // F-50: overview 1 h/s, close shots and Follow 5 min/s, unless the visitor (or ?speed=) chose a speed
 function shotSpeed() { if (ts && !ts.touched) ts.set(ui.follow !== 'none' ? CLOSE : SHOT_SPEED[ui.shot] ?? CLOSE); }

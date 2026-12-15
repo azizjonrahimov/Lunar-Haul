@@ -213,10 +213,12 @@ def sphere_range(v: float, theta_deg: float) -> float:
     """Ground distance at which the conic returns to its launch radius R: s = 2 R atan(u / (vc^2 (1 + u^2) / v^2
     - 1)), vc^2 = g R. To first order this is flat_range x (1 + v^2 cos^2(theta) / (g R)): the curvature correction."""
     u = math.tan(math.radians(theta_deg))
-    den = V_CIRCULAR ** 2 * (1.0 + u * u) / (v * v) - 1.0
-    if den <= 0:
+    if v * v >= 2.0 * V_CIRCULAR ** 2:      # at or above escape speed: the path never comes back
         return math.inf
-    return 2.0 * R_MOON * math.atan(u / den)
+    den = V_CIRCULAR ** 2 * (1.0 + u * u) / (v * v) - 1.0
+    # Phase 8 (U6): below escape speed the path is a bound ellipse. For den <= 0 (faster than a shallow circular
+    # path) it lands beyond a quarter of the way round; atan2 keeps the half-angle in (0, pi) instead of returning inf
+    return 2.0 * R_MOON * math.atan2(u, den)
 
 
 def wall_shadow_length(H: float, d: float, theta_deg: float) -> float:

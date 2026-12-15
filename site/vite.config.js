@@ -8,6 +8,8 @@ import { tex } from './lib/tex.mjs';
 import { paperField, paperValue } from './lib/papers.mjs';
 import { P as PROTOCOL } from './src/protocol/params.js';
 import { nw } from './lib/network.mjs';
+import { hn } from './lib/intelligence.mjs';
+import { fix } from './lib/correction.mjs';
 import { atcResults, e44fresh, e45up, p1learned } from './lib/results-atc.mjs';
 import { ringSentence } from './lib/ring.mjs';
 import { b104, e50b, e50ov, e51, e52, e53, e53v1, e53air, e53d, e54, e55, lrip, lrip2 } from './lib/protocol-data.mjs';
@@ -64,6 +66,8 @@ function lunarsimPages() {
           .replace(/<!--@r:(\w+)-->/g, (_, k) => resultText(k))
           .replace(/<!--@p1l:(\w+)-->/g, (_, k) => p1learned(k))   // F-74: P1's learned-bid rerun and guard runs (results/ATC_learned_eval_rerun.json), /paper/
           .replace(/<!--@nw:(\w+)-->/g, (_, k) => nw(k))   // F-61: /network/ numbers (lib/network.mjs)
+          .replace(/<!--@fix:([\w-]+)-->/g, (_, k) => fix(k, base))   // Phase 8: the correction of 13 December 2026 (lib/correction.mjs)
+          .replace(/<!--@hn:(\w+)-->/g, (_, k) => hn(k))   // Phase 8: /intelligence/ numbers, charts and tables (lib/intelligence.mjs)
           .replace(/<!--@e50b:(\w+)-->/g, (_, k) => e50b(k))   // F-70: the terrain-fix stop cost in /protocol/ problem 1
           .replace(/<!--@e51:(\w+)-->/g, (_, k) => e51(k))   // F-70: the clock-guard observation in /protocol/ problem 3
           .replace(/<!--@lrip:(\w+)-->/g, (_, k) => lrip(k))   // F-70: LRIP sizes in /protocol/ problem 5

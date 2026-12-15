@@ -136,6 +136,28 @@ class DrivingModel:
         best = min(self.rtts, key=lambda r: (abs(r - rtt_s), r))
         return f"{best:g}"
 
+    def entry_interp(self, a: str, b: str, pads, autonomy: str, rtt_s: float, light: str) -> Optional[Dict[str, Any]]:
+        """entry() at a round trip between two table columns, by linear interpolation of the lognormal parameters
+        and the intervention rate (Phase 8, p8 teleop_rtt_bin). rtt_bin() sends a tie to the lower, faster column:
+        the default 5 s round trip used the 4 s table. Outside the table's range the nearest column is used."""
+        rs = self.rtts
+        if rtt_s <= rs[0] or rtt_s >= rs[-1] or any(abs(r - rtt_s) < 1e-9 for r in rs):
+            return self.entry(a, b, pads, autonomy, self.rtt_bin(rtt_s), light)
+        key = (a, b, autonomy, ("interp", round(rtt_s, 6)), light)
+        if key in self._cache:
+            return self._cache[key]
+        hi = next(i for i, r in enumerate(rs) if r > rtt_s)
+        lo_e = self.entry(a, b, pads, autonomy, f"{rs[hi - 1]:g}", light)
+        hi_e = self.entry(a, b, pads, autonomy, f"{rs[hi]:g}", light)
+        out = None
+        if lo_e is not None and hi_e is not None:
+            w = (rtt_s - rs[hi - 1]) / (rs[hi] - rs[hi - 1])
+            out = {k: (1.0 - w) * lo_e[k] + w * hi_e[k] for k in ("mu_t", "s_t", "mu_e", "s_e", "lam", "km")}
+            out["mean_h"] = math.exp(out["mu_t"] + 0.5 * out["s_t"] ** 2)
+            out["mean_kwh"] = math.exp(out["mu_e"] + 0.5 * out["s_e"] ** 2)
+        self._cache[key] = out
+        return out
+
     @staticmethod
     def light_bin(t_h: float, night: bool) -> str:
         if night:

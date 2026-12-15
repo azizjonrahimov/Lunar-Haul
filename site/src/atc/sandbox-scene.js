@@ -28,6 +28,7 @@ const flatRing = (r0, r1, mat, seg = 64) => { const m = new THREE.Mesh(new THREE
 export async function createSandboxScene({ canvas, labelsHost }) {
   const { tier } = await detectTier();
   const stage = await createStage({ canvas, labelsHost, preset: 'exhibit', tier });
+  canvas.tabIndex = 0;   // Phase 8 (F5)
   stage.director.bindKeys(canvas);
   stage.director.limits({ maxPolar: 84, minDistance: 8, maxDistance: 2500 });
   if (new URLSearchParams(location.search).has('bench')) window.__stage = stage;

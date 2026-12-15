@@ -29,7 +29,7 @@ export async function createRoverScene({ canvas, labelsHost, tier, fetchFn = fet
   ]);
   const terrain = await createLunarTerrain({ base: BASE + 'terrain/hero/', renderer: stage.renderer, site: 'BASE', tier, farStride: [4, 4, 2, 1][tier] ?? 2 });
   await stage.setPreset('onsite', { sun: { az: 90, el: 1.5 }, ground: false });
-  stage.setToneMapping('neutral', 2);
+  stage.setLens('onsite');
   const scene = stage.scene, lighting = stage.lighting, camera = stage.camera, mats = createMaterials(catalog.doc.materials);
   scene.add(terrain.group); terrain.setCraterVariety?.(1);
   const shade = root => root.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial) terrain.shadeWithHorizon(o.material); });

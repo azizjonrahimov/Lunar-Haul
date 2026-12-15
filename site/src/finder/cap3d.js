@@ -94,14 +94,25 @@ export function createCap({ canvas, grid, height, colour, grey, intro = true, on
     else if (k === '+' || k === '=') view.dist *= 0.8; else if (k === '-' || k === '_') view.dist /= 0.8; else return;
     e.preventDefault(); anim = null; change();
   });
-  new ResizeObserver(change).observe(canvas);
+  const ro = new ResizeObserver(change); ro.observe(canvas);
+
+  // Phase 8 (F7): give the GPU context back (see globe.js)
+  let gone = false;
+  function dispose() {
+    if (gone) return; gone = true;
+    if (raf) cancelAnimationFrame(raf); raf = -1; ro.disconnect();
+    scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    maps.colour.dispose(); maps.grey.dispose();
+    renderer.dispose(); renderer.forceContextLoss();
+  }
+  addEventListener('pagehide', e => { if (!e.persisted) dispose(); }, { once: true });
 
   const v = new THREE.Vector3(), n = new THREE.Vector3();
   place();
   if (intro) glide({ az: rad(-25), tilt: rad(40), dist: HOME }, 2600); else change();
 
   return {
-    view, stats,
+    view, stats, dispose,
     refresh() { maps.colour.needsUpdate = true; change(); },
     zoom(f) { glide({ ...view, dist: Math.min(FAR, Math.max(NEAR, view.dist * f)) }, 300); },
     // a point of the map (metres, height in m) on the canvas, in CSS px; show: on the near side and inside the picture

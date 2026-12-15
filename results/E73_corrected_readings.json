@@ -1,0 +1,1723 @@
+{
+ "experiment": "E73",
+ "title": "E63 and E70 again on the corrected engine (a correction run, no hypotheses)",
+ "written": "2026-12-14",
+ "seeds": [
+  1,
+  30
+ ],
+ "runs": 1980,
+ "engines": {
+  "rev7": "as published (Scenario.p8 unset)",
+  "rev8": "every correction of lunarsim/p8.py on"
+ },
+ "statistics": "run_e63.paired and run_e63.boot_mean (percentile bootstrap, 20,000 resamples), run_e70.mark; paired by seed",
+ "packs": {
+  "MB-1": {
+   "rev7": {
+    "cells": {
+     "inhouse": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 21.14619464994944,
+       "lo": 17.38153271191597,
+       "hi": 25.292502471455148
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 21.14619464994944,
+       "lo": 17.38153271191597,
+       "hi": 25.292502471455148
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.004713688250471351,
+       "lo": 0.004076955472171859,
+       "hi": 0.005498626130359992
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.16666666666666666
+      }
+     },
+     "random": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.420376224147834,
+       "lo": 11.0795256283938,
+       "hi": 18.195430028937018
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.420376224147834,
+       "lo": 11.0795256283938,
+       "hi": 18.195430028937018
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0048764098985116374,
+       "lo": 0.004183159853129509,
+       "hi": 0.00568900808721248
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.16666666666666666
+      }
+     },
+     "pooled_greedy": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 15.371876252078726,
+       "lo": 12.008172801322845,
+       "hi": 19.060850430190975
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 15.371876252078726,
+       "lo": 12.008172801322845,
+       "hi": 19.060850430190975
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.005109450950848054,
+       "lo": 0.004288464466391919,
+       "hi": 0.006194899475114395
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.1,
+       "lo": 0.0,
+       "hi": 0.26666666666666666
+      }
+     },
+     "batched": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 15.371716915612163,
+       "lo": 11.94492739734567,
+       "hi": 19.0971814583881
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 15.371716915612163,
+       "lo": 11.94492739734567,
+       "hi": 19.0971814583881
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0051092083522899295,
+       "lo": 0.0042917477969322175,
+       "hi": 0.006173950604619264
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.1,
+       "lo": 0.0,
+       "hi": 0.26666666666666666
+      }
+     },
+     "marketplace": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 16.33622792630931,
+       "lo": 12.664814778703182,
+       "hi": 20.347330266400164
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 16.33622792630931,
+       "lo": 12.664814778703182,
+       "hi": 20.347330266400164
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.004605340263217353,
+       "lo": 0.004152599678218864,
+       "hi": 0.005167723968355131
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     }
+    },
+    "pairs": {
+     "marketplace_minus_inhouse": {
+      "diff": -4.809966723640124,
+      "lo": -7.074698799770473,
+      "hi": -2.304625546774401,
+      "n": 30,
+      "reading": "marketplace faster"
+     },
+     "marketplace_minus_random": {
+      "diff": 1.915851702161476,
+      "lo": 0.36011865314177977,
+      "hi": 3.8476646293405197,
+      "n": 30,
+      "reading": "random faster"
+     },
+     "marketplace_minus_pooled_greedy": {
+      "diff": 0.964351674230582,
+      "lo": 0.2342590801070194,
+      "hi": 1.8072771986409557,
+      "n": 30,
+      "reading": "pooled_greedy faster"
+     },
+     "marketplace_minus_batched": {
+      "diff": 0.964511010697143,
+      "lo": 0.23428246787178134,
+      "hi": 1.8074971060439853,
+      "n": 30,
+      "reading": "batched faster"
+     }
+    }
+   },
+   "rev8": {
+    "cells": {
+     "inhouse": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 21.539904319456713,
+       "lo": 17.730615643339434,
+       "hi": 25.720167694831424
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 21.539904319456713,
+       "lo": 17.730615643339434,
+       "hi": 25.720167694831424
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.005336504685345613,
+       "lo": 0.004638740467543124,
+       "hi": 0.00615762047631203
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.1,
+       "lo": 0.0,
+       "hi": 0.23333333333333334
+      }
+     },
+     "random": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.995276560583358,
+       "lo": 11.656452294697756,
+       "hi": 18.70348415523883
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.995276560583358,
+       "lo": 11.656452294697756,
+       "hi": 18.70348415523883
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.005449431640331673,
+       "lo": 0.004744540781996119,
+       "hi": 0.006284287476120309
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.1,
+       "lo": 0.0,
+       "hi": 0.23333333333333334
+      }
+     },
+     "pooled_greedy": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 15.529783187829223,
+       "lo": 12.122707380496315,
+       "hi": 19.28443346174975
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 15.529783187829223,
+       "lo": 12.122707380496315,
+       "hi": 19.28443346174975
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.005449539127711859,
+       "lo": 0.004541177445185156,
+       "hi": 0.00661628421977088
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.3
+      }
+     },
+     "batched": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 15.528807008826131,
+       "lo": 12.161331424879087,
+       "hi": 19.27527953469219
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 15.528807008826131,
+       "lo": 12.161331424879087,
+       "hi": 19.27527953469219
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.005449353982707949,
+       "lo": 0.004533419463121227,
+       "hi": 0.006633736827735666
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.3
+      }
+     },
+     "marketplace": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 16.140053260421986,
+       "lo": 12.456422516328018,
+       "hi": 20.13963134841795
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 16.140053260421986,
+       "lo": 12.456422516328018,
+       "hi": 20.13963134841795
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0046281066149322266,
+       "lo": 0.0041342298293559334,
+       "hi": 0.0052616428470544305
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     }
+    },
+    "pairs": {
+     "marketplace_minus_inhouse": {
+      "diff": -5.399851059034729,
+      "lo": -7.224689767841681,
+      "hi": -3.5948510376743146,
+      "n": 30,
+      "reading": "marketplace faster"
+     },
+     "marketplace_minus_random": {
+      "diff": 1.1447766998386257,
+      "lo": 0.31525635581866723,
+      "hi": 2.1517890163397326,
+      "n": 30,
+      "reading": "random faster"
+     },
+     "marketplace_minus_pooled_greedy": {
+      "diff": 0.6102700725927552,
+      "lo": 0.13934242652850912,
+      "hi": 1.1717549472285163,
+      "n": 30,
+      "reading": "pooled_greedy faster"
+     },
+     "marketplace_minus_batched": {
+      "diff": 0.6112462515958451,
+      "lo": 0.13909338152037967,
+      "hi": 1.1749291707011227,
+      "n": 30,
+      "reading": "batched faster"
+     }
+    }
+   },
+   "reading_changed": {
+    "marketplace_minus_inhouse": false,
+    "marketplace_minus_random": false,
+    "marketplace_minus_pooled_greedy": false,
+    "marketplace_minus_batched": false
+   }
+  },
+  "MB-2": {
+   "rev7": {
+    "cells": {
+     "inhouse": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 18.801983033937855,
+       "lo": 13.811923637130256,
+       "hi": 24.308896467633925
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 18.801983033937855,
+       "lo": 13.811923637130256,
+       "hi": 24.308896467633925
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0014340558396886776,
+       "lo": 0.001152619499750161,
+       "hi": 0.0017737879252994
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.03333333333333333,
+       "hi": 0.26666666666666666
+      }
+     },
+     "random": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.216930696477872,
+       "lo": 9.77630847006606,
+       "hi": 19.195798543183425
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.216930696477872,
+       "lo": 9.77630847006606,
+       "hi": 19.195798543183425
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0014792598476649314,
+       "lo": 0.0011511778643324253,
+       "hi": 0.001925065852675287
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.3
+      }
+     },
+     "pooled_greedy": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 13.697862560332293,
+       "lo": 9.153267417995641,
+       "hi": 18.977350224205477
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 13.697862560332293,
+       "lo": 9.153267417995641,
+       "hi": 18.977350224205477
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0010885408779913617,
+       "lo": 0.0009111055335325606,
+       "hi": 0.0013553364153597917
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     },
+     "batched": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 13.944638676620501,
+       "lo": 9.436857719306193,
+       "hi": 19.12662035011849
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 13.944638676620501,
+       "lo": 9.436857719306193,
+       "hi": 19.12662035011849
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0010786560039721285,
+       "lo": 0.0009033983737881848,
+       "hi": 0.0013381381607580887
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     },
+     "marketplace": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 13.838809106624963,
+       "lo": 9.282497679434579,
+       "hi": 18.986117392698635
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 13.838809106624963,
+       "lo": 9.282497679434579,
+       "hi": 18.986117392698635
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0011184539563685613,
+       "lo": 0.0009476924758538688,
+       "hi": 0.001355654738209337
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     }
+    },
+    "pairs": {
+     "marketplace_minus_inhouse": {
+      "diff": -4.963173927312888,
+      "lo": -6.891999234229101,
+      "hi": -3.289443502504299,
+      "n": 30,
+      "reading": "marketplace faster"
+     },
+     "marketplace_minus_random": {
+      "diff": -0.3781215898529048,
+      "lo": -1.7694764716912674,
+      "hi": 1.1737427652533823,
+      "n": 30,
+      "reading": "no difference shown"
+     },
+     "marketplace_minus_pooled_greedy": {
+      "diff": 0.14094654629267095,
+      "lo": -1.644276858401494,
+      "hi": 2.1721703680888296,
+      "n": 30,
+      "reading": "no difference shown"
+     },
+     "marketplace_minus_batched": {
+      "diff": -0.10582956999553457,
+      "lo": -1.7386263375209545,
+      "hi": 1.7950912197564906,
+      "n": 30,
+      "reading": "no difference shown"
+     }
+    }
+   },
+   "rev8": {
+    "cells": {
+     "inhouse": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 19.067384078556113,
+       "lo": 14.006204084824272,
+       "hi": 24.65084970956666
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 19.067384078556113,
+       "lo": 14.006204084824272,
+       "hi": 24.65084970956666
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0014309941950327871,
+       "lo": 0.0011474459827252028,
+       "hi": 0.0017658183185101707
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.03333333333333333,
+       "hi": 0.26666666666666666
+      }
+     },
+     "random": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.717630483233348,
+       "lo": 10.469102607941643,
+       "hi": 19.559816645100444
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.717630483233348,
+       "lo": 10.469102607941643,
+       "hi": 19.559816645100444
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.001496776788786166,
+       "lo": 0.001168740746027392,
+       "hi": 0.0019428328199745145
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.3
+      }
+     },
+     "pooled_greedy": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.35359295852094,
+       "lo": 10.047656208585057,
+       "hi": 19.098915251181914
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.35359295852094,
+       "lo": 10.047656208585057,
+       "hi": 19.098915251181914
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0010844107433594767,
+       "lo": 0.0009331290228716718,
+       "hi": 0.0012822791804073246
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     },
+     "batched": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 15.021659764809934,
+       "lo": 10.412857267104412,
+       "hi": 20.25618255149044
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 15.021659764809934,
+       "lo": 10.412857267104412,
+       "hi": 20.25618255149044
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0011030386700129535,
+       "lo": 0.0009255456762720041,
+       "hi": 0.0013656123715565158
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     },
+     "marketplace": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 13.503549419380668,
+       "lo": 8.905500218098991,
+       "hi": 18.727233096498825
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 13.503549419380668,
+       "lo": 8.905500218098991,
+       "hi": 18.727233096498825
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.001014185837407905,
+       "lo": 0.0009082174433999152,
+       "hi": 0.0011260287219504214
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     }
+    },
+    "pairs": {
+     "marketplace_minus_inhouse": {
+      "diff": -5.563834659175453,
+      "lo": -7.473334015574517,
+      "hi": -3.8294044158565654,
+      "n": 30,
+      "reading": "marketplace faster"
+     },
+     "marketplace_minus_random": {
+      "diff": -1.2140810638526789,
+      "lo": -2.420368912017612,
+      "hi": -0.24342237318692145,
+      "n": 30,
+      "reading": "marketplace faster"
+     },
+     "marketplace_minus_pooled_greedy": {
+      "diff": -0.850043539140272,
+      "lo": -2.3940644570686715,
+      "hi": 0.776573199719108,
+      "n": 30,
+      "reading": "no difference shown"
+     },
+     "marketplace_minus_batched": {
+      "diff": -1.5181103454292666,
+      "lo": -2.760142112489172,
+      "hi": -0.48212259993872214,
+      "n": 30,
+      "reading": "marketplace faster"
+     }
+    }
+   },
+   "reading_changed": {
+    "marketplace_minus_inhouse": false,
+    "marketplace_minus_random": true,
+    "marketplace_minus_pooled_greedy": false,
+    "marketplace_minus_batched": true
+   }
+  },
+  "MB-3": {
+   "rev7": {
+    "cells": {
+     "inhouse": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 37.47616728188481,
+       "lo": 18.690554857414817,
+       "hi": 65.20024325725909
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 20.44916632004971,
+       "lo": 16.683186548687814,
+       "hi": 24.49137753894277
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0026557647935719947,
+       "lo": 0.0023104636063215962,
+       "hi": 0.003085649627732867
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 0.8313457256417902,
+       "lo": 0.7960663873528095,
+       "hi": 0.8675268112953082
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.16666666666666666
+      }
+     },
+     "random": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 13.753442205898779,
+       "lo": 9.996385754783141,
+       "hi": 17.719845993365404
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 13.753442205898779,
+       "lo": 9.996385754783141,
+       "hi": 17.719845993365404
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0035300756390956914,
+       "lo": 0.0028946757617574737,
+       "hi": 0.004476600450929607
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.3
+      }
+     },
+     "pooled_greedy": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.847697858379355,
+       "lo": 10.97909961355973,
+       "hi": 18.84967574516075
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.847697858379355,
+       "lo": 10.97909961355973,
+       "hi": 18.84967574516075
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0033079294598814973,
+       "lo": 0.002795706873144817,
+       "hi": 0.003926355451716847
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.03333333333333333,
+       "hi": 0.26666666666666666
+      }
+     },
+     "batched": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.5776229171957,
+       "lo": 10.792527790287794,
+       "hi": 18.476536908646068
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.5776229171957,
+       "lo": 10.792527790287794,
+       "hi": 18.476536908646068
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0034229862782187625,
+       "lo": 0.0029152713630662417,
+       "hi": 0.004038207902499906
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.03333333333333333,
+       "hi": 0.26666666666666666
+      }
+     },
+     "marketplace": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 15.287070346471433,
+       "lo": 11.467704456463334,
+       "hi": 19.354153197040844
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 15.287070346471433,
+       "lo": 11.467704456463334,
+       "hi": 19.354153197040844
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0029330953013076417,
+       "lo": 0.0026563987932033168,
+       "hi": 0.003315972551950641
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     }
+    },
+    "pairs": {
+     "marketplace_minus_inhouse": {
+      "diff": -22.189096935413367,
+      "lo": -49.31906781269537,
+      "hi": -3.8843979676699605,
+      "n": 30,
+      "reading": "marketplace faster"
+     },
+     "marketplace_minus_random": {
+      "diff": 1.5336281405726548,
+      "lo": 0.2419395296908383,
+      "hi": 3.655046686894001,
+      "n": 30,
+      "reading": "random faster"
+     },
+     "marketplace_minus_pooled_greedy": {
+      "diff": 0.439372488092078,
+      "lo": -0.11637297745820069,
+      "hi": 0.9960656596709242,
+      "n": 30,
+      "reading": "no difference shown"
+     },
+     "marketplace_minus_batched": {
+      "diff": 0.7094474292757283,
+      "lo": 0.3121949576822391,
+      "hi": 1.1669534451208505,
+      "n": 30,
+      "reading": "batched faster"
+     }
+    }
+   },
+   "rev8": {
+    "cells": {
+     "inhouse": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 39.84022313422781,
+       "lo": 18.478423607101917,
+       "hi": 72.45262494832423
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 19.297859936041643,
+       "lo": 15.570760185968803,
+       "hi": 23.391798606313937
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.002648249599504431,
+       "lo": 0.0023010152674899868,
+       "hi": 0.0030762367458608913
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 0.8316274011691939,
+       "lo": 0.7968376002476759,
+       "hi": 0.8678732386173078
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.16666666666666666
+      }
+     },
+     "random": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.06006363410955,
+       "lo": 10.249903564769108,
+       "hi": 18.197144919724604
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.06006363410955,
+       "lo": 10.249903564769108,
+       "hi": 18.197144919724604
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.003630146566901814,
+       "lo": 0.0030190273559751006,
+       "hi": 0.004569095513037274
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.3
+      }
+     },
+     "pooled_greedy": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 13.656702863540854,
+       "lo": 9.971714039798657,
+       "hi": 17.55213219221318
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 13.656702863540854,
+       "lo": 9.971714039798657,
+       "hi": 17.55213219221318
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0033569052917835265,
+       "lo": 0.002856993715770163,
+       "hi": 0.003965463913413944
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.13333333333333333,
+       "lo": 0.03333333333333333,
+       "hi": 0.26666666666666666
+      }
+     },
+     "batched": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 12.878879540163066,
+       "lo": 9.272615985997334,
+       "hi": 16.727446386518636
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 12.878879540163066,
+       "lo": 9.272615985997334,
+       "hi": 16.727446386518636
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.0034375023446996922,
+       "lo": 0.0028369633336748014,
+       "hi": 0.004229546591271915
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.16666666666666666,
+       "lo": 0.03333333333333333,
+       "hi": 0.3333333333333333
+      }
+     },
+     "marketplace": {
+      "urgent_delay_cens_h": {
+       "n": 30,
+       "mean": 14.18093523140633,
+       "lo": 10.448764749899167,
+       "hi": 18.009400247518712
+      },
+      "urgent_delay_h": {
+       "n": 30,
+       "mean": 14.18093523140633,
+       "lo": 10.448764749899167,
+       "hi": 18.009400247518712
+      },
+      "utilisation": {
+       "n": 30,
+       "mean": 0.002885394875160924,
+       "lo": 0.0026385169907026163,
+       "hi": 0.0032083314872964563
+      },
+      "delivered_share": {
+       "n": 30,
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "night_strandings": {
+       "n": 30,
+       "mean": 0.03333333333333333,
+       "lo": 0.0,
+       "hi": 0.1
+      }
+     }
+    },
+    "pairs": {
+     "marketplace_minus_inhouse": {
+      "diff": -25.659287902821482,
+      "lo": -57.99707194635951,
+      "hi": -4.6460683449109075,
+      "n": 30,
+      "reading": "marketplace faster"
+     },
+     "marketplace_minus_random": {
+      "diff": 0.12087159729678111,
+      "lo": -2.4109860343615517,
+      "hi": 2.3157388925271305,
+      "n": 30,
+      "reading": "no difference shown"
+     },
+     "marketplace_minus_pooled_greedy": {
+      "diff": 0.5242323678654774,
+      "lo": -0.13720350602623205,
+      "hi": 1.1964696473900214,
+      "n": 30,
+      "reading": "no difference shown"
+     },
+     "marketplace_minus_batched": {
+      "diff": 1.3020556912432668,
+      "lo": 0.10052680368296107,
+      "hi": 3.1018452109127335,
+      "n": 30,
+      "reading": "batched faster"
+     }
+    }
+   },
+   "reading_changed": {
+    "marketplace_minus_inhouse": false,
+    "marketplace_minus_random": true,
+    "marketplace_minus_pooled_greedy": false,
+    "marketplace_minus_batched": false
+   }
+  }
+ },
+ "ladder": {
+  "rev7": {
+   "rows": {
+    "1": {
+     "marketplace_minus_random_h": {
+      "diff": 1.533628140572655,
+      "lo": 0.24310893131966546,
+      "hi": 3.64957903114216,
+      "n": 30
+     },
+     "read": true,
+     "reading": "random faster",
+     "busy_pct": {
+      "marketplace": 0.29330953013076416,
+      "random": 0.35300756390956917
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 15.287070346471433,
+      "random": 13.753442205898779
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "2": {
+     "marketplace_minus_random_h": {
+      "diff": -0.08197023050605085,
+      "lo": -1.1635402713863787,
+      "hi": 0.9326229667971891,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 0.5799644670902349,
+      "random": 0.6703834709044345
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 10.539521872557621,
+      "random": 10.621492103063671
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "4": {
+     "marketplace_minus_random_h": {
+      "diff": -0.1744253127717671,
+      "lo": -0.836738544977065,
+      "hi": 0.31855415370264845,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 1.201294884545959,
+      "random": 1.4535398587934827
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 11.144677417505706,
+      "random": 11.319102730277473
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "8": {
+     "marketplace_minus_random_h": {
+      "diff": -0.11065595321531016,
+      "lo": -0.6642164887524791,
+      "hi": 0.36254306209064974,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 2.3882020832219593,
+      "random": 2.8316105322600524
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 11.81001867569844,
+      "random": 11.920674628913751
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "16": {
+     "marketplace_minus_random_h": {
+      "diff": 0.14734919104121055,
+      "lo": -0.1331696738205524,
+      "hi": 0.4240724692392455,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 4.623860370485855,
+      "random": 5.6954846444295955
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 12.257522075579336,
+      "random": 12.110172884538125
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "32": {
+     "marketplace_minus_random_h": {
+      "diff": -0.011091326032831835,
+      "lo": -0.3121627566166761,
+      "hi": 0.31002856699322445,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 9.199531950837072,
+      "random": 10.879650612372735
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 12.92986562805974,
+      "random": 12.940956954092568
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "64": {
+     "marketplace_minus_random_h": {
+      "diff": -0.265860092757948,
+      "lo": -0.7382479762600926,
+      "hi": 0.1899358941132602,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 18.271119259579613,
+      "random": 21.684796504798314
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 15.254270016216308,
+      "random": 15.520130108974259
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "128": {
+     "marketplace_minus_random_h": {
+      "diff": -1.6815482684418277,
+      "lo": -2.3418526458873075,
+      "hi": -0.9990735452800221,
+      "n": 30
+     },
+     "read": true,
+     "reading": "marketplace faster",
+     "busy_pct": {
+      "marketplace": 35.29900814073535,
+      "random": 42.48186766405714
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 21.85055699727803,
+      "random": 23.532105265719863
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "256": {
+     "marketplace_minus_random_h": {
+      "diff": -100.66351751761914,
+      "lo": -111.452953798481,
+      "hi": -90.79815638118558,
+      "n": 30
+     },
+     "read": false,
+     "reading": "not read: a rule cannot keep up",
+     "busy_pct": {
+      "marketplace": 59.19070593528865,
+      "random": 66.16212183450276
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 43.54656452856347,
+      "random": 144.21008204618266
+     },
+     "cannot_keep_up": {
+      "marketplace": true,
+      "random": true
+     }
+    }
+   },
+   "rungs_read": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+   ],
+   "rungs_not_read": [
+    256
+   ],
+   "marketplace_ahead_at": [
+    128
+   ],
+   "random_ahead_at": [
+    1
+   ],
+   "no_difference_at": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+   ],
+   "crossover_m": 128,
+   "busy_pct_at_crossover": 35.29900814073535,
+   "hours_saved_at_crossover": 1.6815482684418277,
+   "first_rung_that_cannot_keep_up": 256
+  },
+  "rev8": {
+   "rows": {
+    "1": {
+     "marketplace_minus_random_h": {
+      "diff": 0.12087159729678111,
+      "lo": -2.4226533257465777,
+      "hi": 2.3183280544606357,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 0.28853948751609243,
+      "random": 0.3630146566901814
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 14.18093523140633,
+      "random": 14.06006363410955
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "2": {
+     "marketplace_minus_random_h": {
+      "diff": -0.27039781158474024,
+      "lo": -1.1647782368983126,
+      "hi": 0.36611362922294266,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 0.5833560494875848,
+      "random": 0.6843483694514612
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 10.512198335632121,
+      "random": 10.782596147216859
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "4": {
+     "marketplace_minus_random_h": {
+      "diff": 0.4366664067972005,
+      "lo": 0.06774825689162978,
+      "hi": 0.8239403113124267,
+      "n": 30
+     },
+     "read": true,
+     "reading": "random faster",
+     "busy_pct": {
+      "marketplace": 1.2511763140921106,
+      "random": 1.396235952986192
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 11.75470740127121,
+      "random": 11.31804099447401
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "8": {
+     "marketplace_minus_random_h": {
+      "diff": -0.11426122558546327,
+      "lo": -0.5053110895725489,
+      "hi": 0.2660842783903034,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 2.3763932285851084,
+      "random": 2.899905393018472
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 11.911900289655057,
+      "random": 12.026161515240519
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "16": {
+     "marketplace_minus_random_h": {
+      "diff": 0.4343931727538904,
+      "lo": 0.13040825275674242,
+      "hi": 0.7508467730398732,
+      "n": 30
+     },
+     "read": true,
+     "reading": "random faster",
+     "busy_pct": {
+      "marketplace": 4.716812010874137,
+      "random": 5.6244050063006386
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 12.373195827677668,
+      "random": 11.93880265492378
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "32": {
+     "marketplace_minus_random_h": {
+      "diff": 0.5903901946737986,
+      "lo": 0.2815443825866963,
+      "hi": 0.9071593261013724,
+      "n": 30
+     },
+     "read": true,
+     "reading": "random faster",
+     "busy_pct": {
+      "marketplace": 9.268468947760583,
+      "random": 10.874118477639648
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 13.210898624842816,
+      "random": 12.620508430169016
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "64": {
+     "marketplace_minus_random_h": {
+      "diff": 0.06006521998573812,
+      "lo": -0.36910481496227987,
+      "hi": 0.4649461288994763,
+      "n": 30
+     },
+     "read": true,
+     "reading": "no difference shown",
+     "busy_pct": {
+      "marketplace": 18.46394629351269,
+      "random": 21.56902761587878
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 15.493282834062947,
+      "random": 15.433217614077206
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "128": {
+     "marketplace_minus_random_h": {
+      "diff": -1.9429260189689372,
+      "lo": -2.7351444782981007,
+      "hi": -1.2098990185979683,
+      "n": 30
+     },
+     "read": true,
+     "reading": "marketplace faster",
+     "busy_pct": {
+      "marketplace": 35.29573575975586,
+      "random": 42.55234826838337
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 21.849630866349198,
+      "random": 23.792556885318138
+     },
+     "cannot_keep_up": {
+      "marketplace": false,
+      "random": false
+     }
+    },
+    "256": {
+     "marketplace_minus_random_h": {
+      "diff": -144.4550010239316,
+      "lo": -160.46686583963086,
+      "hi": -128.96046500178858,
+      "n": 30
+     },
+     "read": false,
+     "reading": "not read: a rule cannot keep up",
+     "busy_pct": {
+      "marketplace": 59.740528128572656,
+      "random": 66.35399292116247
+     },
+     "urgent_delay_cens_h": {
+      "marketplace": 42.48442258303705,
+      "random": 186.9394236069687
+     },
+     "cannot_keep_up": {
+      "marketplace": true,
+      "random": true
+     }
+    }
+   },
+   "rungs_read": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+   ],
+   "rungs_not_read": [
+    256
+   ],
+   "marketplace_ahead_at": [
+    128
+   ],
+   "random_ahead_at": [
+    4,
+    16,
+    32
+   ],
+   "no_difference_at": [
+    1,
+    2,
+    8,
+    64
+   ],
+   "crossover_m": 128,
+   "busy_pct_at_crossover": 35.29573575975586,
+   "hours_saved_at_crossover": 1.9429260189689372,
+   "first_rung_that_cannot_keep_up": 256
+  }
+ },
+ "checks": {
+  "rev7_against_stored_E70_max_abs_h": 6.661338147750939e-16,
+  "rev7_crossover_equals_stored": true,
+  "rev7_rungs_read_equal_stored": true,
+  "rev7_against_site_file_E63_max_abs_h": 0.047697858379354585,
+  "rev7_against_site_file_E63_within_rounding": true
+ },
+ "summary": {
+  "ladder_readings_that_change": [
+   1,
+   4,
+   16,
+   32
+  ],
+  "crossover_m": {
+   "rev7": 128,
+   "rev8": 128
+  },
+  "pack_readings_marketplace_minus_random": {
+   "MB-1": {
+    "rev7": "random faster",
+    "rev8": "random faster"
+   },
+   "MB-2": {
+    "rev7": "no difference shown",
+    "rev8": "marketplace faster"
+   },
+   "MB-3": {
+    "rev7": "random faster",
+    "rev8": "no difference shown"
+   }
+  },
+  "pack_readings_marketplace_minus_inhouse": {
+   "MB-1": {
+    "rev7": "marketplace faster",
+    "rev8": "marketplace faster"
+   },
+   "MB-2": {
+    "rev7": "marketplace faster",
+    "rev8": "marketplace faster"
+   },
+   "MB-3": {
+    "rev7": "marketplace faster",
+    "rev8": "marketplace faster"
+   }
+  },
+  "phases_marketplace_faster_than_random_rev8": 1,
+  "phases_random_faster_than_marketplace_rev8": 1,
+  "phases_sharing_faster_than_each_owner_alone_rev8": 3
+ }
+}

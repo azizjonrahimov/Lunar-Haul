@@ -112,7 +112,9 @@ def validate(doc: Dict[str, Any]) -> List[str]:
             errs.append(f"{where}: window code must be an even-length list of non-negative integers")
             return
         w = decode_windows(code)
-        if len(w) and (w[0, 0] < 0 or w[-1, 1] > n or np.any(w[:, 1] <= w[:, 0]) or np.any(w[1:, 0] < w[:-1, 1])):
+        # Phase 8 (U3): `<=` rejects touching windows too (a zero gap is one window written as two), as
+        # illumination.validate already did; no shipped link file has one (checked over 22,652 window codes)
+        if len(w) and (w[0, 0] < 0 or w[-1, 1] > n or np.any(w[:, 1] <= w[:, 0]) or np.any(w[1:, 0] <= w[:-1, 1])):
             errs.append(f"{where}: windows must be sorted, non-empty, non-overlapping and inside [0, {n}]")
             return
         if summ is not None and abs(summarize(w, n, step_h)["fraction"] - summ.get("fraction", -1)) > 1e-5:
@@ -154,7 +156,7 @@ def validate_samples(doc: Dict[str, Any]) -> List[str]:
             errs.append(f"series[{k}]: window code must be an even-length list of non-negative integers")
             continue
         w = decode_windows(code)
-        if len(w) and (w[-1, 1] > n or np.any(w[:, 1] <= w[:, 0]) or np.any(w[1:, 0] < w[:-1, 1])):
+        if len(w) and (w[-1, 1] > n or np.any(w[:, 1] <= w[:, 0]) or np.any(w[1:, 0] <= w[:-1, 1])):   # U3
             errs.append(f"series[{k}]: windows must be sorted, non-empty, non-overlapping and inside [0, {n}]")
     for i, s in enumerate(samples):
         w = s.get("w")
@@ -579,7 +581,9 @@ class _And(_Memo):
             step = max(0.0 if ua else da, 0.0 if ub else db)
             if not math.isfinite(step):
                 return False, math.inf
-            e += step
+            # Phase 8 (U2): never a zero step. At large e a tiny step can be absorbed (e + step == e), and the loop
+            # would spin 100,000 times and report "never linked"; _apply already guards its own steps this way
+            e += max(step, _EPS)
         return False, math.inf
 
 
@@ -766,7 +770,8 @@ class CommsModel:
         self.helper_held_h = 0.0
 
     def _point_wait(self, w: np.ndarray, t: float) -> float:
-        """Hours from engine time t until an hourly window series (2028-2031, repeated) is linked; inf if never."""
+        """Hours from engine time t until an hourly window series (the link file's years, repeated) is linked; inf if
+        never. Serves the v1 (2028-2031) and v3 (2032-2050) files alike."""
         if not len(w):
             return math.inf
         n_s = int(self.el.samples["time"]["n"])
@@ -1157,8 +1162,8 @@ class CommsModel:
                         k = int(self.rng_iv.poisson(self.iv_scale * k))
                 else:                                             # no driving table: draw from the hazard rate
                     km = self._km_of(a, b) if self._km_of else 0.0
-                    k = int(self.rng_iv.poisson(self.iv_scale * HAZARD_SUPERVISED_PER_KM * km if self.iv_scale != 1.0
-                                                else HAZARD_SUPERVISED_PER_KM * km))
+                    # U7: both branches of the old conditional gave the same value (1.0 * x * y == x * y exactly)
+                    k = int(self.rng_iv.poisson(self.iv_scale * HAZARD_SUPERVISED_PER_KM * km))
                 extra = 0.0
                 if a != b and k > 0:
                     for u in np.sort(self.rng_iv.random(k)):

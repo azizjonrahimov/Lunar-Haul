@@ -103,6 +103,14 @@ export async function createCommScene({ canvas, labelsHost, tier, G, ends, cast 
   }
 
   await frame(true);
+  // Rovers that relay stand where the radio needs them, and two of them can be nearer each other than a rover is drawn
+  // long (Phase 9: the hauler stood inside the mid-size rover). Their size on screen is held to half the least gap.
+  {
+    const base = phone() ? 30 : 40, mid = N.slice(1, last), gap = Math.min(...mid.slice(1).map((p, i) => Math.hypot(p[0] - mid[i][0], p[1] - mid[i][1])), Infinity);
+    const perPx = sc.drawnLength(N[1][0], N[1][1]) / base;
+    if (Number.isFinite(gap) && perPx > 0) sc.setIconSizes({ vehicle: Math.max(14, Math.min(base, Math.floor(0.4 * gap / perPx))) });
+    actors.forEach((a, k) => { const i = k + 1, nx = N[Math.min(last, i + 1)], pv = N[i - 1]; a.place(N[i][0], N[i][1], Math.atan2(nx[0] - pv[0], nx[1] - pv[1]) * 180 / Math.PI); });
+  }
   if (!reducedMotion()) sc.stage.director.autoRotate(0.5);
   canvas.tabIndex = 0; sc.stage.director.bindKeys(canvas);
 

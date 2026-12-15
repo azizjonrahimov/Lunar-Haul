@@ -414,6 +414,15 @@
             "sources": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "object", "required": ["doc", "where", "quote"]}}
           }
         },
+        "p8": {
+          "type": ["object", "null"],
+          "description": "Phase 8: engine revision 8, the corrected accounting (lunarsim/p8.py). Absent or null = unchanged results (the published runs).",
+          "additionalProperties": false,
+          "properties": {
+            "fixes": {"oneOf": [{"const": "all"}, {"type": "array", "uniqueItems": true, "items": {"enum": ["battery", "driving_hours", "operator_hours", "reposition_costs", "delivery_times", "multi_night", "load_energy", "night_backhaul", "bundle_shrink", "backhaul_pack", "idle_charge", "teleop_rtt_bin"]}}], "description": "every correction, or the named ones (default: all)"},
+            "note": {"type": "string"}
+          }
+        },
         "p5": {
           "type": ["object", "null"],
           "description": "Phase 5 (B-71): the p5 family (lunarsim/atc/p5.py): real vehicle classes (lunarsim/atc/vehicles-p5.json), items beyond the fleet's largest pair kept on a heavy-lift list, a team-lift share re-drawn from its own stream, hoppers with a km budget and an active window. Absent or null = unchanged results.",

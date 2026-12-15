@@ -25,28 +25,57 @@ void main() { vObj = position; vec4 w = modelMatrix * vec4(position, 1.0); vW = 
 const earthFrag = /* glsl */`
 ${HORIZON_GLSL}
 uniform vec3 uSun; uniform float uSunE; varying vec3 vObj; varying vec3 vW;
-float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+uniform sampler2D uDay; uniform float uUseDay, uSpin;
+float h3(vec3 p) { vec3 p3 = fract(p * 0.1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }   // Phase 8 (F3): sin-free (Hoskins hash13)
 float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
              mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 void main() {
   if (belowHorizon(normalize(vW - cameraPosition)) > 0.5) discard;
   vec3 n = normalize(vObj);
-  float land = smoothstep(0.55, 0.62, n3(n * 2.3) * 0.7 + n3(n * 5.1) * 0.3);
-  float cloud = smoothstep(0.5, 0.75, n3(n * 4.0 + 3.0) * 0.6 + n3(n * 11.0) * 0.4);
-  vec3 alb = mix(mix(vec3(0.04, 0.09, 0.22), vec3(0.20, 0.18, 0.12), land), vec3(0.75), cloud);   // mean ~0.3 (Bond albedo)
-  float mu = max(dot(n, uSun), 0.0);
-  gl_FragColor = vec4(alb * uSunE * mu / 3.14159, 1.0);
+  // Phase 8: the real Earth. The surface is NASA's Blue Marble (a 1024 x 512 day map; the value-noise continents
+  // remain as the fallback while it loads or if it is missing). Seen from the lunar south pole Earth hangs "upside
+  // down": the map's north points to the local down. uSpin turns it once a day. Clouds are still drawn from noise,
+  // drifting with the globe: a real cloud map would be one day's weather shown for ever.
+  float cs = cos(uSpin), sn = sin(uSpin);
+  vec3 e = vec3(cs * n.x + sn * n.z, -n.y, -sn * n.x + cs * n.z);              // Earth-fixed direction, north down
+  float land = smoothstep(0.55, 0.62, n3(e * 2.3) * 0.7 + n3(e * 5.1) * 0.3);
+  vec3 surf = mix(vec3(0.04, 0.09, 0.22), vec3(0.20, 0.18, 0.12), land);
+  float ocean = 1.0 - land;
+  if (uUseDay > 0.5) {
+    // longitude jumps by one whole turn at the date line, which would send the GPU to its smallest mip there (a dark
+    // line). u2 is the same longitude with the jump moved half way round: of the two, the smaller screen derivative
+    // is the true one, and it is handed to the sampler directly.
+    float u1 = atan(e.z, e.x) / 6.2831853 + 0.5, u2 = fract(u1 + 0.5) - 0.5, lat = asin(clamp(e.y, -1.0, 1.0)) / 3.14159265 + 0.5;
+    vec2 gx = vec2(abs(dFdx(u1)) < abs(dFdx(u2)) ? dFdx(u1) : dFdx(u2), dFdx(lat));
+    vec2 gy = vec2(abs(dFdy(u1)) < abs(dFdy(u2)) ? dFdy(u1) : dFdy(u2), dFdy(lat));
+    vec3 day = textureGrad(uDay, vec2(u1, lat), gx, gy).rgb;
+    surf = day * day * 1.15 + vec3(0.012, 0.028, 0.06);                         // about sRGB to linear, plus the air's blue haze over everything
+    ocean = (1.0 - smoothstep(0.02, 0.10, max(day.r, day.g))) * step(day.r, day.b);   // dark and blue: open water
+  }
+  // clouds: five octaves, stretched along the latitude circles (weather bands), in broken fields rather than blobs
+  vec3 cp = vec3(e.x, e.y * 1.9, e.z) * 3.1 + 3.0; float cl = 0.0, amp = 0.5;
+  for (int o = 0; o < 5; o++) { cl += amp * n3(cp); cp = cp * 2.07 + 11.3; amp *= 0.55; }
+  float cloud = smoothstep(0.50, 0.72, cl) * (0.75 + 0.25 * n3(e * 23.0));
+  vec3 alb = mix(surf, vec3(0.70), cloud * 0.8);                                // mean ~0.3 (Bond albedo)
+  float muS = dot(n, uSun), mu = max(muS, 0.0);
+  vec3 v = normalize(cameraPosition - vW);
+  float lit = smoothstep(-0.06, 0.12, muS);                                     // a soft terminator (twilight band)
+  float rim = pow(1.0 - max(dot(n, v), 0.0), 2.5);
+  vec3 air = vec3(0.30, 0.55, 1.0) * rim * 0.55 * smoothstep(-0.25, 0.3, muS);  // the thin blue limb of the atmosphere
+  float glint = pow(max(dot(reflect(-uSun, n), v), 0.0), 260.0) * ocean * (1.0 - cloud) * 0.3;   // a small sun glint on open water
+  vec3 col = alb * mu / 3.14159 * lit + air * (0.25 + 0.75 * mu) + vec3(1.0, 0.96, 0.9) * glint;
+  gl_FragColor = vec4(col * uSunE, 1.0);
 }`;
 
 const starVert = /* glsl */`
 ${HORIZON_GLSL}
-attribute float aMag; attribute vec3 aCol; varying vec3 vC;
+attribute float aMag; attribute vec3 aCol; varying vec3 vC; uniform float uPixelRatio;
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * viewMatrix * w;
   float b = pow(10.0, -0.4 * (aMag - 1.0));
-  gl_PointSize = 1.5 + 2.0 * b;
+  gl_PointSize = (1.5 + 2.0 * b) * uPixelRatio;   // Phase 8 (F4): in CSS pixels; was device pixels (half size on a 2x screen)
   vC = aCol * (0.15 + 2.5 * b);
   if (belowHorizon(normalize(w.xyz - cameraPosition)) > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
@@ -78,14 +107,25 @@ export async function loadEarthTrack(url) {
   };
 }
 
-export function createSky({ stars = 3000, seed = 20281 } = {}) {
+// earthMap: the day map's address (default: the site's Blue Marble copy; null = the noise Earth only). onAssets() is
+// called when the map has arrived, so a render-on-demand stage can draw again.
+export function createSky({ stars = 3000, seed = 20281, earthMap = `${import.meta.env?.BASE_URL ?? '/'}sky/earth_day_1k.jpg`, onAssets = () => {} } = {}) {
   const group = new THREE.Group(); group.name = 'sky'; group.userData.noPick = true;
   const hzData = new Float32Array(360).fill(-90), hzTex = new THREE.DataTexture(hzData, 360, 1, THREE.RedFormat, THREE.FloatType);
   hzTex.wrapS = THREE.RepeatWrapping; hzTex.magFilter = hzTex.minFilter = THREE.LinearFilter; hzTex.needsUpdate = true;
   const shared = { uHz: { value: hzTex }, uUseHz: { value: 0 } };
   const sunDir = new THREE.Vector3(0, 0.03, -1).normalize();
 
-  const earthMat = new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: { ...shared, uSun: { value: sunDir }, uSunE: { value: 10 } } });
+  const earthU = { ...shared, uSun: { value: sunDir }, uSunE: { value: 10 }, uDay: { value: null }, uUseDay: { value: 0 }, uSpin: { value: 0 } };
+  const earthMat = new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: earthU });
+  let dayTex = null, gone = false;
+  if (earthMap && typeof document !== 'undefined') {
+    new THREE.TextureLoader().load(earthMap, t => {
+      if (gone) { t.dispose(); return; }
+      t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;   // read as stored (sRGB); the shader squares it
+      dayTex = t; earthU.uDay.value = t; earthU.uUseDay.value = 1; onAssets('earth');
+    }, undefined, () => {});   // missing map: the noise Earth stays
+  }
   const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), earthMat); earth.name = 'earth'; earth.userData = { noPick: true, noAO: true };
   earth.renderOrder = -2;
   group.add(earth);
@@ -100,7 +140,8 @@ export function createSky({ stars = 3000, seed = 20281 } = {}) {
   }
   const sg = new THREE.BufferGeometry();
   sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('aMag', new THREE.BufferAttribute(mag, 1)); sg.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
-  const starPts = new THREE.Points(sg, new THREE.ShaderMaterial({ vertexShader: starVert, fragmentShader: starFrag, uniforms: shared, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
+  const starU = { ...shared, uPixelRatio: { value: 1 } };
+  const starPts = new THREE.Points(sg, new THREE.ShaderMaterial({ vertexShader: starVert, fragmentShader: starFrag, uniforms: starU, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
   starPts.visible = false; starPts.frustumCulled = false; starPts.userData = { noPick: true, noAO: true }; starPts.renderOrder = -3;
   group.add(starPts);
 
@@ -122,13 +163,17 @@ export function createSky({ stars = 3000, seed = 20281 } = {}) {
       return earthAzEl.el + earthAzEl.radiusDeg > hzData[Math.round(earthAzEl.az) % 360];
     },
     setStars(v) { starPts.visible = v; },
-    update(camera) {
+    // hours on the scene's clock: Earth turns once in 24.84 h as seen from the Moon (the Moon's own motion included)
+    setEarthHours(h) { earthU.uSpin.value = (2 * Math.PI * h / 24.84) % (2 * Math.PI); },
+    get earthMapLoaded() { return earthU.uUseDay.value > 0.5; },
+    update(camera, pixelRatio = 1) {
+      starU.uPixelRatio.value = pixelRatio;
       const R = camera.far * 0.9;
       group.position.copy(camera.position);
       starPts.scale.setScalar(R * 1.02);
       earth.position.copy(dirFromAzEl(earthAzEl.az, earthAzEl.el)).multiplyScalar(R);
       earth.scale.setScalar(R * Math.tan(earthAzEl.radiusDeg * D));
     },
-    dispose() { earth.geometry.dispose(); earthMat.dispose(); sg.dispose(); starPts.material.dispose(); hzTex.dispose(); },
+    dispose() { gone = true; dayTex?.dispose(); earth.geometry.dispose(); earthMat.dispose(); sg.dispose(); starPts.material.dispose(); hzTex.dispose(); },
   };
 }

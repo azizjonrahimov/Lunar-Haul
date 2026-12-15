@@ -54,8 +54,14 @@ TELEOP_V0_KMH, TELEOP_DV_KMH_PER_S = 3.80, (3.80 - 3.55) / 4.0
 TELEOP_T_LOOK_S = 30.0            # Assumed; >95 % of navigation at 6-8 s used the 180 deg camera pan (Litaker)
 
 
+TELEOP_RTT_MEASURED_MAX_S = 8.0    # the largest RTT in Litaker's trials (and in the driving tables, tables.RTTS)
+
+
 def teleop_move_kmh(rtt_s: float) -> float:
-    return TELEOP_V0_KMH - TELEOP_DV_KMH_PER_S * rtt_s
+    """Moving speed between stops. Linear in RTT inside the measured range; beyond 8 s it is held at the 8 s value
+    (Phase 8, U5): the line crossed zero at 60.8 s and went negative. Past 8 s the latency cost is carried by the stop
+    cadence (teleop_stop_s grows by 2 RTT per stop), as in the engine's move-and-wait law."""
+    return TELEOP_V0_KMH - TELEOP_DV_KMH_PER_S * min(max(rtt_s, 0.0), TELEOP_RTT_MEASURED_MAX_S)
 
 
 def teleop_stop_s(rtt_s: float) -> float:

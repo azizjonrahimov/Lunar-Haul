@@ -27,7 +27,12 @@ test('the table of rovers needed is the file\'s, row by row; "never" exactly whe
 
 test('the finding against our own marketplace is said plainly at Simple depth, with the reason and "we do not know why yet"', () => {
   const page = `<main>${mbRuns('moonbase')}</main>`, { shown, all, plain } = simpleText(page);
-  assert.match(shown, /Our bidding rule did not\. A random free rover was as fast or faster, until we made the base far busier\./);   // F-114
+  // Phase 8, the correction of 13 December 2026: on the simulator set right the marketplace is faster than a random free
+  // rover in one phase of three (results/E73_corrected_readings.json; lib/correction.mjs). Before: "Our bidding rule did
+  // not. A random free rover was as fast or faster, until we made the base far busier." (F-114)
+  assert.match(shown, /Our bidding rule mostly did not\. It beat a random free rover in one phase of three, until the base got far busier\./);
+  assert.match(all, /Set right on 13 December 2026/);
+  assert.match(all, /The tables and sentences above this note are from the simulator as it was\./);
   assert.match(all, /sit idle over 99 ?% of the year/);   // F-108: inside Go deeper now, to make room for the night rule
   assert.match(all, /almost never a queue for a clever rule to sort/);
   // the phase tiles, at Simple depth: the fewest rovers of each size that needs that many

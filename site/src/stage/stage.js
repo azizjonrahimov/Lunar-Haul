@@ -17,6 +17,13 @@ import { FrameStats, GpuTimer, ResolutionMonitor, budgetRatio } from './perf.js'
 import { TIERS } from './tier.js';
 
 export const TONE = { neutral: THREE.NeutralToneMapping, aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping };
+// Phase 8 P1-5: one lens per lighting preset, set in this one place (the on-site exposure used to be repeated as
+// 'neutral', 2 in four files). ?tone= and ?ev= override it, e.g. ?tone=agx&ev=2.6.
+// AgX was tried for on-site views (2026-12-15, Cargo Dispatch at EV 2.6). It keeps more highlight detail on the
+// habitats, but the output pass tone-maps the whole frame, so the toneMapped:false status rings, pins and trails were
+// washed out too (blue to pale blue, red to pink). Those colours carry the rover states, so Neutral stays the default
+// until markers are drawn after the output pass.
+export const LENS = { onsite: { tone: 'neutral', ev: 2 }, exhibit: { tone: 'neutral', ev: 1 } };
 
 export async function createStage({ canvas, labelsHost, preset = 'exhibit', tier = 2, ao = 'gtao', sun = { az: 135, el: 1.5 },
   toneMapping = 'neutral', onStatus = () => {}, onPick = () => {}, onHover = () => {} }) {
@@ -41,7 +48,7 @@ export async function createStage({ canvas, labelsHost, preset = 'exhibit', tier
   const invalidate = () => { needs = true; wake(); };
   const wake = () => { if (!raf && !lost && !disposed) raf = requestAnimationFrame(frame); };   // raf is -1 while a frame runs
 
-  const lighting = createLighting(renderer, scene);
+  const lighting = createLighting(renderer, scene, { onAssets: () => invalidate() });   // Phase 8: draw again when the Earth map arrives
   const post = createPost(renderer, scene, camera, { reversed, ao });
   const director = createDirector(camera, canvas, { onWake: wake });
   const cutaway = createCutaway(scene);
@@ -134,10 +141,18 @@ export async function createStage({ canvas, labelsHost, preset = 'exhibit', tier
   function settle() { stats.reset(); monitor.since = performance.now() + 1500; }
   async function setAO(kind) { if (kind === 'n8ao') await preloadN8AO(); post.configure({ ao: kind }); settle(); resize(); }
   function setToneMapping(name, exposure = 1) { renderer.toneMapping = TONE[name] ?? THREE.NeutralToneMapping; renderer.toneMappingExposure = exposure; invalidate(); }
+  function setLens(name) {
+    const L = LENS[name] || LENS.exhibit, q = new URLSearchParams(location.search), ev = parseFloat(q.get('ev'));
+    setToneMapping(TONE[q.get('tone')] ? q.get('tone') : L.tone, ev > 0 ? ev : L.ev);
+  }
   // bloom threshold per preset: the on-site sun is ~4x the studio key, so sunlit white paint reaches ~8 in linear HDR
   const BLOOM = { exhibit: 5, onsite: 12 };   // above sunlit paint and stainless; emissive parts are brighter
   function setPreset(name, opts = {}) { return compiled(() => { lighting.apply(name, opts); post.setBloomThreshold(BLOOM[name]); if (subject) lighting.fit(new THREE.Box3().setFromObject(subject)); }); }
 
+  // Phase 8 P3: the passes are rebuilt when the visitor switches prefers-contrast (post.js drops AO and bloom)
+  const contrastQ = typeof matchMedia === 'function' ? matchMedia('(prefers-contrast: more)') : null;
+  const onContrast = () => { if (!disposed && !lost) { post.configure({}); settle(); resize(); } };
+  contrastQ?.addEventListener?.('change', onContrast);
   lighting.apply(preset, { sun }); post.setBloomThreshold(BLOOM[preset]);
   setToneMapping(toneMapping);
   monitor.ratio = Infinity;
@@ -147,7 +162,7 @@ export async function createStage({ canvas, labelsHost, preset = 'exhibit', tier
     scene, camera, renderer, director, labels, cutaway, lighting, post, stats,
     get tier() { return tier; }, get paused() { return paused; }, get reversedDepth() { return reversed; },
     get gpuTimer() { return gpu.available; }, get pixelRatio() { return renderer.getPixelRatio(); }, get size() { return [w, h]; },
-    setTier, setAO, setToneMapping, setPreset,
+    setTier, setAO, setToneMapping, setLens, setPreset,
     renderOnce: invalidate, invalidate,
     // the hero object: frames the shadow camera, the cut, the pick targets and the 'home' shot
     setSubject(obj, { cutTargets = [] } = {}) {
@@ -219,7 +234,7 @@ export async function createStage({ canvas, labelsHost, preset = 'exhibit', tier
     },
     loseContext() { const ext = gl.getExtension('WEBGL_lose_context'); ext?.loseContext(); return ext; },
     dispose() {
-      disposed = true; cancelAnimationFrame(raf); ro.disconnect();
+      disposed = true; cancelAnimationFrame(raf); ro.disconnect(); contrastQ?.removeEventListener?.('change', onContrast);
       canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored);
       picker?.dispose(); labels.dispose(); director.dispose(); cutaway.dispose(); post.dispose(); lighting.dispose(); gpu.dispose();
       scene.traverse(o => {

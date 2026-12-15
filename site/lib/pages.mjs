@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { picture } from './pictures.mjs';
 import { marked } from 'marked';
+import { fix } from './correction.mjs';   // Phase 8: the correction of 13 December 2026
 import { num, esc, srcAttrs, fmt } from '../src/components/num.js';
 import { NAV, FOOT } from './site-map.mjs';
 import { read as readChecks, COMPONENTS, COMPONENTS_6, COMPONENTS_7 } from '../src/verify/phase5.js';
@@ -69,7 +70,7 @@ export function footer(base) {
     ${col('LunarHaul', [['', 'Home'], ...tops])}
     ${menus.map(n => col(n.label, n.items)).join('')}
   </nav>
-  <p class="foot-small">Moon terrain: NASA's Lunar Orbiter Laser Altimeter. The vehicles are our own drawings, not any company's design. · <a href="${REPO}">Source code</a> (MIT licence) · ${FOOT.map(([h, l]) => `<a href="${base}${h}">${l}</a>`).join(' · ')}</p>
+  <p class="foot-small">Moon terrain and Earth picture: NASA (Lunar Orbiter Laser Altimeter; Blue Marble). The vehicles are our own drawings, not any company's design. · <a href="${REPO}">Source code</a> (MIT licence) · ${FOOT.map(([h, l]) => `<a href="${base}${h}">${l}</a>`).join(' · ')}</p>
 </div></footer>`;
 }
 
@@ -555,7 +556,7 @@ export function fleetCard() {
 // moonbase (The Moon Base: the section of what the runs found, with the table of rovers needed)
 export function mbRuns(key, base = '/') {
   const R = moonBaseRuns();
-  if (key === 'dispatch') return `<p class="d-honest">On NASA's own plan for the Moon Base, the rule matters little. Our bidding did no better than handing each job to a random free rover. Sharing the rovers is what matters. <a href="${base}moon-base/">The Moon Base</a></p>`;
+  if (key === 'dispatch') return `<p class="d-honest">On NASA's own plan for the Moon Base, the rule matters little. ${fix('dispatch')} Sharing the rovers is what matters. <a href="${base}moon-base/">The Moon Base</a></p>`;
   if (key !== 'moonbase') throw new Error(`mbRuns: no key ${key}`);
   const { D, packs } = R, pct = s => `${Math.round(100 * s)} %`;
   const idle = num({ value: R.idle, unit: '%', flag: 'Modelled', digits: 0, source: `${MBR_REL}: limits, the share of the year the vehicles stand idle, at least (${E63})` });
@@ -607,7 +608,7 @@ export function mbRuns(key, base = '/') {
     <h2 id="h-runs">What our runs found</h2>
     <ul class="mb-found">
       <li><b>Sharing helps.</b> Shared rovers got urgent cargo there sooner in every phase.</li>
-      <li><b>Our bidding rule did not.</b> A random free rover was as fast or faster, until we made the base far busier.</li>
+      <li>${fix('mb-bullet')}</li>
       <li><b>Our rule for the dark did not pass.</b> After a breakdown, rovers were still caught out for one night.</li>
     </ul>
     <h3 id="h-need">Rovers needed, with nothing left behind</h3>
@@ -626,6 +627,7 @@ export function mbRuns(key, base = '/') {
         <h3 id="h-busy">A much busier base</h3>
         ${busier.map(s => `<p>${s}</p>`).join('\n        ')}
         <div class="details-only">${[LL.B.plain, LL.B.crossover.sentence].map(s => `<p>${esc(s)}</p>`).join('')}</div>
+        ${fix('mb-note', base)}
         <p>These runs leave out radio, road rules, landing closures and shadow that differs from place to place. They do have night, one for the whole base. A year has only ${urgent[0]} to ${urgent[1]} urgent loads, so the numbers are rough. The cargo is the most we read in NASA's plan.</p>
         <div class="details-only">${detail.map(s => `<p>${esc(s)}</p>`).join('')}<ul>${D.limits.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>Source: ${MBR_REL} (${Object.values(D.sources).map(s => s.file).join(', ')}).</p></div>
         <p><a href="${base}dispatch/">Cargo Dispatch</a> · <a href="${base}findings/">See all findings</a></p>

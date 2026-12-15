@@ -41,17 +41,6 @@ export async function createDispatchScene({ canvas, labelsHost, tier, rovers, jo
   const upTo = (p, d) => { const c = along(p, d); return [...p.slice(0, c.i), c.pt]; };
   const out = (p => upTo(p, len(p) - Math.min(END_M, len(p) * 0.25)))(leg(job.from, job.to)), stopAt = Math.min(STOP_M, len(out) * 0.3), drop = from(out, stopAt), cratePt = along(out, Math.min(CRATE_M, stopAt * 0.45)).pt;
 
-  const crate = sc.addProp(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), sc.terrain.shadeWithHorizon(new THREE.MeshStandardMaterial({ color: '#ffb054', roughness: 0.6 }))), { px: 20, size: 1 });
-  const cast = rovers.map(r => {
-    // to the pad: the road from where the rover stands, stopping beside the load; a rover already at the pad waits there
-    const toPad = r.at === job.from ? [] : (p => upTo(p, Math.max(0, len(p) - stopAt)))(leg(r.at, job.from));
-    const pick = toPad.length ? [...toPad, drop[0]] : [], path = [...pick, ...drop.slice(pick.length ? 1 : 0)];
-    const a = sc.addActor(r.id, { id: r.id, text: r.name, colour: r.colour });
-    a.label.pill.style.borderColor = r.colour; a.label.pill.style.borderWidth = '2px';
-    return { ...r, actor: a, path, pickAt: len(pick), total: len(path), start: path[0], line: null };
-  });
-  const heading = (p, d) => { const a = along(p, Math.max(0, d - 6)).pt, b = along(p, Math.min(len(p), d + 6)).pt; return Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI; };
-
   // the camera: every touched place in view, the pad in front and the Sun to one side; a slow turn keeps it alive
   const P = [...touched].map(n => sc.sitePos(n)), c = P.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / P.length);
   const spread = Math.max(...P.map(p => p.distanceTo(c)));
@@ -59,7 +48,26 @@ export async function createDispatchScene({ canvas, labelsHost, tier, rovers, jo
     const d = spread * (matchMedia('(max-width: 40rem)').matches ? 3.7 : 2.2), az = VIEW.az * Math.PI / 180, el = VIEW.el * Math.PI / 180;
     return ctl.setLookAt(c.x + Math.sin(az) * Math.cos(el) * d, c.y + Math.sin(el) * d, c.z + Math.cos(az) * Math.cos(el) * d, c.x, c.y, c.z, !(instant || reducedMotion()));
   };
-  await frame();
+  await frame();   // before the rovers are placed: how large a rover is drawn depends on where the camera stands
+
+  const crate = sc.addProp(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), sc.terrain.shadeWithHorizon(new THREE.MeshStandardMaterial({ color: '#ffb054', roughness: 0.6 }))), { px: 20, size: 1 });
+  // Each rover waits beside the road at its place, not on the road point (Phase 9): the winner's way to the depot runs
+  // past the building site and the home base, and a rover that waited on the road there was driven through. Its way
+  // starts with the few metres from where it waits onto the road.
+  const waiting = [];
+  // to the pad: the road from where the rover stands, stopping beside the load; a rover already at the pad waits there
+  const ways = rovers.map(r => (r.at === job.from ? [] : (p => upTo(p, Math.max(0, len(p) - stopAt)))(leg(r.at, job.from))));
+  const driven = [out, ...ways.filter(w => w.length)];   // every way a rover of this scene can drive
+  const cast = rovers.map((r, i) => {
+    const toPad = ways[i], road = toPad.length ? [...toPad, ...drop] : drop, L = sc.drawnLength(road[0][0], road[0][1]);
+    // 1.3 rover lengths from every way: its own half, a passing rover's half width, and room to see between them
+    const spot = sc.parkSpot(road[0], { r: 1.3 * L, keep: waiting, paths: driven }); waiting.push({ x: spot[0], y: spot[1], r: L });
+    const pick = [spot, ...toPad, drop[0]], path = [spot, ...road];
+    const a = sc.addActor(r.id, { id: r.id, text: r.name, colour: r.colour });
+    a.label.pill.style.borderColor = r.colour; a.label.pill.style.borderWidth = '2px';
+    return { ...r, actor: a, path, pickAt: len(pick), total: len(path), start: spot, line: null };
+  });
+  const heading = (p, d) => { const a = along(p, Math.max(0, d - 6)).pt, b = along(p, Math.min(len(p), d + 6)).pt; return Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI; };
   if (!reducedMotion()) sc.stage.director.autoRotate(0.5);
   canvas.tabIndex = 0; sc.stage.director.bindKeys(canvas);
 

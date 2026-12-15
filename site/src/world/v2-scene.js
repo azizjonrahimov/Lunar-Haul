@@ -19,6 +19,7 @@ import { createLandingDust } from '../stage/effects/dust.js';
 import { createGlow, nozzleExit } from '../stage/effects/glow.js';
 import { dirFromAzEl } from '../stage/lighting.js';
 import { TIERS } from '../stage/tier.js';
+import { moreContrast } from '../stage/post.js';
 import { loadCatalog } from '../catalog.js';
 import { buildVehicle, createMaterials } from '../models/index.js';
 import { episodeView } from '../lander/trajectories.js';
@@ -26,20 +27,33 @@ import { reducedMotion } from '../ui/dom.js';
 
 const BASE = import.meta.env.BASE_URL;
 export { STATE_STYLE } from './states.js';
-import { STATE_STYLE } from './states.js';
+import { STATE_STYLE, stateShape } from './states.js';
 import { OWNER_COLOURS, EXTRA_COLOURS } from './colours.js';
+import { densify, local, chooseSide, fit, centre, park } from './standing.js';
 const SITE_MODEL = { BASE: 'habitat', PAD_A: 'pad', PAD_B: 'pad', POWER: 'solar_tower' };
 
 export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fetch, onStatus = () => {} }) {
   const [stage, catalog] = await Promise.all([createStage({ canvas, labelsHost, preset: 'onsite', tier, onStatus }), loadCatalog(undefined, { fetchFn })]);
   const terrain = await createLunarTerrain({ base: BASE + 'terrain/hero/', renderer: stage.renderer, site: 'BASE', tier, farStride: tier >= 2 ? 2 : 4 });
   await stage.setPreset('onsite', { sun: { az: 135, el: 1.5 }, ground: false });
-  stage.setToneMapping('neutral', 2);
+  stage.setLens('onsite');
   const scene = stage.scene, lighting = stage.lighting, mats = createMaterials(catalog.doc.materials);
   scene.add(terrain.group); terrain.setCraterVariety?.(1);   // F-57: varied crater depths and shapes, as the rover lab (the stamped set read as blotches up close)
   const shade = root => root.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial) terrain.shadeWithHorizon(o.material); });
+  const shadeRoot = root => { shade(root); return root; };
   const at = (x, y, lift = 0) => { const [X, , Z] = terrain.toScene(x, y, 0); return new THREE.Vector3(X, terrain.surfaceAt(X, Z) + lift, Z); };
   const camera = stage.camera, tmp = new THREE.Vector3();
+  // A rover stands on the slope it is on (Phase 9): its group is tilted to the ground under it, measured over the size
+  // it is drawn at, and turned to its heading about that slope's normal. Flat on a hillside, the downhill half of a
+  // rover and of its ring floated and the uphill half lay under the ground. Tilts above 30 degrees are held there.
+  const UP = new THREE.Vector3(0, 1, 0), nrm = new THREE.Vector3(), qTilt = new THREE.Quaternion(), qYaw = new THREE.Quaternion();
+  function settle(g, yaw, L) {
+    const p = g.position, d = Math.max(2, 0.6 * L * g.scale.x), hx = terrain.surfaceAt(p.x + d, p.z) - terrain.surfaceAt(p.x - d, p.z), hz = terrain.surfaceAt(p.x, p.z + d) - terrain.surfaceAt(p.x, p.z - d);
+    let sx = -hx / (2 * d), sz = -hz / (2 * d); const t = Math.hypot(sx, sz), max = Math.tan(30 * Math.PI / 180);
+    if (t > max) { sx *= max / t; sz *= max / t; }
+    nrm.set(sx, 1, sz).normalize();
+    g.quaternion.copy(qTilt.setFromUnitVectors(UP, nrm)).multiply(qYaw.setFromAxisAngle(UP, yaw));
+  }
   // world units per screen pixel at a point, for constant-size icons
   const pxScale = p => { const d = camera.position.distanceTo(p), hgt = 2 * d * Math.tan(camera.fov * Math.PI / 360); return hgt / Math.max(1, stage.size[1]); };
 
@@ -51,11 +65,15 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   // site's building (0: true size). Home and the Systems scenes draw them larger than the Explorer does.
   const px = { vehicle: 34, landerDown: 26, landerFlying: 16, site: 0, pins: true };   // pins: the far-view marker over each rover
   let sunDisc = null, actors = [], props = [];   // actors, props: pieces a Systems scene places by hand (F-82)
+  let roadPts = [];   // every road of the package as points 10 m apart (standing.js)
   // a leg's key: both directions together, pads without their standoff ("PAD_A@1" in routes, "PAD_A" in comms waits and sites)
   const legKey = leg => leg.split('->').map(n => n.split('@')[0]).sort().join('~');
   const noLinkMat = new THREE.LineBasicMaterial({ color: '#EE6677', transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
   const hiMat = new THREE.MeshBasicMaterial({ color: '#f0a54a', transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
   const pinGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 6).translate(0, 0.5, 0), headGeo = new THREE.SphereGeometry(0.42, 16, 10), TRAIL = 100;
+  // Phase 8 P3: the pin head takes the state's shape as well as its colour (states.js; Astro UXDS status symbols)
+  const HEAD = { circle: headGeo, ring: new THREE.TorusGeometry(0.32, 0.11, 8, 24).rotateX(-Math.PI / 2), off: new THREE.SphereGeometry(0.24, 12, 8),
+    triangle: new THREE.ConeGeometry(0.5, 0.8, 3), diamond: new THREE.OctahedronGeometry(0.5), square: new THREE.BoxGeometry(0.66, 0.66, 0.66) };
   const MOTION = { ease: 2 / 60, turnM: 12 }, YAW_RATE = 150 * Math.PI / 180;   // F-50: eased drives, smoothed heading, yaw rate per real second
   let trailsOn = true, colourBy = null;   // F-52: 'owner' colours rings, pins and trails by the rover's owner (stories)
   const ownerColour = o => OWNER_COLOURS[o] || EXTRA_COLOURS[Object.keys(OWNER_COLOURS).length % EXTRA_COLOURS.length];
@@ -87,23 +105,42 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     });
     // sites
     sitesG = new THREE.Group(); dyn.add(sitesG);
+    // every road of the package and every place, as points a rover can stand on: a building keeps clear of them all
+    roadPts = densify([...p.routes.map(r => Array.from({ length: r.n }, (_, i) => [r.block[4 * i], r.block[4 * i + 1]])), ...Object.values(idx.sites).map(s => [[s[0], s[1]]])]);
     for (const [name, [x, y]] of Object.entries(idx.sites)) {
       const g = new THREE.Group(), pos = at(x, y);
       g.position.copy(pos); sitesG.add(g);
       const model = SITE_MODEL[name];
-      if (model) {
-        const v = buildVehicle(catalog, mats, model, { lod: 'simple' }); shade(v.root);
-        if (model === 'solar_tower') for (const [dx, dz] of [[-12, 0], [0, 10], [12, 0]]) { const c = v.root.clone(); c.position.set(dx, terrain.surfaceAt(pos.x + dx, pos.z + dz) - pos.y, dz); g.add(c); }
-        else g.add(v.root);
-        if (model !== 'pad') g.userData.iconH = v.size.y;   // a pad is wide and flat: it stays at true size
+      let body = g;   // what carries the place's name
+      if (model === 'pad') g.add(shadeRoot(buildVehicle(catalog, mats, model, { lod: 'simple' }).root));   // a pad is wide and flat: it stays at true size, and the roads end at its edge
+      else if (model) {
+        // a building stands beside its road point, not on it (standing.js): the roads end at the point, and a rover
+        // that drives to the place must not drive into the building
+        const v = buildVehicle(catalog, mats, model, { lod: 'simple' }), b = new THREE.Group(), fp = { gap: 0.6 * v.size.y };
+        shade(v.root); g.add(b); body = b;
+        if (model === 'solar_tower') {
+          for (const [dx, dz] of [[-12, 0], [0, 10], [12, 0]]) { const c = v.root.clone(); c.position.set(dx, 0, dz); b.add(c); }
+          fp.half = 12 + v.size.x / 2; fp.depth = 2 * fp.half;
+        } else {
+          const c = v.box.getCenter(new THREE.Vector3()); v.root.position.set(-c.x, 0, -c.z); b.add(v.root);
+          fp.depth = v.size.x; fp.half = v.size.z / 2;
+        }
+        const side = chooseSide(roadPts, [x, y], fp);
+        if (model !== 'solar_tower') b.rotation.y = Math.atan2(-side.dir[1], -side.dir[0]);   // its +x end (the habitat's airlock) faces the road
+        // and it is drawn no wider than half the way to the nearest other place (at 26 times its size the habitat was
+        // longer than the 256 m from the home base to the building site)
+        const nearest = Math.min(...Object.entries(idx.sites).filter(([n]) => n !== name).map(([, q]) => Math.hypot(q[0] - x, q[1] - y)));
+        g.userData.iconH = v.size.y; g.userData.stand = { b, fp, dir: side.dir, P: local(roadPts, [x, y], side.dir), cap: Math.max(1, 0.5 * nearest / Math.max(fp.depth / 2, fp.half)) };
       } else {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.4, 32), new THREE.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.8 }));
-        m.position.y = 0.2; shade(m); g.add(m);
-        g.userData.iconH = 8;
+        // a marker on the ground: a disc laid over the terrain. In a diorama it is drawn wider, not taller, and follows
+        // the ground (the slab it used to be stood 11 m thick at a diorama's sizes, with the rover at the place inside it)
+        const geo = new THREE.RingGeometry(0.02, 4, 32, 6).rotateX(-Math.PI / 2), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.8, side: THREE.DoubleSide }));
+        shade(m); m.userData.noAO = true; g.add(m);
+        g.userData.iconH = 8; g.userData.flat = { geo, unit: Float32Array.from(geo.attributes.position.array), s: 0 };
       }
       g.userData.site = name;
       const lab = siteLabel ? siteLabel(name) : { text: name.replace('_', ' ') };
-      if (lab) stage.labels.add({ id: 'site-' + name, text: lab.text, onSelect: lab.onSelect, object: g, anchor: new THREE.Vector3(0, 6, 0) });
+      if (lab) stage.labels.add({ id: 'site-' + name, text: lab.text, onSelect: lab.onSelect, object: body, anchor: new THREE.Vector3(0, 6, 0) });
     }
     // drive routes (lifted 1.5 m so they read over the terrain)
     // one line per leg, A->B and B->A together, the night variant when the package has it (the most cautious route)
@@ -120,7 +157,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       L.to = pts.length / 3;
     }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    routesL = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#4d7f93', transparent: true, opacity: 0.32 })); routesL.userData.noAO = true; dyn.add(routesL);
+    routesL = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#4d7f93', transparent: true, opacity: moreContrast() ? 0.75 : 0.32 }));   // Phase 8 P3: stronger with prefers-contrast: more routesL.userData.noAO = true; dyn.add(routesL);
     // the active overlay: the same vertices, coloured per leg by brightness x state colour, added on top
     const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); ag.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pts.length), 3));
     activeL = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
@@ -174,7 +211,8 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts2), new THREE.LineDashedMaterial({ color: '#CCBB44', dashSize: 0.02, gapSize: 0.015 }));
       line.computeLineDistances(); line.visible = false; line.userData = { noAO: true, pad, centre: c }; dyn.add(line); rings.push(line);
     }
-    lighting.fit(new THREE.Box3().setFromCenterAndSize(at(idx.sites.BASE[0], idx.sites.BASE[1]), new THREE.Vector3(40, 15, 40)), { groundY: null });
+    lighting.fit(new THREE.Box3().setFromCenterAndSize(at(idx.sites.BASE[0], idx.sites.BASE[1]), new THREE.Vector3(70, 15, 70)), { groundY: null });   // the habitat stands beside the point
+    iconsForCamera();
     stage.invalidate();
   }
 
@@ -213,7 +251,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       const jump = v.lastT === null || t < v.lastT || t - v.lastT > 0.25, target = -p.heading * Math.PI / 180 + Math.PI;
       if (jump || v.yaw === null || t === v.lastT) v.yaw = target;   // no time passed (a redraw while paused): the true heading
       else { const d = Math.atan2(Math.sin(target - v.yaw), Math.cos(target - v.yaw)), m = YAW_RATE * dtReal; v.yaw += Math.max(-m, Math.min(m, d)); }
-      v.group.rotation.y = v.yaw;
+      settle(v.group, v.yaw, v.L);
       if (!jump && v.lastXY && v.wheels.length) {
         const dx = p.x - v.lastXY[0], dy = p.y - v.lastXY[1], h = p.heading * Math.PI / 180, ds = dx * Math.sin(h) + dy * Math.cos(h);
         if (ds) for (const w of v.wheels) w.rotation.x += ds / v.wheelR;
@@ -221,7 +259,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       v.lastT = t; v.lastXY = [p.x, p.y];
       const col = colourBy === 'owner' ? ownerColour(v.owner) : (STATE_STYLE[p.state] || STATE_STYLE.idle)[0];
       v.ring.material.color.set(col);
-      v.pinMat.color.set(col); iconFor(v);
+      v.pinMat.color.set(col); v.head.geometry = HEAD[stateShape(p.state)] || headGeo; iconFor(v);
       // trail: a point every 0.02 h of simulated time, the last 2 h, fading towards its tail; cleared after a jump
       if (v.lastHistT < 0 || t < v.lastHistT || t - v.lastHistT > 2) v.hist = [];
       if (v.lastHistT < 0 || t - v.lastHistT >= 0.02 || t < v.lastHistT) { v.hist.push(s.clone().setY(s.y + 2)); if (v.hist.length > TRAIL) v.hist.shift(); v.lastHistT = t; }
@@ -344,8 +382,31 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     for (const P of pallets.values()) if (P.g.visible) P.g.scale.setScalar(iconMode ? Math.max(1, 9 * pxScale(P.g.position) / 1.5) : 1);
     for (const a of actors) a.group.scale.setScalar(iconMode ? Math.max(1, (a.iconPx ?? px.vehicle) * pxScale(a.group.position) / a.iconRef) : 1);
     for (const q of props) if (!q.carried) q.mesh.scale.setScalar(iconMode ? Math.max(1, q.px * pxScale(q.mesh.position) / q.size) : 1);
-    if (sitesG) for (const g of sitesG.children) if (g.userData.iconH) g.scale.setScalar(iconMode && px.site ? Math.max(1, px.site * pxScale(g.position) / g.userData.iconH) : 1);
+    if (sitesG) for (const g of sitesG.children) if (g.userData.iconH) {
+      const big = iconMode && px.site, ps = pxScale(g.position), st = g.userData.stand;
+      let s = big ? Math.max(1, px.site * ps / g.userData.iconH) : 1;
+      if (st) {
+        // room for a rover between the building and every road: half a rover as it is drawn here (a real one at true size)
+        const m = big ? 0.55 * px.vehicle * ps : 4;
+        const f = fit(st.P, st.fp, Math.min(s, st.cap), m); s = f.s;
+        const D = centre(st.fp, s, f.e), lx = st.dir[0] * D, lz = -st.dir[1] * D;
+        st.b.position.set(lx, (terrain.surfaceAt(g.position.x + lx * s, g.position.z + lz * s) - g.position.y) / s, lz);   // on the ground where it is drawn
+      }
+      const fl = g.userData.flat;
+      if (!fl) g.scale.setScalar(s);
+      else if (Math.abs(s - fl.s) > 0.02 * s) {   // lay the disc over the ground again at its new size
+        const a = fl.geo.attributes.position, lift = 0.4 + 0.012 * 4 * s;
+        for (let i = 0; i < a.count; i++) { const lx = fl.unit[3 * i] * s, lz = fl.unit[3 * i + 2] * s; a.setXYZ(i, lx, terrain.surfaceAt(g.position.x + lx, g.position.z + lz) - g.position.y + lift, lz); }
+        a.needsUpdate = true; fl.geo.computeVertexNormals(); fl.geo.computeBoundingSphere(); fl.s = s;
+      }
+    }
     placeSun();
+  }
+  // where a place's building is drawn now: { x, y (terrain metres), r (metres) } or null (a pad, a marker)
+  function buildingAt(name) {
+    const g = sitesG?.children.find(q => q.userData.site === name), st = g?.userData.stand; if (!st) return null;
+    const s = g.scale.x, [sx, sy] = pkg.index.sites[name];
+    return { x: sx + st.b.position.x * s, y: sy - st.b.position.z * s, r: Math.hypot(st.fp.depth / 2, st.fp.half) * s, scale: s };
   }
   // the Sun as a small bright disc with a glow, 1.5 degrees up at its azimuth; the ground hides it behind a ridge
   function placeSun() {
@@ -416,6 +477,17 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
     // the start of the next recorded descent after t (playback stops there so no landing is stepped over)
     nextLandingStart(t) { let m = Infinity; for (const L of landers) { const st = L.t_h - L.dur; if (L.view && st > t + 1e-6 && st < m) m = st; } return m; },
     sitePos: name => at(pkg.index.sites[name][0], pkg.index.sites[name][1]),
+    buildingAt,
+    // how long a rover is drawn at a point of the map, in metres (rovers are drawn larger than life in a diorama)
+    drawnLength: (x, y) => (iconMode ? px.vehicle * pxScale(at(x, y)) : 7),
+    // a place to wait beside the road near [x, y]: r metres clear of the ways the scene drives (`paths`; without them,
+    // every road of the package), and outside the buildings and the landers on the pads as they are drawn now and the
+    // discs of `keep` ([{ x, y, r }])
+    parkSpot([x, y], { r = this.drawnLength(x, y), keep = [], paths = null } = {}) {
+      const S = pkg.index.sites, b = Object.keys(S).map(buildingAt).filter(Boolean);
+      const pads = Object.keys(S).filter(n => SITE_MODEL[n] === 'pad').map(n => ({ x: S[n][0], y: S[n][1], r: iconMode ? 0.45 * px.landerDown * pxScale(at(S[n][0], S[n][1])) : 30 }));
+      return park(paths ? densify(paths) : roadPts, [x, y], r, [...b, ...pads, ...keep]);
+    },
     // F-83: only these sites (and their names) in view; the others stay loaded and hidden
     setSitesShown(names) {
       const on = new Set(names);
@@ -441,8 +513,9 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       model.root.traverse(o => { if (o.userData.group === 'wheels') for (const c of o.children) if (c.isGroup) wheels.push(c); });
       dyn.add(g);
       const label = stage.labels.add({ id: 'actor-' + id, text, object: g, anchor: new THREE.Vector3(0, model.size.y + 1, 0) });
+      let yaw = 0;
       const a = { id, cls, group: g, L, size: model.size, label, iconPx, iconRef: iconPx ? Math.max(L, model.size.y) : L,   // its own size goes by its largest side
-        place(x, y, headingDeg) { g.position.copy(at(x, y)); if (headingDeg !== undefined) g.rotation.y = -headingDeg * Math.PI / 180 + Math.PI; iconsForCamera(); stage.invalidate(); },
+        place(x, y, headingDeg) { g.position.copy(at(x, y)); if (headingDeg !== undefined) yaw = -headingDeg * Math.PI / 180 + Math.PI; iconsForCamera(); if (wheels.length) settle(g, yaw, L); else g.rotation.y = yaw; stage.invalidate(); },
         roll(m) { for (const w of wheels) w.rotation.x += m / (wd / 2); },
         setColour(c) { ringMat.color.set(c); stage.invalidate(); },
         dim(v) { ringMat.opacity = v ? 0.22 : 0.95; label.pill.style.opacity = v ? '0.55' : ''; stage.invalidate(); },

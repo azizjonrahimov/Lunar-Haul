@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .comms import decode_windows, year_start_h
+from .comms import SERIES_YEARS, decode_windows, year_start_h
 
 FORMAT = "lunarsim-sun-link"
 CRITERIA = ("any_part", "half", "full")
@@ -113,7 +113,14 @@ class Illumination:
         if "start_h" in cfg:
             self.t0 = float(cfg["start_h"])
         else:
-            self.t0 = year_start_h(int(cfg.get("start_year", comms_start_year or 2028)))
+            year = int(cfg.get("start_year", comms_start_year or 2028))
+            if "start_year" not in cfg and year not in SERIES_YEARS:
+                # Phase 8 (U1): the comms block may start in 2032-2046 (v3 link file), but the sun-link file covers only
+                # 2028-2031. Used to crash deep inside year_start_h with a comms message; say what to set instead.
+                raise ValueError(f"illumination: the comms start_year {year} is outside the sun-link file "
+                                 f"({SERIES_YEARS[0]}-{SERIES_YEARS[-1]}); set illumination.start_year or "
+                                 f"illumination.start_h explicitly")
+            self.t0 = year_start_h(year)
         path = cfg.get("file") or DEFAULT_FILE
         if find is not None and not os.path.isabs(path) and not os.path.exists(path):
             path = find(path)
@@ -147,6 +154,12 @@ class Illumination:
         if k not in self._w:
             w = self._raw(a, k[1]).astype(float)
             ws = np.concatenate([w, w + self.n]) - self.t0
+            if len(w) and w[-1, 1] >= self.n and w[0, 0] <= 0:
+                # Phase 8 (U4): a site lit across the series seam is one window, not two touching ones (a false
+                # nightfall at the seam). Only times past the series end are affected.
+                k_last = len(w) - 1
+                ws[k_last, 1] = ws[k_last + 1, 1]
+                ws = np.delete(ws, k_last + 1, axis=0)
             self._w[k] = (ws[:, 0].tolist(), ws[:, 1].tolist())
         return self._w[k]
 

@@ -13,14 +13,17 @@ const layerFrag = /* glsl */`
 uniform float uOpacity; uniform float uR; uniform float uTime; uniform float uSeed; uniform float uLight; uniform float uWeight;
 uniform vec3 uSun; uniform vec3 uColor;
 varying vec3 vW; varying vec2 vL;
-float h1(float x) { return fract(sin(x * 127.1 + uSeed * 3.7) * 43758.5453); }
+float h1(float x) { float p = fract((x * 127.1 + uSeed * 3.7) * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }   // Phase 8 (F3): sin-free (Hoskins hash11)
 float n1(float x) { float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+// the same noise on a ring of "cells" cells: the last cell joins the first (Phase 8, F9). The streaks used plain n1 on
+// the angle, whose two ends (-pi and +pi) are unrelated values: a hard line along the -x axis of every dust disc.
+float n1ring(float x, float cells) { float i = floor(x), f = fract(x); return mix(h1(mod(i, cells)), h1(mod(i + 1.0, cells)), f * f * (3.0 - 2.0 * f)); }
 void main() {
-  float r = length(vL) / uR, a = atan(vL.y, vL.x);
+  float r = length(vL) / uR, a = atan(vL.y, vL.x), turn = a / 6.2831853 + 0.5;   // turn: 0..1 round the circle
   if (r > 1.0) discard;
   float radial = smoothstep(0.02, 0.12, r) * (1.0 - smoothstep(0.45, 1.0, r));
-  float streak = 0.45 + 0.55 * n1(a * 6.366 * 4.0) * (0.6 + 0.4 * n1(a * 6.366 * 13.0 + 7.0));   // 40 and ~130 streaks round the circle
-  float flow = 0.7 + 0.3 * n1(r * 9.0 - uTime * 6.0 + a * 2.0);                                      // texture moving outward
+  float streak = 0.45 + 0.55 * n1ring(turn * 160.0, 160.0) * (0.6 + 0.4 * n1ring(turn * 520.0 + 7.0, 520.0));   // 160 and 520 cells round the circle, as before
+  float flow = 0.7 + 0.3 * n1(r * 9.0 - uTime * 6.0 + 2.0 * sin(a));                                // texture moving outward (periodic in the angle)
   float alpha = uOpacity * uWeight * radial * streak * flow;
   float c = dot(normalize(vW - cameraPosition), uSun);
   float hg = 0.51 / pow(1.49 - 1.4 * c, 1.5) / 0.28;

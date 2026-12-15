@@ -14,6 +14,7 @@ export const PAGES = [
   { path: 'landing-safety/', name: 'Landing Safety', job: 'Where a landing throws sand and stones, where rovers wait, and whether a hill can do the job of a kilometre', rebuilt: true },
   { path: 'communication/', name: 'Rover Communication', job: 'How rovers of different makers talk and stay in step', rebuilt: true },
   { path: 'fault-detection/', name: 'Fault Detection', job: 'How the base spots a rover that reports the wrong position', rebuilt: true },
+  { path: 'intelligence/', name: 'Network Intelligence', job: 'HaulNet: a small network beside the marketplace that looks a week ahead, says how sure it is, and hands back', rebuilt: true },   // Phase 8
   { path: 'fleet/', name: 'Fleet', job: 'The vehicles, each on a 3D turntable with three facts', rebuilt: true },
   { path: 'simulators/landing/', name: 'Landing Simulator', job: 'Watch a pilot land a cargo lander', rebuilt: true },
   { path: 'simulators/driving/', name: 'Driving Simulator', job: 'Drive a rover yourself', rebuilt: true },
@@ -34,7 +35,7 @@ export const UNLISTED = [
 // Top navigation: six items, four of them menus (F-88: Explore became a menu; The Moon Base joins it in F-83). A fourth "Systems" entry has room (LEAD: one more page may come).
 export const NAV = [
   { label: 'Explore', id: 'nav-explore', items: [['explore/', 'Moon Base Explorer'], ['site-finder/', 'Base Site Finder']] },
-  { label: 'Systems', id: 'nav-systems', items: [['moon-base/', 'The Moon Base'], ['dispatch/', 'Cargo Dispatch'], ['traffic/', 'Traffic Control'], ['landing-safety/', 'Landing Safety'], ['communication/', 'Rover Communication'], ['fault-detection/', 'Fault Detection']] },
+  { label: 'Systems', id: 'nav-systems', items: [['moon-base/', 'The Moon Base'], ['dispatch/', 'Cargo Dispatch'], ['traffic/', 'Traffic Control'], ['landing-safety/', 'Landing Safety'], ['communication/', 'Rover Communication'], ['fault-detection/', 'Fault Detection'], ['intelligence/', 'Network Intelligence']] },   // Phase 8: the "one more page" the Systems menu had room for
   ['fleet/', 'Fleet'],
   { label: 'Simulators', id: 'nav-simulators', items: [['simulators/landing/', 'Landing Simulator'], ['simulators/driving/', 'Driving Simulator'], ['simulators/mission/', 'Mission Planner']] },
   ['findings/', 'Findings'],
