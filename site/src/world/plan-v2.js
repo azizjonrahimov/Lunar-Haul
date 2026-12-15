@@ -2,7 +2,7 @@
 // (setPackage, setTime, vehicles, activeLandings, stage.animate), drawn on a 2D canvas over the LOLA hillshade: drive
 // routes, sites with their waiting cargo, active keep-out rings, landers on their pads, and rovers coloured by state
 // (the same colours as the 3D rings). North is up; the view frames every site.
-import { STATE_STYLE } from './states.js';
+import { STATE_STYLE, stateShape, drawShape } from './states.js';
 import { PLACE } from '../scene/places.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -62,6 +62,7 @@ export function createPlanScene({ host, canvas: old }) {
       const r = (v.cls === 'HAUL' ? 7 : v.cls === 'MICRO' ? 4.5 : 6) * dpr;
       ctx.fillStyle = (STATE_STYLE[v.state] || STATE_STYLE.idle)[0]; ctx.strokeStyle = '#000'; ctx.lineWidth = 2 * dpr;
       ctx.beginPath(); ctx.rect(px - r, py - r, 2 * r, 2 * r); ctx.fill(); ctx.stroke();   // squares: rovers; circles: sites
+      ctx.fillStyle = '#000'; drawShape(ctx, stateShape(v.state), px, py, r * 0.7);   // Phase 8 P3: the state's shape inside
     }
     // scale bar
     const bar = 1000 * s, bx = 16 * dpr, by = H - 16 * dpr;

@@ -111,6 +111,16 @@ button.ui-callout-pill { cursor: pointer; }
 button.ui-callout-pill:hover, .ui-callout-pill[aria-pressed="true"] { border-color: var(--accent); }
 .ui-callout-pill[data-tone="warm"] { border-color: color-mix(in srgb, var(--warm) 60%, var(--panel-line)); }
 .ui-callout[hidden] { display: none; }
+/* Phase 8 P3: more contrast on request. Label plates turn solid (no see-through glass over sunlit ground), with an ink
+   edge; leaders draw at full strength. The 3D stage drops ambient occlusion and bloom (post.js), and the base
+   scene draws its route lines stronger (v2-scene.js). */
+@media (prefers-contrast: more) {
+  .ui-callout-pill, .ui-chip, .ui-glass, .instrument .ui-callout-pill, .instrument .ui-chip, .instrument .ui-glass {
+    background: var(--bg); border-color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .ui-callouts polyline { stroke-opacity: 1; stroke-width: 1.5; }
+  .ui-callouts polyline.halo { stroke-opacity: 1; stroke-width: 4; }
+}
 
 /* ---------- scene-switcher chips (toolbar of toggle buttons) ---------- */
 .ui-scenes { display: flex; flex-wrap: wrap; gap: var(--s-2); }

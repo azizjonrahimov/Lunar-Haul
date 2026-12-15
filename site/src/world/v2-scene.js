@@ -19,6 +19,7 @@ import { createLandingDust } from '../stage/effects/dust.js';
 import { createGlow, nozzleExit } from '../stage/effects/glow.js';
 import { dirFromAzEl } from '../stage/lighting.js';
 import { TIERS } from '../stage/tier.js';
+import { moreContrast } from '../stage/post.js';
 import { loadCatalog } from '../catalog.js';
 import { buildVehicle, createMaterials } from '../models/index.js';
 import { episodeView } from '../lander/trajectories.js';
@@ -26,7 +27,7 @@ import { reducedMotion } from '../ui/dom.js';
 
 const BASE = import.meta.env.BASE_URL;
 export { STATE_STYLE } from './states.js';
-import { STATE_STYLE } from './states.js';
+import { STATE_STYLE, stateShape } from './states.js';
 import { OWNER_COLOURS, EXTRA_COLOURS } from './colours.js';
 import { densify, local, chooseSide, fit, centre, park } from './standing.js';
 const SITE_MODEL = { BASE: 'habitat', PAD_A: 'pad', PAD_B: 'pad', POWER: 'solar_tower' };
@@ -35,7 +36,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   const [stage, catalog] = await Promise.all([createStage({ canvas, labelsHost, preset: 'onsite', tier, onStatus }), loadCatalog(undefined, { fetchFn })]);
   const terrain = await createLunarTerrain({ base: BASE + 'terrain/hero/', renderer: stage.renderer, site: 'BASE', tier, farStride: tier >= 2 ? 2 : 4 });
   await stage.setPreset('onsite', { sun: { az: 135, el: 1.5 }, ground: false });
-  stage.setToneMapping('neutral', 2);
+  stage.setLens('onsite');
   const scene = stage.scene, lighting = stage.lighting, mats = createMaterials(catalog.doc.materials);
   scene.add(terrain.group); terrain.setCraterVariety?.(1);   // F-57: varied crater depths and shapes, as the rover lab (the stamped set read as blotches up close)
   const shade = root => root.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial) terrain.shadeWithHorizon(o.material); });
@@ -70,6 +71,9 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
   const noLinkMat = new THREE.LineBasicMaterial({ color: '#EE6677', transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
   const hiMat = new THREE.MeshBasicMaterial({ color: '#f0a54a', transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
   const pinGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 6).translate(0, 0.5, 0), headGeo = new THREE.SphereGeometry(0.42, 16, 10), TRAIL = 100;
+  // Phase 8 P3: the pin head takes the state's shape as well as its colour (states.js; Astro UXDS status symbols)
+  const HEAD = { circle: headGeo, ring: new THREE.TorusGeometry(0.32, 0.11, 8, 24).rotateX(-Math.PI / 2), off: new THREE.SphereGeometry(0.24, 12, 8),
+    triangle: new THREE.ConeGeometry(0.5, 0.8, 3), diamond: new THREE.OctahedronGeometry(0.5), square: new THREE.BoxGeometry(0.66, 0.66, 0.66) };
   const MOTION = { ease: 2 / 60, turnM: 12 }, YAW_RATE = 150 * Math.PI / 180;   // F-50: eased drives, smoothed heading, yaw rate per real second
   let trailsOn = true, colourBy = null;   // F-52: 'owner' colours rings, pins and trails by the rover's owner (stories)
   const ownerColour = o => OWNER_COLOURS[o] || EXTRA_COLOURS[Object.keys(OWNER_COLOURS).length % EXTRA_COLOURS.length];
@@ -153,7 +157,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       L.to = pts.length / 3;
     }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    routesL = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#4d7f93', transparent: true, opacity: 0.32 })); routesL.userData.noAO = true; dyn.add(routesL);
+    routesL = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#4d7f93', transparent: true, opacity: moreContrast() ? 0.75 : 0.32 }));   // Phase 8 P3: stronger with prefers-contrast: more routesL.userData.noAO = true; dyn.add(routesL);
     // the active overlay: the same vertices, coloured per leg by brightness x state colour, added on top
     const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); ag.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pts.length), 3));
     activeL = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
@@ -255,7 +259,7 @@ export async function createWorldScene({ canvas, labelsHost, tier, fetchFn = fet
       v.lastT = t; v.lastXY = [p.x, p.y];
       const col = colourBy === 'owner' ? ownerColour(v.owner) : (STATE_STYLE[p.state] || STATE_STYLE.idle)[0];
       v.ring.material.color.set(col);
-      v.pinMat.color.set(col); iconFor(v);
+      v.pinMat.color.set(col); v.head.geometry = HEAD[stateShape(p.state)] || headGeo; iconFor(v);
       // trail: a point every 0.02 h of simulated time, the last 2 h, fading towards its tail; cleared after a jump
       if (v.lastHistT < 0 || t < v.lastHistT || t - v.lastHistT > 2) v.hist = [];
       if (v.lastHistT < 0 || t - v.lastHistT >= 0.02 || t < v.lastHistT) { v.hist.push(s.clone().setY(s.y + 2)); if (v.hist.length > TRAIL) v.hist.shift(); v.lastHistT = t; }

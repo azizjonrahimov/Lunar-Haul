@@ -189,7 +189,7 @@ function controls(plan = false) {
   host.append(...Object.values(chips).map(c => c.el));
   // F-52: what the rings round the rovers mean (the 3D view and the plan use the same colours)
   $('w2-controls').append(h('ul', { class: 'w2-legend', 'aria-label': 'Ring colour under each rover' },
-    Object.values(STATE_STYLE).map(([col, words]) => h('li', {}, h('span', { class: 'w2-swatch', style: `background:${col}`, 'aria-hidden': 'true' }), words))));
+    Object.values(STATE_STYLE).map(([col, words, shape]) => h('li', {}, h('span', { class: 'w2-swatch', 'data-shape': shape, style: `--c:${col}`, 'aria-hidden': 'true' }), words))));
 }
 // F-50: overview 1 h/s, close shots and Follow 5 min/s, unless the visitor (or ?speed=) chose a speed
 function shotSpeed() { if (ts && !ts.touched) ts.set(ui.follow !== 'none' ? CLOSE : SHOT_SPEED[ui.shot] ?? CLOSE); }

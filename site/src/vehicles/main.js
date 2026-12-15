@@ -224,7 +224,7 @@ const XRAY_TEXT = '<p>The outer shell is drawn see-through and everything inside
 const LUNAR_SUN = { az: 200, el: 1.5 };
 function setLight() {
   if (!stage) return;
-  stage.setPreset(ui.light === 'lunar' ? 'onsite' : 'exhibit', { sun: LUNAR_SUN }); stage.setToneMapping('neutral', ui.light === 'lunar' ? 2 : 1);
+  stage.setPreset(ui.light === 'lunar' ? 'onsite' : 'exhibit', { sun: LUNAR_SUN }); stage.setLens(ui.light === 'lunar' ? 'onsite' : 'exhibit');
 }
 function writeUrl() {   // F-40: other parameters (?tier, ?gpumem) stay
   const u = new URL(location.href); u.searchParams.set('v', ui.id);

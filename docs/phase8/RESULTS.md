@@ -213,6 +213,9 @@ gives calibrated lunar risks beside its choice; and that is published with the l
   (NASA Blue Marble) with clouds, an atmosphere limb, phases and rotation.
 - Not done, and still open in `FRONTEND_PLAN.md`: the heightmap decode in a Worker, AgX tone mapping, cascaded
   shadows, terrain level of detail, a star catalogue, status by shape as well as colour.
+  (15 December 2026: the Worker decode, status by shape and the P3 contrast items were done, and AgX was tried and
+  not adopted; see the Phase 9 entry of `CHANGELOG.md`. Cascaded shadows, terrain level of detail and a star
+  catalogue remain open.)
 
 ## 5. Checks
 

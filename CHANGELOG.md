@@ -22,6 +22,15 @@ Plans, results and the hypotheses written before the evaluation: `docs/phase9/` 
 - **Hypotheses:** H31 (never slower) supported; H32 (sooner at 64 and 128 times) supported; H34 (at least half of v1's gain) supported; **H33 not supported**: we said integers and floats would differ by no more than 0.25 h anywhere, and at 128 times the integer model is 0.30 h behind its float parent (interval -0.06 to +0.64), while on MB-2 x 64 it is 0.12 h ahead. Reported, not re-fitted.
 - The fault-risk head has no useful skill (AUROC 0.63), as v1's has none.
 
+### Phase 8's open site items (15 December 2026)
+- **Status by shape as well as colour** (`site/src/world/states.js`): each rover state has an Astro UXDS status symbol (circle for normal work, a hollow ring for idle, a grey dot for parked, a triangle for holding outside a keep-out, a diamond for waiting for Earth, a square for recovering from a fault). The 3D pin head, the 2D plan and the legend draw it, so a state reads without colour.
+- **Heightmaps decoded off the main thread** (F8; `site/src/terrain.js`, `site/src/png-worker.js`): every PNG data layer of the site is inflated and unfiltered in a module worker, with a fall-back to the page where workers cannot start.
+- **More contrast on request** (`prefers-contrast: more`): solid label plates with an ink edge, full-strength leaders, no ambient occlusion or bloom, stronger route lines on the base scene.
+- **One lens per lighting preset** (`LENS` in `site/src/stage/stage.js`) instead of `'neutral', 2` in four files. AgX was tried for on-site views and not adopted: the output pass tone-maps the whole frame, so it washed out the status colours of rings, pins and trails. `?tone=agx` shows it.
+- **Fixed:** since 4 December an unclosed `@media (max-width: 900px)` in `site/src/world/v2.css` dropped the Explorer's legend, compare selector and checkbox styles on screens wider than 900 px.
+- Not done: cascaded shadow maps and a captured environment map (plan P2, "as time allows"), terrain level of detail (recorded as later work in the plan), a star catalogue.
+- The three scene choices of this phase (buildings capped at half the way to the next place, no site text on the edge model yet, crossing rings) were confirmed by the owner on 15 December 2026.
+
 ### The front page
 - `README.md` rewritten shorter, with three charts drawn from results files (`tools/readme/figures.py`, `docs/img/`).
 

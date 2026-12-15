@@ -23,8 +23,36 @@ export async function decodePngGray(buffer, wantDepth = 16) {
 
 /* decodePng(ArrayBuffer) -> {width, height, channels, depth, data}: grey, grey+alpha, RGB or RGBA at 8 or 16 bits, not
    interlaced; data holds channels interleaved per pixel (Uint16Array for 16-bit, big-endian samples decoded). Used for the
-   v2 terrain assets: RGBA16 horizon maps and RGB8 normal maps. */
+   v2 terrain assets: RGBA16 horizon maps and RGB8 normal maps.
+   Phase 8 (F8): on a page, the inflate and the row filters (100-300 ms for the 16-bit heightmaps) run in a module worker
+   (png-worker.js) and the buffer is transferred, so the main thread has no long task while terrain loads. Inside a worker,
+   under Node, or when the worker cannot start, it decodes here. The caller's buffer is detached when it is transferred. */
 export async function decodePng(buffer) {
+  const w = typeof window !== 'undefined' && typeof Worker !== 'undefined' ? pngWorker() : null;
+  if (!w) return decodePngHere(buffer);
+  try { return await w.decode(buffer); } catch (e) { if (e && e.fallback) return decodePngHere(e.fallback); throw e; }
+}
+
+// one worker for the page, started on first use; requests are matched by id. A worker that fails to start (no module
+// workers, CSP) answers every request with a fallback to decoding on the main thread.
+let pool = null;
+function pngWorker() {
+  if (pool !== null) return pool || null;
+  let w;
+  try { w = new Worker(new URL('./png-worker.js', import.meta.url), { type: 'module' }); } catch (e) { pool = false; return null; }
+  const waiting = new Map(); let next = 1;
+  w.onmessage = e => { const m = e.data, p = waiting.get(m.id); if (!p) return; waiting.delete(m.id); m.error ? p.reject(new Error(m.error)) : p.resolve(m.png); };
+  w.onerror = e => { e.preventDefault?.(); pool = false; w.terminate(); for (const p of waiting.values()) p.reject({ fallback: p.copy }); waiting.clear(); };
+  pool = {
+    decode(buffer) {
+      const id = next++, copy = buffer.slice(0);   // kept until the answer, in case the worker dies with the original
+      return new Promise((resolve, reject) => { waiting.set(id, { resolve: png => resolve(png), reject, copy }); w.postMessage({ id, buffer }, [buffer]); });
+    },
+  };
+  return pool;
+}
+
+export async function decodePngHere(buffer) {
   const b = new Uint8Array(buffer), dv = new DataView(buffer);
   if (!PNG_SIG.every((v, i) => b[i] === v)) throw new Error('not a PNG file');
   let off = 8, width = 0, height = 0, depth = 0, ctype = 0, interlace = 0; const idat = [];

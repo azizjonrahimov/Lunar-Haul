@@ -29,7 +29,7 @@ export async function createLanderScene({ canvas, labelsHost, tier, fetchFn = fe
   ]);
   const terrain = await createLunarTerrain({ base: BASE + 'terrain/hero/', renderer: stage.renderer, site: 'PAD_A', tier });
   await stage.setPreset('onsite', { sun: { az: 135, el: 1.5 }, ground: false });
-  stage.setToneMapping('neutral', 2);   // exposed for the regolith, as a descent camera would be: sunlit paint burns out
+  stage.setLens('onsite');   // exposed for the regolith, as a descent camera would be (stage.js LENS)
   const scene = stage.scene, lighting = stage.lighting, mats = createMaterials(catalog.doc.materials);
   scene.add(terrain.group);
   scene.add(terrain.scatterRocks({ count: [0, 1500, 4000, 8000][tier] || 4000, radius: 320, clearM: 22, seed: 11 }));

@@ -17,6 +17,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { TIERS } from './tier.js';
 
 // the composer resizes every pass to full size; these passes keep their own scale (half-resolution AO and bloom)
+export const moreContrast = () => typeof matchMedia === 'function' && matchMedia('(prefers-contrast: more)').matches;
 const scaled = (pass, k) => { const set = pass.setSize.bind(pass); pass.setSize = (w, h) => set(Math.round(w * k), Math.round(h * k)); return pass; };
 
 export function createPost(renderer, scene, camera, { reversed, ao = 'gtao' }) {
@@ -24,7 +25,8 @@ export function createPost(renderer, scene, camera, { reversed, ao = 'gtao' }) {
 
   function build() {
     dispose();
-    const t = TIERS[tier], size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    // Phase 8 P3: with prefers-contrast: more, no ambient occlusion or bloom (both soften edges and halo labels)
+    const t = moreContrast() ? { ...TIERS[tier], ao: null, bloom: null } : TIERS[tier], size = renderer.getDrawingBufferSize(new THREE.Vector2());
     const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, stencilBuffer: true, depthBuffer: true });
     composer = new EffectComposer(renderer, rt);
     composer.setPixelRatio(1);   // sizes below are drawing-buffer pixels
