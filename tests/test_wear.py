@@ -110,6 +110,19 @@ def test_switch_on_runs_and_logs_what_a_dispatcher_sees():
     assert all(r["wear"]["wear_age_rel"] >= 0 for r in rows)
 
 
+def test_engine_rev_environment_switch(monkeypatch):
+    """Phase 10 D: LUNARSIM_ENGINE_REV=8 turns every correction on where the scenario does not say; an explicit
+    Scenario.p8 still wins."""
+    from lunarsim import p8 as P8
+    sc = library()["P2-default"]
+    assert P8.fixes(sc) == frozenset()
+    monkeypatch.setenv("LUNARSIM_ENGINE_REV", "8")
+    assert P8.fixes(sc) == frozenset(P8.FIXES)
+    assert P8.fixes(sc.with_(p8={"fixes": ["battery"]})) == frozenset({"battery"})
+    monkeypatch.setenv("LUNARSIM_ENGINE_REV", "7")
+    assert P8.fixes(sc) == frozenset()
+
+
 def test_switch_on_is_reproducible():
     sc = library()["P2-default"].with_(wear={"beta": 2.0})
     assert _same(_sim(sc, 5)[1], _sim(sc, 5)[1])

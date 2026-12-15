@@ -87,4 +87,16 @@ smallest value whose urgent-delay cost there is at most half of the blanket arm'
 
 We expect H40 and H41 to hold. H42 we do not know.
 
-## D. The corrected engine on the experiments not yet rerun (to be added before its runs)
+## D. E78: the corrected engine on the experiments not yet rerun (added 15 December 2026, before any of its runs)
+
+Why: the owner decided (15 December 2026) that the corrected engine becomes the default once every experiment the
+correction notice lists as not rerun (`paper/CORRECTION_2026-12-13.md` section 5; `research_notes/phase10/R3`) has
+been rerun on it and what moved is published.
+
+Method, as E73: each experiment's own runner, unchanged, its **original seeds, cells, arms and reading rule**, run on
+engine revision 8 (`LUNARSIM_ENGINE_REV=8`, read in `lunarsim/p8.py`) in a separate checkout of this commit, so that
+the stored revision-7 results are not touched. The experiments that do not run the engine (R3) are not rerun.
+For every registered hypothesis or reported reading of those experiments, `results/E78_rev8_moved.json` gives the
+revision-7 value (as stored), the revision-8 value and whether the reading changed (e.g. "supported" to "not
+supported", "sooner" to "no difference shown"). No new hypothesis; nothing is decided by the outcome: the default
+changes either way, and every reading that changed is listed in a new section of the correction notice.

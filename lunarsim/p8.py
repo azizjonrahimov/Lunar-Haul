@@ -46,11 +46,16 @@ ENGINE_REV = 8
 NONE: FrozenSet[str] = frozenset()
 
 
+ENV = "LUNARSIM_ENGINE_REV"     # Phase 10: "8" turns every correction on for scenarios that do not say (reruns)
+
+
 def fixes(sc) -> FrozenSet[str]:
-    """The set of corrections a scenario switches on (empty for Scenario.p8 = None)."""
+    """The set of corrections a scenario switches on (empty for Scenario.p8 = None, unless the environment variable
+    LUNARSIM_ENGINE_REV is "8": then all of them, so that every legacy runner reruns on the corrected engine unchanged)."""
     cfg = getattr(sc, "p8", None)
     if cfg is None:
-        return NONE
+        import os
+        return frozenset(FIXES) if os.environ.get(ENV, "").strip() == "8" else NONE
     if not isinstance(cfg, dict):
         raise ValueError("Scenario.p8 must be a dict, e.g. {'fixes': 'all'}")
     unknown = set(cfg) - P8_KEYS
