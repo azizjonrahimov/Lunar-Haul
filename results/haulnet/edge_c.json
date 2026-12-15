@@ -1,0 +1,122 @@
+{
+ "written": "2026-12-14",
+ "model": "haulnet-edge-v1",
+ "compiler": "0.17.1",
+ "compiler_note": "zig's bundled clang; no other compiler was tried",
+ "flags": [
+  "-std=c99",
+  "-Wall",
+  "-Wextra",
+  "-Wpedantic",
+  "-Wconversion",
+  "-Wno-sign-conversion",
+  "-Werror"
+ ],
+ "source_lines": {
+  "haulnet_edge.h": 46,
+  "haulnet_edge.c": 1625,
+  "test_vectors.c": 173
+ },
+ "vectors": 24,
+ "bad_frames": 7,
+ "host": {
+  "-O0": {
+   "exit": 0,
+   "output": "OK 24 vectors, 7 bad frames, 0 mismatches"
+  },
+  "-O2": {
+   "exit": 0,
+   "output": "OK 24 vectors, 7 bad frames, 0 mismatches"
+  }
+ },
+ "host_microseconds_per_decision": {
+  "offers": 6,
+  "median_of_5": 11.63,
+  "note": "this laptop, -O2, one core; not a board"
+ },
+ "boards": [
+  {
+   "board": "cortex-m0plus",
+   "what": "Arm Cortex-M0+ (RP2040): no floating-point unit, no hardware divide",
+   "compiled": true,
+   "code_bytes": 1896,
+   "table_bytes": 33100,
+   "flash_bytes": 34996,
+   "static_ram_bytes": 0,
+   "sections": {
+    ".text": 1896,
+    ".ARM.exidx": 40,
+    ".ARM.extab": 12,
+    ".rodata.cst8": 16,
+    ".rodata": 33084
+   }
+  },
+  {
+   "board": "cortex-m4",
+   "what": "Arm Cortex-M4 (STM32F4, VORAGO VA41630)",
+   "compiled": true,
+   "code_bytes": 2058,
+   "table_bytes": 33100,
+   "flash_bytes": 35158,
+   "static_ram_bytes": 0,
+   "sections": {
+    ".text": 2058,
+    ".ARM.exidx": 40,
+    ".ARM.extab": 12,
+    ".rodata.cst8": 16,
+    ".rodata": 33084
+   }
+  },
+  {
+   "board": "cortex-m7",
+   "what": "Arm Cortex-M7 (STM32F7/H7)",
+   "compiled": true,
+   "code_bytes": 2132,
+   "table_bytes": 33100,
+   "flash_bytes": 35232,
+   "static_ram_bytes": 0,
+   "sections": {
+    ".text": 2132,
+    ".ARM.exidx": 40,
+    ".ARM.extab": 12,
+    ".rodata.cst8": 16,
+    ".rodata": 33084
+   }
+  },
+  {
+   "board": "riscv32",
+   "what": "32-bit RISC-V with multiply (ESP32-C3 class)",
+   "compiled": true,
+   "code_bytes": 3536,
+   "table_bytes": 33100,
+   "flash_bytes": 36636,
+   "static_ram_bytes": 0,
+   "sections": {
+    ".text": 3536,
+    ".rodata.cst8": 16,
+    ".rodata": 33084,
+    ".eh_frame": 220
+   }
+  },
+  {
+   "board": "sparc-leon3",
+   "what": "SPARC V8 LEON3 (GR712RC class flight computer)",
+   "compiled": true,
+   "code_bytes": 3312,
+   "table_bytes": 33100,
+   "flash_bytes": 36412,
+   "static_ram_bytes": 0,
+   "sections": {
+    ".text": 3312,
+    ".rodata.cst8": 16,
+    ".rodata": 33084,
+    ".eh_frame": 136
+   }
+  }
+ ],
+ "stack_bytes_of_he_decide_locals": {
+  "bytes": 1366,
+  "note": "the arrays he_decide declares, counted from the source; a compiler adds a few words for saved registers"
+ },
+ "no_libc_symbols": true
+}
