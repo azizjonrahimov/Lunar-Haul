@@ -1,0 +1,301 @@
+{
+ "format": "lunarsim-site-competitors",
+ "version": 1,
+ "written": "2026-12-13",
+ "source": "research_notes/phase8/R2_competitors.md (searches of 13 December 2026; sections 5-7). A mark for a company is its own claim or is read from its mission design unless the note says otherwise. 'none found' means our searches found nothing public, not that nothing exists.",
+ "marks": {
+  "yes": "Yes, with public evidence",
+  "part": "In part, or claimed without public evidence",
+  "no": "No, or none found",
+  "flight": "Has flown or run on real hardware"
+ },
+ "players": [
+  {
+   "id": "lunarhaul",
+   "name": "LunarHaul",
+   "what": "This project: an open, tested simulation of cargo, traffic and landings at a Moon base",
+   "open": "open source",
+   "url": "https://github.com/azizjonrahimov/Lunar-Haul"
+  },
+  {
+   "id": "cadre",
+   "name": "CADRE (NASA JPL)",
+   "what": "Three small rovers that explore as a team with no driver on Earth; due to fly on the IM-3 lander",
+   "open": "papers",
+   "url": "https://arxiv.org/abs/2502.14803v1"
+  },
+  {
+   "id": "outpost",
+   "name": "Lunar Outpost (Stargate, MARS)",
+   "what": "A rover maker's own control room and fleet software; won a Lunar Terrain Vehicle contract in May 2026",
+   "open": "closed",
+   "url": "https://www.lunaroutpost.com/copy-of-missions"
+  },
+  {
+   "id": "lucci",
+   "name": "NASA LuCCI",
+   "what": "NASA's project for one way to command and control surface systems of many programmes and companies",
+   "open": "no public specification",
+   "url": "https://ntrs.nasa.gov/citations/20240003016"
+  },
+  {
+   "id": "lunanet",
+   "name": "LunaNet (NASA, ESA, JAXA)",
+   "what": "The agreed standard for radio links and position signals at the Moon",
+   "open": "public specification",
+   "url": "https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-interoperability-specification-v5-baseline.pdf"
+  },
+  {
+   "id": "chovet",
+   "name": "Chovet et al. (Univ. of Luxembourg)",
+   "what": "An auction between robots of different companies for mapping the Moon, run on a blockchain, in simulation",
+   "open": "paper",
+   "url": "https://orbilu.uni.lu/handle/10993/62339"
+  },
+  {
+   "id": "omnilrs",
+   "name": "OmniLRS, Space ROS, Isaac Sim",
+   "what": "Simulators with real wheel, camera and light physics for testing one rover's software",
+   "open": "open source",
+   "url": "https://arxiv.org/abs/2309.08997"
+  },
+  {
+   "id": "spacenet",
+   "name": "MIT SpaceNet",
+   "what": "A planning tool for cargo flows across a whole exploration campaign, Earth to Moon",
+   "open": "partly open",
+   "url": "https://news.mit.edu/2007/spacenet"
+  }
+ ],
+ "rows": [
+  {
+   "id": "owners",
+   "label": "Jobs shared between robots of different owners",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "no",
+    "outpost": "no",
+    "lucci": "part",
+    "lunanet": "no",
+    "chovet": "yes",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": "CADRE and Lunar Outpost's fleet software assume one owner. Chovet et al. share mapping jobs, not cargo. LuCCI names it as a goal."
+  },
+  {
+   "id": "baselines",
+   "label": "Compared with simple rules, random choice included",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "no",
+    "outpost": "no",
+    "lucci": "no",
+    "lunanet": "no",
+    "chovet": "yes",
+    "omnilrs": "no",
+    "spacenet": "part"
+   },
+   "note": "Chovet et al. report their auction 17.5 % ahead of random choice. Ours is not ahead at NASA's landing rate; see the note under the table."
+  },
+  {
+   "id": "learned",
+   "label": "A learned dispatcher that hands the decision back when unsure",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "no",
+    "outpost": "part",
+    "lucci": "no",
+    "lunanet": "no",
+    "chovet": "no",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": "HaulNet, on this page. Lunar Outpost names an AI assistant (SPARK); nothing public says what it decides or how it is checked."
+  },
+  {
+   "id": "risk",
+   "label": "Says how sure it is: night, fault and time-band estimates checked against outcomes",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "part",
+    "outpost": "no",
+    "lucci": "no",
+    "lunanet": "no",
+    "chovet": "no",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": "CADRE's planner tracks energy and heat on board; no published calibration of a risk estimate was found."
+  },
+  {
+   "id": "traffic",
+   "label": "Traffic rules for vehicles of different owners",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "no",
+    "outpost": "no",
+    "lucci": "no",
+    "lunanet": "no",
+    "chovet": "no",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": "Rules for cars on Earth and for spacecraft in lunar orbit have been checked this way; none found for the lunar surface."
+  },
+  {
+   "id": "checked",
+   "label": "Rules or protocol checked by a model checker",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "part",
+    "outpost": "no",
+    "lucci": "no",
+    "lunanet": "part",
+    "chovet": "no",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": "CADRE is tested heavily on hardware; LunaNet is reviewed as a specification."
+  },
+  {
+   "id": "protocol",
+   "label": "An open message set between rovers",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "part",
+    "outpost": "part",
+    "lucci": "part",
+    "lunanet": "yes",
+    "chovet": "part",
+    "omnilrs": "part",
+    "spacenet": "no"
+   },
+   "note": "LunaNet standardises the radio link and position signals, the layer below; it says nothing on how rovers agree who goes first."
+  },
+  {
+   "id": "ejecta",
+   "label": "Where a landing throws sand and stones, used to close roads",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "no",
+    "outpost": "no",
+    "lucci": "no",
+    "lunanet": "no",
+    "chovet": "no",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": "Earlier work (Metzger, Lane, Batcheldor and Mantovani) showed that terrain matters; it was not tied to fleet operations."
+  },
+  {
+   "id": "negative",
+   "label": "Predictions written down first; results that fail are published",
+   "marks": {
+    "lunarhaul": "yes",
+    "cadre": "no",
+    "outpost": "no",
+    "lucci": "no",
+    "lunanet": "no",
+    "chovet": "no",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": ""
+  },
+  {
+   "id": "flight",
+   "label": "Real hardware on or near the Moon",
+   "marks": {
+    "lunarhaul": "no",
+    "cadre": "part",
+    "outpost": "flight",
+    "lucci": "no",
+    "lunanet": "part",
+    "chovet": "no",
+    "omnilrs": "no",
+    "spacenet": "no"
+   },
+   "note": "Everything in LunarHaul is simulation. CADRE's rovers are built and wait for their flight."
+  },
+  {
+   "id": "physics",
+   "label": "Wheel, camera and sensor physics",
+   "marks": {
+    "lunarhaul": "no",
+    "cadre": "yes",
+    "outpost": "yes",
+    "lucci": "no",
+    "lunanet": "no",
+    "chovet": "part",
+    "omnilrs": "yes",
+    "spacenet": "no"
+   },
+   "note": "LunarHaul's vehicles move by simple rules of speed, slope and energy."
+  },
+  {
+   "id": "review",
+   "label": "Reviewed by scientists outside the team",
+   "marks": {
+    "lunarhaul": "no",
+    "cadre": "yes",
+    "outpost": "no",
+    "lucci": "yes",
+    "lunanet": "yes",
+    "chovet": "yes",
+    "omnilrs": "yes",
+    "spacenet": "yes"
+   },
+   "note": "LunarHaul's four papers have had referees inside the project only."
+  }
+ ],
+ "random_note": "Why does an auction beat random choice by 17.5 % in the Luxembourg study and not here? Three things differ. Their task is mapping, where two robots at one spot waste effort. Ours is cargo, where any free rover will do. Their robots are always busy. At NASA's landing rate ours stand idle more than 99 % of the year. So a queue almost never forms. Multiply the landings by 128 and our marketplace does pull ahead. That busier base is our own what-if, not NASA's plan.",
+ "different": [
+  {
+   "title": "It hands back",
+   "text": "HaulNet overrules the marketplace only when all four of its members agree. Every other choice is exactly the marketplace's. The page counts how often that is."
+  },
+  {
+   "title": "It learned from a week ahead",
+   "text": "Our first learned bid copied a teacher that looked one job ahead. It did not beat a hand-written rule. This teacher plays each choice a week forward before it grades it."
+  },
+  {
+   "title": "It says how sure it is",
+   "text": "Each job gets a time band and two risks: night and fault. We check those numbers against what then happened."
+  },
+  {
+   "title": "Many owners, NASA's own numbers",
+   "text": "The fleet belongs to several companies. The landings are NASA's Moon Base plan of March 2026. The teams we found plan for one owner."
+  },
+  {
+   "title": "We print where it does not help",
+   "text": "At NASA's landing rate no rule beats another here. A network cannot either. The page shows that beside the busier bases where it can."
+  },
+  {
+   "title": "It runs where you are",
+   "text": "The whole network is small. This page runs it in your browser. It gives the same answers as the Python code."
+  }
+ ],
+ "ahead": [
+  {
+   "title": "Real rovers",
+   "text": "CADRE's rovers are built and run on real hardware. Lunar Outpost has used its control room on a real mission. LunarHaul has never left the computer."
+  },
+  {
+   "title": "Real physics",
+   "text": "OmniLRS and Isaac Sim model wheels, cameras and light. Our rovers move by simple rules."
+  },
+  {
+   "title": "Standing",
+   "text": "LunaNet is agreed by three space agencies. Our message set has no users yet."
+  },
+  {
+   "title": "Outside review",
+   "text": "Their papers were read by outside referees. Ours have had referees inside the project only."
+  },
+  {
+   "title": "Proofs",
+   "text": "Auction methods such as CBBA come with a proof of how far from the best they can fall. Our results come from runs, not from a proof."
+  }
+ ]
+}

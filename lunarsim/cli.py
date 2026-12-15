@@ -58,6 +58,9 @@ def _add_phase3_args(p):
     g.add_argument("--illumination", default=None,
                    help="Phase 4 real sun per site and leg: 'on' (defaults), a criterion (any_part | half | full) or a "
                         "JSON object with the Scenario.illumination keys, e.g. '{\"leg_rule\": \"worst\"}'")
+    g.add_argument("--p8", default=None, metavar="FIXES",
+                   help="Phase 8 engine revision 8, the corrected accounting: 'all', or a comma list of the fixes "
+                        "named in lunarsim/p8.py (battery, operator_hours, ...). Not set = the published engine")
 
 
 def _with_phase3(sc, a):
@@ -91,6 +94,9 @@ def _with_phase3(sc, a):
     if getattr(a, "illumination", None):
         c = a.illumination.strip()
         kw["illumination"] = json.loads(c) if c.startswith("{") else ({} if c == "on" else {"criterion": c})
+    if getattr(a, "p8", None):              # Phase 8: the corrected engine (lunarsim/p8.py)
+        c = a.p8.strip()
+        kw["p8"] = {"fixes": "all" if c in ("all", "on") else [x.strip() for x in c.split(",") if x.strip()]}
     return sc.with_(**kw) if kw else sc
 
 
@@ -101,6 +107,9 @@ def _with_file_opts(name: str, kw: dict, file_kw: dict) -> dict:
 
 def _mechanism(name: str):
     from . import dispatch
+    if name in ("haulnet", "haulnet_ungated"):     # Phase 8: the marketplace with the network's second opinion
+        from .haulnet.mechanism import haulnet
+        return haulnet(gated=(name == "haulnet")), {}
     if name not in dispatch.MECHANISMS:
         raise SystemExit(f"unknown mechanism '{name}'. Known: {', '.join(dispatch.MECHANISMS)}")
     fn = dispatch.MECHANISMS[name]

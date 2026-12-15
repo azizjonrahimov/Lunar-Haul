@@ -1,0 +1,127 @@
+/* Network Intelligence (Phase 8): the choice on a map (3D where the graphics can take it), the offers as cards, the
+   network's inside as a diagram, and the charts and tables of the "Go deeper" boxes. The stage is always dark; the
+   rest follows the page's theme. Blue is the marketplace's pick, orange HaulNet's, everywhere on the page. */
+.hn-stage { --mk: #6b9bd1; --hn: #FF8B3D; }
+.hn-stage .hn-canvas { touch-action: pan-y; pointer-events: none; }
+@media (min-width: 40.01rem) { .hn-stage .hn-canvas.on { pointer-events: auto; cursor: grab; } }
+.hn-stage.is-3d > svg { visibility: hidden; }
+.hn-stage > svg { object-fit: contain; }
+.hn-labels { position: absolute; inset: 0; pointer-events: none; }
+.hn-labels .ui-callout-pill[data-tone="mk"] { border-color: #6b9bd1 !important; border-width: 2px; }
+.hn-labels .ui-callout-pill[data-tone="hn"] { background: #FF8B3D; color: #1F0E02; border-color: transparent !important; font-weight: 600; }
+.hn-labels .ui-callout-pill[data-tone="maybe"] { border-color: #FF8B3D !important; border-style: dashed; border-width: 2px; }
+.hn-3d { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 3; background: rgba(7, 11, 20, 0.84); color: #edf1f7; border: 1px solid rgba(255, 255, 255, 0.3); }
+.hn-roads polyline { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hn-route { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.hn-route.mk { stroke: var(--mk); stroke-dasharray: 2 8; }
+.hn-route.hn { stroke: var(--hn); }
+.hn-route.hn.maybe { stroke-dasharray: 10 8; opacity: 0.75; }
+.hn-site { fill: #6f7b91; }
+.hn-site.main { fill: #0d1422; stroke: #edf1f7; stroke-width: 2; }
+.hn-label { fill: #edf1f7; font: 600 14px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
+.hn-rover .hn-tag { fill: rgba(7, 11, 20, 0.85); stroke-width: 3; }
+.hn-rover .hn-body { fill: #aab5c7; }
+.hn-rover .hn-wheel { fill: #070b14; stroke: #aab5c7; stroke-width: 2; }
+.hn-rover .hn-rname { fill: #edf1f7; font: 600 12.5px var(--font-sans); paint-order: stroke; stroke: #070b14; stroke-width: 4px; }
+.hn-rover.mk .hn-body { fill: var(--mk); }
+.hn-rover.hn .hn-body { fill: var(--hn); }
+@media (prefers-reduced-motion: no-preference) { .hn-route.mk { animation: hn-dash 1.2s linear infinite; } }
+@keyframes hn-dash { to { stroke-dashoffset: -10; } }
+
+.hn-ctl { margin: 0; }
+.hn-ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.hn-ctl #hn-only { margin-left: auto; }
+@media (max-width: 40rem) { .hn-stage .stage-say { max-width: calc(100% - 2 * var(--s-3)); } .hn-3d { top: auto; bottom: var(--s-3); } .hn-ctl #hn-only { margin-left: 0; } }
+
+/* the offers: who, what, the score against the marketplace's pick, the time band, the two risks */
+.hn-offers { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); gap: var(--s-2); }
+.hn-offers li { padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); line-height: 1.4; display: grid; grid-template-columns: auto 1fr auto; column-gap: 0.45em; row-gap: 2px; align-items: center; }
+.hn-offers li.pick { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.hn-dot { width: 0.7em; height: 0.7em; border-radius: 50%; }
+.hn-name { font-weight: 600; }
+.hn-tagc { justify-self: end; font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 0.5em; border-radius: var(--radius-pill); white-space: nowrap; }
+.hn-tagc.mk { color: var(--tol-blue); border: 1px solid currentColor; }
+.hn-tagc.hn { background: var(--accent); color: var(--on-accent); }
+.hn-tagc.maybe { color: var(--accent-ink); border: 1px dashed currentColor; }
+.hn-job { grid-column: 1 / -1; color: var(--ink-2); font-size: var(--fs-small); }
+.hn-bar { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 5px; background: var(--bg-2); overflow: hidden; }
+.hn-bar .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink-3); }
+.hn-bar .fill { position: absolute; top: 0; bottom: 0; }
+.hn-bar.better .fill { right: 50%; background: var(--pos); border-radius: 5px 0 0 5px; }
+.hn-bar.worse .fill { left: 50%; background: var(--tol-grey); border-radius: 0 5px 5px 0; }
+.hn-bar .sd { position: absolute; top: 4px; height: 2px; background: var(--ink); opacity: 0.55; }
+.hn-nums { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--s-3); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.hn-risk { color: var(--ink-2); }
+.hn-foot { margin: var(--s-2) 0 0; }
+.hn-link { appearance: none; background: none; border: 0; padding: 0; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+.hn-link[hidden] { display: none; }
+.hn-steps { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+
+/* inside the network */
+.hn-inside { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(15rem, 1fr); gap: var(--s-4); align-items: start; margin: var(--s-3) 0 var(--s-4); }
+@media (max-width: 52rem) { .hn-inside { grid-template-columns: 1fr; } }
+#hn-net { width: 100%; height: auto; background: #070b14; border-radius: var(--radius-panel); }
+.hn-att { fill: none; stroke: #66CCEE; stroke-linecap: round; }
+.hn-att.ctx { stroke: #aab5c7; }
+.hn-node { fill: #111a2b; stroke-width: 3; }
+.hn-node.ctx { stroke: #aab5c7; stroke-dasharray: 4 4; }
+.hn-node.mk { fill: #1d3557; }
+.hn-node.hn { fill: #FF8B3D; }
+.hn-node.maybe { stroke-dasharray: 6 4; }
+.hn-nlabel { fill: #edf1f7; font: 600 13px var(--font-sans); }
+.hn-node.hn + .hn-nlabel { fill: #1F0E02; }
+.hn-nscore { fill: #aab5c7; font: 500 11.5px var(--font-sans); }
+.hn-what { display: grid; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
+.hn-what-title { margin: 0; font-weight: 600; }
+.hn-what label { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-2); font-size: var(--fs-small); align-items: center; }
+.hn-what label > span { grid-column: 1 / -1; color: var(--ink-2); }
+.hn-what input[type="range"] { width: 100%; accent-color: var(--accent); }
+.hn-what output { font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+.hn-what select { font: inherit; padding: 2px 6px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.hn-what .small { margin: 0; min-height: 1.4em; font-weight: 600; }
+
+/* charts and tables of the "Go deeper" boxes */
+.hn-fig { margin: var(--s-3) 0; }
+.hn-fig figcaption { color: var(--ink-2); font-size: var(--fs-small); margin-top: var(--s-1); max-width: var(--measure); }
+.hn-chart { width: 100%; height: auto; max-width: 46rem; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.hn-chart .hn-grid { stroke: var(--line); stroke-width: 1; }
+.hn-chart .hn-tick { fill: var(--ink-2); font: 12px var(--font-num, var(--font-sans)); font-variant-numeric: tabular-nums; }
+.hn-chart .hn-axis { fill: var(--ink-2); font: 12.5px var(--font-sans); }
+.hn-chart .hn-legend { fill: var(--ink); font: 12.5px var(--font-sans); }
+.hn-two { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: var(--s-4); align-items: center; }
+@media (max-width: 46rem) { .hn-two { grid-template-columns: 1fr; } }
+.hn-list { margin: var(--s-2) 0; padding-left: 1.2em; max-width: var(--measure); }
+.hn-list li { margin: 0.25em 0; }
+.hn-scroll { overflow-x: auto; margin: var(--s-3) 0; }
+.hn-table { border-collapse: collapse; font-size: var(--fs-small); min-width: 100%; }
+.hn-table th, .hn-table td { padding: 0.45em 0.7em; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.hn-table thead th { font-size: var(--fs-micro); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); vertical-align: bottom; }
+.hn-table tbody th { font-weight: 600; }
+.hn-table td { font-variant-numeric: tabular-nums; }
+.hn-word[data-tone="good"] { color: var(--pos); font-weight: 600; }
+.hn-word[data-tone="bad"] { color: var(--neg); font-weight: 600; }
+.hn-matrix td { text-align: center; font-size: 1.05rem; }
+.hn-matrix td[data-mark="yes"], .hn-matrix td[data-mark="flight"] { color: var(--pos); }
+.hn-matrix td[data-mark="part"] { color: var(--warm); }
+.hn-matrix td[data-mark="no"] { color: var(--ink-3); }
+.hn-matrix thead th { text-transform: none; letter-spacing: 0; font-size: var(--fs-small); min-width: 6.5rem; }
+.hn-matrix tbody tr > th { min-width: 15rem; }
+.hn-matrix tbody tr > td:first-of-type, .hn-matrix thead tr > th:nth-child(2) { background: var(--accent-soft); }
+.hn-key { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); color: var(--ink-2); list-style: none; margin: var(--s-2) 0; padding: 0; }
+.hn-cards { list-style: none; margin: var(--s-3) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--s-3); }
+.hn-cards li { padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
+.hn-cards h3 { margin: 0 0 var(--s-1); font-size: 1.05rem; }
+.hn-cards p { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+.hn-diff li { border-top: 3px solid var(--accent); }
+.hn-ahead li { border-top: 3px solid var(--tol-grey); }
+.hn-hyp { list-style: none; margin: var(--s-2) 0; padding: 0; max-width: var(--measure); }
+.hn-hyp li { padding: 0.35em 0 0.35em 1.6em; position: relative; }
+.hn-hyp li::before { position: absolute; left: 0; top: 0.35em; font-weight: 700; }
+.hn-hyp li[data-ok="yes"]::before { content: "✓"; color: var(--pos); }
+.hn-hyp li[data-ok="no"]::before { content: "✕"; color: var(--neg); }
+
+/* in its own window: the stage first, the rest as it is */
+.hn-own-window .hero7 .lead { max-width: none; }
+
+.hn-matrix td > span[aria-hidden] { font-size: 1.3rem; line-height: 1; }
+.hn-what select { max-width: 13rem; }

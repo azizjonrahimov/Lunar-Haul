@@ -56,7 +56,7 @@ function groundMesh(size, segments) {
   return m;
 }
 
-export function createLighting(renderer, scene) {
+export function createLighting(renderer, scene, { onAssets = () => {} } = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const group = new THREE.Group(); group.name = 'lighting';
   scene.add(group);
@@ -100,7 +100,7 @@ export function createLighting(renderer, scene) {
         sun.color.set(0xffffff); sun.intensity = SUN_ONSITE;   // harsh: sunlit hull faces saturate, as in lunar photos; level ground stays dark
         fill.visible = false;
         if (ground) floor = groundMesh(600, 300);
-        sky = createSky();
+        sky = createSky({ onAssets });
       }
       sun.castShadow = true;
       group.add(...[floor, sky?.group].filter(Boolean));
@@ -144,7 +144,7 @@ export function createLighting(renderer, scene) {
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     },
     // the sky sits "at infinity": it follows the camera, just inside the far plane
-    update(camera) { sky?.update(camera); },
+    update(camera) { sky?.update(camera, renderer.getPixelRatio()); },   // F4: stars keep their size on a 2x screen
     dispose() { clearExtras(); if (env) env.dispose(); pmrem.dispose(); scene.remove(group); sun.shadow.map?.dispose(); },
     rebuild() { api.apply(preset); },   // after a WebGL context restore: PMREM textures are lost
   };

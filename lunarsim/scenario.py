@@ -117,6 +117,9 @@ class Scenario:
     # sources}): NASA's lander classes with exact yearly counts, pallet-sized cargo, a vehicle table, and the source
     # of every value; None = unchanged. See lunarsim/moonbase.py
     mb: Optional[dict] = None
+    # Phase 8, opt-in: engine revision 8, the corrected accounting ({fixes: "all" | [names], note}); None = unchanged
+    # (the published results). See lunarsim/p8.py for each correction
+    p8: Optional[dict] = None
 
     def with_(self, **kw) -> "Scenario":
         return replace(self, **kw)

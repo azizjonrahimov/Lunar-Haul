@@ -47,8 +47,11 @@ uniform sampler2D uHorizon; uniform float uUseHz; uniform float uHzW; uniform fl
 uniform float uAlbedo; uniform vec3 uAmbient;
 uniform vec4 uScour; uniform float uScourAmt; uniform float uScourSeed; uniform float uDetail; uniform float uCraterVar; uniform float uFine;
 varying vec3 vWorld; varying vec3 vViewPosition;
-float hh1(vec2 p) { return fract(sin(dot(p, vec2(41.31, 289.17))) * 13758.5453); }
-vec2 hh2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+// Phase 8 (F3): sin-free hashes (Dave Hoskins, "hash without sine", MIT). fract(sin(x) * 43758.5) loses its bits when
+// x is large (crater cells are numbered in world metres) on GPUs that compute sin at reduced precision: bands and
+// repeated tiles. The crater field's pattern changed with this hash; it is representative, not data.
+float hh1(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+vec2 hh2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
 // value noise with its gradient: (value, d/dx, d/dy)
 vec3 noised(vec2 x) {
   vec2 i = floor(x), f = fract(x), u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
@@ -85,8 +88,26 @@ vec2 craters(vec2 p, float s, float seed, float prob, float k, float vary) {
   }
   return g;
 }
-float h1(float x) { return fract(sin(x * 127.1 + uScourSeed * 3.7) * 43758.5453); }
+float h1(float x) { float p = fract((x * 127.1 + uScourSeed * 3.7) * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }   // F3: sin-free
 float n1(float x) { float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+float n1ring(float x, float cells) { float i = floor(x), f = fract(x); return mix(h1(mod(i, cells)), h1(mod(i + 1.0, cells)), f * f * (3.0 - 2.0 * f)); }   // F9: joins round the circle
+// Phase 8: how lunar soil returns sunlight. mu0, mu: cosines of the sun's and the viewer's angle from the surface
+// normal; alpha: the phase angle sun-surface-viewer (radians). Returns the factor that multiplies albedo / pi x sun.
+//   - McEwen's lunar-Lambert law (Icarus 92, 1991; the USGS ISIS "LunarLambertMcEwen" model): a blend of Lambert and
+//     Lommel-Seeliger whose weight L falls with phase, L = exp(-alpha / 60 deg). Pure Lommel-Seeliger (used here
+//     before) leaves slopes that face the camera too bright at large phase.
+//   - Hapke's shadow-hiding opposition surge, B = 1 + B0 / (1 + tan(alpha / 2) / h): looking straight down-sun the
+//     grains hide their own shadows and the ground brightens sharply, the halo round the photographer's shadow in
+//     Apollo pictures. B0 = 1, h = 0.05 are lunar-like values, not a fit to a named data set.
+//   - a gentle fall with phase, exp(-0.6 alpha), set so that side-lit ground (phase near 90 deg) is as bright as with
+//     the law it replaces (the pages' exposures were chosen for that).
+uniform float uB0; uniform float uHsh;
+float regolith(float mu0, float mu, float alpha) {
+  float L = exp(-degrees(alpha) / 60.0);
+  float lunar = (1.0 - L) * mu0 + 2.0 * L * mu0 / (mu0 + mu + 1e-4);
+  float surge = 1.0 + uB0 / (1.0 + tan(0.5 * min(alpha, 3.1)) / uHsh);
+  return lunar * surge * exp(-0.6 * alpha);
+}
 void main() {
   vec2 xy = vec2(vWorld.x + uTile.x, uTile.y - vWorld.z);          // tile metres, y north
   vec2 uv = vec2(xy.x / uTile.z, 1.0 - xy.y / uTile.w);             // row 0 = north
@@ -132,7 +153,7 @@ void main() {
   if (uScourAmt > 0.0) {                                             // landing scour and blast zone
     vec2 sd = vWorld.xz - uScour.xy; float sr = length(sd);
     if (sr < uScour.w) {
-      float a = atan(sd.y, sd.x), streak = n1(a * 25.46) * 0.6 + n1(a * 82.0 + 9.0) * 0.4;
+      float turn = atan(sd.y, sd.x) / 6.2831853 + 0.5, streak = n1ring(turn * 160.0, 160.0) * 0.6 + n1ring(turn * 515.0 + 9.0, 515.0) * 0.4;   // F9: no seam on the -x axis
       float inner = 1.0 - smoothstep(uScour.z * 0.5, uScour.z, sr);
       float halo = smoothstep(uScour.z * 0.5, uScour.z, sr) * (1.0 - smoothstep(uScour.z, uScour.w, sr));
       alb *= mix(1.0, 0.8, inner * uScourAmt) * (1.0 + 0.45 * halo * uScourAmt * (0.4 + 0.6 * streak));
@@ -142,6 +163,10 @@ void main() {
   #if NUM_DIR_LIGHTS > 0
     DirectionalLight sunL = directionalLights[0];
     float mu0 = dot(n, sunL.direction);
+    // Phase 8: the light in shadow is bounce from sunlit ground, and sunlit ground is what a slope turned away from
+    // the sun looks at. So shadowed faces turned from the sun get a little more of it, faces turned to it a little
+    // less (0.8 to 1.25 of the flat value; level ground is unchanged). Before, every shadow was one flat grey.
+    col *= mix(1.0, clamp(1.0 - 0.45 * mu0, 0.8, 1.25), 1.0 - smoothstep(0.0, 0.08, mu0));
     if (mu0 > 0.0) {
       vec2 hz = texture2D(uHorizon, uv).rg;
       float vis = uUseHz > 0.5 ? smoothstep(-uSunRadDeg, uSunRadDeg, uSunElDeg - mix(hz.r, hz.g, uHzW)) : 1.0;
@@ -150,8 +175,7 @@ void main() {
         DirectionalLightShadow ds = directionalLightShadows[0];
         sh = getShadow(directionalShadowMap[0], ds.shadowMapSize, ds.shadowIntensity, ds.shadowBias, ds.shadowRadius, vDirectionalShadowCoord[0]);
       #endif
-      float phase = exp(-1.1 * acos(clamp(dot(sunL.direction, v), -1.0, 1.0)));
-      col += 2.0 * alb * RECIPROCAL_PI * sunL.color * mu0 / (mu0 + mu + 1e-4) * vis * sh * phase;
+      col += alb * RECIPROCAL_PI * sunL.color * regolith(mu0, mu, acos(clamp(dot(sunL.direction, v), -1.0, 1.0))) * vis * sh;
     }
   #endif
   #if NUM_SPOT_LIGHTS > 0
@@ -166,12 +190,14 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-function grid(nx, ny, posAt, skirt) {
+// skip(i, j): leave out the cell whose low corner is vertex (i, j) (Phase 8, F2: the far tile under the 5 m patch)
+function grid(nx, ny, posAt, skirt, skip) {
   const nv = nx * ny, ns = skirt ? 2 * (nx + ny) - 4 : 0, pos = new Float32Array(3 * (nv + ns)), idx = [];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) posAt(i, j, pos, 3 * (j * nx + i));
   for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) {
+    if (skip && skip(i, j)) continue;
     const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-    idx.push(a, c, b, b, c, d);
+    idx.push(a, c, b, b, c, d);   // wound so the normal points up (+y): the top is the front face
   }
   if (skirt) {   // a curtain down from the patch edge hides cracks against the coarser tile mesh
     const ring = [];
@@ -180,7 +206,9 @@ function grid(nx, ny, posAt, skirt) {
     for (let i = nx - 2; i >= 0; i--) ring.push((ny - 1) * nx + i);
     for (let j = ny - 2; j > 0; j--) ring.push(j * nx);
     ring.forEach((v, k) => { pos[3 * (nv + k)] = pos[3 * v]; pos[3 * (nv + k) + 1] = pos[3 * v + 1] - skirt; pos[3 * (nv + k) + 2] = pos[3 * v + 2]; });
-    for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], c = nv + k, d = nv + (k + 1) % ring.length; idx.push(a, c, b, b, c, d); }
+    // Phase 8 (F1): wound to face outwards. The curtain used to face inwards, which only showed because the material
+    // was double-sided; with front faces only it must face the viewer standing outside the patch.
+    for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], c = nv + k, d = nv + (k + 1) % ring.length; idx.push(a, b, c, b, d, c); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -217,10 +245,13 @@ export async function createLunarTerrain({ base, renderer, site = 'PAD_A', tier 
     uN20: { value: v2.normal }, uN5: { value: patch.tex }, uPatch: { value: new THREE.Vector4(x0, y0, x1, y1) }, uUsePatch: { value: 1 },
     uHorizon: { value: v2.tex }, uUseHz: { value: 0 }, uHzW: { value: 0 }, uSunElDeg: { value: 1.5 }, uSunRadDeg: { value: SUN_RADIUS_DEG },
     uAlbedo: { value: 0.12 }, uAmbient: { value: new THREE.Color(0.06, 0.06, 0.063) },   // shadows: bounce from sunlit slopes
+    uB0: { value: 1.0 }, uHsh: { value: 0.05 },   // Phase 8: the opposition surge (uB0 = 0 switches it off)
     uScour: { value: new THREE.Vector4(0, 0, 5, 50) }, uScourAmt: { value: 0 }, uScourSeed: { value: 1 }, uDetail: { value: 1 },
     uHzOn: { value: 1 }, uCraterVar: { value: 0 }, uFine: { value: tier >= 2 ? 1 : 0 },   // F-57: the fine detail normal on tier 2+
   });
-  const material = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, lights: true, side: THREE.DoubleSide });
+  // Phase 8 (F1): front faces only. Double-sided, every terrain triangle was shaded twice wherever a ridge hid ground
+  // behind it, and back faces took light they should not. The grid and its skirt are wound to face up and outwards.
+  const material = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, lights: true, side: THREE.FrontSide });
   material.name = 'lunar-terrain';
 
   const group = new THREE.Group(); group.name = 'lunar-terrain';
@@ -230,10 +261,14 @@ export async function createLunarTerrain({ base, renderer, site = 'PAD_A', tier 
     pos[k] = x - cx; pos[k + 1] = height5(x, y) - z0; pos[k + 2] = cy - y;
   }, 30);
   const fs = farStride || (tier >= 2 ? 4 : 8), nf = Math.floor(tile.cols / fs), fpost = tile.postM * fs;
+  const farX = i => (i + 0.5) * fpost, farY = j => H - (j + 0.5) * fpost;
+  // Phase 8 (F2): the cells of the far tile that lie wholly under the 5 m patch are not drawn at all (they were drawn
+  // 40 m down, a second layer over the whole 2 x 2 km). The cells that straddle the patch edge keep their dip, so the
+  // seam is hidden under the patch and its skirt exactly as before.
   const farGeo = grid(nf, nf, (i, j, pos, k) => {
-    const x = (i + 0.5) * fpost, y = H - (j + 0.5) * fpost;
+    const x = farX(i), y = farY(j);
     pos[k] = x - cx; pos[k + 1] = tile.height(x, y) - z0 - (inPatch(x, y) ? 40 : 0); pos[k + 2] = cy - y;
-  }, 0);
+  }, 0, (i, j) => inPatch(farX(i), farY(j)) && inPatch(farX(i + 1), farY(j)) && inPatch(farX(i), farY(j + 1)) && inPatch(farX(i + 1), farY(j + 1)));
   for (const [g, name] of [[patchGeo, 'terrain-5m'], [farGeo, 'terrain-20m']]) {
     const m = new THREE.Mesh(g, material); m.name = name; m.receiveShadow = true; m.userData.noPick = true; group.add(m);
   }
@@ -278,24 +313,54 @@ export async function createLunarTerrain({ base, renderer, site = 'PAD_A', tier 
   function scatterRocks({ count = 4000, x = 0, z = 0, radius = 250, clearM = 15, seed = 7 } = {}) {
     let a = seed >>> 0;
     const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) { const k = 0.75 + 0.5 * rnd(); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.7, p.getZ(i) * k); }
-    geo.computeVertexNormals();
+    // Phase 8: five rock shapes instead of one, each a closed solid. (Before: one icosahedron whose vertices were
+    // moved one by one. The geometry is not indexed, so the three copies of a corner each moved differently and every
+    // rock had open cracks; and all 8000 rocks were the same stone.) Each shape: corners pushed in or out by a seeded
+    // amount shared by all copies of that corner, a flatter or taller body, and for three of the five a broken face.
+    const VARIANTS = 5, geos = [];
+    for (let k = 0; k < VARIANTS; k++) {
+      const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position, moved = new Map();
+      const flat = 0.5 + 0.45 * rnd(), lumpy = 0.16 + 0.22 * rnd();
+      const cut = k % 5 < 3 ? new THREE.Vector3(rnd() - 0.5, 0.35 + 0.5 * rnd(), rnd() - 0.5).normalize() : null, cutAt = 0.45 + 0.3 * rnd();
+      const c = new THREE.Vector3();
+      for (let i = 0; i < p.count; i++) {
+        const key = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
+        if (!moved.has(key)) {
+          c.set(p.getX(i), p.getY(i), p.getZ(i)).multiplyScalar(1 - lumpy + 2 * lumpy * rnd());
+          if (cut) { const over = c.dot(cut) - cutAt; if (over > 0) c.addScaledVector(cut, -over); }   // a flat broken face
+          c.y *= flat;
+          moved.set(key, c.clone());
+        }
+        const m = moved.get(key); p.setXYZ(i, m.x, m.y, m.z);
+      }
+      geo.computeVertexNormals();   // not indexed: flat facets, the look of broken rock
+      geos.push(geo);
+    }
     const mat = shadeWithHorizon(new THREE.MeshStandardMaterial({ color: new THREE.Color(0.15, 0.147, 0.14), roughness: 0.95, metalness: 0, name: 'rock (representative)' }));
-    const mesh = new THREE.InstancedMesh(geo, mat, count), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
+    const placed = Array.from({ length: VARIANTS }, () => []);
     let n = 0;
     for (let i = 0; i < count * 3 && n < count; i++) {
       const r = radius * Math.sqrt(rnd()), th = 2 * Math.PI * rnd(), px = x + r * Math.cos(th), pz = z + r * Math.sin(th);
       if (r < clearM) continue;
       const d = Math.min(2.0, 0.08 * Math.pow(1 - rnd(), -1 / 2.5));   // diameter, m
-      e.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28); q.setFromEuler(e);
+      e.set(rnd() * 0.5 - 0.25, rnd() * 6.28, rnd() * 0.5 - 0.25); q.setFromEuler(e);   // settled: tilted a little, turned any way
       sc.set(d / 2 * (0.8 + 0.4 * rnd()), d / 2, d / 2 * (0.8 + 0.4 * rnd()));
-      v.set(px, heightLocal(px + cx, cy - pz) - z0 + 0.3 * d / 2, pz);
-      mesh.setMatrixAt(n++, M.compose(v, q, sc));
+      v.set(px, heightLocal(px + cx, cy - pz) - z0 + 0.3 * d / 2 * (0.2 + 0.8 * rnd()), pz);   // buried by a fifth to most of its height
+      placed[Math.floor(rnd() * VARIANTS)].push([M.compose(v, q, sc).clone(), 0.85 + 0.3 * rnd()]);
+      n++;
     }
-    mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
-    mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'rocks'; mesh.userData = { noPick: true, representative: true };
-    return mesh;
+    const group = new THREE.Group(); group.name = 'rocks'; group.userData = { noPick: true, representative: true };
+    placed.forEach((list, k) => {
+      if (!list.length) { geos[k].dispose(); return; }
+      const mesh = new THREE.InstancedMesh(geos[k], mat, list.length);
+      list.forEach(([m, shade], j) => { mesh.setMatrixAt(j, m); mesh.setColorAt(j, tint.setScalar(shade)); });   // each stone a little lighter or darker
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere();
+      mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = `rocks-${k}`; mesh.userData = { noPick: true, representative: true };
+      group.add(mesh);
+    });
+    group.count = n;
+    return group;
   }
 
   return {

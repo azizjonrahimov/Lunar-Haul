@@ -41,7 +41,7 @@ export async function createStage({ canvas, labelsHost, preset = 'exhibit', tier
   const invalidate = () => { needs = true; wake(); };
   const wake = () => { if (!raf && !lost && !disposed) raf = requestAnimationFrame(frame); };   // raf is -1 while a frame runs
 
-  const lighting = createLighting(renderer, scene);
+  const lighting = createLighting(renderer, scene, { onAssets: () => invalidate() });   // Phase 8: draw again when the Earth map arrives
   const post = createPost(renderer, scene, camera, { reversed, ao });
   const director = createDirector(camera, canvas, { onWake: wake });
   const cutaway = createCutaway(scene);

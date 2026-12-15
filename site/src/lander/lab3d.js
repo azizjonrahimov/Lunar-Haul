@@ -65,6 +65,7 @@ async function start(gate) {
     onStatus: s => status(s === 'lost' ? 'The graphics context was lost; it will come back by itself.' : '') });
   if (import.meta.env.DEV) window.__l3 = { sc, ui, time };
   sc.colours = mod.OUTCOME_COLOURS;
+  $('l3-canvas').tabIndex = 0;   // Phase 8 (F5): reachable by Tab, as its label's arrow keys need
   sc.stage.director.bindKeys($('l3-canvas')); $('l3-view').append(viewPad(sc.stage.director));   // F-40: orbit and zoom without a drag
   sc.stage.director.limits({ minDistance: 3, maxDistance: 2500, maxPolar: 95 });
   controls(); $('l3-controls').hidden = false;

@@ -241,6 +241,11 @@ class Simulation:
         self.p3_landings: List[dict] = []
         self._last_interventions = 0
         self._last_segk: Dict[int, list] = {}  # per segment intervention counts of the last plan (driving tables)
+        from . import p8 as P8              # Phase 8, opt-in: the corrections of engine revision 8 (lunarsim/p8.py)
+        self.p8 = P8.fixes(sc)              # empty frozenset when Scenario.p8 is None: nothing below changes
+        self.p8_job_log: Optional[List[dict]] = None   # Phase 8: set to [] to record every committed job's outcome
+        self._p8_chargers = ({n for n, s in self.world.sites.items() if s.kind in P8.CHARGER_KINDS}
+                             if "idle_charge" in self.p8 else set())
         if self.p3:
             self._init_phase3()
         self.comms = None
@@ -430,7 +435,8 @@ class Simulation:
         return self.illum.dark(t, a, b)
 
     def next_dark(self, t: float, a: Optional[str] = None, b: Optional[str] = None) -> float:
-        """When the dark next catches a vehicle at a / on a -> b (t if dark now); v2: the next night start."""
+        """When the dark next catches a vehicle at a / on a -> b (t if dark now, with Scenario.illumination); v2 (no
+        illumination): the start of the next night, even when t is already inside a night."""
         if self.illum is None or a is None:
             return self.next_night_start(t)
         return self.illum.next_dark(t, a, b)
@@ -485,7 +491,10 @@ class Simulation:
             return km / max(v.cls.speed_kmh, 1e-6), 0.0, km, 0
         light = self.drive.light_bin(t, self.dark(t, a, b) if self.illum is not None
                                      else (self.sc.night_fraction > 0 and self.is_night(t)))
-        e = self.drive.entry(a, b, self.world.pads, v.autonomy, self.drive.rtt_bin(self.rtt_s), light)
+        if "teleop_rtt_bin" in self.p8:     # between two table columns: interpolate (a tie used the faster one)
+            e = self.drive.entry_interp(a, b, self.world.pads, v.autonomy, self.rtt_s, light)
+        else:
+            e = self.drive.entry(a, b, self.world.pads, v.autonomy, self.drive.rtt_bin(self.rtt_s), light)
         if e is None:
             return None
         f = self.drive.ref_speed / v.cls.speed_kmh
@@ -555,7 +564,7 @@ class Simulation:
                 segs.append([prev, stop, t, t + h, onboard])
                 segk.append(k)
                 t += h
-                e += el * (1.0 + 0.6 * load_kg / max(v.cls.capacity_kg, 1))
+                e += el * (1.0 + 0.6 * (onboard if "load_energy" in self.p8 else load_kg) / max(v.cls.capacity_kg, 1))
                 t_un = v.cls.unload_h * hm * sum(1 for c in job.items if c.dest == stop)
                 segs.append([stop, stop, t, t + t_un, onboard])
                 segk.append(0)
@@ -575,7 +584,7 @@ class Simulation:
                 segs.append([prev, dest, t, t + h, bh_kg])
                 segk.append(k)
                 t += h
-                e += el * 1.3
+                e += el * self._backhaul_energy_mult(v, job, bh_kg)
                 t_un = v.cls.unload_h * hm * len(job.backhaul)
                 segs.append([dest, dest, t, t + t_un, bh_kg])
                 segk.append(0)
@@ -589,6 +598,32 @@ class Simulation:
             self._last_segments[v.id] = segs
             self._last_segk[v.id] = segk
         return dur_max, km_sum, km_empty_sum, e_sum, False
+
+    def _backhaul_energy_mult(self, v: Vehicle, job: Job, bh_kg: float) -> float:
+        """Energy multiplier of the backhaul leg: a flat 1.3, or under p8 load_energy the same load law as an
+        outbound leg (1 + 0.6 x mass on board / capacity)."""
+        if "load_energy" not in self.p8:
+            return 1.3
+        return 1.0 + 0.6 * (bh_kg / len(job.vehicles)) / max(v.cls.capacity_kg, 1)
+
+    def _lit_hours(self, t0: float, t1: float, site: str) -> float:
+        """Sunlit hours of [t0, t1] at a site (p8 idle_charge). Exact for the v2 night rule; with
+        Scenario.illumination, sampled at up to 48 points."""
+        if t1 <= t0:
+            return 0.0
+        if self.illum is not None:
+            n = max(1, min(48, int(math.ceil(t1 - t0))))
+            step = (t1 - t0) / n
+            return step * sum(1 for k in range(n) if not self.illum.dark(t0 + (k + 0.5) * step, site))
+        nf = self.sc.night_fraction
+        if nf <= 0:
+            return t1 - t0
+        day = (1.0 - nf) * LUNAR_CYCLE_H
+
+        def lit_upto(t):
+            c = math.floor(t / LUNAR_CYCLE_H)
+            return c * day + min(t - c * LUNAR_CYCLE_H, day)
+        return lit_upto(t1) - lit_upto(t0)
 
     def _v2_travel_h(self, v, a, b, loaded, team, t):
         eq = self.world.equiv_flat_km(a, b)
@@ -613,7 +648,8 @@ class Simulation:
 
     def _job_plan(self, job: Job, t_start: float, realize: bool = False) -> Tuple[float, float, float, float, bool]:
         """Return (duration_h, km, km_empty, energy_wh, needs_night) for the job
-        if it starts at t_start. Duration is the slowest vehicle's duration.
+        if it starts at t_start. Duration is the slowest vehicle's duration. needs_night is always False (kept for the
+        tuple's shape; the night is judged by the caller from self._last_segments).
         Does not include operator waits, faults, or night hibernation.
         realize=True (committed jobs, Phase-3 driving tables only) draws the random leg outcomes."""
         if self.drive is not None:
@@ -656,7 +692,9 @@ class Simulation:
                 h = self.travel_h(v, prev, stop, True, team, t)
                 segs.append([prev, stop, t, t + h, onboard])
                 t += h
-                e += self.world.energy_km(prev, stop) * v.cls.energy_wh_per_km * (1.0 + 0.6 * load_kg / max(v.cls.capacity_kg, 1))
+                # p8 load_energy: the mass on board on this leg, not the starting load on every leg
+                leg_kg = onboard if "load_energy" in self.p8 else load_kg
+                e += self.world.energy_km(prev, stop) * v.cls.energy_wh_per_km * (1.0 + 0.6 * leg_kg / max(v.cls.capacity_kg, 1))
                 t_un = v.cls.unload_h * hm * sum(1 for c in job.items if c.dest == stop)
                 segs.append([stop, stop, t, t + t_un, onboard])
                 t += t_un
@@ -673,7 +711,7 @@ class Simulation:
                 bh_kg = sum(c.mass_kg for c in job.backhaul)
                 segs.append([prev, dest, t, t + h, bh_kg])
                 t += h
-                e += self.world.energy_km(prev, dest) * v.cls.energy_wh_per_km * 1.3
+                e += self.world.energy_km(prev, dest) * v.cls.energy_wh_per_km * self._backhaul_energy_mult(v, job, bh_kg)
                 t_un = v.cls.unload_h * hm * len(job.backhaul)
                 segs.append([dest, dest, t, t + t_un, bh_kg])
                 t += t_un
@@ -729,6 +767,29 @@ class Simulation:
     # ---------------------------------------------------------------- events
     def run(self) -> Dict[str, float]:
         H = self.sc.horizon_h
+        self.run_until(H)
+        self._advance_to(H)
+        self._finalise()
+        out = self.metrics.summary()
+        if self.p5 is not None:
+            out.update(self.p5.summary())
+        if self.atc is not None:
+            out.update(self.atc.summary(self))
+        if self.roads is not None:
+            out.update(self.roads.summary())
+        if self.wake_pending is not None:
+            out["wake_dedupe"] = 1
+            out["wake_skipped"] = self.wake_skipped
+        if self.dispatch_fixpoint:
+            out["dispatch_fixpoint"] = 1
+            out["fixpoint_extra_calls"] = self.fixpoint_extra_calls
+            out["fixpoint_capped"] = self.fixpoint_capped
+        return out
+
+    def run_until(self, H: float) -> None:
+        """Process every event up to hour H (the body of run(); Phase 8: also used on its own to roll a copy of the
+        simulation forward, lunarsim/haulnet/expert.py). The first event after H is taken off the heap and dropped,
+        as run() always did at the horizon, so a simulation stopped here before its horizon is not resumed."""
         while self.events:
             t, _, kind, payload = heapq.heappop(self.events)
             if t > H:
@@ -785,23 +846,6 @@ class Simulation:
                 self._dispatch_until_quiet()
             else:
                 self._dispatch()
-        self._advance_to(H)
-        self._finalise()
-        out = self.metrics.summary()
-        if self.p5 is not None:
-            out.update(self.p5.summary())
-        if self.atc is not None:
-            out.update(self.atc.summary(self))
-        if self.roads is not None:
-            out.update(self.roads.summary())
-        if self.wake_pending is not None:
-            out["wake_dedupe"] = 1
-            out["wake_skipped"] = self.wake_skipped
-        if self.dispatch_fixpoint:
-            out["dispatch_fixpoint"] = 1
-            out["fixpoint_extra_calls"] = self.fixpoint_extra_calls
-            out["fixpoint_capped"] = self.fixpoint_capped
-        return out
 
     def _advance_to(self, t: float):
         if self.atc is not None:
@@ -814,9 +858,21 @@ class Simulation:
                 kg += sum(c.mass_kg for c in self._ll_held)
             self.metrics.tonne_days_waiting += kg / 1000.0 * dt / HOURS_PER_DAY
             # vehicles idle recharge
-            for v in self.vehicles:
-                if v.busy_until <= self.t:
-                    v.battery_wh = min(v.cls.battery_wh, v.battery_wh + v.cls.charge_kw * 1000 * dt)
+            if "idle_charge" in self.p8:        # p8: only while the site is lit, or at a site with power
+                lit: Dict[str, float] = {}
+                for v in self.vehicles:
+                    if v.busy_until <= self.t and v.battery_wh < v.cls.battery_wh:
+                        if v.location in self._p8_chargers:
+                            h = dt
+                        else:
+                            if v.location not in lit:
+                                lit[v.location] = self._lit_hours(self.t, t, v.location)
+                            h = lit[v.location]
+                        v.battery_wh = min(v.cls.battery_wh, v.battery_wh + v.cls.charge_kw * 1000 * h)
+            else:
+                for v in self.vehicles:
+                    if v.busy_until <= self.t:
+                        v.battery_wh = min(v.cls.battery_wh, v.battery_wh + v.cls.charge_kw * 1000 * dt)
         self.t = t
 
     def _landing(self, lt, pad):
@@ -988,8 +1044,33 @@ class Simulation:
                 return False                # the link never comes on this leg
             if waits_c:
                 h = segs_c[-1][3] - self.t
+        rc = "reposition_costs" in self.p8
+        h_drive, e_wh, demand, fault = h, 0.0, 0.0, False
+        if rc:                              # p8: an empty drive uses energy, an operator and the fault clock too
+            demand = self.operator_demand(v)
+            if not (self.comms is not None and self.comms.active) and demand > self.operators_available() + 1e-9:
+                return False                # no operator free: the staging drive does not start
+            if not getattr(v.cls, "flies", False):
+                e_wh = self.world.energy_km(v.location, pad) * v.cls.energy_wh_per_km
+            if segs_c is None:              # (with Earth-link waits the comms segments keep their times)
+                if e_wh > v.battery_wh:
+                    h += (e_wh - v.battery_wh) / (v.cls.charge_kw * 1000.0)
+                fault = bool(self.sc.failures and v.hours_driving + h_drive > v.next_fault_h)
+                if fault:
+                    h += v.cls.mttr_h
         if not v.cls.night_ops and self.t + h > self.next_dark(self.t, v.location, pad):
             return False
+        if rc:
+            v.battery_wh = max(0.0, v.battery_wh - e_wh) if e_wh <= v.battery_wh else 0.0
+            if fault:
+                v.hours_failed += v.cls.mttr_h
+                v.next_fault_h = v.hours_driving + h_drive + self.rng_ops.exponential(v.cls.mtbf_h * self.sc.mtbf_mult)
+                self.metrics.faults += 1
+            self.metrics.energy_kwh += e_wh / 1000.0
+            self.metrics.operator_hours += h_drive * demand
+            v.hours_operator += h_drive * demand
+            if not (self.comms is not None and self.comms.active):
+                self.op_jobs.append((self.t + h, demand))
         t_end = self.t + h
         if self.atc is not None:
             self.atc.note_reposition(v, segs_c if segs_c is not None else [[v.location, pad, self.t, t_end, 0.0]])
@@ -1005,7 +1086,7 @@ class Simulation:
         v.km_empty += d
         if self.p5 is not None:
             self.p5.note_km(v, d, self.t)
-        v.hours_driving += h
+        v.hours_driving += h_drive if rc else h     # p8: charging and repair are not driving
         v.hours_busy += h
         self.repositions += 1
         self.km_reposition += d
@@ -1069,6 +1150,7 @@ class Simulation:
                 self.metrics.unmet_operator_waits += 1
             return
         comms_on = self.comms is not None and self.comms.active
+        hold = 0.0
         if not self.p3:
             if comms_on:                    # committed job: the strategic interventions are drawn
                 dur, km, km_empty, e_wh, _ = self.job_plan(job, self.t, realize=True)
@@ -1109,6 +1191,8 @@ class Simulation:
         if comms_on and not math.isfinite(dur):
             self.comms.jobs_refused += 1
             return
+        fx = self.p8
+        plan_h = dur - hold                 # p8: the planned job hours (no hold, road wait, charging, repair or night)
         if self.roads is not None:          # B-77: single-lane reservations, apron slots, crew zones
             dur += self.roads.apply(self, job, self.t)
             if self.roads.cfg.get("lost_link") is not None:     # B-123 opt-in: the lost-link ladder may cut the job
@@ -1116,29 +1200,47 @@ class Simulation:
                 if ab is not None:
                     return self._abort_job(job, ab, km, e_wh, demand)
         # battery: if the trip needs more than is in the pack, charge first
-        for v in job.vehicles:
-            need = e_wh / len(job.vehicles)
-            if need > v.battery_wh:
-                dur += (need - v.battery_wh) / (v.cls.charge_kw * 1000.0)
-                v.battery_wh = v.cls.battery_wh
-            v.battery_wh = max(0.0, v.battery_wh - need)
-        driving_h = dur
+        if "battery" in fx:                 # p8: the pack ends at (before + charged - used); a team charges in parallel
+            charge_h = 0.0
+            for v in job.vehicles:
+                need = e_wh / len(job.vehicles)
+                if need > v.battery_wh:
+                    charge_h = max(charge_h, (need - v.battery_wh) / (v.cls.charge_kw * 1000.0))
+                    v.battery_wh = 0.0
+                else:
+                    v.battery_wh -= need
+            dur += charge_h
+        else:
+            for v in job.vehicles:
+                need = e_wh / len(job.vehicles)
+                if need > v.battery_wh:
+                    dur += (need - v.battery_wh) / (v.cls.charge_kw * 1000.0)
+                    v.battery_wh = v.cls.battery_wh
+                v.battery_wh = max(0.0, v.battery_wh - need)
+        driving_h = plan_h if "driving_hours" in fx else dur    # p8: charging and road waits are not driving
         if self.p5 is not None:             # Phase 5: daily km budget (Phase-1 LTVs remote, 6 km/day)
             dur += self.p5.day_cap_delay(job, km, self.t)
+        shift0 = dur - plan_h - hold        # p8 delivery_times: waits before the vehicle sets off
+        delays: List[Tuple[float, float]] = []      # p8 delivery_times: (time a delay starts, its hours), in order
+        faults0 = self.metrics.faults
         # faults
         for v in job.vehicles:
             if self.sc.failures and v.hours_driving + driving_h > v.next_fault_h:
+                delays.append((self.t + hold + shift0 + min(plan_h, max(0.0, v.next_fault_h - v.hours_driving)),
+                               v.cls.mttr_h))
                 dur += v.cls.mttr_h
                 v.hours_failed += v.cls.mttr_h
                 v.next_fault_h = v.hours_driving + driving_h + self.rng_ops.exponential(v.cls.mtbf_h * self.sc.mtbf_mult)
                 self.metrics.faults += 1
         # night: a vehicle that cannot work in the dark and is caught out hibernates
         t_end = self.t + dur
+        dur_awake = dur                     # p8 operator_hours: the operator is booked until the vehicle goes dormant
         if self.illum is not None:          # caught by the dark on a leg or at a stop: wait there until it is lit
             for v in job.vehicles:
                 if not v.cls.night_ops:
                     hit = self.illum.first_dark(self._last_segments.get(v.id) or [])
                     if hit is not None and hit[0] < t_end - 1e-9:
+                        delays.append((hit[0], min(hit[1], max(self.sc.horizon_h, t_end)) - hit[0]))
                         dur += min(hit[1], max(self.sc.horizon_h, t_end)) - hit[0]
                         self.metrics.night_strandings += 1
                         break
@@ -1147,9 +1249,21 @@ class Simulation:
                 if not v.cls.night_ops:
                     ns = self.next_night_start(self.t)
                     if t_end > ns:
-                        dur += self.sc.night_fraction * LUNAR_CYCLE_H
+                        night = self.sc.night_fraction * LUNAR_CYCLE_H
+                        dur += night
                         self.metrics.night_strandings += 1
+                        delays.append((ns, night))
+                        if "multi_night" in fx:     # p8: one night for every night start the job runs into
+                            te, ns = t_end + night, ns + LUNAR_CYCLE_H
+                            while te > ns:
+                                dur += night
+                                te += night
+                                self.metrics.night_strandings += 1
+                                delays.append((ns, night))
+                                ns += LUNAR_CYCLE_H
                         break
+        delays.sort()
+        op_fix = "operator_hours" in fx     # p8: operator hours and the price follow the planned job hours
         t_end = self.t + dur
         if self.atc is not None:
             self.atc.note_job(self, job, t_end)
@@ -1183,26 +1297,32 @@ class Simulation:
             v.km_empty += km_empty / len(job.vehicles)
             v.hours_driving += driving_h
             v.hours_busy += dur
-            v.hours_operator += dur * self.operator_demand(v)
+            v.hours_operator += (plan_h if op_fix else dur) * self.operator_demand(v)
             v.jobs += 1
             if self.p5 is not None:
                 self.p5.note_km(v, km / len(job.vehicles), self.t)
-        price = self.job_cost_usd(job, dur)
+        price = self.job_cost_usd(job, plan_h if op_fix else dur)
         for v in job.vehicles:
             share = price / len(job.vehicles) / 1e6
             v.revenue_musd += share
             self.metrics.revenue_by_owner[v.owner] = self.metrics.revenue_by_owner.get(v.owner, 0.0) + share
-        self.op_jobs.append((t_end, demand))
+        self.op_jobs.append((self.t + dur_awake if op_fix else t_end, demand))
+        # p8 delivery_times: each stop's own unloading time (None: the proportional rule below)
+        stop_t = (self._p8_stop_times(job, shift0, delays, t_end)
+                  if "delivery_times" in fx and not comms_on else None)
         for c in job.items:
             self.waiting.remove(c)
             c.t_picked = self.t
             c.carrier = job.vehicles[0].id
             c.team_size = len(job.vehicles)
-            # delivery time: when the vehicle reaches that stop (approximate by job end
-            # for the last stop; proportional for earlier stops)
-            idx = job.route.index(c.dest)
-            frac = (idx + 1) / (len(job.route) + (1 if job.backhaul else 0))
-            c.t_delivered = self.t + dur * frac
+            if stop_t is not None:
+                c.t_delivered = stop_t[c.dest]
+            else:
+                # delivery time: when the vehicle reaches that stop (approximate by job end
+                # for the last stop; proportional for earlier stops)
+                idx = job.route.index(c.dest)
+                frac = (idx + 1) / (len(job.route) + (1 if job.backhaul else 0))
+                c.t_delivered = self.t + dur * frac
             self._push(c.t_delivered, "FREE", None)
             self._record_delivery(c)
         for c in job.backhaul:
@@ -1223,8 +1343,39 @@ class Simulation:
         self.metrics.km_empty += km_empty
         self.metrics.energy_kwh += e_wh / 1000.0
         self.metrics.veh_hours_busy += dur * len(job.vehicles)
-        self.metrics.operator_hours += dur * demand if op_linked_h is None else op_linked_h
+        self.metrics.operator_hours += (plan_h if op_fix else dur) * demand if op_linked_h is None else op_linked_h
+        if self.p8_job_log is not None:        # Phase 8, opt-in: what became of each committed job (HaulNet's labels)
+            self.p8_job_log.append({"t": self.t, "veh": job.vehicles[0].id, "team": len(job.vehicles),
+                                 "items": [c.id for c in job.items], "plan_h": plan_h, "dur_h": dur, "hold_h": hold,
+                                 "night_h": dur - dur_awake, "fault": self.metrics.faults > faults0,
+                                 "wait_h": shift0})
         self._push(t_end, "FREE", None)
+
+    def _p8_stop_times(self, job: Job, shift0: float, delays: List[Tuple[float, float]], t_end: float):
+        """{stop: hour its unloading ends} for a committed job (p8 delivery_times), or None if the plan's segments do
+        not show a stop (the caller then keeps the proportional rule). The planned end of each stop's unloading (the
+        slowest vehicle's, for a team) is moved by the wait before setting off (shift0) and by each delay (repair,
+        night) that starts before it; a stop reached before nightfall is delivered before the night."""
+        out: Dict[str, float] = {}
+        for stop in job.route:
+            best = None
+            for v in job.vehicles:
+                arrived = False
+                for s in self._last_segments.get(v.id) or []:
+                    if not arrived:
+                        arrived = s[0] != s[1] and s[1] == stop and s[4] > 0      # the loaded leg into this stop
+                        continue
+                    if s[0] == stop and s[1] == stop:                              # its unloading
+                        best = s[3] if best is None else max(best, s[3])
+                    break
+            if best is None:
+                return None
+            t = best + shift0
+            for t0, h in delays:
+                if t > t0:
+                    t += h
+            out[stop] = min(t, t_end)
+        return out
 
     def _abort_job(self, job: Job, ab: dict, km_plan: float, e_wh_plan: float, demand: float):
         """B-123 (opt-in, Scenario.p5["roads"]["lost_link"]; lunarsim/atc/roads.py RoadLayer.lost_link): a committed
@@ -1243,13 +1394,25 @@ class Simulation:
         km = sum(info[v.id]["km"] for v in job.vehicles)
         km_empty = sum(info[v.id]["km_empty"] for v in job.vehicles)
         e_wh = e_wh_plan * km / max(km_plan, 1e-9)       # pro rata of the km driven, the return included
-        for v in job.vehicles:
-            need = e_wh / n
-            if need > v.battery_wh:
-                dur += (need - v.battery_wh) / (v.cls.charge_kw * 1000.0)
-                v.battery_wh = v.cls.battery_wh
-            v.battery_wh = max(0.0, v.battery_wh - need)
-        driving_h = dur
+        used_h = dur
+        if "battery" in self.p8:            # p8: as in _start_job
+            charge_h = 0.0
+            for v in job.vehicles:
+                need = e_wh / n
+                if need > v.battery_wh:
+                    charge_h = max(charge_h, (need - v.battery_wh) / (v.cls.charge_kw * 1000.0))
+                    v.battery_wh = 0.0
+                else:
+                    v.battery_wh -= need
+            dur += charge_h
+        else:
+            for v in job.vehicles:
+                need = e_wh / n
+                if need > v.battery_wh:
+                    dur += (need - v.battery_wh) / (v.cls.charge_kw * 1000.0)
+                    v.battery_wh = v.cls.battery_wh
+                v.battery_wh = max(0.0, v.battery_wh - need)
+        driving_h = used_h if "driving_hours" in self.p8 else dur
         if self.p5 is not None:
             dur += self.p5.day_cap_delay(job, km, self.t)
         for v in job.vehicles:
@@ -1270,9 +1433,18 @@ class Simulation:
         elif self.sc.night_fraction > 0:
             for v in job.vehicles:
                 if not v.cls.night_ops:
-                    if t_end > self.next_night_start(self.t):
-                        dur += self.sc.night_fraction * LUNAR_CYCLE_H
+                    ns = self.next_night_start(self.t)
+                    if t_end > ns:
+                        night = self.sc.night_fraction * LUNAR_CYCLE_H
+                        dur += night
                         m.night_strandings += 1
+                        if "multi_night" in self.p8:        # p8: as in _start_job
+                            te, ns = t_end + night, ns + LUNAR_CYCLE_H
+                            while te > ns:
+                                dur += night
+                                te += night
+                                m.night_strandings += 1
+                                ns += LUNAR_CYCLE_H
                         break
         t_end = self.t + dur
         for v in job.vehicles:

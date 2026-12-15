@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Intelligence · LunarHaul</title>
+<meta name="description" content="HaulNet is a small network that sits beside the cargo marketplace of a Moon base. It looks a week ahead, says how sure it is, and hands the choice back when it is not.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="<!--@base-->favicon.svg" type="image/svg+xml">
+<!--@boot-->
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/blocks.js"></script>
+<script type="module" src="/src/intelligence/main.js"></script>
+</head>
+<body>
+<!--@header-->
+<main id="main" data-glossary><div class="wrap">
+  <section class="hero7 stack" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow">Systems · Network Intelligence</p>
+      <h1 id="h-title">A second opinion <em>for every job</em></h1>
+      <p class="lead">The marketplace picks a rover for each job. Our small network, HaulNet, looks a week ahead. Now and then it picks another.</p>
+    </div>
+    <div>
+      <div class="stage-wrap">
+        <div class="stage hn-stage instrument" id="hn" role="group" aria-label="One real choice from a simulated year: the offers, the marketplace's pick and HaulNet's">
+          <svg id="hn-svg" viewBox="0 0 800 500" role="img" aria-label="A map of the base with the rovers that made an offer. The marketplace's route is blue, HaulNet's is orange."></svg>
+          <canvas id="hn-canvas" class="hn-canvas" tabindex="-1" aria-label="The base in 3D with the rovers that made an offer. Drag to look around. Arrow keys turn the view."></canvas>
+          <div class="hn-labels" id="hn-labels"></div>
+          <button class="btn hn-3d" type="button" id="hn-3d" hidden>Try 3D anyway</button>
+          <p class="stage-say" id="hn-say" aria-live="polite">Loading the network.</p>
+        </div>
+        <div class="stage-ui hn-ctl" data-controls>
+          <button class="btn" type="button" id="hn-prev" aria-label="The choice before">Earlier</button>
+          <button class="btn primary" type="button" id="hn-next" aria-label="The next choice">Next choice</button>
+          <button class="btn" type="button" id="hn-only" aria-pressed="false">Only where it steps in</button>
+          <button class="btn" type="button" id="hn-gate" aria-pressed="true">Hand back when unsure</button>
+        </div>
+      </div>
+      <ol class="hn-offers" id="hn-offers" aria-label="The offers of this choice"></ol>
+      <p class="small muted hn-foot"><span id="hn-when"></span> <button class="hn-link" type="button" id="hn-window">Open in its own window</button></p>
+    </div>
+  </section>
+
+  <p class="means"><b>What this means:</b> the marketplace stays in charge. HaulNet steps in only when it is sure, and it shows why.</p>
+
+  <section class="sec" aria-labelledby="h-how">
+    <h2 id="h-how">How it works</h2>
+    <ol class="steps hn-steps">
+      <li><h3>Rovers make offers</h3><p>Each free rover says what it could carry, and the cost.</p></li>
+      <li><h3>HaulNet reads them together</h3><p>It weighs each offer against the others.</p></li>
+      <li><h3>It gives three answers</h3><p>A score, a time band for the job, and the risk of night or a fault.</p></li>
+      <li><h3>It steps in or hands back</h3><p>It overrules the marketplace only when its four members agree.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec" aria-labelledby="h-num">
+    <h2 id="h-num">In numbers</h2>
+    <!--@hn:facts-->
+    <details class="deeper">
+      <summary>Go deeper: look inside the network <span class="hint">a live model</span></summary>
+      <div class="deeper-body">
+        <p>This is the network at work on the choice shown above. A thick line means one offer is looking hard at another.</p>
+        <div class="hn-inside">
+          <svg id="hn-net" viewBox="0 0 520 340" role="img" aria-label="The network's attention between the offers of this choice."></svg>
+          <div class="hn-what" id="hn-what" role="group" aria-label="Change one offer and watch the answers move">
+            <p class="hn-what-title">Change one thing</p>
+            <label>Offer <select id="hn-pickoffer"></select></label>
+            <label><span>Hours of light left after the job</span><input type="range" id="hn-s-slack" min="-3" max="3" step="0.1"><output id="hn-o-slack"></output></label>
+            <label><span>How full the rover is</span><input type="range" id="hn-s-load" min="0" max="1" step="0.02"><output id="hn-o-load"></output></label>
+            <label><span>How long its oldest box has waited</span><input type="range" id="hn-s-age" min="0" max="4" step="0.05"><output id="hn-o-age"></output></label>
+            <button class="btn" type="button" id="hn-reset">Put it back</button>
+            <p class="small" id="hn-what-say" aria-live="polite"></p>
+          </div>
+        </div>
+        <!--@hn:learned-->
+      </div>
+    </details>
+    <details class="deeper">
+      <summary>Go deeper: how it did against the other rules <span class="hint">charts</span></summary>
+      <div class="deeper-body">
+        <!--@hn:did-->
+      </div>
+    </details>
+    <details class="deeper">
+      <summary>Go deeper: can you trust its risk numbers? <span class="hint">a check</span></summary>
+      <div class="deeper-body">
+        <!--@hn:risks-->
+      </div>
+    </details>
+  </section>
+
+  <section class="sec" aria-labelledby="h-diff">
+    <h2 id="h-diff">What is different</h2>
+    <p>It hands back, it learned from a week ahead, and it says how sure it is.</p>
+    <details class="deeper">
+      <summary>Go deeper: us beside other teams <span class="hint">a table</span></summary>
+      <div class="deeper-body">
+        <!--@hn:different-->
+        <!--@hn:matrix-->
+        <h3>Where others are ahead</h3>
+        <!--@hn:ahead-->
+      </div>
+    </details>
+    <details class="deeper">
+      <summary>Go deeper: the simulator it runs on, set right <span class="hint">twelve fixes</span></summary>
+      <div class="deeper-body">
+        <!--@hn:fixes-->
+      </div>
+    </details>
+    <p><a href="<!--@base-->dispatch/">How the marketplace works</a> · <a href="<!--@base-->findings/">See all findings</a></p>
+  </section>
+</div></main>
+<!--@footer-->
+</body>
+</html>

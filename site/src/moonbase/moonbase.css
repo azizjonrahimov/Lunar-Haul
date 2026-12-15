@@ -69,3 +69,9 @@
   .mb-ticks span { text-align: center; }
   .mb-ticks b { display: block; }
 }
+
+/* Phase 8: the dated correction note under "A much busier base" */
+.mb-fix { margin: var(--s-5) 0 var(--s-5); }
+.mb-fix p + p { margin-top: var(--s-2); }
+.mb-fix a, .pub-changed a { color: #FF9A57; }
+.mb-fix .num .u { color: inherit; }

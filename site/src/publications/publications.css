@@ -87,3 +87,5 @@
   .pub-soon { position: relative; padding-right: 17rem; min-height: 9rem }
   .pub-soon .pub-pic { position: absolute; right: var(--s-5); top: 50%; transform: translateY(-50%); margin: 0 }
 }
+
+.pub-changed a { color: #FF9A57; }

@@ -14,7 +14,10 @@ export const SUPERVISED_STOP = { every_m: 500.0, stop_s: 60.0 };
 export const LITAKER_SMG_KMH = { 0: 3.24, 4: 2.56, 6: 2.03, 8: 1.76 };
 export const TELEOP_V0_KMH = 3.80, TELEOP_DV_KMH_PER_S = (3.80 - 3.55) / 4.0, TELEOP_T_LOOK_S = 30.0;
 
-export const teleopMoveKmh = rtt => TELEOP_V0_KMH - TELEOP_DV_KMH_PER_S * rtt;
+// held at the 8 s value beyond the measured range (Phase 8, U5: the line went negative above 60.8 s RTT); mirrors
+// lunarsim/rover/physics.py teleop_move_kmh
+export const TELEOP_RTT_MEASURED_MAX_S = 8.0;
+export const teleopMoveKmh = rtt => TELEOP_V0_KMH - TELEOP_DV_KMH_PER_S * Math.min(Math.max(rtt, 0), TELEOP_RTT_MEASURED_MAX_S);
 export const teleopStopS = rtt => TELEOP_T_LOOK_S + 2.0 * rtt;
 function cadencePoint(rtt, smg) { const overhead = 3.6 / smg - 3.6 / teleopMoveKmh(rtt); return teleopStopS(rtt) / overhead; }
 export const TELEOP_CADENCE_M = Object.fromEntries(Object.entries(LITAKER_SMG_KMH).map(([r, v]) => [r, cadencePoint(+r, v)]));

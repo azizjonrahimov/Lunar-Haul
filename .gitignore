@@ -26,3 +26,6 @@ service_data/
 
 # downloaded third-party data (B-97); manifests live in results/
 data/external/
+
+# local portable toolchain
+.tools/

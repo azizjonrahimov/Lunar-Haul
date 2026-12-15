@@ -124,6 +124,7 @@ async function start(gate) {
   sc = await mod.createWorldScene({ canvas: $('w2-canvas'), labelsHost: $('w2-labels'), tier: Math.max(1, tierInfo.tier), fetchFn: fetchFn('catalogue'),
     onStatus: s => status(s === 'lost' ? 'The graphics context was lost; it will come back by itself.' : '') });
   if (import.meta.env.DEV) window.__w2 = { sc, ui, time, get pkg() { return pkg; } };
+  $('w2-canvas').tabIndex = 0;   // Phase 8 (F5): the label promises arrow keys; a keyboard user must be able to reach the canvas
   sc.stage.director.bindKeys($('w2-canvas')); { const pad = viewPad(sc.stage.director); pad.classList.add('top'); $('w2-view').append(pad); }   // F-40: orbit and zoom without a drag
   { let down = null; const cv = $('w2-canvas');   // F-51: a click (not a drag) on a rover or lander opens Look inside
     cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });

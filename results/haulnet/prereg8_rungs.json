@@ -1,0 +1,5 @@
+{
+ "written": "2026-12-13",
+ "note": "The ladder rungs named in paper/atc/PREREG8.md, hypothesis H27, before any network was trained: the rungs at which the teacher's 95 % interval (urgent delay, teacher minus marketplace, tuning seeds 2000-2007) lay wholly below zero in results/haulnet/headroom.json.",
+ "h27_rungs": ["MB-3x64", "MB-3x128"]
+}
