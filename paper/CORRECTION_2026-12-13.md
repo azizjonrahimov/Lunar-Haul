@@ -132,8 +132,8 @@ results files; no number in it is typed. Section 7: `tools/phase10/moved.py`, `e
 
 Every experiment listed in section 5 that runs the engine was run again on the corrected engine with its own seeds,
 cells and reading rule (Phase 10, `docs/phase10/PREREG10.md` section D, E78). The corrected engine is now the
-simulator's default; the published one remains available (`LUNARSIM_ENGINE_REV=7`). Of the 21 registered or
-reported readings followed, 13 changed:
+simulator's default; the published one remains available (`LUNARSIM_ENGINE_REV=7`). Of the 26 registered or
+reported readings followed, 18 changed:
 
 | Experiment | Reading | Published engine | Corrected engine |
 |---|---|---|---|
@@ -141,12 +141,17 @@ reported readings followed, 13 changed:
 | E40 (P1, P2) | H2 (reported): Earth relay at 0.8, plan ahead and relay, load 60, against the oracle | worse than O (relay minus oracle h +14.01 [+7.94, +20.49]) | unclear (relay minus oracle h +5.62 [-3.72, +14.08]) |
 | E41 (P1) | H3c: cells in which the leader rule matches the auction (within 10 %) | 2 of 10 | 6 of 10 |
 | E41 (P1) | crossing loss (reported): radio loss at which the learned bid falls behind the oracle | 0.4 | 0.25 |
+| B-122 (P1) | learned bid's guard at 30 % load (reported, P1 section 5.6): the linear correction cuts the urgent wait on the guard runs (interval below 0) | yes (linear minus hand h -2.41 [-4.71, -0.1]) | no (linear minus hand h -1.85 [-4.44, +0.74]) |
 | E46 (P3) | H5 clause 1: an owner gains by misreporting under first-price (largest gain, 3 equal owners) | 3eq: no; 3uneq: no (3eq: 7.7 M USD [-1.5, 18.5]; 3uneq: 5.2 M USD [-9.7, 19.3]) | 3eq: yes; 3uneq: yes (3eq: 20 M USD [2, 40.6]; 3uneq: 15.8 M USD [3.2, 29.2]) |
 | E46 (P3) | H5 (all clauses): clauses 1, 2, 3 supported, per pack | 3eq: no, yes, yes; 3uneq: no, yes, yes | 3eq: yes, yes, yes; 3uneq: yes, yes, yes |
 | E50 (P2, P3) | H10 part 2: dead reckoning alone gives a longer delay than perfect positioning | no (dr minus perfect 1x 95ci h [-0.1, +0.28]) | yes (dr minus perfect 1x 95ci h [+0.16, +0.99]) |
+| E50 (P2, P3) | H9 clause 2 near the base (B-101): ranging near the base on the predicted side of the 5 m budget, per reading, at 1x | a: on the predicted side in every seed; b: on the predicted side in no seed; c: on the predicted side in no seed; d: on the predicted side in no seed; e: on the predicted side in no seed | a: on the predicted side in 29 of 30 seeds; b: on the predicted side in no seed; c: on the predicted side in no seed; d: on the predicted side in no seed; e: on the predicted side in no seed |
+| E50, E53, E54, E56 (P1, P2, P3) | Phase 6 family: H9: positioning against the 5 m budget, per clause | supported in two clauses (dead reckoning, ranging near the base); NOT supported in the third (absolute fixes away from the base: every seed above the budget) | supported in one clause (dead reckoning); NOT supported in two (ranging near the base: 29 of 30 seeds on the predicted side; absolute fixes away from the base: 0 of 30 seeds on the predicted side) |
+| E50, E53, E54, E56 (P1, P2, P3) | Phase 6 family: H10, H14, H15a: the confirmatory family with Holm | H10: not supported as a whole: the primary clause holds (TOST), the 'gap grows' and 'dead reckoning larger' clauses do not (intersection-union); H14: supported (Holm); H15a: supported (Holm) | H10: not supported as a whole: the primary clause and the 'dead reckoning larger' clause hold, the 'gap grows' clause does not (intersection-union); H14: supported (Holm); H15a: supported (Holm) |
 | E48 (P1, P3) | sizing (reported): mean radio hops to BASE in E40's month | measured 1.024 (E40 month, mean hops to BASE) | measured 1.001 (E40 month, mean hops to BASE) |
 | E54 (P2, P3) | H14 clause 1 (10 tries, 180 s, loss 0.25): store-and-forward loses fewer jobs than drop-and-retry (interval below 0) | yes (sf minus drop retry jobs per seed -0.133 [-0.267, -0.033]) | no (sf minus drop retry jobs per seed -0.133 [-0.3, +0]) |
-| E62 (P2, P4) | H19 (a): terrain rule's urgent delay equals the radius rule's within 5 % (MB-1) | yes (terrain minus radius h +0.09 [-0.21, +0.46]; ratio ci90 [-0.009, +0.026]) | no (terrain minus radius h -0.23 [-1.07, +0.32]; ratio ci90 [-0.057, +0.018]) |
+| E62 (P2, P4) | H19 (a): terrain rule's urgent delay equals the radius rule's within 5 % (MB-1) | yes (terrain minus radius h +0.09 [-0.21, +0.46]; ratio ci90 [-0.009, +0.026]) | no (terrain minus radius h -0.23 [-1.07, +0.33]; ratio ci90 [-0.057, +0.018]) |
+| E62 (P2, P4) | urgent wait, terrain rule minus 1,000 m radius (reported): phases where the map rule makes urgent cargo wait longer (95 % interval above 0), closing time x1 | MB-2 (MB-1 +0.09 [-0.21, +0.45]; MB-2 +0.88 [+0.18, +1.9]; MB-3 -0.63 [-2.73, +0.66]) | MB-3 (MB-1 -0.23 [-1.07, +0.31]; MB-2 +0.31 [-0.56, +1.45]; MB-3 +1.09 [+0.04, +3.05]) |
 | E65 (P1, P3) | H22: safe return, per pack | MB-1: not testable; MB-2: not supported; MB-3: not supported | MB-1: not testable; MB-2: not testable; MB-3: not supported |
 | E66 (P1, P3) | forecast item 7 at drop-and-retry, loss 0.4: proof of delivery sooner than task state; nothing sooner at the site | proof_of_delivery_sooner: no; a_holds: yes | proof_of_delivery_sooner: yes; a_holds: no |
 | E70 (P1, P3) | H21 marks (reported): cells where the backlog grows (the rule fails to keep up) | 21 cells | 20 cells; no longer m32 pooled_greedy base |

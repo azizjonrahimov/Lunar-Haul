@@ -69,9 +69,11 @@ test('the Findings card says the counts in words, each opening its source; Dispa
 test('the guards: a file that no longer fits the words stops the build', () => {
   assert.doesNotThrow(() => moonBaseRuns(clone()));
   const bad = (f, re) => { const d = clone(); f(d); assert.throws(() => moonBaseRuns(d), re); };
-  bad(d => { d.dispatch.pairs.find(p => p.pack === 'MB-2' && p.b === 'random').reading = 'lower'; }, /ahead of random allocation/);
+  // E78: the stored runs are on the corrected engine and must read as E73's corrected arm against random allocation
+  bad(d => { d.dispatch.pairs.find(p => p.pack === 'MB-2' && p.b === 'random').reading = 'higher'; }, /corrected E73 arm against random allocation/);
   bad(d => { d.dispatch.pairs.find(p => p.pack === 'MB-1' && p.b === 'inhouse').reading = 'no difference shown'; }, /owners alone in every phase/);
-  bad(d => { for (const p of d.dispatch.pairs) if (p.b === 'random') p.reading = 'no difference shown'; }, /a little faster/);
+  bad(d => { for (const p of d.dispatch.pairs) if (p.b === 'random') p.reading = 'no difference shown'; }, /corrected E73 arm against random allocation/);
+  bad(d => { d.descriptions_not_tests.marketplace_parts.rows.find(r => r.pack === 'MB-1').minus_random_h.reading = 'no difference shown'; }, /None of them explains that gap/);
   bad(d => { d.fleet.how_many_haulers.rows.find(r => r.pack === 'MB-1' && r.payload_kg === 800).haulers = 2; }, /Phase 1/);
   bad(d => { d.packs[2].vehicles = 8; }, /about twice/);
   bad(d => { d.fleet.how_many_haulers.rows.find(r => r.pack === 'MB-2' && r.payload_kg === 800).set_aside_share = null; }, /set-aside share/);
@@ -125,7 +127,11 @@ test('the busier base: one clause at Simple depth, six points inside Go deeper, 
   const X = LL.crossover, top = Math.max(...LL.rows.map(r => r.m)), d = LL.rows.find(r => r.m === X.m).marketplace_minus_random_h;
   assert.ok(!shown.includes('A much busier base'), 'the six points are inside Go deeper');
   assert.ok(all.includes(`We gave the base more and more cargo, up to ${top} times what NASA plans. The extra cargo is our test, not NASA's plan.`), all);
-  assert.ok(all.includes(`At NASA's own cargo, the random pick was a little faster. Up to ${X.located_between[0]} times the cargo, we could show no difference.`));
+  // E78: on the corrected engine no difference at NASA's cargo; below the crossover the random pick leads on some rungs
+  const ahead = LL.rows.filter(r => r.m > 1 && r.m < X.m && r.marketplace_minus_random_h.reading === 'higher').map(r => r.m);
+  const list = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : `${xs[0]}`);
+  assert.ok(all.includes(`At NASA's own cargo, we could show no difference. Up to ${X.located_between[0]} times the cargo, the random pick was a little faster at ${list(ahead)} times.`), all);
+  assert.ok(all.includes('There it led by about half an hour. At the other rungs we could show no difference.'));
   assert.ok(all.includes(`Ours pulled ahead at ${X.m} times, when the rovers were busy about a third of the year (${Math.round(X.busy_pct.marketplace.mean)}%). Even then, urgent cargo waited only ${(-d.diff).toFixed(1)}h less.`), all);
   assert.ok(all.includes(`At ${top} times, the rovers could not keep up under either rule.`));
   assert.ok(all.includes("So at NASA's real cargo, sharing the rovers matters and our bidding rule does not."));
@@ -140,8 +146,9 @@ test('the busier-base guards: a file that no longer fits the words stops the bui
   assert.doesNotThrow(() => moonBaseRuns(clone()));
   const bad = (f, re) => { const d = clone(); f(d.load_ladder); assert.throws(() => moonBaseRuns(d), re); };
   const at = (B, m) => B.rows.find(r => r.m === m);
-  bad(B => { at(B, 1).marketplace_minus_random_h.reading = 'no difference shown'; }, /a little faster at NASA/);
-  bad(B => { at(B, 32).marketplace_minus_random_h.reading = 'lower'; }, /now shows a difference/);
+  bad(B => { at(B, 1).marketplace_minus_random_h.reading = 'higher'; }, /a difference now shows at NASA/);
+  bad(B => { at(B, 32).marketplace_minus_random_h.reading = 'lower'; }, /our rule is now ahead below/);
+  bad(B => { for (const r of B.rows) if (r.m > 1 && r.m < B.crossover.m) r.marketplace_minus_random_h.reading = 'no difference shown'; }, /no longer ahead by about half an hour/);
   bad(B => { at(B, 128).marketplace_minus_random_h.diff = -2.5; }, /under two hours/);
   bad(B => { at(B, 128).marketplace_minus_random_h.reading = 'no difference shown'; }, /under two hours/);
   bad(B => { B.crossover.busy_pct.marketplace.mean = 55; }, /about a third/);

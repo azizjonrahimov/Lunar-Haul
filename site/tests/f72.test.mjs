@@ -52,7 +52,8 @@ test('one robot\'s bid and the measured memory, wherever the site sizes the on-r
   const TP = S.per_robot_round.timing_passes.by_multiple;
   for (const x of Object.keys(L)) {
     const ps = TP[x].flight_p99_ms_by_pass;
-    assert.ok(bid.includes(`${(Math.min(...ps) / 1e3).toFixed(2)} to ${(Math.max(...ps) / 1e3).toFixed(2)} s`), x);
+    const [lo, hi] = [Math.min(...ps), Math.max(...ps)].map(v => (v / 1e3).toFixed(2));   // passes that round alike: one value
+    assert.ok(bid.includes(lo === hi ? `${lo} s` : `${lo} to ${hi} s`), x);
   }
   assert.match(bid, /over three timing passes/);
   assert.equal(RR.above, Object.values(TP).some(r => Math.max(...r.flight_p99_ms_by_pass) > 1000));

@@ -622,6 +622,307 @@
      }
     }
    }
+  },
+  "8": {
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "e50_reproduced_all": true,
+   "peak_mb_max": 614.6,
+   "runs": {
+    "no_margin:dr": {
+     "overlaps_per_seed": 234.4,
+     "violations_per_seed_e50": 234.4,
+     "duration_s": {
+      "n": 1172,
+      "median": 431.1350514060905,
+      "p95": 1323.3833091043564,
+      "max": 3143.307828911202
+     },
+     "gap_at_entry_m": {
+      "n": 1172,
+      "median": 406.4626770019531,
+      "p95": 1054.221655273438,
+      "max": 1720.091552734375
+     },
+     "nominal_gap_s": {
+      "n": 1172,
+      "median": 0.0,
+      "p95": 1423.0376902721582,
+      "max": 5180.899067493738
+     },
+     "counts_per_seed": {
+      "dur_over_1s": 230.2,
+      "dur_over_10s": 228.0,
+      "dur_over_60s": 214.2,
+      "gap_under_d0_5m": 0.0,
+      "gap_under_r1_dmin": 0.0
+     },
+     "r1_dmin_m": {
+      "n": 1172,
+      "median": 5.840120816104159,
+      "p95": 6.317478934707723,
+      "max": 6.710838505062004
+     },
+     "head_on_share": 0.06143344709897611,
+     "back_to_back": {
+      "consecutive_conflicting_pairs_per_seed": 627.8,
+      "abutting_pairs_per_seed": 316.8,
+      "abutting_share_overlapping": 0.5252525252525253,
+      "separated_pairs_per_seed": 311.0,
+      "separated_share_overlapping": 0.06816720257234726,
+      "separated_nominal_gap_s": {
+       "n": 1555,
+       "median": 5571.9,
+       "p95": 162737.1051,
+       "max": 1857510.374
+      },
+      "nominally_overlapping_pairs": 0
+     }
+    },
+    "no_margin:dr+ranging": {
+     "overlaps_per_seed": 167.0,
+     "violations_per_seed_e50": 167.0,
+     "duration_s": {
+      "n": 835,
+      "median": 15.989726898260415,
+      "p95": 54.36843156261602,
+      "max": 154.8941290628136
+     },
+     "gap_at_entry_m": {
+      "n": 835,
+      "median": 436.2148132324219,
+      "p95": 444.57884826660154,
+      "max": 470.50665283203125
+     },
+     "nominal_gap_s": {
+      "n": 835,
+      "median": 0.0,
+      "p95": 3.2741809263825417e-09,
+      "max": 166.97310980707698
+     },
+     "counts_per_seed": {
+      "dur_over_1s": 161.4,
+      "dur_over_10s": 112.0,
+      "dur_over_60s": 7.2,
+      "gap_under_d0_5m": 0.0,
+      "gap_under_r1_dmin": 0.0
+     },
+     "r1_dmin_m": {
+      "n": 835,
+      "median": 5.883923527301121,
+      "p95": 6.326864568036126,
+      "max": 6.659127344154978
+     },
+     "head_on_share": 0.05389221556886228,
+     "back_to_back": {
+      "consecutive_conflicting_pairs_per_seed": 627.8,
+      "abutting_pairs_per_seed": 316.8,
+      "abutting_share_overlapping": 0.5258838383838383,
+      "separated_pairs_per_seed": 311.0,
+      "separated_share_overlapping": 0.0012861736334405145,
+      "separated_nominal_gap_s": {
+       "n": 1555,
+       "median": 5571.9,
+       "p95": 162737.1051,
+       "max": 1857510.374
+      },
+      "nominally_overlapping_pairs": 0
+     }
+    },
+    "no_margin:dr+ranging+fixes": {
+     "overlaps_per_seed": 157.2,
+     "violations_per_seed_e50": 157.2,
+     "duration_s": {
+      "n": 786,
+      "median": 6.114333425102814,
+      "p95": 21.47812466682808,
+      "max": 57.824255804371205
+     },
+     "gap_at_entry_m": {
+      "n": 786,
+      "median": 441.16180419921875,
+      "p95": 445.4484558105469,
+      "max": 448.6743469238281
+     },
+     "nominal_gap_s": {
+      "n": 786,
+      "median": 0.0,
+      "p95": 3.2741809263825417e-09,
+      "max": 15.011511607372086
+     },
+     "counts_per_seed": {
+      "dur_over_1s": 142.0,
+      "dur_over_10s": 44.8,
+      "dur_over_60s": 0.0,
+      "gap_under_d0_5m": 0.0,
+      "gap_under_r1_dmin": 0.0
+     },
+     "r1_dmin_m": {
+      "n": 786,
+      "median": 5.868572342899383,
+      "p95": 6.321348714523465,
+      "max": 6.659127344154978
+     },
+     "head_on_share": 0.05343511450381679,
+     "back_to_back": {
+      "consecutive_conflicting_pairs_per_seed": 627.8,
+      "abutting_pairs_per_seed": 316.8,
+      "abutting_share_overlapping": 0.4943181818181818,
+      "separated_pairs_per_seed": 311.0,
+      "separated_share_overlapping": 0.0019292604501607716,
+      "separated_nominal_gap_s": {
+       "n": 1555,
+       "median": 5571.9,
+       "p95": 162737.1051,
+       "max": 1857510.374
+      },
+      "nominally_overlapping_pairs": 0
+     }
+    },
+    "no_margin:lans@2030": {
+     "overlaps_per_seed": 157.0,
+     "violations_per_seed_e50": 157.0,
+     "duration_s": {
+      "n": 785,
+      "median": 3.7284401758370223,
+      "p95": 14.071754186225007,
+      "max": 53.181079613932525
+     },
+     "gap_at_entry_m": {
+      "n": 785,
+      "median": 442.36138916015625,
+      "p95": 445.34852294921876,
+      "max": 471.375244140625
+     },
+     "nominal_gap_s": {
+      "n": 785,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 3.2741809263825417e-09
+     },
+     "counts_per_seed": {
+      "dur_over_1s": 134.2,
+      "dur_over_10s": 20.8,
+      "dur_over_60s": 0.0,
+      "gap_under_d0_5m": 0.0,
+      "gap_under_r1_dmin": 0.0
+     },
+     "r1_dmin_m": {
+      "n": 785,
+      "median": 5.887101019787426,
+      "p95": 6.3079484408904225,
+      "max": 6.605166277906606
+     },
+     "head_on_share": 0.04076433121019108,
+     "back_to_back": {
+      "consecutive_conflicting_pairs_per_seed": 627.8,
+      "abutting_pairs_per_seed": 316.8,
+      "abutting_share_overlapping": 0.49558080808080807,
+      "separated_pairs_per_seed": 311.0,
+      "separated_share_overlapping": 0.0,
+      "separated_nominal_gap_s": {
+       "n": 1555,
+       "median": 5571.9,
+       "p95": 162737.1051,
+       "max": 1857510.374
+      },
+      "nominally_overlapping_pairs": 0
+     }
+    },
+    "with_margin:dr": {
+     "overlaps_per_seed": 0.0,
+     "violations_per_seed_e50": 0.0,
+     "duration_s": {
+      "n": 0
+     },
+     "gap_at_entry_m": {
+      "n": 0
+     },
+     "nominal_gap_s": {
+      "n": 0
+     },
+     "counts_per_seed": {
+      "dur_over_1s": 0.0,
+      "dur_over_10s": 0.0,
+      "dur_over_60s": 0.0,
+      "gap_under_d0_5m": 0.0,
+      "gap_under_r1_dmin": 0.0
+     },
+     "r1_dmin_m": {
+      "n": 0
+     },
+     "head_on_share": null,
+     "back_to_back": {
+      "consecutive_conflicting_pairs_per_seed": 481.8,
+      "abutting_pairs_per_seed": 0.0,
+      "abutting_share_overlapping": null,
+      "separated_pairs_per_seed": 481.8,
+      "separated_share_overlapping": 0.0,
+      "separated_nominal_gap_s": {
+       "n": 2409,
+       "median": 3567.976,
+       "p95": 62794.16699999998,
+       "max": 1663401.39
+      },
+      "nominally_overlapping_pairs": 0
+     }
+    },
+    "with_margin:layered": {
+     "overlaps_per_seed": 4.2,
+     "violations_per_seed_e50": 4.2,
+     "duration_s": {
+      "n": 21,
+      "median": 3.4453921231033746,
+      "p95": 29.06191103029414,
+      "max": 54.78797997784568
+     },
+     "gap_at_entry_m": {
+      "n": 21,
+      "median": 442.8699035644531,
+      "p95": 444.6349792480469,
+      "max": 445.9825134277344
+     },
+     "nominal_gap_s": {
+      "n": 21,
+      "median": 10.168355030327803,
+      "p95": 34.961455094162375,
+      "max": 39.44744718646689
+     },
+     "counts_per_seed": {
+      "dur_over_1s": 3.2,
+      "dur_over_10s": 0.6,
+      "dur_over_60s": 0.0,
+      "gap_under_d0_5m": 0.0,
+      "gap_under_r1_dmin": 0.0
+     },
+     "r1_dmin_m": {
+      "n": 21,
+      "median": 5.9451144663063324,
+      "p95": 6.192421472440255,
+      "max": 6.20747914774117
+     },
+     "head_on_share": 0.0,
+     "back_to_back": {
+      "consecutive_conflicting_pairs_per_seed": 633.8,
+      "abutting_pairs_per_seed": 0.0,
+      "abutting_share_overlapping": null,
+      "separated_pairs_per_seed": 633.8,
+      "separated_share_overlapping": 0.006626696118649416,
+      "separated_nominal_gap_s": {
+       "n": 3169,
+       "median": 164.336,
+       "p95": 29494.076399999885,
+       "max": 2033558.394
+      },
+      "nominally_overlapping_pairs": 0
+     }
+    }
+   }
   }
  },
  "superseded_2026-11-13_b118_n15": {
@@ -1276,7 +1577,5 @@
    }
   }
  },
- "multiples_not_rerun_yet": [
-  8
- ]
+ "multiples_not_rerun_yet": []
 }

@@ -484,7 +484,7 @@ export function moonBaseRuns(given = null) {   // given: the file's object, for 
   if (!packs.every(p => pair(p.id, 'inhouse').reading === 'lower')) throw new Error('moonBaseRuns: sharing is no longer ahead of owners alone in every phase; rewrite "in all three phases"');
   // Phase 10 (E78): the stored runs are on the corrected engine, so they must read as E73's corrected arm, which the
   // bullet (fix('mb-bullet')) and the dated note quote
-  const C8 = given ? null : corrected(), W = { 'marketplace faster': 'lower', 'random faster': 'higher', 'no difference shown': 'no difference shown' };
+  const C8 = corrected(), W = { 'marketplace faster': 'lower', 'random faster': 'higher', 'no difference shown': 'no difference shown' };
   if (C8 && packs.some(p => pair(p.id, 'random').reading !== W[C8.P(p.id).marketplace_minus_random.reading])) throw new Error('moonBaseRuns: the stored runs no longer read as the corrected E73 arm against random allocation; rewrite the finding against it');
   const L = D.limits.join(' '), idle = /idle (\d+) % of the year/.exec(L), urgent = /(\d+) to (\d+) urgent items/.exec(L);
   // F-109: the limits say what is left out (radio, road rules, landing closures, shadow by place) and that the night is in
@@ -495,6 +495,11 @@ export function moonBaseRuns(given = null) {   // given: the file's object, for 
   const need = haul('MB-3', 2000), big = haul('MB-3', 4000), nasa = packs[2].vehicles;
   if (!need.haulers || !big.haulers || Math.abs(nasa / need.haulers - 2) > 0.25) throw new Error('moonBaseRuns: NASA\'s Phase 3 fleet is no longer about twice what the cargo needs; rewrite');
   for (const r of rows) if ((r.haulers === null) !== (typeof r.set_aside_share === 'number')) throw new Error(`moonBaseRuns: ${r.pack} ${r.payload_kg} kg: a "never" needs its set-aside share, and only a "never"`);
+  // E78 (16 Dec 2026): on the corrected engine only Phase 1 is slower than the random pick, and no part switched off
+  // alone (E63b, marketplace_parts) closes that gap; the Go deeper sentence says so
+  const P1 = (D.descriptions_not_tests?.marketplace_parts?.rows || []).filter(r => r.pack === 'MB-1');
+  if (pair('MB-1', 'random').reading !== 'higher' || !P1.length || !P1.every(r => r.minus_random_h?.reading === 'higher'))
+    throw new Error('moonBaseRuns: in Phase 1 the random pick is no longer faster with every part of our rule switched off in turn; rewrite "None of them explains that gap"');
   return { D, packs, pair, cell, rows, haul, idle: +idle[1], urgent: [+urgent[1], +urgent[2]], need, big, nasa, safe: safeReturn(D), ladder: loadLadder(D) };
 }
 // F-114: E70, the base given more and more cargo (block load_ladder, B-143). Each sentence has a guard: random a little
@@ -597,7 +602,8 @@ export function mbRuns(key, base = '/') {
   const busier = [
     `We gave the base more and more cargo, up to ${lN(LL.top, 'rows: m, the highest rung')} times what NASA plans. The extra cargo is our test, not NASA's plan.`,
     'We wanted to see when our bidding rule gets urgent cargo there sooner than a random free rover.',
-    `At NASA's own cargo, we could show no difference. Up to ${lN(LL.below, 'crossover.located_between, the rung below')} times the cargo, the random pick was a little faster at ${((xs) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0])(LL.ahead.map(m => lN(m, `rows, m = ${m}: marketplace_minus_random_h.reading, random faster`)))} times, by about half an hour, and no different at the others.`,
+    `At NASA's own cargo, we could show no difference. Up to ${lN(LL.below, 'crossover.located_between, the rung below')} times the cargo, the random pick was a little faster at ${((xs) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0])(LL.ahead.map(m => lN(m, `rows, m = ${m}: marketplace_minus_random_h.reading, random faster`)))} times.`,
+    'There it led by about half an hour. At the other rungs we could show no difference.',
     `Ours pulled ahead at ${lN(LL.cross, 'crossover.m')} times, when the rovers were busy about a third of the year (${lN(LL.busy, 'crossover.busy_pct.marketplace.mean', '%')}). Even then, urgent cargo waited only ${lN(LL.saved, `rows, m = ${LL.cross}: marketplace_minus_random_h.diff, as hours saved`, 'h', 1)} less.`,
     `At ${lN(LL.top, 'crossover.first_rung_that_cannot_keep_up')} times, the rovers could not keep up under either rule.`,
     "So at NASA's real cargo, sharing the rovers matters and our bidding rule does not. It starts to matter only on a much busier base.",
@@ -627,7 +633,7 @@ export function mbRuns(key, base = '/') {
         <p class="small mb-need-say" id="h-need-say">A fleet counts only if it moves every item. Never: some loads are too heavy even for two of these rovers together.</p>
         <p>NASA plans ${nasaNum(R)} rovers in Phase 3, about twice what this cargo needs. More rovers shorten the wait; they do not move more cargo.</p>
         <div class="mb-need-wrap"><table class="mb-wait"><caption>Hours urgent cargo waits, on average</caption><thead><tr><th scope="col">Who moves it</th>${packs.map(p => `<th scope="col">Phase ${p.phase}</th>`).join('')}</tr></thead><tbody>${wait}</tbody></table></div>
-        <p>The rovers sit idle over ${idle} of the year. So there is almost never a queue for a clever rule to sort. We switched off one part of our bidding rule at a time. No single part explains the hours it loses to the random pick. We do not know why yet.</p>
+        <p>The rovers sit idle over ${idle} of the year. So there is almost never a queue for a clever rule to sort. In Phase 1 the random pick is still a little faster. We switched off one part of our bidding rule at a time. None of them explains that gap. We do not know why yet.</p>
         <h3 id="h-night">The rule for the dark</h3>
         ${night.map(s => `<p>${s}</p>`).join('\n        ')}
         <div class="details-only">${nightDetail.map(s => `<p>${esc(s)}</p>`).join('')}</div>
@@ -779,7 +785,7 @@ export function lsRuns(key, base = '/') {
       <li><b>A hill rarely hides the base.</b> One pad within a kilometre by road does, for the flattest spray. For NASA's design spray, the nearest is ${km} away.</li>
       <li><b>Nor a rover watching.</b> No spot near a pad sees the landing and stays out of the spray.</li>
       <li><b>A wall would have to be tall.</b> It would need ${wallNum(0)} and ${wallNum(1)} at our two pads, as landers come down anywhere within 50 m. NASA's tallest wall is ${nasa}. If every lander hit the centre, under 2 m would do.</li>
-      <li><b>Closing roads by the map made no difference we could show to the wait in Phase 1, but closed twice the road.</b> Both left rovers in a straight throw: ${steps(R.t1)} times a year against ${steps(R.k1)}. Most of that gap comes from leaving before the landing, not from the hills.</li>
+      <li><b>Closing roads by the map showed no difference in the Phase 1 wait, but closed twice the road.</b> Both left rovers in a straight throw: ${steps(R.t1)} times a year against ${steps(R.k1)}. Most of that gap comes from leaving before the landing, not from the hills.</li>
     </ul>
     <p class="small">No straight throw does not mean safe; bouncing stones and returning dust are left out.</p>
     <details class="deeper">

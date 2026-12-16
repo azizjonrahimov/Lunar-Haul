@@ -26,7 +26,8 @@ test('P1 card: the registered test, then the fixed-point evaluation and the guar
   assert.match(text, /trained on an engine without the fixed point and not retrained/);
   const B = D.guards[30].delay_mean_bulk.linear_minus_hand, U = D.guards[30].atc_urgent_wait_mean_cens_h.linear_minus_hand;
   const OB = O.guards[30].delay_mean_bulk.linear_minus_hand;
-  assert.ok(text.includes(`urgent wait fell by ${f(-U.mean)} h (interval ${f(U.ci95[0])} h to ${f(U.ci95[1])} h)`));
+  if (U.ci95[1] < 0) assert.ok(text.includes(`urgent wait fell by ${f(-U.mean)} h (interval ${f(U.ci95[0])} h to ${f(U.ci95[1])} h)`));
+  else assert.ok(text.includes(`did not show the urgent gain on their own: the urgent wait fell by ${f(-U.mean)} h on average, an interval of ${f(U.ci95[0])} h to ${f(U.ci95[1])} h that holds zero`));
   assert.ok(text.includes(`could not be told from zero (${f(B.mean)} h, interval ${f(B.ci95[0])} h to ${f(B.ci95[1])} h)`));
   assert.ok(text.includes(`bulk cargo waiting ${f(OB.mean)} h longer at 30 % load (interval ${f(OB.ci95[0])} h to ${f(OB.ci95[1])} h)`));
   assert.match(text, /at neither load did any measure of other cargo get worse/);
@@ -43,8 +44,13 @@ test('P1 learned bids: a file that moves an interval across zero, or a guard met
   assert.throws(() => p1learned('guard', d, O), /delay_mean_bulk got worse/);
   d = copy(); d.guards[60].delivered_kg.linear_minus_hand.ci95 = [-900, -10];
   assert.throws(() => p1learned('guard', d, O), /delivered_kg got worse/);
+  d = copy(); d.guards[30].atc_urgent_wait_mean_cens_h.linear_minus_hand.ci95 = [0.1, 3.9];
+  assert.throws(() => p1learned('guard', d, O), /atc_urgent_wait_mean_cens_h got worse/);
+  // both readings of the 30 % urgent gain give a sentence that says which it is
+  d = copy(); d.guards[30].atc_urgent_wait_mean_cens_h.linear_minus_hand.ci95 = [-3.9, -0.2];
+  assert.match(plain(p1learned('guard', d, O)), /urgent wait fell by [\d.]+ h \(interval/);
   d = copy(); d.guards[30].atc_urgent_wait_mean_cens_h.linear_minus_hand.ci95 = [-3.9, 0.2];
-  assert.throws(() => p1learned('guard', d, O), /urgent gain is not below zero/);
+  assert.match(plain(p1learned('guard', d, O)), /did not show the urgent gain on their own/);
   d = copy(); d.guards[60].delay_mean_bulk.linear_minus_hand.ci95 = [-9, 0.5];
   assert.throws(() => p1learned('guard', d, O), /delay_mean_bulk is not below zero/);
   d = copy(); d.eval[60].mlp.vs_hand_h.ci95 = [1, 13];

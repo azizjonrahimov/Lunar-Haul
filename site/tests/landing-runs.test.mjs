@@ -29,9 +29,10 @@ test('the Simple text says the three findings and the limit in plain words, numb
   assert.ok(shown.includes(`It would need ${w[0]} m and ${w[1]} m at our two pads, as landers come down anywhere within 50 m`), `${w}: ${shown}`);
   assert.deepEqual(w, [17, 12], 'LEAD\'s brief: 17 m and 12 m');
   assert.match(shown, /NASA's tallest wall is 6\.1 m\. If every lander hit the centre, under 2 m would do\./);
-  assert.match(shown, /Closing roads by the map made no difference we could show to the wait in Phase 1, but closed twice the road\./);
+  assert.match(shown, /Closing roads by the map showed no difference in the Phase 1 wait, but closed twice the road./);
   assert.ok(shown.includes(`${Math.round(hon(D, 'MB-1', 'terrain').vehicle_steps.mean)} times a year against ${Math.round(hon(D, 'MB-1', 'radius_1000').vehicle_steps.mean)}`), shown);
-  assert.ok(shown.includes('17 times a year against 173'), 'LEAD (F-103): the honest count, 17 against 173');
+  // LEAD (F-103): the honest count leads; 17 against 173 on the published engine, 17 against 176 on the corrected one (E78)
+  assert.ok(shown.includes(`17 times a year against ${Math.round(hon(D, 'MB-1', 'radius_1000').vehicle_steps.mean)}`), 'LEAD (F-103): the honest count, 17 against the 1 km ring');
   assert.doesNotMatch(shown, /\b8 times a year\b/, 'the registered 8 is under Go deeper only');
   assert.match(shown, /Most of that gap comes from leaving before the landing, not from the hills\./);
   assert.match(shown, /No straight throw does not mean safe; bouncing stones and returning dust are left out\./);
@@ -63,11 +64,14 @@ test('every sentence has a guard: a file that no longer fits it stops the build'
     ['a low wall would do', d => { scan(d, 'PAD_B', 50).wall_m_every_site_own_height['0-6'] = 5; }, /taller than NASA/],
     ['the centre needs 2 m', d => { scan(d, 'PAD_A', 0).wall_m_every_site_own_height['0-6'] = 2.25; }, /under 2 m/],
     ['H19 supported', d => { d.closures.h19.verdict = 'supported'; }, /two did not hold/],
-    ['Phase 1 waits differ', d => { d.closures.h19.clauses.find(c => c.clause === 'a').supported = false; }, /no wait in Phase 1/],
+    // E78: H19 (a) no longer holds on the corrected engine; the card says only that the pair shows no difference
+    ['H19 (a) holds again', d => { d.closures.h19.clauses.find(c => c.clause === 'a').supported = true; }, /holds again/],
+    ['Phase 1 waits differ', d => { d.closures.pairs.find(p => p.pack === 'MB-1' && p.b === 'radius_1000').urgent_delay_h.reading = 'higher'; }, /no difference in the wait in Phase 1/],
     ['not twice the road', d => { row(d, 'MB-2', 'terrain').road_km_h_closed.mean = 500; }, /not about twice/],
     ['every rover kept out', d => { d.closures.h19.clauses.find(c => c.clause === 'c').supported = true; }, /Neither rule|Both left rovers/],
     ['leaving early explains little', d => { d.closures.procedure_not_terrain.rows[0].vehicle_steps.a_mean = 150; }, /Most of that gap/],
-    ['Phase 2 waits the same', d => { d.closures.pairs.find(p => p.pack === 'MB-2' && p.b === 'radius_1000').urgent_delay_h.reading = 'no difference shown'; }, /Go deeper sentence/],
+    ['no phase waits longer', d => { for (const p of d.closures.pairs) if (p.b === 'radius_1000') p.urgent_delay_h.reading = 'no difference shown'; }, /Go deeper sentence/],
+    ['a phase waits less', d => { d.closures.pairs.find(p => p.pack === 'MB-2' && p.b === 'radius_1000').urgent_delay_h.reading = 'lower'; }, /Go deeper sentence/],
     ['the throw reaches little road', d => { d.closures.roads.per_pad.PAD_A.road_km_with_a_direct_path_2m['0-6'] = 30; }, /almost every road/],
     ['the limits change', d => { d.not_modelled = d.not_modelled.filter(s => !/from any direction/.test(s)); }, /not_modelled/],
     ['no second count', d => { delete d.closures.vehicle_steps_sites_by_e60; }, /second count/],

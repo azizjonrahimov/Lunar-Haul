@@ -89,34 +89,45 @@ export function nearBase() {
   if (!reg) throw new Error(`${NEAR_SRC}: no reading marked as PREREG6's words`);
   if (reg.verdict === 'not judged') throw new Error(`${NEAR_SRC}: the registered reading is not judged at 1x (no seed has steps inside it); /protocol/ gives its value`);
   const budget = num({ value: D.budget_m, unit: ' m', digits: 0, flag: 'Spec', source: `${NEAR_SRC}: budget_m (the separation the traffic rules assume)` });
-  const seedsSay = x => ({ 'not judged': 'is not judged (no seed has steps inside it)', fails: 'fails in every seed', holds: 'holds in every seed' })[x.verdict] || `holds in ${x.inside} of ${x.seeds} seeds`;
-  return { rows, reg, held, budget, seedsSay, count: rows.length, verdict: D.verdict || '' };
+  // html: the counts of a mixed reading as flagged numbers with their source (the sentences); plain for an escaped note
+  const cnt = (v, what) => num({ value: v, digits: 0, flag: 'Modelled', source: `${NEAR_SRC}: dr+ranging, ${what} (${NEAR_KIND})` });
+  const seedsSay = (x, html = false) => ({ 'not judged': 'is not judged (no seed has steps inside it)', fails: 'fails in every seed', holds: 'holds in every seed' })[x.verdict]
+    || (html ? `holds in ${cnt(x.inside, 'seeds_inside_budget')} of ${cnt(x.seeds, 'seeds_with_steps')} seeds` : `holds in ${x.inside} of ${x.seeds} seeds`);
+  // E78 (16 Dec 2026): on the corrected engine no reading holds in every seed at 1x; the sentences then name the reading
+  // that holds in the most seeds, with its count, instead of saying that none keeps the error inside
+  const mixed = rows.filter(x => x.verdict === 'mixed').sort((a, b) => b.inside / b.seeds - a.inside / a.seeds);
+  const best = held[0] || mixed[0] || null;
+  return { rows, reg, held, best, budget, seedsSay, count: rows.length, verdict: D.verdict || '' };
 }
 // <!--@nb:clause2--> on /protocol/ problem 1: the clause in one sentence, every number from the file
 export function nb(key) {
   if (key !== 'clause2') throw new Error(`near base: unknown key ${key}`);
-  const N = nearBase(), h = N.held[0];
+  const N = nearBase(), h = N.best;
   if (!/depends on the reading/.test(N.verdict)) throw new Error(`${NEAR_SRC}: verdict is no longer "depends on the reading"`);
-  const first = h ? `Read as “${esc(h.label)}” (${h.share} of driving), the error’s 95th percentile is ${h.p95} and the clause ${N.seedsSay(h)}` : 'No reading keeps it inside the budget';
+  const first = h ? `Read as “${esc(h.label)}” (${h.share} of driving), the error’s 95th percentile is ${h.p95} and the clause ${N.seedsSay(h, true)}` : 'No reading keeps it inside the budget';
   return `Whether ranging keeps the error inside the budget near the base depends on what “near” means. ${first}; read as the registered
-          wording, “${esc(N.reg.label)}”, it is ${N.reg.p95} against ${N.budget} and ${N.seedsSay(N.reg)}.${nearLarger(N)} The papers report all ${WORDS[N.count] || N.count}
+          wording, “${esc(N.reg.label)}”, it is ${N.reg.p95} against ${N.budget} and ${N.seedsSay(N.reg, true)}.${nearLarger(N)} The papers report all ${WORDS[N.count] || N.count}
           readings, so the second clause of H9&prime; depends on the reading (${NEAR_KIND}).`;
 }
-// F-80 (B-118): the larger fleets the file holds (4x, 8x since the regenerated runs) give the same verdict under every
-// reading as 1x, or the build stops; the sentence gives their seeds and the two readings /protocol/ names.
+// F-80 (B-118): the larger fleets the file holds (4x, 8x since the regenerated runs) against 1x under every reading; the
+// sentence gives their seeds and the two readings /protocol/ names. E78 (16 Dec 2026): a reading whose verdict differs
+// from 1x is named with each fleet's seed count (on the corrected engine "a" holds in 29 of 30 seeds at 1x, every seed at
+// 4x and 8x), where the build used to stop.
 // F-81: a reading no seed has steps inside (seeds_with_steps 0) is not judged, not "fails": it is left out of the
 // comparison and named as not judged, and the sentence then says "every reading judged", never "every reading"
 export function nearLarger(N, D = read(NEAR_SRC)) {
   const ks = Object.keys(D.multiples).filter(k => k !== '1').sort((a, b) => a - b);
   if (!ks.length) return '';
   const S1 = D.multiples['1'].sets['dr+ranging'], set = k => D.multiples[k].sets['dr+ranging'];
-  const say = (k, r) => readingVerdict(set(k)[r]), nj = [];
+  const say = (k, r) => readingVerdict(set(k)[r]), nj = [], diff = {};
+  const cell = x => ({ verdict: readingVerdict(x), inside: x.seeds_inside_budget, seeds: x.seeds_with_steps });
   for (const k of ks) {
     if (!D.multiples[k].sets?.['dr+ranging']) throw new Error(`${NEAR_SRC}: multiples.${k} has no dead reckoning plus ranging set`);
     for (const r of Object.keys(D.readings)) {
       const a = say(k, r), b = readingVerdict(S1[r]);
       if (a === 'not judged' || b === 'not judged') { if (a === 'not judged') nj.push([k, r]); continue; }
-      if (a !== b || a === 'mixed') throw new Error(`${NEAR_SRC}: at ${k}x the reading ${r} ${a}, at 1x it ${b}; the /protocol/ sentence says the verdicts are the same`);
+      const same = a === b && (a !== 'mixed' || set(k)[r].seeds_inside_budget / set(k)[r].seeds_with_steps === S1[r].seeds_inside_budget / S1[r].seeds_with_steps);
+      if (!same) (diff[r] ||= []).push(k);
     }
   }
   const src = (k, what) => `${NEAR_SRC}: multiples.${k}.${what} (${NEAR_KIND})`;
@@ -125,8 +136,11 @@ export function nearLarger(N, D = read(NEAR_SRC)) {
   const list = f => (ks.length > 1 ? `${ks.slice(0, -1).map(f).join(', ')} and ${f(ks[ks.length - 1])}` : f(ks[0]));
   const and = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
   const lab = r => N.rows.find(x => x.r === r)?.label || r;
-  const same = nj.length ? `every reading judged gives the verdict of today’s fleet (${and(nj.map(([k, r]) => `“${esc(lab(r))}” at ${WORDS[k] || k} times`))} ${nj.length > 1 ? 'are' : 'is'} not judged: no seed has steps inside ${nj.length > 1 ? 'them' : 'it'})` : 'every reading gives the same verdict';
-  const h = N.held[0];
+  const dr = Object.keys(diff);
+  const except = dr.length ? ` except ${and(dr.map(r => `“${esc(lab(r))}”, which ${(() => { const g = {}; for (const k of diff[r]) (g[N.seedsSay(cell(set(k)[r]), true)] ||= []).push(WORDS[k] || k); return and(Object.entries(g).map(([s, w]) => `${s} at ${and(w)} times`)); })()} against ${N.seedsSay(cell(S1[r]), true)} today`))}` : '';
+  const same = nj.length ? `every reading judged gives the verdict of today’s fleet${except} (${and(nj.map(([k, r]) => `“${esc(lab(r))}” at ${WORDS[k] || k} times`))} ${nj.length > 1 ? 'are' : 'is'} not judged: no seed has steps inside ${nj.length > 1 ? 'them' : 'it'})`
+    : dr.length ? `every reading gives the verdict of today’s fleet${except}` : 'every reading gives the same verdict';
+  const h = N.best;
   return ` At ${list(k => WORDS[k] || k)} times the fleet (${list(n)} seeds) ${same}${h ? `: ${list(k => v(k, h.r))} under the first reading,` : ','} ${list(k => v(k, N.reg.r))} under the registered wording.`;
 }
 const fmtH = v => `${fmt(v, 2).replace(/^-/, '−')} h`, fmtP = v => (v < 0.001 ? '< 0.001' : fmt(v, 2));
@@ -157,8 +171,10 @@ export function familyRows(F, D = DECISIONS) {
       if (parts.some(([, o]) => o === 'reading')) {
         outcome = 'reading';
         const N = nearBase(), i = parts.findIndex(([, o]) => o === 'reading');
-        parts[i] = [parts[i][0], 'reading', '', `<ul class="r-parts r-readings">${N.rows.map(x => `<li>${esc(x.label)}${x.registered ? ' (the registered wording)' : ''}, ${x.share} of driving: ${x.p95}, ${N.seedsSay(x)}</li>`).join('')}</ul>`];
-        note = `the near-base clause holds only under ${N.held.length ? N.held.map(x => `the reading “${x.label}”`).join(' and ') : 'no reading'}, chosen after the results; under the registered wording it ${N.seedsSay(N.reg)}; the papers report all ${WORDS[N.count] || N.count} readings (decisions B4)`;
+        parts[i] = [parts[i][0], 'reading', '', `<ul class="r-parts r-readings">${N.rows.map(x => `<li>${esc(x.label)}${x.registered ? ' (the registered wording)' : ''}, ${x.share} of driving: ${x.p95}, ${N.seedsSay(x, true)}</li>`).join('')}</ul>`];
+        note = `${N.held.length ? `the near-base clause holds only under ${N.held.map(x => `the reading “${x.label}”`).join(' and ')}, chosen after the results`
+          : N.best ? `the near-base clause holds in every seed under no reading; it comes closest under the reading “${N.best.label}”, chosen after the results, where it ${N.seedsSay(N.best)}`
+          : 'the near-base clause holds under no reading'}; under the registered wording it ${N.seedsSay(N.reg)}; the papers report all ${WORDS[N.count] || N.count} readings (decisions B4)`;
       }
     } else if (h.clauses && Object.values(h.clauses).some(c => typeof (c.p ?? c.p_one_sided) === 'number')) {
       parts = Object.entries(h.clauses).map(([name, c]) => testedClause(name, c, F.alpha ?? 0.05));
@@ -211,9 +227,46 @@ function causeOf(file, iso) {
   if (!c) throw new Error(`${file}: ${S.key}.reason names no cause the /results/ note knows (${S.doc.reason.slice(0, 80)}...)`);
   return c[1];
 }
-export function familyWas(F, rows = familyRows(F)) {
+// E78 (16 Dec 2026): the stored files are now from the corrected simulator; the published (revision 7) ones are kept in
+// results/rev7/. The 13 November note compares the values before that fix with the published ones (rev7), so no change
+// of the rerun is put under the positioning fix; a second note names what the rerun changed (rev7 against now).
+const REV7 = p => p.replace(/^results\//, 'results/rev7/');
+export function familyWas(F, rows = familyRows(F), R7 = read(REV7(FAMILY_SRC)), NB7 = read(REV7(NEAR_SRC))) {
   const fk = supersededBlock(F, FAMILY_SRC, b => b.hypotheses).key;
-  const O = F[fk], oldRows = familyRows({ ...O, summary: F.summary }), cause = {};
+  const P = R7 ? { ...R7, [fk]: F[fk] } : F;   // the published state, with the block of values before the fix
+  return familyWasFix(P, F, fk, NB7) + (R7 ? familyWasRerun(R7, F, rows, NB7) : '');
+}
+// what the 16 December rerun changed, read as the 13 November note reads its block: every shown value that moved
+function familyWasRerun(R7, F, rows, NB7) {
+  const src7 = REV7(FAMILY_SRC), got = [];
+  const was = (value, unit, digits, path) => num({ value, unit, digits, flag: 'Modelled', source: `${src7}: ${path} (as published, before the rerun on the corrected simulator)` });
+  for (const [id, h] of Object.entries(R7.hypotheses)) {
+    const now = F.hypotheses[id], label = DECISIONS[id]?.label || id, g = [];
+    if (!now) continue;
+    for (const [name, c] of Object.entries(h.clauses || {})) {
+      const n = now.clauses?.[name];
+      if (!n) continue;
+      if (typeof c.value_m === 'number' && DECISIONS[id]?.clauses?.[name] !== 'reading' && fmtM(c.value_m) !== fmtM(n.value_m)) g.push(`${was(c.value_m, ' m', c.value_m < 10 ? 1 : 0, `hypotheses.${id}.clauses.${name}.value_m`)} for “${esc(name)}”`);
+      const gs = Object.keys(c).map(k => /^gap_(\d+)x_h$/.exec(k)).filter(m => m && +m[1] > 1).map(m => m[1]).filter(m => typeof n[`gap_${m}x_h`] === 'number' && fmtH(c[`gap_${m}x_h`]) !== fmtH(n[`gap_${m}x_h`]));
+      if (gs.length) g.push(`a gap of ${gs.map(m => `${was(c[`gap_${m}x_h`], ' h', 2, `hypotheses.${id}.clauses.${name}.gap_${m}x_h`).replace('>-', '>−')} at ${m}x`).join(' and ')}`);
+      if (typeof c.mean_diff_h === 'number' && typeof c.margin_h !== 'number' && !Object.keys(c).some(k => /^gap_\d+x_h$/.test(k)) && fmtH(c.mean_diff_h) !== fmtH(n.mean_diff_h)) g.push(`a difference of ${was(c.mean_diff_h, ' h', 2, `hypotheses.${id}.clauses.${name}.mean_diff_h`)} for “${esc(name)}”`);
+    }
+    const hp = h.holm?.p_adjusted, np = now.holm?.p_adjusted;
+    if (typeof hp === 'number' && typeof np === 'number' && fmt(hp, 3) !== fmt(np, 3) && hp >= 0.001) g.push(`Holm p ${was(hp, '', 3, `hypotheses.${id}.holm.p_adjusted`)}`);
+    if (g.length) got.push(`${esc(label)} gave ${g.join(', ')}`);
+  }
+  if (NB7) {
+    const S = NB7.multiples['1'].sets['dr+ranging'], C = read(NEAR_SRC).multiples['1'].sets['dr+ranging'];
+    const ch = Object.keys(NB7.readings).filter(r => S[r] && C[r] && (fmt(S[r].in_p95_m_mean, 1) !== fmt(C[r].in_p95_m_mean, 1) || S[r].seeds_inside_budget !== C[r].seeds_inside_budget));
+    if (ch.length) got.push(`the readings near the base were ${ch.map(r => `${num({ value: S[r].in_p95_m_mean, unit: ' m', digits: 1, flag: 'Modelled', source: `${REV7(NEAR_SRC)}: multiples.1.sets.dr+ranging.${r}.in_p95_m_mean (as published, before the rerun on the corrected simulator)` })}${S[r].seeds_inside_budget !== C[r].seeds_inside_budget ? `, inside the budget in ${num({ value: S[r].seeds_inside_budget, digits: 0, flag: 'Modelled', source: `${REV7(NEAR_SRC)}: multiples.1.sets.dr+ranging.${r}.seeds_inside_budget (as published)` })} of ${num({ value: S[r].seeds_with_steps, digits: 0, flag: 'Modelled', source: `${REV7(NEAR_SRC)}: multiples.1.sets.dr+ranging.${r}.seeds_with_steps` })} seeds` : ''} (“${esc(NB7.readings[r].replace(/\s*\((used so far|PREREG6[^)]*)\)/g, '').replace(/\bBASE\b/g, 'base'))}”)`).join(', ')}`);
+  }
+  if (!got.length) return '';
+  const oldRows = familyRows(R7), changed = rows.filter(r => oldRows.find(o => o.id === r.id)?.outcome !== r.outcome).map(r => r.label);
+  return `<p class="small muted r-fam-was r-fam-rerun">Run again on the simulator with its accounting set right, now the default: before, ${got.join('; ')}. `
+    + `${changed.length ? `The outcome changed for ${esc(changed.join(' and '))}.` : 'Every outcome is as it was.'}</p>`;
+}
+function familyWasFix(F, Fnow, fk, NB7) {
+  const O = F[fk], rows = familyRows(F), oldRows = familyRows({ ...O, summary: F.summary }), cause = {};
   const was = (value, unit, digits, src) => num({ value, unit, digits, flag: 'Modelled', source: `${src} (as published before the fix)` });
   const fsrc = path => `${FAMILY_SRC}: ${fk}.hypotheses.${path}`;
   for (const [id, h] of Object.entries(O.hypotheses)) {
@@ -245,7 +298,7 @@ export function familyWas(F, rows = familyRows(F)) {
   // the near-base readings the table lists under H9′ (results/E50_near_base.json, 1x, dead reckoning plus ranging)
   const NB = read(NEAR_SRC), nk = supersededBlock(NB, NEAR_SRC, b => b.multiples?.['1']).key;
   {
-    const S = NB[nk].multiples['1'].sets['dr+ranging'], C = NB.multiples['1'].sets['dr+ranging'];
+    const S = NB[nk].multiples['1'].sets['dr+ranging'], C = (NB7 || NB).multiples['1'].sets['dr+ranging'];
     const ch = Object.keys(NB.readings).filter(r => S[r] && fmt(S[r].in_p95_m_mean, 1) !== fmt(C[r].in_p95_m_mean, 1));
     if (ch.length) (cause[causeOf(NEAR_SRC, O.superseded_on)] ||= []).push(`the readings near the base were ${ch.map(r => `${was(S[r].in_p95_m_mean, ' m', 1, `${NEAR_SRC}: ${nk}.multiples.1.sets.dr+ranging.${r}.in_p95_m_mean`)} (“${esc(NB.readings[r].replace(/\s*\((used so far|PREREG6[^)]*)\)/g, '').replace(/\bBASE\b/g, 'base'))}”)`).join(', ')}`);
     if (NB[nk].superseded_on !== O.superseded_on) throw new Error(`${NEAR_SRC} and ${FAMILY_SRC} were superseded on different dates; the /results/ note gives one`);

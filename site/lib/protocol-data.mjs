@@ -632,7 +632,10 @@ function nearBaseReadings(NB) {
   const S = NB.multiples?.['1']?.sets?.['dr+ranging'], reg = Object.keys(NB.readings).find(r => /PREREG6/.test(NB.readings[r]));
   if (!S || !reg) throw new Error('results/E50_near_base.json: no 1x dead reckoning plus ranging set or no registered reading');
   if (readingVerdict(S[reg]) === 'not judged') throw new Error('results/E50_near_base.json: the registered reading is not judged at 1x (no seed has steps inside it); /protocol/ gives its value');
-  return { held: Object.keys(NB.readings).find(r => readingVerdict(S[r]) === 'holds') || null, reg };
+  // E78: when none holds in every seed (corrected engine: "a" in 29 of 30), the one holding in the most seeds, as /protocol/'s first reading
+  const share = r => S[r].seeds_inside_budget / S[r].seeds_with_steps;
+  const mixed = Object.keys(NB.readings).filter(r => readingVerdict(S[r]) === 'mixed').sort((a, b) => share(b) - share(a));
+  return { held: Object.keys(NB.readings).find(r => readingVerdict(S[r]) === 'holds') || mixed[0] || null, reg };
 }
 
 // F-73 (B-100): where a page gives the radio load at LRIP v0.1 sizes (E48's airtime on /atc/ and the P3 card), the v0.2

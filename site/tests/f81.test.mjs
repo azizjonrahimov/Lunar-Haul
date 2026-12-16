@@ -45,33 +45,44 @@ test('a reading with no seeds is not judged: never "fails", never "held", and th
   assert.equal(readingVerdict({ seeds_with_steps: 5, seeds_inside_budget: 5 }), 'holds');
   assert.equal(readingVerdict({ seeds_with_steps: 5, seeds_inside_budget: 2 }), 'mixed');
   const N = nearBase(), D = J('results/E50_near_base.json');
-  assert.match(plain(nearLarger(N, D)), /every reading gives the same verdict/);
+  // a file where 1x agrees with the larger fleets everywhere (the stored file differs in one reading since E78)
+  const A = structuredClone(D);
+  for (const k of Object.keys(A.multiples)) for (const [r, x] of Object.entries(A.multiples[k].sets['dr+ranging'])) {
+    const y = A.multiples['8'].sets['dr+ranging'][r]; if (x.seeds_with_steps && y.seeds_with_steps) x.seeds_inside_budget = y.seeds_inside_budget ? x.seeds_with_steps : 0;
+  }
+  assert.match(plain(nearLarger(nearBase(), A)), /every reading gives the same verdict/);
   // a synthetic reading: at 8x no seed drove inside "within 1 km of the base mast"
   const X = structuredClone(D), r = Object.keys(X.readings).find(k => /1 km/.test(X.readings[k]));
   X.multiples['8'].sets['dr+ranging'][r] = { ...X.multiples['8'].sets['dr+ranging'][r], seeds_with_steps: 0, seeds_inside_budget: 0, in_p95_m_mean: null };
   const t = plain(nearLarger(N, X));
   assert.doesNotMatch(t, /every reading gives the same verdict/);
-  assert.match(t, /every reading judged gives the verdict of today’s fleet \(“within 1 km of the base mast” at eight times is not judged: no seed has steps inside it\)/);
+  assert.match(t, /every reading judged gives the verdict of today’s fleet(?: except [^(]*)? \(“within 1 km of the base mast” at eight times is not judged: no seed has steps inside it\)/);
   assert.match(t, /\(10 and 5 seeds\)/, 'the seeds are the seeds run, not the seeds with steps');
   // a named reading not judged at 8x: its value says so instead of a number
   const Y = structuredClone(D);
   Y.multiples['8'].sets['dr+ranging'][N.reg.r] = { ...Y.multiples['8'].sets['dr+ranging'][N.reg.r], seeds_with_steps: 0, seeds_inside_budget: 0, in_p95_m_mean: null };
   assert.match(plain(nearLarger(N, Y)), / and not judged under the registered wording/);
-  // a judged reading whose verdict changes still stops the build
+  // a judged reading whose verdict changes is named with both fleets' seed counts (E78: it used to stop the build)
   const Z = structuredClone(D), z = Z.multiples['8'].sets['dr+ranging'][N.reg.r];
   z.seeds_inside_budget = z.seeds_with_steps;
-  assert.throws(() => nearLarger(N, Z), new RegExp(`at 8x the reading ${N.reg.r} holds, at 1x it fails`));
+  assert.match(plain(nearLarger(N, Z)), new RegExp(`except .*“${N.reg.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}”, which holds in every seed at eight times against fails in every seed today`));
+  // the stored file: on the corrected engine "a" holds in 29 of 30 seeds at 1x and in every seed at 4x and 8x
+  const S1 = D.multiples['1'].sets['dr+ranging'];
+  for (const [r, x] of Object.entries(S1)) if (x.seeds_inside_budget > 0 && x.seeds_inside_budget < x.seeds_with_steps)
+    assert.match(plain(nearLarger(N, D)), new RegExp(`against holds in ${x.seeds_inside_budget} of ${x.seeds_with_steps} seeds today`), r);
 });
 
 test('/results/ note: the cause of each earlier value comes from the reason of the file it comes from', () => {
-  const F = J('results/phase6_family.json'), k = supKey(F), t = plain(familyWas(F));
+  // E78: the 13 November note is the first paragraph; the rerun on the corrected simulator has its own after it
+  const first = h => h.match(/<p class="small muted r-fam-was">[\s\S]*?<\/p>/)[0];
+  const F = J('results/phase6_family.json'), k = supKey(F), t = plain(first(familyWas(F)));
   const B = J('results/E50_summary.json');
   assert.match(B[supKey(B)].reason, /positioning fix/, 'E50 says the positioning fix');
   assert.match(t, /\(a fix to the positioning model\): before, H9′ gave/);
   for (const id of ['H14', 'H15a']) assert.doesNotMatch(t, new RegExp(`${id} gave`), `${id} holds the same values in the block, so the note does not name it`);
   // an earlier H14 value that differs is not put under the positioning fix: its cause is E54's own reason
   const G = structuredClone(F); G[k].hypotheses.H14.p = 0.0029; G[k].hypotheses.H14.holm.p_adjusted = 0.0058;
-  assert.match(plain(familyWas(G)), /: before a fix to the positioning model, H9′ gave .*; before fixes to the lost-link replay, H14 gave Holm p 0\.006\./);
+  assert.match(plain(first(familyWas(G))), /: before a fix to the positioning model, H9′ gave .*; before fixes to the lost-link replay, H14 gave Holm p 0\.006\./);
   // H15a's file keeps no superseded block: a changed H15a value stops the build rather than borrow a cause
   const H = structuredClone(F); H[k].hypotheses.H15a.p = 0.002; H[k].hypotheses.H15a.holm.p_adjusted = 0.004;
   assert.throws(() => familyWas(H), /E56_integrity\.json: no superseded_\* block/);
@@ -93,9 +104,14 @@ test('one robot\'s bid: every timing pass decides, the file\'s own verdict must 
   const S = J('results/E48_sizing.json'), TP = S.per_robot_round.timing_passes.by_multiple, t = plain(robotRound(S).bid);
   for (const [x, r] of Object.entries(TP)) {
     const ps = r.flight_p99_ms_by_pass;
-    assert.ok(t.includes(`${(Math.min(...ps) / 1e3).toFixed(2)} to ${(Math.max(...ps) / 1e3).toFixed(2)} s`), `${x}x range over the passes`);
+    const [lo, hi] = [Math.min(...ps), Math.max(...ps)].map(v => (v / 1e3).toFixed(2));   // passes that round alike: one value
+    assert.ok(t.includes(lo === hi ? `${lo} s` : `${lo} to ${hi} s`), `${x}x range over the passes`);
   }
-  assert.match(t, /over three timing passes, under the one-second decision at the central factor in all three passes/);
+  if (Object.values(TP).every(r => r.against_1s_at_central_factor === 'inside')) assert.match(t, /over three timing passes, under the one-second decision at the central factor in all three passes/);
+  else {
+    assert.match(t, /over three timing passes/);
+    for (const [x, r] of Object.entries(TP)) if (r.against_1s_at_central_factor === 'straddling') assert.match(t, /under the one-second decision in some passes and above it in others/, `${x}x straddles`);
+  }
   // the file says straddling where every pass is under: the build stops
   const A = structuredClone(S); A.per_robot_round.timing_passes.by_multiple['1'].against_1s_at_central_factor = 'straddling';
   assert.throws(() => robotRound(A), /at 1x the passes give inside at the central factor, the file says straddling/);

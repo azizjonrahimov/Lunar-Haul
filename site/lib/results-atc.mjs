@@ -73,7 +73,9 @@ export function p1learned(key, D = JSON.parse(readFileSync(join(ROOT, LR_SRC), '
   }
   const OTHER = ['atc_urgent_wait_mean_cens_h', 'delay_prio2_mean_h', 'delay_mean_bulk', 'tonne_days_waiting'];
   for (const m of OTHER) if (!below(g(hi, m).ci95)) fail(`at ${hi} % the guard's ${m} is not below zero`);
-  if (!below(g(lo, 'atc_urgent_wait_mean_cens_h').ci95)) fail(`at ${lo} % the guard's urgent gain is not below zero`);
+  // E78 (16 Dec 2026): on the corrected engine the 30 % guard runs' urgent gain holds zero; the sentence says which it is
+  // (a gain that got worse already stopped the build above)
+  if (!below(g(lo, 'atc_urgent_wait_mean_cens_h').ci95) && !zero(g(lo, 'atc_urgent_wait_mean_cens_h').ci95)) fail(`at ${lo} % the guard's urgent gain is neither below zero nor holding it`);
   if (!zero(g(lo, 'delay_mean_bulk').ci95)) fail(`at ${lo} % the guard's bulk delay excludes zero`);
   const OB = O.guards[lo].delay_mean_bulk.linear_minus_hand;
   if (!above(OB.ci95)) throw new Error(`${LR_OLD}: the earlier bulk delay at ${lo} % is not above zero; the guard sentence no longer holds`);
@@ -87,7 +89,9 @@ export function p1learned(key, D = JSON.parse(readFileSync(join(ROOT, LR_SRC), '
   const U = g(lo, 'atc_urgent_wait_mean_cens_h'), B = g(lo, 'delay_mean_bulk');
   const uw = `guards.${lo}.atc_urgent_wait_mean_cens_h.linear_minus_hand`, bw = `guards.${lo}.delay_mean_bulk.linear_minus_hand`;
   if (key === 'rerun') return `The separate evaluation of the learned bids, run on the engine of that test (with the dispatch fixed point) on its ${set([...nE][0], 'eval.*.vs_hand_h.n')} seeds, found the linear correction cutting the urgent wait by ${pct(lo, 'linear')} at ${load(lo)} load and by ${pct(hi, 'linear')} at ${load(hi)}, in agreement with that test, and the network still not distinguishable from hand-built bids. The bids were trained on an engine without the fixed point and not retrained.`;
-  if (key === 'guard') return `Whether other cargo pays for the gain was checked on ${set([...nG][0], 'guards.*.*.linear_minus_hand.n')} further runs per load: at neither load did any measure of other cargo get worse. At ${load(hi)} load urgent, normal-priority and bulk cargo all waited less. At ${load(lo)} load the urgent wait fell by ${hr(-U.mean, `${uw}.mean (sign dropped: a fall)`)} (interval ${ci(U.ci95, uw)}) and the change for bulk cargo could not be told from zero (${hr(B.mean, `${bw}.mean`)}, interval ${ci(B.ci95, bw)}). An earlier rerun on an engine without the fixed point had bulk cargo waiting ${hr(OB.mean, `guards.${lo}.delay_mean_bulk.linear_minus_hand.mean`, LR_OLD)} longer at ${load(lo)} load (interval ${ci(OB.ci95, `guards.${lo}.delay_mean_bulk.linear_minus_hand`, LR_OLD)}).`;
+  if (key === 'guard') return `Whether other cargo pays for the gain was checked on ${set([...nG][0], 'guards.*.*.linear_minus_hand.n')} further runs per load: at neither load did any measure of other cargo get worse. At ${load(hi)} load urgent, normal-priority and bulk cargo all waited less. ${below(U.ci95)
+    ? `At ${load(lo)} load the urgent wait fell by ${hr(-U.mean, `${uw}.mean (sign dropped: a fall)`)} (interval ${ci(U.ci95, uw)}) and the change for bulk cargo could not be told from zero (${hr(B.mean, `${bw}.mean`)}, interval ${ci(B.ci95, bw)}).`
+    : `At ${load(lo)} load these runs did not show the urgent gain on their own: the urgent wait fell by ${hr(-U.mean, `${uw}.mean (sign dropped: a fall)`)} on average, an interval of ${ci(U.ci95, uw)} that holds zero, and the change for bulk cargo could not be told from zero (${hr(B.mean, `${bw}.mean`)}, interval ${ci(B.ci95, bw)}).`} An earlier rerun on an engine without the fixed point had bulk cargo waiting ${hr(OB.mean, `guards.${lo}.delay_mean_bulk.linear_minus_hand.mean`, LR_OLD)} longer at ${load(lo)} load (interval ${ci(OB.ci95, `guards.${lo}.delay_mean_bulk.linear_minus_hand`, LR_OLD)}).`;
   throw new Error(`P1 learned bids: unknown key ${key}`);
 }
 

@@ -100,6 +100,7 @@ E51, E53, E54, E61-E66, E70, the learned bid and B-117's checks, B-105. Every le
 | E40 (P1, P2) | Earth relay 0.8 against the oracle, load 60 | worse; +14.0 h [+7.9, +20.5] | unclear; +5.6 h [-3.7, +14.1] |
 | E41 (P1) | H3c: cells where the leader rule matches the auction | 2 of 10 | **6 of 10** (loss 0.1, mast 2, range 2 and 10 km added) |
 | E41 (P1) | radio loss at which the learned bid falls behind the oracle | 0.4 | 0.25 |
+| B-122 (P1 5.6) | the learned bid's guard runs at 30 % load: the linear correction cuts the urgent wait | shown; -2.41 h [-4.71, -0.10] | not shown on the 10 guard runs alone; -1.85 h [-4.44, +0.74] (the evaluation itself still shows the cut: 17.6 % at 30 %, 38.0 % at 60 %) |
 | E46 (P3) | H5 clause 1: an owner gains by misreporting under first price | not shown; $7.7M [-1.5, 18.5] (3 equal) | **shown**; $20.0M [2.0, 40.6] (3 equal), $15.8M [3.2, 29.2] (unequal) |
 | E46 (P3) | H5, all three clauses | clauses 2 and 3 | **all three, both packs** |
 | E50 (P2, P3) | H10 part 2: dead reckoning alone is slower than perfect positioning | not shown; [-0.10, +0.28] h | **shown**; [+0.16, +0.99] h |
@@ -116,7 +117,8 @@ E51, E53, E54, E61-E66, E70, the learned bid and B-117's checks, B-105. Every le
 clauses 2 and 3 and the value-of-time sweep (clause 3 holds at every level); E50 H10 part 1; E51, E51b, E53, E54's
 ledger and lost-link figures; E61 H17 (partly) and H18 (not testable); E62 H19 overall (not supported: clauses b and
 c fail on both engines); E63 H20 (partly); E64 H21 (supported); E65 H22 MB-1 (not testable) and MB-3 (not
-supported); the learned bid's evaluation and B-117's checks (numbers moved, no reading).
+supported); the learned bid's evaluation (linear correction below zero at both loads, the network not distinguishable
+from hand-built bids) and B-117's checks (numbers moved, no reading).
 
 **What it means.** On the corrected engine the auction is as good as the oracle on P1's main test, a leader rule
 matches it in more cells, first-price is shown open to misreporting (so P3's case for second price is stronger), and
@@ -138,6 +140,21 @@ fact arrived before it opened. The tool now reads the drive for its driving hour
 as the engine books a job's repair at its last stop. E62 was run again: every delay is the same, the counts of
 steps with a direct path moved by under 0.3 %, and under the terrain rule no vehicle drives on closed road. On the
 published engine no record has this shape, so nothing published changes.
+
+**A third mistake, in the order of the reruns.** E63b (the marketplace with one part switched off at a time) compares
+each ablation with the full marketplace of E63's runs. Its table was built on 15 December before E63 itself had been
+run again, so the first pass set revision-8 ablations against revision-7 baselines: no seed matched the full
+marketplace, where on either engine parts that are never used (backhaul, consolidation) leave every seed unchanged.
+The table was built again after E63 (16 December). On the corrected engine Phase 1's marketplace is 1.14 h slower
+than random allocation [+0.30, +2.16] and no single part switched off closes that gap; Phase 2's is 1.21 h faster
+[-2.38, -0.23]; Phase 3 shows no difference [-2.44, +2.29]. The Moon Base page now says the unexplained gap is Phase
+1's, with a guard on every ablation's reading.
+
+**Timings measured under load.** B-105's per-robot bid timing is wall-clock time on this laptop. The first pass timed
+it while other reruns were running, and at four times the fleet two of three passes came out at 1.31-1.32 s against
+the one-second decision. Timed again with nothing else running, the three passes agree within 2 %: 0.08 s, 0.48-0.49 s
+and 0.28-0.30 s at one, four and eight times the fleet, all under the decision at the central factor (as on revision
+7). The timing passes, not the engine, had moved.
 
 **Typed sentences.** The Phase 6 family (`results/phase6_family.json`) wrote its H9 and H10 decisions as fixed text,
 whatever the numbers. Both are now written from the clauses: on the corrected engine H10's dead-reckoning clause holds

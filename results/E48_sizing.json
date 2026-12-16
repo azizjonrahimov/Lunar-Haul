@@ -1373,56 +1373,56 @@
   "laptop_ms_by_multiple": {
    "1": {
     "n": 219,
-    "median_ms": 0.10369999654358253,
-    "p99_ms": 1.787836003350094,
-    "max_ms": 2.4971999955596402,
+    "median_ms": 0.09830000635702163,
+    "p99_ms": 1.5022560034412875,
+    "max_ms": 2.529899968067184,
     "rounds": 193,
     "try_bundle_calls": 1194,
     "robots_per_round_mean": 1.1347150259067358,
     "timed_without_tracemalloc": true,
     "robots": 8,
     "days": 30,
-    "flight_median_ms": 5.68,
-    "flight_p99_ms": 98.0,
+    "flight_median_ms": 5.39,
+    "flight_p99_ms": 82.3,
     "flight_p99_ms_range": [
-     65.3,
-     114.4
+     54.8,
+     96.1
     ]
    },
    "4": {
     "n": 2341,
-    "median_ms": 0.06749999738531187,
-    "p99_ms": 9.217720008746252,
-    "max_ms": 46.97019999730401,
+    "median_ms": 0.06230000872164965,
+    "p99_ms": 8.909739932278159,
+    "max_ms": 42.99080002238043,
     "rounds": 865,
     "try_bundle_calls": 10227,
     "robots_per_round_mean": 2.70635838150289,
     "timed_without_tracemalloc": true,
     "robots": 32,
     "days": 30,
-    "flight_median_ms": 3.7,
-    "flight_p99_ms": 505.1,
+    "flight_median_ms": 3.41,
+    "flight_p99_ms": 488.3,
     "flight_p99_ms_range": [
-     336.4,
-     589.9
+     325.2,
+     570.2
     ]
    },
    "8": {
     "n": 6399,
-    "median_ms": 0.058099998568650335,
-    "p99_ms": 6.270489965099792,
-    "max_ms": 32.61750003002817,
+    "median_ms": 0.055500015150755644,
+    "p99_ms": 5.417418073920979,
+    "max_ms": 29.069500014884397,
     "rounds": 1561,
     "try_bundle_calls": 45517,
     "robots_per_round_mean": 4.09929532351057,
     "timed_without_tracemalloc": true,
     "robots": 64,
     "days": 30,
-    "flight_median_ms": 3.18,
-    "flight_p99_ms": 343.6,
+    "flight_median_ms": 3.04,
+    "flight_p99_ms": 296.9,
     "flight_p99_ms_range": [
-     228.9,
-     401.3
+     197.7,
+     346.7
     ]
    }
   },
@@ -1434,24 +1434,24 @@
   "timing_pass": "B-118 N12 (13 Nov 2026): the times above come from a pass with no tracemalloc; the memory figures from a second pass of the same month (same seed; rounds and calls checked equal). Before, one robot-round in 20 was timed while tracemalloc ran, inside the same array. tracemalloc_effect: the traced pass's figures, which measure that bias",
   "tracemalloc_effect": {
    "1": {
-    "traced_median_ms": 0.12480000441428274,
-    "traced_p99_ms": 1.708769987308186,
-    "untraced_median_ms": 0.10369999654358253,
-    "untraced_p99_ms": 1.787836003350094,
+    "traced_median_ms": 0.13029998808633536,
+    "traced_p99_ms": 1.8413039963343154,
+    "untraced_median_ms": 0.09830000635702163,
+    "untraced_p99_ms": 1.5022560034412875,
     "passes_same_run": true
    },
    "4": {
-    "traced_median_ms": 0.06629999552387744,
-    "traced_p99_ms": 9.386760010966073,
-    "untraced_median_ms": 0.06749999738531187,
-    "untraced_p99_ms": 9.217720008746252,
+    "traced_median_ms": 0.06520000169984996,
+    "traced_p99_ms": 9.351459983736259,
+    "untraced_median_ms": 0.06230000872164965,
+    "untraced_p99_ms": 8.909739932278159,
     "passes_same_run": true
    },
    "8": {
-    "traced_median_ms": 0.05939999391557649,
-    "traced_p99_ms": 8.245977990154621,
-    "untraced_median_ms": 0.058099998568650335,
-    "untraced_p99_ms": 6.270489965099792,
+    "traced_median_ms": 0.05700001202058047,
+    "traced_p99_ms": 7.359586054226369,
+    "untraced_median_ms": 0.055500015150755644,
+    "untraced_p99_ms": 5.417418073920979,
     "passes_same_run": true
    }
   },
@@ -1460,69 +1460,69 @@
    "by_multiple": {
     "1": {
      "laptop_p99_ms_by_pass": [
-      1.788,
-      3.826,
-      4.11
+      1.502,
+      1.49,
+      1.459
      ],
      "laptop_median_ms_by_pass": [
-      0.1037,
-      0.237,
-      0.2396
+      0.0983,
+      0.0975,
+      0.0972
      ],
      "flight_p99_ms_by_pass": [
-      98.0,
-      209.7,
-      225.2
+      82.3,
+      81.6,
+      80.0
      ],
      "flight_p99_ms_over_passes_and_factor_range": [
-      65.3,
-      263.0
+      53.3,
+      96.1
      ],
      "against_1s_at_central_factor": "inside",
      "against_1s_over_passes_and_factor_range": "inside"
     },
     "4": {
      "laptop_p99_ms_by_pass": [
-      9.218,
-      24.104,
-      23.889
+      8.91,
+      8.886,
+      8.796
      ],
      "laptop_median_ms_by_pass": [
-      0.0675,
-      0.1473,
-      0.1464
+      0.0623,
+      0.0618,
+      0.0614
      ],
      "flight_p99_ms_by_pass": [
-      505.1,
-      1320.9,
-      1309.1
+      488.3,
+      486.9,
+      482.0
      ],
      "flight_p99_ms_over_passes_and_factor_range": [
-      336.4,
-      1542.7
+      321.0,
+      570.2
      ],
-     "against_1s_at_central_factor": "straddling",
-     "against_1s_over_passes_and_factor_range": "straddling"
+     "against_1s_at_central_factor": "inside",
+     "against_1s_over_passes_and_factor_range": "inside"
     },
     "8": {
      "laptop_p99_ms_by_pass": [
-      6.27,
-      14.574,
-      14.064
+      5.417,
+      5.33,
+      5.173
      ],
      "laptop_median_ms_by_pass": [
-      0.0581,
-      0.141,
-      0.1536
+      0.0555,
+      0.0556,
+      0.0545
      ],
      "flight_p99_ms_by_pass": [
-      343.6,
-      798.7,
-      770.7
+      296.9,
+      292.1,
+      283.5
      ],
      "flight_p99_ms_over_passes_and_factor_range": [
-      228.9,
-      932.7
+      188.8,
+      346.7
      ],
      "against_1s_at_central_factor": "inside",
      "against_1s_over_passes_and_factor_range": "inside"
@@ -1557,7 +1557,7 @@
     "all_at_once_held": 0.008107,
     "all_at_once_plus_planner_p99": 0.116947,
     "robots": 8,
-    "process_peak_working_set_mb": 441.1
+    "process_peak_working_set_mb": 440.3
    },
    "4": {
     "planner_working_peak_p99": 0.007431200000000007,
@@ -1583,7 +1583,7 @@
     "all_at_once_held": 0.007147,
     "all_at_once_plus_planner_p99": 0.12909120000000002,
     "robots": 32,
-    "process_peak_working_set_mb": 441.9
+    "process_peak_working_set_mb": 440.9
    },
    "8": {
     "planner_working_peak_p99": 0.008014320000000073,
@@ -1609,7 +1609,7 @@
     "all_at_once_held": 0.007147,
     "all_at_once_plus_planner_p99": 0.13535432000000008,
     "robots": 64,
-    "process_peak_working_set_mb": 441.3
+    "process_peak_working_set_mb": 441.4
    }
   },
   "estimate_mb_for_comparison": 0.39

@@ -142,6 +142,38 @@
    "changed": true
   },
   {
+   "exp": "B-122",
+   "hyp": "learned bid's guard at 30 % load (reported, P1 section 5.6)",
+   "what": "the linear correction cuts the urgent wait on the guard runs (interval below 0)",
+   "file": "ATC_learned_eval_fixpoint.json",
+   "paper": "P1",
+   "rev7": {
+    "reading": true,
+    "numbers": {
+     "linear_minus_hand_h": {
+      "mean": -2.41,
+      "ci95": [
+       -4.71,
+       -0.1
+      ]
+     }
+    }
+   },
+   "rev8": {
+    "reading": false,
+    "numbers": {
+     "linear_minus_hand_h": {
+      "mean": -1.85,
+      "ci95": [
+       -4.44,
+       0.74
+      ]
+     }
+    }
+   },
+   "changed": true
+  },
+  {
    "exp": "E43",
    "hyp": "H8",
    "what": "traffic rule at 1, 2, 4, 8 times the traffic",

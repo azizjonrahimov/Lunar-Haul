@@ -68,7 +68,7 @@ export function fix(key, base = '/') {
         <p>In Phase 2 our rule is now faster, by ${n(-m2.diff, `packs.MB-2.rev8.pairs.marketplace_minus_random, as hours saved (${iv(m2)})`)}. In Phase 3 no difference shows.</p>
         <p>On the busier base, no difference shows at NASA's own cargo now. The random pick leads by about half an hour at 4, 16 and 32 times.</p>
         <p>Our rule still pulls ahead at 128 times, by ${n(-top.diff, `ladder.rev8.rows.128.marketplace_minus_random_h, as hours saved (${iv(top)})`)}. At 256 times neither rule keeps up.</p>
-        <p>Since ${DATE10} the tables and sentences above this note are from the simulator as set right: we ran every other affected experiment again and made it the default.</p>
+        <p>Since ${DATE10} the tables and sentences above this note are from the simulator as set right. We ran every other affected experiment again and made it the default.</p>
         <p class="details-only small">Marketplace minus random allocation, delay of urgent cargo, paired by seed, as published and set right: Phase 3 ${esc(R.D.packs['MB-3'].rev7.pairs.marketplace_minus_random.diff.toFixed(2))} h and ${esc(m3.diff.toFixed(2))} h (${iv(m3)}). Ladder, set right: ${Object.entries(r8.rows).map(([m, r]) => `${m} times ${r.marketplace_minus_random_h.diff.toFixed(2)} h (${r.reading})`).join('; ')}. The as-published arm of the same run gives the stored results to ${R.D.checks.rev7_against_stored_E70_max_abs_h.toExponential(0)} h. Source: ${REL}; the notice for the papers is paper/CORRECTION_2026-12-13.md.</p>
       </div>`;
     // Publications, the "What changed" box

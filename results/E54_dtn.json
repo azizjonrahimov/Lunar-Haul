@@ -516,7 +516,20 @@
   "clause_1_measured": true,
   "clause_2_basis": "B-118 N7: H14's second clause ('no reservation stuck past its timeout under sf_ll') holds BY RULE, not by measurement: under the lost-link rule a silent holder's reservation is not released; after its timeout plus the 60 s grace the segment is marked unconfirmed and may be entered only at caution speed (decision B1), so nothing stays blocked and the replay sets sf_ll's stuck count to 0 by construction. The drop_retry and sf counts come from the contact plan alone (holder unheard at the timeout + 60 s grace), whatever the loss level and whether the grant was delivered, so they are the same at every loss level (2,566 over 30 seeds); they count unconfirmed releases, not vehicles in a segment. Only the first clause is measured."
  },
- "link_shares": null,
+ "link_shares": {
+  "seeds": 30,
+  "linked_share_all_time": 0.9327601366487457,
+  "linked_share_driving_time": 0.5577163021709038,
+  "linked_share_driving_time_min_max": [
+   0.48798869524258126,
+   0.6249317163771441
+  ],
+  "seed1": {
+   "linked_share_all_time": 0.9705589157706093,
+   "linked_share_driving_time": 0.5489171023151606
+  },
+  "note": "share of vehicle-steps with a radio path to the BASE mast (contact plan of the month, 60 s steps); mean over seeds"
+ },
  "parameters": {
   "custody_timer_s": 10.0,
   "retry_s": 180.0,

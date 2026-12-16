@@ -38,8 +38,11 @@ test('the note keeps the page rules: short plain sentences, no code names outsid
 
 test('the published sentences stay on The Moon Base page, under the note', { skip }, () => {
   const { all } = simpleText(`<main>${mbRuns('moonbase')}</main>`);
-  assert.ok(all.includes("At NASA's own cargo, the random pick was a little faster."), 'the sentence as published');
-  assert.ok(all.indexOf('Set right on') > all.indexOf("At NASA's own cargo, the random pick was a little faster."), 'the note comes after it');
+  // E78 (16 Dec 2026): the stored runs are on the corrected engine, so the page's own sentences are the corrected ones;
+  // the published sentence is gone from the page and the note, after them, says so
+  assert.ok(!all.includes("At NASA's own cargo, the random pick was a little faster."), 'the as-published sentence is no longer the page\'s');
+  assert.ok(all.includes("At NASA's own cargo, we could show no difference."), 'the corrected sentence');
+  assert.ok(all.indexOf('Set right on') > all.indexOf("At NASA's own cargo, we could show no difference."), 'the note comes after it');
   assert.ok(all.includes('the tables and sentences above this note are from the simulator as set right'));
 });
 

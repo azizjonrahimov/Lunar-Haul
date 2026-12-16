@@ -9,9 +9,9 @@
    "sha256": "ad0aa3e461578e3b2a2912f4aa65626f7252ec986269830e64c07d58d2e85360"
   },
   "e53_bitrate.json": {
-   "bytes": 4169,
-   "bytes_gzip": 1403,
-   "sha256": "44a81eb7f958eef8542565e8a6f3a752c5fecc08956a9e2fa22ffc12ad5d93d6"
+   "bytes": 7895,
+   "bytes_gzip": 2101,
+   "sha256": "0947aab5f25d05309dc74cf157b7d46a06b5f2a8b910eb5338d321eee9ae6210"
   },
   "e54_timeline.json": {
    "bytes": 82389,

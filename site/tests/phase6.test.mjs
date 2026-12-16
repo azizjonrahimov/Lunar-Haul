@@ -35,7 +35,8 @@ test('Phase 6 hypotheses: outcomes from the file, failures shown like successes'
   assert.deepEqual(by.H14.parts.map(([, o]) => o), ['held', 'untestable']);
   assert.equal(by.H10.outcome, 'not');
   // F-70c: H10′'s clauses with their own tests; the growing-gap clause read at every fleet size in the file (4x and 8x)
-  assert.deepEqual(by.H10.parts.map(([, o]) => o), ['held', 'not', 'not']);
+  // E78: on the corrected simulator the dead-reckoning clause holds (results/E78_readings.json, Phase 6 family)
+  assert.deepEqual(by.H10.parts.map(([, o]) => o), ['held', 'not', 'held']);
   const gap = by.H10.parts.find(([n]) => /gap grows/.test(n));
   for (const k of Object.keys(F.hypotheses.H10.clauses[gap[0]]).filter(k => /^gap_\d+x_h$/.test(k))) assert.match(gap[2], new RegExp(` at ${k.slice(4, -2)}( |,|$)`), k);
   assert.doesNotMatch(familyTable(), /Still to come/);

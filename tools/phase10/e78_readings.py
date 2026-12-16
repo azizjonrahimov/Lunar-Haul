@@ -52,6 +52,12 @@ ITEMS: List[Dict[str, Any]] = [
     dict(exp="E41", hyp="crossing loss (reported)", file="E41_fit.json",
          what="radio loss at which the learned bid falls behind the oracle",
          reading=lambda d: d["crossing_loss_vs_oracle"]["C_LEARNED_MLP"], numbers=lambda d: d["crossing_loss_vs_oracle"]),
+    dict(exp="B-122", hyp="learned bid's guard at 30 % load (reported, P1 section 5.6)", file="ATC_learned_eval_fixpoint.json",
+         what="the linear correction cuts the urgent wait on the guard runs (interval below 0)",
+         reading=lambda d: d["guards"]["30"]["atc_urgent_wait_mean_cens_h"]["linear_minus_hand"]["ci95"][1] < 0,
+         numbers=lambda d: {"linear_minus_hand_h": {
+             "mean": r(d["guards"]["30"]["atc_urgent_wait_mean_cens_h"]["linear_minus_hand"]["mean"]),
+             "ci95": [r(x) for x in d["guards"]["30"]["atc_urgent_wait_mean_cens_h"]["linear_minus_hand"]["ci95"]]}}),
     dict(exp="E43", hyp="H8", file="E43_fit.json", what="traffic rule at 1, 2, 4, 8 times the traffic",
          reading=lambda d: {f"x{k}": v["supported"] for k, v in d["H8"].items()}, numbers=lambda d: {}),
     dict(exp="E46", hyp="H5 clause 1", file="E46_fit.json",

@@ -66,7 +66,7 @@ We write these down too. In Phase 10 we looked at each again ([results](docs/pha
   state of the goods), which a timing replay cannot see.
 - **In December 2026 we found twelve accounting mistakes in our own engine by reading the code.** We fixed them
   behind a switch and published a [correction notice](paper/CORRECTION_2026-12-13.md). In Phase 10 we reran every
-  other affected experiment on the corrected engine and made it the default. 13 of 21 readings changed, none of them a
+  other affected experiment on the corrected engine and made it the default. 18 of 26 readings changed, none of them a
   headline above: among them the auction now equals the oracle within 10 %, first-price bidding is shown open to
   misreporting, and the terrain closure rule is no longer shown to cost the same as the radius rule (notice,
   section 7). Phases 1 to 4 were not rerun; they reproduce with `LUNARSIM_ENGINE_REV=7`.

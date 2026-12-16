@@ -50,7 +50,12 @@ test('/protocol/ problem 1: the values before the positioning fix, named once wi
 });
 
 test('/results/ hypotheses: the earlier values under the table, only those whose shown text changed', () => {
-  const F = J('results/phase6_family.json'), O = sup(F, 'hypotheses'), s = familyWas(F), t = plain(s);
+  // E78: the 13 November note (first paragraph) compares the values before that fix with the published ones; the rerun
+  // on the corrected simulator has its own paragraph after it
+  const F = J('results/phase6_family.json'), O = sup(F, 'hypotheses'), all = familyWas(F);
+  const s = all.match(/<p class="small muted r-fam-was">[\s\S]*?<\/p>/)[0], t = plain(s);
+  assert.match(plain(all), /Run again on the simulator with its accounting set right, now the default: before, /);
+  assert.doesNotMatch(bare(all).replace(/\bH1[45]a?\b/g, ''), /\d/,'every digit in both notes comes from a flagged number (hypothesis labels aside)');
   assert.match(t, /^Corrected after a code review on \d+ \w+ \d{4} \(a fix to the positioning model\)/);
   assert.ok(t.includes(`${O.hypotheses.H10.clauses['the gap grows with the fleet (4x and 8x)'].gap_4x_h.toFixed(2).replace('-', '−')} h at 4x`), t);
   assert.ok(t.includes(`Holm p ${O.hypotheses.H10.holm.p_adjusted.toFixed(3)}`), t);

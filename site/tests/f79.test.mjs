@@ -134,7 +134,8 @@ test('one robot\'s bid: under the decision at the central factor, the top of the
   const { atcResults } = await import('../lib/results-atc.mjs');
   const S = J('results/E48_sizing.json'), RR = robotRound(S), TP = S.per_robot_round.timing_passes.by_multiple;
   const bid = plain(RR.bid), xs = Object.keys(TP);
-  const top = xs.filter(x => S.per_robot_round.laptop_ms_by_multiple[x].flight_p99_ms <= 1000 && TP[x].flight_p99_ms_over_passes_and_factor_range[1] > 1000);
+  // "over it only at the top of the factor range": the multiples under the decision in every pass at the central factor
+  const top = xs.filter(x => TP[x].against_1s_at_central_factor === 'inside' && TP[x].flight_p99_ms_over_passes_and_factor_range[1] > 1000);
   assert.equal(RR.top, top.length > 0);
   for (const x of top) assert.ok(bid.includes(`${f(TP[x].flight_p99_ms_over_passes_and_factor_range[1] / 1e3, 2)} s`), `top of the range at ${x}`);
   if (!RR.above) {
