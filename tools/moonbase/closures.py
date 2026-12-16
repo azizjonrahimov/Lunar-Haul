@@ -414,7 +414,20 @@ class ClosureSim(Simulation):
                        for i, (p, a, b, _) in enumerate(tl) if i > 0):
                     self.refused_repositions += 1
                     return False
-        return super()._reposition(v, site)
+        n, drove = len(self.trace), v.hours_driving
+        ok = super()._reposition(v, site)
+        if ok and len(self.trace) > n:
+            # Engine revision 8 books a fault's repair and a charge on an empty drive into the same record
+            # ([from, to, t0, t1] with t1 - t0 = drive + charge + repair); read as one drive it spreads the vehicle
+            # over the road for the whole time. As for a job (whose recovery is booked at its last stop), the drive
+            # takes its driving hours (the engine's own count) and the rest is spent at the destination.
+            rec = self.trace[-1]
+            segs = rec["segments"]
+            h = v.hours_driving - drove
+            if len(segs) == 1 and segs[0][0] != segs[0][1] and segs[0][3] - segs[0][2] > h + 1e-9 and h > 0:
+                a, b, t0, t1, load = segs[0]
+                rec["timelines"][rec["veh"]] = self.timeline([[a, b, t0, t0 + h, load], [b, b, t0 + h, t1, load]])
+        return ok
 
 
 # ----------------------------------------------------------------------------------------------------- counters

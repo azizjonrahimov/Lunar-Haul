@@ -292,4 +292,5 @@ def test_the_second_count_in_the_results_file_is_a_description_beside_the_regist
     assert m["registered_count"] == {"terrain": h["c"]["mean_steps_terrain"], "radius": h["c"]["mean_steps_radius"]}
     assert m["terrain"] > m["registered_count"]["terrain"] and m["radius"] == m["registered_count"]["radius"]
     assert m["ci95"][1] < 0 and f"{m['terrain']:.1f}" in s["plain"] and f"{m['radius']:.1f}" in s["plain"]
-    assert h["registered_rule_gives"] == "not supported" and h["clauses_supported"] == ["a"]
+    # engine revision 8 (E78): clause (a) no longer holds (on revision 7 it did; results/rev7/E62_closures.json)
+    assert h["registered_rule_gives"] == "not supported" and h["clauses_supported"] == []

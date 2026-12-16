@@ -1,5 +1,6 @@
 """Phase 8, engine revision 8 (Scenario.p8, lunarsim/p8.py): one test per correction, each showing the published
-(revision 7) value beside the corrected one, plus identity of p8=None and conservation under every fix.
+(revision 7) value beside the corrected one, plus the switch (p8 unset = revision 8 since Phase 10; {"fixes": []} or
+LUNARSIM_ENGINE_REV=7 = revision 7) and conservation under every fix.
 docs/phase8/BACKEND_PLAN.md section 2.2."""
 import math
 
@@ -23,7 +24,8 @@ def _sc(fix=None, **kw):
                 fleet=[("NASA", "LTV", "supervised", "A")], n_operators=4)
     base.update(kw)
     sc = Scenario(name="p8-test", **base)
-    return sc if fix is None else sc.with_(p8={"fixes": fix if fix == "all" else [fix]})
+    # fix None: the published engine (revision 7), stated explicitly since p8 unset is revision 8
+    return sc.with_(p8={"fixes": [] if fix is None else (fix if fix == "all" else [fix])})
 
 
 def _sim(fix=None, **kw):
@@ -39,11 +41,27 @@ def _cargo(sim, cid, mass, origin, dest, prio=2, cls="equipment", t_ready=0.0):
 
 
 # ---------------------------------------------------------------------------------------------------- switch
-def test_p8_none_and_empty_are_the_published_engine():
+def _same(a, b):
+    return all(a[k] == b[k] or (a[k] != a[k] and b[k] != b[k]) for k in a)
+
+
+def test_p8_none_is_revision_8_and_empty_is_the_published_engine(monkeypatch):
     sc = library()["P2-default"]
+    monkeypatch.delenv(P8.ENV, raising=False)
     a = Simulation(sc, D.marketplace, seed=4).run()
-    b = Simulation(sc.with_(p8={"fixes": []}), D.marketplace, seed=4).run()
-    assert all(a[k] == b[k] or (a[k] != a[k] and b[k] != b[k]) for k in a)
+    b = Simulation(P8.all_on(sc), D.marketplace, seed=4).run()
+    c = Simulation(sc.with_(p8={"fixes": []}), D.marketplace, seed=4).run()
+    assert _same(a, b) and not _same(a, c)
+    assert _same(c, Simulation(sc.with_(p8={"fixes": "none"}), D.marketplace, seed=4).run())
+    assert _same(c, Simulation(P8.rev7(sc), D.marketplace, seed=4).run())
+    assert P8.engine_rev(sc) == "8" and P8.engine_rev(P8.rev7(sc)) == "7"
+    assert P8.engine_rev(sc.with_(p8={"fixes": ["battery"]})) == "8-partial"
+    monkeypatch.setenv(P8.ENV, "7")                              # reproducing Phases 1-7 without touching a runner
+    assert _same(c, Simulation(sc, D.marketplace, seed=4).run())
+    assert P8.fixes(P8.all_on(sc)) == frozenset(P8.FIXES)       # an explicit p8 wins over the environment
+    monkeypatch.setenv(P8.ENV, "9")
+    with pytest.raises(ValueError, match="must be 7 or 8"):
+        P8.fixes(sc)
     assert "p8" not in scenario_to_dict(sc)                      # opt-in fields are written only when set
 
 

@@ -1,0 +1,227 @@
+{
+ "experiment": "E77",
+ "registered": "docs/phase10/PREREG10.md section C",
+ "engine": "rev8",
+ "calib": {
+  "calib": 2.022084857217845,
+  "target_per_1000_h": 1.7135130774890204,
+  "got_per_1000_h": 1.6914647253778574,
+  "within": 0.012867338102532933,
+  "seeds": [
+   4001,
+   4030
+  ],
+  "cells": [
+   "MB-1x1",
+   "MB-2x1",
+   "MB-3x1",
+   "MB-3x16"
+  ],
+  "rules": [
+   "marketplace",
+   "random"
+  ],
+  "wear": {
+   "beta": 2.0,
+   "f_random": 0.3
+  },
+  "history": [
+   {
+    "calib": 1.0,
+    "per_1000_h": 2.6699622642233796
+   },
+   {
+    "calib": 2.23606797749979,
+    "per_1000_h": 1.5510915041459887
+   },
+   {
+    "calib": 1.4953487812212205,
+    "per_1000_h": 2.0682453441215896
+   },
+   {
+    "calib": 1.8285790999795744,
+    "per_1000_h": 1.7860298218064274
+   },
+   {
+    "calib": 2.022084857217845,
+    "per_1000_h": 1.6914647253778574
+   }
+  ],
+  "registered": "docs/phase10/PREREG10.md section C, step 1"
+ },
+ "p_star": 0.005,
+ "risk": {
+  "wear": {
+   "jobs": 40887,
+   "faults": 104,
+   "auroc_full": 0.7426772373104178,
+   "auroc_exposure": 0.7040778916177367,
+   "auroc_full_ci": [
+    0.6817439405020512,
+    0.8103808474741777
+   ],
+   "full_minus_exposure_ci": [
+    -0.006294919918017677,
+    0.08364672917131906
+   ],
+   "brier_full": 0.0025276457238723165,
+   "brier_base_rate": 0.0025371258845244406
+  },
+  "control": {
+   "jobs": 40874,
+   "faults": 193,
+   "auroc_full": 0.6248926788269097,
+   "auroc_exposure": 0.6079384489430146,
+   "auroc_full_ci": [
+    0.5846527974074918,
+    0.6624201316391151
+   ],
+   "full_minus_exposure_ci": [
+    0.0019979698964838672,
+    0.03415038543382021
+   ],
+   "brier_full": 0.004693618691286897,
+   "brier_base_rate": 0.004699532396756068
+  }
+ },
+ "safe_return": {
+  "MB-1": {
+   "base": {
+    "fault_strandings": 1,
+    "strandings": 4,
+    "urgent_delay_mean_h": 14.246190902248644
+   },
+   "rule": {
+    "fault_strandings": 1,
+    "strandings": 1,
+    "urgent_delay_mean_h": 14.305150340537121,
+    "cost_h": {
+     "mean": 0.05895943828848142,
+     "lo": 0.018812795286181693,
+     "hi": 0.10986743267736408
+    }
+   },
+   "blanket": {
+    "fault_strandings": 0,
+    "strandings": 0,
+    "urgent_delay_mean_h": 18.770677321077258,
+    "cost_h": {
+     "mean": 4.524486418828618,
+     "lo": 4.022481945258479,
+     "hi": 5.0289384606665815
+    }
+   },
+   "risk": {
+    "fault_strandings": 1,
+    "strandings": 1,
+    "urgent_delay_mean_h": 14.37858818670231,
+    "cost_h": {
+     "mean": 0.13239728445366675,
+     "lo": 0.0576702886775088,
+     "hi": 0.22510850726624324
+    }
+   }
+  },
+  "MB-2": {
+   "base": {
+    "fault_strandings": 3,
+    "strandings": 4,
+    "urgent_delay_mean_h": 10.830690685161983
+   },
+   "rule": {
+    "fault_strandings": 1,
+    "strandings": 1,
+    "urgent_delay_mean_h": 11.051922144804326,
+    "cost_h": {
+     "mean": 0.2212314596423422,
+     "lo": 0.10458497513402042,
+     "hi": 0.3512860793948071
+    }
+   },
+   "blanket": {
+    "fault_strandings": 0,
+    "strandings": 0,
+    "urgent_delay_mean_h": 15.14785710876749,
+    "cost_h": {
+     "mean": 4.317166423605506,
+     "lo": 3.799433913440875,
+     "hi": 4.856200630990162
+    }
+   },
+   "risk": {
+    "fault_strandings": 1,
+    "strandings": 1,
+    "urgent_delay_mean_h": 11.057128991842022,
+    "cost_h": {
+     "mean": 0.22643830668003853,
+     "lo": 0.10866585028110483,
+     "hi": 0.35840152400274494
+    }
+   }
+  },
+  "MB-3": {
+   "base": {
+    "fault_strandings": 3,
+    "strandings": 8,
+    "urgent_delay_mean_h": 10.990835465709297
+   },
+   "rule": {
+    "fault_strandings": 3,
+    "strandings": 3,
+    "urgent_delay_mean_h": 11.075166173949327,
+    "cost_h": {
+     "mean": 0.08433070824003017,
+     "lo": 0.0336776710223348,
+     "hi": 0.14544090638844034
+    }
+   },
+   "blanket": {
+    "fault_strandings": 0,
+    "strandings": 0,
+    "urgent_delay_mean_h": 15.786474524584161,
+    "cost_h": {
+     "mean": 4.795639058874865,
+     "lo": 4.211509843338508,
+     "hi": 5.397932421845258
+    }
+   },
+   "risk": {
+    "fault_strandings": 1,
+    "strandings": 1,
+    "urgent_delay_mean_h": 11.20213884047671,
+    "cost_h": {
+     "mean": 0.2113033747674133,
+     "lo": 0.11838870497419267,
+     "hi": 0.31677749904388625
+    }
+   }
+  }
+ },
+ "hypotheses": {
+  "H40": {
+   "claim": "with wear, full AUROC >= 0.70 and (full minus exposure) interval above zero",
+   "auroc_full": 0.7426772373104178,
+   "diff_ci": [
+    -0.006294919918017677,
+    0.08364672917131906
+   ],
+   "supported": false
+  },
+  "H41": {
+   "claim": "control (f_random = 1): full AUROC below 0.60",
+   "auroc_full": 0.6248926788269097,
+   "supported": false
+  },
+  "H42": {
+   "claim": "risk arm leaves at most 70 % of the rule arm's fault strandings, at most half the blanket arm's cost in each pack",
+   "fault_strandings_risk": 3,
+   "fault_strandings_rule": 5,
+   "cost_ok": {
+    "MB-1": true,
+    "MB-2": true,
+    "MB-3": true
+   },
+   "supported": true
+  }
+ }
+}

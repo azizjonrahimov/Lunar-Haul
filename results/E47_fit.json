@@ -521,193 +521,193 @@
   "delay_mean_h": {
    "moon_2028": {
     "uncoordinated_minus_atc": {
-     "mean": 63.5169,
+     "mean": 60.3358,
      "ci": [
-      58.3857,
-      68.7802
+      55.0446,
+      65.791
      ],
      "n": 30
     },
-    "atc_mean": 15.546
+    "atc_mean": 15.523
    },
    "moon_2038": {
     "uncoordinated_minus_atc": {
-     "mean": 82.9315,
+     "mean": 84.6368,
      "ci": [
-      75.8657,
-      89.6707
+      78.6084,
+      91.1002
      ],
      "n": 30
     },
-    "atc_mean": 15.546
+    "atc_mean": 15.523
    },
    "mars_rtt6_norelay": {
     "uncoordinated_minus_atc": {
-     "mean": 10.3618,
+     "mean": 11.64,
      "ci": [
-      7.8422,
-      13.0887
+      9.5073,
+      13.814
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 95.63,
-    "hand_wait_h_mean": 747.6
+    "hand_conflicts_mean": 95.53,
+    "hand_wait_h_mean": 762.9
    },
    "mars_rtt20_norelay": {
     "uncoordinated_minus_atc": {
-     "mean": 11.1239,
+     "mean": 9.9227,
      "ci": [
-      8.5018,
-      14.0386
+      7.5828,
+      12.3725
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 93.97,
-    "hand_wait_h_mean": 771.6
+    "hand_conflicts_mean": 92.63,
+    "hand_wait_h_mean": 767.2
    },
    "mars_rtt44_norelay": {
     "uncoordinated_minus_atc": {
-     "mean": 10.7865,
+     "mean": 12.6053,
      "ci": [
-      8.7725,
-      12.8282
+      10.0994,
+      15.2071
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 96.47,
-    "hand_wait_h_mean": 836.2
+    "hand_conflicts_mean": 98.3,
+    "hand_wait_h_mean": 864.4
    },
    "mars_rtt6_relay": {
     "uncoordinated_minus_atc": {
-     "mean": 8.2233,
+     "mean": 7.0121,
      "ci": [
-      6.03,
-      10.5056
+      4.8909,
+      9.3115
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 89.97,
-    "hand_wait_h_mean": 478.9
+    "hand_conflicts_mean": 89.7,
+    "hand_wait_h_mean": 471.1
    },
    "mars_rtt20_relay": {
     "uncoordinated_minus_atc": {
-     "mean": 8.6811,
+     "mean": 9.4562,
      "ci": [
-      6.3198,
-      11.2496
+      7.061,
+      11.9954
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 92.1,
-    "hand_wait_h_mean": 516.7
+    "hand_conflicts_mean": 92.07,
+    "hand_wait_h_mean": 524.2
    },
    "mars_rtt44_relay": {
     "uncoordinated_minus_atc": {
-     "mean": 6.3727,
+     "mean": 7.865,
      "ci": [
-      4.245,
-      8.741
+      5.6725,
+      10.2216
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 97.9,
-    "hand_wait_h_mean": 533.7
+    "hand_conflicts_mean": 92.07,
+    "hand_wait_h_mean": 541.2
    }
   },
   "atc_urgent_wait_mean_cens_h": {
    "moon_2028": {
     "uncoordinated_minus_atc": {
-     "mean": 44.6523,
+     "mean": 43.4144,
      "ci": [
-      36.0645,
-      53.8748
+      33.1488,
+      55.6889
      ],
      "n": 30
     },
-    "atc_mean": 14.52
+    "atc_mean": 14.923
    },
    "moon_2038": {
     "uncoordinated_minus_atc": {
-     "mean": 67.3151,
+     "mean": 66.0653,
      "ci": [
-      57.8583,
-      76.9249
+      57.9533,
+      74.3536
      ],
      "n": 30
     },
-    "atc_mean": 14.52
+    "atc_mean": 14.923
    },
    "mars_rtt6_norelay": {
     "uncoordinated_minus_atc": {
-     "mean": 7.6863,
+     "mean": 6.8408,
      "ci": [
-      3.6561,
-      12.8051
+      3.0656,
+      11.5641
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 95.63,
-    "hand_wait_h_mean": 747.6
+    "hand_conflicts_mean": 95.53,
+    "hand_wait_h_mean": 762.9
    },
    "mars_rtt20_norelay": {
     "uncoordinated_minus_atc": {
-     "mean": 8.71,
+     "mean": 6.7904,
      "ci": [
-      4.6625,
-      13.9805
+      3.2604,
+      11.4169
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 93.97,
-    "hand_wait_h_mean": 771.6
+    "hand_conflicts_mean": 92.63,
+    "hand_wait_h_mean": 767.2
    },
    "mars_rtt44_norelay": {
     "uncoordinated_minus_atc": {
-     "mean": 6.8759,
+     "mean": 7.2543,
      "ci": [
-      3.5473,
-      10.7739
+      3.421,
+      12.5279
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 96.47,
-    "hand_wait_h_mean": 836.2
+    "hand_conflicts_mean": 98.3,
+    "hand_wait_h_mean": 864.4
    },
    "mars_rtt6_relay": {
     "uncoordinated_minus_atc": {
-     "mean": 4.9055,
+     "mean": 4.4809,
      "ci": [
-      2.0162,
-      8.4431
+      1.7921,
+      7.7859
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 89.97,
-    "hand_wait_h_mean": 478.9
+    "hand_conflicts_mean": 89.7,
+    "hand_wait_h_mean": 471.1
    },
    "mars_rtt20_relay": {
     "uncoordinated_minus_atc": {
-     "mean": 5.66,
+     "mean": 6.0543,
      "ci": [
-      2.7018,
-      9.0375
+      2.4076,
+      10.759
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 92.1,
-    "hand_wait_h_mean": 516.7
+    "hand_conflicts_mean": 92.07,
+    "hand_wait_h_mean": 524.2
    },
    "mars_rtt44_relay": {
     "uncoordinated_minus_atc": {
-     "mean": 4.2265,
+     "mean": 4.7435,
      "ci": [
-      1.0573,
-      8.6583
+      1.7701,
+      8.2074
      ],
      "n": 30
     },
-    "hand_conflicts_mean": 97.9,
-    "hand_wait_h_mean": 533.7
+    "hand_conflicts_mean": 92.07,
+    "hand_wait_h_mean": 541.2
    }
   }
  },
@@ -730,10 +730,10 @@
    "n": 4411
   },
   "uncoordinated_penalty_delay_h": {
-   "mars_rtt20_norelay": 11.1239,
-   "moon_2028": 63.5169,
-   "moon_2038": 82.9315,
-   "mars_over_moon_2028": 0.175
+   "mars_rtt20_norelay": 9.9227,
+   "moon_2028": 60.3358,
+   "moon_2038": 84.6368,
+   "mars_over_moon_2028": 0.164
   },
   "atc_mars_equals_moon": true
  },

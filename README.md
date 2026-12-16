@@ -50,15 +50,26 @@ floating point. It keeps 76 % of the larger model's gain at the busiest load.
 
 ### Things that did not work
 
-We write these down too.
+We write these down too. In Phase 10 we looked at each again ([results](docs/phase10/RESULTS.md)).
 
-- At NASA's cargo rate our marketplace showed no advantage over random allocation.
-- A safe-return rule and cargo receipts added nothing the system was not already doing.
-- HaulNet's fault-risk estimate has no real skill: faults in the model are random.
-- We predicted the integer model would match its float version within 0.25 h everywhere. At the busiest load it
-  was 0.30 h behind.
-- In December 2026 we found twelve accounting mistakes in our own engine by reading the code. We fixed them behind
-  a switch, reran the affected experiments and published a [correction notice](paper/CORRECTION_2026-12-13.md).
+- **At NASA's cargo rate our marketplace showed no advantage over random allocation.** On the corrected engine and
+  new seeds it is never worse, and it is sooner in the second phase (by 0.5 h) and when the base is very busy. At
+  NASA's rate the fleet is idle more than 99 % of the time, so any rule finds a rover at once.
+- **We predicted the integer model would match its float version within 0.25 h everywhere; at the busiest load it
+  was 0.30 h behind.** Flipping 0.49 % of the float model's choices at random moves that load by as much: the bound
+  was one no model could be held to there. The integer model is within that noise everywhere.
+- **HaulNet's fault-risk estimate had no real skill, because faults in the model were random.** With faults that come
+  from wear (a new, optional switch) a risk estimate does have skill (AUROC 0.74), and a safe-return rule that uses it
+  leaves 3 strandings where the plain rule left 5, at a twentieth of the cost of padding every job. That rests on
+  few events.
+- **Cargo receipts added nothing we could measure.** Still true: their value is in what they carry (a signature, the
+  state of the goods), which a timing replay cannot see.
+- **In December 2026 we found twelve accounting mistakes in our own engine by reading the code.** We fixed them
+  behind a switch and published a [correction notice](paper/CORRECTION_2026-12-13.md). In Phase 10 we reran every
+  other affected experiment on the corrected engine and made it the default. 13 of 21 readings changed, none of them a
+  headline above: among them the auction now equals the oracle within 10 %, first-price bidding is shown open to
+  misreporting, and the terrain closure rule is no longer shown to cost the same as the radius rule (notice,
+  section 7). Phases 1 to 4 were not rerun; they reproduce with `LUNARSIM_ENGINE_REV=7`.
 
 ## What is in the box
 

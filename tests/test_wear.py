@@ -111,11 +111,12 @@ def test_switch_on_runs_and_logs_what_a_dispatcher_sees():
 
 
 def test_engine_rev_environment_switch(monkeypatch):
-    """Phase 10 D: LUNARSIM_ENGINE_REV=8 turns every correction on where the scenario does not say; an explicit
-    Scenario.p8 still wins."""
+    """Phase 10: p8 unset is revision 8 (every correction); LUNARSIM_ENGINE_REV=7 gives the published engine where the
+    scenario does not say; an explicit Scenario.p8 still wins."""
     from lunarsim import p8 as P8
     sc = library()["P2-default"]
-    assert P8.fixes(sc) == frozenset()
+    monkeypatch.delenv("LUNARSIM_ENGINE_REV", raising=False)
+    assert P8.fixes(sc) == frozenset(P8.FIXES)
     monkeypatch.setenv("LUNARSIM_ENGINE_REV", "8")
     assert P8.fixes(sc) == frozenset(P8.FIXES)
     assert P8.fixes(sc.with_(p8={"fixes": ["battery"]})) == frozenset({"battery"})

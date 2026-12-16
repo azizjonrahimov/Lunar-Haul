@@ -334,7 +334,8 @@ def check_comms_always_baseline() -> Check:
     from .engine import run
     from .cli import _mechanism
     want = "739e9ba72c1563f4ae508ebc1dfd9938"
-    sc = library()["P2-default"].with_(comms={"mode": "always"})
+    # the baseline is the published engine's file: revision 7 (p8 unset is revision 8 since Phase 10)
+    sc = library()["P2-default"].with_(comms={"mode": "always"}, p8={"fixes": []})
     rows = []
     for name in ("inhouse", "pooled_greedy", "central_assign", "marketplace"):     # as `lunarsim compare`
         fn, kw = _mechanism(name)

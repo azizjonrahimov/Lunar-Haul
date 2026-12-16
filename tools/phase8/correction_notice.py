@@ -2,8 +2,9 @@
 
     python tools/phase8/correction_notice.py            paper/CORRECTION_2026-12-13.md, .html and (with Chrome) .pdf
 
-Every number in the notice is read here from results/E73_corrected_readings.json (tools/phase8/run_e73.py) and
-results/E71_bug_impact.json (tools/phase8/run_e71.py); none is typed. The sentences quoted "as published" are read
+Every number in the notice is read here from results/E73_corrected_readings.json (tools/phase8/run_e73.py),
+results/E71_bug_impact.json (tools/phase8/run_e71.py) and, for section 7 (added 16 December 2026, Phase 10),
+results/E78_readings.json (tools/phase10/e78_readings.py); none is typed. The sentences quoted "as published" are read
 from the built articles (paper/p1/article/article.html, paper/p3/article/article.html), so a quotation cannot drift
 from the paper. The notice is a separate, dated document: the papers and their PDFs are not rebuilt (their
 editions are at the owner's limits of length: paper/ARTICLE_FORMAT.md).
@@ -49,6 +50,59 @@ def h(x, signed=True):
 
 def ci(p):
     return f"{h(p['diff'])} (95 % interval {p['lo']:+.2f} to {p['hi']:+.2f} h)"
+
+
+def fmt(v) -> str:
+    """A registered reading as words: booleans as yes / no, per-cell dicts as 'cell: value', lists joined."""
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if isinstance(v, dict):
+        return "; ".join(f"{k}: {fmt(x)}" for k, x in v.items())
+    if isinstance(v, list):
+        return ", ".join(fmt(x) for x in v) if v else "none"
+    return str(v)
+
+
+def nums(d) -> str:
+    out = []
+    for k, v in d.items():
+        if isinstance(v, dict) and "ci95" in v:
+            out.append(f"{k.replace('_', ' ')} {v['mean']:+g} [{v['ci95'][0]:+g}, {v['ci95'][1]:+g}]")
+        elif isinstance(v, dict) and "ci95_musd" in v:
+            out.append(f"{k}: {v['gain_musd']:g} M USD [{v['ci95_musd'][0]:g}, {v['ci95_musd'][1]:g}]")
+        elif isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v):
+            out.append(f"{k.replace('_', ' ')} [{v[0]:+g}, {v[1]:+g}]")
+    return "; ".join(out)
+
+
+def section7() -> str:
+    R = J("results", "E78_readings.json")["readings"]
+    ch = [r for r in R if r["changed"]]
+    same = [r for r in R if not r["changed"]]
+
+    def cell(side, r):
+        if r["exp"] == "E70":                 # a long list of cells: say only which cells left or joined it
+            a, b = set(r["rev7"]["reading"]), set(r["rev8"]["reading"])
+            return (f"{len(a)} cells" if side == "rev7" else f"{len(b)} cells; " + "; ".join(
+                [f"no longer {x}" for x in sorted(a - b)] + [f"now {x}" for x in sorted(b - a)]))
+        t, n = fmt(r[side]["reading"]), nums(r[side]["numbers"])
+        return f"{t} ({n})" if n else t
+    rows = chr(10).join(f"| {r['exp']} ({r['paper']}) | {r['hyp']}: {r['what']} | {cell('rev7', r)} | {cell('rev8', r)} |" for r in ch)
+    return f"""## 7. Added 16 December 2026: the rest, run again (E78)
+
+Every experiment listed in section 5 that runs the engine was run again on the corrected engine with its own seeds,
+cells and reading rule (Phase 10, `docs/phase10/PREREG10.md` section D, E78). The corrected engine is now the
+simulator's default; the published one remains available (`LUNARSIM_ENGINE_REV=7`). Of the {len(R)} registered or
+reported readings followed, {len(ch)} changed:
+
+| Experiment | Reading | Published engine | Corrected engine |
+|---|---|---|---|
+{rows}
+
+Unchanged: {"; ".join(f"{r['exp']} {r['hyp']} ({fmt(r['rev8']['reading'])})" for r in same)}. Every number that moved
+is in `results/E78_rev8_moved.json`; the readings above, with their sources, in `results/E78_readings.json`;
+the discussion in `docs/phase10/RESULTS.md` section 5.
+"""
 
 
 def build() -> str:
@@ -105,8 +159,9 @@ def build() -> str:
     return f"""# Correction notice, {DATE}
 
 **Papers concerned.** P1, *Working Together Without Earth* (article and extended report), and P3, *The Vehicles, the
-Network and the Market* (article and extended report). P2 and P4 make no statement that this notice changes; what was
-not run again is listed in section 5.
+Network and the Market* (article and extended report). Sections 1 to 6 change no statement of P2 and P4; what was
+not run again is listed in section 5. Section 7 (added 16 December 2026) gives what changed when it was, in all
+four papers.
 
 **Status of the papers.** The papers and their PDF files are unchanged. This notice stands beside them. Both article
 editions are at the limits of length their format sets (P1: {r1['words_body']:,} of 12,000 words; P3: {r3['pages']} of 30 pages), so a note
@@ -194,7 +249,8 @@ Sentences this reaches, as published:
 ## 5. What was not run again
 
 The corrections touch accounting that many results use. Only the experiments named in section 2 were run again.
-Readers should treat the following as results of the published engine, not checked on the corrected one:
+Readers should treat the following as results of the published engine, not checked on the corrected one (until
+16 December 2026: section 7 gives what changed when they were run again):
 
 - **Operator hours and cost figures in any experiment.** With every correction on, E71 found operator hours lower in
   {n_op} of {B['n_cells']} cases, by {op_lo:.0f} to {op:.0f} %, and no change shown in the others (the fix for dormant rovers
@@ -217,8 +273,10 @@ Readers should treat the following as results of the published engine, not check
 `lunarsim/p8.py`; `tools/phase8/run_e71.py`, `run_e73.py`, `correction_notice.py`; `results/E71_bug_impact.json`,
 `results/E73_corrected_readings.json`, `results/E73_runs.csv`; `docs/phase8/RESULTS.md`; the site's note on The Moon
 Base page (`site/lib/correction.mjs`). This notice is written by `tools/phase8/correction_notice.py` from those
-results files; no number in it is typed.
-"""
+results files; no number in it is typed. Section 7: `tools/phase10/moved.py`, `e78_readings.py`,
+`results/E78_rev8_moved.json`, `results/E78_readings.json`, `results/ENGINE_REV.json`, `docs/phase10/RESULTS.md`.
+
+{section7()}"""
 
 
 def to_html(md: str) -> str:

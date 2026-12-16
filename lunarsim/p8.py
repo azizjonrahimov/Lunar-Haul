@@ -1,8 +1,9 @@
-"""Phase 8: engine revision 8, the corrected accounting (opt-in through Scenario.p8).
+"""Phase 8: engine revision 8, the corrected accounting. The default since Phase 10 (E78, docs/phase10/RESULTS.md).
 
-Scenario.p8 = None leaves every result byte-identical to the published runs ("revision 7"). Scenario.p8 =
-{"fixes": "all"} switches every correction on; {"fixes": ["battery", ...]} switches on the named ones, so the
-bug-impact study (E71, tools/phase8/run_e71.py) can attribute a change in a headline number to one fix.
+Scenario.p8 = None (not set) is revision 8: every correction on. Scenario.p8 = {"fixes": []} (or "none"), or the
+environment variable LUNARSIM_ENGINE_REV=7 for scenarios that do not set p8, is the published engine of Phases 1-7
+("revision 7"), value for value. {"fixes": ["battery", ...]} switches on the named ones only, so the bug-impact
+study (E71, tools/phase8/run_e71.py) can attribute a change in a headline number to one fix.
 
 Each fix, the file and line of the fault, and the evidence are in docs/phase8/BACKEND_PLAN.md section 2.2 and
 research_notes/phase8/R5_bug_hunt.md. In short:
@@ -46,16 +47,25 @@ ENGINE_REV = 8
 NONE: FrozenSet[str] = frozenset()
 
 
-ENV = "LUNARSIM_ENGINE_REV"     # Phase 10: "8" turns every correction on for scenarios that do not say (reruns)
+ENV = "LUNARSIM_ENGINE_REV"     # "7": the published engine for scenarios that do not set p8 (reproducing Phases 1-7)
+REV7 = {"fixes": []}            # Scenario.p8 for the published engine
+
+
+def default_rev() -> int:
+    """The engine revision of a scenario that does not set p8: 8, or 7 when LUNARSIM_ENGINE_REV is "7"."""
+    import os
+    v = os.environ.get(ENV, "").strip()
+    if v not in ("", "7", "8"):
+        raise ValueError(f"{ENV} must be 7 or 8, not {v!r}")
+    return 7 if v == "7" else 8
 
 
 def fixes(sc) -> FrozenSet[str]:
-    """The set of corrections a scenario switches on (empty for Scenario.p8 = None, unless the environment variable
-    LUNARSIM_ENGINE_REV is "8": then all of them, so that every legacy runner reruns on the corrected engine unchanged)."""
+    """The set of corrections a scenario switches on: all of them for Scenario.p8 = None (revision 8, the default
+    since Phase 10), none when LUNARSIM_ENGINE_REV is "7" and the scenario does not set p8."""
     cfg = getattr(sc, "p8", None)
     if cfg is None:
-        import os
-        return frozenset(FIXES) if os.environ.get(ENV, "").strip() == "8" else NONE
+        return frozenset(FIXES) if default_rev() == 8 else NONE
     if not isinstance(cfg, dict):
         raise ValueError("Scenario.p8 must be a dict, e.g. {'fixes': 'all'}")
     unknown = set(cfg) - P8_KEYS
@@ -64,6 +74,8 @@ def fixes(sc) -> FrozenSet[str]:
     f = cfg.get("fixes", "all")
     if f == "all":
         return frozenset(FIXES)
+    if f == "none":
+        return NONE
     if isinstance(f, str):
         f = [f]
     bad = sorted(set(f) - set(FIXES))
@@ -73,5 +85,16 @@ def fixes(sc) -> FrozenSet[str]:
 
 
 def all_on(sc):
-    """The scenario with every correction on (the default of every Phase 8 run)."""
+    """The scenario with every correction on (the default of every Phase 8 run, and of every run since Phase 10)."""
     return sc.with_(p8={"fixes": "all"})
+
+
+def rev7(sc):
+    """The scenario on the published engine (revision 7)."""
+    return sc.with_(p8=dict(REV7))
+
+
+def engine_rev(sc) -> str:
+    """'7', '8', or '8-partial' (some fixes): the label written beside a run's outputs."""
+    f = fixes(sc)
+    return "7" if not f else ("8" if f == frozenset(FIXES) else "8-partial")

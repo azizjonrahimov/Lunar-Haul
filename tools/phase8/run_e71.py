@@ -6,7 +6,7 @@
 Question: which published numbers move, and by how much, when the engine's accounting is corrected (Scenario.p8,
 lunarsim/p8.py), and does any published ranking of the dispatch rules change?
 
-Every cell (scenario x rule) is run on the same seeds under 14 engines: the published one ("rev7", Scenario.p8 = None),
+Every cell (scenario x rule) is run on the same seeds under 14 engines: the published one ("rev7", Scenario.p8 = {"fixes": []}),
 the corrected one ("rev8", every fix on), and each of the 12 fixes alone. Differences are paired by seed; intervals are
 95 % percentile bootstrap intervals of the mean paired difference (20,000 resamples, seed 20261213).
 
@@ -94,7 +94,9 @@ def run_one(task: Tuple[str, str, str, str, int]) -> Dict[str, Any]:
     sc = _scenario(group, sid)
     if arm == "rev8":
         sc = sc.with_(p8={"fixes": "all"})
-    elif arm != "rev7":
+    elif arm == "rev7":
+        sc = sc.with_(p8={"fixes": []})     # the published engine (p8 unset is revision 8 since Phase 10)
+    else:
         sc = sc.with_(p8={"fixes": [arm]})
     t0 = time.time()
     sim = Simulation(sc, _mechanism(group, rule), seed=seed)

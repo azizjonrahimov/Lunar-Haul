@@ -11,6 +11,14 @@ from lunarsim import Simulation
 from lunarsim.comms import CommsModel
 from lunarsim.phase3 import _find
 
+
+@pytest.fixture(autouse=True)
+def _published_engine(monkeypatch):
+    """The stored Phase 4 rows were made by the published engine and were not rerun on revision 8 (E78 covered
+    Phases 5-7): reproduce them on revision 7."""
+    monkeypatch.setenv("LUNARSIM_ENGINE_REV", "7")
+
+
 LINK = os.path.join(ROOT, "data", "comms", "connecting_ridge", "earth_link-v1.json")
 RES = os.path.join(ROOT, "results")
 

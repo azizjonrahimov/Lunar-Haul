@@ -109,8 +109,12 @@ def summary(sc, seed=1, mech=dispatch.marketplace):
 def test_all_off_is_byte_identical_to_v2(tmp_path):
     from lunarsim.cli import main
     out = tmp_path / "c.csv"
-    main(["compare", "--scenario", "P2-default", "--seeds", "3", "--out", str(out)])
+    # the v2 baseline is the published engine: revision 7, `--p8 none` (unset is revision 8 since Phase 10)
+    main(["compare", "--scenario", "P2-default", "--seeds", "3", "--out", str(out), "--p8", "none"])
     assert v2_canonical_md5(out) == BASELINE_V2_CANONICAL_MD5
+    out8 = tmp_path / "c8.csv"
+    main(["compare", "--scenario", "P2-default", "--seeds", "3", "--out", str(out8)])
+    assert v2_canonical_md5(out8) != BASELINE_V2_CANONICAL_MD5        # the default is the corrected engine
     sc = library()["P2-default"]
     assert all(getattr(sc, k) is None for k in ("terrain", "pad_standoff_km", "landing_model", "plume", "autonomy_model"))
     assert "terrain" not in scenario_to_dict(sc)                        # saved v2 scenarios unchanged

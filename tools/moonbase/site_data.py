@@ -543,7 +543,11 @@ def build_runs() -> dict:
     rand = [by[(p["id"], "random")] for p in packs]
     words = {"lower": "the marketplace is faster", "higher": "random allocation is faster",
              "no difference shown": "no difference shown"}
-    against = ("Against our own marketplace: a vehicle that takes a random item it can carry is as fast or faster. "
+    n_mk, n_rd = (sum(q["reading"] == r for q in rand) for r in ("lower", "higher"))
+    lead = ("a vehicle that takes a random item it can carry is as fast or faster" if not n_mk else
+            f"the marketplace is faster in {n_mk} phase{'s' if n_mk > 1 else ''} of {len(rand)}, random allocation "
+            f"in {n_rd}")                  # written from the readings (engine revision 8 changed Phase 2; E78)
+    against = (f"Against our own marketplace: {lead}. "
                + " ".join(f"{ph[q['pack']]}: {words[q['reading']]} ({q['diff']:+.1f} h, {q['lo']:+.1f} to {q['hi']:+.1f})."
                           for q in rand))
     # the stricter table: backlog bounded and nothing set aside

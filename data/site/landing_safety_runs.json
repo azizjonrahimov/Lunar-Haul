@@ -5,25 +5,25 @@
  "sources": {
   "E61": {
    "file": "results/E61_pad_siting.json",
-   "made": "2026-12-06 15:56:17",
+   "made": "2026-12-16 00:39:15",
    "code": {
     "run_e63.py": "1ae6600955a6",
     "rules.py": "9697fa1d61f6",
     "build_pack.py": "ec134a34481d",
-    "lunarsim": "384a2d0330957134",
+    "lunarsim": "d47ebf8171f6d51c",
     "run_e61.py": "6020e0ada61a"
    }
   },
   "E62": {
    "file": "results/E62_closures.json",
-   "made": "2026-12-06 15:56:13",
+   "made": "2026-12-16 00:56:34",
    "code": {
     "run_e63.py": "1ae6600955a6",
     "rules.py": "9697fa1d61f6",
     "build_pack.py": "ec134a34481d",
-    "lunarsim": "384a2d0330957134",
+    "lunarsim": "f21244a8157c5c84",
     "run_e62.py": "0de1407bab3e",
-    "closures.py": "07016784bcca"
+    "closures.py": "1062a2082d8b"
    }
   }
  },
@@ -894,7 +894,7 @@
       "3.3": ["BASE", "DEPOT", "POWER", "CONSTR", "ISRU", "SCI_1", "PSR"],
       "6.1": ["BASE", "DEPOT", "POWER", "CONSTR", "ISRU", "PSR"]
      },
-     "highest_tried_m": 47.0
+     "highest_tried_m": 46.0
     },
     {
      "key": "1:PAD_B;circle=50",
@@ -927,7 +927,7 @@
       "3.3": ["DEPOT", "POWER", "ISRU", "PSR"],
       "6.1": ["ISRU", "PSR"]
      },
-     "highest_tried_m": 40.0
+     "highest_tried_m": 39.0
     },
     {
      "key": "1:PAD_A;circle=100",
@@ -960,7 +960,7 @@
       "3.3": ["BASE", "DEPOT", "POWER", "CONSTR", "ISRU", "SCI_1", "PSR"],
       "6.1": ["BASE", "DEPOT", "POWER", "CONSTR", "ISRU", "SCI_1", "PSR"]
      },
-     "highest_tried_m": 81.0
+     "highest_tried_m": 80.0
     },
     {
      "key": "1:PAD_B;circle=100",
@@ -993,7 +993,7 @@
       "3.3": ["DEPOT", "POWER", "ISRU", "PSR"],
       "6.1": ["DEPOT", "POWER", "ISRU", "PSR"]
      },
-     "highest_tried_m": 77.0
+     "highest_tried_m": 76.0
     },
     {
      "key": "1:PAD_A;circle=0",
@@ -1026,7 +1026,7 @@
       "3.3": [],
       "6.1": []
      },
-     "highest_tried_m": 3.25
+     "highest_tried_m": 3.0
     },
     {
      "key": "1:PAD_B;circle=0",
@@ -1059,7 +1059,7 @@
       "3.3": [],
       "6.1": []
      },
-     "highest_tried_m": 2.75
+     "highest_tried_m": 2.5
     },
     {
      "key": "0.5:PAD_A;circle=50",
@@ -1092,7 +1092,7 @@
       "3.3": ["BASE", "DEPOT", "POWER", "CONSTR", "ISRU", "SCI_1", "PSR"],
       "6.1": ["BASE", "DEPOT", "POWER", "SCI_1", "PSR"]
      },
-     "highest_tried_m": 38.0
+     "highest_tried_m": 37.0
     },
     {
      "key": "0.5:PAD_B;circle=50",
@@ -1125,7 +1125,7 @@
       "3.3": ["DEPOT"],
       "6.1": []
      },
-     "highest_tried_m": 35.0
+     "highest_tried_m": 34.0
     },
     {
      "key": "C+03-08;circle=50",
@@ -1158,7 +1158,7 @@
       "3.3": ["PSR"],
       "6.1": []
      },
-     "highest_tried_m": 35.0
+     "highest_tried_m": 34.0
     }
    ],
    "flat_ground_rule": {
@@ -1213,34 +1213,34 @@
      "pads_km": "0.5",
      "route_to_base_m": [543.5, 521.8],
      "urgent_delay_h": {
-      "mean": 12.6,
+      "mean": 12.7,
       "lo": 8.2,
       "hi": 17.7
      },
      "km_per_year": {
-      "mean": 35.2,
-      "lo": 31.7,
-      "hi": 38.8
+      "mean": 35.7,
+      "lo": 32.2,
+      "hi": 39.3
      },
      "minus_1km_pads_h": {
-      "diff": -1.19,
-      "lo": -2.33,
-      "hi": -0.38,
-      "ratio": -0.086,
-      "ratio_lo90": -0.161,
-      "ratio_hi90": -0.032,
+      "diff": -0.81,
+      "lo": -2.17,
+      "hi": 0.42,
+      "ratio": -0.06,
+      "ratio_lo90": -0.145,
+      "ratio_hi90": 0.022,
       "seeds": 30,
-      "reading": "lower"
+      "reading": "no difference shown"
      },
-     "minus_1km_pads_km_ratio": -0.343,
+     "minus_1km_pads_km_ratio": -0.318,
      "minus_1km_pads_h_seeds_without_a_failed_landing": {
-      "diff": -0.48,
-      "lo": -0.56,
-      "hi": -0.42,
+      "diff": -0.53,
+      "lo": -0.64,
+      "hi": -0.43,
       "ratio": -0.035,
-      "ratio_lo90": -0.05,
-      "ratio_hi90": -0.026,
-      "seeds": 22,
+      "ratio_lo90": -0.048,
+      "ratio_hi90": -0.028,
+      "seeds": 21,
       "reading": "lower"
      }
     },
@@ -1248,48 +1248,48 @@
      "pads_km": "1",
      "route_to_base_m": [1022.1, 1109.9],
      "urgent_delay_h": {
-      "mean": 13.8,
-      "lo": 9.3,
-      "hi": 18.9
+      "mean": 13.5,
+      "lo": 8.9,
+      "hi": 18.6
      },
      "km_per_year": {
-      "mean": 53.5,
-      "lo": 49.2,
-      "hi": 58.1
+      "mean": 52.3,
+      "lo": 47.8,
+      "hi": 57.1
      }
     },
     {
      "pads_km": "2",
      "route_to_base_m": [2506.9, 2235.7],
      "urgent_delay_h": {
-      "mean": 17.3,
-      "lo": 12.6,
-      "hi": 22.6
+      "mean": 17.1,
+      "lo": 12.5,
+      "hi": 22.4
      },
      "km_per_year": {
       "mean": 98.8,
-      "lo": 92.6,
+      "lo": 92.5,
       "hi": 104.9
      },
      "minus_1km_pads_h": {
-      "diff": 3.47,
-      "lo": 2.02,
-      "hi": 5.39,
-      "ratio": 0.25,
-      "ratio_lo90": 0.145,
-      "ratio_hi90": 0.422,
+      "diff": 3.63,
+      "lo": 2.05,
+      "hi": 5.64,
+      "ratio": 0.269,
+      "ratio_lo90": 0.149,
+      "ratio_hi90": 0.462,
       "seeds": 30,
       "reading": "higher"
      },
-     "minus_1km_pads_km_ratio": 0.845,
+     "minus_1km_pads_km_ratio": 0.889,
      "minus_1km_pads_h_seeds_without_a_failed_landing": {
-      "diff": 2.88,
-      "lo": 1.82,
-      "hi": 4.37,
-      "ratio": 0.18,
-      "ratio_lo90": 0.11,
-      "ratio_hi90": 0.287,
-      "seeds": 25,
+      "diff": 2.78,
+      "lo": 1.6,
+      "hi": 4.51,
+      "ratio": 0.165,
+      "ratio_lo90": 0.092,
+      "ratio_hi90": 0.281,
+      "seeds": 22,
       "reading": "higher"
      }
     },
@@ -1297,34 +1297,34 @@
      "pads_km": "3",
      "route_to_base_m": [3510.7, 3308.2],
      "urgent_delay_h": {
-      "mean": 18.4,
-      "lo": 13.8,
-      "hi": 23.5
+      "mean": 18.0,
+      "lo": 13.7,
+      "hi": 22.7
      },
      "km_per_year": {
-      "mean": 139.8,
-      "lo": 132.2,
-      "hi": 148.1
+      "mean": 139.5,
+      "lo": 131.9,
+      "hi": 147.7
      },
      "minus_1km_pads_h": {
-      "diff": 4.6,
-      "lo": 3.16,
-      "hi": 6.45,
-      "ratio": 0.332,
-      "ratio_lo90": 0.212,
-      "ratio_hi90": 0.525,
+      "diff": 4.45,
+      "lo": 2.53,
+      "hi": 6.59,
+      "ratio": 0.329,
+      "ratio_lo90": 0.174,
+      "ratio_hi90": 0.571,
       "seeds": 30,
       "reading": "higher"
      },
-     "minus_1km_pads_km_ratio": 1.612,
+     "minus_1km_pads_km_ratio": 1.667,
      "minus_1km_pads_h_seeds_without_a_failed_landing": {
-      "diff": 4.3,
-      "lo": 3.28,
-      "hi": 5.73,
-      "ratio": 0.301,
-      "ratio_lo90": 0.21,
-      "ratio_hi90": 0.442,
-      "seeds": 25,
+      "diff": 4.4,
+      "lo": 3.2,
+      "hi": 6.11,
+      "ratio": 0.335,
+      "ratio_lo90": 0.231,
+      "ratio_hi90": 0.488,
+      "seeds": 21,
       "reading": "higher"
      }
     },
@@ -1332,34 +1332,34 @@
      "pads_km": "5",
      "route_to_base_m": [5320.3, 5410.8],
      "urgent_delay_h": {
-      "mean": 20.8,
-      "lo": 16.0,
-      "hi": 26.2
+      "mean": 20.9,
+      "lo": 16.4,
+      "hi": 25.9
      },
      "km_per_year": {
-      "mean": 196.4,
-      "lo": 184.2,
-      "hi": 208.1
+      "mean": 195.1,
+      "lo": 183.0,
+      "hi": 207.5
      },
      "minus_1km_pads_h": {
-      "diff": 6.95,
-      "lo": 5.23,
-      "hi": 8.95,
-      "ratio": 0.502,
-      "ratio_lo90": 0.349,
-      "ratio_hi90": 0.751,
+      "diff": 7.4,
+      "lo": 5.61,
+      "hi": 9.46,
+      "ratio": 0.548,
+      "ratio_lo90": 0.362,
+      "ratio_hi90": 0.845,
       "seeds": 30,
       "reading": "higher"
      },
-     "minus_1km_pads_km_ratio": 2.67,
+     "minus_1km_pads_km_ratio": 2.731,
      "minus_1km_pads_h_seeds_without_a_failed_landing": {
-      "diff": 6.61,
-      "lo": 5.25,
-      "hi": 8.4,
-      "ratio": 0.444,
-      "ratio_lo90": 0.324,
-      "ratio_hi90": 0.633,
-      "seeds": 23,
+      "diff": 6.36,
+      "lo": 5.14,
+      "hi": 8.31,
+      "ratio": 0.391,
+      "ratio_lo90": 0.295,
+      "ratio_hi90": 0.54,
+      "seeds": 19,
       "reading": "higher"
      }
     }
@@ -1423,14 +1423,14 @@
      "hi": 1113.0
     },
     "urgent_delay_h": {
-     "mean": 16.3,
-     "lo": 12.7,
-     "hi": 20.3
+     "mean": 15.9,
+     "lo": 12.4,
+     "hi": 19.8
     },
     "vehicle_steps": {
-     "mean": 7.8,
-     "lo": 6.8,
-     "hi": 8.9
+     "mean": 7.7,
+     "lo": 6.7,
+     "hi": 8.8
     },
     "vehicle_steps_by_kind": {
      "driving_on_road": 0.0,
@@ -1441,9 +1441,9 @@
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 33.1,
-     "lo": 28.7,
-     "hi": 37.6
+     "mean": 36.7,
+     "lo": 32.0,
+     "hi": 41.4
     },
     "windows": 14.0,
     "liftoffs": 4.0
@@ -1457,27 +1457,27 @@
      "hi": 46.0
     },
     "urgent_delay_h": {
-     "mean": 16.2,
+     "mean": 16.1,
      "lo": 12.5,
      "hi": 20.1
     },
     "vehicle_steps": {
-     "mean": 44.2,
-     "lo": 37.6,
-     "hi": 51.0
+     "mean": 45.0,
+     "lo": 38.8,
+     "hi": 51.4
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 22.2,
+     "driving_on_road": 23.0,
      "standing_free_to_move": 13.6,
      "held_in_place_by_the_simulation": 8.4
     },
-    "of_them_at_the_pad_itself": 5.1,
+    "of_them_at_the_pad_itself": 5.2,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 1.9,
-     "lo": 1.4,
-     "hi": 2.3
+     "mean": 2.2,
+     "lo": 1.7,
+     "hi": 2.6
     },
     "windows": 14.0,
     "liftoffs": 4.0
@@ -1491,27 +1491,27 @@
      "hi": 562.0
     },
     "urgent_delay_h": {
-     "mean": 16.2,
+     "mean": 16.1,
      "lo": 12.5,
-     "hi": 20.4
+     "hi": 20.2
     },
     "vehicle_steps": {
-     "mean": 173.0,
-     "lo": 148.4,
-     "hi": 197.6
+     "mean": 175.7,
+     "lo": 151.7,
+     "hi": 199.5
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 146.0,
-     "standing_free_to_move": 18.5,
-     "held_in_place_by_the_simulation": 8.4
+     "driving_on_road": 148.8,
+     "standing_free_to_move": 18.6,
+     "held_in_place_by_the_simulation": 8.3
     },
     "of_them_at_the_pad_itself": 5.1,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 12.1,
-     "lo": 10.3,
-     "hi": 14.0
+     "mean": 13.7,
+     "lo": 11.7,
+     "hi": 15.6
     },
     "windows": 14.0,
     "liftoffs": 4.0
@@ -1525,27 +1525,27 @@
      "hi": 1060.0
     },
     "urgent_delay_h": {
-     "mean": 16.8,
-     "lo": 12.9,
-     "hi": 21.2
+     "mean": 16.7,
+     "lo": 12.8,
+     "hi": 21.1
     },
     "vehicle_steps": {
-     "mean": 382.5,
-     "lo": 351.4,
-     "hi": 413.1
+     "mean": 345.1,
+     "lo": 319.3,
+     "hi": 370.7
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 366.0,
-     "standing_free_to_move": 10.0,
-     "held_in_place_by_the_simulation": 6.4
+     "driving_on_road": 329.1,
+     "standing_free_to_move": 9.7,
+     "held_in_place_by_the_simulation": 6.3
     },
-    "of_them_at_the_pad_itself": 4.1,
+    "of_them_at_the_pad_itself": 4.0,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 26.8,
-     "lo": 24.8,
-     "hi": 28.9
+     "mean": 25.4,
+     "lo": 23.8,
+     "hi": 27.1
     },
     "windows": 14.0,
     "liftoffs": 4.0
@@ -1559,27 +1559,27 @@
      "hi": 796.0
     },
     "urgent_delay_h": {
-     "mean": 15.1,
-     "lo": 10.2,
-     "hi": 21.0
+     "mean": 14.2,
+     "lo": 9.3,
+     "hi": 20.2
     },
     "vehicle_steps": {
-     "mean": 17.6,
-     "lo": 15.7,
-     "hi": 19.7
+     "mean": 17.4,
+     "lo": 15.6,
+     "hi": 19.4
     },
     "vehicle_steps_by_kind": {
      "driving_on_road": 0.0,
      "standing_free_to_move": 0.7,
-     "held_in_place_by_the_simulation": 17.0
+     "held_in_place_by_the_simulation": 16.8
     },
-    "of_them_at_the_pad_itself": 2.4,
+    "of_them_at_the_pad_itself": 2.3,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 86.9,
-     "lo": 76.8,
-     "hi": 96.9
+     "mean": 86.2,
+     "lo": 76.2,
+     "hi": 95.8
     },
     "windows": 10.0,
     "liftoffs": 3.0
@@ -1593,27 +1593,27 @@
      "hi": 33.0
     },
     "urgent_delay_h": {
-     "mean": 13.9,
-     "lo": 9.4,
-     "hi": 18.9
+     "mean": 13.8,
+     "lo": 9.3,
+     "hi": 18.8
     },
     "vehicle_steps": {
-     "mean": 82.0,
-     "lo": 73.4,
-     "hi": 90.8
+     "mean": 83.3,
+     "lo": 74.0,
+     "hi": 93.0
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 29.1,
-     "standing_free_to_move": 32.4,
-     "held_in_place_by_the_simulation": 20.5
+     "driving_on_road": 30.1,
+     "standing_free_to_move": 32.7,
+     "held_in_place_by_the_simulation": 20.6
     },
-    "of_them_at_the_pad_itself": 6.0,
+    "of_them_at_the_pad_itself": 6.3,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 2.6,
-     "lo": 1.8,
-     "hi": 3.3
+     "mean": 2.7,
+     "lo": 1.9,
+     "hi": 3.5
     },
     "windows": 10.0,
     "liftoffs": 3.0
@@ -1627,27 +1627,27 @@
      "hi": 403.0
     },
     "urgent_delay_h": {
-     "mean": 14.3,
-     "lo": 9.8,
-     "hi": 19.3
+     "mean": 13.9,
+     "lo": 9.3,
+     "hi": 19.0
     },
     "vehicle_steps": {
-     "mean": 253.3,
-     "lo": 225.0,
-     "hi": 283.6
+     "mean": 255.8,
+     "lo": 226.5,
+     "hi": 286.9
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 195.1,
-     "standing_free_to_move": 37.7,
+     "driving_on_road": 197.4,
+     "standing_free_to_move": 38.0,
      "held_in_place_by_the_simulation": 20.5
     },
-    "of_them_at_the_pad_itself": 5.7,
+    "of_them_at_the_pad_itself": 5.9,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 18.1,
-     "lo": 15.8,
-     "hi": 20.5
+     "mean": 18.4,
+     "lo": 16.1,
+     "hi": 20.9
     },
     "windows": 10.0,
     "liftoffs": 3.0
@@ -1661,27 +1661,27 @@
      "hi": 758.0
     },
     "urgent_delay_h": {
-     "mean": 14.5,
-     "lo": 9.9,
-     "hi": 19.8
+     "mean": 14.8,
+     "lo": 10.1,
+     "hi": 20.1
     },
     "vehicle_steps": {
-     "mean": 577.2,
-     "lo": 535.2,
-     "hi": 620.2
+     "mean": 595.7,
+     "lo": 553.1,
+     "hi": 639.3
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 545.9,
-     "standing_free_to_move": 19.1,
-     "held_in_place_by_the_simulation": 12.1
+     "driving_on_road": 564.1,
+     "standing_free_to_move": 19.6,
+     "held_in_place_by_the_simulation": 12.0
     },
-    "of_them_at_the_pad_itself": 4.8,
+    "of_them_at_the_pad_itself": 5.0,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 47.7,
-     "lo": 44.0,
-     "hi": 51.4
+     "mean": 50.3,
+     "lo": 46.6,
+     "hi": 54.1
     },
     "windows": 10.0,
     "liftoffs": 3.0
@@ -1695,13 +1695,13 @@
      "hi": 796.0
     },
     "urgent_delay_h": {
-     "mean": 14.4,
-     "lo": 10.6,
-     "hi": 18.4
+     "mean": 14.9,
+     "lo": 11.1,
+     "hi": 18.6
     },
     "vehicle_steps": {
-     "mean": 12.7,
-     "lo": 11.2,
+     "mean": 12.6,
+     "lo": 11.1,
      "hi": 14.3
     },
     "vehicle_steps_by_kind": {
@@ -1709,13 +1709,13 @@
      "standing_free_to_move": 0.2,
      "held_in_place_by_the_simulation": 12.5
     },
-    "of_them_at_the_pad_itself": 2.0,
+    "of_them_at_the_pad_itself": 2.2,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 45.2,
-     "lo": 39.1,
-     "hi": 51.2
+     "mean": 44.3,
+     "lo": 38.5,
+     "hi": 50.1
     },
     "windows": 10.0,
     "liftoffs": 3.0
@@ -1729,27 +1729,27 @@
      "hi": 33.0
     },
     "urgent_delay_h": {
-     "mean": 15.0,
-     "lo": 11.1,
-     "hi": 19.1
+     "mean": 14.0,
+     "lo": 10.3,
+     "hi": 17.7
     },
     "vehicle_steps": {
-     "mean": 61.6,
-     "lo": 54.6,
-     "hi": 69.0
+     "mean": 64.3,
+     "lo": 57.0,
+     "hi": 71.7
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 27.1,
-     "standing_free_to_move": 21.0,
-     "held_in_place_by_the_simulation": 13.5
+     "driving_on_road": 29.3,
+     "standing_free_to_move": 21.4,
+     "held_in_place_by_the_simulation": 13.6
     },
-    "of_them_at_the_pad_itself": 5.8,
+    "of_them_at_the_pad_itself": 6.2,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 2.3,
-     "lo": 1.7,
-     "hi": 3.0
+     "mean": 2.5,
+     "lo": 1.9,
+     "hi": 3.1
     },
     "windows": 10.0,
     "liftoffs": 3.0
@@ -1763,21 +1763,21 @@
      "hi": 404.0
     },
     "urgent_delay_h": {
-     "mean": 15.0,
-     "lo": 11.1,
-     "hi": 19.1
+     "mean": 13.8,
+     "lo": 10.1,
+     "hi": 17.6
     },
     "vehicle_steps": {
-     "mean": 224.0,
-     "lo": 192.4,
-     "hi": 256.0
+     "mean": 222.7,
+     "lo": 191.1,
+     "hi": 254.9
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 183.2,
-     "standing_free_to_move": 27.2,
-     "held_in_place_by_the_simulation": 13.5
+     "driving_on_road": 181.6,
+     "standing_free_to_move": 27.4,
+     "held_in_place_by_the_simulation": 13.7
     },
-    "of_them_at_the_pad_itself": 5.6,
+    "of_them_at_the_pad_itself": 6.1,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
@@ -1797,27 +1797,27 @@
      "hi": 759.0
     },
     "urgent_delay_h": {
-     "mean": 14.2,
-     "lo": 10.4,
-     "hi": 18.3
+     "mean": 15.7,
+     "lo": 11.8,
+     "hi": 19.8
     },
     "vehicle_steps": {
-     "mean": 498.3,
-     "lo": 455.5,
-     "hi": 541.7
+     "mean": 519.7,
+     "lo": 470.1,
+     "hi": 568.5
     },
     "vehicle_steps_by_kind": {
-     "driving_on_road": 472.3,
-     "standing_free_to_move": 15.6,
+     "driving_on_road": 493.4,
+     "standing_free_to_move": 16.0,
      "held_in_place_by_the_simulation": 10.4
     },
-    "of_them_at_the_pad_itself": 4.8,
+    "of_them_at_the_pad_itself": 4.6,
     "seeds_with_a_step": 30,
     "seeds": 30,
     "sheltering_vehicle_h": {
-     "mean": 36.6,
-     "lo": 33.0,
-     "hi": 40.0
+     "mean": 40.1,
+     "lo": 36.1,
+     "hi": 43.9
     },
     "windows": 10.0,
     "liftoffs": 3.0
@@ -1829,66 +1829,66 @@
     "a": "terrain",
     "b": "radius_200",
     "urgent_delay_h": {
-     "diff": 0.16,
-     "lo": 0.04,
-     "hi": 0.33,
-     "ratio": 0.01,
-     "ratio_lo90": 0.003,
-     "ratio_hi90": 0.019,
-     "seeds": 30,
-     "reading": "higher"
-    },
-    "road_km_h_closed": {
-     "diff": 1050.0,
-     "lo": 1032.0,
-     "hi": 1067.0
-    },
-    "vehicle_steps": {
-     "diff": -36.4,
-     "lo": -43.4,
-     "hi": -29.6
-    },
-    "seeds_with_the_same_landings": 29
-   },
-   {
-    "pack": "MB-1",
-    "a": "terrain",
-    "b": "radius_1000",
-    "urgent_delay_h": {
-     "diff": 0.09,
-     "lo": -0.21,
-     "hi": 0.45,
-     "ratio": 0.006,
-     "ratio_lo90": -0.009,
-     "ratio_hi90": 0.027,
+     "diff": -0.23,
+     "lo": -1.09,
+     "hi": 0.32,
+     "ratio": -0.014,
+     "ratio_lo90": -0.058,
+     "ratio_hi90": 0.018,
      "seeds": 30,
      "reading": "no difference shown"
     },
     "road_km_h_closed": {
-     "diff": 566.0,
-     "lo": 551.0,
-     "hi": 581.0
+     "diff": 1050.0,
+     "lo": 1033.0,
+     "hi": 1067.0
     },
     "vehicle_steps": {
-     "diff": -165.2,
-     "lo": -189.7,
-     "hi": -140.7
+     "diff": -37.3,
+     "lo": -43.8,
+     "hi": -30.8
     },
     "seeds_with_the_same_landings": 27
    },
    {
     "pack": "MB-1",
     "a": "terrain",
-    "b": "radius_2000",
+    "b": "radius_1000",
     "urgent_delay_h": {
-     "diff": -0.5,
-     "lo": -1.76,
-     "hi": 0.33,
-     "ratio": -0.03,
-     "ratio_lo90": -0.084,
-     "ratio_hi90": 0.016,
+     "diff": -0.23,
+     "lo": -1.07,
+     "hi": 0.31,
+     "ratio": -0.014,
+     "ratio_lo90": -0.057,
+     "ratio_hi90": 0.018,
      "seeds": 30,
      "reading": "no difference shown"
+    },
+    "road_km_h_closed": {
+     "diff": 566.0,
+     "lo": 550.0,
+     "hi": 581.0
+    },
+    "vehicle_steps": {
+     "diff": -168.0,
+     "lo": -191.9,
+     "hi": -144.3
+    },
+    "seeds_with_the_same_landings": 28
+   },
+   {
+    "pack": "MB-1",
+    "a": "terrain",
+    "b": "radius_2000",
+    "urgent_delay_h": {
+     "diff": -0.83,
+     "lo": -2.09,
+     "hi": -0.04,
+     "ratio": -0.049,
+     "ratio_lo90": -0.101,
+     "ratio_hi90": -0.006,
+     "seeds": 30,
+     "reading": "lower"
     },
     "road_km_h_closed": {
      "diff": 51.0,
@@ -1896,25 +1896,25 @@
      "hi": 53.0
     },
     "vehicle_steps": {
-     "diff": -374.7,
-     "lo": -405.7,
-     "hi": -343.5
+     "diff": -337.4,
+     "lo": -363.0,
+     "hi": -311.6
     },
-    "seeds_with_the_same_landings": 25
+    "seeds_with_the_same_landings": 28
    },
    {
     "pack": "MB-2",
     "a": "terrain",
     "b": "radius_200",
     "urgent_delay_h": {
-     "diff": 1.22,
-     "lo": 0.36,
-     "hi": 2.31,
-     "ratio": 0.087,
-     "ratio_lo90": 0.038,
-     "ratio_hi90": 0.139,
+     "diff": 0.41,
+     "lo": -0.42,
+     "hi": 1.51,
+     "ratio": 0.03,
+     "ratio_lo90": -0.026,
+     "ratio_hi90": 0.08,
      "seeds": 30,
-     "reading": "higher"
+     "reading": "no difference shown"
     },
     "road_km_h_closed": {
      "diff": 751.0,
@@ -1922,9 +1922,9 @@
      "hi": 763.0
     },
     "vehicle_steps": {
-     "diff": -64.4,
-     "lo": -73.8,
-     "hi": -55.1
+     "diff": -65.9,
+     "lo": -76.1,
+     "hi": -56.2
     },
     "seeds_with_the_same_landings": 26
    },
@@ -1933,14 +1933,14 @@
     "a": "terrain",
     "b": "radius_1000",
     "urgent_delay_h": {
-     "diff": 0.88,
-     "lo": 0.18,
-     "hi": 1.9,
-     "ratio": 0.062,
-     "ratio_lo90": 0.02,
-     "ratio_hi90": 0.103,
+     "diff": 0.31,
+     "lo": -0.56,
+     "hi": 1.45,
+     "ratio": 0.023,
+     "ratio_lo90": -0.035,
+     "ratio_hi90": 0.077,
      "seeds": 30,
-     "reading": "higher"
+     "reading": "no difference shown"
     },
     "road_km_h_closed": {
      "diff": 402.0,
@@ -1948,23 +1948,23 @@
      "hi": 411.0
     },
     "vehicle_steps": {
-     "diff": -235.7,
-     "lo": -265.9,
-     "hi": -207.7
+     "diff": -238.4,
+     "lo": -270.1,
+     "hi": -208.9
     },
-    "seeds_with_the_same_landings": 28
+    "seeds_with_the_same_landings": 26
    },
    {
     "pack": "MB-2",
     "a": "terrain",
     "b": "radius_2000",
     "urgent_delay_h": {
-     "diff": 0.61,
-     "lo": -0.5,
-     "hi": 1.94,
-     "ratio": 0.042,
-     "ratio_lo90": -0.026,
-     "ratio_hi90": 0.114,
+     "diff": -0.61,
+     "lo": -1.8,
+     "hi": 0.55,
+     "ratio": -0.041,
+     "ratio_lo90": -0.12,
+     "ratio_hi90": 0.022,
      "seeds": 30,
      "reading": "no difference shown"
     },
@@ -1974,9 +1974,9 @@
      "hi": 38.0
     },
     "vehicle_steps": {
-     "diff": -559.5,
-     "lo": -603.6,
-     "hi": -517.5
+     "diff": -578.3,
+     "lo": -622.7,
+     "hi": -536.5
     },
     "seeds_with_the_same_landings": 23
    },
@@ -1985,24 +1985,24 @@
     "a": "terrain",
     "b": "radius_200",
     "urgent_delay_h": {
-     "diff": -0.6,
-     "lo": -2.73,
-     "hi": 0.7,
-     "ratio": -0.04,
-     "ratio_lo90": -0.156,
-     "ratio_hi90": 0.042,
+     "diff": 0.89,
+     "lo": -0.43,
+     "hi": 2.98,
+     "ratio": 0.063,
+     "ratio_lo90": -0.022,
+     "ratio_hi90": 0.211,
      "seeds": 30,
      "reading": "no difference shown"
     },
     "road_km_h_closed": {
      "diff": 752.0,
      "lo": 738.0,
-     "hi": 763.0
+     "hi": 764.0
     },
     "vehicle_steps": {
-     "diff": -48.9,
-     "lo": -57.0,
-     "hi": -41.3
+     "diff": -51.7,
+     "lo": -59.8,
+     "hi": -43.8
     },
     "seeds_with_the_same_landings": 26
    },
@@ -2011,14 +2011,14 @@
     "a": "terrain",
     "b": "radius_1000",
     "urgent_delay_h": {
-     "diff": -0.63,
-     "lo": -2.73,
-     "hi": 0.66,
-     "ratio": -0.042,
-     "ratio_lo90": -0.153,
-     "ratio_hi90": 0.04,
+     "diff": 1.09,
+     "lo": 0.04,
+     "hi": 3.05,
+     "ratio": 0.079,
+     "ratio_lo90": 0.003,
+     "ratio_hi90": 0.226,
      "seeds": 30,
-     "reading": "no difference shown"
+     "reading": "higher"
     },
     "road_km_h_closed": {
      "diff": 401.0,
@@ -2026,25 +2026,25 @@
      "hi": 411.0
     },
     "vehicle_steps": {
-     "diff": -211.3,
-     "lo": -242.9,
-     "hi": -179.1
+     "diff": -210.0,
+     "lo": -241.6,
+     "hi": -177.6
     },
-    "seeds_with_the_same_landings": 26
+    "seeds_with_the_same_landings": 27
    },
    {
     "pack": "MB-3",
     "a": "terrain",
     "b": "radius_2000",
     "urgent_delay_h": {
-     "diff": 0.18,
-     "lo": -0.59,
-     "hi": 1.26,
-     "ratio": 0.013,
-     "ratio_lo90": -0.034,
-     "ratio_hi90": 0.079,
+     "diff": -0.83,
+     "lo": -1.7,
+     "hi": -0.12,
+     "ratio": -0.053,
+     "ratio_lo90": -0.092,
+     "ratio_hi90": -0.014,
      "seeds": 30,
-     "reading": "no difference shown"
+     "reading": "lower"
     },
     "road_km_h_closed": {
      "diff": 37.0,
@@ -2052,11 +2052,11 @@
      "hi": 38.0
     },
     "vehicle_steps": {
-     "diff": -485.6,
-     "lo": -528.9,
-     "hi": -441.9
+     "diff": -507.1,
+     "lo": -556.8,
+     "hi": -457.6
     },
-    "seeds_with_the_same_landings": 23
+    "seeds_with_the_same_landings": 26
    }
   ],
   "closing_time_sweep": [
@@ -2065,23 +2065,23 @@
     "rule": "terrain",
     "closing_h": 0.375,
     "road_km_h_closed": 547,
-    "urgent_delay_h": 16.4,
-    "vehicle_steps": 7.9
+    "urgent_delay_h": 15.9,
+    "vehicle_steps": 7.8
    },
    {
     "pack": "MB-1",
     "rule": "terrain",
     "closing_h": 0.75,
     "road_km_h_closed": 1094,
-    "urgent_delay_h": 16.3,
-    "vehicle_steps": 7.8
+    "urgent_delay_h": 15.9,
+    "vehicle_steps": 7.7
    },
    {
     "pack": "MB-1",
     "rule": "terrain",
     "closing_h": 1.5,
     "road_km_h_closed": 2187,
-    "urgent_delay_h": 16.3,
+    "urgent_delay_h": 15.9,
     "vehicle_steps": 7.9
    },
    {
@@ -2089,79 +2089,79 @@
     "rule": "radius_200",
     "closing_h": 0.375,
     "road_km_h_closed": 22,
-    "urgent_delay_h": 16.2,
-    "vehicle_steps": 43.7
+    "urgent_delay_h": 16.1,
+    "vehicle_steps": 44.6
    },
    {
     "pack": "MB-1",
     "rule": "radius_200",
     "closing_h": 0.75,
     "road_km_h_closed": 43,
-    "urgent_delay_h": 16.2,
-    "vehicle_steps": 44.2
+    "urgent_delay_h": 16.1,
+    "vehicle_steps": 45.0
    },
    {
     "pack": "MB-1",
     "rule": "radius_200",
     "closing_h": 1.5,
     "road_km_h_closed": 87,
-    "urgent_delay_h": 16.2,
-    "vehicle_steps": 44.1
+    "urgent_delay_h": 16.1,
+    "vehicle_steps": 44.9
    },
    {
     "pack": "MB-1",
     "rule": "radius_1000",
     "closing_h": 0.375,
     "road_km_h_closed": 264,
-    "urgent_delay_h": 16.0,
-    "vehicle_steps": 128.5
+    "urgent_delay_h": 16.4,
+    "vehicle_steps": 121.1
    },
    {
     "pack": "MB-1",
     "rule": "radius_1000",
     "closing_h": 0.75,
     "road_km_h_closed": 528,
-    "urgent_delay_h": 16.2,
-    "vehicle_steps": 173.0
+    "urgent_delay_h": 16.1,
+    "vehicle_steps": 175.7
    },
    {
     "pack": "MB-1",
     "rule": "radius_1000",
     "closing_h": 1.5,
     "road_km_h_closed": 1056,
-    "urgent_delay_h": 16.3,
-    "vehicle_steps": 173.4
+    "urgent_delay_h": 16.2,
+    "vehicle_steps": 176.2
    },
    {
     "pack": "MB-1",
     "rule": "radius_2000",
     "closing_h": 0.375,
     "road_km_h_closed": 521,
-    "urgent_delay_h": 17.1,
-    "vehicle_steps": 209.3
+    "urgent_delay_h": 16.3,
+    "vehicle_steps": 188.8
    },
    {
     "pack": "MB-1",
     "rule": "radius_2000",
     "closing_h": 0.75,
     "road_km_h_closed": 1042,
-    "urgent_delay_h": 16.8,
-    "vehicle_steps": 382.5
+    "urgent_delay_h": 16.7,
+    "vehicle_steps": 345.1
    },
    {
     "pack": "MB-1",
     "rule": "radius_2000",
     "closing_h": 1.5,
     "road_km_h_closed": 2085,
-    "urgent_delay_h": 16.5,
-    "vehicle_steps": 490.9
+    "urgent_delay_h": 16.0,
+    "vehicle_steps": 490.1
    },
    {
     "pack": "MB-2",
     "rule": "terrain",
     "closing_h": 0.375,
     "road_km_h_closed": 391,
-    "urgent_delay_h": 15.1,
+    "urgent_delay_h": 14.5,
     "vehicle_steps": 17.6
    },
    {
@@ -2169,95 +2169,95 @@
     "rule": "terrain",
     "closing_h": 0.75,
     "road_km_h_closed": 782,
-    "urgent_delay_h": 15.1,
-    "vehicle_steps": 17.6
+    "urgent_delay_h": 14.2,
+    "vehicle_steps": 17.4
    },
    {
     "pack": "MB-2",
     "rule": "terrain",
     "closing_h": 1.5,
     "road_km_h_closed": 1565,
-    "urgent_delay_h": 15.1,
-    "vehicle_steps": 17.2
+    "urgent_delay_h": 14.2,
+    "vehicle_steps": 17.0
    },
    {
     "pack": "MB-2",
     "rule": "radius_200",
     "closing_h": 0.375,
     "road_km_h_closed": 16,
-    "urgent_delay_h": 13.9,
-    "vehicle_steps": 82.2
+    "urgent_delay_h": 13.8,
+    "vehicle_steps": 83.5
    },
    {
     "pack": "MB-2",
     "rule": "radius_200",
     "closing_h": 0.75,
     "road_km_h_closed": 31,
-    "urgent_delay_h": 13.9,
-    "vehicle_steps": 82.0
+    "urgent_delay_h": 13.8,
+    "vehicle_steps": 83.3
    },
    {
     "pack": "MB-2",
     "rule": "radius_200",
     "closing_h": 1.5,
     "road_km_h_closed": 62,
-    "urgent_delay_h": 13.9,
-    "vehicle_steps": 82.7
+    "urgent_delay_h": 13.8,
+    "vehicle_steps": 84.0
    },
    {
     "pack": "MB-2",
     "rule": "radius_1000",
     "closing_h": 0.375,
     "road_km_h_closed": 190,
-    "urgent_delay_h": 13.9,
-    "vehicle_steps": 195.2
+    "urgent_delay_h": 14.0,
+    "vehicle_steps": 196.9
    },
    {
     "pack": "MB-2",
     "rule": "radius_1000",
     "closing_h": 0.75,
     "road_km_h_closed": 380,
-    "urgent_delay_h": 14.3,
-    "vehicle_steps": 253.3
+    "urgent_delay_h": 13.9,
+    "vehicle_steps": 255.8
    },
    {
     "pack": "MB-2",
     "rule": "radius_1000",
     "closing_h": 1.5,
     "road_km_h_closed": 761,
-    "urgent_delay_h": 14.2,
-    "vehicle_steps": 265.4
+    "urgent_delay_h": 13.9,
+    "vehicle_steps": 267.7
    },
    {
     "pack": "MB-2",
     "rule": "radius_2000",
     "closing_h": 0.375,
     "road_km_h_closed": 373,
-    "urgent_delay_h": 14.7,
-    "vehicle_steps": 289.6
+    "urgent_delay_h": 14.9,
+    "vehicle_steps": 292.9
    },
    {
     "pack": "MB-2",
     "rule": "radius_2000",
     "closing_h": 0.75,
     "road_km_h_closed": 746,
-    "urgent_delay_h": 14.5,
-    "vehicle_steps": 577.2
+    "urgent_delay_h": 14.8,
+    "vehicle_steps": 595.7
    },
    {
     "pack": "MB-2",
     "rule": "radius_2000",
     "closing_h": 1.5,
     "road_km_h_closed": 1491,
-    "urgent_delay_h": 14.5,
-    "vehicle_steps": 918.5
+    "urgent_delay_h": 13.7,
+    "vehicle_steps": 912.5
    },
    {
     "pack": "MB-3",
     "rule": "terrain",
     "closing_h": 0.375,
     "road_km_h_closed": 391,
-    "urgent_delay_h": 15.3,
+    "urgent_delay_h": 14.9,
     "vehicle_steps": 12.8
    },
    {
@@ -2265,88 +2265,88 @@
     "rule": "terrain",
     "closing_h": 0.75,
     "road_km_h_closed": 783,
-    "urgent_delay_h": 14.4,
-    "vehicle_steps": 12.7
+    "urgent_delay_h": 14.9,
+    "vehicle_steps": 12.6
    },
    {
     "pack": "MB-3",
     "rule": "terrain",
     "closing_h": 1.5,
     "road_km_h_closed": 1566,
-    "urgent_delay_h": 14.4,
-    "vehicle_steps": 12.5
+    "urgent_delay_h": 15.2,
+    "vehicle_steps": 12.4
    },
    {
     "pack": "MB-3",
     "rule": "radius_200",
     "closing_h": 0.375,
     "road_km_h_closed": 16,
-    "urgent_delay_h": 15.1,
-    "vehicle_steps": 60.8
+    "urgent_delay_h": 14.1,
+    "vehicle_steps": 64.0
    },
    {
     "pack": "MB-3",
     "rule": "radius_200",
     "closing_h": 0.75,
     "road_km_h_closed": 31,
-    "urgent_delay_h": 15.0,
-    "vehicle_steps": 61.6
+    "urgent_delay_h": 14.0,
+    "vehicle_steps": 64.3
    },
    {
     "pack": "MB-3",
     "rule": "radius_200",
     "closing_h": 1.5,
     "road_km_h_closed": 62,
-    "urgent_delay_h": 15.3,
-    "vehicle_steps": 60.8
+    "urgent_delay_h": 14.1,
+    "vehicle_steps": 63.6
    },
    {
     "pack": "MB-3",
     "rule": "radius_1000",
     "closing_h": 0.375,
     "road_km_h_closed": 191,
-    "urgent_delay_h": 14.7,
-    "vehicle_steps": 170.0
+    "urgent_delay_h": 14.6,
+    "vehicle_steps": 170.6
    },
    {
     "pack": "MB-3",
     "rule": "radius_1000",
     "closing_h": 0.75,
     "road_km_h_closed": 382,
-    "urgent_delay_h": 15.0,
-    "vehicle_steps": 224.0
+    "urgent_delay_h": 13.8,
+    "vehicle_steps": 222.7
    },
    {
     "pack": "MB-3",
     "rule": "radius_1000",
     "closing_h": 1.5,
     "road_km_h_closed": 763,
-    "urgent_delay_h": 15.3,
-    "vehicle_steps": 222.8
+    "urgent_delay_h": 13.9,
+    "vehicle_steps": 221.6
    },
    {
     "pack": "MB-3",
     "rule": "radius_2000",
     "closing_h": 0.375,
     "road_km_h_closed": 373,
-    "urgent_delay_h": 16.0,
-    "vehicle_steps": 267.2
+    "urgent_delay_h": 15.7,
+    "vehicle_steps": 270.6
    },
    {
     "pack": "MB-3",
     "rule": "radius_2000",
     "closing_h": 0.75,
     "road_km_h_closed": 746,
-    "urgent_delay_h": 14.2,
-    "vehicle_steps": 498.3
+    "urgent_delay_h": 15.7,
+    "vehicle_steps": 519.7
    },
    {
     "pack": "MB-3",
     "rule": "radius_2000",
     "closing_h": 1.5,
     "road_km_h_closed": 1493,
-    "urgent_delay_h": 15.6,
-    "vehicle_steps": 650.1
+    "urgent_delay_h": 14.6,
+    "vehicle_steps": 640.1
    }
   ],
   "roads": {
@@ -2402,21 +2402,21 @@
    "clauses": [
     {
      "clause": "a",
-     "supported": true,
-     "plain": "Phase 1: urgent cargo waits the same under both rules, 16.3 h against 16.2 h (+0.6 %, 90 % interval -0.9 % to +2.6 %; the bar was 5 %)."
+     "supported": false,
+     "plain": "Phase 1: urgent cargo waits not the same within 5 % under both rules, 15.9 h against 16.1 h (-1.4 %, 90 % interval -5.7 % to +1.8 %; the bar was 5 %)."
     },
     {
      "clause": "b",
      "supported": false,
-     "plain": "The terrain rule closes more road, not less: 1,094 kilometre-hours a year against 528 (95 % interval of the difference +551 to +581). From PAD_A a direct path reaches 58.2 of the 58.3 km of road; a 1,000 m circle holds 36.2 km."
+     "plain": "The terrain rule closes more road, not less: 1,094 kilometre-hours a year against 528 (95 % interval of the difference +550 to +581). From PAD_A a direct path reaches 58.2 of the 58.3 km of road; a 1,000 m circle holds 36.2 km."
     },
     {
      "clause": "c",
      "supported": false,
-     "plain": "Neither rule keeps every vehicle out of every direct path: 7.8 vehicle-steps a year under the terrain rule against 173.0 under the radius rule, in 30 and 30 of 30 seeds. Under the terrain rule none of them is a vehicle driving: they are vehicles the simulation holds in place (other duties, the dark) or that became free too late to leave."
+     "plain": "Neither rule keeps every vehicle out of every direct path: 7.7 vehicle-steps a year under the terrain rule against 175.7 under the radius rule, in 30 and 30 of 30 seeds. Under the terrain rule none of them is a vehicle driving: they are vehicles the simulation holds in place (other duties, the dark) or that became free too late to leave."
     }
    ],
-   "plain": "Not supported: all three parts had to hold and one does. Phase 1: urgent cargo waits the same under both rules, 16.3 h against 16.2 h (+0.6 %, 90 % interval -0.9 % to +2.6 %; the bar was 5 %). The terrain rule closes more road, not less: 1,094 kilometre-hours a year against 528 (95 % interval of the difference +551 to +581). From PAD_A a direct path reaches 58.2 of the 58.3 km of road; a 1,000 m circle holds 36.2 km. Neither rule keeps every vehicle out of every direct path: 7.8 vehicle-steps a year under the terrain rule against 173.0 under the radius rule, in 30 and 30 of 30 seeds. Under the terrain rule none of them is a vehicle driving: they are vehicles the simulation holds in place (other duties, the dark) or that became free too late to leave."
+   "plain": "Not supported: all three parts had to hold and none does. Phase 1: urgent cargo waits not the same within 5 % under both rules, 15.9 h against 16.1 h (-1.4 %, 90 % interval -5.7 % to +1.8 %; the bar was 5 %). The terrain rule closes more road, not less: 1,094 kilometre-hours a year against 528 (95 % interval of the difference +550 to +581). From PAD_A a direct path reaches 58.2 of the 58.3 km of road; a 1,000 m circle holds 36.2 km. Neither rule keeps every vehicle out of every direct path: 7.7 vehicle-steps a year under the terrain rule against 175.7 under the radius rule, in 30 and 30 of 30 seeds. Under the terrain rule none of them is a vehicle driving: they are vehicles the simulation holds in place (other duties, the dark) or that became free too late to leave."
   },
   "vehicle_steps_sites_by_e60": {
    "what": "a description added after the results (PREREG7 section 19): the same vehicle-steps with every fixed site judged by the landing map's own state for that site and pad, whatever the 3 km range limit. The registered count leaves out the vehicles the terrain rule parks at its shelter for PAD_A (PSR, 3,111 m away), which the map gives a direct path; the registered count is a lower bound and the verdict on H19 does not depend on either",
@@ -2429,7 +2429,7 @@
       "lo": 15.8,
       "hi": 19.0
      },
-     "registered_count": 7.8,
+     "registered_count": 7.7,
      "added": 9.7,
      "added_standing_at_the_shelter": 9.5,
      "added_sent_there_by_the_rule": 9.1
@@ -2438,11 +2438,11 @@
      "pack": "MB-1",
      "rule": "radius_200",
      "vehicle_steps": {
-      "mean": 44.2,
-      "lo": 37.7,
-      "hi": 50.9
+      "mean": 45.0,
+      "lo": 38.8,
+      "hi": 51.2
      },
-     "registered_count": 44.2,
+     "registered_count": 45.0,
      "added": 0.0,
      "added_standing_at_the_shelter": 0.0,
      "added_sent_there_by_the_rule": 0.0
@@ -2451,11 +2451,11 @@
      "pack": "MB-1",
      "rule": "radius_1000",
      "vehicle_steps": {
-      "mean": 173.0,
-      "lo": 148.6,
-      "hi": 197.4
+      "mean": 175.7,
+      "lo": 151.7,
+      "hi": 199.2
      },
-     "registered_count": 173.0,
+     "registered_count": 175.7,
      "added": 0.0,
      "added_standing_at_the_shelter": 0.0,
      "added_sent_there_by_the_rule": 0.0
@@ -2464,13 +2464,13 @@
      "pack": "MB-1",
      "rule": "radius_2000",
      "vehicle_steps": {
-      "mean": 389.8,
-      "lo": 358.3,
-      "hi": 420.8
+      "mean": 351.9,
+      "lo": 325.9,
+      "hi": 377.9
      },
-     "registered_count": 382.5,
-     "added": 7.3,
-     "added_standing_at_the_shelter": 5.4,
+     "registered_count": 345.1,
+     "added": 6.8,
+     "added_standing_at_the_shelter": 4.9,
      "added_sent_there_by_the_rule": 0.0
     },
     {
@@ -2481,20 +2481,20 @@
       "lo": 37.1,
       "hi": 43.7
      },
-     "registered_count": 17.6,
-     "added": 22.9,
-     "added_standing_at_the_shelter": 21.1,
-     "added_sent_there_by_the_rule": 18.0
+     "registered_count": 17.4,
+     "added": 23.1,
+     "added_standing_at_the_shelter": 21.2,
+     "added_sent_there_by_the_rule": 17.7
     },
     {
      "pack": "MB-2",
      "rule": "radius_200",
      "vehicle_steps": {
-      "mean": 82.0,
-      "lo": 73.5,
-      "hi": 90.7
+      "mean": 83.3,
+      "lo": 74.1,
+      "hi": 93.0
      },
-     "registered_count": 82.0,
+     "registered_count": 83.3,
      "added": 0.0,
      "added_standing_at_the_shelter": 0.0,
      "added_sent_there_by_the_rule": 0.0
@@ -2503,11 +2503,11 @@
      "pack": "MB-2",
      "rule": "radius_1000",
      "vehicle_steps": {
-      "mean": 253.3,
-      "lo": 225.1,
-      "hi": 283.3
+      "mean": 255.8,
+      "lo": 226.6,
+      "hi": 286.5
      },
-     "registered_count": 253.3,
+     "registered_count": 255.8,
      "added": 0.0,
      "added_standing_at_the_shelter": 0.0,
      "added_sent_there_by_the_rule": 0.0
@@ -2516,37 +2516,37 @@
      "pack": "MB-2",
      "rule": "radius_2000",
      "vehicle_steps": {
-      "mean": 604.2,
-      "lo": 562.8,
-      "hi": 647.7
+      "mean": 621.9,
+      "lo": 580.0,
+      "hi": 665.6
      },
-     "registered_count": 577.2,
-     "added": 27.0,
-     "added_standing_at_the_shelter": 18.5,
+     "registered_count": 595.7,
+     "added": 26.2,
+     "added_standing_at_the_shelter": 18.1,
      "added_sent_there_by_the_rule": 0.0
     },
     {
      "pack": "MB-3",
      "rule": "terrain",
      "vehicle_steps": {
-      "mean": 26.1,
-      "lo": 23.8,
-      "hi": 28.1
+      "mean": 26.2,
+      "lo": 24.0,
+      "hi": 28.2
      },
-     "registered_count": 12.7,
-     "added": 13.4,
+     "registered_count": 12.6,
+     "added": 13.6,
      "added_standing_at_the_shelter": 13.0,
-     "added_sent_there_by_the_rule": 12.0
+     "added_sent_there_by_the_rule": 11.9
     },
     {
      "pack": "MB-3",
      "rule": "radius_200",
      "vehicle_steps": {
-      "mean": 61.6,
-      "lo": 54.5,
-      "hi": 69.0
+      "mean": 64.3,
+      "lo": 57.0,
+      "hi": 71.7
      },
-     "registered_count": 61.6,
+     "registered_count": 64.3,
      "added": 0.0,
      "added_standing_at_the_shelter": 0.0,
      "added_sent_there_by_the_rule": 0.0
@@ -2555,11 +2555,11 @@
      "pack": "MB-3",
      "rule": "radius_1000",
      "vehicle_steps": {
-      "mean": 224.0,
-      "lo": 192.2,
-      "hi": 256.0
+      "mean": 222.7,
+      "lo": 190.9,
+      "hi": 254.9
      },
-     "registered_count": 224.0,
+     "registered_count": 222.7,
      "added": 0.0,
      "added_standing_at_the_shelter": 0.0,
      "added_sent_there_by_the_rule": 0.0
@@ -2568,17 +2568,17 @@
      "pack": "MB-3",
      "rule": "radius_2000",
      "vehicle_steps": {
-      "mean": 511.6,
-      "lo": 467.9,
-      "hi": 555.8
+      "mean": 532.0,
+      "lo": 482.0,
+      "hi": 580.9
      },
-     "registered_count": 498.3,
-     "added": 13.2,
-     "added_standing_at_the_shelter": 10.7,
+     "registered_count": 519.7,
+     "added": 12.2,
+     "added_standing_at_the_shelter": 10.3,
      "added_sent_there_by_the_rule": 0.0
     }
    ],
-   "plain": "Counting the vehicles parked at the shelter as well, the terrain rule has 17.4 vehicle-steps a year in Phase 1 against 173.0 under the 1,000 m radius rule (95 % interval of the difference -179.0 to -132.2), about 10 times fewer; the registered count, which leaves them out, gives 7.8 against 173.0. Of the 9.7 steps added, 9.5 are vehicles standing at the rule's own shelter."
+   "plain": "Counting the vehicles parked at the shelter as well, the terrain rule has 17.4 vehicle-steps a year in Phase 1 against 175.7 under the 1,000 m radius rule (95 % interval of the difference -180.9 to -135.4), about 10 times fewer; the registered count, which leaves them out, gives 7.7 against 175.7. Of the 9.7 steps added, 9.5 are vehicles standing at the rule's own shelter."
   },
   "procedure_not_terrain": {
    "what": "a description, not a test: the terrain rule cut at 1,000 m from the pad (closed iff a direct path and within 1,000 m) minus the 1,000 m radius rule",
@@ -2591,18 +2591,18 @@
       "diff": -3.0
      },
      "vehicle_steps": {
-      "a_mean": 19.5,
-      "b_mean": 173.0,
-      "diff": -153.5,
-      "lo": -176.6,
-      "hi": -130.5
+      "a_mean": 19.4,
+      "b_mean": 175.7,
+      "diff": -156.3,
+      "lo": -178.7,
+      "hi": -133.7
      },
      "urgent_delay_h": {
       "diff": 0.0,
       "lo": -0.01,
-      "hi": 0.01,
+      "hi": 0.02,
       "ratio": 0.0,
-      "ratio_lo90": -0.001,
+      "ratio_lo90": -0.0,
       "ratio_hi90": 0.001,
       "seeds": 30,
       "reading": "no difference shown"
@@ -2616,21 +2616,21 @@
       "diff": -2.0
      },
      "vehicle_steps": {
-      "a_mean": 41.2,
-      "b_mean": 253.3,
-      "diff": -212.1,
-      "lo": -240.6,
-      "hi": -185.6
+      "a_mean": 41.4,
+      "b_mean": 255.8,
+      "diff": -214.4,
+      "lo": -244.0,
+      "hi": -186.5
      },
      "urgent_delay_h": {
-      "diff": 0.11,
-      "lo": -0.0,
-      "hi": 0.3,
-      "ratio": 0.008,
+      "diff": 0.2,
+      "lo": 0.0,
+      "hi": 0.56,
+      "ratio": 0.014,
       "ratio_lo90": 0.0,
-      "ratio_hi90": 0.017,
+      "ratio_hi90": 0.032,
       "seeds": 30,
-      "reading": "no difference shown"
+      "reading": "higher"
      }
     },
     {
@@ -2641,25 +2641,25 @@
       "diff": -2.0
      },
      "vehicle_steps": {
-      "a_mean": 28.4,
-      "b_mean": 224.0,
-      "diff": -195.6,
-      "lo": -226.0,
-      "hi": -164.3
+      "a_mean": 28.7,
+      "b_mean": 222.7,
+      "diff": -194.0,
+      "lo": -225.1,
+      "hi": -162.7
      },
      "urgent_delay_h": {
-      "diff": 0.25,
+      "diff": 0.15,
       "lo": -0.0,
-      "hi": 0.62,
-      "ratio": 0.016,
-      "ratio_lo90": 0.001,
-      "ratio_hi90": 0.038,
+      "hi": 0.43,
+      "ratio": 0.011,
+      "ratio_lo90": 0.0,
+      "ratio_hi90": 0.031,
       "seeds": 30,
       "reading": "no difference shown"
      }
     }
    ],
-   "plain": "Cut at 1,000 m the terrain rule closes the same road as the radius rule (525 against 528 kilometre-hours in Phase 1) and still has 19.5 vehicle-steps against 173.0. Most of the difference between the rules is therefore when vehicles move (they leave before the window opens and no job drives through it), not what the terrain hides."
+   "plain": "Cut at 1,000 m the terrain rule closes the same road as the radius rule (525 against 528 kilometre-hours in Phase 1) and still has 19.4 vehicle-steps against 175.7. Most of the difference between the rules is therefore when vehicles move (they leave before the window opens and no job drives through it), not what the terrain hides."
   },
   "liftoffs": {
    "what": "a description: the radius rule at 1,000 m with lift-off windows minus the same without them (the simulation of our earlier phases closes for landings only)",
@@ -2672,16 +2672,16 @@
       "diff": 153.0
      },
      "vehicle_steps": {
-      "a_mean": 173.0,
-      "b_mean": 114.7,
-      "diff": 58.2
+      "a_mean": 175.7,
+      "b_mean": 115.7,
+      "diff": 59.9
      },
      "urgent_delay_h": {
-      "diff": -0.16,
-      "lo": -0.44,
-      "hi": 0.01,
-      "ratio": -0.01,
-      "ratio_lo90": -0.025,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "ratio": 0.0,
+      "ratio_lo90": 0.0,
       "ratio_hi90": 0.0,
       "seeds": 30,
       "reading": "no difference shown"
@@ -2695,17 +2695,17 @@
       "diff": 117.0
      },
      "vehicle_steps": {
-      "a_mean": 253.3,
-      "b_mean": 172.6,
-      "diff": 80.8
+      "a_mean": 255.8,
+      "b_mean": 174.9,
+      "diff": 81.0
      },
      "urgent_delay_h": {
-      "diff": 0.01,
+      "diff": 0.0,
       "lo": 0.0,
-      "hi": 0.02,
-      "ratio": 0.001,
+      "hi": 0.01,
+      "ratio": 0.0,
       "ratio_lo90": 0.0,
-      "ratio_hi90": 0.001,
+      "ratio_hi90": 0.0,
       "seeds": 30,
       "reading": "no difference shown"
      }
@@ -2718,16 +2718,16 @@
       "diff": 117.0
      },
      "vehicle_steps": {
-      "a_mean": 224.0,
-      "b_mean": 151.8,
-      "diff": 72.2
+      "a_mean": 222.7,
+      "b_mean": 150.2,
+      "diff": 72.4
      },
      "urgent_delay_h": {
-      "diff": -0.15,
-      "lo": -0.43,
+      "diff": -0.14,
+      "lo": -0.41,
       "hi": 0.0,
       "ratio": -0.01,
-      "ratio_lo90": -0.028,
+      "ratio_lo90": -0.029,
       "ratio_hi90": 0.0,
       "seeds": 30,
       "reading": "no difference shown"

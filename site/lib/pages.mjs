@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { picture } from './pictures.mjs';
 import { marked } from 'marked';
-import { fix } from './correction.mjs';   // Phase 8: the correction of 13 December 2026
+import { fix, corrected } from './correction.mjs';   // Phase 8: the correction of 13 December 2026
 import { num, esc, srcAttrs, fmt } from '../src/components/num.js';
 import { NAV, FOOT } from './site-map.mjs';
 import { read as readChecks, COMPONENTS, COMPONENTS_6, COMPONENTS_7 } from '../src/verify/phase5.js';
@@ -482,8 +482,10 @@ export function moonBaseRuns(given = null) {   // given: the file's object, for 
   const cell = (pack, rule) => find(D.dispatch.cells, `cell ${pack} ${rule}`, x => x.pack === pack && x.rule === rule);
   const rows = D.fleet.how_many_haulers.rows, haul = (pack, kg) => find(rows, `haulers row ${pack} ${kg} kg`, r => r.pack === pack && r.payload_kg === kg);
   if (!packs.every(p => pair(p.id, 'inhouse').reading === 'lower')) throw new Error('moonBaseRuns: sharing is no longer ahead of owners alone in every phase; rewrite "in all three phases"');
-  if (packs.some(p => pair(p.id, 'random').reading === 'lower')) throw new Error('moonBaseRuns: the marketplace is now ahead of random allocation in a phase; rewrite the finding against it');
-  if (!packs.some(p => pair(p.id, 'random').reading === 'higher')) throw new Error('moonBaseRuns: random allocation is no longer faster anywhere; rewrite "or a little faster"');
+  // Phase 10 (E78): the stored runs are on the corrected engine, so they must read as E73's corrected arm, which the
+  // bullet (fix('mb-bullet')) and the dated note quote
+  const C8 = given ? null : corrected(), W = { 'marketplace faster': 'lower', 'random faster': 'higher', 'no difference shown': 'no difference shown' };
+  if (C8 && packs.some(p => pair(p.id, 'random').reading !== W[C8.P(p.id).marketplace_minus_random.reading])) throw new Error('moonBaseRuns: the stored runs no longer read as the corrected E73 arm against random allocation; rewrite the finding against it');
   const L = D.limits.join(' '), idle = /idle (\d+) % of the year/.exec(L), urgent = /(\d+) to (\d+) urgent items/.exec(L);
   // F-109: the limits say what is left out (radio, road rules, landing closures, shadow by place) and that the night is in
   if (!idle || !urgent || !/The radio layer, the road rules, closures for landings and shadow by place are off in all six rules/.test(L) || !/The night is on, as one night for the whole base/.test(L) || !/only the marketplace/.test(L))
@@ -505,16 +507,21 @@ function loadLadder(D) {
   if (!/not\s+NASA's plan|no number above m = 1 is NASA's plan/.test(B.not_nasas_plan || '')) bad('the block no longer says the extra cargo is not NASA\'s plan');
   const rows = B.rows || [], X = B.crossover || {}, at = m => rows.find(r => r.m === m) || bad(`no rung m = ${m}`);
   const one = at(1), top = Math.max(...rows.map(r => r.m)), cross = X.m && at(X.m), below = X.located_between?.[0];
-  if (!(one.read && one.marketplace_minus_random_h?.reading === 'higher')) bad('random allocation is no longer a little faster at NASA\'s cargo');
+  // engine revision 8 (E78): no difference at NASA's cargo; below the crossover the random pick is a little faster on
+  // some rungs (about half an hour) and no difference shows on the others
+  if (!(one.read && one.marketplace_minus_random_h?.reading === 'no difference shown')) bad('a difference now shows at NASA\'s cargo');
   if (!cross || X.m < 16 || X.located_between?.[1] !== X.m || below !== Math.max(...rows.filter(r => r.m < X.m).map(r => r.m))) bad('there is no crossover on a far busier base');
-  if (!rows.filter(r => r.m > 1 && r.m < X.m).every(r => r.read && r.marketplace_minus_random_h.reading === 'no difference shown')) bad(`a rung below ${X.m} times now shows a difference`);
+  const under = rows.filter(r => r.m > 1 && r.m < X.m), ahead = under.filter(r => r.marketplace_minus_random_h.reading === 'higher').map(r => r.m);
+  if (!under.every(r => r.read && ['no difference shown', 'higher'].includes(r.marketplace_minus_random_h.reading))) bad(`our rule is now ahead below ${X.m} times`);
+  const lead = ahead.map(m => at(m).marketplace_minus_random_h.diff);
+  if (!ahead.length || !(Math.min(...lead) > 0.3 && Math.max(...lead) < 0.7)) bad('the random pick is no longer ahead by about half an hour on some rungs below the crossover');
   const d = cross.marketplace_minus_random_h, busy = X.busy_pct?.marketplace?.mean;
   if (!(cross.read && d.reading === 'lower' && d.hi < 0 && -d.diff < 2)) bad('the marketplace is no longer ahead there by under two hours');
   if (!(busy >= 28 && busy <= 38)) bad(`the rovers are busy ${busy} % there, not about a third of the year`);
   const up = X.first_rung_that_cannot_keep_up || {};
   if (!(X.is_the_highest_rung_read === true && up.marketplace === top && up.random === top && top === 2 * X.m && at(top).read === false)) bad('the rung above is no longer the one where neither rule keeps up');
   if (!rows.every(r => r.inhouse?.cannot_keep_up === true)) bad('owners\' own rovers now keep up at some load');
-  return { B, top, below, cross: X.m, busy, saved: -d.diff };
+  return { B, top, below, cross: X.m, busy, saved: -d.diff, ahead };
 }
 // F-108: E65, the rule that refuses any job that might end after dark (block safe_return, B-141). Each sentence of the
 // finding has a guard: the verdict, "for one night" and nothing lost, every stranding left after a repair, the
@@ -590,7 +597,7 @@ export function mbRuns(key, base = '/') {
   const busier = [
     `We gave the base more and more cargo, up to ${lN(LL.top, 'rows: m, the highest rung')} times what NASA plans. The extra cargo is our test, not NASA's plan.`,
     'We wanted to see when our bidding rule gets urgent cargo there sooner than a random free rover.',
-    `At NASA's own cargo, the random pick was a little faster. Up to ${lN(LL.below, 'crossover.located_between, the rung below')} times the cargo, we could show no difference.`,
+    `At NASA's own cargo, we could show no difference. Up to ${lN(LL.below, 'crossover.located_between, the rung below')} times the cargo, the random pick was a little faster at ${((xs) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0])(LL.ahead.map(m => lN(m, `rows, m = ${m}: marketplace_minus_random_h.reading, random faster`)))} times, by about half an hour, and no different at the others.`,
     `Ours pulled ahead at ${lN(LL.cross, 'crossover.m')} times, when the rovers were busy about a third of the year (${lN(LL.busy, 'crossover.busy_pct.marketplace.mean', '%')}). Even then, urgent cargo waited only ${lN(LL.saved, `rows, m = ${LL.cross}: marketplace_minus_random_h.diff, as hours saved`, 'h', 1)} less.`,
     `At ${lN(LL.top, 'crossover.first_rung_that_cannot_keep_up')} times, the rovers could not keep up under either rule.`,
     "So at NASA's real cargo, sharing the rovers matters and our bidding rule does not. It starts to matter only on a much busier base.",
@@ -707,7 +714,10 @@ export function landingRuns(given = null) {   // given: the file's object, for t
   const pair = (pack, b) => find(C.pairs, `pair ${pack} terrain - ${b}`, p => p.pack === pack && p.a === 'terrain' && p.b === b);
   const h19 = C.h19, clause = k => find(h19.clauses, `H19 clause ${k}`, c => c.clause === k);
   if (h19.verdict !== 'not supported') bad(`H19 reads ${h19.verdict}: rewrite "two did not hold"`);
-  if (!clause('a').supported || pair('MB-1', 'radius_1000').urgent_delay_h.reading !== 'no difference shown') bad('Phase 1 cargo no longer waits the same under both rules: rewrite "no wait in Phase 1"');
+  // E78 (engine revision 8): H19 (a), "equal within 5 %", no longer holds (the 90 % interval of the ratio reaches -5.7 %),
+  // so the card says only what the pair shows: no difference in the wait either way
+  if (clause('a').supported) bad('H19 (a) holds again: the card may say "the same wait in Phase 1"');
+  if (pair('MB-1', 'radius_1000').urgent_delay_h.reading !== 'no difference shown') bad('Phase 1 cargo now waits differently under the two rules: rewrite "no difference in the wait in Phase 1"');
   for (const p of PACKS3) { const k = row(p, 'terrain').road_km_h_closed.mean / row(p, 'radius_1000').road_km_h_closed.mean; if (k < 1.75 || k > 2.25) bad(`${p}: the map rule closes ${k.toFixed(2)} times the road of the 1 km ring, not about twice`); }
   if (clause('c').supported) bad('H19 (c) now holds: rewrite "Both left rovers in a straight throw"');
   // F-103: the honest count (closures.vehicle_steps_sites_by_e60, B-139) leads: it also counts the rovers the map rule
@@ -728,8 +738,12 @@ export function landingRuns(given = null) {   // given: the file's object, for t
   }
   const rd = C.roads.per_pad.PAD_A.road_km_with_a_direct_path_2m['0-6'] / C.roads.road_km;   // "from Pad A, a straight throw reaches almost every road"
   if (!(rd > 0.9)) bad(`from PAD_A a direct path reaches ${(100 * rd).toFixed(0)} % of the road: rewrite "almost every road"`);
-  const p2 = pair('MB-2', 'radius_1000').urgent_delay_h;   // said under Go deeper: in Phase 2 the map rule made cargo wait longer
-  if (p2.reading !== 'higher') bad('Phase 2 cargo no longer waits longer under the map rule: rewrite the Go deeper sentence');
+  // said under Go deeper: the phases where the map rule made cargo wait longer (engine revision 8, E78: Phase 3; on
+  // revision 7 it was Phase 2), and that it is nowhere shorter
+  const longer = PACKS3.filter(p => pair(p, 'radius_1000').urgent_delay_h.reading === 'higher');
+  if (!longer.length) bad('no phase now waits longer under the map rule: rewrite the Go deeper sentence');
+  if (PACKS3.some(p => pair(p, 'radius_1000').urgent_delay_h.reading === 'lower')) bad('the map rule now gets cargo there sooner in a phase: rewrite the Go deeper sentence');
+  const p2 = longer.map(p => ({ pack: p, ...pair(p, 'radius_1000').urgent_delay_h }));
   // 4. the limits in plain words
   const NM = D.not_modelled.join(' ');
   if (!/secondary ejecta/.test(NM) || !/collisions between grains/.test(NM) || !/from any direction/.test(NM)) bad(`${LSR_REL} not_modelled no longer leaves out bouncing stones, grains knocked upward and dust from any direction`);
@@ -756,7 +770,7 @@ export function lsRuns(key, base = '/') {
   const cRows = MEAS.map(([k, label, dg, u]) => RULES.map(([rule, rl], j) => `<tr>${j ? '' : `<th scope="rowgroup" rowspan="2">${label}</th>`}<th scope="row">${rl}</th>${P.map(p => { const v = R.row(p, rule)[k];
     if (k === 'vehicle_steps') { const w = R.hon(p, rule).vehicle_steps; return `<td>${num({ value: w.mean, unit: u, flag: 'Modelled', digits: dg, source: `${LSR_REL}: closures.vehicle_steps_sites_by_e60.rows, ${p}, ${rule}: vehicle_steps.mean (95 % interval ${w.lo} to ${w.hi}; ${E62})` })}<span class="details-only ls-ci"> ${fmt(w.lo, dg)}–${fmt(w.hi, dg)}</span></td>`; }   // F-103: the honest count
     return `<td>${num({ value: v.mean, unit: u, flag: 'Modelled', digits: dg, source: `${LSR_REL}: closures.rows, ${p}, ${rule}: ${k}.mean (95 % interval ${v.lo} to ${v.hi}; ${E62})` })}<span class="details-only ls-ci"> ${fmt(v.lo, dg)}–${fmt(v.hi, dg)}</span></td>`; }).join('')}</tr>`).join('')).join('');
-  const p2 = num({ value: R.p2.diff, unit: 'h', flag: 'Modelled', digits: 1, source: `${LSR_REL}: closures.pairs, MB-2, terrain - radius_1000: urgent_delay_h.diff (95 % interval ${R.p2.lo} to ${R.p2.hi}; ${E62})` });
+  const p2 = R.p2.map(q => `In Phase ${q.pack.slice(3)} it made urgent cargo wait ${num({ value: q.diff, unit: 'h', flag: 'Modelled', digits: 1, source: `${LSR_REL}: closures.pairs, ${q.pack}, terrain - radius_1000: urgent_delay_h.diff (95 % interval ${q.lo} to ${q.hi}; ${E62})` })} longer.`).join(' ');
   const detail = [S.h17.plain, R.watch, S.h18.plain, S.berm.plain, C.h19.plain, R.V.plain, C.procedure_not_terrain.plain, D.state_wording];
   return `<section class="sec stack ls-runs" aria-labelledby="h-runs">
     <h2 id="h-runs">What our runs found</h2>
@@ -765,7 +779,7 @@ export function lsRuns(key, base = '/') {
       <li><b>A hill rarely hides the base.</b> One pad within a kilometre by road does, for the flattest spray. For NASA's design spray, the nearest is ${km} away.</li>
       <li><b>Nor a rover watching.</b> No spot near a pad sees the landing and stays out of the spray.</li>
       <li><b>A wall would have to be tall.</b> It would need ${wallNum(0)} and ${wallNum(1)} at our two pads, as landers come down anywhere within 50 m. NASA's tallest wall is ${nasa}. If every lander hit the centre, under 2 m would do.</li>
-      <li><b>Closing roads by the map cost no wait in Phase 1, but twice the road.</b> Both left rovers in a straight throw: ${steps(R.t1)} times a year against ${steps(R.k1)}. Most of that gap comes from leaving before the landing, not from the hills.</li>
+      <li><b>Closing roads by the map made no difference we could show to the wait in Phase 1, but closed twice the road.</b> Both left rovers in a straight throw: ${steps(R.t1)} times a year against ${steps(R.k1)}. Most of that gap comes from leaving before the landing, not from the hills.</li>
     </ul>
     <p class="small">No straight throw does not mean safe; bouncing stones and returning dust are left out.</p>
     <details class="deeper">
@@ -773,7 +787,7 @@ export function lsRuns(key, base = '/') {
       <div class="deeper-body stack">
         <p>A lander never comes down on one exact spot. A shadow that works for one spot misses the next one. So how precisely a lander lands decides how high a wall must be.</p>
         <div class="ls-tablewrap"><table class="ls-t"><caption>The lowest wall at the pad's edge that hides the whole base, for NASA's design spray</caption><thead><tr><th scope="col">Pad</th><th scope="col">Lands on the centre</th><th scope="col">Within 50 m</th><th scope="col">Within 100 m</th></tr></thead><tbody>${wallRows}</tbody></table></div>
-        <p>The map rule closes more road because, from Pad A, a straight throw reaches almost every road. Shut only within a kilometre, it closes the same road as the ring. Still, far fewer rovers stand in the throw. Its rovers leave before the landing and no job drives through. In Phase 2 it made urgent cargo wait ${p2} longer.</p>
+        <p>The map rule closes more road because, from Pad A, a straight throw reaches almost every road. Shut only within a kilometre, it closes the same road as the ring. Still, far fewer rovers stand in the throw. Its rovers leave before the landing and no job drives through. ${p2}</p>
         <p>The count we registered gave ${reg(R.t1r)} against ${reg(R.row('MB-1', 'radius_1000'))}. It left out rovers the map rule parks just past the map's edge, where a straight throw does reach.</p>
         <div class="ls-tablewrap"><table class="ls-t ls-t-c"><caption>The two rules for landing day, in each phase</caption><thead><tr><th scope="col" colspan="2">One year</th>${P.map((p, i) => `<th scope="col">Phase ${i + 1}</th>`).join('')}</tr></thead><tbody>${cRows}</tbody></table></div>
         <p>The closing time, ${Math.round(60 * C.values.closing_h_before_and_after)} minutes before and after each landing and lift-off, is our guess: no source gives one.</p>

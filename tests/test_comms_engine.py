@@ -93,7 +93,8 @@ def test_always_reproduces_the_baseline_md5(tmp_path):
     from test_phase3_engine import v2_canonical_md5, BASELINE_V2_CANONICAL_MD5
     import pandas as pd
     out = tmp_path / "c.csv"
-    main(["compare", "--scenario", "P2-default", "--seeds", "3", "--out", str(out), "--comms", "always"])
+    main(["compare", "--scenario", "P2-default", "--seeds", "3", "--out", str(out), "--comms", "always",
+          "--p8", "none"])                      # the baseline is the published engine (revision 7)
     df = pd.read_csv(out, float_precision="round_trip")
     df = df.drop(columns=[c for c in df.columns if c.startswith(V2_SKIP) or c in ("delivered_nonbulk_kg", "cost_per_landed_kg_usd")])
     assert hashlib.md5(df.to_csv(index=False, lineterminator=chr(10)).encode()).hexdigest() == BASELINE_V2_CANONICAL_MD5

@@ -1,0 +1,730 @@
+{
+ "experiment": "E78",
+ "registered": "docs/phase10/PREREG10.md section D",
+ "what": "registered and reported readings of the rerun experiments, stored (engine revision 7) against rerun (revision 8, same seeds, cells and reading rules); every changed leaf is in results/E78_rev8_moved.json",
+ "readings": [
+  {
+   "exp": "E40",
+   "hyp": "H3a",
+   "what": "the auction equals the oracle within 10 % (urgent wait, TOST)",
+   "file": "E40_fit.json",
+   "paper": "P1, P2",
+   "rev7": {
+    "reading": "not supported as stated",
+    "numbers": {
+     "auction_minus_oracle_h": {
+      "mean": -0.84,
+      "ci95": [
+       -2.91,
+       0.95
+      ]
+     },
+     "margin_h": 1.49
+    }
+   },
+   "rev8": {
+    "reading": "supported",
+    "numbers": {
+     "auction_minus_oracle_h": {
+      "mean": -0.03,
+      "ci95": [
+       -1.11,
+       1.06
+      ]
+     },
+     "margin_h": 1.53
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E40",
+   "hyp": "H2 (reported)",
+   "what": "Earth relay at 0.8, plan ahead and relay, load 60, against the oracle",
+   "file": "E40_fit.json",
+   "paper": "P1, P2",
+   "rev7": {
+    "reading": "worse than O",
+    "numbers": {
+     "relay_minus_oracle_h": {
+      "mean": 14.01,
+      "ci95": [
+       7.94,
+       20.49
+      ]
+     }
+    }
+   },
+   "rev8": {
+    "reading": "unclear",
+    "numbers": {
+     "relay_minus_oracle_h": {
+      "mean": 5.62,
+      "ci95": [
+       -3.72,
+       14.08
+      ]
+     }
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E40",
+   "hyp": "H6",
+   "what": "registered H6",
+   "file": "E40_fit.json",
+   "paper": "P1, P2",
+   "rev7": {
+    "reading": true,
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": true,
+    "numbers": {}
+   },
+   "changed": false
+  },
+  {
+   "exp": "E41",
+   "hyp": "H3c",
+   "what": "cells in which the leader rule matches the auction (within 10 %)",
+   "file": "E41_fit.json",
+   "paper": "P1",
+   "rev7": {
+    "reading": "2 of 10",
+    "numbers": {
+     "cells_matching": [
+      "loss 0",
+      "range perfect"
+     ]
+    }
+   },
+   "rev8": {
+    "reading": "6 of 10",
+    "numbers": {
+     "cells_matching": [
+      "loss 0",
+      "loss 0.1",
+      "mast2 PAD_B",
+      "range 10 km",
+      "range 2 km",
+      "range perfect"
+     ]
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E41",
+   "hyp": "crossing loss (reported)",
+   "what": "radio loss at which the learned bid falls behind the oracle",
+   "file": "E41_fit.json",
+   "paper": "P1",
+   "rev7": {
+    "reading": "0.4",
+    "numbers": {
+     "C_LEADER": null,
+     "C_AUCTION": "0.4",
+     "C_LEARNED_MLP": "0.4",
+     "C_LEARNED_LIN": null
+    }
+   },
+   "rev8": {
+    "reading": "0.25",
+    "numbers": {
+     "C_LEADER": null,
+     "C_AUCTION": "0.4",
+     "C_LEARNED_MLP": "0.25",
+     "C_LEARNED_LIN": null
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E43",
+   "hyp": "H8",
+   "what": "traffic rule at 1, 2, 4, 8 times the traffic",
+   "file": "E43_fit.json",
+   "paper": "P2",
+   "rev7": {
+    "reading": {
+     "x1": true,
+     "x2": true,
+     "x4": false,
+     "x8": false
+    },
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": {
+     "x1": true,
+     "x2": true,
+     "x4": false,
+     "x8": false
+    },
+    "numbers": {}
+   },
+   "changed": false
+  },
+  {
+   "exp": "E46",
+   "hyp": "H5 clause 1",
+   "what": "an owner gains by misreporting under first-price (largest gain, 3 equal owners)",
+   "file": "E46_fit.json",
+   "paper": "P3",
+   "rev7": {
+    "reading": {
+     "3eq": false,
+     "3uneq": false
+    },
+    "numbers": {
+     "3eq": {
+      "gain_musd": 7.7,
+      "ci95_musd": [
+       -1.5,
+       18.5
+      ]
+     },
+     "3uneq": {
+      "gain_musd": 5.2,
+      "ci95_musd": [
+       -9.7,
+       19.3
+      ]
+     }
+    }
+   },
+   "rev8": {
+    "reading": {
+     "3eq": true,
+     "3uneq": true
+    },
+    "numbers": {
+     "3eq": {
+      "gain_musd": 20.0,
+      "ci95_musd": [
+       2.0,
+       40.6
+      ]
+     },
+     "3uneq": {
+      "gain_musd": 15.8,
+      "ci95_musd": [
+       3.2,
+       29.2
+      ]
+     }
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E46",
+   "hyp": "H5 (all clauses)",
+   "what": "clauses 1, 2, 3 supported, per pack",
+   "file": "E46_fit.json",
+   "paper": "P3",
+   "rev7": {
+    "reading": {
+     "3eq": [
+      false,
+      true,
+      true
+     ],
+     "3uneq": [
+      false,
+      true,
+      true
+     ]
+    },
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": {
+     "3eq": [
+      true,
+      true,
+      true
+     ],
+     "3uneq": [
+      true,
+      true,
+      true
+     ]
+    },
+    "numbers": {}
+   },
+   "changed": true
+  },
+  {
+   "exp": "E46",
+   "hyp": "H5 clause 3 at value of time x0.2 to x5 (B-117 f)",
+   "what": "no owner loses by joining, at every level of the value of time",
+   "file": "E46_vot_sweep.json",
+   "paper": "P3",
+   "rev7": {
+    "reading": true,
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": true,
+    "numbers": {}
+   },
+   "changed": false
+  },
+  {
+   "exp": "E50",
+   "hyp": "H10 part 1",
+   "what": "layered positioning within the margin of perfect positioning",
+   "file": "E50_summary.json",
+   "paper": "P2, P3",
+   "rev7": {
+    "reading": true,
+    "numbers": {
+     "layered_minus_perfect_1x_90ci_h": [
+      0.0,
+      0.015
+     ]
+    }
+   },
+   "rev8": {
+    "reading": true,
+    "numbers": {
+     "layered_minus_perfect_1x_90ci_h": [
+      0.0,
+      0.019
+     ]
+    }
+   },
+   "changed": false
+  },
+  {
+   "exp": "E50",
+   "hyp": "H10 part 2",
+   "what": "dead reckoning alone gives a longer delay than perfect positioning",
+   "file": "E50_summary.json",
+   "paper": "P2, P3",
+   "rev7": {
+    "reading": false,
+    "numbers": {
+     "dr_minus_perfect_1x_95ci_h": [
+      -0.1,
+      0.28
+     ]
+    }
+   },
+   "rev8": {
+    "reading": true,
+    "numbers": {
+     "dr_minus_perfect_1x_95ci_h": [
+      0.16,
+      0.99
+     ]
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E50",
+   "hyp": "H9 clause 2 near the base (B-101)",
+   "what": "ranging near the base on the predicted side of the 5 m budget, per reading, at 1x",
+   "file": "E50_near_base.json",
+   "paper": "P2, P3",
+   "rev7": {
+    "reading": {
+     "a": "on the predicted side in every seed",
+     "b": "on the predicted side in no seed",
+     "c": "on the predicted side in no seed",
+     "d": "on the predicted side in no seed",
+     "e": "on the predicted side in no seed"
+    },
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": {
+     "a": "on the predicted side in 29 of 30 seeds",
+     "b": "on the predicted side in no seed",
+     "c": "on the predicted side in no seed",
+     "d": "on the predicted side in no seed",
+     "e": "on the predicted side in no seed"
+    },
+    "numbers": {}
+   },
+   "changed": true
+  },
+  {
+   "exp": "E50, E53, E54, E56",
+   "hyp": "Phase 6 family: H9",
+   "what": "positioning against the 5 m budget, per clause",
+   "file": "phase6_family.json",
+   "paper": "P1, P2, P3",
+   "rev7": {
+    "reading": "supported in two clauses (dead reckoning, ranging near the base); NOT supported in the third (absolute fixes away from the base: every seed above the budget)",
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": "supported in one clause (dead reckoning); NOT supported in two (ranging near the base: 29 of 30 seeds on the predicted side; absolute fixes away from the base: 0 of 30 seeds on the predicted side)",
+    "numbers": {}
+   },
+   "changed": true
+  },
+  {
+   "exp": "E50, E53, E54, E56",
+   "hyp": "Phase 6 family: H10, H14, H15a",
+   "what": "the confirmatory family with Holm",
+   "file": "phase6_family.json",
+   "paper": "P1, P2, P3",
+   "rev7": {
+    "reading": {
+     "H10": "not supported as a whole: the primary clause holds (TOST), the 'gap grows' and 'dead reckoning larger' clauses do not (intersection-union)",
+     "H14": "supported (Holm)",
+     "H15a": "supported (Holm)"
+    },
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": {
+     "H10": "not supported as a whole: the primary clause and the 'dead reckoning larger' clause hold, the 'gap grows' clause does not (intersection-union)",
+     "H14": "supported (Holm)",
+     "H15a": "supported (Holm)"
+    },
+    "numbers": {}
+   },
+   "changed": true
+  },
+  {
+   "exp": "E48",
+   "hyp": "sizing (reported)",
+   "what": "mean radio hops to BASE in E40's month",
+   "file": "E48_sizing.json",
+   "paper": "P1, P3",
+   "rev7": {
+    "reading": "measured 1.024 (E40 month, mean hops to BASE)",
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": "measured 1.001 (E40 month, mean hops to BASE)",
+    "numbers": {}
+   },
+   "changed": true
+  },
+  {
+   "exp": "E54",
+   "hyp": "H14 clause 1 (10 tries, 180 s, loss 0.25)",
+   "what": "store-and-forward loses fewer jobs than drop-and-retry (interval below 0)",
+   "file": "E54_retry_budget.json",
+   "paper": "P2, P3",
+   "rev7": {
+    "reading": true,
+    "numbers": {
+     "sf_minus_drop_retry_jobs_per_seed": {
+      "mean": -0.133,
+      "ci95": [
+       -0.267,
+       -0.033
+      ]
+     }
+    }
+   },
+   "rev8": {
+    "reading": false,
+    "numbers": {
+     "sf_minus_drop_retry_jobs_per_seed": {
+      "mean": -0.133,
+      "ci95": [
+       -0.3,
+       0.0
+      ]
+     }
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E61",
+   "hyp": "H17, H18",
+   "what": "pad siting",
+   "file": "E61_pad_siting.json",
+   "paper": "P4",
+   "rev7": {
+    "reading": {
+     "H17": "partly",
+     "H18": "not testable"
+    },
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": {
+     "H17": "partly",
+     "H18": "not testable"
+    },
+    "numbers": {}
+   },
+   "changed": false
+  },
+  {
+   "exp": "E62",
+   "hyp": "H19 (a)",
+   "what": "terrain rule's urgent delay equals the radius rule's within 5 % (MB-1)",
+   "file": "E62_closures.json",
+   "paper": "P2, P4",
+   "rev7": {
+    "reading": true,
+    "numbers": {
+     "terrain_minus_radius_h": {
+      "mean": 0.09,
+      "ci95": [
+       -0.21,
+       0.46
+      ]
+     },
+     "ratio_ci90": [
+      -0.009,
+      0.026
+     ]
+    }
+   },
+   "rev8": {
+    "reading": false,
+    "numbers": {
+     "terrain_minus_radius_h": {
+      "mean": -0.23,
+      "ci95": [
+       -1.07,
+       0.33
+      ]
+     },
+     "ratio_ci90": [
+      -0.057,
+      0.018
+     ]
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E62",
+   "hyp": "urgent wait, terrain rule minus 1,000 m radius (reported)",
+   "what": "phases where the map rule makes urgent cargo wait longer (95 % interval above 0), closing time x1",
+   "file": "E62_closures.json",
+   "paper": "P2, P4",
+   "rev7": {
+    "reading": [
+     "MB-2"
+    ],
+    "numbers": {
+     "MB-1": {
+      "mean": 0.09,
+      "ci95": [
+       -0.21,
+       0.45
+      ]
+     },
+     "MB-2": {
+      "mean": 0.88,
+      "ci95": [
+       0.18,
+       1.9
+      ]
+     },
+     "MB-3": {
+      "mean": -0.63,
+      "ci95": [
+       -2.73,
+       0.66
+      ]
+     }
+    }
+   },
+   "rev8": {
+    "reading": [
+     "MB-3"
+    ],
+    "numbers": {
+     "MB-1": {
+      "mean": -0.23,
+      "ci95": [
+       -1.07,
+       0.31
+      ]
+     },
+     "MB-2": {
+      "mean": 0.31,
+      "ci95": [
+       -0.56,
+       1.45
+      ]
+     },
+     "MB-3": {
+      "mean": 1.09,
+      "ci95": [
+       0.04,
+       3.05
+      ]
+     }
+    }
+   },
+   "changed": true
+  },
+  {
+   "exp": "E62",
+   "hyp": "H19 (b), (c)",
+   "what": "clauses b and c",
+   "file": "E62_closures.json",
+   "paper": "P2, P4",
+   "rev7": {
+    "reading": [
+     false,
+     false
+    ],
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": [
+     false,
+     false
+    ],
+    "numbers": {}
+   },
+   "changed": false
+  },
+  {
+   "exp": "E63",
+   "hyp": "H20",
+   "what": "the marketplace against in-house fleets",
+   "file": "E63_moon_base.json",
+   "paper": "P1, P3",
+   "rev7": {
+    "reading": "partly",
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": "partly",
+    "numbers": {}
+   },
+   "changed": false
+  },
+  {
+   "exp": "E64",
+   "hyp": "H21",
+   "what": "four 2-tonne haulers keep up with MB-3",
+   "file": "E64_fleet_sizing.json",
+   "paper": "P3",
+   "rev7": {
+    "reading": "supported",
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": "supported",
+    "numbers": {}
+   },
+   "changed": false
+  },
+  {
+   "exp": "E65",
+   "hyp": "H22",
+   "what": "safe return, per pack",
+   "file": "E65_safe_return.json",
+   "paper": "P1, P3",
+   "rev7": {
+    "reading": {
+     "MB-1": "not testable",
+     "MB-2": "not supported",
+     "MB-3": "not supported"
+    },
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": {
+     "MB-1": "not testable",
+     "MB-2": "not testable",
+     "MB-3": "not supported"
+    },
+    "numbers": {}
+   },
+   "changed": true
+  },
+  {
+   "exp": "E66",
+   "hyp": "forecast item 7 at drop-and-retry, loss 0.4",
+   "what": "proof of delivery sooner than task state; nothing sooner at the site",
+   "file": "E66_custody.json",
+   "paper": "P1, P3",
+   "rev7": {
+    "reading": {
+     "proof_of_delivery_sooner": false,
+     "a_holds": true
+    },
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": {
+     "proof_of_delivery_sooner": true,
+     "a_holds": false
+    },
+    "numbers": {}
+   },
+   "changed": true
+  },
+  {
+   "exp": "E70",
+   "hyp": "H21 marks (reported)",
+   "what": "cells where the backlog grows (the rule fails to keep up)",
+   "file": "E70_load_ladder.json",
+   "paper": "P1, P3",
+   "rev7": {
+    "reading": [
+     "m1 inhouse base",
+     "m2 inhouse base",
+     "m4 inhouse base",
+     "m8 inhouse base",
+     "m16 inhouse base",
+     "m32 marketplace base",
+     "m32 random base",
+     "m32 inhouse base",
+     "m32 marketplace_no_night base",
+     "m32 pooled_greedy base",
+     "m32 marketplace nofail",
+     "m32 random nofail",
+     "m64 inhouse base",
+     "m128 inhouse base",
+     "m256 marketplace base",
+     "m256 random base",
+     "m256 inhouse base",
+     "m256 marketplace_no_night base",
+     "m256 pooled_greedy base",
+     "m256 marketplace nofail",
+     "m256 random nofail"
+    ],
+    "numbers": {}
+   },
+   "rev8": {
+    "reading": [
+     "m1 inhouse base",
+     "m2 inhouse base",
+     "m4 inhouse base",
+     "m8 inhouse base",
+     "m16 inhouse base",
+     "m32 marketplace base",
+     "m32 random base",
+     "m32 inhouse base",
+     "m32 marketplace_no_night base",
+     "m32 marketplace nofail",
+     "m32 random nofail",
+     "m64 inhouse base",
+     "m128 inhouse base",
+     "m256 marketplace base",
+     "m256 random base",
+     "m256 inhouse base",
+     "m256 marketplace_no_night base",
+     "m256 pooled_greedy base",
+     "m256 marketplace nofail",
+     "m256 random nofail"
+    ],
+    "numbers": {}
+   },
+   "changed": true
+  }
+ ]
+}

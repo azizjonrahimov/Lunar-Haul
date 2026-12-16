@@ -40,7 +40,7 @@ test('the published sentences stay on The Moon Base page, under the note', { ski
   const { all } = simpleText(`<main>${mbRuns('moonbase')}</main>`);
   assert.ok(all.includes("At NASA's own cargo, the random pick was a little faster."), 'the sentence as published');
   assert.ok(all.indexOf('Set right on') > all.indexOf("At NASA's own cargo, the random pick was a little faster."), 'the note comes after it');
-  assert.ok(all.includes('The tables and sentences above this note are from the simulator as it was.'));
+  assert.ok(all.includes('the tables and sentences above this note are from the simulator as set right'));
 });
 
 test('each corrected sentence has a guard', { skip }, () => {

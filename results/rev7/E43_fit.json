@@ -1,0 +1,226 @@
+{
+ "n_rows": 650,
+ "labels": {
+  "none x1": 30,
+  "atc x1": 30,
+  "uncoordinated x1": 60,
+  "none x2": 30,
+  "atc x2": 30,
+  "uncoordinated x2": 60,
+  "none x4": 10,
+  "atc x4": 10,
+  "uncoordinated x4": 20,
+  "none x8": 10,
+  "atc x8": 10,
+  "uncoordinated x8": 20,
+  "atc x1 share 0": 30,
+  "uncoordinated x1 share 0": 30,
+  "atc x1 share 0.05": 30,
+  "uncoordinated x1 share 0.05": 30,
+  "atc x1 share 0.4": 30,
+  "uncoordinated x1 share 0.4": 30,
+  "atc x1 bay 0.5": 30,
+  "uncoordinated x1 bay 0.5": 30,
+  "atc x1 bay 2": 30,
+  "uncoordinated x1 bay 2": 30,
+  "atc x1 r7": 30
+ },
+ "densities": [
+  1,
+  2,
+  4,
+  8
+ ],
+ "years": [
+  2028,
+  2038
+ ],
+ "horizons_days": {
+  "1": [
+   365.0
+  ],
+  "2": [
+   365.0
+  ],
+  "4": [
+   90.0
+  ],
+  "8": [
+   60.0
+  ]
+ },
+ "primary": "delay_mean_h",
+ "n_boot": 20000,
+ "seed": 43,
+ "H8": {
+  "1": {
+   "test": {
+    "comparison": "H8: atc - none, x1",
+    "metric": "delay_mean_h",
+    "density": 1,
+    "start_year": 2028,
+    "n": 30,
+    "mean": 0.014331031442639504,
+    "lo": -0.17277982132959158,
+    "hi": 0.220306778153543,
+    "lo90": -0.14506433680733488,
+    "hi90": 0.18481570176679513,
+    "p": 0.9044,
+    "b_mean": 15.53197496405969,
+    "share_of_b": 0.000922679277799564,
+    "ratio_lo": -0.01113694302425468,
+    "ratio_hi": 0.014217999984686702,
+    "ratio_hi95": 0.011881340974196212
+   },
+   "supported": true,
+   "margin": 0.05,
+   "confirmatory": true
+  },
+  "2": {
+   "test": {
+    "comparison": "H8: atc - none, x2",
+    "metric": "delay_mean_h",
+    "density": 2,
+    "start_year": 2028,
+    "n": 30,
+    "mean": 0.2947990644178498,
+    "lo": 0.20532641246997652,
+    "hi": 0.3899240806928214,
+    "lo90": 0.21907721796587346,
+    "hi90": 0.375342142006928,
+    "p": 5e-05,
+    "b_mean": 7.988111751267842,
+    "share_of_b": 0.03690472462044118,
+    "ratio_lo": 0.025745317395922653,
+    "ratio_hi": 0.048890181299527664,
+    "ratio_hi95": 0.04703133624457318
+   },
+   "supported": true,
+   "margin": 0.05,
+   "confirmatory": false
+  },
+  "4": {
+   "test": {
+    "comparison": "H8: atc - none, x4",
+    "metric": "delay_mean_h",
+    "density": 4,
+    "start_year": 2028,
+    "n": 10,
+    "mean": 0.3976010948047688,
+    "lo": 0.264244726902032,
+    "hi": 0.5025969926574005,
+    "lo90": 0.2875248698985606,
+    "hi90": 0.4902440246678099,
+    "p": 5e-05,
+    "b_mean": 5.010668061251801,
+    "share_of_b": 0.07935091487689513,
+    "ratio_lo": 0.05192813350922126,
+    "ratio_hi": 0.10156425449426842,
+    "ratio_hi95": 0.09881900549271239
+   },
+   "supported": false,
+   "margin": 0.05,
+   "confirmatory": false
+  },
+  "8": {
+   "test": {
+    "comparison": "H8: atc - none, x8",
+    "metric": "delay_mean_h",
+    "density": 8,
+    "start_year": 2028,
+    "n": 10,
+    "mean": 1.558247636848821,
+    "lo": 1.167220663929708,
+    "hi": 1.919827118701503,
+    "lo90": 1.2346291636963675,
+    "hi90": 1.8642955277800666,
+    "p": 5e-05,
+    "b_mean": 3.7353486698226632,
+    "share_of_b": 0.41716256622512277,
+    "ratio_lo": 0.27915794611144573,
+    "ratio_hi": 0.5391336453852329,
+    "ratio_hi95": 0.5249024055081926
+   },
+   "supported": false,
+   "margin": 0.05,
+   "confirmatory": false
+  }
+ },
+ "deadlocks_total_by_density": {
+  "1": 0.0,
+  "2": 0.0,
+  "4": 0.0,
+  "8": 0.0
+ },
+ "owner_bay_wait_h_atc": {
+  "1": {
+   "A": 19.137299615083375,
+   "B": 4.920461786017887,
+   "C": 0.40654922877947686
+  },
+  "2": {
+   "A": 168.4778001961721,
+   "B": 118.89045660461767,
+   "C": 0.27018725431330637
+  },
+  "4": {
+   "A": 186.60673528912864,
+   "B": 197.68175936272218,
+   "C": 0.19415802680177308
+  },
+  "8": {
+   "A": 570.5351307134058,
+   "B": 885.8254916370582,
+   "C": 0.22127041618211743
+  }
+ },
+ "run_s_mean_by_label": {
+  "none x1": 2.4026666666666667,
+  "atc x1": 2.8983333333333334,
+  "uncoordinated x1": 9.6485,
+  "none x2": 4.978,
+  "atc x2": 7.059,
+  "uncoordinated x2": 25.130999999999997,
+  "none x4": 3.179,
+  "atc x4": 3.9899999999999998,
+  "uncoordinated x4": 15.987,
+  "none x8": 7.07,
+  "atc x8": 9.251,
+  "uncoordinated x8": 26.45,
+  "atc x1 share 0": 2.6300000000000003,
+  "uncoordinated x1 share 0": 2.6430000000000002,
+  "atc x1 share 0.05": 2.880666666666667,
+  "uncoordinated x1 share 0.05": 8.642333333333333,
+  "atc x1 share 0.4": 2.927333333333333,
+  "uncoordinated x1 share 0.4": 9.973,
+  "atc x1 bay 0.5": 3.679666666666667,
+  "uncoordinated x1 bay 0.5": 9.334333333333332,
+  "atc x1 bay 2": 2.8993333333333333,
+  "uncoordinated x1 bay 2": 8.881,
+  "atc x1 r7": 7.824
+ },
+ "design": {
+  "load_multiplier_30pct": 2.806,
+  "plume_R5": {
+   "keepout_km": 1.0,
+   "standdown_h": 0.75,
+   "shelter": "auto"
+  },
+  "single_share_flag": "ASSUMED: the 5 m DEM cannot see boulders, crater rims, shadows or graded one-lane roads; the narrowest places at a 10 deg slope limit are marked first",
+  "design_changes": [
+   {
+    "what": "8x horizon 60 d -> 30 d (1440 h -> 720 h), 10 seeds kept",
+    "why": "the first 8x run took 310.2 s at 60 days (none x8, seed 1), over the 5 min per-run limit; the 60-day row is archived in results/archive/E43_runs.x8_60d.csv"
+   },
+   {
+    "what": "8x cells (indices 12-15) not run; the 30-day cut was never used for results",
+    "why": "a 30-day 8x run went past 470 s (none x8 seed 1: 7 d 1.8 s, 14 d 8.6 s, 21 d 141 s); cause: duplicate consolidation WAKEs (lunarsim/dispatch.py:299, 2.37 M WAKEs and 1.6 M dispatch calls in 21 d); the opt-in dedupe failed the bit-identity gate (results/ATC_wake_check.json), so 8x is reported as not run"
+   },
+   {
+    "what": "8x horizon restored to 60 d (1440 h), for the PREREG issue 5 rerun only",
+    "why": "with dispatch_fixpoint (run_phase5.py --fixpoint) a 60-day 8x run takes 6.7 s (none) and 9.1 s (atc), seed 1; rows carry dispatch_fixpoint = 1"
+   }
+  ]
+ },
+ "elapsed_s": 4.7
+}

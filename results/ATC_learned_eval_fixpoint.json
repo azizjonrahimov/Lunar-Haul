@@ -4,185 +4,185 @@
  "eval": {
   "30": {
    "O_ORACLE": {
-    "urgent_mean_h": 14.932,
-    "p5_cargo_util": 0.2953,
-    "utilisation": 0.0758,
-    "delivered_kg": 1469386.331,
+    "urgent_mean_h": 15.257,
+    "p5_cargo_util": 0.2937,
+    "utilisation": 0.0756,
+    "delivered_kg": 1470830.0389,
     "atc_starved_items": 0.8333,
-    "atc_urgent_within24_share": 0.8172,
-    "atc_urgent_wait_p95_cens_h": 66.0186
+    "atc_urgent_within24_share": 0.8135,
+    "atc_urgent_wait_p95_cens_h": 65.7404
    },
    "hand": {
-    "urgent_mean_h": 14.094,
+    "urgent_mean_h": 15.23,
     "regret_vs_teacher_h": {
-     "mean": -0.838,
+     "mean": -0.027,
      "ci95": [
-      -2.921,
-      1.246
+      -1.192,
+      1.138
      ],
      "n": 30
     },
-    "p5_cargo_util": 0.2946,
-    "utilisation": 0.0758,
-    "delivered_kg": 1470384.7095,
-    "atc_starved_items": 0.7,
-    "atc_urgent_within24_share": 0.8306,
-    "atc_urgent_wait_p95_cens_h": 61.7973,
-    "heldout_agreement": 0.884,
-    "heldout_groups": 79088
+    "p5_cargo_util": 0.2971,
+    "utilisation": 0.0764,
+    "delivered_kg": 1471504.857,
+    "atc_starved_items": 0.9333,
+    "atc_urgent_within24_share": 0.8175,
+    "atc_urgent_wait_p95_cens_h": 62.6109,
+    "heldout_agreement": 0.8838,
+    "heldout_groups": 79154
    },
    "mlp": {
-    "urgent_mean_h": 13.847,
+    "urgent_mean_h": 14.794,
     "regret_vs_teacher_h": {
-     "mean": -1.085,
+     "mean": -0.463,
      "ci95": [
-      -3.065,
-      0.895
+      -1.725,
+      0.799
      ],
      "n": 30
     },
     "vs_hand_h": {
-     "mean": -0.247,
+     "mean": -0.436,
      "ci95": [
-      -1.694,
-      1.199
+      -1.634,
+      0.762
      ],
      "n": 30
     },
-    "vs_hand_share": -0.0176,
-    "p5_cargo_util": 0.2944,
-    "utilisation": 0.0757,
-    "delivered_kg": 1471468.8318,
-    "atc_starved_items": 0.9667,
-    "atc_urgent_within24_share": 0.8338,
-    "atc_urgent_wait_p95_cens_h": 63.5995,
-    "heldout_agreement": 0.8633,
-    "heldout_groups": 79205
+    "vs_hand_share": -0.0286,
+    "p5_cargo_util": 0.2968,
+    "utilisation": 0.0764,
+    "delivered_kg": 1472153.4893,
+    "atc_starved_items": 0.9333,
+    "atc_urgent_within24_share": 0.8279,
+    "atc_urgent_wait_p95_cens_h": 63.7973,
+    "heldout_agreement": 0.8629,
+    "heldout_groups": 79284
    },
    "linear": {
-    "urgent_mean_h": 11.773,
+    "urgent_mean_h": 12.553,
     "regret_vs_teacher_h": {
-     "mean": -3.159,
+     "mean": -2.704,
      "ci95": [
-      -4.955,
-      -1.362
+      -4.312,
+      -1.097
      ],
      "n": 30
     },
     "vs_hand_h": {
-     "mean": -2.321,
+     "mean": -2.677,
      "ci95": [
-      -4.089,
-      -0.553
+      -4.085,
+      -1.27
      ],
      "n": 30
     },
-    "vs_hand_share": -0.1647,
-    "p5_cargo_util": 0.2939,
-    "utilisation": 0.0755,
-    "delivered_kg": 1470550.9168,
-    "atc_starved_items": 0.6667,
-    "atc_urgent_within24_share": 0.8625,
-    "atc_urgent_wait_p95_cens_h": 52.0655,
-    "heldout_agreement": 0.7072,
-    "heldout_groups": 75658
+    "vs_hand_share": -0.1758,
+    "p5_cargo_util": 0.296,
+    "utilisation": 0.0761,
+    "delivered_kg": 1472029.948,
+    "atc_starved_items": 0.9667,
+    "atc_urgent_within24_share": 0.8579,
+    "atc_urgent_wait_p95_cens_h": 55.6114,
+    "heldout_agreement": 0.7095,
+    "heldout_groups": 76764
    }
   },
   "60": {
    "O_ORACLE": {
-    "urgent_mean_h": 66.319,
-    "p5_cargo_util": 0.5975,
-    "utilisation": 0.1558,
-    "delivered_kg": 3248396.2929,
-    "atc_starved_items": 114.3333,
-    "atc_urgent_within24_share": 0.5556,
-    "atc_urgent_wait_p95_cens_h": 230.9195
+    "urgent_mean_h": 73.273,
+    "p5_cargo_util": 0.6037,
+    "utilisation": 0.1573,
+    "delivered_kg": 3253451.7558,
+    "atc_starved_items": 125.8333,
+    "atc_urgent_within24_share": 0.5407,
+    "atc_urgent_wait_p95_cens_h": 232.0962
    },
    "hand": {
-    "urgent_mean_h": 76.681,
+    "urgent_mean_h": 76.301,
     "regret_vs_teacher_h": {
-     "mean": 10.361,
+     "mean": 3.028,
      "ci95": [
-      3.932,
-      16.791
+      -5.184,
+      11.24
      ],
      "n": 30
     },
-    "p5_cargo_util": 0.602,
-    "utilisation": 0.1568,
-    "delivered_kg": 3252652.5647,
-    "atc_starved_items": 155.4667,
-    "atc_urgent_within24_share": 0.5463,
-    "atc_urgent_wait_p95_cens_h": 279.0393
+    "p5_cargo_util": 0.6043,
+    "utilisation": 0.157,
+    "delivered_kg": 3249115.0595,
+    "atc_starved_items": 129.3667,
+    "atc_urgent_within24_share": 0.5614,
+    "atc_urgent_wait_p95_cens_h": 297.9902
    },
    "mlp": {
-    "urgent_mean_h": 75.338,
+    "urgent_mean_h": 82.104,
     "regret_vs_teacher_h": {
-     "mean": 9.019,
+     "mean": 8.831,
      "ci95": [
-      2.674,
-      15.364
+      -1.624,
+      19.286
      ],
      "n": 30
     },
     "vs_hand_h": {
-     "mean": -1.342,
+     "mean": 5.803,
      "ci95": [
-      -6.117,
-      3.432
+      -6.879,
+      18.485
      ],
      "n": 30
     },
-    "vs_hand_share": -0.0175,
-    "p5_cargo_util": 0.6045,
-    "utilisation": 0.1573,
-    "delivered_kg": 3250332.8727,
-    "atc_starved_items": 178.0,
-    "atc_urgent_within24_share": 0.5668,
-    "atc_urgent_wait_p95_cens_h": 306.4622
+    "vs_hand_share": 0.0761,
+    "p5_cargo_util": 0.6094,
+    "utilisation": 0.1585,
+    "delivered_kg": 3247370.71,
+    "atc_starved_items": 161.0667,
+    "atc_urgent_within24_share": 0.562,
+    "atc_urgent_wait_p95_cens_h": 382.77
    },
    "linear": {
-    "urgent_mean_h": 45.219,
+    "urgent_mean_h": 47.31,
     "regret_vs_teacher_h": {
-     "mean": -21.101,
+     "mean": -25.963,
      "ci95": [
-      -25.789,
-      -16.412
+      -33.451,
+      -18.475
      ],
      "n": 30
     },
     "vs_hand_h": {
-     "mean": -31.462,
+     "mean": -28.991,
      "ci95": [
-      -38.357,
-      -24.567
+      -36.29,
+      -21.692
      ],
      "n": 30
     },
-    "vs_hand_share": -0.4103,
-    "p5_cargo_util": 0.5908,
-    "utilisation": 0.1536,
-    "delivered_kg": 3258810.2883,
-    "atc_starved_items": 120.6333,
-    "atc_urgent_within24_share": 0.7277,
-    "atc_urgent_wait_p95_cens_h": 212.3115
+    "vs_hand_share": -0.38,
+    "p5_cargo_util": 0.59,
+    "utilisation": 0.1533,
+    "delivered_kg": 3255252.4097,
+    "atc_starved_items": 121.2667,
+    "atc_urgent_within24_share": 0.7283,
+    "atc_urgent_wait_p95_cens_h": 219.0207
    }
   }
  },
  "ood": {
   "2eq": {
    "hand": {
-    "urgent_mean_h": 16.983,
-    "starved_items": 1.8
+    "urgent_mean_h": 16.694,
+    "starved_items": 1.2
    },
    "linear": {
-    "urgent_mean_h": 12.52,
-    "starved_items": 1.0,
+    "urgent_mean_h": 16.852,
+    "starved_items": 5.0,
     "vs_hand_h": {
-     "mean": -4.463,
+     "mean": 0.158,
      "ci95": [
-      -8.261,
-      -0.666
+      -2.789,
+      3.105
      ],
      "n": 10
     }
@@ -190,17 +190,17 @@
   },
   "5eq": {
    "hand": {
-    "urgent_mean_h": 13.751,
+    "urgent_mean_h": 15.502,
     "starved_items": 0.9
    },
    "linear": {
-    "urgent_mean_h": 12.375,
-    "starved_items": 1.2,
+    "urgent_mean_h": 12.507,
+    "starved_items": 0.7,
     "vs_hand_h": {
-     "mean": -1.376,
+     "mean": -2.994,
      "ci95": [
-      -3.558,
-      0.805
+      -7.631,
+      1.642
      ],
      "n": 10
     }
@@ -208,17 +208,17 @@
   },
   "loss 0.25": {
    "hand": {
-    "urgent_mean_h": 17.197,
-    "starved_items": 1.1
+    "urgent_mean_h": 17.386,
+    "starved_items": 1.2
    },
    "linear": {
-    "urgent_mean_h": 13.489,
-    "starved_items": 1.1,
+    "urgent_mean_h": 15.985,
+    "starved_items": 1.6,
     "vs_hand_h": {
-     "mean": -3.709,
+     "mean": -1.4,
      "ci95": [
-      -6.589,
-      -0.829
+      -4.28,
+      1.479
      ],
      "n": 10
     }
@@ -226,17 +226,17 @@
   },
   "loss 0.40": {
    "hand": {
-    "urgent_mean_h": 18.983,
-    "starved_items": 2.5
+    "urgent_mean_h": 18.76,
+    "starved_items": 1.4
    },
    "linear": {
-    "urgent_mean_h": 16.122,
-    "starved_items": 1.6,
+    "urgent_mean_h": 17.446,
+    "starved_items": 2.2,
     "vs_hand_h": {
-     "mean": -2.861,
+     "mean": -1.314,
      "ci95": [
-      -6.144,
-      0.422
+      -6.673,
+      4.045
      ],
      "n": 10
     }
@@ -244,17 +244,17 @@
   },
   "load 10 %": {
    "hand": {
-    "urgent_mean_h": 12.494,
-    "starved_items": 0.2
+    "urgent_mean_h": 12.123,
+    "starved_items": 0.3
    },
    "linear": {
-    "urgent_mean_h": 10.302,
+    "urgent_mean_h": 10.927,
     "starved_items": 0.3,
     "vs_hand_h": {
-     "mean": -2.192,
+     "mean": -1.195,
      "ci95": [
-      -4.434,
-      0.05
+      -2.284,
+      -0.106
      ],
      "n": 10
     }
@@ -262,17 +262,17 @@
   },
   "year 2038": {
    "hand": {
-    "urgent_mean_h": 14.203,
-    "starved_items": 0.6
+    "urgent_mean_h": 15.517,
+    "starved_items": 1.5
    },
    "linear": {
-    "urgent_mean_h": 11.794,
-    "starved_items": 0.7,
+    "urgent_mean_h": 13.666,
+    "starved_items": 1.2,
     "vs_hand_h": {
-     "mean": -2.409,
+     "mean": -1.85,
      "ci95": [
-      -4.715,
-      -0.102
+      -4.437,
+      0.736
      ],
      "n": 10
     }
@@ -328,85 +328,85 @@
  "guards": {
   "30": {
    "atc_urgent_wait_mean_cens_h": {
-    "hand": 14.203,
-    "linear": 11.794,
+    "hand": 15.517,
+    "linear": 13.666,
     "linear_minus_hand": {
-     "mean": -2.409,
+     "mean": -1.85,
      "ci95": [
-      -4.715,
-      -0.102
+      -4.437,
+      0.736
      ],
      "n": 10
     }
    },
    "delay_prio2_mean_h": {
-    "hand": 17.884,
-    "linear": 16.712,
+    "hand": 18.974,
+    "linear": 16.677,
     "linear_minus_hand": {
-     "mean": -1.172,
+     "mean": -2.297,
      "ci95": [
-      -3.936,
-      1.593
+      -5.585,
+      0.99
      ],
      "n": 10
     }
    },
    "delay_mean_bulk": {
-    "hand": 15.617,
-    "linear": 15.525,
+    "hand": 15.726,
+    "linear": 15.507,
     "linear_minus_hand": {
-     "mean": -0.092,
+     "mean": -0.219,
      "ci95": [
-      -0.408,
-      0.223
+      -0.549,
+      0.11
      ],
      "n": 10
     }
    },
    "delay_mean_h": {
-    "hand": 15.552,
-    "linear": 15.401,
+    "hand": 15.706,
+    "linear": 15.412,
     "linear_minus_hand": {
-     "mean": -0.151,
+     "mean": -0.295,
      "ci95": [
-      -0.47,
-      0.168
+      -0.639,
+      0.05
      ],
      "n": 10
     }
    },
    "tonne_days_waiting": {
-    "hand": 843.899,
-    "linear": 840.479,
+    "hand": 863.037,
+    "linear": 849.452,
     "linear_minus_hand": {
-     "mean": -3.421,
+     "mean": -13.585,
      "ci95": [
-      -22.557,
-      15.716
+      -37.435,
+      10.265
      ],
      "n": 10
     }
    },
    "atc_starved_items": {
-    "hand": 0.6,
-    "linear": 0.7,
+    "hand": 1.5,
+    "linear": 1.2,
     "linear_minus_hand": {
-     "mean": 0.1,
+     "mean": -0.3,
      "ci95": [
-      -0.267,
-      0.467
+      -1.764,
+      1.164
      ],
      "n": 10
     }
    },
    "delivered_kg": {
-    "hand": 1469111.084,
-    "linear": 1471519.37,
+    "hand": 1469823.109,
+    "linear": 1471361.776,
     "linear_minus_hand": {
-     "mean": 2408.287,
+     "mean": 1538.666,
      "ci95": [
-      -1979.312,
-      6795.886
+      -1531.493,
+      4608.826
      ],
      "n": 10
     }
@@ -414,85 +414,85 @@
   },
   "60": {
    "atc_urgent_wait_mean_cens_h": {
-    "hand": 73.752,
-    "linear": 42.292,
+    "hand": 70.517,
+    "linear": 43.405,
     "linear_minus_hand": {
-     "mean": -31.46,
+     "mean": -27.112,
      "ci95": [
-      -44.577,
-      -18.343
+      -38.702,
+      -15.522
      ],
      "n": 10
     }
    },
    "delay_prio2_mean_h": {
-    "hand": 86.813,
-    "linear": 60.577,
+    "hand": 83.332,
+    "linear": 60.174,
     "linear_minus_hand": {
-     "mean": -26.236,
+     "mean": -23.158,
      "ci95": [
-      -34.656,
-      -17.815
+      -39.538,
+      -6.778
      ],
      "n": 10
     }
    },
    "delay_mean_bulk": {
-    "hand": 47.171,
-    "linear": 41.485,
+    "hand": 45.961,
+    "linear": 39.709,
     "linear_minus_hand": {
-     "mean": -5.686,
+     "mean": -6.252,
      "ci95": [
-      -9.393,
-      -1.979
+      -10.466,
+      -2.038
      ],
      "n": 10
     }
    },
    "delay_mean_h": {
-    "hand": 48.113,
-    "linear": 41.673,
+    "hand": 46.821,
+    "linear": 39.962,
     "linear_minus_hand": {
-     "mean": -6.44,
+     "mean": -6.858,
      "ci95": [
-      -10.117,
-      -2.764
+      -11.057,
+      -2.66
      ],
      "n": 10
     }
    },
    "tonne_days_waiting": {
-    "hand": 7018.171,
-    "linear": 5889.084,
+    "hand": 6855.822,
+    "linear": 5720.546,
     "linear_minus_hand": {
-     "mean": -1129.087,
+     "mean": -1135.276,
      "ci95": [
-      -1692.174,
-      -566.0
+      -1793.391,
+      -477.161
      ],
      "n": 10
     }
    },
    "atc_starved_items": {
-    "hand": 110.5,
-    "linear": 94.8,
+    "hand": 69.0,
+    "linear": 96.3,
     "linear_minus_hand": {
-     "mean": -15.7,
+     "mean": 27.3,
      "ci95": [
-      -79.401,
-      48.001
+      -39.19,
+      93.79
      ],
      "n": 10
     }
    },
    "delivered_kg": {
-    "hand": 3239107.262,
-    "linear": 3247066.612,
+    "hand": 3232745.16,
+    "linear": 3244040.706,
     "linear_minus_hand": {
-     "mean": 7959.35,
+     "mean": 11295.547,
      "ci95": [
-      -844.924,
-      16763.625
+      2161.597,
+      20429.497
      ],
      "n": 10
     }
@@ -500,11 +500,11 @@
   }
  },
  "engine": "PREREG change 5 on: Scenario.p5 dispatch_fixpoint (dispatch repeated at the same instant until nothing changes, which implies the wake dedupe), as E40-E43 since their reruns (run_phase5 --fixpoint)",
- "code": "384a2d0330957134+fixpoint",
+ "code": "d47ebf8171f6d51c+fixpoint",
  "fixpoint_note": "same evaluation seeds (1-30), loads 30 % and 60 %, guard seeds 1-10, OOD cells and seeds as B-74, same policies (data/policies/atc_bid_v1.json, atc_bid_linear_v1.json). The policies were trained (DAgger, CEM fitness) on the engine without the fixed point and were not retrained. results/ATC_learned_eval.json (27 Oct) and ATC_learned_eval_rerun.json (12 Nov) ran without change 5 and are left as they are.",
  "gate_hand_30_equals_E40_C_AUCTION": {
   "max_abs_diff_h": 0.0,
-  "E40_mean_h": 14.0943
+  "E40_mean_h": 15.2297
  },
  "moved_vs_no_fixpoint_rerun": [
   {
@@ -515,1046 +515,1008 @@
   {
    "key": "/eval/30/O_ORACLE/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 64.0682,
-   "fixpoint": 66.0186
+   "fixpoint": 65.7404
   },
   {
    "key": "/eval/30/O_ORACLE/atc_urgent_within24_share",
    "no_fixpoint": 0.8209,
-   "fixpoint": 0.8172
+   "fixpoint": 0.8135
   },
   {
    "key": "/eval/30/O_ORACLE/delivered_kg",
    "no_fixpoint": 1469348.6639,
-   "fixpoint": 1469386.331
+   "fixpoint": 1470830.0389
   },
   {
    "key": "/eval/30/O_ORACLE/p5_cargo_util",
    "no_fixpoint": 0.2941,
-   "fixpoint": 0.2953
+   "fixpoint": 0.2937
   },
   {
    "key": "/eval/30/O_ORACLE/urgent_mean_h",
    "no_fixpoint": 14.468,
-   "fixpoint": 14.932
-  },
-  {
-   "key": "/eval/30/O_ORACLE/utilisation",
-   "no_fixpoint": 0.0756,
-   "fixpoint": 0.0758
+   "fixpoint": 15.257
   },
   {
    "key": "/eval/30/hand/atc_starved_items",
    "no_fixpoint": 0.9,
-   "fixpoint": 0.7
+   "fixpoint": 0.9333
   },
   {
    "key": "/eval/30/hand/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 58.5346,
-   "fixpoint": 61.7973
+   "fixpoint": 62.6109
   },
   {
    "key": "/eval/30/hand/atc_urgent_within24_share",
    "no_fixpoint": 0.8333,
-   "fixpoint": 0.8306
+   "fixpoint": 0.8175
   },
   {
    "key": "/eval/30/hand/delivered_kg",
    "no_fixpoint": 1470266.2616,
-   "fixpoint": 1470384.7095
+   "fixpoint": 1471504.857
   },
   {
    "key": "/eval/30/hand/heldout_agreement",
    "no_fixpoint": 0.8835,
-   "fixpoint": 0.884
+   "fixpoint": 0.8838
   },
   {
    "key": "/eval/30/hand/heldout_groups",
    "no_fixpoint": 79079,
-   "fixpoint": 79088
+   "fixpoint": 79154
   },
   {
    "key": "/eval/30/hand/p5_cargo_util",
    "no_fixpoint": 0.2942,
-   "fixpoint": 0.2946
+   "fixpoint": 0.2971
   },
   {
    "key": "/eval/30/hand/regret_vs_teacher_h/ci95[0]",
    "no_fixpoint": -2.043,
-   "fixpoint": -2.921
+   "fixpoint": -1.192
   },
   {
    "key": "/eval/30/hand/regret_vs_teacher_h/ci95[1]",
    "no_fixpoint": 1.28,
-   "fixpoint": 1.246
+   "fixpoint": 1.138
   },
   {
    "key": "/eval/30/hand/regret_vs_teacher_h/mean",
    "no_fixpoint": -0.382,
-   "fixpoint": -0.838
+   "fixpoint": -0.027
   },
   {
    "key": "/eval/30/hand/urgent_mean_h",
    "no_fixpoint": 14.087,
-   "fixpoint": 14.094
+   "fixpoint": 15.23
   },
   {
    "key": "/eval/30/hand/utilisation",
    "no_fixpoint": 0.0756,
-   "fixpoint": 0.0758
-  },
-  {
-   "key": "/eval/30/linear/atc_starved_items",
-   "no_fixpoint": 0.9667,
-   "fixpoint": 0.6667
+   "fixpoint": 0.0764
   },
   {
    "key": "/eval/30/linear/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 50.5612,
-   "fixpoint": 52.0655
+   "fixpoint": 55.6114
   },
   {
    "key": "/eval/30/linear/atc_urgent_within24_share",
    "no_fixpoint": 0.864,
-   "fixpoint": 0.8625
+   "fixpoint": 0.8579
   },
   {
    "key": "/eval/30/linear/delivered_kg",
    "no_fixpoint": 1470734.5549,
-   "fixpoint": 1470550.9168
+   "fixpoint": 1472029.948
   },
   {
    "key": "/eval/30/linear/heldout_agreement",
    "no_fixpoint": 0.7076,
-   "fixpoint": 0.7072
+   "fixpoint": 0.7095
   },
   {
    "key": "/eval/30/linear/heldout_groups",
    "no_fixpoint": 75715,
-   "fixpoint": 75658
+   "fixpoint": 76764
   },
   {
    "key": "/eval/30/linear/p5_cargo_util",
    "no_fixpoint": 0.2944,
-   "fixpoint": 0.2939
+   "fixpoint": 0.296
   },
   {
    "key": "/eval/30/linear/regret_vs_teacher_h/ci95[0]",
    "no_fixpoint": -4.753,
-   "fixpoint": -4.955
+   "fixpoint": -4.312
   },
   {
    "key": "/eval/30/linear/regret_vs_teacher_h/ci95[1]",
    "no_fixpoint": -0.988,
-   "fixpoint": -1.362
+   "fixpoint": -1.097
   },
   {
    "key": "/eval/30/linear/regret_vs_teacher_h/mean",
    "no_fixpoint": -2.87,
-   "fixpoint": -3.159
+   "fixpoint": -2.704
   },
   {
    "key": "/eval/30/linear/urgent_mean_h",
    "no_fixpoint": 11.598,
-   "fixpoint": 11.773
+   "fixpoint": 12.553
   },
   {
    "key": "/eval/30/linear/utilisation",
    "no_fixpoint": 0.0757,
-   "fixpoint": 0.0755
+   "fixpoint": 0.0761
   },
   {
    "key": "/eval/30/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -4.154,
-   "fixpoint": -4.089
+   "fixpoint": -4.085
   },
   {
    "key": "/eval/30/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": -0.823,
-   "fixpoint": -0.553
+   "fixpoint": -1.27
   },
   {
    "key": "/eval/30/linear/vs_hand_h/mean",
    "no_fixpoint": -2.489,
-   "fixpoint": -2.321
+   "fixpoint": -2.677
   },
   {
    "key": "/eval/30/linear/vs_hand_share",
    "no_fixpoint": -0.1767,
-   "fixpoint": -0.1647
-  },
-  {
-   "key": "/eval/30/mlp/atc_starved_items",
-   "no_fixpoint": 0.9333,
-   "fixpoint": 0.9667
+   "fixpoint": -0.1758
   },
   {
    "key": "/eval/30/mlp/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 58.6406,
-   "fixpoint": 63.5995
+   "fixpoint": 63.7973
   },
   {
    "key": "/eval/30/mlp/atc_urgent_within24_share",
    "no_fixpoint": 0.8287,
-   "fixpoint": 0.8338
+   "fixpoint": 0.8279
   },
   {
    "key": "/eval/30/mlp/delivered_kg",
    "no_fixpoint": 1472509.209,
-   "fixpoint": 1471468.8318
+   "fixpoint": 1472153.4893
   },
   {
    "key": "/eval/30/mlp/heldout_agreement",
    "no_fixpoint": 0.8637,
-   "fixpoint": 0.8633
+   "fixpoint": 0.8629
   },
   {
    "key": "/eval/30/mlp/heldout_groups",
    "no_fixpoint": 79178,
-   "fixpoint": 79205
+   "fixpoint": 79284
   },
   {
    "key": "/eval/30/mlp/p5_cargo_util",
    "no_fixpoint": 0.2963,
-   "fixpoint": 0.2944
+   "fixpoint": 0.2968
   },
   {
    "key": "/eval/30/mlp/regret_vs_teacher_h/ci95[0]",
    "no_fixpoint": -2.013,
-   "fixpoint": -3.065
+   "fixpoint": -1.725
   },
   {
    "key": "/eval/30/mlp/regret_vs_teacher_h/ci95[1]",
    "no_fixpoint": 0.935,
-   "fixpoint": 0.895
+   "fixpoint": 0.799
   },
   {
    "key": "/eval/30/mlp/regret_vs_teacher_h/mean",
    "no_fixpoint": -0.539,
-   "fixpoint": -1.085
+   "fixpoint": -0.463
   },
   {
    "key": "/eval/30/mlp/urgent_mean_h",
    "no_fixpoint": 13.929,
-   "fixpoint": 13.847
+   "fixpoint": 14.794
   },
   {
    "key": "/eval/30/mlp/utilisation",
    "no_fixpoint": 0.0763,
-   "fixpoint": 0.0757
+   "fixpoint": 0.0764
   },
   {
    "key": "/eval/30/mlp/vs_hand_h/ci95[0]",
    "no_fixpoint": -1.615,
-   "fixpoint": -1.694
+   "fixpoint": -1.634
   },
   {
    "key": "/eval/30/mlp/vs_hand_h/ci95[1]",
    "no_fixpoint": 1.301,
-   "fixpoint": 1.199
+   "fixpoint": 0.762
   },
   {
    "key": "/eval/30/mlp/vs_hand_h/mean",
    "no_fixpoint": -0.157,
-   "fixpoint": -0.247
+   "fixpoint": -0.436
   },
   {
    "key": "/eval/30/mlp/vs_hand_share",
    "no_fixpoint": -0.0112,
-   "fixpoint": -0.0176
+   "fixpoint": -0.0286
   },
   {
    "key": "/eval/60/O_ORACLE/atc_starved_items",
    "no_fixpoint": 117.5333,
-   "fixpoint": 114.3333
+   "fixpoint": 125.8333
   },
   {
    "key": "/eval/60/O_ORACLE/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 220.0974,
-   "fixpoint": 230.9195
+   "fixpoint": 232.0962
   },
   {
    "key": "/eval/60/O_ORACLE/atc_urgent_within24_share",
    "no_fixpoint": 0.5683,
-   "fixpoint": 0.5556
+   "fixpoint": 0.5407
   },
   {
    "key": "/eval/60/O_ORACLE/delivered_kg",
    "no_fixpoint": 3251006.712,
-   "fixpoint": 3248396.2929
+   "fixpoint": 3253451.7558
   },
   {
    "key": "/eval/60/O_ORACLE/p5_cargo_util",
    "no_fixpoint": 0.5991,
-   "fixpoint": 0.5975
+   "fixpoint": 0.6037
   },
   {
    "key": "/eval/60/O_ORACLE/urgent_mean_h",
    "no_fixpoint": 63.915,
-   "fixpoint": 66.319
+   "fixpoint": 73.273
   },
   {
    "key": "/eval/60/O_ORACLE/utilisation",
    "no_fixpoint": 0.1561,
-   "fixpoint": 0.1558
+   "fixpoint": 0.1573
   },
   {
    "key": "/eval/60/hand/atc_starved_items",
    "no_fixpoint": 123.2333,
-   "fixpoint": 155.4667
+   "fixpoint": 129.3667
   },
   {
    "key": "/eval/60/hand/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 288.0703,
-   "fixpoint": 279.0393
+   "fixpoint": 297.9902
   },
   {
    "key": "/eval/60/hand/atc_urgent_within24_share",
    "no_fixpoint": 0.5505,
-   "fixpoint": 0.5463
+   "fixpoint": 0.5614
   },
   {
    "key": "/eval/60/hand/delivered_kg",
    "no_fixpoint": 3251135.8844,
-   "fixpoint": 3252652.5647
+   "fixpoint": 3249115.0595
   },
   {
    "key": "/eval/60/hand/p5_cargo_util",
    "no_fixpoint": 0.6023,
-   "fixpoint": 0.602
+   "fixpoint": 0.6043
   },
   {
    "key": "/eval/60/hand/regret_vs_teacher_h/ci95[0]",
    "no_fixpoint": 3.006,
-   "fixpoint": 3.932
+   "fixpoint": -5.184
   },
   {
    "key": "/eval/60/hand/regret_vs_teacher_h/ci95[1]",
    "no_fixpoint": 19.121,
-   "fixpoint": 16.791
+   "fixpoint": 11.24
   },
   {
    "key": "/eval/60/hand/regret_vs_teacher_h/mean",
    "no_fixpoint": 11.063,
-   "fixpoint": 10.361
+   "fixpoint": 3.028
   },
   {
    "key": "/eval/60/hand/urgent_mean_h",
    "no_fixpoint": 74.978,
-   "fixpoint": 76.681
-  },
-  {
-   "key": "/eval/60/hand/utilisation",
-   "no_fixpoint": 0.157,
-   "fixpoint": 0.1568
+   "fixpoint": 76.301
   },
   {
    "key": "/eval/60/linear/atc_starved_items",
    "no_fixpoint": 142.5667,
-   "fixpoint": 120.6333
+   "fixpoint": 121.2667
   },
   {
    "key": "/eval/60/linear/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 203.2763,
-   "fixpoint": 212.3115
+   "fixpoint": 219.0207
   },
   {
    "key": "/eval/60/linear/atc_urgent_within24_share",
    "no_fixpoint": 0.7273,
-   "fixpoint": 0.7277
+   "fixpoint": 0.7283
   },
   {
    "key": "/eval/60/linear/delivered_kg",
    "no_fixpoint": 3255518.6163,
-   "fixpoint": 3258810.2883
+   "fixpoint": 3255252.4097
   },
   {
    "key": "/eval/60/linear/p5_cargo_util",
    "no_fixpoint": 0.5904,
-   "fixpoint": 0.5908
+   "fixpoint": 0.59
   },
   {
    "key": "/eval/60/linear/regret_vs_teacher_h/ci95[0]",
    "no_fixpoint": -26.002,
-   "fixpoint": -25.789
+   "fixpoint": -33.451
   },
   {
    "key": "/eval/60/linear/regret_vs_teacher_h/ci95[1]",
    "no_fixpoint": -12.45,
-   "fixpoint": -16.412
+   "fixpoint": -18.475
   },
   {
    "key": "/eval/60/linear/regret_vs_teacher_h/mean",
    "no_fixpoint": -19.226,
-   "fixpoint": -21.101
+   "fixpoint": -25.963
   },
   {
    "key": "/eval/60/linear/urgent_mean_h",
    "no_fixpoint": 44.689,
-   "fixpoint": 45.219
+   "fixpoint": 47.31
   },
   {
    "key": "/eval/60/linear/utilisation",
    "no_fixpoint": 0.1535,
-   "fixpoint": 0.1536
+   "fixpoint": 0.1533
   },
   {
    "key": "/eval/60/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -36.048,
-   "fixpoint": -38.357
+   "fixpoint": -36.29
   },
   {
    "key": "/eval/60/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": -24.53,
-   "fixpoint": -24.567
+   "fixpoint": -21.692
   },
   {
    "key": "/eval/60/linear/vs_hand_h/mean",
    "no_fixpoint": -30.289,
-   "fixpoint": -31.462
+   "fixpoint": -28.991
   },
   {
    "key": "/eval/60/linear/vs_hand_share",
    "no_fixpoint": -0.404,
-   "fixpoint": -0.4103
+   "fixpoint": -0.38
   },
   {
    "key": "/eval/60/mlp/atc_starved_items",
    "no_fixpoint": 146.4333,
-   "fixpoint": 178.0
+   "fixpoint": 161.0667
   },
   {
    "key": "/eval/60/mlp/atc_urgent_wait_p95_cens_h",
    "no_fixpoint": 349.3266,
-   "fixpoint": 306.4622
+   "fixpoint": 382.77
   },
   {
    "key": "/eval/60/mlp/atc_urgent_within24_share",
    "no_fixpoint": 0.5686,
-   "fixpoint": 0.5668
+   "fixpoint": 0.562
   },
   {
    "key": "/eval/60/mlp/delivered_kg",
    "no_fixpoint": 3251067.2458,
-   "fixpoint": 3250332.8727
+   "fixpoint": 3247370.71
   },
   {
    "key": "/eval/60/mlp/p5_cargo_util",
    "no_fixpoint": 0.6055,
-   "fixpoint": 0.6045
+   "fixpoint": 0.6094
   },
   {
    "key": "/eval/60/mlp/regret_vs_teacher_h/ci95[0]",
    "no_fixpoint": 5.857,
-   "fixpoint": 2.674
+   "fixpoint": -1.624
   },
   {
    "key": "/eval/60/mlp/regret_vs_teacher_h/ci95[1]",
    "no_fixpoint": 26.999,
-   "fixpoint": 15.364
+   "fixpoint": 19.286
   },
   {
    "key": "/eval/60/mlp/regret_vs_teacher_h/mean",
    "no_fixpoint": 16.428,
-   "fixpoint": 9.019
+   "fixpoint": 8.831
   },
   {
    "key": "/eval/60/mlp/urgent_mean_h",
    "no_fixpoint": 80.343,
-   "fixpoint": 75.338
+   "fixpoint": 82.104
   },
   {
    "key": "/eval/60/mlp/utilisation",
    "no_fixpoint": 0.1576,
-   "fixpoint": 0.1573
+   "fixpoint": 0.1585
   },
   {
    "key": "/eval/60/mlp/vs_hand_h/ci95[0]",
    "no_fixpoint": -2.872,
-   "fixpoint": -6.117
+   "fixpoint": -6.879
   },
   {
    "key": "/eval/60/mlp/vs_hand_h/ci95[1]",
    "no_fixpoint": 13.602,
-   "fixpoint": 3.432
+   "fixpoint": 18.485
   },
   {
    "key": "/eval/60/mlp/vs_hand_h/mean",
    "no_fixpoint": 5.365,
-   "fixpoint": -1.342
+   "fixpoint": 5.803
   },
   {
    "key": "/eval/60/mlp/vs_hand_share",
    "no_fixpoint": 0.0716,
-   "fixpoint": -0.0175
+   "fixpoint": 0.0761
   },
   {
    "key": "/guards/30/atc_starved_items/hand",
    "no_fixpoint": 0.7,
-   "fixpoint": 0.6
+   "fixpoint": 1.5
   },
   {
    "key": "/guards/30/atc_starved_items/linear",
    "no_fixpoint": 0.8,
-   "fixpoint": 0.7
+   "fixpoint": 1.2
   },
   {
    "key": "/guards/30/atc_starved_items/linear_minus_hand/ci95[0]",
    "no_fixpoint": -0.543,
-   "fixpoint": -0.267
+   "fixpoint": -1.764
   },
   {
    "key": "/guards/30/atc_starved_items/linear_minus_hand/ci95[1]",
    "no_fixpoint": 0.743,
-   "fixpoint": 0.467
+   "fixpoint": 1.164
+  },
+  {
+   "key": "/guards/30/atc_starved_items/linear_minus_hand/mean",
+   "no_fixpoint": 0.1,
+   "fixpoint": -0.3
   },
   {
    "key": "/guards/30/atc_urgent_wait_mean_cens_h/hand",
    "no_fixpoint": 13.261,
-   "fixpoint": 14.203
+   "fixpoint": 15.517
   },
   {
    "key": "/guards/30/atc_urgent_wait_mean_cens_h/linear",
    "no_fixpoint": 12.029,
-   "fixpoint": 11.794
+   "fixpoint": 13.666
   },
   {
    "key": "/guards/30/atc_urgent_wait_mean_cens_h/linear_minus_hand/ci95[0]",
    "no_fixpoint": -3.91,
-   "fixpoint": -4.715
+   "fixpoint": -4.437
   },
   {
    "key": "/guards/30/atc_urgent_wait_mean_cens_h/linear_minus_hand/ci95[1]",
    "no_fixpoint": 1.445,
-   "fixpoint": -0.102
+   "fixpoint": 0.736
   },
   {
    "key": "/guards/30/atc_urgent_wait_mean_cens_h/linear_minus_hand/mean",
    "no_fixpoint": -1.232,
-   "fixpoint": -2.409
+   "fixpoint": -1.85
   },
   {
    "key": "/guards/30/delay_mean_bulk/hand",
    "no_fixpoint": 15.394,
-   "fixpoint": 15.617
+   "fixpoint": 15.726
   },
   {
    "key": "/guards/30/delay_mean_bulk/linear",
    "no_fixpoint": 15.623,
-   "fixpoint": 15.525
+   "fixpoint": 15.507
   },
   {
    "key": "/guards/30/delay_mean_bulk/linear_minus_hand/ci95[0]",
    "no_fixpoint": 0.019,
-   "fixpoint": -0.408
+   "fixpoint": -0.549
   },
   {
    "key": "/guards/30/delay_mean_bulk/linear_minus_hand/ci95[1]",
    "no_fixpoint": 0.44,
-   "fixpoint": 0.223
+   "fixpoint": 0.11
   },
   {
    "key": "/guards/30/delay_mean_bulk/linear_minus_hand/mean",
    "no_fixpoint": 0.23,
-   "fixpoint": -0.092
+   "fixpoint": -0.219
   },
   {
    "key": "/guards/30/delay_mean_h/hand",
    "no_fixpoint": 15.303,
-   "fixpoint": 15.552
+   "fixpoint": 15.706
   },
   {
    "key": "/guards/30/delay_mean_h/linear",
    "no_fixpoint": 15.481,
-   "fixpoint": 15.401
+   "fixpoint": 15.412
   },
   {
    "key": "/guards/30/delay_mean_h/linear_minus_hand/ci95[0]",
    "no_fixpoint": -0.037,
-   "fixpoint": -0.47
+   "fixpoint": -0.639
   },
   {
    "key": "/guards/30/delay_mean_h/linear_minus_hand/ci95[1]",
    "no_fixpoint": 0.393,
-   "fixpoint": 0.168
+   "fixpoint": 0.05
   },
   {
    "key": "/guards/30/delay_mean_h/linear_minus_hand/mean",
    "no_fixpoint": 0.178,
-   "fixpoint": -0.151
+   "fixpoint": -0.295
   },
   {
    "key": "/guards/30/delay_prio2_mean_h/hand",
    "no_fixpoint": 15.529,
-   "fixpoint": 17.884
+   "fixpoint": 18.974
   },
   {
    "key": "/guards/30/delay_prio2_mean_h/linear",
    "no_fixpoint": 15.69,
-   "fixpoint": 16.712
+   "fixpoint": 16.677
   },
   {
    "key": "/guards/30/delay_prio2_mean_h/linear_minus_hand/ci95[0]",
    "no_fixpoint": -2.322,
-   "fixpoint": -3.936
+   "fixpoint": -5.585
   },
   {
    "key": "/guards/30/delay_prio2_mean_h/linear_minus_hand/ci95[1]",
    "no_fixpoint": 2.644,
-   "fixpoint": 1.593
+   "fixpoint": 0.99
   },
   {
    "key": "/guards/30/delay_prio2_mean_h/linear_minus_hand/mean",
    "no_fixpoint": 0.161,
-   "fixpoint": -1.172
+   "fixpoint": -2.297
   },
   {
    "key": "/guards/30/delivered_kg/hand",
    "no_fixpoint": 1468777.597,
-   "fixpoint": 1469111.084
+   "fixpoint": 1469823.109
   },
   {
    "key": "/guards/30/delivered_kg/linear",
    "no_fixpoint": 1470736.247,
-   "fixpoint": 1471519.37
+   "fixpoint": 1471361.776
   },
   {
    "key": "/guards/30/delivered_kg/linear_minus_hand/ci95[0]",
    "no_fixpoint": -1907.473,
-   "fixpoint": -1979.312
+   "fixpoint": -1531.493
   },
   {
    "key": "/guards/30/delivered_kg/linear_minus_hand/ci95[1]",
    "no_fixpoint": 5824.772,
-   "fixpoint": 6795.886
+   "fixpoint": 4608.826
   },
   {
    "key": "/guards/30/delivered_kg/linear_minus_hand/mean",
    "no_fixpoint": 1958.65,
-   "fixpoint": 2408.287
+   "fixpoint": 1538.666
   },
   {
    "key": "/guards/30/tonne_days_waiting/hand",
    "no_fixpoint": 829.728,
-   "fixpoint": 843.899
+   "fixpoint": 863.037
   },
   {
    "key": "/guards/30/tonne_days_waiting/linear",
    "no_fixpoint": 844.521,
-   "fixpoint": 840.479
+   "fixpoint": 849.452
   },
   {
    "key": "/guards/30/tonne_days_waiting/linear_minus_hand/ci95[0]",
    "no_fixpoint": -0.489,
-   "fixpoint": -22.557
+   "fixpoint": -37.435
   },
   {
    "key": "/guards/30/tonne_days_waiting/linear_minus_hand/ci95[1]",
    "no_fixpoint": 30.075,
-   "fixpoint": 15.716
+   "fixpoint": 10.265
   },
   {
    "key": "/guards/30/tonne_days_waiting/linear_minus_hand/mean",
    "no_fixpoint": 14.793,
-   "fixpoint": -3.421
+   "fixpoint": -13.585
   },
   {
    "key": "/guards/60/atc_starved_items/hand",
    "no_fixpoint": 95.7,
-   "fixpoint": 110.5
+   "fixpoint": 69.0
   },
   {
    "key": "/guards/60/atc_starved_items/linear",
    "no_fixpoint": 97.1,
-   "fixpoint": 94.8
+   "fixpoint": 96.3
   },
   {
    "key": "/guards/60/atc_starved_items/linear_minus_hand/ci95[0]",
    "no_fixpoint": -51.485,
-   "fixpoint": -79.401
+   "fixpoint": -39.19
   },
   {
    "key": "/guards/60/atc_starved_items/linear_minus_hand/ci95[1]",
    "no_fixpoint": 54.285,
-   "fixpoint": 48.001
+   "fixpoint": 93.79
   },
   {
    "key": "/guards/60/atc_starved_items/linear_minus_hand/mean",
    "no_fixpoint": 1.4,
-   "fixpoint": -15.7
+   "fixpoint": 27.3
   },
   {
    "key": "/guards/60/atc_urgent_wait_mean_cens_h/hand",
    "no_fixpoint": 65.093,
-   "fixpoint": 73.752
+   "fixpoint": 70.517
   },
   {
    "key": "/guards/60/atc_urgent_wait_mean_cens_h/linear",
    "no_fixpoint": 41.874,
-   "fixpoint": 42.292
+   "fixpoint": 43.405
   },
   {
    "key": "/guards/60/atc_urgent_wait_mean_cens_h/linear_minus_hand/ci95[0]",
    "no_fixpoint": -31.762,
-   "fixpoint": -44.577
+   "fixpoint": -38.702
   },
   {
    "key": "/guards/60/atc_urgent_wait_mean_cens_h/linear_minus_hand/ci95[1]",
    "no_fixpoint": -14.675,
-   "fixpoint": -18.343
+   "fixpoint": -15.522
   },
   {
    "key": "/guards/60/atc_urgent_wait_mean_cens_h/linear_minus_hand/mean",
    "no_fixpoint": -23.219,
-   "fixpoint": -31.46
+   "fixpoint": -27.112
   },
   {
    "key": "/guards/60/delay_mean_bulk/hand",
    "no_fixpoint": 46.511,
-   "fixpoint": 47.171
+   "fixpoint": 45.961
   },
   {
    "key": "/guards/60/delay_mean_bulk/linear",
    "no_fixpoint": 40.862,
-   "fixpoint": 41.485
+   "fixpoint": 39.709
   },
   {
    "key": "/guards/60/delay_mean_bulk/linear_minus_hand/ci95[0]",
    "no_fixpoint": -9.118,
-   "fixpoint": -9.393
+   "fixpoint": -10.466
   },
   {
    "key": "/guards/60/delay_mean_bulk/linear_minus_hand/ci95[1]",
    "no_fixpoint": -2.18,
-   "fixpoint": -1.979
+   "fixpoint": -2.038
   },
   {
    "key": "/guards/60/delay_mean_bulk/linear_minus_hand/mean",
    "no_fixpoint": -5.649,
-   "fixpoint": -5.686
+   "fixpoint": -6.252
   },
   {
    "key": "/guards/60/delay_mean_h/hand",
    "no_fixpoint": 47.263,
-   "fixpoint": 48.113
+   "fixpoint": 46.821
   },
   {
    "key": "/guards/60/delay_mean_h/linear",
    "no_fixpoint": 41.037,
-   "fixpoint": 41.673
+   "fixpoint": 39.962
   },
   {
    "key": "/guards/60/delay_mean_h/linear_minus_hand/ci95[0]",
    "no_fixpoint": -9.862,
-   "fixpoint": -10.117
+   "fixpoint": -11.057
   },
   {
    "key": "/guards/60/delay_mean_h/linear_minus_hand/ci95[1]",
    "no_fixpoint": -2.59,
-   "fixpoint": -2.764
+   "fixpoint": -2.66
   },
   {
    "key": "/guards/60/delay_mean_h/linear_minus_hand/mean",
    "no_fixpoint": -6.226,
-   "fixpoint": -6.44
+   "fixpoint": -6.858
   },
   {
    "key": "/guards/60/delay_prio2_mean_h/hand",
    "no_fixpoint": 82.504,
-   "fixpoint": 86.813
+   "fixpoint": 83.332
   },
   {
    "key": "/guards/60/delay_prio2_mean_h/linear",
    "no_fixpoint": 57.9,
-   "fixpoint": 60.577
+   "fixpoint": 60.174
   },
   {
    "key": "/guards/60/delay_prio2_mean_h/linear_minus_hand/ci95[0]",
    "no_fixpoint": -40.551,
-   "fixpoint": -34.656
+   "fixpoint": -39.538
   },
   {
    "key": "/guards/60/delay_prio2_mean_h/linear_minus_hand/ci95[1]",
    "no_fixpoint": -8.658,
-   "fixpoint": -17.815
+   "fixpoint": -6.778
   },
   {
    "key": "/guards/60/delay_prio2_mean_h/linear_minus_hand/mean",
    "no_fixpoint": -24.605,
-   "fixpoint": -26.236
+   "fixpoint": -23.158
   },
   {
    "key": "/guards/60/delivered_kg/hand",
    "no_fixpoint": 3234926.018,
-   "fixpoint": 3239107.262
+   "fixpoint": 3232745.16
   },
   {
    "key": "/guards/60/delivered_kg/linear",
    "no_fixpoint": 3241833.277,
-   "fixpoint": 3247066.612
+   "fixpoint": 3244040.706
   },
   {
    "key": "/guards/60/delivered_kg/linear_minus_hand/ci95[0]",
    "no_fixpoint": -5158.885,
-   "fixpoint": -844.924
+   "fixpoint": 2161.597
   },
   {
    "key": "/guards/60/delivered_kg/linear_minus_hand/ci95[1]",
    "no_fixpoint": 18973.403,
-   "fixpoint": 16763.625
+   "fixpoint": 20429.497
   },
   {
    "key": "/guards/60/delivered_kg/linear_minus_hand/mean",
    "no_fixpoint": 6907.259,
-   "fixpoint": 7959.35
+   "fixpoint": 11295.547
   },
   {
    "key": "/guards/60/tonne_days_waiting/hand",
    "no_fixpoint": 6835.304,
-   "fixpoint": 7018.171
+   "fixpoint": 6855.822
   },
   {
    "key": "/guards/60/tonne_days_waiting/linear",
    "no_fixpoint": 5791.927,
-   "fixpoint": 5889.084
+   "fixpoint": 5720.546
   },
   {
    "key": "/guards/60/tonne_days_waiting/linear_minus_hand/ci95[0]",
    "no_fixpoint": -1686.783,
-   "fixpoint": -1692.174
+   "fixpoint": -1793.391
   },
   {
    "key": "/guards/60/tonne_days_waiting/linear_minus_hand/ci95[1]",
    "no_fixpoint": -399.973,
-   "fixpoint": -566.0
+   "fixpoint": -477.161
   },
   {
    "key": "/guards/60/tonne_days_waiting/linear_minus_hand/mean",
    "no_fixpoint": -1043.378,
-   "fixpoint": -1129.087
+   "fixpoint": -1135.276
   },
   {
    "key": "/ood/2eq/hand/starved_items",
    "no_fixpoint": 1.3,
-   "fixpoint": 1.8
+   "fixpoint": 1.2
   },
   {
    "key": "/ood/2eq/hand/urgent_mean_h",
    "no_fixpoint": 16.972,
-   "fixpoint": 16.983
+   "fixpoint": 16.694
   },
   {
    "key": "/ood/2eq/linear/starved_items",
    "no_fixpoint": 0.9,
-   "fixpoint": 1.0
+   "fixpoint": 5.0
   },
   {
    "key": "/ood/2eq/linear/urgent_mean_h",
    "no_fixpoint": 12.022,
-   "fixpoint": 12.52
+   "fixpoint": 16.852
   },
   {
    "key": "/ood/2eq/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -8.663,
-   "fixpoint": -8.261
+   "fixpoint": -2.789
   },
   {
    "key": "/ood/2eq/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": -1.236,
-   "fixpoint": -0.666
+   "fixpoint": 3.105
   },
   {
    "key": "/ood/2eq/linear/vs_hand_h/mean",
    "no_fixpoint": -4.95,
-   "fixpoint": -4.463
+   "fixpoint": 0.158
   },
   {
    "key": "/ood/5eq/hand/urgent_mean_h",
    "no_fixpoint": 13.954,
-   "fixpoint": 13.751
+   "fixpoint": 15.502
   },
   {
    "key": "/ood/5eq/linear/starved_items",
    "no_fixpoint": 0.9,
-   "fixpoint": 1.2
+   "fixpoint": 0.7
   },
   {
    "key": "/ood/5eq/linear/urgent_mean_h",
    "no_fixpoint": 12.626,
-   "fixpoint": 12.375
+   "fixpoint": 12.507
   },
   {
    "key": "/ood/5eq/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -3.497,
-   "fixpoint": -3.558
+   "fixpoint": -7.631
   },
   {
    "key": "/ood/5eq/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": 0.841,
-   "fixpoint": 0.805
+   "fixpoint": 1.642
   },
   {
    "key": "/ood/5eq/linear/vs_hand_h/mean",
    "no_fixpoint": -1.328,
-   "fixpoint": -1.376
+   "fixpoint": -2.994
+  },
+  {
+   "key": "/ood/load 10 %/hand/starved_items",
+   "no_fixpoint": 0.2,
+   "fixpoint": 0.3
   },
   {
    "key": "/ood/load 10 %/hand/urgent_mean_h",
    "no_fixpoint": 11.518,
-   "fixpoint": 12.494
+   "fixpoint": 12.123
   },
   {
    "key": "/ood/load 10 %/linear/urgent_mean_h",
    "no_fixpoint": 10.301,
-   "fixpoint": 10.302
+   "fixpoint": 10.927
   },
   {
    "key": "/ood/load 10 %/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -2.123,
-   "fixpoint": -4.434
+   "fixpoint": -2.284
   },
   {
    "key": "/ood/load 10 %/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": -0.31,
-   "fixpoint": 0.05
+   "fixpoint": -0.106
   },
   {
    "key": "/ood/load 10 %/linear/vs_hand_h/mean",
    "no_fixpoint": -1.216,
-   "fixpoint": -2.192
+   "fixpoint": -1.195
   },
   {
    "key": "/ood/loss 0.25/hand/starved_items",
    "no_fixpoint": 1.0,
-   "fixpoint": 1.1
+   "fixpoint": 1.2
   },
   {
    "key": "/ood/loss 0.25/hand/urgent_mean_h",
    "no_fixpoint": 15.638,
-   "fixpoint": 17.197
+   "fixpoint": 17.386
   },
   {
    "key": "/ood/loss 0.25/linear/starved_items",
    "no_fixpoint": 1.3,
-   "fixpoint": 1.1
+   "fixpoint": 1.6
   },
   {
    "key": "/ood/loss 0.25/linear/urgent_mean_h",
    "no_fixpoint": 13.323,
-   "fixpoint": 13.489
+   "fixpoint": 15.985
   },
   {
    "key": "/ood/loss 0.25/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -4.293,
-   "fixpoint": -6.589
+   "fixpoint": -4.28
   },
   {
    "key": "/ood/loss 0.25/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": -0.337,
-   "fixpoint": -0.829
+   "fixpoint": 1.479
   },
   {
    "key": "/ood/loss 0.25/linear/vs_hand_h/mean",
    "no_fixpoint": -2.315,
-   "fixpoint": -3.709
+   "fixpoint": -1.4
   },
   {
    "key": "/ood/loss 0.40/hand/starved_items",
    "no_fixpoint": 1.7,
-   "fixpoint": 2.5
+   "fixpoint": 1.4
   },
   {
    "key": "/ood/loss 0.40/hand/urgent_mean_h",
    "no_fixpoint": 18.0,
-   "fixpoint": 18.983
+   "fixpoint": 18.76
+  },
+  {
+   "key": "/ood/loss 0.40/linear/starved_items",
+   "no_fixpoint": 1.6,
+   "fixpoint": 2.2
   },
   {
    "key": "/ood/loss 0.40/linear/urgent_mean_h",
    "no_fixpoint": 16.383,
-   "fixpoint": 16.122
+   "fixpoint": 17.446
   },
   {
    "key": "/ood/loss 0.40/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -4.909,
-   "fixpoint": -6.144
+   "fixpoint": -6.673
   },
   {
    "key": "/ood/loss 0.40/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": 1.675,
-   "fixpoint": 0.422
+   "fixpoint": 4.045
   },
   {
    "key": "/ood/loss 0.40/linear/vs_hand_h/mean",
    "no_fixpoint": -1.617,
-   "fixpoint": -2.861
+   "fixpoint": -1.314
   },
   {
    "key": "/ood/year 2038/hand/starved_items",
    "no_fixpoint": 0.7,
-   "fixpoint": 0.6
+   "fixpoint": 1.5
   },
   {
    "key": "/ood/year 2038/hand/urgent_mean_h",
    "no_fixpoint": 13.261,
-   "fixpoint": 14.203
+   "fixpoint": 15.517
   },
   {
    "key": "/ood/year 2038/linear/starved_items",
    "no_fixpoint": 0.8,
-   "fixpoint": 0.7
+   "fixpoint": 1.2
   },
   {
    "key": "/ood/year 2038/linear/urgent_mean_h",
    "no_fixpoint": 12.029,
-   "fixpoint": 11.794
+   "fixpoint": 13.666
   },
   {
    "key": "/ood/year 2038/linear/vs_hand_h/ci95[0]",
    "no_fixpoint": -3.91,
-   "fixpoint": -4.715
+   "fixpoint": -4.437
   },
   {
    "key": "/ood/year 2038/linear/vs_hand_h/ci95[1]",
    "no_fixpoint": 1.445,
-   "fixpoint": -0.102
+   "fixpoint": 0.736
   },
   {
    "key": "/ood/year 2038/linear/vs_hand_h/mean",
    "no_fixpoint": -1.232,
-   "fixpoint": -2.409
+   "fixpoint": -1.85
   }
  ],
- "unchanged_vs_no_fixpoint_rerun": 35,
- "heldout_agreement_before_2026-12-04_b123": {
-  "hand": {
-   "heldout_agreement": 0.884,
-   "heldout_groups": 79074
-  },
-  "mlp": {
-   "heldout_agreement": 0.8638,
-   "heldout_groups": 79027
-  },
-  "linear": {
-   "heldout_agreement": 0.7028,
-   "heldout_groups": 75423
-  },
-  "note": "B-123 (4 Dec 2026): eval.30.<bid>.heldout_agreement and heldout_groups were rerun. Until then they came from a second, collecting run that differed from the outcome run, because the teacher's call (lunarsim/atc/learned.py oracle_assignment) recorded wake deadlines whose WAKE events it had silenced. After the fix the collecting run equals the outcome run in every stored value on all 90 cells (tools/atc/b123_agreement.py); these are the figures from before. No outcome value (urgent wait, guards, OOD) changed."
- },
- "collecting_run_equals_outcome_run": {
-  "what": "evaluation seeds at 30 % load on which the collecting run's urgent wait (agreement_run_urgent_h) equals the outcome run's, to the last digit; 'before' is the collecting run of before the learned.py fix",
-  "hand": {
-   "seeds": 30,
-   "equal_now": 30,
-   "equal_before": 0
-  },
-  "mlp": {
-   "seeds": 30,
-   "equal_now": 30,
-   "equal_before": 0
-  },
-  "linear": {
-   "seeds": 30,
-   "equal_now": 30,
-   "equal_before": 0
-  }
- }
+ "unchanged_vs_no_fixpoint_rerun": 36
 }

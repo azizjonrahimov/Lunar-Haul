@@ -1,0 +1,1254 @@
+{
+ "note": "Per cell: means of the delivery and road metrics. Paired by seed (same seed, same start year): atc - none (what the rules\ncost when one shared table resolves conflicts) and uncoordinated - atc (what coordinating the table is worth), per fleet\ndensity and, for uncoordinated, per start year; bootstrap 95 % CI as in analyse_e40. The single-lane share is ASSUMED\n(results/ATC_roads_corridor.json); the 8x cells were not run (data/scenarios/E43-design.json).",
+ "single_share_flag": "ASSUMED: the 5 m DEM cannot see boulders, crater rims, shadows or graded one-lane roads; the narrowest places at a 10 deg slope limit are marked first",
+ "cells": {
+  "none x1 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 14.932,
+   "delay_mean_h": 15.532,
+   "delivered_share": 0.999,
+   "road_wait_h": NaN,
+   "road_conflicts": NaN,
+   "road_hand_conflicts": NaN,
+   "road_hand_wait_h": NaN,
+   "road_other_stop_h": NaN,
+   "road_eva_slow_h": NaN,
+   "road_apron_wait_h": NaN
+  },
+  "atc x1 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 14.5204,
+   "delay_mean_h": 15.5463,
+   "delivered_share": 0.999,
+   "road_wait_h": 24.1255,
+   "road_conflicts": 72.8667,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 10.025,
+   "road_apron_wait_h": 0.4752
+  },
+  "uncoordinated x1 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 59.1727,
+   "delay_mean_h": 79.0632,
+   "delivered_share": 0.9974,
+   "road_wait_h": 0.0319,
+   "road_conflicts": 0.3,
+   "road_hand_conflicts": 52.9,
+   "road_hand_wait_h": 1969.0167,
+   "road_other_stop_h": 1960.8317,
+   "road_eva_slow_h": 10.04,
+   "road_apron_wait_h": 0.0
+  },
+  "uncoordinated x1 | y2038:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 81.8354,
+   "delay_mean_h": 98.4778,
+   "delivered_share": 0.993,
+   "road_wait_h": 0.0659,
+   "road_conflicts": 0.3667,
+   "road_hand_conflicts": 44.6333,
+   "road_hand_wait_h": 2526.7274,
+   "road_other_stop_h": 2521.977,
+   "road_eva_slow_h": 9.8317,
+   "road_apron_wait_h": 0.0
+  },
+  "none x2 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 12.0146,
+   "delay_mean_h": 7.9881,
+   "delivered_share": 0.9996,
+   "road_wait_h": NaN,
+   "road_conflicts": NaN,
+   "road_hand_conflicts": NaN,
+   "road_hand_wait_h": NaN,
+   "road_other_stop_h": NaN,
+   "road_eva_slow_h": NaN,
+   "road_apron_wait_h": NaN
+  },
+  "atc x2 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 12.712,
+   "delay_mean_h": 8.2829,
+   "delivered_share": 0.9996,
+   "road_wait_h": 287.5124,
+   "road_conflicts": 846.5333,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 22.6217,
+   "road_apron_wait_h": 3.0238
+  },
+  "uncoordinated x2 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 53.5386,
+   "delay_mean_h": 64.7937,
+   "delivered_share": 0.9987,
+   "road_wait_h": 63.9612,
+   "road_conflicts": 216.5667,
+   "road_hand_conflicts": 238.2,
+   "road_hand_wait_h": 5019.8673,
+   "road_other_stop_h": 5374.052,
+   "road_eva_slow_h": 21.7433,
+   "road_apron_wait_h": 0.0854
+  },
+  "uncoordinated x2 | y2038:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 71.2785,
+   "delay_mean_h": 82.2271,
+   "delivered_share": 0.9949,
+   "road_wait_h": 55.5322,
+   "road_conflicts": 185.5333,
+   "road_hand_conflicts": 190.4333,
+   "road_hand_wait_h": 6044.0187,
+   "road_other_stop_h": 6522.2081,
+   "road_eva_slow_h": 21.1267,
+   "road_apron_wait_h": 0.1021
+  },
+  "none x4 | y2028:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 90.0,
+   "atc_urgent_wait_mean_cens_h": 4.4052,
+   "delay_mean_h": 5.0107,
+   "delivered_share": 0.9994,
+   "road_wait_h": NaN,
+   "road_conflicts": NaN,
+   "road_hand_conflicts": NaN,
+   "road_hand_wait_h": NaN,
+   "road_other_stop_h": NaN,
+   "road_eva_slow_h": NaN,
+   "road_apron_wait_h": NaN
+  },
+  "atc x4 | y2028:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 90.0,
+   "atc_urgent_wait_mean_cens_h": 6.4667,
+   "delay_mean_h": 5.4083,
+   "delivered_share": 0.9993,
+   "road_wait_h": 384.405,
+   "road_conflicts": 999.2,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 11.37,
+   "road_apron_wait_h": 2.9302
+  },
+  "uncoordinated x4 | y2028:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 90.0,
+   "atc_urgent_wait_mean_cens_h": 51.2426,
+   "delay_mean_h": 63.0053,
+   "delivered_share": 0.9786,
+   "road_wait_h": 92.2,
+   "road_conflicts": 265.4,
+   "road_hand_conflicts": 206.6,
+   "road_hand_wait_h": 2792.5966,
+   "road_other_stop_h": 3055.8332,
+   "road_eva_slow_h": 11.055,
+   "road_apron_wait_h": 0.7764
+  },
+  "uncoordinated x4 | y2038:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 90.0,
+   "atc_urgent_wait_mean_cens_h": 50.2883,
+   "delay_mean_h": 64.1684,
+   "delivered_share": 0.9931,
+   "road_wait_h": 100.9464,
+   "road_conflicts": 253.9,
+   "road_hand_conflicts": 170.1,
+   "road_hand_wait_h": 3660.2814,
+   "road_other_stop_h": 4016.4621,
+   "road_eva_slow_h": 10.52,
+   "road_apron_wait_h": 0.2696
+  },
+  "none x8 | y2028:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 60.0,
+   "atc_urgent_wait_mean_cens_h": 6.5494,
+   "delay_mean_h": 3.7353,
+   "delivered_share": 0.9976,
+   "road_wait_h": NaN,
+   "road_conflicts": NaN,
+   "road_hand_conflicts": NaN,
+   "road_hand_wait_h": NaN,
+   "road_other_stop_h": NaN,
+   "road_eva_slow_h": NaN,
+   "road_apron_wait_h": NaN
+  },
+  "atc x8 | y2028:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 60.0,
+   "atc_urgent_wait_mean_cens_h": 9.1857,
+   "delay_mean_h": 5.2936,
+   "delivered_share": 0.9966,
+   "road_wait_h": 1456.4934,
+   "road_conflicts": 2933.1,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 15.46,
+   "road_apron_wait_h": 9.8559
+  },
+  "uncoordinated x8 | y2028:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 60.0,
+   "atc_urgent_wait_mean_cens_h": 54.8113,
+   "delay_mean_h": 75.6021,
+   "delivered_share": 0.8842,
+   "road_wait_h": 365.8751,
+   "road_conflicts": 824.0,
+   "road_hand_conflicts": 448.3,
+   "road_hand_wait_h": 4455.1605,
+   "road_other_stop_h": 4881.6252,
+   "road_eva_slow_h": 12.535,
+   "road_apron_wait_h": 3.3411
+  },
+  "uncoordinated x8 | y2038:10": {
+   "n": 10,
+   "n_planned": 10,
+   "horizon_days": 60.0,
+   "atc_urgent_wait_mean_cens_h": 61.8802,
+   "delay_mean_h": 67.6079,
+   "delivered_share": 0.9785,
+   "road_wait_h": 427.0469,
+   "road_conflicts": 821.4,
+   "road_hand_conflicts": 361.5,
+   "road_hand_wait_h": 4679.588,
+   "road_other_stop_h": 5160.5866,
+   "road_eva_slow_h": 13.62,
+   "road_apron_wait_h": 2.743
+  },
+  "atc x1 share 0 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 14.8001,
+   "delay_mean_h": 15.4998,
+   "delivered_share": 0.999,
+   "road_wait_h": 0.0,
+   "road_conflicts": 0.0,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 9.9383,
+   "road_apron_wait_h": 0.4178
+  },
+  "uncoordinated x1 share 0 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 15.1535,
+   "delay_mean_h": 15.5923,
+   "delivered_share": 0.999,
+   "road_wait_h": 0.0,
+   "road_conflicts": 0.0,
+   "road_hand_conflicts": 1.1667,
+   "road_hand_wait_h": 21.0077,
+   "road_other_stop_h": 20.4527,
+   "road_eva_slow_h": 9.84,
+   "road_apron_wait_h": 0.0
+  },
+  "atc x1 share 0.05 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 14.3558,
+   "delay_mean_h": 15.5611,
+   "delivered_share": 0.999,
+   "road_wait_h": 24.0041,
+   "road_conflicts": 73.3,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 10.0417,
+   "road_apron_wait_h": 0.4443
+  },
+  "uncoordinated x1 share 0.05 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 60.785,
+   "delay_mean_h": 79.2315,
+   "delivered_share": 0.9971,
+   "road_wait_h": 0.0247,
+   "road_conflicts": 0.2667,
+   "road_hand_conflicts": 53.5,
+   "road_hand_wait_h": 1967.7674,
+   "road_other_stop_h": 1959.6075,
+   "road_eva_slow_h": 10.0883,
+   "road_apron_wait_h": 0.0
+  },
+  "atc x1 share 0.4 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 16.4754,
+   "delay_mean_h": 15.8077,
+   "delivered_share": 0.999,
+   "road_wait_h": 42.5342,
+   "road_conflicts": 105.3667,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 10.135,
+   "road_apron_wait_h": 0.4489
+  },
+  "uncoordinated x1 share 0.4 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 77.6916,
+   "delay_mean_h": 95.2283,
+   "delivered_share": 0.9941,
+   "road_wait_h": 0.3638,
+   "road_conflicts": 1.5333,
+   "road_hand_conflicts": 78.5333,
+   "road_hand_wait_h": 2375.2907,
+   "road_other_stop_h": 2345.3143,
+   "road_eva_slow_h": 9.95,
+   "road_apron_wait_h": 0.0
+  },
+  "atc x1 bay 0.5 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 14.6891,
+   "delay_mean_h": 15.6089,
+   "delivered_share": 0.999,
+   "road_wait_h": 12.7643,
+   "road_conflicts": 106.7333,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 9.9817,
+   "road_apron_wait_h": 0.329
+  },
+  "uncoordinated x1 bay 0.5 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 54.765,
+   "delay_mean_h": 78.5483,
+   "delivered_share": 0.9964,
+   "road_wait_h": 0.0577,
+   "road_conflicts": 0.4,
+   "road_hand_conflicts": 50.7333,
+   "road_hand_wait_h": 1958.8829,
+   "road_other_stop_h": 1960.0625,
+   "road_eva_slow_h": 9.9783,
+   "road_apron_wait_h": 0.0
+  },
+  "atc x1 bay 2 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 14.5204,
+   "delay_mean_h": 15.5463,
+   "delivered_share": 0.999,
+   "road_wait_h": 24.1255,
+   "road_conflicts": 72.8667,
+   "road_hand_conflicts": 0.0,
+   "road_hand_wait_h": 0.0,
+   "road_other_stop_h": 0.0,
+   "road_eva_slow_h": 10.025,
+   "road_apron_wait_h": 0.4752
+  },
+  "uncoordinated x1 bay 2 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 59.1727,
+   "delay_mean_h": 79.0632,
+   "delivered_share": 0.9974,
+   "road_wait_h": 0.0319,
+   "road_conflicts": 0.3,
+   "road_hand_conflicts": 52.9,
+   "road_hand_wait_h": 1969.0167,
+   "road_other_stop_h": 1960.8317,
+   "road_eva_slow_h": 10.04,
+   "road_apron_wait_h": 0.0
+  },
+  "atc x1 r7 | y2028:30": {
+   "n": 30,
+   "n_planned": 30,
+   "horizon_days": 365.0,
+   "atc_urgent_wait_mean_cens_h": 50.3884,
+   "delay_mean_h": 64.6872,
+   "delivered_share": 0.9971,
+   "road_wait_h": 4.1519,
+   "road_conflicts": 15.6,
+   "road_hand_conflicts": 37.4667,
+   "road_hand_wait_h": 1551.4329,
+   "road_other_stop_h": 1545.9151,
+   "road_eva_slow_h": 10.0933,
+   "road_apron_wait_h": 0.3192
+  }
+ },
+ "paired": {
+  "uncoordinated - atc x1 | 2038 (atc run is year-independent)": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 67.3151,
+    "ci": [
+     58.0101,
+     76.9105
+    ],
+    "ci90": [
+     59.4148,
+     75.417
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 82.9315,
+    "ci": [
+     75.9072,
+     89.6626
+    ],
+    "ci90": [
+     77.0997,
+     88.6344
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.006,
+    "ci": [
+     -0.0075,
+     -0.0045
+    ],
+    "ci90": [
+     -0.0073,
+     -0.0047
+    ],
+    "p": 5e-05
+   }
+  },
+  "atc - none x1 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": -0.4116,
+    "ci": [
+     -1.7829,
+     0.9663
+    ],
+    "ci90": [
+     -1.5731,
+     0.7388
+    ],
+    "p": 0.5534
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 0.0143,
+    "ci": [
+     -0.1736,
+     0.2218
+    ],
+    "ci90": [
+     -0.1472,
+     0.1858
+    ],
+    "p": 0.912
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.0,
+    "ci": [
+     -0.0001,
+     0.0002
+    ],
+    "ci90": [
+     -0.0001,
+     0.0001
+    ],
+    "p": 0.8004
+   }
+  },
+  "uncoordinated - atc x1 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 44.6523,
+    "ci": [
+     36.091,
+     53.7839
+    ],
+    "ci90": [
+     37.3735,
+     52.2527
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 63.5169,
+    "ci": [
+     58.3214,
+     68.701
+    ],
+    "ci90": [
+     59.1898,
+     67.8803
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0017,
+    "ci": [
+     -0.0036,
+     -0.0003
+    ],
+    "ci90": [
+     -0.0032,
+     -0.0005
+    ],
+    "p": 0.003
+   }
+  },
+  "uncoordinated - atc x2 | 2038 (atc run is year-independent)": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 58.5664,
+    "ci": [
+     51.9297,
+     65.9415
+    ],
+    "ci90": [
+     52.8537,
+     64.6226
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 73.9442,
+    "ci": [
+     69.2191,
+     78.7546
+    ],
+    "ci90": [
+     69.9506,
+     77.9275
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0047,
+    "ci": [
+     -0.0062,
+     -0.0032
+    ],
+    "ci90": [
+     -0.006,
+     -0.0034
+    ],
+    "p": 5e-05
+   }
+  },
+  "atc - none x2 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 0.6974,
+    "ci": [
+     0.1955,
+     1.198
+    ],
+    "ci90": [
+     0.2794,
+     1.1211
+    ],
+    "p": 0.0052
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 0.2948,
+    "ci": [
+     0.204,
+     0.3893
+    ],
+    "ci90": [
+     0.2176,
+     0.3736
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0,
+    "ci": [
+     -0.0001,
+     0.0001
+    ],
+    "ci90": [
+     -0.0001,
+     0.0
+    ],
+    "p": 0.8054
+   }
+  },
+  "uncoordinated - atc x2 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 40.8265,
+    "ci": [
+     35.6713,
+     46.6366
+    ],
+    "ci90": [
+     36.4135,
+     45.6457
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 56.5107,
+    "ci": [
+     52.3431,
+     60.8292
+    ],
+    "ci90": [
+     53.0133,
+     60.1138
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0009,
+    "ci": [
+     -0.0023,
+     -0.0001
+    ],
+    "ci90": [
+     -0.002,
+     -0.0001
+    ],
+    "p": 0.0048
+   }
+  },
+  "uncoordinated - atc x4 | 2038 (atc run is year-independent)": {
+   "n": 10,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 10,
+    "mean": 43.8216,
+    "ci": [
+     34.6508,
+     54.4507
+    ],
+    "ci90": [
+     35.7762,
+     52.6126
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 10,
+    "mean": 58.7601,
+    "ci": [
+     49.0646,
+     67.8525
+    ],
+    "ci90": [
+     50.6953,
+     66.6275
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 10,
+    "mean": -0.0062,
+    "ci": [
+     -0.0088,
+     -0.0037
+    ],
+    "ci90": [
+     -0.0084,
+     -0.0041
+    ],
+    "p": 5e-05
+   }
+  },
+  "atc - none x4 | 2028": {
+   "n": 10,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 10,
+    "mean": 2.0615,
+    "ci": [
+     0.2239,
+     4.2276
+    ],
+    "ci90": [
+     0.5259,
+     3.8662
+    ],
+    "p": 0.0148
+   },
+   "delay_mean_h": {
+    "n": 10,
+    "mean": 0.3976,
+    "ci": [
+     0.2651,
+     0.5035
+    ],
+    "ci90": [
+     0.2881,
+     0.4901
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 10,
+    "mean": -0.0001,
+    "ci": [
+     -0.0003,
+     0.0001
+    ],
+    "ci90": [
+     -0.0003,
+     0.0001
+    ],
+    "p": 0.3757
+   }
+  },
+  "uncoordinated - atc x4 | 2028": {
+   "n": 10,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 10,
+    "mean": 44.776,
+    "ci": [
+     36.1436,
+     54.0517
+    ],
+    "ci90": [
+     37.366,
+     52.5111
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 10,
+    "mean": 57.5971,
+    "ci": [
+     46.8979,
+     67.663
+    ],
+    "ci90": [
+     48.6063,
+     66.1724
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 10,
+    "mean": -0.0207,
+    "ci": [
+     -0.0404,
+     -0.0039
+    ],
+    "ci90": [
+     -0.0375,
+     -0.0061
+    ],
+    "p": 5e-05
+   }
+  },
+  "uncoordinated - atc x1 share 0 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 0.3534,
+    "ci": [
+     -0.0275,
+     0.8018
+    ],
+    "ci90": [
+     0.0234,
+     0.7228
+    ],
+    "p": 0.0747
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 0.0925,
+    "ci": [
+     -0.0459,
+     0.2957
+    ],
+    "ci90": [
+     -0.0308,
+     0.2626
+    ],
+    "p": 0.2951
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.0,
+    "ci": [
+     -0.0,
+     0.0001
+    ],
+    "ci90": [
+     -0.0,
+     0.0001
+    ],
+    "p": 0.8641
+   }
+  },
+  "atc - none x1 share 0 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": -0.1319,
+    "ci": [
+     -2.1008,
+     1.6018
+    ],
+    "ci90": [
+     -1.7667,
+     1.3285
+    ],
+    "p": 0.9294
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": -0.0322,
+    "ci": [
+     -0.2496,
+     0.1679
+    ],
+    "ci90": [
+     -0.2123,
+     0.1372
+    ],
+    "p": 0.7807
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0,
+    "ci": [
+     -0.0001,
+     0.0001
+    ],
+    "ci90": [
+     -0.0001,
+     0.0001
+    ],
+    "p": 0.5602
+   }
+  },
+  "uncoordinated - atc x1 share 0.05 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 46.4293,
+    "ci": [
+     37.6173,
+     55.5326
+    ],
+    "ci90": [
+     39.0176,
+     54.0884
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 63.6704,
+    "ci": [
+     58.5726,
+     68.83
+    ],
+    "ci90": [
+     59.376,
+     67.983
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0019,
+    "ci": [
+     -0.0039,
+     -0.0004
+    ],
+    "ci90": [
+     -0.0036,
+     -0.0006
+    ],
+    "p": 0.002
+   }
+  },
+  "atc - none x1 share 0.05 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": -0.5762,
+    "ci": [
+     -1.896,
+     0.7512
+    ],
+    "ci90": [
+     -1.6933,
+     0.5313
+    ],
+    "p": 0.3904
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 0.0291,
+    "ci": [
+     -0.156,
+     0.2353
+    ],
+    "ci90": [
+     -0.1288,
+     0.1971
+    ],
+    "p": 0.7924
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.0,
+    "ci": [
+     -0.0001,
+     0.0002
+    ],
+    "ci90": [
+     -0.0001,
+     0.0001
+    ],
+    "p": 0.9105
+   }
+  },
+  "uncoordinated - atc x1 share 0.4 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 61.2162,
+    "ci": [
+     51.922,
+     71.4165
+    ],
+    "ci90": [
+     53.3284,
+     69.6303
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 79.4206,
+    "ci": [
+     74.5181,
+     84.3035
+    ],
+    "ci90": [
+     75.2841,
+     83.5237
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0049,
+    "ci": [
+     -0.0083,
+     -0.0021
+    ],
+    "ci90": [
+     -0.0077,
+     -0.0025
+    ],
+    "p": 5e-05
+   }
+  },
+  "atc - none x1 share 0.4 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 1.5434,
+    "ci": [
+     -0.565,
+     3.5132
+    ],
+    "ci90": [
+     -0.2308,
+     3.2075
+    ],
+    "p": 0.1486
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 0.2757,
+    "ci": [
+     -0.0289,
+     0.5735
+    ],
+    "ci90": [
+     0.0226,
+     0.5248
+    ],
+    "p": 0.0739
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.0,
+    "ci": [
+     -0.0002,
+     0.0002
+    ],
+    "ci90": [
+     -0.0001,
+     0.0002
+    ],
+    "p": 0.7249
+   }
+  },
+  "uncoordinated - atc x1 bay 0.5 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 40.0759,
+    "ci": [
+     32.5895,
+     47.9682
+    ],
+    "ci90": [
+     33.7147,
+     46.6215
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 62.9395,
+    "ci": [
+     58.1306,
+     67.8191
+    ],
+    "ci90": [
+     58.8482,
+     67.0661
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0026,
+    "ci": [
+     -0.0049,
+     -0.0007
+    ],
+    "ci90": [
+     -0.0045,
+     -0.001
+    ],
+    "p": 0.0015
+   }
+  },
+  "atc - none x1 bay 0.5 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": -0.2429,
+    "ci": [
+     -2.3007,
+     1.6735
+    ],
+    "ci90": [
+     -1.9637,
+     1.3769
+    ],
+    "p": 0.83
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 0.0769,
+    "ci": [
+     -0.1792,
+     0.3122
+    ],
+    "ci90": [
+     -0.1347,
+     0.2786
+    ],
+    "p": 0.5266
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0,
+    "ci": [
+     -0.0002,
+     0.0001
+    ],
+    "ci90": [
+     -0.0002,
+     0.0001
+    ],
+    "p": 0.5233
+   }
+  },
+  "uncoordinated - atc x1 bay 2 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 44.6523,
+    "ci": [
+     36.091,
+     53.7839
+    ],
+    "ci90": [
+     37.3735,
+     52.2527
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 63.5169,
+    "ci": [
+     58.3214,
+     68.701
+    ],
+    "ci90": [
+     59.1898,
+     67.8803
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0017,
+    "ci": [
+     -0.0036,
+     -0.0003
+    ],
+    "ci90": [
+     -0.0032,
+     -0.0005
+    ],
+    "p": 0.003
+   }
+  },
+  "atc - none x1 bay 2 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": -0.4116,
+    "ci": [
+     -1.7829,
+     0.9663
+    ],
+    "ci90": [
+     -1.5731,
+     0.7388
+    ],
+    "p": 0.5534
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 0.0143,
+    "ci": [
+     -0.1736,
+     0.2218
+    ],
+    "ci90": [
+     -0.1472,
+     0.1858
+    ],
+    "p": 0.912
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.0,
+    "ci": [
+     -0.0001,
+     0.0002
+    ],
+    "ci90": [
+     -0.0001,
+     0.0001
+    ],
+    "p": 0.8004
+   }
+  },
+  "atc r7 strict - atc x1 | 2028": {
+   "n": 30,
+   "atc_urgent_wait_mean_cens_h": {
+    "n": 30,
+    "mean": 35.8681,
+    "ci": [
+     26.4691,
+     46.9807
+    ],
+    "ci90": [
+     27.7817,
+     44.9857
+    ],
+    "p": 5e-05
+   },
+   "delay_mean_h": {
+    "n": 30,
+    "mean": 49.1409,
+    "ci": [
+     43.8246,
+     54.7141
+    ],
+    "ci90": [
+     44.625,
+     53.7924
+    ],
+    "p": 5e-05
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": -0.0019,
+    "ci": [
+     -0.0036,
+     -0.0006
+    ],
+    "ci90": [
+     -0.0033,
+     -0.0008
+    ],
+    "p": 0.0001
+   }
+  }
+ },
+ "not_run": []
+}

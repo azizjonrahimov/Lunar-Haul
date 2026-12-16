@@ -485,6 +485,13 @@ class Simulation:
             speed *= self.sc.night_speed_mult
         return eq / max(speed, 1e-6)
 
+    def _leg_entry(self, v: Vehicle, a: str, b: str, light: str):
+        """The driving-table entry of a leg at this run's round trip (shared by the plan, the draws and any estimate
+        built on them, such as the safe-return percentile)."""
+        if "teleop_rtt_bin" in self.p8:     # between two table columns: interpolate (a tie used the faster one)
+            return self.drive.entry_interp(a, b, self.world.pads, v.autonomy, self.rtt_s, light)
+        return self.drive.entry(a, b, self.world.pads, v.autonomy, self.drive.rtt_bin(self.rtt_s), light)
+
     def _p3_leg(self, v: Vehicle, a: str, b: str, loaded: bool, team: bool, t: float, realize: bool):
         """(hours, energy_wh, km, interventions) of one leg from the driving tables, or None if the table lacks
         the leg (the caller then uses the v2 model). Planning (realize=False) uses the lognormal means and no
@@ -496,10 +503,7 @@ class Simulation:
             return km / max(v.cls.speed_kmh, 1e-6), 0.0, km, 0
         light = self.drive.light_bin(t, self.dark(t, a, b) if self.illum is not None
                                      else (self.sc.night_fraction > 0 and self.is_night(t)))
-        if "teleop_rtt_bin" in self.p8:     # between two table columns: interpolate (a tie used the faster one)
-            e = self.drive.entry_interp(a, b, self.world.pads, v.autonomy, self.rtt_s, light)
-        else:
-            e = self.drive.entry(a, b, self.world.pads, v.autonomy, self.drive.rtt_bin(self.rtt_s), light)
+        e = self._leg_entry(v, a, b, light)
         if e is None:
             return None
         f = self.drive.ref_speed / v.cls.speed_kmh

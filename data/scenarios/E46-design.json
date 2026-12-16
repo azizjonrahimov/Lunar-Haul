@@ -114,8 +114,8 @@
   "markup": 0.0,
   "flag": "Assumed (rule)",
   "values_usd_per_tkm": {
-   "3eq": 19828.85,
-   "3uneq": 19908.58
+   "3eq": 18657.7,
+   "3uneq": 18692.18
   }
  },
  "coalitions": "all non-empty subsets of {A, B, C}: singletons from the owners-alone run (A_MOON), pairs from pair-only runs (their vehicles and cargo, pooled C_AUCTION), the grand coalition from the pooled market",

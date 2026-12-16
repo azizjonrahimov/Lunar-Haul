@@ -55,9 +55,9 @@ def h9():
     near = [C[s]["nav"]["dr+ranging"]["near"]["p95_m"] for s in S]
     away = [C[s]["nav"]["dr+ranging+fixes"]["away"]["p95_m"] for s in S]
     share = lambda xs, above: float(np.mean([(x is not None) and ((x > budget) if above else (x < budget)) for x in xs]))
-    return {"test": "threshold comparison (no sampling test): p95 position error against the 5 m budget, per layer, "
-                    "E50 1x, 30 seeds", "budget_m": budget,
-            "clauses": {
+    out = {"test": "threshold comparison (no sampling test): p95 position error against the 5 m budget, per layer, "
+                   "E50 1x, 30 seeds", "budget_m": budget,
+           "clauses": {
                 "dead reckoning exceeds the budget within one 8-h shift": {
                     "statistic": "p95 in the first driving hour, mean over seeds", "value_m": float(np.mean(dr_first)),
                     "seeds_on_predicted_side": share(dr_first, True), "supported": share(dr_first, True) == 1.0},
@@ -67,8 +67,19 @@ def h9():
                 "absolute fixes keep it inside away from the base": {
                     "statistic": "p95 away from the base, mean over seeds", "value_m": float(np.mean(away)),
                     "seeds_on_predicted_side": share(away, False), "supported": share(away, False) == 1.0}},
-            "decision": "supported in two clauses (dead reckoning, ranging near the base); NOT supported in the third "
-                        "(absolute fixes away from the base: every seed above the budget)"}
+           }
+    # the decision from the clauses (it was typed; engine revision 8 moved one seed of "ranging near the base", E78)
+    short = {"dead reckoning exceeds the budget within one 8-h shift": "dead reckoning",
+             "ranging stays inside the budget near the base": "ranging near the base",
+             "absolute fixes keep it inside away from the base": "absolute fixes away from the base"}
+    cl = out["clauses"]
+    yes = [short[k] for k, c in cl.items() if c["supported"]]
+    no = [f"{short[k]}: {c['seeds_on_predicted_side'] * len(S):.0f} of {len(S)} seeds on the predicted side"
+          for k, c in cl.items() if not c["supported"]]
+    words = ["no", "one", "two", "three"]
+    out["decision"] = (f"supported in {words[len(yes)]} clause{'s' if len(yes) != 1 else ''} ({', '.join(yes)}); "
+                       f"NOT supported in {words[len(no)]} ({'; '.join(no)})" if no else "supported in every clause")
+    return out
 
 
 def _tost_paired(d, delta):
@@ -120,6 +131,20 @@ def h10():
                                                                 "p_one_sided": p_dr}},
             "p_primary": float(p_tost), "p_intersection_union": float(p_iut)}
 
+
+
+def h10_words(t) -> str:
+    """H10 not supported as a whole: which clauses hold at alpha (read from the clause p-values, not typed: on engine
+    revision 8 the 'dead reckoning larger' clause holds, on revision 7 it did not)."""
+    c = t["clauses"]
+    ps = {"the primary clause": c["layered within 1.5x of perfect at 1x (TOST)"]["p"],
+          "the 'gap grows' clause": c["the gap grows with the fleet (4x and 8x)"]["p_one_sided"],
+          "the 'dead reckoning larger' clause": c["dead reckoning with the margin larger at 1x"]["p_one_sided"]}
+    hold = [k for k, p in ps.items() if p < ALPHA]
+    fail = [k for k, p in ps.items() if p >= ALPHA]
+    j = lambda xs: " and ".join(xs) if len(xs) <= 2 else ", ".join(xs[:-1]) + " and " + xs[-1]      # noqa: E731
+    return (f"not supported as a whole: {j(hold) or 'no clause'} {'holds' if len(hold) == 1 else 'hold'}, "
+            f"{j(fail)} {'does' if len(fail) == 1 else 'do'} not (intersection-union)")
 
 def h13():
     import run_e53 as E3
@@ -204,9 +229,7 @@ def main():
     doc = {"family": "PREREG6 section 4: {H9, H10, H13, H14, H15a} confirmatory, Holm at alpha 0.05 over the "
                      "hypotheses with a sampling test (H10, H14, H15a)", "alpha": ALPHA, "hypotheses": fam,
            "summary": {"H9": fam["H9"]["decision"], "H13": fam["H13"]["decision"],
-                       "H10": ("supported (Holm)" if fam["H10"]["holm"]["rejected_at_0.05"] else
-                               "not supported as a whole: the primary clause holds (TOST), the 'gap grows' and 'dead "
-                               "reckoning larger' clauses do not (intersection-union)"),
+                       "H10": ("supported (Holm)" if fam["H10"]["holm"]["rejected_at_0.05"] else h10_words(fam["H10"])),
                        "H14": "supported (Holm)" if fam["H14"]["holm"]["rejected_at_0.05"] else "not supported",
                        "H15a": "supported (Holm)" if fam["H15a"]["holm"]["rejected_at_0.05"] else "not supported"},
            "e50_cells": dict(sorted(E50_COUNTS.items(), key=lambda kv: int(kv[0][:-1]))),

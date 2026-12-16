@@ -1,22 +1,22 @@
 {
  "format": "lunarsim-protocol-data-index",
  "version": 1,
- "commit": "1cc5348c14765833a2c1432925e698e878aca2bb",
+ "commit": "39741ad85f78829583402ea7ffd6200634698d84",
  "files": {
   "e50_layers.json": {
-   "bytes": 47451,
-   "bytes_gzip": 11475,
-   "sha256": "24c7bf7e26d06564f41ed0d0871e3efc05b720b48e351a492febea9b9eb8f8b8"
+   "bytes": 47406,
+   "bytes_gzip": 11540,
+   "sha256": "ad0aa3e461578e3b2a2912f4aa65626f7252ec986269830e64c07d58d2e85360"
   },
   "e53_bitrate.json": {
-   "bytes": 4234,
-   "bytes_gzip": 1431,
-   "sha256": "5f859747995eec9e33ad9e1588111a249d4a9b10ac6a1e041bd3b7a9fab59d9a"
+   "bytes": 4169,
+   "bytes_gzip": 1403,
+   "sha256": "44a81eb7f958eef8542565e8a6f3a752c5fecc08956a9e2fa22ffc12ad5d93d6"
   },
   "e54_timeline.json": {
-   "bytes": 82635,
-   "bytes_gzip": 5180,
-   "sha256": "a6d2797e197c90cb20f1f22c7c6d8a7717785954ed3f8bcefc637d52ceeaba77"
+   "bytes": 82389,
+   "bytes_gzip": 5044,
+   "sha256": "721c2a3fffb9b6762c489c012eabcf5ddec2e3b66c494dc46a927688df8e509a"
   },
   "e55_detectors.json": {
    "bytes": 5564,

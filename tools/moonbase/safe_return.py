@@ -82,7 +82,9 @@ class SafeSim(Simulation):
             return r
         light = self.drive.light_bin(t, self.dark(t, a, b) if self.illum is not None
                                      else (self.sc.night_fraction > 0 and self.is_night(t)))
-        e = self.drive.entry(a, b, self.world.pads, v.autonomy, self.drive.rtt_bin(self.rtt_s), light)
+        # the entry the engine drew from (Phase 10: on revision 8 the interpolated column; before, the 4 s column was
+        # read here while the engine drew from the interpolated one, so the percentile was too thin)
+        e = self._leg_entry(v, a, b, light)
         h = r[0] * math.exp(Z * e["s_t"] - 0.5 * e["s_t"] ** 2)             # mean -> percentile of the lognormal
         h += poisson_quantile(e["lam"], self._q) * (self.rtt_s + INTERVENTION_RECOVERY_S) / 3600.0
         return h, r[1] * math.exp(Z * e["s_e"] - 0.5 * e["s_e"] ** 2), r[2], 0

@@ -1,0 +1,1948 @@
+{
+ "experiment": "E63",
+ "task": "B-128",
+ "title": "Six dispatch rules on NASA's Moon Base numbers",
+ "complete": true,
+ "missing_cells": [],
+ "prior_work": "Batcheldor and Mantovani 2023; Anderson, Saxena and Metzger 2026; NASA's LUNEXT and the Lunar Innovation Park papers; the 2022 policy analysis (NTRS 20220015973). The random-allocation baseline is that of Baima et al. 2024.",
+ "code": {
+  "run_e63.py": "1ae6600955a6",
+  "rules.py": "9697fa1d61f6",
+  "build_pack.py": "ec134a34481d",
+  "lunarsim": "384a2d0330957134"
+ },
+ "definitions": {
+  "outcomes": "Outcomes (computed here from the run's cargo records; H = the horizon, one year):\n  urgent_delay_cens_h   mean over urgent items (priority 1, ready before H, not lost in a failed landing) of\n                        delivered - ready, an item not delivered by H counted as H - ready (a lower bound for it).\n                        This is \"mean delay of urgent cargo\" (the definition of the earlier family,\n                        lunarsim/atc/regimes.py atc_urgent_wait_mean_cens_h). urgent_delay_h is the same over\n                        delivered items only.\n  urgent_within24       share of those urgent items delivered within 24 h of being ready.\n  cost_per_kg_usd       the engine's cost per kilogram moved (fleet and operators over delivered kilograms).\n  backlog_kg_days       integral over the year of the mass standing ready at the landers and not yet picked up\n                        (items that start at a pad; items set aside as unliftable are counted apart), in kg days.\n  backlog_slope_kg_day  least-squares slope of that mass, sampled once a day, over the last nine months.\n  set_aside_kg          mass no vehicle or pair of the fleet can lift: the Phase 5 block's heavy-lift list (an item\n                        heavier than the largest pair of the fleet is put on it at landing and is not cargo for the\n                        run) plus the engine's stranded items. set_aside_share is that mass over all landed cargo\n                        that was not lost. These items are in no delay and no backlog, so a fleet too light for\n                        the cargo can look idle: read every delay and backlog beside set_aside_share.\n  backlog_all_*         the same backlog with the set-aside items counted as mass that never clears, from the hour\n                        each was ready to the end of the year (PREREG7 section 14 item 7: H21's second reading). A\n                        set-aside item of a failed landing cannot be told from the others and is counted too.",
+  "rules": "E63  pack {MB-1, MB-2, MB-3} x rule {inhouse, random, pooled_greedy, batched, marketplace, bound}.\n     The rules are plain engine mechanisms with perfect information (no radio, no message loss): the question is\n     the allocation rule under NASA's numbers. inhouse: each owner's vehicles carry that owner's cargo\n     (dispatch.inhouse). random: a free vehicle takes a waiting item it can carry, uniformly at random (Baima et al.\n     2024's baseline; tools/moonbase/rules.py). pooled_greedy, batched (dispatch.central_assign, one assignment\n     problem per decision), marketplace: lunarsim/dispatch.py as they are. The four simple rules also get team\n     lifts for items no single vehicle can carry (rules.with_teams; inhouse: pairs of the item's own owner), since\n     the marketplace has them. bound: the marketplace on twelve vehicles of the pack's largest hauler, no other\n     duties, no faults, one operator a vehicle (the \"unconstrained fleet\" of E1, experiments/run_all.py).\n     Described beside them, not tested (PREREG7 section 14): the radio-layer pair of the earlier papers on the same\n     packs, with the settings of E40 (experiments/phase5/run_phase5.py): A_MOON (each owner alone, decided on the\n     Moon over its own mesh, own-owner pairs) and C_AUCTION (the robots' auction over the mesh, message loss 0.10);\n     start year 2028 + seed mod 4. Rules \"radio_A_MOON\" and \"radio_C_AUCTION\".",
+  "statistics": "30 seeds a cell, paired by seed; percentile bootstrap, 20000 resamples, generator seed 20261205; 95 % intervals; the equivalence test (TOST) reads the 90 % interval of the relative difference against +-10 %"
+ },
+ "notes": [
+  "A Moon Base year has 10 to 13 urgent items on average (by pack and rule), so every interval on the urgent delay is wide.",
+  "Landing outcomes and faults come from the operations random stream, which the rules use in a different order: the cargo lost in failed landings differs a little between rules in the same seed (delivered cargo in MB-1: 1,407 to 1,461 kg by rule). Landings, manifests and masses are identical.",
+  "The radio layer, the road rules, closures for landings and shadow by place are off in all six rules. The night is on, as one night for the whole base, and no vehicle of the packs works in the dark: a job still running when the night begins stands until the night ends. Of the six rules only the marketplace (and the bound, which is the marketplace on a larger fleet) checks, before it awards a job, that the job's planned time ends before the night; the other four do not (results/E63b_marketplace_ablations.json has the marketplace with that check switched off). The vehicles are idle 99 % of the year or more.",
+  "The last item of a landing takes what is left of the lander's load and can be heavier than the range its class is drawn from (results/E63b_marketplace_ablations.json, item_masses)."
+ ],
+ "cells": [
+  {
+   "pack": "MB-1",
+   "rule": "inhouse",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 21.146194649949436,
+    "lo": 17.42511998244222,
+    "hi": 25.29555631163038
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 21.146194649949436,
+    "lo": 17.453487843274882,
+    "hi": 25.23705109868519
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7017536738860267,
+    "lo": 0.6371927794427794,
+    "hi": 0.7615647815555904
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 65872.56412545434,
+    "lo": 61726.092398317574,
+    "hi": 71066.25838609242
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 987.4470698579227,
+    "lo": 715.6900865418842,
+    "hi": 1306.8444782972417
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.01436333333335,
+    "lo": 42.54086850000001,
+    "hi": 49.64207833333333
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-1",
+   "rule": "random",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 14.420376224147834,
+    "lo": 11.051026128108902,
+    "hi": 18.189927291364118
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 14.420376224147834,
+    "lo": 11.035095912920744,
+    "hi": 18.185841795779464
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8234557354410296,
+    "lo": 0.7707792118692854,
+    "hi": 0.8713014450826951
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 69902.75772263244,
+    "lo": 61192.97410201277,
+    "hi": 84004.49040350653
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 652.452417601095,
+    "lo": 430.37475057794444,
+    "hi": 906.2649204237701
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.224703333333345,
+    "lo": 41.956724500000014,
+    "hi": 50.57748483333334
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-1",
+   "rule": "pooled_greedy",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 15.371876252078724,
+    "lo": 12.040855023875586,
+    "hi": 19.090449469572075
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 15.371876252078724,
+    "lo": 11.935675702935434,
+    "hi": 19.120009274808954
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.816771308756603,
+    "lo": 0.7647322822194144,
+    "hi": 0.8639810677476119
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 64594.14979752477,
+    "lo": 60224.66749755283,
+    "hi": 69910.03212721972
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 740.6159590166912,
+    "lo": 509.3848069285301,
+    "hi": 995.8186625508816
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.211466666666674,
+    "lo": 42.389878749999994,
+    "hi": 50.136394916666674
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-1",
+   "rule": "batched",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 15.371716915612163,
+    "lo": 12.012365833705374,
+    "hi": 19.03870035953243
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 15.371716915612163,
+    "lo": 11.934639752523745,
+    "hi": 19.120287744821415
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.816771308756603,
+    "lo": 0.7638558883926531,
+    "hi": 0.8640444175922118
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 64594.14720325182,
+    "lo": 60232.885405705936,
+    "hi": 69872.50151621921
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 740.6218396060536,
+    "lo": 511.91114527778996,
+    "hi": 993.3664876832833
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.211466666666674,
+    "lo": 42.44282750000001,
+    "hi": 50.206593500000004
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-1",
+   "rule": "marketplace",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.67597496646088,
+    "hi": 20.323617923816983
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 16.33622792630931,
+    "lo": 12.677583758085715,
+    "hi": 20.355001829745337
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.806698094933389,
+    "lo": 0.7542332893141718,
+    "hi": 0.8556928351468793
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 63390.30095444691,
+    "lo": 59441.63683971118,
+    "hi": 68400.77625450342
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 730.8294426912424,
+    "lo": 513.5199581333185,
+    "hi": 970.8769209461507
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 46.160899426061455,
+    "lo": 43.098200281797766,
+    "hi": 49.68529635566825
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-1",
+   "rule": "bound",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.150522131206431,
+    "lo": 9.634027322107643,
+    "hi": 17.09870422529286
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.150522131206431,
+    "lo": 9.627635627779688,
+    "hi": 17.061709079094634
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8549646894499835,
+    "lo": 0.8025074546232633,
+    "hi": 0.9007422479481304
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 395145.17073470977,
+    "lo": 369502.2642720637,
+    "hi": 422603.65555089153
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 612.182622921772,
+    "lo": 396.43410221136463,
+    "hi": 857.4343817841634
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 43.04037351603251,
+    "lo": 40.39436277050294,
+    "hi": 45.98395625280076
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-2",
+   "rule": "inhouse",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 18.801983033937855,
+    "lo": 13.872987867912238,
+    "hi": 24.302475836744772
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 18.801983033937855,
+    "lo": 13.811425681202088,
+    "hi": 24.205928684759144
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7594390331890332,
+    "lo": 0.6943125000000002,
+    "hi": 0.8198062770562771
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 15911.96493256752,
+    "lo": 15471.599917835432,
+    "hi": 16351.819592895064
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 12198.82384880612,
+    "lo": 8616.109810531136,
+    "hi": 16013.287790229953
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 55.18527666666667,
+    "lo": 49.481676666666665,
+    "hi": 61.33566116666667
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-2",
+   "rule": "random",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 14.216930696477872,
+    "lo": 9.694583990023668,
+    "hi": 19.32934160665082
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 14.216930696477872,
+    "lo": 9.771507174365524,
+    "hi": 19.240238072738943
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8366570466570465,
+    "lo": 0.7715989959114959,
+    "hi": 0.8953114478114478
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 16284.899047104933,
+    "lo": 15658.942152057125,
+    "hi": 16965.931013716625
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 8867.649436940845,
+    "lo": 5584.720965947331,
+    "hi": 12429.024529973229
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 56.73954333333332,
+    "lo": 50.787090000000006,
+    "hi": 63.13839066666666
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-2",
+   "rule": "pooled_greedy",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.697862560332295,
+    "lo": 9.111324160809971,
+    "hi": 18.903665682861163
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.697862560332295,
+    "lo": 9.0498374064588,
+    "hi": 18.928910942497694
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8334247234247235,
+    "lo": 0.7663104256854257,
+    "hi": 0.8950007816257813
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 17587.104409278207,
+    "lo": 16114.042299476343,
+    "hi": 19628.721451627942
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 8510.071919783633,
+    "lo": 5214.012065864299,
+    "hi": 12244.867622878484
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 49.89527666666667,
+    "lo": 44.4831085,
+    "hi": 55.803516999999985
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-2",
+   "rule": "batched",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.944638676620498,
+    "lo": 9.452145857304204,
+    "hi": 18.958561617150938
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.944638676620498,
+    "lo": 9.49427864047519,
+    "hi": 19.05336360267076
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8262950937950939,
+    "lo": 0.7588924663299664,
+    "hi": 0.8876094276094275
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 17604.289495397385,
+    "lo": 16075.991521783917,
+    "hi": 19702.709745877975
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 8713.056059748336,
+    "lo": 5418.115777293394,
+    "hi": 12316.83778048131
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 50.12589333333334,
+    "lo": 44.73225283333334,
+    "hi": 55.93672374999999
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-2",
+   "rule": "marketplace",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.838809106624966,
+    "lo": 9.322654266885666,
+    "hi": 18.93946544901221
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.838809106624966,
+    "lo": 9.32753513651243,
+    "hi": 18.87380587217536
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8336351611351611,
+    "lo": 0.7675988756613756,
+    "hi": 0.8940321969696969
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 15843.792976104214,
+    "lo": 15329.39559247882,
+    "hi": 16391.875219574318
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 9216.729926017531,
+    "lo": 5800.887488982918,
+    "hi": 12973.222432085677
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 53.52981107222766,
+    "lo": 49.27076667126869,
+    "hi": 58.06821101995994
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.1,
+    "lo": 0.0,
+    "hi": 0.23333333333333334
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-2",
+   "rule": "bound",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.884968956543588,
+    "lo": 9.506187985363207,
+    "hi": 18.901163192892792
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.884968956543588,
+    "lo": 9.497300946196397,
+    "hi": 18.807438994708253
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8368506493506493,
+    "lo": 0.7717248977873977,
+    "hi": 0.8946977813852812
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 32045.83770782115,
+    "lo": 31001.51650113348,
+    "hi": 33123.65308565716
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 9432.948770597739,
+    "lo": 6105.6305819687095,
+    "hi": 13112.67642044417
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 50.377412348371315,
+    "lo": 46.44525140556918,
+    "hi": 54.235506835228655
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-3",
+   "rule": "inhouse",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 37.476167281884806,
+    "lo": 18.693004242035514,
+    "hi": 64.07209920994427
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 20.449166320049716,
+    "lo": 16.772650130110037,
+    "hi": 24.475278359141594
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.7348140748140748,
+    "lo": 0.6760982755670256,
+    "hi": 0.7919401304713805
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 5597.494840689346,
+    "lo": 5132.370817029686,
+    "hi": 6121.693057071687
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 0.8313457256417901,
+    "lo": 0.7956674726387208,
+    "hi": 0.8678334333027687
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 1234486.7037397027,
+    "lo": 895691.5076578171,
+    "hi": 1588488.623411283
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 79.44329666666665,
+    "lo": 73.13988400000001,
+    "hi": 86.11652649999998
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 1.5333333333333334,
+    "lo": 1.1666666666666667,
+    "hi": 1.9333333333333333
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.06666666666666667,
+    "lo": 0.0,
+    "hi": 0.16666666666666666
+   }
+  },
+  {
+   "pack": "MB-3",
+   "rule": "random",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.753442205898779,
+    "lo": 10.033131433545405,
+    "hi": 17.774903488812082
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.753442205898779,
+    "lo": 9.98575834489111,
+    "hi": 17.713181770392
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8329509379509379,
+    "lo": 0.7698036824286825,
+    "hi": 0.8910259647759647
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 4464.624090812811,
+    "lo": 4261.081761369449,
+    "hi": 4714.692781630015
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 26644.222706250406,
+    "lo": 18896.65998766809,
+    "hi": 34912.82955614442
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 90.05083999999998,
+    "lo": 82.86861483333334,
+    "hi": 97.71256833333331
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 3.433333333333333,
+    "lo": 2.933333333333333,
+    "hi": 3.966666666666667
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-3",
+   "rule": "pooled_greedy",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 14.847697858379355,
+    "lo": 10.9775990687841,
+    "hi": 18.858621133864474
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 14.847697858379355,
+    "lo": 11.034285939123748,
+    "hi": 18.85327504299535
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8232106782106783,
+    "lo": 0.7635430587930588,
+    "hi": 0.8803047415547414
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 4520.301378097794,
+    "lo": 4329.671072236894,
+    "hi": 4739.35078363886
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 26562.363240877763,
+    "lo": 18851.22663056824,
+    "hi": 34810.05910062286
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 83.82804000000002,
+    "lo": 78.2172355,
+    "hi": 89.94099866666666
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 3.3666666666666667,
+    "lo": 2.8666666666666667,
+    "hi": 3.8666666666666667
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-3",
+   "rule": "batched",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 14.577622917195702,
+    "lo": 10.866393638991584,
+    "hi": 18.452536103813443
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 14.577622917195702,
+    "lo": 10.784301303146332,
+    "hi": 18.50171255693863
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.830061235061235,
+    "lo": 0.7724495643245644,
+    "hi": 0.8840496725496725
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 4389.630996673603,
+    "lo": 4235.676313005438,
+    "hi": 4573.391260264725
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 26578.503306567807,
+    "lo": 18971.89201060724,
+    "hi": 34943.30613100723
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 86.09666333333334,
+    "lo": 80.52231224999998,
+    "hi": 92.06018916666667
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 3.433333333333333,
+    "lo": 2.933333333333333,
+    "hi": 3.933333333333333
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-3",
+   "rule": "marketplace",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 15.287070346471433,
+    "lo": 11.358854400697325,
+    "hi": 19.31466192462159
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 15.287070346471433,
+    "lo": 11.375122776205819,
+    "hi": 19.283699270657248
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8190376290376291,
+    "lo": 0.7589650118400119,
+    "hi": 0.8765917647167647
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 4328.586549263386,
+    "lo": 4195.68000818319,
+    "hi": 4482.2736486
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 27987.9895129503,
+    "lo": 20258.43834009196,
+    "hi": 36237.36685197046
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 86.962034424608,
+    "lo": 82.26502041448809,
+    "hi": 91.63228659101154
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 3.5,
+    "lo": 3.0,
+    "hi": 4.033333333333333
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  {
+   "pack": "MB-3",
+   "rule": "bound",
+   "n": 30,
+   "urgent_delay_cens_h": {
+    "n": 30,
+    "mean": 13.0068173476705,
+    "lo": 9.501708758550748,
+    "hi": 16.664021246539374
+   },
+   "urgent_delay_h": {
+    "n": 30,
+    "mean": 13.0068173476705,
+    "lo": 9.463781919197022,
+    "hi": 16.677928844250342
+   },
+   "urgent_within24": {
+    "n": 30,
+    "mean": 0.8376868964368963,
+    "lo": 0.7786176057738559,
+    "hi": 0.8937879909442409
+   },
+   "cost_per_kg_usd": {
+    "n": 30,
+    "mean": 13163.560326025654,
+    "lo": 12535.329905323906,
+    "hi": 13944.083766962043
+   },
+   "delivered_share": {
+    "n": 30,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "set_aside_kg": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "set_aside_share": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "backlog_kg_days": {
+    "n": 30,
+    "mean": 24270.02309035772,
+    "lo": 17448.785922075826,
+    "hi": 31250.260542836346
+   },
+   "km_total": {
+    "n": 30,
+    "mean": 83.71041776174465,
+    "lo": 78.8585873515097,
+    "hi": 88.55308543108747
+   },
+   "team_lifts": {
+    "n": 30,
+    "mean": 3.466666666666667,
+    "lo": 3.0,
+    "hi": 3.966666666666667
+   },
+   "urgent_undelivered": {
+    "n": 30,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  }
+ ],
+ "pairs": {
+  "MB-1": {
+   "marketplace_minus_inhouse": {
+    "n": 30,
+    "a_mean": 16.33622792630931,
+    "b_mean": 21.146194649949436,
+    "diff": -4.809966723640124,
+    "lo": -7.0969273454619985,
+    "hi": -2.3598265233682314,
+    "lo90": -6.7586266609576295,
+    "hi90": -2.76148378447972,
+    "ratio": -0.22746252000719314,
+    "ratio_lo": -0.3334707896748507,
+    "ratio_hi": -0.11707824309404102,
+    "ratio_lo90": -0.31694670603938246,
+    "ratio_hi90": -0.13503688562482533
+   },
+   "marketplace_minus_random": {
+    "n": 30,
+    "a_mean": 16.33622792630931,
+    "b_mean": 14.420376224147834,
+    "diff": 1.915851702161476,
+    "lo": 0.356583931626301,
+    "hi": 3.8247320545551404,
+    "lo90": 0.547882102575811,
+    "hi90": 3.4782616426136683,
+    "ratio": 0.13285726200078338,
+    "ratio_lo": 0.024706158678149494,
+    "ratio_hi": 0.28833016629147573,
+    "ratio_lo90": 0.03736140794632427,
+    "ratio_hi90": 0.2576076149979847
+   },
+   "marketplace_minus_bound": {
+    "n": 30,
+    "a_mean": 16.33622792630931,
+    "b_mean": 13.150522131206431,
+    "diff": 3.185705795102877,
+    "lo": 1.7088158371780464,
+    "hi": 4.7735763625028325,
+    "lo90": 1.934112160914617,
+    "hi90": 4.517544812708744,
+    "ratio": 0.2422493771211668,
+    "ratio_lo": 0.12048533414471405,
+    "ratio_hi": 0.41611411658584485,
+    "ratio_lo90": 0.13708046871640714,
+    "ratio_hi90": 0.3849029950194631
+   }
+  },
+  "MB-2": {
+   "marketplace_minus_inhouse": {
+    "n": 30,
+    "a_mean": 13.838809106624966,
+    "b_mean": 18.801983033937855,
+    "diff": -4.963173927312889,
+    "lo": -6.902140227697077,
+    "hi": -3.2669245589315787,
+    "lo90": -6.56877738533016,
+    "hi90": -3.50921041520676,
+    "ratio": -0.26397076937864944,
+    "ratio_lo": -0.37429456180226933,
+    "ratio_hi": -0.18123725018960282,
+    "ratio_lo90": -0.35367667443695927,
+    "ratio_hi90": -0.19229595878290417
+   },
+   "marketplace_minus_random": {
+    "n": 30,
+    "a_mean": 13.838809106624966,
+    "b_mean": 14.216930696477872,
+    "diff": -0.37812158985290495,
+    "lo": -1.778286664675086,
+    "hi": 1.173051530564305,
+    "lo90": -1.5627567696255777,
+    "hi90": 0.9217470120724972,
+    "ratio": -0.026596569817040852,
+    "ratio_lo": -0.12837640621148017,
+    "ratio_hi": 0.09168001092396415,
+    "ratio_lo90": -0.11173414972813504,
+    "ratio_hi90": 0.06995863598020119
+   },
+   "marketplace_minus_bound": {
+    "n": 30,
+    "a_mean": 13.838809106624966,
+    "b_mean": 13.884968956543588,
+    "diff": -0.04615984991862175,
+    "lo": -0.7716913504757987,
+    "hi": 0.4133432743631379,
+    "lo90": -0.6607766434567276,
+    "hi90": 0.37416067664006003,
+    "ratio": -0.0033244474700008554,
+    "ratio_lo": -0.060983913719034104,
+    "ratio_hi": 0.031284444128943927,
+    "ratio_lo90": -0.049528985628994174,
+    "ratio_hi90": 0.027870833170296722
+   }
+  },
+  "MB-3": {
+   "marketplace_minus_inhouse": {
+    "n": 30,
+    "a_mean": 15.287070346471433,
+    "b_mean": 37.476167281884806,
+    "diff": -22.189096935413367,
+    "lo": -49.29365661788327,
+    "hi": -3.829600995872097,
+    "lo90": -44.05315142161921,
+    "hi90": -4.756954620281727,
+    "ratio": -0.5920855451549634,
+    "ratio_lo": -0.7716653148168262,
+    "ratio_hi": -0.19232008561690395,
+    "ratio_lo90": -0.7495374980067641,
+    "ratio_hi90": -0.23358532085454203
+   },
+   "marketplace_minus_random": {
+    "n": 30,
+    "a_mean": 15.287070346471433,
+    "b_mean": 13.753442205898779,
+    "diff": 1.5336281405726548,
+    "lo": 0.25066355252809674,
+    "hi": 3.602895189043451,
+    "lo90": 0.3330448850702501,
+    "hi90": 3.2681850885223755,
+    "ratio": 0.11150867670893981,
+    "ratio_lo": 0.017244047896979146,
+    "ratio_hi": 0.2951379162574998,
+    "ratio_lo90": 0.023561835848461103,
+    "ratio_hi90": 0.2578446811053736
+   },
+   "marketplace_minus_bound": {
+    "n": 30,
+    "a_mean": 15.287070346471433,
+    "b_mean": 13.0068173476705,
+    "diff": 2.2802529988009383,
+    "lo": 1.0673205656183025,
+    "hi": 3.841519638429625,
+    "lo90": 1.2158923467468425,
+    "hi90": 3.5775101679189274,
+    "ratio": 0.17531214115260318,
+    "ratio_lo": 0.08362614734687644,
+    "ratio_hi": 0.32411347499313886,
+    "ratio_lo90": 0.09415263208948589,
+    "ratio_hi90": 0.2929190148310618
+   }
+  }
+ },
+ "radio_layer_description": {
+  "what": "described, not tested (PREREG7 section 14): the radio-layer pair of the earlier papers with E40's settings: owners alone, decided on the Moon over each owner's own mesh (A_MOON, own-owner pairs), against the robots' auction over the shared mesh with message loss 0.10 (C_AUCTION); start year 2028 + seed mod 4; same packs, seeds and outcomes",
+  "by_pack": {
+   "MB-1": {
+    "owners_alone_on_the_moon": {
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "mean": 24.796543479927102,
+      "lo": 18.71913274389693,
+      "hi": 32.36258498920719
+     },
+     "urgent_delay_h": {
+      "n": 30,
+      "mean": 24.796543479927102,
+      "lo": 18.659728021339877,
+      "hi": 32.292497811308095
+     },
+     "urgent_within24": {
+      "n": 30,
+      "mean": 0.6962356624856625,
+      "lo": 0.6286899443149443,
+      "hi": 0.7576819604007103
+     },
+     "cost_per_kg_usd": {
+      "n": 30,
+      "mean": 64726.796942477195,
+      "lo": 60532.742657243645,
+      "hi": 69933.93811808278
+     },
+     "delivered_share": {
+      "n": 30,
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "set_aside_kg": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "set_aside_share": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "backlog_kg_days": {
+      "n": 30,
+      "mean": 1437.3030815676748,
+      "lo": 914.0128305338362,
+      "hi": 2068.9838801444375
+     },
+     "km_total": {
+      "n": 30,
+      "mean": 46.294386666666675,
+      "lo": 42.88040875000001,
+      "hi": 49.90160258333332
+     },
+     "team_lifts": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "urgent_undelivered": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "robots_auction": {
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "mean": 15.516244462317491,
+      "lo": 11.86447225014898,
+      "hi": 19.58612432971186
+     },
+     "urgent_delay_h": {
+      "n": 30,
+      "mean": 15.516244462317491,
+      "lo": 11.79514813764928,
+      "hi": 19.589753052984133
+     },
+     "urgent_within24": {
+      "n": 30,
+      "mean": 0.8128709961062903,
+      "lo": 0.7563464807251574,
+      "hi": 0.8638052707096826
+     },
+     "cost_per_kg_usd": {
+      "n": 30,
+      "mean": 63176.409664011495,
+      "lo": 59168.93617912866,
+      "hi": 68387.64787677715
+     },
+     "delivered_share": {
+      "n": 30,
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "set_aside_kg": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "set_aside_share": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "backlog_kg_days": {
+      "n": 30,
+      "mean": 648.1816096595859,
+      "lo": 450.4230275830905,
+      "hi": 877.7752388424972
+     },
+     "km_total": {
+      "n": 30,
+      "mean": 47.48401271272427,
+      "lo": 43.884945207748,
+      "hi": 51.33020126459545
+     },
+     "team_lifts": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "urgent_undelivered": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "auction_minus_owners_alone": {
+     "n": 30,
+     "a_mean": 15.516244462317491,
+     "b_mean": 24.796543479927102,
+     "diff": -9.280299017609606,
+     "lo": -14.231572988626572,
+     "hi": -5.2889086580950995,
+     "lo90": -13.326550057311614,
+     "hi90": -5.781653573728413,
+     "ratio": -0.3742577680281142,
+     "ratio_lo": -0.46841797054977197,
+     "ratio_hi": -0.25489818816246196,
+     "ratio_lo90": -0.4550791181697373,
+     "ratio_hi90": -0.2755253702058055
+    }
+   },
+   "MB-2": {
+    "owners_alone_on_the_moon": {
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "mean": 25.569250811712585,
+      "lo": 18.83951353443448,
+      "hi": 33.14057356969308
+     },
+     "urgent_delay_h": {
+      "n": 30,
+      "mean": 25.144792408360956,
+      "lo": 18.416480217224464,
+      "hi": 32.61178189668839
+     },
+     "urgent_within24": {
+      "n": 30,
+      "mean": 0.7268801106301107,
+      "lo": 0.6668127405002406,
+      "hi": 0.7862378697691197
+     },
+     "cost_per_kg_usd": {
+      "n": 30,
+      "mean": 16002.517322250837,
+      "lo": 15435.668605153382,
+      "hi": 16630.601150364673
+     },
+     "delivered_share": {
+      "n": 30,
+      "mean": 0.9979305937770833,
+      "lo": 0.9937917813312499,
+      "hi": 1.0
+     },
+     "set_aside_kg": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "set_aside_share": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "backlog_kg_days": {
+      "n": 30,
+      "mean": 15870.950558525992,
+      "lo": 11518.292781056953,
+      "hi": 20390.43736809653
+     },
+     "km_total": {
+      "n": 30,
+      "mean": 76.10652347465789,
+      "lo": 68.2580296065366,
+      "hi": 84.91511274546328
+     },
+     "team_lifts": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "urgent_undelivered": {
+      "n": 30,
+      "mean": 0.03333333333333333,
+      "lo": 0.0,
+      "hi": 0.1
+     }
+    },
+    "robots_auction": {
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "mean": 14.800246848730728,
+      "lo": 10.113560270380976,
+      "hi": 19.94315244241892
+     },
+     "urgent_delay_h": {
+      "n": 30,
+      "mean": 14.800246848730728,
+      "lo": 10.09980602481363,
+      "hi": 20.06236175156329
+     },
+     "urgent_within24": {
+      "n": 30,
+      "mean": 0.8219420394420395,
+      "lo": 0.7542216510341511,
+      "hi": 0.8835441919191918
+     },
+     "cost_per_kg_usd": {
+      "n": 30,
+      "mean": 16011.146941407314,
+      "lo": 15432.428552220814,
+      "hi": 16636.555444363777
+     },
+     "delivered_share": {
+      "n": 30,
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "set_aside_kg": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "set_aside_share": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "backlog_kg_days": {
+      "n": 30,
+      "mean": 9761.380131795904,
+      "lo": 6346.131962482817,
+      "hi": 13530.379009000504
+     },
+     "km_total": {
+      "n": 30,
+      "mean": 75.21932374877083,
+      "lo": 66.23715708820038,
+      "hi": 84.64801781655774
+     },
+     "team_lifts": {
+      "n": 30,
+      "mean": 0.03333333333333333,
+      "lo": 0.0,
+      "hi": 0.1
+     },
+     "urgent_undelivered": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "auction_minus_owners_alone": {
+     "n": 30,
+     "a_mean": 14.800246848730728,
+     "b_mean": 25.569250811712585,
+     "diff": -10.769003962981865,
+     "lo": -16.2483513010161,
+     "hi": -6.038688767745018,
+     "lo90": -15.233177918439175,
+     "hi90": -6.683390199006977,
+     "ratio": -0.42117010163038776,
+     "ratio_lo": -0.5618073917339502,
+     "ratio_hi": -0.2796546250191652,
+     "ratio_lo90": -0.5386584456022544,
+     "ratio_hi90": -0.30151860648598405
+    }
+   },
+   "MB-3": {
+    "owners_alone_on_the_moon": {
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "mean": 44.90472459155163,
+      "lo": 25.61166442789423,
+      "hi": 72.34079220849316
+     },
+     "urgent_delay_h": {
+      "n": 30,
+      "mean": 27.70933336597374,
+      "lo": 22.06977442366904,
+      "hi": 34.20654856660817
+     },
+     "urgent_within24": {
+      "n": 30,
+      "mean": 0.6954678192178194,
+      "lo": 0.6329876824564327,
+      "hi": 0.7537077297702298
+     },
+     "cost_per_kg_usd": {
+      "n": 30,
+      "mean": 5654.611221365562,
+      "lo": 5240.322102429206,
+      "hi": 6096.2590242412225
+     },
+     "delivered_share": {
+      "n": 30,
+      "mean": 0.8256259309074083,
+      "lo": 0.7891999518423126,
+      "hi": 0.8641598926521142
+     },
+     "set_aside_kg": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "set_aside_share": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "backlog_kg_days": {
+      "n": 30,
+      "mean": 1263353.1007571553,
+      "lo": 915816.342999548,
+      "hi": 1619546.919585773
+     },
+     "km_total": {
+      "n": 30,
+      "mean": 95.31349099509346,
+      "lo": 88.58115572747765,
+      "hi": 101.96404222007332
+     },
+     "team_lifts": {
+      "n": 30,
+      "mean": 1.5333333333333334,
+      "lo": 1.1666666666666667,
+      "hi": 1.9333333333333333
+     },
+     "urgent_undelivered": {
+      "n": 30,
+      "mean": 0.1,
+      "lo": 0.0,
+      "hi": 0.23333333333333334
+     }
+    },
+    "robots_auction": {
+     "urgent_delay_cens_h": {
+      "n": 30,
+      "mean": 14.78243188282911,
+      "lo": 10.897372746209294,
+      "hi": 18.846383890767083
+     },
+     "urgent_delay_h": {
+      "n": 30,
+      "mean": 14.78243188282911,
+      "lo": 10.81391473904467,
+      "hi": 18.864141465509444
+     },
+     "urgent_within24": {
+      "n": 30,
+      "mean": 0.8230425592925593,
+      "lo": 0.7611494836182338,
+      "hi": 0.8803053959928959
+     },
+     "cost_per_kg_usd": {
+      "n": 30,
+      "mean": 4547.124920587724,
+      "lo": 4312.78279283216,
+      "hi": 4812.9224701858775
+     },
+     "delivered_share": {
+      "n": 30,
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "set_aside_kg": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "set_aside_share": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "backlog_kg_days": {
+      "n": 30,
+      "mean": 29267.115627342355,
+      "lo": 21847.697748464518,
+      "hi": 37450.16316717414
+     },
+     "km_total": {
+      "n": 30,
+      "mean": 112.56934465362903,
+      "lo": 103.87261801785425,
+      "hi": 121.47226347121327
+     },
+     "team_lifts": {
+      "n": 30,
+      "mean": 3.3333333333333335,
+      "lo": 2.8666666666666667,
+      "hi": 3.8333333333333335
+     },
+     "urgent_undelivered": {
+      "n": 30,
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "auction_minus_owners_alone": {
+     "n": 30,
+     "a_mean": 14.78243188282911,
+     "b_mean": 44.90472459155163,
+     "diff": -30.12229270872252,
+     "lo": -56.957299208531694,
+     "hi": -11.524722723311823,
+     "lo90": -51.870802111895934,
+     "hi90": -12.822848691815876,
+     "ratio": -0.6708045307640017,
+     "ratio_lo": -0.8012911491194115,
+     "ratio_hi": -0.4346722711921537,
+     "ratio_lo90": -0.7842162411954972,
+     "ratio_hi90": -0.4653156554156079
+    }
+   }
+  }
+ },
+ "hypotheses": {
+  "H20": {
+   "rule": "(a) in MB-2 and in MB-3 the marketplace's mean delay of urgent cargo is below that of in-house fleets (paired 95 % interval below 0); (b) in MB-1 the two are equal within +-10 % (TOST). Secondary, reported and not tested: the marketplace against random allocation.",
+   "by_pack": {
+    "MB-2": {
+     "clause": "a",
+     "diff_h": -4.963173927312889,
+     "ci95": [
+      -6.902140227697077,
+      -3.2669245589315787
+     ],
+     "supported": true
+    },
+    "MB-3": {
+     "clause": "a",
+     "diff_h": -22.189096935413367,
+     "ci95": [
+      -49.29365661788327,
+      -3.829600995872097
+     ],
+     "supported": true
+    },
+    "MB-1": {
+     "clause": "b",
+     "ratio": -0.22746252000719314,
+     "ci90_ratio": [
+      -0.31694670603938246,
+      -0.13503688562482533
+     ],
+     "supported": false
+    }
+   },
+   "verdict": "partly"
+  }
+ },
+ "made": "2026-12-06 08:46:46"
+}

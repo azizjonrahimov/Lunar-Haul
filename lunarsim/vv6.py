@@ -323,7 +323,9 @@ def check_g() -> List[Dict]:
     from . import Simulation
     from .atc import regimes as G, p5 as P5
     sc = P5.build("3eq", k=2.806, team_lift_share=0.10)
-    sc = sc.with_(horizon_h=24.0 * 30, p5=dict(sc.p5, roads={"mode": "atc", "single_share": 0.15, "bay_km": 1.0}))
+    # the reference was made by the published engine: revision 7 (p8 unset is revision 8 since Phase 10)
+    sc = sc.with_(horizon_h=24.0 * 30, p5=dict(sc.p5, roads={"mode": "atc", "single_share": 0.15, "bay_km": 1.0}),
+                  p8={"fixes": []})
     sc_off = sc.with_(p5=dict(sc.p5, roads=dict(sc.p5["roads"], pos_margin=None, log_reservations=False)))
     sc_on = sc.with_(p5=dict(sc.p5, roads=dict(sc.p5["roads"], pos_margin={"k": 1.0, "bound_m": 50.0})))
     mech = G.mechanism("C_AUCTION")

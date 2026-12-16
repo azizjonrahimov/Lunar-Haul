@@ -71,7 +71,7 @@ def test_a_leg_at_the_percentile_covers_the_engines_draws(sim1):
         q = sim._p3_leg(v, a, b, loaded, False, 10.0, False)
         sim._q = None
         assert sim._p3_leg(v, a, b, loaded, False, 10.0, False) == mean            # off again: the engine's plan
-        e = sim.drive.entry(a, b, sim.world.pads, v.autonomy, sim.drive.rtt_bin(sim.rtt_s), sim.drive.light_bin(10.0, False))
+        e = sim._leg_entry(v, a, b, sim.drive.light_bin(10.0, False))
         assert q[0] > mean[0] and q[1] > mean[1] and q[2] == mean[2] and q[3] == 0
         assert math.isclose(q[1] / mean[1], math.exp(S.Z * e["s_e"] - 0.5 * e["s_e"] ** 2), rel_tol=1e-12)
         draws = np.array([sim._p3_leg(v, a, b, loaded, False, 10.0, True)[:2] for _ in range(20000)])

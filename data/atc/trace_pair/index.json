@@ -1,7 +1,7 @@
 {
  "format": "lunarsim-atc-trace",
  "version": 1,
- "commit": "46a87175017d91d4ba3b742bf3f7b69b6e7532d9",
+ "commit": "39741ad85f78829583402ea7ffd6200634698d84",
  "seed": 1,
  "year": 2028,
  "frame": {
@@ -32,25 +32,25 @@
     "start_year": 2028,
     "scenario": "p5 3eq, 30 % load, team share 0.10, landing closures, fixpoint"
    },
-   "bytes": 24583,
-   "bytes_json": 145889,
-   "sha256": "21103fd57995eb4de5cb414c80dd6498cce79a5bce542a654f0d41ca84a15163",
+   "bytes": 24064,
+   "bytes_json": 144592,
+   "sha256": "38034e48c7f64ae7ebdf40066e7d94824d9286939305ba146e687f143af41a90",
    "summary": {
     "urgent_items_waiting": 0,
-    "idle_robot_hours": 5532.261,
-    "messages_per_hour": 2.161,
+    "idle_robot_hours": 5534.363,
+    "messages_per_hour": 1.952,
     "earth_hand_hours": 0
    },
    "counts": {
-    "jobs": 190,
-    "items": 252,
+    "jobs": 188,
+    "items": 251,
     "landings": 1,
     "closures": 1,
     "crew": 9,
-    "reservations": 102,
-    "radio": 170,
-    "decisions": 254,
-    "msgs": 426,
+    "reservations": 94,
+    "radio": 177,
+    "decisions": 257,
+    "msgs": 416,
     "earth": 2
    }
   },
@@ -66,24 +66,24 @@
     "start_year": 2028,
     "scenario": "p5 3eq, 30 % load, team share 0.10, landing closures, fixpoint"
    },
-   "bytes": 28004,
-   "bytes_json": 170917,
-   "sha256": "8097f6c3642ca9cdd269bd8ac0dd553212f3164fcbb5c895599a5039030a2681",
+   "bytes": 26562,
+   "bytes_json": 162801,
+   "sha256": "e86d72b53cfe939702c9a8f05473c1cea3761fdaaf4409a8a4e11452bd592da7",
    "summary": {
-    "urgent_items_waiting": 1,
-    "idle_robot_hours": 5642.063,
+    "urgent_items_waiting": 3,
+    "idle_robot_hours": 5647.643,
     "messages_per_hour": 0.0,
-    "earth_hand_hours": 8.655
+    "earth_hand_hours": 20.772
    },
    "counts": {
-    "jobs": 161,
-    "items": 782,
+    "jobs": 157,
+    "items": 783,
     "landings": 1,
     "closures": 1,
     "crew": 9,
-    "reservations": 184,
-    "radio": 126,
-    "decisions": 163,
+    "reservations": 163,
+    "radio": 110,
+    "decisions": 162,
     "msgs": 0,
     "earth": 2
    }

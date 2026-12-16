@@ -254,6 +254,7 @@ def check_d() -> List[Dict]:
     t0 = time.time()
     sc = P5.build("3eq", k=2.806, team_lift_share=0.10)
     sc = sc.with_(horizon_h=24.0 * 30, p5=dict(sc.p5, roads={"mode": "atc", "single_share": 0.15, "bay_km": 1.0}))
+    sc = sc.with_(p8={"fixes": []})      # the reference was made by the published engine (revision 7), as vv6's G1
     base = dict(sc.p5["roads"], pos_margin=None, log_reservations=False)
     mech = G.mechanism("C_AUCTION")
     ref_doc = _load("results", "vv6_g1_reference_0210c22.json")
@@ -682,7 +683,7 @@ def check_r() -> List[Dict]:
     sim._q = SR.Q
     safe = sim._p3_leg(v, a, b, True, False, 10.0, False)
     sim._q = None
-    e = sim.drive.entry(a, b, sim.world.pads, v.autonomy, sim.drive.rtt_bin(sim.rtt_s), sim.drive.light_bin(10.0, False))
+    e = sim._leg_entry(v, a, b, sim.drive.light_bin(10.0, False))
     z = float(stats.norm.ppf(SR.Q))
     k = int(stats.poisson.ppf(SR.Q, e["lam"]))
     stop_h = (sim.rtt_s + INTERVENTION_RECOVERY_S) / 3600.0

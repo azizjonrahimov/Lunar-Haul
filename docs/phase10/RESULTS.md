@@ -83,8 +83,75 @@ Safe return: see section 3; with foreseeable faults it adds something. Cargo rec
 carry (a signature, the condition of the goods), which no replay of message timing can measure; we leave the sentence
 as it is.
 
-## 5. "Twelve accounting mistakes, fixed behind a switch" — E78 (running)
+## 5. "Twelve accounting mistakes, fixed behind a switch" — E78
 
-The experiments not yet rerun on the corrected engine are being rerun in a separate checkout with their own seeds and
-reading rules (`PREREG10.md` D). The table of what moved, the correction notice's new section and the change of
-default follow when they finish.
+Every experiment the correction notice listed as not rerun was run again on the corrected engine (revision 8), in a
+separate checkout of commit 39741ad, with its own runner, seeds, cells and reading rule (`PREREG10.md` D): Phase 5
+(E40-E43, E47), E46 and its value-of-time sweep, E48, E50 and its follow-ups (E50b, near-base, overlaps, coverage),
+E51, E53, E54, E61-E66, E70, the learned bid and B-117's checks, B-105. Every leaf that changed is in
+`results/E78_rev8_moved.json`; the registered readings, with their numbers, in `results/E78_readings.json`
+(`tools/phase10/moved.py`, `e78_readings.py`).
+
+**Readings that changed** (revision 7 as published, then revision 8):
+
+| Experiment | Reading | Published engine | Corrected engine |
+|---|---|---|---|
+| E40 (P1, P2) | H3a: the auction equals the oracle within 10 % | not supported as stated; -0.84 h [-2.91, +0.95] | **supported**; -0.03 h [-1.11, +1.06], margin 1.53 h |
+| E40 (P1, P2) | Earth relay 0.8 against the oracle, load 60 | worse; +14.0 h [+7.9, +20.5] | unclear; +5.6 h [-3.7, +14.1] |
+| E41 (P1) | H3c: cells where the leader rule matches the auction | 2 of 10 | **6 of 10** (loss 0.1, mast 2, range 2 and 10 km added) |
+| E41 (P1) | radio loss at which the learned bid falls behind the oracle | 0.4 | 0.25 |
+| E46 (P3) | H5 clause 1: an owner gains by misreporting under first price | not shown; $7.7M [-1.5, 18.5] (3 equal) | **shown**; $20.0M [2.0, 40.6] (3 equal), $15.8M [3.2, 29.2] (unequal) |
+| E46 (P3) | H5, all three clauses | clauses 2 and 3 | **all three, both packs** |
+| E50 (P2, P3) | H10 part 2: dead reckoning alone is slower than perfect positioning | not shown; [-0.10, +0.28] h | **shown**; [+0.16, +0.99] h |
+| E50 (P2, P3) | H9 clause 2: ranging keeps the 95th-percentile error inside 5 m near the base, every seed (Phase 6 family) | supported, 30 of 30 seeds | **not supported**, 29 of 30 (H9 now holds in one clause of three) |
+| E48 (P1, P3) | mean radio hops to BASE in E40's month | 1.024 | 1.001 |
+| E54 (P2, P3) | H14 clause 1 at 10 tries, 180 s, loss 0.25 | supported; -0.13 jobs [-0.27, -0.03] | not supported; -0.13 [-0.30, 0.00] |
+| E62 (P2, P4) | H19 (a): terrain rule's delay equals the radius rule's within 5 % | supported; +0.09 h | not supported; -0.23 h, 90 % ratio interval [-5.7 %, +1.8 %] |
+| E62 (P2, P4) | where the terrain rule makes urgent cargo wait longer than the 1 km radius | Phase 2, +0.88 h [+0.18, +1.90] | Phase 3, +1.09 h [+0.04, +3.05]; Phase 2 +0.31 h [-0.56, +1.45] |
+| E65 (P1, P3) | H22, MB-2 | not supported | not testable (the base rule no longer strands a rover there) |
+| E66 (P1, P3) | receipts at drop-and-retry, loss 0.4: sooner at the site | no; +2.0 s [-5.6, +9.6] | yes, by seconds; -6.8 s [-12.8, -0.8] |
+| E70 (P1, P3) | cells where the backlog grows | MB-3 x 32 pooled greedy among them | that cell no longer (slope interval holds zero) |
+
+**Unchanged:** E43 H8 (supported at 1 and 2 times the traffic, not at 4 and 8); E47; E40 H6; E41 H3b; E46 H5
+clauses 2 and 3 and the value-of-time sweep (clause 3 holds at every level); E50 H10 part 1; E51, E51b, E53, E54's
+ledger and lost-link figures; E61 H17 (partly) and H18 (not testable); E62 H19 overall (not supported: clauses b and
+c fail on both engines); E63 H20 (partly); E64 H21 (supported); E65 H22 MB-1 (not testable) and MB-3 (not
+supported); the learned bid's evaluation and B-117's checks (numbers moved, no reading).
+
+**What it means.** On the corrected engine the auction is as good as the oracle on P1's main test, a leader rule
+matches it in more cells, first-price is shown open to misreporting (so P3's case for second price is stronger), and
+dead reckoning alone is shown to cost delay. Two small claims weaken: P4's terrain rule is no longer shown to cost
+the same as the radius rule, and P3's store-and-forward advantage at one retry budget is no longer shown. Nothing
+that was a headline in the README changed sign.
+
+**A mistake the change of default found.** Making revision 8 the default made one test fail: E65's safe-return rule
+checked a drive against the driving table's 4 s round-trip column, while the corrected engine draws drive times from
+the 5 s column (interpolated). The check and the engine now share one function (`Simulation._leg_entry`). E65 and
+E77's safe-return runs were done again with it: no reading changed (E77: strandings 7, 5, 3, 0 as in section 3; the
+first pass is in `results/phase10/legbug/`).
+
+**A second mistake, in a tool.** The road-closure tool of E62 (`tools/moonbase/closures.py`) reads each vehicle's
+movement records to count steps on closed road. On the corrected engine an empty drive that suffers a fault or needs
+a charge is one record whose end includes the repair; the tool spread the vehicle over the road for the whole time,
+so under the terrain rule a few vehicles appeared on closed road in a window (4 steps in MB-1, seed 1) that had in
+fact arrived before it opened. The tool now reads the drive for its driving hours and the rest at the destination,
+as the engine books a job's repair at its last stop. E62 was run again: every delay is the same, the counts of
+steps with a direct path moved by under 0.3 %, and under the terrain rule no vehicle drives on closed road. On the
+published engine no record has this shape, so nothing published changes.
+
+**Typed sentences.** The Phase 6 family (`results/phase6_family.json`) wrote its H9 and H10 decisions as fixed text,
+whatever the numbers. Both are now written from the clauses: on the corrected engine H10's dead-reckoning clause holds
+(p = 0.014) and H10 still fails as a whole, on "the gap grows"; H9's "ranging near the base" clause fails by one seed
+of 30, so H9 holds in one clause of three, not two. The site's sentences that rest on these readings (the Moon Base
+busier-base paragraph, the Landing Safety closure card, the line against random allocation) were rewritten to the
+corrected readings, each with a guard that stops the build if the numbers stop fitting the words.
+
+**Runs the first pass missed.** Several runners stop at their time budget and still exit 0, and some later steps
+(B-105's timing passes, E53's and E54's v0.2 tables, E54's link shares, B-103) are separate commands. Each was found by
+comparing the top-level keys and seeds of every rerun file with its revision-7 copy, and run.
+
+**The default.** Since this phase an unset `Scenario.p8` is the corrected engine. The published engine is
+`p8={"fixes": []}`, `--p8 none` on the command line, or `LUNARSIM_ENGINE_REV=7`. `results/ENGINE_REV.json` lists which
+stored results are on which engine: Phases 1-4 (E1-E39) and the experiments that do not use the engine's accounting
+were not rerun and reproduce with `LUNARSIM_ENGINE_REV=7`. The replaced revision-7 reading files are in
+`results/rev7/`; the revision-7 run tables are at commit 39741ad.

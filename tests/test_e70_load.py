@@ -151,7 +151,9 @@ def test_the_reading_as_stored(T):
     assert r["crossover_m"] == 128 and r["located_between"] == [64, 128] and r["crossover_is_the_highest_rung_read"]
     d = r["difference_h_by_rung"]["128"]
     assert d["hi"] < 0 and all(r["difference_h_by_rung"][str(m)]["hi"] >= 0 for m in (2, 4, 8, 16, 32, 64))
-    assert r["rungs_read_with_random_allocation_ahead"] == [1]
+    # engine revision 8 (E78, the default since Phase 10): random allocation is ahead at x4, x16 and x32, as E73 found;
+    # on revision 7 (results/rev7/E70_load_ladder.json) it was ahead at x1 only
+    assert r["rungs_read_with_random_allocation_ahead"] == [4, 16, 32]
     assert 0.30 < r["utilisation_at_the_crossover"]["marketplace"]["mean"] < 0.40
 
 

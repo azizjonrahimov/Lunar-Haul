@@ -7,7 +7,7 @@
   "k_pos": 1.0,
   "bootstrap": 10000
  },
- "code": "384a2d0330957134",
+ "code": "d47ebf8171f6d51c",
  "note": "    python tools/atc/run_e50b.py run   --seeds 1-30 [--max-seconds 480]   # resumable, one cache file per seed     python tools/atc/run_e50b.py build                                    # -> results/E50b_summary.json, E50b_runs.csv",
  "seeds": [
   1,
@@ -47,42 +47,42 @@
  },
  "metrics": {
   "delay_mean_h": {
-   "without_stop_time": 17.737762834967974,
-   "with_stop_time": 18.38853817392192,
-   "diff_mean": 0.6507753389539401,
+   "without_stop_time": 17.17636175694272,
+   "with_stop_time": 18.315320458100018,
+   "diff_mean": 1.138958701157297,
    "diff_ci95_bootstrap": [
-    0.058500824581929,
-    1.3279558295786698
+    0.6075908653033933,
+    1.8909427849578806
    ],
-   "paired_t_p": 0.057776421877944545,
-   "seeds_higher": 22,
-   "seeds_lower": 8,
+   "paired_t_p": 0.002501894777064032,
+   "seeds_higher": 29,
+   "seeds_lower": 1,
    "n_seeds": 30
   },
   "urgent_delay_mean_h": {
-   "without_stop_time": 13.56162344608071,
-   "with_stop_time": 14.264943127691824,
-   "diff_mean": 0.7033196816111169,
+   "without_stop_time": 13.122427517381558,
+   "with_stop_time": 14.310061155549846,
+   "diff_mean": 1.1876336381682888,
    "diff_ci95_bootstrap": [
-    -1.0751376032312234,
-    2.6314043715755946
+    -0.17519089750652855,
+    2.9684156288738466
    ],
-   "paired_t_p": 0.48497382652216303,
+   "paired_t_p": 0.1681987460092264,
    "seeds_higher": 18,
-   "seeds_lower": 7,
-   "n_seeds": 25
+   "seeds_lower": 8,
+   "n_seeds": 26
   },
   "road_wait_h": {
-   "without_stop_time": 2.488932398867815,
-   "with_stop_time": 2.4623655828205684,
-   "diff_mean": -0.026566816047246297,
+   "without_stop_time": 2.4865363574332946,
+   "with_stop_time": 2.4824893507902934,
+   "diff_mean": -0.00404700664300132,
    "diff_ci95_bootstrap": [
-    -0.23797278410610487,
-    0.14817980632106884
+    -0.09180155098120395,
+    0.08573321578535947
    ],
-   "paired_t_p": 0.7938575483225851,
-   "seeds_higher": 12,
-   "seeds_lower": 15,
+   "paired_t_p": 0.929990003405916,
+   "seeds_higher": 9,
+   "seeds_lower": 18,
    "n_seeds": 30
   },
   "violations": {
@@ -93,59 +93,59 @@
     0.0,
     0.1
    ],
-   "paired_t_p": 0.32558198801619365,
+   "paired_t_p": 0.3255819880161935,
    "seeds_higher": 1,
    "seeds_lower": 0,
    "n_seeds": 30
   },
   "overlap_s": {
    "without_stop_time": 0.0,
-   "with_stop_time": 0.3549059155557188,
-   "diff_mean": 0.3549059155557188,
+   "with_stop_time": 0.06349178802338429,
+   "diff_mean": 0.06349178802338429,
    "diff_ci95_bootstrap": [
     0.0,
-    1.0647177466671565
+    0.19047536407015286
    ],
-   "paired_t_p": 0.3255819880161937,
+   "paired_t_p": 0.3255819880161935,
    "seeds_higher": 1,
    "seeds_lower": 0,
    "n_seeds": 30
   },
   "delivered": {
-   "without_stop_time": 249.96666666666667,
-   "with_stop_time": 249.76666666666668,
-   "diff_mean": -0.2,
+   "without_stop_time": 250.7,
+   "with_stop_time": 249.83333333333334,
+   "diff_mean": -0.8666666666666667,
    "diff_ci95_bootstrap": [
-    -1.5666666666666667,
-    1.1
+    -2.033333333333333,
+    0.1
    ],
-   "paired_t_p": 0.7762330494289731,
-   "seeds_higher": 6,
-   "seeds_lower": 7,
+   "paired_t_p": 0.12750981420251603,
+   "seeds_higher": 8,
+   "seeds_lower": 9,
    "n_seeds": 30
   }
  },
  "stops": {
-  "engine_fix_stops_mean": 799.2666666666667,
-  "engine_fix_stop_h_mean": 26.642222222222298,
-  "perfect_run_fix_stop_h_mean": 37.40777777777819,
-  "nav_fix_stop_h_with_stop_time_mean": 37.86222222222262,
-  "fixes_in_table_share": 0.9998811892951555,
-  "fixes_inside_single_lane_share": 0.2470070997831447,
+  "engine_fix_stops_mean": 796.8333333333334,
+  "engine_fix_stop_h_mean": 26.561111111111178,
+  "perfect_run_fix_stop_h_mean": 37.64444444444486,
+  "nav_fix_stop_h_with_stop_time_mean": 37.44666666666709,
+  "fixes_in_table_share": 0.9997048406139315,
+  "fixes_inside_single_lane_share": 0.24529081783289047,
   "fixes_unmatched": 0,
-  "fixes_on_legs_started_before_window": 4
+  "fixes_on_legs_started_before_window": 10
  },
  "h10_primary_with_stop_time": {
   "note": "exploratory sensitivity, not part of the confirmatory family: paired TOST of layered-with-stop-time minus perfect at 1x, margin 50 % of the perfect delay",
-  "mean_diff_h": 0.6573497065593298,
-  "se_h": 0.3290456854700893,
-  "margin_h": 8.865594233681295,
-  "p": 1.9068416970671564e-21,
-  "ratio_to_perfect": 1.0370730765041103
+  "mean_diff_h": 1.1452980912325874,
+  "se_h": 0.3437914144209026,
+  "margin_h": 8.585011183433718,
+  "p": 9.593562337969138e-20,
+  "ratio_to_perfect": 1.0667033546469127
  },
  "e50_reproduced_all_seeds": true,
- "peak_mb_max": 440.0,
- "seed_s_mean": 45.309999999999995,
+ "peak_mb_max": 441.2,
+ "seed_s_mean": 15.716666666666667,
  "superseded_2026-11-13_b118_n15": {
   "reason": "B-118 N14/N15 (positioning fix in lunarsim/atc/pnt.py: a ranging or fix update at a vehicle's arrival step, and the reservation count): the values below were made with the code before the fix and are kept as they were; the file's other values come from the regenerated cells",
   "superseded_on": "2026-11-13",

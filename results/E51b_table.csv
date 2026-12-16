@@ -1,37 +1,37 @@
 part,class,interval_s,variant,seeds,one_way_m_p95,max_abs_clock_s,estimator_err_p95,conflicts_guard_0.01,conflicts_guard_0.1,cross_scale_one_way_m_p95,cross_scale_one_way_m_max,cross_scale_conflicts_guard_0.01,cross_scale_pairs_checked,cross_scale_conflicts_guard_0.1
-steering,crystal,60,offset,30,1.24612e+06,0.529238,,0,0,,,,,
-steering,crystal,60,steer,30,190126,0.430029,4.77898e-09,0,0,,,,,
-steering,crystal,600,offset,30,1.49258e+06,0.535925,,0,0,,,,,
-steering,crystal,600,steer,30,275733,0.462011,8.77761e-09,0,0,,,,,
-steering,crystal,3600,offset,30,2.41951e+06,1.00923,,0,0,,,,,
-steering,crystal,3600,steer,30,758329,0.681924,5.21296e-08,0,0,,,,,
-steering,crystal,21600,offset,30,9.87693e+06,1.69117,,3,0,,,,,
-steering,crystal,21600,steer,30,6.56856e+06,1.69117,2.90285e-07,2,0,,,,,
-steering,crystal,86400,offset,30,3.27932e+07,1.9669,,7,0,,,,,
-steering,crystal,86400,steer,30,4.60178e+06,1.9669,3.90438e-07,0,0,,,,,
-mixed,crystal,600,"half Earth seconds, no conversion",30,,,,,,2.55838e+07,1.91058e+08,0,302,0
-mixed,crystal,600,lunar for all (corrected),30,,,,,,2.55746e+07,1.91058e+08,0,302,0
-mixed,crystal,3600,"half Earth seconds, no conversion",30,,,,,,3.72143e+07,2.54523e+08,0,302,0
-mixed,crystal,3600,lunar for all (corrected),30,,,,,,3.71988e+07,2.54523e+08,0,302,0
-mixed,crystal,86400,"half Earth seconds, no conversion",30,,,,,,8.22489e+07,6.03215e+08,8,302,1
-mixed,crystal,86400,lunar for all (corrected),30,,,,,,8.22156e+07,6.03223e+08,8,302,1
-mixed,crystal,never,"half Earth seconds, no conversion",30,,,,,,4.40911e+08,5.84122e+08,19,302,14
-mixed,crystal,never,lunar for all (corrected),30,,,,,,4.40847e+08,5.83602e+08,19,302,14
-steering,csac,60,offset,30,1625.7,0.000618998,,0,0,,,,,
-steering,csac,60,steer,30,5189.78,0.00191118,4.61986e-09,0,0,,,,,
-steering,csac,600,offset,30,1917.53,0.000625024,,0,0,,,,,
-steering,csac,600,steer,30,638.762,0.000233694,4.62242e-10,0,0,,,,,
-steering,csac,3600,offset,30,3199.5,0.000751436,,0,0,,,,,
-steering,csac,3600,steer,30,596.502,0.000554389,9.46588e-11,0,0,,,,,
-steering,csac,21600,offset,30,12828.5,0.000893521,,0,0,,,,,
-steering,csac,21600,steer,30,4878.09,0.000893257,2.22523e-10,0,0,,,,,
-steering,csac,86400,offset,30,41017.2,0.00123164,,0,0,,,,,
-steering,csac,86400,steer,30,5653.51,0.00123182,3.00254e-10,0,0,,,,,
-mixed,csac,600,"half Earth seconds, no conversion",30,,,,,,42718.2,302771,0,302,0
-mixed,csac,600,lunar for all (corrected),30,,,,,,34539.8,206218,0,302,0
-mixed,csac,3600,"half Earth seconds, no conversion",30,,,,,,55343.2,306223,0,302,0
-mixed,csac,3600,lunar for all (corrected),30,,,,,,46288,208959,0,302,0
-mixed,csac,86400,"half Earth seconds, no conversion",30,,,,,,116703,499523,0,302,0
-mixed,csac,86400,lunar for all (corrected),30,,,,,,99289.4,323640,0,302,0
-mixed,csac,never,"half Earth seconds, no conversion",30,,,,,,1.21439e+06,2.14645e+06,0,302,0
-mixed,csac,never,lunar for all (corrected),30,,,,,,1.02705e+06,1.63649e+06,0,302,0
+steering,crystal,60,offset,30,1.39554e+06,0.530008,,0,0,,,,,
+steering,crystal,60,steer,30,286327,0.430181,4.77934e-09,0,0,,,,,
+steering,crystal,600,offset,30,1.5979e+06,0.530606,,0,0,,,,,
+steering,crystal,600,steer,30,368629,0.443891,8.7772e-09,0,0,,,,,
+steering,crystal,3600,offset,30,2.62161e+06,0.746954,,0,0,,,,,
+steering,crystal,3600,steer,30,934072,0.746954,5.21307e-08,0,0,,,,,
+steering,crystal,21600,offset,30,9.36307e+06,1.42971,,1,0,,,,,
+steering,crystal,21600,steer,30,5.95161e+06,1.42971,2.90285e-07,3,0,,,,,
+steering,crystal,86400,offset,30,2.99621e+07,1.42971,,2,0,,,,,
+steering,crystal,86400,steer,30,3.98455e+06,1.42971,3.90438e-07,0,0,,,,,
+mixed,crystal,600,"half Earth seconds, no conversion",30,,,,,,2.27443e+07,1.91205e+08,0,312,0
+mixed,crystal,600,lunar for all (corrected),30,,,,,,2.27348e+07,1.91205e+08,0,312,0
+mixed,crystal,3600,"half Earth seconds, no conversion",30,,,,,,3.26813e+07,3.25579e+08,0,312,0
+mixed,crystal,3600,lunar for all (corrected),30,,,,,,3.26677e+07,3.25579e+08,0,312,0
+mixed,crystal,86400,"half Earth seconds, no conversion",30,,,,,,7.1732e+07,6.03236e+08,6,312,0
+mixed,crystal,86400,lunar for all (corrected),30,,,,,,7.17064e+07,6.03244e+08,6,312,0
+mixed,crystal,never,"half Earth seconds, no conversion",30,,,,,,4.40402e+08,5.84287e+08,22,312,15
+mixed,crystal,never,lunar for all (corrected),30,,,,,,4.40336e+08,5.848e+08,22,312,15
+steering,csac,60,offset,30,1714.51,0.000619668,,0,0,,,,,
+steering,csac,60,steer,30,5237.41,0.00216309,4.61988e-09,0,0,,,,,
+steering,csac,600,offset,30,1983.64,0.000620854,,0,0,,,,,
+steering,csac,600,steer,30,708.743,0.000410038,4.62374e-10,0,0,,,,,
+steering,csac,3600,offset,30,3134.29,0.00062324,,0,0,,,,,
+steering,csac,3600,steer,30,641.171,0.000254445,9.44319e-11,0,0,,,,,
+steering,csac,21600,offset,30,10512.7,0.00105041,,0,0,,,,,
+steering,csac,21600,steer,30,4351.37,0.000763448,2.22491e-10,0,0,,,,,
+steering,csac,86400,offset,30,41539.7,0.00105032,,0,0,,,,,
+steering,csac,86400,steer,30,5314.13,0.000843832,3.00371e-10,0,0,,,,,
+mixed,csac,600,"half Earth seconds, no conversion",30,,,,,,40045.7,302562,0,312,0
+mixed,csac,600,lunar for all (corrected),30,,,,,,32929.7,206020,0,312,0
+mixed,csac,3600,"half Earth seconds, no conversion",30,,,,,,49241.4,306175,0,312,0
+mixed,csac,3600,lunar for all (corrected),30,,,,,,40410.3,208921,0,312,0
+mixed,csac,86400,"half Earth seconds, no conversion",30,,,,,,111978,388397,0,312,0
+mixed,csac,86400,lunar for all (corrected),30,,,,,,102880,306435,0,312,0
+mixed,csac,never,"half Earth seconds, no conversion",30,,,,,,1.21513e+06,2.146e+06,0,312,0
+mixed,csac,never,lunar for all (corrected),30,,,,,,1.02604e+06,1.63611e+06,0,312,0

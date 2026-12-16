@@ -28,16 +28,16 @@
  "classes": {
   "LTV1": {
    "cpu_safety_check_us": {
-    "median": 583.4,
-    "p99": 763.3,
+    "median": 435.5,
+    "p99": 660.4,
     "n": 20000
    },
    "cpu_auction_round_ms": {
-    "median": 1.975,
-    "p99": 20.528,
-    "n": 84367
+    "median": 1.276,
+    "p99": 13.563,
+    "n": 84614
    },
-   "peak_memory_mb": 0.388,
+   "peak_memory_mb": 0.39,
    "peak_memory_note": "24 h reservation-table window + a year's ledger copy + bid policies + working data (0.05 MB)",
    "power_w": {
     "value": 12.0,
@@ -63,7 +63,7 @@
      "16": 5894.7,
      "1000": 5894.7
     },
-    "latency_budget_ms": 73.4,
+    "latency_budget_ms": 67.7,
     "latency_hops": 3,
     "latency_note": "100 B per hop at the longest hop's rate (min of 5 km and the horizon) + 10 ms per hop + the flight-scaled p99 safety check",
     "reachable_share": 0.233,
@@ -77,7 +77,7 @@
     "tx_power_w": 1.0,
     "worst_hop_kbps": 6976.4,
     "snr_db_worst_hop": 21.0,
-    "latency_budget_ms": 72.2,
+    "latency_budget_ms": 66.5,
     "latency_hops": 3,
     "reachable_share": 0.233,
     "reachable_note": "share of route samples in direct view of the BASE mast within 5 km (B-70 mesh)",
@@ -86,16 +86,16 @@
   },
   "CARGO": {
    "cpu_safety_check_us": {
-    "median": 578.2,
-    "p99": 731.1,
+    "median": 429.9,
+    "p99": 649.7,
     "n": 20000
    },
    "cpu_auction_round_ms": {
-    "median": 1.975,
-    "p99": 20.528,
-    "n": 84367
+    "median": 1.276,
+    "p99": 13.563,
+    "n": 84614
    },
-   "peak_memory_mb": 0.388,
+   "peak_memory_mb": 0.39,
    "peak_memory_note": "24 h reservation-table window + a year's ledger copy + bid policies + working data (0.05 MB)",
    "power_w": {
     "value": 12.0,
@@ -121,7 +121,7 @@
      "16": 5894.7,
      "1000": 5894.7
     },
-    "latency_budget_ms": 71.6,
+    "latency_budget_ms": 67.1,
     "latency_hops": 3,
     "latency_note": "100 B per hop at the longest hop's rate (min of 5 km and the horizon) + 10 ms per hop + the flight-scaled p99 safety check",
     "reachable_share": 0.233,
@@ -135,7 +135,7 @@
     "tx_power_w": 1.0,
     "worst_hop_kbps": 6976.4,
     "snr_db_worst_hop": 21.0,
-    "latency_budget_ms": 70.4,
+    "latency_budget_ms": 65.9,
     "latency_hops": 3,
     "reachable_share": 0.233,
     "reachable_note": "share of route samples in direct view of the BASE mast within 5 km (B-70 mesh)",
@@ -144,16 +144,16 @@
   },
   "SMALL": {
    "cpu_safety_check_us": {
-    "median": 579.9,
-    "p99": 738.8,
+    "median": 425.6,
+    "p99": 651.21,
     "n": 20000
    },
    "cpu_auction_round_ms": {
-    "median": 1.975,
-    "p99": 20.528,
-    "n": 84367
+    "median": 1.276,
+    "p99": 13.563,
+    "n": 84614
    },
-   "peak_memory_mb": 0.388,
+   "peak_memory_mb": 0.39,
    "peak_memory_note": "24 h reservation-table window + a year's ledger copy + bid policies + working data (0.05 MB)",
    "power_w": {
     "value": 6.0,
@@ -179,7 +179,7 @@
      "16": 3728.2,
      "1000": 1676.8
     },
-    "latency_budget_ms": 112.0,
+    "latency_budget_ms": 107.2,
     "latency_hops": 3,
     "latency_note": "100 B per hop at the longest hop's rate (min of 5 km and the horizon) + 10 ms per hop + the flight-scaled p99 safety check",
     "reachable_share": 0.191,
@@ -193,7 +193,7 @@
     "tx_power_w": 0.25,
     "worst_hop_kbps": 5010.4,
     "snr_db_worst_hop": 14.9,
-    "latency_budget_ms": 71.0,
+    "latency_budget_ms": 66.2,
     "latency_hops": 3,
     "reachable_share": 0.192,
     "reachable_note": "share of route samples in direct view of the BASE mast within 5 km (B-70 mesh)",
@@ -202,16 +202,16 @@
   },
   "HOPPER": {
    "cpu_safety_check_us": {
-    "median": 577.0,
-    "p99": 693.4,
+    "median": 430.2,
+    "p99": 639.0,
     "n": 20000
    },
    "cpu_auction_round_ms": {
-    "median": 1.975,
-    "p99": 20.528,
-    "n": 84367
+    "median": 1.276,
+    "p99": 13.563,
+    "n": 84614
    },
-   "peak_memory_mb": 0.388,
+   "peak_memory_mb": 0.39,
    "peak_memory_note": "24 h reservation-table window + a year's ledger copy + bid policies + working data (0.05 MB)",
    "power_w": {
     "value": 8.0,
@@ -237,7 +237,7 @@
      "16": 3728.2,
      "1000": 1994.1
     },
-    "latency_budget_ms": 89.1,
+    "latency_budget_ms": 86.2,
     "latency_hops": 3,
     "latency_note": "100 B per hop at the longest hop's rate (min of 5 km and the horizon) + 10 ms per hop + the flight-scaled p99 safety check",
     "reachable_share": 0.191,
@@ -251,7 +251,7 @@
     "tx_power_w": 0.5,
     "worst_hop_kbps": 5987.8,
     "snr_db_worst_hop": 18.0,
-    "latency_budget_ms": 68.4,
+    "latency_budget_ms": 65.4,
     "latency_hops": 3,
     "reachable_share": 0.192,
     "reachable_note": "share of route samples in direct view of the BASE mast within 5 km (B-70 mesh)",
@@ -260,18 +260,18 @@
   },
   "BASE": {
    "cpu_safety_check_us": {
-    "median": 136.2,
-    "p99": 190.81,
+    "median": 85.2,
+    "p99": 112.8,
     "n": 20000,
     "check": "Reserve",
-    "entries": 1211
+    "entries": 1155
    },
    "cpu_auction_round_ms": {
-    "median": 1.975,
-    "p99": 20.528,
-    "n": 84367
+    "median": 1.276,
+    "p99": 13.563,
+    "n": 84614
    },
-   "peak_memory_mb": 0.424,
+   "peak_memory_mb": 0.428,
    "peak_memory_note": "the full year's reservation table + ledger + policies + working data",
    "power_w": {
     "value": 25.0,
@@ -297,7 +297,7 @@
      "16": 7758.8,
      "1000": 7758.8
     },
-    "latency_budget_ms": 20.6,
+    "latency_budget_ms": 16.4,
     "latency_hops": 1,
     "latency_note": "100 B per hop at the longest hop's rate (min of 5 km and the horizon) + 10 ms per hop + the flight-scaled p99 safety check",
     "uplink_from_small_kbps_at_worst_hop": 1179.5,
@@ -310,7 +310,7 @@
     "tx_power_w": 5.0,
     "worst_hop_kbps": 9289.1,
     "snr_db_worst_hop": 28.0,
-    "latency_budget_ms": 20.5,
+    "latency_budget_ms": 16.3,
     "latency_hops": 1,
     "reachable_share": 1.0,
     "reachable_note": "the mast itself",
@@ -332,8 +332,8 @@
   },
   "per_robot_hour": {
    "1": 3600.3,
-   "4": 3604.2,
-   "8": 3613.9
+   "4": 3603.8,
+   "8": 3613.1
   },
   "per_robot_hour_by_type": {
    "1": {
@@ -341,7 +341,7 @@
     "reservation_request": 0.016,
     "grant": 0.016,
     "release": 0.016,
-    "auction (bid, award, claim)": 0.292,
+    "auction (bid, award, claim)": 0.284,
     "landing_announcement": 0.003
    },
    "4": {
@@ -349,7 +349,7 @@
     "reservation_request": 0.018,
     "grant": 0.018,
     "release": 0.018,
-    "auction (bid, award, claim)": 4.132,
+    "auction (bid, award, claim)": 3.755,
     "landing_announcement": 0.011
    },
    "8": {
@@ -357,14 +357,14 @@
     "reservation_request": 0.017,
     "grant": 0.017,
     "release": 0.017,
-    "auction (bid, award, claim)": 13.777,
+    "auction (bid, award, claim)": 13.032,
     "landing_announcement": 0.022
    }
   },
   "bytes_per_robot_hour": {
-   "1": 172811.6,
-   "4": 172945.4,
-   "8": 173280.4
+   "1": 172811.3,
+   "4": 172932.3,
+   "8": 173254.6
   },
   "secured": {
    "bytes_per_type": {
@@ -416,31 +416,31 @@
     "source": "note 03 sections C2 and E2 (Table B5)"
    },
    "per_robot_hour": {
-    "1": 4320.4,
-    "4": 4324.2,
-    "8": 4333.9
+    "1": 4320.3,
+    "4": 4323.9,
+    "8": 4333.2
    },
    "bytes_per_robot_hour": {
     "1": {
-     "mac8": 176778.8,
-     "mac16": 211340.7
+     "mac8": 176778.4,
+     "mac16": 211340.3
     },
     "4": {
-     "mac8": 176987.9,
-     "mac16": 211570.5
+     "mac8": 176967.5,
+     "mac16": 211548.2
     },
     "8": {
-     "mac8": 177510.4,
-     "mac16": 212144.8
+     "mac8": 177470.1,
+     "mac16": 212100.6
     }
    },
    "note": "LRIP v0.1 (note 03 C2): POSITION 1 Hz + STATUS and INTENT 0.1 Hz replace E48's 48 B status at 1 Hz; landing ALERT sent once + 3 repeats; event messages at E48's measured rates (C_AUCTION runs at 1x, 4x, 8x)"
   }
  },
  "ledger_mb_per_year": {
-  "1": 0.299,
-  "4": 1.351,
-  "8": 2.706
+  "1": 0.301,
+  "4": 1.35,
+  "8": 2.709
  },
  "failover": {
   "mtbf_levels_h": [
@@ -455,7 +455,7 @@
     "reelect_s": 1800.0,
     "merges": 15.4,
     "jobs_assigned_twice": 0,
-    "items_assigned": 14760,
+    "items_assigned": 14790,
     "seeds": 5
    },
    "2000": {
@@ -464,7 +464,7 @@
     "reelect_s": 1800.0,
     "merges": 4.0,
     "jobs_assigned_twice": 0,
-    "items_assigned": 14770,
+    "items_assigned": 14756,
     "seeds": 5
    },
    "8000": {
@@ -473,7 +473,7 @@
     "reelect_s": 1800.0,
     "merges": 1.4,
     "jobs_assigned_twice": 0,
-    "items_assigned": 14745,
+    "items_assigned": 14787,
     "seeds": 5
    }
   }
@@ -485,32 +485,32 @@
    4,
    8
   ],
-  "run_s_mean": 62.8,
-  "cpu_h": 0.105
+  "run_s_mean": 40.0,
+  "cpu_h": 0.067
  },
  "cpu_safety_check_batch20_us": {
   "robots": 20,
-  "median_us": 627.5,
-  "p99_us": 808.23,
+  "median_us": 509.05,
+  "p99_us": 672.42,
   "n": 5000,
-  "per_robot_p99_us": 40.41
+  "per_robot_p99_us": 33.62
  },
  "h10": {
   "worst_class_safety": "LTV1",
-  "safety_core_share_flight_per_robot_10hz": 0.4183,
+  "safety_core_share_flight_per_robot_10hz": 0.3619,
   "safety_core_share_note": "on board: p99 laptop time of one call x factor x 10 Hz, as a share of one flight core (each robot checks only itself); measured in Python + numpy, so an upper bound for a C implementation",
-  "safety_core_share_flight_base_20_robots_batched": 0.4429,
-  "peak_memory_mb_max_robot": 0.388,
+  "safety_core_share_flight_base_20_robots_batched": 0.3685,
+  "peak_memory_mb_max_robot": 0.39,
   "link_kbps_needed_20_robots": 7.68,
-  "market_mb_per_day": 0.0049,
+  "market_mb_per_day": 0.0047,
   "link_kbps_needed_20_robots_secured_mac8": 7.86,
   "link_kbps_needed_20_robots_secured_mac16": 9.39,
-  "airtime_kbps_20_robots_secured_mac8_scheduled": 10.06,
-  "airtime_kbps_20_robots_secured_mac8_slotted_aloha": 21.87,
+  "airtime_kbps_20_robots_secured_mac8_scheduled": 9.83,
+  "airtime_kbps_20_robots_secured_mac8_slotted_aloha": 21.38,
   "carries_20_robots_1hz_on_16_kbps": {
    "scheduled": true,
    "slotted_aloha": false,
-   "hops": 1.024
+   "hops": 1.001
   },
   "airtime_note": "secured LRIP load (MAC 8 B) at the mean hop count to BASE measured in the E40 month; eta 0.8 for a base-scheduled channel, 1/e for slotted random access; other hop counts and profiles in airtime.rows"
  },
@@ -558,19 +558,19 @@
    {
     "sizes": "E48 unsecured (B-81)",
     "offered_kbps": 7.68,
-    "hops": "measured 1.024 (E40 month, mean hops to BASE)",
+    "hops": "measured 1.001 (E40 month, mean hops to BASE)",
     "access": "scheduled (TDMA, 20 % guard)",
     "eta": 0.8,
-    "channel_kbps_needed": 9.83,
+    "channel_kbps_needed": 9.61,
     "fits_16_kbps": true
    },
    {
     "sizes": "E48 unsecured (B-81)",
     "offered_kbps": 7.68,
-    "hops": "measured 1.024 (E40 month, mean hops to BASE)",
+    "hops": "measured 1.001 (E40 month, mean hops to BASE)",
     "access": "slotted random access (1/e)",
     "eta": 0.3679,
-    "channel_kbps_needed": 21.38,
+    "channel_kbps_needed": 20.9,
     "fits_16_kbps": false
    },
    {
@@ -612,19 +612,19 @@
    {
     "sizes": "LRIP secured, MAC 8 B",
     "offered_kbps": 7.86,
-    "hops": "measured 1.024 (E40 month, mean hops to BASE)",
+    "hops": "measured 1.001 (E40 month, mean hops to BASE)",
     "access": "scheduled (TDMA, 20 % guard)",
     "eta": 0.8,
-    "channel_kbps_needed": 10.06,
+    "channel_kbps_needed": 9.83,
     "fits_16_kbps": true
    },
    {
     "sizes": "LRIP secured, MAC 8 B",
     "offered_kbps": 7.86,
-    "hops": "measured 1.024 (E40 month, mean hops to BASE)",
+    "hops": "measured 1.001 (E40 month, mean hops to BASE)",
     "access": "slotted random access (1/e)",
     "eta": 0.3679,
-    "channel_kbps_needed": 21.87,
+    "channel_kbps_needed": 21.38,
     "fits_16_kbps": false
    },
    {
@@ -666,25 +666,25 @@
    {
     "sizes": "LRIP secured, MAC 16 B",
     "offered_kbps": 9.39,
-    "hops": "measured 1.024 (E40 month, mean hops to BASE)",
+    "hops": "measured 1.001 (E40 month, mean hops to BASE)",
     "access": "scheduled (TDMA, 20 % guard)",
     "eta": 0.8,
-    "channel_kbps_needed": 12.02,
+    "channel_kbps_needed": 11.75,
     "fits_16_kbps": true
    },
    {
     "sizes": "LRIP secured, MAC 16 B",
     "offered_kbps": 9.39,
-    "hops": "measured 1.024 (E40 month, mean hops to BASE)",
+    "hops": "measured 1.001 (E40 month, mean hops to BASE)",
     "access": "slotted random access (1/e)",
     "eta": 0.3679,
-    "channel_kbps_needed": 26.15,
+    "channel_kbps_needed": 25.56,
     "fits_16_kbps": false
    }
   ],
   "mean_hops_to_base": {
-   "default radio": 1.024,
-   "two_ray 16 kbit/s, 10 dB": 1.024
+   "default radio": 1.001,
+   "two_ray 16 kbit/s, 10 dB": 1.001
   },
   "source": "note 03 sections B9 (Q9) and E3"
  },
@@ -708,8 +708,8 @@
      3.0
     ],
     "latency_budget_ms": [
-     72.2,
-     73.4
+     66.5,
+     67.7
     ],
     "reachable_share": [
      0.233,
@@ -726,8 +726,8 @@
      3.0
     ],
     "latency_budget_ms": [
-     70.4,
-     71.6
+     65.9,
+     67.1
     ],
     "reachable_share": [
      0.233,
@@ -744,8 +744,8 @@
      -19.0
     ],
     "latency_budget_ms": [
-     71.0,
-     112.0
+     66.2,
+     107.2
     ],
     "reachable_share": [
      0.192,
@@ -763,8 +763,8 @@
      -16.0
     ],
     "latency_budget_ms": [
-     68.4,
-     89.1
+     65.4,
+     86.2
     ],
     "reachable_share": [
      0.192,
@@ -782,8 +782,8 @@
      14.0
     ],
     "latency_budget_ms": [
-     20.5,
-     20.6
+     16.3,
+     16.4
     ],
     "reachable_share": [
      1.0,
@@ -802,8 +802,8 @@
     7.86
    ],
    "airtime_kbps_at_measured_hops": {
-    "scheduled": 10.06,
-    "slotted_aloha": 21.87
+    "scheduled": 9.83,
+    "slotted_aloha": 21.38
    }
   },
   "two_ray_in_the_mesh": {
@@ -812,14 +812,14 @@
     "t0_h": 4368.0,
     "t1_h": 5112.0,
     "base_dte_share": 0.5269,
-    "epochs": 1029,
-    "run_s": 7.6,
+    "epochs": 1014,
+    "run_s": 2.0,
     "scenario": "the B-80 'with' run (tools/atc/export_trace.py): p5 3eq, 30 % load, C_AUCTION, loss 0.10, roads atc, seed 1, the 2028 month with the least BASE direct-to-Earth visibility",
     "distinct_links_by_antennas_m": {
      "1-1": {
-      "n": 1,
+      "n": 2,
       "max_d_m": 0.0,
-      "coincident": 1
+      "coincident": 2
      },
      "1-10": {
       "n": 3,
@@ -827,36 +827,36 @@
       "coincident": 1
      },
      "1-2.5": {
-      "n": 20,
-      "max_d_m": 893.1,
-      "coincident": 4
+      "n": 13,
+      "max_d_m": 662.1,
+      "coincident": 2
      },
      "2.5-10": {
-      "n": 13,
-      "max_d_m": 1006.6,
+      "n": 19,
+      "max_d_m": 1146.1,
       "coincident": 1
      },
      "2.5-2.5": {
-      "n": 18,
-      "max_d_m": 888.4,
+      "n": 21,
+      "max_d_m": 520.4,
       "coincident": 4
      }
     },
     "variants": {
      "default": {
       "budget": null,
-      "link_epochs": 11454,
-      "distinct_links": 55,
+      "link_epochs": 13509,
+      "distinct_links": 58,
       "survive_share_link_epochs": 1.0,
-      "survive_distinct": "55 of 55",
+      "survive_distinct": "58 of 58",
       "lost_link_epochs_horizon": 0,
       "lost_link_epochs_budget": 0,
-      "robot_epochs_with_base_up": 6174,
-      "robot_epochs_cut_off_share": 0.0564,
-      "mean_hops_to_base_connected": 1.024,
+      "robot_epochs_with_base_up": 6084,
+      "robot_epochs_cut_off_share": 0.0695,
+      "mean_hops_to_base_connected": 1.001,
       "hop_histogram": {
-       "1": 5686,
-       "2": 140
+       "1": 5657,
+       "2": 4
       }
      },
      "16k_m3": {
@@ -865,18 +865,18 @@
        "margin_db": 3.0,
        "horizon": false
       },
-      "link_epochs": 11454,
-      "distinct_links": 55,
+      "link_epochs": 13509,
+      "distinct_links": 58,
       "survive_share_link_epochs": 1.0,
-      "survive_distinct": "55 of 55",
+      "survive_distinct": "58 of 58",
       "lost_link_epochs_horizon": 0,
       "lost_link_epochs_budget": 0,
-      "robot_epochs_with_base_up": 6174,
-      "robot_epochs_cut_off_share": 0.0564,
-      "mean_hops_to_base_connected": 1.024,
+      "robot_epochs_with_base_up": 6084,
+      "robot_epochs_cut_off_share": 0.0695,
+      "mean_hops_to_base_connected": 1.001,
       "hop_histogram": {
-       "1": 5686,
-       "2": 140
+       "1": 5657,
+       "2": 4
       }
      },
      "16k_m10": {
@@ -885,18 +885,18 @@
        "margin_db": 10.0,
        "horizon": false
       },
-      "link_epochs": 11454,
-      "distinct_links": 55,
+      "link_epochs": 13509,
+      "distinct_links": 58,
       "survive_share_link_epochs": 1.0,
-      "survive_distinct": "55 of 55",
+      "survive_distinct": "58 of 58",
       "lost_link_epochs_horizon": 0,
       "lost_link_epochs_budget": 0,
-      "robot_epochs_with_base_up": 6174,
-      "robot_epochs_cut_off_share": 0.0564,
-      "mean_hops_to_base_connected": 1.024,
+      "robot_epochs_with_base_up": 6084,
+      "robot_epochs_cut_off_share": 0.0695,
+      "mean_hops_to_base_connected": 1.001,
       "hop_histogram": {
-       "1": 5686,
-       "2": 140
+       "1": 5657,
+       "2": 4
       }
      },
      "16k_m15": {
@@ -905,18 +905,18 @@
        "margin_db": 15.0,
        "horizon": false
       },
-      "link_epochs": 11454,
-      "distinct_links": 55,
+      "link_epochs": 13509,
+      "distinct_links": 58,
       "survive_share_link_epochs": 1.0,
-      "survive_distinct": "55 of 55",
+      "survive_distinct": "58 of 58",
       "lost_link_epochs_horizon": 0,
       "lost_link_epochs_budget": 0,
-      "robot_epochs_with_base_up": 6174,
-      "robot_epochs_cut_off_share": 0.0564,
-      "mean_hops_to_base_connected": 1.024,
+      "robot_epochs_with_base_up": 6084,
+      "robot_epochs_cut_off_share": 0.0695,
+      "mean_hops_to_base_connected": 1.001,
       "hop_histogram": {
-       "1": 5686,
-       "2": 140
+       "1": 5657,
+       "2": 4
       }
      },
      "1M_m10": {
@@ -925,18 +925,18 @@
        "margin_db": 10.0,
        "horizon": false
       },
-      "link_epochs": 11454,
-      "distinct_links": 55,
+      "link_epochs": 13509,
+      "distinct_links": 58,
       "survive_share_link_epochs": 1.0,
-      "survive_distinct": "55 of 55",
+      "survive_distinct": "58 of 58",
       "lost_link_epochs_horizon": 0,
       "lost_link_epochs_budget": 0,
-      "robot_epochs_with_base_up": 6174,
-      "robot_epochs_cut_off_share": 0.0564,
-      "mean_hops_to_base_connected": 1.024,
+      "robot_epochs_with_base_up": 6084,
+      "robot_epochs_cut_off_share": 0.0695,
+      "mean_hops_to_base_connected": 1.001,
       "hop_histogram": {
-       "1": 5686,
-       "2": 140
+       "1": 5657,
+       "2": 4
       }
      },
      "16k_m10_smooth_horizon": {
@@ -945,18 +945,18 @@
        "margin_db": 10.0,
        "horizon": true
       },
-      "link_epochs": 11454,
-      "distinct_links": 55,
+      "link_epochs": 13509,
+      "distinct_links": 58,
       "survive_share_link_epochs": 1.0,
-      "survive_distinct": "55 of 55",
+      "survive_distinct": "58 of 58",
       "lost_link_epochs_horizon": 0,
       "lost_link_epochs_budget": 0,
-      "robot_epochs_with_base_up": 6174,
-      "robot_epochs_cut_off_share": 0.0564,
-      "mean_hops_to_base_connected": 1.024,
+      "robot_epochs_with_base_up": 6084,
+      "robot_epochs_cut_off_share": 0.0695,
+      "mean_hops_to_base_connected": 1.001,
       "hop_histogram": {
-       "1": 5686,
-       "2": 140
+       "1": 5657,
+       "2": 4
       }
      }
     }
@@ -1060,7 +1060,7 @@
    "flat ground (the model)",
    "spherical ground (P.526)"
   ],
-  "airtime_needed_kbps": 10.06,
+  "airtime_needed_kbps": 9.83,
   "per_class": {
    "LTV1": {
     "antenna_m": 2.5,
@@ -1372,86 +1372,86 @@
   "revision": "B-105, 12 Nov 2026: the time of ONE robot's bid computation in one auction round (its loop over the pool in lunarsim/dispatch.py marketplace: _try_bundle per item, summed per round and robot; rounds counted at the auction's selector), timed in a 30-day month of E48's scenario per fleet multiple (seed 1, laptop), and scaled by flight.factor. classes.*.cpu_auction_round_ms is the simulator's dispatch call for the whole fleet (every free robot and waiting item, with the simulated message exchange), pooled over 1x, 4x and 8x: it is not a vehicle's computation (P3 M1)",
   "laptop_ms_by_multiple": {
    "1": {
-    "n": 218,
-    "median_ms": 0.3943500341847539,
-    "p99_ms": 3.843307985225681,
-    "max_ms": 7.601700199302286,
+    "n": 219,
+    "median_ms": 0.10369999654358253,
+    "p99_ms": 1.787836003350094,
+    "max_ms": 2.4971999955596402,
     "rounds": 193,
-    "try_bundle_calls": 1241,
-    "robots_per_round_mean": 1.1295336787564767,
+    "try_bundle_calls": 1194,
+    "robots_per_round_mean": 1.1347150259067358,
     "timed_without_tracemalloc": true,
     "robots": 8,
     "days": 30,
-    "flight_median_ms": 21.61,
-    "flight_p99_ms": 210.6,
+    "flight_median_ms": 5.68,
+    "flight_p99_ms": 98.0,
     "flight_p99_ms_range": [
-     140.3,
-     246.0
+     65.3,
+     114.4
     ]
    },
    "4": {
-    "n": 2262,
-    "median_ms": 0.18065000767819583,
-    "p99_ms": 16.77041400631384,
-    "max_ms": 58.671000180765986,
-    "rounds": 849,
-    "try_bundle_calls": 9755,
-    "robots_per_round_mean": 2.664310954063604,
+    "n": 2341,
+    "median_ms": 0.06749999738531187,
+    "p99_ms": 9.217720008746252,
+    "max_ms": 46.97019999730401,
+    "rounds": 865,
+    "try_bundle_calls": 10227,
+    "robots_per_round_mean": 2.70635838150289,
     "timed_without_tracemalloc": true,
     "robots": 32,
     "days": 30,
-    "flight_median_ms": 9.9,
-    "flight_p99_ms": 919.0,
+    "flight_median_ms": 3.7,
+    "flight_p99_ms": 505.1,
     "flight_p99_ms_range": [
-     612.1,
-     1073.3
+     336.4,
+     589.9
     ]
    },
    "8": {
-    "n": 6935,
-    "median_ms": 0.1984001137316227,
-    "p99_ms": 17.172662247903624,
-    "max_ms": 63.49840003531426,
-    "rounds": 1749,
-    "try_bundle_calls": 54281,
-    "robots_per_round_mean": 3.9651229273870783,
+    "n": 6399,
+    "median_ms": 0.058099998568650335,
+    "p99_ms": 6.270489965099792,
+    "max_ms": 32.61750003002817,
+    "rounds": 1561,
+    "try_bundle_calls": 45517,
+    "robots_per_round_mean": 4.09929532351057,
     "timed_without_tracemalloc": true,
     "robots": 64,
     "days": 30,
-    "flight_median_ms": 10.87,
-    "flight_p99_ms": 941.1,
+    "flight_median_ms": 3.18,
+    "flight_p99_ms": 343.6,
     "flight_p99_ms_range": [
-     626.8,
-     1099.1
+     228.9,
+     401.3
     ]
    }
   },
   "whole_fleet_dispatch_call_ms_pooled": {
-   "median": 1.975,
-   "p99": 20.528,
-   "n": 84367
+   "median": 1.276,
+   "p99": 13.563,
+   "n": 84614
   },
   "timing_pass": "B-118 N12 (13 Nov 2026): the times above come from a pass with no tracemalloc; the memory figures from a second pass of the same month (same seed; rounds and calls checked equal). Before, one robot-round in 20 was timed while tracemalloc ran, inside the same array. tracemalloc_effect: the traced pass's figures, which measure that bias",
   "tracemalloc_effect": {
    "1": {
-    "traced_median_ms": 0.4619499668478966,
-    "traced_p99_ms": 5.80851813603657,
-    "untraced_median_ms": 0.3943500341847539,
-    "untraced_p99_ms": 3.843307985225681,
+    "traced_median_ms": 0.12480000441428274,
+    "traced_p99_ms": 1.708769987308186,
+    "untraced_median_ms": 0.10369999654358253,
+    "untraced_p99_ms": 1.787836003350094,
     "passes_same_run": true
    },
    "4": {
-    "traced_median_ms": 0.1980999659281224,
-    "traced_p99_ms": 18.346294761868126,
-    "untraced_median_ms": 0.18065000767819583,
-    "untraced_p99_ms": 16.77041400631384,
+    "traced_median_ms": 0.06629999552387744,
+    "traced_p99_ms": 9.386760010966073,
+    "untraced_median_ms": 0.06749999738531187,
+    "untraced_p99_ms": 9.217720008746252,
     "passes_same_run": true
    },
    "8": {
-    "traced_median_ms": 0.19800005247816443,
-    "traced_p99_ms": 20.593445961130765,
-    "untraced_median_ms": 0.1984001137316227,
-    "untraced_p99_ms": 17.172662247903624,
+    "traced_median_ms": 0.05939999391557649,
+    "traced_p99_ms": 8.245977990154621,
+    "untraced_median_ms": 0.058099998568650335,
+    "untraced_p99_ms": 6.270489965099792,
     "passes_same_run": true
    }
   },
@@ -1460,72 +1460,72 @@
    "by_multiple": {
     "1": {
      "laptop_p99_ms_by_pass": [
-      3.843,
-      5.411,
-      3.924
+      1.788,
+      3.826,
+      4.11
      ],
      "laptop_median_ms_by_pass": [
-      0.3944,
-      0.408,
-      0.3991
+      0.1037,
+      0.237,
+      0.2396
      ],
      "flight_p99_ms_by_pass": [
-      210.6,
-      296.5,
-      215.0
+      98.0,
+      209.7,
+      225.2
      ],
      "flight_p99_ms_over_passes_and_factor_range": [
-      140.3,
-      346.3
+      65.3,
+      263.0
      ],
      "against_1s_at_central_factor": "inside",
      "against_1s_over_passes_and_factor_range": "inside"
     },
     "4": {
      "laptop_p99_ms_by_pass": [
-      16.77,
-      15.201,
-      14.055
+      9.218,
+      24.104,
+      23.889
      ],
      "laptop_median_ms_by_pass": [
-      0.1807,
-      0.1772,
-      0.1754
+      0.0675,
+      0.1473,
+      0.1464
      ],
      "flight_p99_ms_by_pass": [
-      919.0,
-      833.0,
-      770.2
+      505.1,
+      1320.9,
+      1309.1
      ],
      "flight_p99_ms_over_passes_and_factor_range": [
-      513.0,
-      1073.3
+      336.4,
+      1542.7
      ],
-     "against_1s_at_central_factor": "inside",
+     "against_1s_at_central_factor": "straddling",
      "against_1s_over_passes_and_factor_range": "straddling"
     },
     "8": {
      "laptop_p99_ms_by_pass": [
-      17.173,
-      14.036,
-      14.423
+      6.27,
+      14.574,
+      14.064
      ],
      "laptop_median_ms_by_pass": [
-      0.1984,
-      0.191,
-      0.1883
+      0.0581,
+      0.141,
+      0.1536
      ],
      "flight_p99_ms_by_pass": [
-      941.1,
-      769.2,
-      790.4
+      343.6,
+      798.7,
+      770.7
      ],
      "flight_p99_ms_over_passes_and_factor_range": [
-      512.3,
-      1099.1
+      228.9,
+      932.7
      ],
      "against_1s_at_central_factor": "inside",
-     "against_1s_over_passes_and_factor_range": "straddling"
+     "against_1s_over_passes_and_factor_range": "inside"
     }
    }
   }
@@ -1534,15 +1534,15 @@
   "revision": "B-105, 12 Nov 2026: tracemalloc peaks (bytes Python allocates) of the on-robot parts on one robot's view of a 30-day month per fleet multiple: planner working memory during one bid computation (p99 over sampled robot-rounds), one safety_check call, a copy of the base's reservation entries in the next 24 h (the larger of mid-month and month end), the month's ledger records, the bid policy loaded (data/policies/atc_bid_v1.json; C_AUCTION's default bids do not use it), and all of them held at once. The interpreter, the code and numpy buffers outside Python's allocator are not counted; a C implementation would hold the same data in less. classes.*.peak_memory_mb (0.388 MB) is an ESTIMATE, the sum of byte counts at assumed layouts plus 0.05 MB, and is relabelled so (P3 M1)",
   "mb_by_multiple": {
    "1": {
-    "planner_working_peak_p99": 0.003629359999999995,
-    "planner_working_peak_max": 0.004512,
-    "planner_samples": 60,
+    "planner_working_peak_p99": 0.002719,
+    "planner_working_peak_max": 0.002846,
+    "planner_samples": 51,
     "safety_check_peak": 0.005604,
     "reservation_window_24h": {
      "entries": 7,
      "resources": 3,
      "held": 0.000256,
-     "peak": 0.001576
+     "peak": 0.001384
     },
     "ledger_month": {
      "entries": 194,
@@ -1550,69 +1550,69 @@
      "peak": 0.002544
     },
     "bid_policy": {
-     "held": 0.073372,
-     "peak": 0.106204
+     "held": 0.073148,
+     "peak": 0.10598
     },
-    "all_at_once_peak": 0.113444,
-    "all_at_once_held": 0.007147,
-    "all_at_once_plus_planner_p99": 0.11707336,
+    "all_at_once_peak": 0.114228,
+    "all_at_once_held": 0.008107,
+    "all_at_once_plus_planner_p99": 0.116947,
     "robots": 8,
-    "process_peak_working_set_mb": 439.0
+    "process_peak_working_set_mb": 441.1
    },
    "4": {
-    "planner_working_peak_p99": 0.012594400000000018,
-    "planner_working_peak_max": 0.024728,
-    "planner_samples": 471,
+    "planner_working_peak_p99": 0.007431200000000007,
+    "planner_working_peak_max": 0.024448,
+    "planner_samples": 509,
     "safety_check_peak": 0.005604,
     "reservation_window_24h": {
-     "entries": 14,
+     "entries": 12,
      "resources": 3,
      "held": 0.001296,
      "peak": 0.004032
     },
     "ledger_month": {
-     "entries": 854,
-     "held": 0.00688,
-     "peak": 0.007824
+     "entries": 871,
+     "held": 0.007776,
+     "peak": 0.00872
     },
     "bid_policy": {
      "held": 0.075292,
      "peak": 0.108116
     },
-    "all_at_once_peak": 0.120764,
+    "all_at_once_peak": 0.12166,
     "all_at_once_held": 0.007147,
-    "all_at_once_plus_planner_p99": 0.13335840000000002,
+    "all_at_once_plus_planner_p99": 0.12909120000000002,
     "robots": 32,
-    "process_peak_working_set_mb": 439.3
+    "process_peak_working_set_mb": 441.9
    },
    "8": {
-    "planner_working_peak_p99": 0.007552,
-    "planner_working_peak_max": 0.076536,
-    "planner_samples": 3010,
+    "planner_working_peak_p99": 0.008014320000000073,
+    "planner_working_peak_max": 0.07972,
+    "planner_samples": 2459,
     "safety_check_peak": 0.005604,
     "reservation_window_24h": {
-     "entries": 79,
-     "resources": 19,
-     "held": 0.002064,
-     "peak": 0.004968
+     "entries": 60,
+     "resources": 18,
+     "held": 0.001968,
+     "peak": 0.004872
     },
     "ledger_month": {
-     "entries": 1574,
+     "entries": 1568,
      "held": 0.012672,
      "peak": 0.013616
     },
     "bid_policy": {
-     "held": 0.075108,
-     "peak": 0.107932
+     "held": 0.075132,
+     "peak": 0.107956
     },
-    "all_at_once_peak": 0.127436,
+    "all_at_once_peak": 0.12734,
     "all_at_once_held": 0.007147,
-    "all_at_once_plus_planner_p99": 0.134988,
+    "all_at_once_plus_planner_p99": 0.13535432000000008,
     "robots": 64,
-    "process_peak_working_set_mb": 439.9
+    "process_peak_working_set_mb": 441.3
    }
   },
-  "estimate_mb_for_comparison": 0.388
+  "estimate_mb_for_comparison": 0.39
  },
  "superseded_2026-11-13_b118_n12": {
   "reason": "B-118 N12 (code review of 13 Nov 2026): one robot-round in 20 was timed while tracemalloc ran, and those times entered the array whose 99th percentile was published. Rerun with timing and memory in separate passes of the same month. These are the blocks as published before.",

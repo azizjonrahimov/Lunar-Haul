@@ -33,180 +33,180 @@
   29,
   30
  ],
- "code": "384a2d0330957134+a04d32af",
+ "code": "d47ebf8171f6d51c+a04d32af",
  "cells": {
   "moon 2028": {
-   "conflicts_per_year": 52.9,
-   "traversals_per_year": 1648.9,
-   "conflicts_per_1000_traversals": 32.081,
-   "stop_h_mean": 36.94,
+   "conflicts_per_year": 57.47,
+   "traversals_per_year": 1672.9,
+   "conflicts_per_1000_traversals": 34.351,
+   "stop_h_mean": 33.84,
    "stop_h_median": 2.0,
-   "stop_h_p90": 186.86,
-   "share_of_conflicts_with_a_vehicle_still_held": 0.0006,
-   "vehicle_hours_held_per_year": 3914.8,
-   "share_of_year_with_a_pair_waiting_for_earth": 0.2223,
-   "conflicts_per_100h_while_a_pair_waits": 0.0086,
-   "conflicts_per_100h_otherwise": 0.7741,
-   "hand_wait_h_per_year": 1969.0,
-   "other_stop_h_per_year": 1960.8,
-   "delivered_items_per_year": 2927.9,
+   "stop_h_p90": 178.49,
+   "share_of_conflicts_with_a_vehicle_still_held": 0.0012,
+   "vehicle_hours_held_per_year": 3896.3,
+   "share_of_year_with_a_pair_waiting_for_earth": 0.2208,
+   "conflicts_per_100h_while_a_pair_waits": 0.0103,
+   "conflicts_per_100h_otherwise": 0.839,
+   "hand_wait_h_per_year": 1960.3,
+   "other_stop_h_per_year": 1951.6,
+   "delivered_items_per_year": 2932.5,
    "conflicts_by_quarter": [
-    355,
-    389,
-    419,
-    424
+    397,
+    377,
+    492,
+    457
    ],
    "segments_top5": [
     [
      "14",
-     1531
+     1657
     ],
     [
      "6",
      25
     ],
     [
+     "('apron', 'PAD_B')",
+     14
+    ],
+    [
      "4",
-     11
+     13
     ],
     [
      "('apron', 'PAD_A')",
-     10
-    ],
-    [
-     "('apron', 'PAD_B')",
-     8
+     13
     ]
    ]
   },
   "moon 2038": {
-   "conflicts_per_year": 44.63,
-   "traversals_per_year": 1622.7,
-   "conflicts_per_1000_traversals": 27.505,
-   "stop_h_mean": 56.32,
+   "conflicts_per_year": 45.07,
+   "traversals_per_year": 1608.9,
+   "conflicts_per_1000_traversals": 28.01,
+   "stop_h_mean": 56.27,
    "stop_h_median": 2.0,
-   "stop_h_p90": 236.87,
+   "stop_h_p90": 248.37,
    "share_of_conflicts_with_a_vehicle_still_held": 0.0,
-   "vehicle_hours_held_per_year": 5035.9,
-   "share_of_year_with_a_pair_waiting_for_earth": 0.2696,
-   "conflicts_per_100h_while_a_pair_waits": 0.0056,
-   "conflicts_per_100h_otherwise": 0.6955,
-   "hand_wait_h_per_year": 2526.7,
-   "other_stop_h_per_year": 2522.0,
-   "delivered_items_per_year": 2914.6,
+   "vehicle_hours_held_per_year": 5086.7,
+   "share_of_year_with_a_pair_waiting_for_earth": 0.2764,
+   "conflicts_per_100h_while_a_pair_waits": 0.0069,
+   "conflicts_per_100h_otherwise": 0.7084,
+   "hand_wait_h_per_year": 2549.0,
+   "other_stop_h_per_year": 2550.9,
+   "delivered_items_per_year": 2920.0,
    "conflicts_by_quarter": [
-    316,
-    394,
-    327,
-    301
+    308,
+    402,
+    348,
+    293
    ],
    "segments_top5": [
     [
      "14",
-     1282
+     1288
     ],
     [
      "6",
-     30
-    ],
-    [
-     "('apron', 'PAD_B')",
-     11
-    ],
-    [
-     "4",
-     8
-    ],
-    [
-     "('apron', 'PAD_A')",
-     6
-    ]
-   ]
-  },
-  "mars rtt 20 no relay": {
-   "conflicts_per_year": 93.97,
-   "traversals_per_year": 1823.7,
-   "conflicts_per_1000_traversals": 51.524,
-   "stop_h_mean": 7.95,
-   "stop_h_median": 2.33,
-   "stop_h_p90": 12.66,
-   "share_of_conflicts_with_a_vehicle_still_held": 0.0007,
-   "vehicle_hours_held_per_year": 1495.3,
-   "share_of_year_with_a_pair_waiting_for_earth": 0.0853,
-   "conflicts_per_100h_while_a_pair_waits": 0.0089,
-   "conflicts_per_100h_otherwise": 1.1719,
-   "hand_wait_h_per_year": 771.6,
-   "other_stop_h_per_year": 748.1,
-   "delivered_items_per_year": 2932.2,
-   "conflicts_by_quarter": [
-    750,
-    777,
-    544,
-    748
-   ],
-   "segments_top5": [
-    [
-     "14",
-     2745
-    ],
-    [
-     "6",
-     34
-    ],
-    [
-     "('apron', 'PAD_A')",
-     20
-    ],
-    [
-     "4",
-     10
-    ],
-    [
-     "('apron', 'PAD_B')",
-     7
-    ]
-   ]
-  },
-  "mars rtt 20 relay": {
-   "conflicts_per_year": 92.1,
-   "traversals_per_year": 1827.6,
-   "conflicts_per_1000_traversals": 50.393,
-   "stop_h_mean": 5.35,
-   "stop_h_median": 2.33,
-   "stop_h_p90": 2.33,
-   "share_of_conflicts_with_a_vehicle_still_held": 0.0007,
-   "vehicle_hours_held_per_year": 986.2,
-   "share_of_year_with_a_pair_waiting_for_earth": 0.0551,
-   "conflicts_per_100h_while_a_pair_waits": 0.0345,
-   "conflicts_per_100h_otherwise": 1.1106,
-   "hand_wait_h_per_year": 516.7,
-   "other_stop_h_per_year": 493.3,
-   "delivered_items_per_year": 2932.1,
-   "conflicts_by_quarter": [
-    744,
-    743,
-    497,
-    779
-   ],
-   "segments_top5": [
-    [
-     "14",
-     2693
-    ],
-    [
-     "6",
-     33
+     31
     ],
     [
      "('apron', 'PAD_A')",
      14
     ],
     [
+     "4",
+     10
+    ],
+    [
      "('apron', 'PAD_B')",
-     9
+     6
+    ]
+   ]
+  },
+  "mars rtt 20 no relay": {
+   "conflicts_per_year": 92.63,
+   "traversals_per_year": 1821.6,
+   "conflicts_per_1000_traversals": 50.852,
+   "stop_h_mean": 8.02,
+   "stop_h_median": 2.33,
+   "stop_h_p90": 12.6,
+   "share_of_conflicts_with_a_vehicle_still_held": 0.0007,
+   "vehicle_hours_held_per_year": 1487.6,
+   "share_of_year_with_a_pair_waiting_for_earth": 0.0837,
+   "conflicts_per_100h_while_a_pair_waits": 0.0227,
+   "conflicts_per_100h_otherwise": 1.1519,
+   "hand_wait_h_per_year": 767.2,
+   "other_stop_h_per_year": 744.3,
+   "delivered_items_per_year": 2928.9,
+   "conflicts_by_quarter": [
+    722,
+    762,
+    571,
+    724
+   ],
+   "segments_top5": [
+    [
+     "14",
+     2718
+    ],
+    [
+     "6",
+     22
+    ],
+    [
+     "('apron', 'PAD_B')",
+     12
+    ],
+    [
+     "('apron', 'PAD_A')",
+     12
     ],
     [
      "4",
+     11
+    ]
+   ]
+  },
+  "mars rtt 20 relay": {
+   "conflicts_per_year": 92.07,
+   "traversals_per_year": 1841.7,
+   "conflicts_per_1000_traversals": 49.989,
+   "stop_h_mean": 5.43,
+   "stop_h_median": 2.33,
+   "stop_h_p90": 2.33,
+   "share_of_conflicts_with_a_vehicle_still_held": 0.0,
+   "vehicle_hours_held_per_year": 1001.2,
+   "share_of_year_with_a_pair_waiting_for_earth": 0.0571,
+   "conflicts_per_100h_while_a_pair_waits": 0.0067,
+   "conflicts_per_100h_otherwise": 1.1142,
+   "hand_wait_h_per_year": 524.2,
+   "other_stop_h_per_year": 501.0,
+   "delivered_items_per_year": 2934.0,
+   "conflicts_by_quarter": [
+    730,
+    726,
+    574,
+    732
+   ],
+   "segments_top5": [
+    [
+     "14",
+     2700
+    ],
+    [
+     "6",
+     24
+    ],
+    [
+     "('apron', 'PAD_A')",
+     16
+    ],
+    [
+     "4",
+     12
+    ],
+    [
+     "('apron', 'PAD_B')",
      8
     ]
    ]

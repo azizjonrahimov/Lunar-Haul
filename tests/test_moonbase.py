@@ -328,8 +328,9 @@ def test_the_site_file_of_pad_siting_and_closures_is_what_its_generator_writes()
             assert r["vehicle_steps_by_kind"]["driving_on_road"] == 0.0
     h = e62["hypotheses"]["H19"]
     assert c["h19"]["verdict"] == h["registered_rule_gives"] == "not supported"
-    assert [x["supported"] for x in c["h19"]["clauses"]] == [h[k]["supported"] for k in "abc"] == [True, False, False]
-    assert c["h19"]["plain"].startswith("Not supported: all three parts had to hold and one does.")
+    assert [x["supported"] for x in c["h19"]["clauses"]] == [h[k]["supported"] for k in "abc"] == [False, False, False]
+    # engine revision 8 (E78): clause (a) no longer holds; on revision 7 it did ("... and one does.")
+    assert c["h19"]["plain"].startswith("Not supported: all three parts had to hold and none does.")
     assert len(c["closing_time_sweep"]) == 36 and len(c["pairs"]) == 9 and len(c["limits"]) == 5
     # B-139: the second count stands beside the registered one, which stays what it was
     s2, e2 = c["vehicle_steps_sites_by_e60"], e62["direct_path_steps_sites_by_E60"]

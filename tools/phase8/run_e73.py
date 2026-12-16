@@ -70,8 +70,7 @@ def run_one(task) -> Dict[str, Any]:
     from lunarsim import Simulation
     t0 = time.time()
     sc = B.build(PACKS[pack])[0] if group == "pack" else E70.scenario(m)
-    if engine == "rev8":
-        sc = sc.with_(p8={"fixes": "all"})
+    sc = sc.with_(p8={"fixes": "all" if engine == "rev8" else []})   # p8 unset is revision 8 since Phase 10
     sim = Simulation(sc, R.RULES[rule], seed=seed)
     s = sim.run()
     o = dict(s)

@@ -33,102 +33,102 @@
   29,
   30
  ],
- "code": "384a2d0330957134+fixpoint",
+ "code": "d47ebf8171f6d51c+fixpoint",
  "cells": {
   "O_ORACLE": {
-   "atc_urgent_wait_mean_cens_h": 14.932,
-   "atc_deadhead_share": 0.4979,
+   "atc_urgent_wait_mean_cens_h": 15.2567,
+   "atc_deadhead_share": 0.4973,
    "atc_rallies": 0.0,
-   "delivered_kg": 1469386.331,
-   "atc_urgent_within24_share": 0.8172
+   "delivered_kg": 1470830.0389,
+   "atc_urgent_within24_share": 0.8135
   },
   "C_AUCTION": {
-   "atc_urgent_wait_mean_cens_h": 14.0943,
-   "atc_deadhead_share": 0.7124,
-   "atc_rallies": 808.7333,
-   "delivered_kg": 1470384.7095,
-   "atc_urgent_within24_share": 0.8306
+   "atc_urgent_wait_mean_cens_h": 15.2297,
+   "atc_deadhead_share": 0.7187,
+   "atc_rallies": 810.6667,
+   "delivered_kg": 1471504.857,
+   "atc_urgent_within24_share": 0.8175
   },
   "O + rally (unheard)": {
-   "atc_urgent_wait_mean_cens_h": 14.0859,
-   "atc_deadhead_share": 0.6346,
-   "atc_rallies": 412.4,
-   "delivered_kg": 1470628.0178,
-   "atc_urgent_within24_share": 0.8289
+   "atc_urgent_wait_mean_cens_h": 14.833,
+   "atc_deadhead_share": 0.6415,
+   "atc_rallies": 416.2333,
+   "delivered_kg": 1469836.0949,
+   "atc_urgent_within24_share": 0.8207
   },
   "O + rally (all idle)": {
-   "atc_urgent_wait_mean_cens_h": 14.2129,
-   "atc_deadhead_share": 0.6363,
-   "atc_rallies": 418.9333,
-   "delivered_kg": 1469065.6738,
-   "atc_urgent_within24_share": 0.8262
+   "atc_urgent_wait_mean_cens_h": 14.9623,
+   "atc_deadhead_share": 0.6427,
+   "atc_rallies": 422.9667,
+   "delivered_kg": 1471011.8352,
+   "atc_urgent_within24_share": 0.8187
   }
  },
  "pairs_urgent_wait_h": {
   "O + rally (unheard) - O_ORACLE": {
    "n": 30,
-   "mean": -0.8461,
+   "mean": -0.4236,
    "ci": [
-    -2.6827,
-    0.7594
+    -2.435,
+    1.536
    ],
    "ci90": [
-    -2.3706,
-    0.5139
+    -2.1029,
+    1.1966
    ],
-   "p": 0.3347
+   "p": 0.6675
   },
   "C_AUCTION - O_ORACLE": {
    "n": 30,
-   "mean": -0.8376,
+   "mean": -0.027,
    "ci": [
-    -2.9106,
-    0.951
+    -1.1106,
+    1.0596
    ],
    "ci90": [
-    -2.5686,
-    0.7115
+    -0.9427,
+    0.8942
    ],
-   "p": 0.4134
+   "p": 0.9519
   },
   "C_AUCTION - O + rally (unheard)": {
    "n": 30,
-   "mean": 0.0084,
+   "mean": 0.3967,
    "ci": [
-    -0.9758,
-    0.9553
+    -1.4139,
+    2.343
    ],
    "ci90": [
-    -0.8052,
-    0.8097
+    -1.1041,
+    2.0077
    ],
-   "p": 0.9678
+   "p": 0.6874
   },
   "O + rally (all idle) - O_ORACLE": {
    "n": 30,
-   "mean": -0.7191,
+   "mean": -0.2943,
    "ci": [
-    -2.8691,
-    1.1466
+    -2.0786,
+    1.5761
    ],
    "ci90": [
-    -2.4992,
-    0.8603
+    -1.8086,
+    1.2491
    ],
-   "p": 0.4929
+   "p": 0.7391
   },
   "O + rally (unheard) - O + rally (all idle)": {
    "n": 30,
-   "mean": -0.127,
+   "mean": -0.1293,
    "ci": [
-    -1.1697,
-    0.774
+    -0.8761,
+    0.505
    ],
    "ci90": [
-    -0.9816,
-    0.6412
+    -0.7396,
+    0.4192
    ],
-   "p": 0.8176
+   "p": 0.7474
   }
  },
  "reproduces_E40_runs": {

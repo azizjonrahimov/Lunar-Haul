@@ -2,6 +2,18 @@
 
 All results are simulation, replay or calculation on assumed inputs. Nothing is measured on lunar or flight hardware.
 
+## Phase 10: the five things that did not work, looked at again; the corrected engine is the default (16 December 2026)
+
+Research: `research_notes/phase10/`. Registered before each run: `docs/phase10/PREREG10.md`. Results: `docs/phase10/RESULTS.md`.
+
+- **E75, the marketplace against random allocation** on new seeds and the corrected engine: never worse; sooner on MB-2 (-0.52 h) and at 128 times the landings (-2.20 h). H35 not supported, H36 and H37 supported.
+- **E76, the integer model's 0.25 h bound:** flipping 0.49 % of the float model's choices at random moves the busiest cell by as much; the integer model is within that noise everywhere (H38, H39 supported). H33 was badly posed.
+- **E77, faults that wear** (`lunarsim/wear.py`, `Scenario.wear`, off by default = the published faults, bit for bit): Weibull lives used up faster by load and slope, beside a random share, calibrated to the published fault rate. Fault risk AUROC 0.74 (published faults 0.62); a risk-aware safe-return rule leaves 3 strandings against the rule's 5 in 3,000 years. H40 and H41 not supported, H42 supported.
+- **E78, every remaining experiment rerun on the corrected engine** (Phase 5, E46, E48, E50 family, E51, E53, E54, E61-E66, E70, the learned bid, B-105, B-117) with its own seeds and reading rules, in a separate checkout. 13 of 21 followed readings changed (`results/E78_readings.json`, every moved number in `results/E78_rev8_moved.json`); the correction notice has a new section 7.
+- **The corrected engine is the default.** An unset `Scenario.p8` is now revision 8; the published engine is `p8={"fixes": []}`, `--p8 none` or `LUNARSIM_ENGINE_REV=7` (any other value is an error). The rerun results replace the stored ones (`tools/phase10/adopt_rev8.py`); the replaced reading files are in `results/rev7/`, the run tables at commit 39741ad; `results/ENGINE_REV.json` says which stored result is on which engine (Phases 1-4 stay on revision 7).
+- **Fixed: the safe-return check read the wrong column of the driving table** on the corrected engine (4 s round trip where the engine interpolates to 5 s), found when the default changed. The check and the engine share `Simulation._leg_entry` now; E65 and E77's safe return were run again, no reading changed.
+- Tests pinned to the published engine where they compare with published bytes (md5 baselines, `vv`, `vv6` G1, the Phase 4 helpers).
+
 ## Rovers no longer drawn through each other (15 December 2026)
 
 Findings, fix and measurements: `docs/fixes/OVERLAP_PLAN.md`.

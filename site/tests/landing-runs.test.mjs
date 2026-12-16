@@ -29,7 +29,7 @@ test('the Simple text says the three findings and the limit in plain words, numb
   assert.ok(shown.includes(`It would need ${w[0]} m and ${w[1]} m at our two pads, as landers come down anywhere within 50 m`), `${w}: ${shown}`);
   assert.deepEqual(w, [17, 12], 'LEAD\'s brief: 17 m and 12 m');
   assert.match(shown, /NASA's tallest wall is 6\.1 m\. If every lander hit the centre, under 2 m would do\./);
-  assert.match(shown, /Closing roads by the map cost no wait in Phase 1, but twice the road\./);
+  assert.match(shown, /Closing roads by the map made no difference we could show to the wait in Phase 1, but closed twice the road\./);
   assert.ok(shown.includes(`${Math.round(hon(D, 'MB-1', 'terrain').vehicle_steps.mean)} times a year against ${Math.round(hon(D, 'MB-1', 'radius_1000').vehicle_steps.mean)}`), shown);
   assert.ok(shown.includes('17 times a year against 173'), 'LEAD (F-103): the honest count, 17 against 173');
   assert.doesNotMatch(shown, /\b8 times a year\b/, 'the registered 8 is under Go deeper only');
